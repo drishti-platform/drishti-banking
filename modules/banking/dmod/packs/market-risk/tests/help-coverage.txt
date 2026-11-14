@@ -1,0 +1,7 @@
+# Lowest share of shown fields with a glossary entry, per Sutra (a ratchet: raise it when about.yaml grows, never lower it).
+frtb-sensitivity=1
+pnl-explain=1
+stress-result=1
+stress-scenario=1
+system-basket=0.76
+position=0.86
