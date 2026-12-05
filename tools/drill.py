@@ -1,0 +1,303 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+"""The banking drill (i9e P14): this application's own proof set, run in parts on one pinned framework install, with a journal so a killed or failed
+run resumes instead of starting over. Small by design: parts run one after the other, each in a process group of its own, and each part is a
+command this repository already has (tools/app.py, pytest, Maven). Modelled on the framework's tools/drill.sh and tools/drillkit.
+
+    python3 tools/drill.py [--framework DIR] [--maven-repo DIR] [--out DIR] [--heavy] [--parts a,b] [--resume] [--allow-blocked] [--list] [--dry]
+
+The framework is one folder (a checkout or an install: --framework, else DRISHTI_FRAMEWORK, else DRISHTI_HOME), pinned by .mvn/maven.config. The parts,
+in order, with the minutes each is budgeted (the target is 45 to 60 minutes in all):
+
+  preflight   1  the pin (app.py check), java, the machine's load
+  build       8  app.py build --tests: the modules and their unit tests
+  pack        3  app.py pack: the .dmod files and the conformance checks (a failed check fails the part)
+  install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the framework install
+  start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
+  goldens    10  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework
+  it          8  the rest of tests/it
+  console     8  the banking console tests that need no browser (tests/DECISIONS.tsv, class a-py)
+  browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB ... (a-py files named *_browser)
+
+``goldens`` and ``it`` are BLOCKED until the tests/it harness is re-pointed at the pinned framework (package P5: tests/it/pom.xml is not yet a module of
+the root pom, and its dependencies are the framework's reactor artifacts). A blocked part is reported by name and fails the drill unless --allow-blocked.
+
+The journal, ``<out>/journal.jsonl`` (default target/drill): one line per finished part: part, outcome (passed | failed | blocked), seconds, key, failed
+test ids (pytest parts). The key is the application's commit and uncommitted changes plus the framework's exec jar: a part passed under the same key is
+not run again (--resume); a failed pytest part runs only its failed tests again. ``--heavy`` runs every part through the machine's heavy.sh slots
+(DRISHTI_HEAVY, default ~/.cache/drishti-lanes/heavy.sh). One drill at a time: it takes the lock <out>/drill.lock."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shlex
+import signal
+import subprocess
+import sys
+import time
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402
+
+#: part -> (minutes budgeted, kind); a part runs for at most twice its budget
+PARTS = {"preflight": (1, "check"), "build": (8, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
+         "goldens": (10, "maven"), "it": (8, "maven"), "console": (8, "pytest"), "browser": (14, "pytest")}
+GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
+START_TESTS = ("tests/test_start.py", "tests/test_pin.py")
+
+
+def say(msg: str) -> None:
+    print(f"[drill {time.strftime('%H:%M:%S')}] {msg}", flush=True)
+
+
+# ---------------------------------------------------------------- pure parts (tests/test_drill.py)
+
+def banking_tests(root: Path = ROOT) -> dict[str, list[str]]:
+    """The application's own Python tests (class a-py of tests/DECISIONS.tsv), split into ``console`` (no browser) and ``browser`` (named *_browser)."""
+    out: dict[str, list[str]] = {"console": [], "browser": []}
+    for line in (root / "tests" / "DECISIONS.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+        cols = line.split("\t")
+        if len(cols) >= 3 and cols[0] == "a-py" and cols[2].endswith(".py"):
+            out["browser" if cols[2].endswith("_browser.py") else "console"].append(cols[2])
+    return out
+
+
+def key(app_commit: str, app_diff: str, exec_jar: Path | None) -> str:
+    """What a journal line is valid for: this commit, these uncommitted changes, this exec jar (its size and time)."""
+    jar = f"{exec_jar.name}:{exec_jar.stat().st_size}:{int(exec_jar.stat().st_mtime)}" if exec_jar and exec_jar.is_file() else "no-jar"
+    return hashlib.sha1(f"{app_commit}\n{app_diff}\n{jar}".encode()).hexdigest()[:16]
+
+
+def journal_read(path: Path) -> list[dict]:
+    out = []
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                out.append(json.loads(line))
+            except ValueError:
+                pass                                       # a torn last line of a killed run
+    except OSError:
+        pass
+    return out
+
+
+def journal_append(path: Path, rec: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CREAT, 0o644)
+    try:
+        os.write(fd, (json.dumps(rec, separators=(",", ":")) + "\n").encode("utf-8"))
+    finally:
+        os.close(fd)
+
+
+def last_outcome(lines: list[dict], part: str, k: str) -> dict | None:
+    """The newest line of this part under this key (a line of another key is another run's)."""
+    mine = [r for r in lines if r.get("part") == part and r.get("key") == k]
+    return mine[-1] if mine else None
+
+
+def plan(wanted: list[str], lines: list[dict], k: str, resume: bool) -> list[tuple[str, str, list[str]]]:
+    """(part, action, only) for each wanted part: ``run`` (all of it), ``skip`` (passed under this key, with --resume) or ``rerun`` (only the failed
+    test ids of a failed pytest part, with --resume). Parts a part needs (build -> pack -> install -> start) are run again when an earlier one is."""
+    out, upstream_ran = [], False
+    for part in wanted:
+        prev = last_outcome(lines, part, k) if resume else None
+        if prev and prev["outcome"] == "passed" and not upstream_ran:
+            out.append((part, "skip", []))
+        elif prev and prev["outcome"] == "failed" and prev.get("failed") and PARTS[part][1] == "pytest" and not upstream_ran:
+            out.append((part, "rerun", prev["failed"]))
+        else:
+            out.append((part, "run", []))
+            if part in ("build", "pack", "install"):
+                upstream_ran = True
+    return out
+
+
+def junit_failed(xml_path: Path) -> list[str]:
+    """The node ids of the failed and errored tests of a JUnit XML file (pytest --junitxml)."""
+    try:
+        root = ET.parse(xml_path).getroot()
+    except (OSError, ET.ParseError):
+        return []
+    bad = []
+    for case in root.iter("testcase"):
+        if case.find("failure") is not None or case.find("error") is not None:
+            name = case.get("file") or case.get("classname", "").replace(".", "/") + ".py"
+            bad.append(f"{name}::{case.get('name', '')}")
+    return bad
+
+
+def it_blocker(root: Path = ROOT, sdk_repo: Path | None = None) -> str:
+    """Why tests/it cannot run yet (empty = it can): the harness is a project of the root pom and its framework test artifacts are in the SDK."""
+    pom = (root / "pom.xml").read_text(encoding="utf-8")
+    if "<module>tests/it</module>" not in pom:
+        return "tests/it is not a module of the root pom: the goldens' harness is not re-pointed at the pinned framework yet (package P5, see MIGRATION.md)"
+    if sdk_repo is not None and not list(sdk_repo.glob("com/ash/drishti/drishti-testkit/*/*.jar")):
+        return f"the framework's SDK has no drishti-testkit jar in {sdk_repo} (build sdk --framework must ship the test kit the goldens use)"
+    return ""
+
+
+# ---------------------------------------------------------------- commands
+
+def revision() -> str:
+    import re
+    return re.search(r"-Drevision=(\S+)", (ROOT / ".mvn" / "maven.config").read_text(encoding="utf-8")).group(1)
+
+
+def git(*args: str) -> str:
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout
+
+
+def python() -> str:
+    return os.environ.get("DRISHTI_PYTHON") or sys.executable
+
+
+def app(a, home: Path, *cmd: str) -> list[str]:
+    args = [python(), str(ROOT / "tools" / "app.py"), "--framework", str(home)]
+    if a.maven_repo:
+        args += ["--maven-repo", a.maven_repo]
+    if a.tail:
+        args += ["--tail", a.tail]
+    if a.offline:
+        args.append("--offline")
+    return [*args, *cmd]
+
+
+def pytest_cmd(out: Path, part: str, targets: list[str]) -> list[str]:
+    return [python(), "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={out / (part + '.xml')}", *targets]
+
+
+def maven_cmd(a, home: Path, part: str) -> list[str]:
+    repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or sys.exit("[drill] name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO")
+    base = ["mvn", "-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}",
+            "-f", str(ROOT / "tests" / "it" / "pom.xml"), "clean", "verify"]
+    if part == "goldens":
+        return [*base, f"-Dtest={','.join(GOLDENS)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
+    return [*base, f"-Dtest=!{',!'.join(GOLDENS)}"]
+
+
+def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
+    tests = banking_tests()
+    if part == "preflight":
+        return app(a, home, "check")
+    if part == "build":
+        return app(a, home, "build", "--tests")
+    if part == "pack":
+        return app(a, home, "pack")
+    if part == "install":
+        return app(a, home, "install")
+    if part == "start":
+        return pytest_cmd(out, part, only or list(START_TESTS))
+    if part in ("console", "browser"):
+        return pytest_cmd(out, part, only or tests[part])
+    return maven_cmd(a, home, part)
+
+
+def heavy(a, cmd: list[str]) -> list[str]:
+    h = os.environ.get("DRISHTI_HEAVY") or str(Path.home() / ".cache" / "drishti-lanes" / "heavy.sh")
+    return ["bash", h, *cmd] if a.heavy else cmd
+
+
+def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str, list[str], float]:
+    """One part: its command in a process group of its own, stopped by that group when it runs past twice its budget. (outcome, failed ids, seconds)"""
+    t0 = time.monotonic()
+    if part in ("goldens", "it"):
+        why = it_blocker(ROOT, home / "sdk" / "repository" if (home / "sdk" / "repository").is_dir() else None)
+        if why:
+            say(f"{part}: BLOCKED: {why}")
+            return "blocked", [], 0.0
+    cmd = heavy(a, command(a, home, part, out, only))
+    say(f"{part}: {' '.join(shlex.quote(c) for c in cmd)}")
+    if a.dry:
+        return "passed", [], 0.0
+    env = {**os.environ, "DRISHTI_FRAMEWORK": str(home), "DRISHTI_HOME": str(home), "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
+    log = (out / f"{part}.log").open("ab")
+    proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    try:
+        rc = proc.wait(timeout=PARTS[part][0] * 120)
+    except subprocess.TimeoutExpired:
+        say(f"{part}: over twice its budget ({PARTS[part][0]} min): stopped by its process group {proc.pid}")
+        os.killpg(proc.pid, signal.SIGTERM)
+        try:
+            proc.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            os.killpg(proc.pid, signal.SIGKILL)
+            proc.wait(timeout=10)
+        rc = 124
+    finally:
+        log.close()
+    failed = junit_failed(out / f"{part}.xml") if PARTS[part][1] == "pytest" and rc else []
+    return ("passed" if rc == 0 else "failed"), failed, time.monotonic() - t0
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--framework")
+    p.add_argument("--maven-repo")
+    p.add_argument("--tail")
+    p.add_argument("--offline", action="store_true")
+    p.add_argument("--out", default=str(ROOT / "target" / "drill"))
+    p.add_argument("--parts", help="comma list (default: all, in order)")
+    p.add_argument("--resume", action="store_true")
+    p.add_argument("--heavy", action="store_true", help="run each part through heavy.sh")
+    p.add_argument("--allow-blocked", action="store_true")
+    p.add_argument("--ignore-load", action="store_true")
+    p.add_argument("--list", action="store_true")
+    p.add_argument("--dry", action="store_true", help="print each part's command, run nothing")
+    a = p.parse_args(argv)
+    if a.list:
+        for part, (m, kind) in PARTS.items():
+            print(f"{part:10} {m:3} min  {kind}")
+        print(f"total {sum(m for m, _ in PARTS.values())} min budgeted")
+        return 0
+    if a.framework:
+        os.environ["DRISHTI_FRAMEWORK"] = str(Path(a.framework).expanduser())
+    home = framework.root()
+    wanted = [x for x in (a.parts.split(",") if a.parts else PARTS)]
+    bad = [x for x in wanted if x not in PARTS]
+    if bad:
+        sys.exit(f"[drill] unknown part {', '.join(bad)} (parts: {', '.join(PARTS)})")
+    out = Path(a.out).resolve()
+    out.mkdir(parents=True, exist_ok=True)
+    lock = out / "drill.lock"
+    try:
+        fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_EXCL)
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+    except FileExistsError:
+        sys.exit(f"[drill] another drill holds {lock} (pid {lock.read_text().strip()}): one at a time; remove the file only when that process is gone")
+    try:
+        if not a.ignore_load and not a.dry and os.getloadavg()[0] > (os.cpu_count() or 4) * 1.0:
+            sys.exit(f"[drill] the machine's load {os.getloadavg()[0]:.1f} is above its {os.cpu_count()} cores: wait, or --ignore-load")
+        jar = home / "lib" / f"drishti-server-{revision()}-exec.jar"
+        k = key(git("rev-parse", "HEAD").strip(), git("diff", "HEAD"), jar)
+        journal = out / "journal.jsonl"
+        steps = plan(wanted, journal_read(journal), k, a.resume)
+        say(f"framework {home}; revision {revision()}; key {k}; parts: " + ", ".join(f"{p_}={act}" for p_, act, _ in steps))
+        results, t_all = {}, time.monotonic()
+        for part, action, only in steps:
+            if action == "skip":
+                results[part] = ("passed (earlier)", 0.0)
+                continue
+            outcome, failed, secs = run_part(a, home, part, out, only)
+            if not a.dry:
+                journal_append(journal, {"part": part, "outcome": outcome, "seconds": round(secs), "key": k, "failed": failed, "at": time.strftime("%FT%T")})
+            results[part] = (outcome, secs)
+            if outcome == "failed":
+                say(f"{part}: FAILED" + (f" ({len(failed)} tests; log {out / (part + '.log')})" if failed else f" (log {out / (part + '.log')})"))
+                if part in ("preflight", "build", "pack", "install"):
+                    break                                       # nothing after these can mean anything
+        say("summary: " + ", ".join(f"{n} {o} {s / 60:.1f} min" for n, (o, s) in results.items()) + f"; total {(time.monotonic() - t_all) / 60:.1f} min of {sum(m for m, _ in PARTS.values())} budgeted")
+        bad = [n for n, (o, _) in results.items() if o == "failed" or (o == "blocked" and not a.allow_blocked)]
+        return 1 if bad else 0
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

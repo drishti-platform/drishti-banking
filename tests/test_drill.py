@@ -1,0 +1,72 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+"""The banking drill runner (tools/drill.py), its pure parts: the test lists, the journal key and plan, the junit reader, the blocked check. No JVM."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import drill as D  # noqa: E402
+
+pytestmark = [pytest.mark.module_banking]
+
+
+def test_the_parts_are_budgeted_inside_the_target():
+    assert 45 <= sum(m for m, _ in D.PARTS.values()) <= 65
+    assert list(D.PARTS)[:4] == ["preflight", "build", "pack", "install"]
+
+
+def test_the_console_and_browser_lists_are_the_55_application_tests_split_by_name():
+    t = D.banking_tests()
+    assert len(t["console"]) + len(t["browser"]) == 55
+    assert t["browser"] and all(x.endswith("_browser.py") for x in t["browser"]) and not any(x.endswith("_browser.py") for x in t["console"])
+    assert all((ROOT / x).is_file() for x in t["console"] + t["browser"])
+
+
+def test_the_key_changes_with_the_commit_the_diff_and_the_jar(tmp_path):
+    jar = tmp_path / "x-exec.jar"
+    jar.write_bytes(b"a")
+    k = D.key("c1", "", jar)
+    assert k != D.key("c2", "", jar) and k != D.key("c1", "d", jar) and k == D.key("c1", "", jar)
+    jar.write_bytes(b"ab")
+    assert k != D.key("c1", "", jar) and D.key("c1", "", tmp_path / "none") != k
+
+
+def test_the_journal_survives_a_torn_last_line(tmp_path):
+    j = tmp_path / "d" / "journal.jsonl"
+    D.journal_append(j, {"part": "build", "outcome": "passed", "key": "k"})
+    with j.open("a") as f:
+        f.write('{"part": "pa')
+    assert [r["part"] for r in D.journal_read(j)] == ["build"]
+
+
+def test_a_resume_skips_what_passed_reruns_only_the_failed_tests_and_reruns_downstream_of_a_rebuild():
+    lines = [{"part": "build", "outcome": "passed", "key": "k"}, {"part": "pack", "outcome": "passed", "key": "k"},
+             {"part": "start", "outcome": "failed", "key": "k", "failed": ["tests/test_start.py::test_a"]},
+             {"part": "console", "outcome": "passed", "key": "old"}]
+    p = D.plan(["build", "pack", "start", "console"], lines, "k", resume=True)
+    assert p == [("build", "skip", []), ("pack", "skip", []), ("start", "rerun", ["tests/test_start.py::test_a"]), ("console", "run", [])]
+    assert all(a == "run" for _, a, _ in D.plan(["build", "pack"], lines, "k", resume=False))
+    lines2 = [r for r in lines if r["part"] != "build"]
+    assert D.plan(["build", "pack", "start"], lines2, "k", True)[1:] == [("pack", "run", []), ("start", "run", [])]
+
+
+def test_junit_failures_become_node_ids(tmp_path):
+    x = tmp_path / "r.xml"
+    x.write_text('<testsuites><testsuite><testcase classname="tests.test_pin" name="test_a" file="tests/test_pin.py"/>'
+                 '<testcase classname="tests.test_pin" name="test_b"><failure>x</failure></testcase></testsuite></testsuites>')
+    assert D.junit_failed(x) == ["tests/test_pin.py::test_b"]
+    assert D.junit_failed(tmp_path / "none.xml") == []
+
+
+def test_the_goldens_are_blocked_until_the_harness_is_repointed(tmp_path):
+    root = tmp_path
+    (root / "pom.xml").write_text("<modules><module>modules/banking</module></modules>")
+    assert "package P5" in D.it_blocker(root)
+    (root / "pom.xml").write_text("<modules><module>tests/it</module></modules>")
+    assert D.it_blocker(root) == ""
+    assert "drishti-testkit" in D.it_blocker(root, tmp_path / "repo")

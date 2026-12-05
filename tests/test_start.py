@@ -56,3 +56,14 @@ def test_without_banking_the_distribution_is_refused_by_name_not_half_started(tm
     r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--first-party", str(FIRST_PARTY), "--timeout", "90")
     assert r.returncode == 2
     assert "banking" in (r.stdout + r.stderr)
+
+
+def test_the_catalogue_shows_nothing_of_another_application(tmp_path):
+    """Catalogue leak test (i9e): with the kernel, the stock modules and banking alone, the BI catalogue, Homes, commands (mnemonics), UI kit, lake
+    tables, GenUI fragments and the console's facts name no word of the other applications (the framework's one reviewed word list, shipped in the
+    SDK harness as leak-words.json; class `foreign`). Menus and lenses are read through /api/v1/me/console; the console's own Help index is the console lane's."""
+    mods = [a for p in [*DMODS, *stock()] for a in ("--module", str(p))]
+    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--first-party", str(FIRST_PARTY),
+              "--only-modules", *[a for m in EXPECTED for a in ("--expect-module", m)], "--probe-defaults", "--leak-class", "foreign")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "probed" in r.stdout
