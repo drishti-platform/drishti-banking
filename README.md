@@ -1,0 +1,31 @@
+<!--
+  Project Drishti · Any data. Any domain. One grammar.
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+-->
+
+# Drishti Banking
+
+The banking application of Drishti: market risk (VaR, expected shortfall, FRTB SA, SIMM), counterparty exposure, trading-system source modules
+(Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
+(one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
+
+**State: package P3 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository exists with its files and
+history; it does not build yet (poms, pack, install, goldens: P4 and P5). The framework still holds its own copy until G-app is green.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
+| `modules/trading-systems/` | the `trading-systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
+| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge; deleted by the i9f second cut); loaded from an install folder |
+| `distribution/` | `drishti.risk.yaml` (moved as it is); `drishti.banking.yaml` is new work (P4) |
+| `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples, `acceptance.yaml` (the golden figures) |
+| `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
+| `tools/` | generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
+| `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `tests/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
+| `docs/` | contracts, load pages, lens documents and mock-ups, design plans, tutorial data, architecture examples |
+| `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
+
+History of every moved code, config, test and document file is kept (rewritten with `git filter-repo` from the framework branch `i9e/genomics-out`);
+the three test-data folders (157 MB) start from one import commit; the framework's history stays their record.

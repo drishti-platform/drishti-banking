@@ -1,0 +1,17 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+#
+# The golden figures of the banking application (the plan's G-stack proof): `doctor --acceptance` reads them from here once the framework's doctor
+# takes its checks from the distribution (package P9). Identical to the framework's figures at the i9e start; they must not change in the move.
+acceptance:
+  stack-data:
+    var: 167372692
+    expected-shortfall: 210131972
+  tests:
+    - PackagedVarGoldenTest
+    - PackagedVarGoldenSept29Test
+    - PackagedVarGoldenSept30Test
+    - RiskSideBySideTest
+    - RiskSideBySideCadTest
+    - RiskMaxPartsSideBySideTest
+  differences: 0

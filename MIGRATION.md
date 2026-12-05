@@ -1,0 +1,93 @@
+<!--
+  Project Drishti · Any data. Any domain. One grammar.
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+-->
+
+# Moved from the framework (i9e package P3)
+
+Source: framework branch `i9e/genomics-out` (worktree `i9e/banking-out`), `modules/banking`, `modules/trading-systems`, `drishti-console/plugins/banking` and the
+files listed below. The framework keeps its copy: nothing is deleted before G-app is green (package P8).
+
+## Data checksums (the G-data proof)
+
+SHA-256 of every moved file, taken from the framework tree before the copy and checked again in this repository after it:
+**3,623 files compared, 0 differences, 0 missing.** The lists are in the repository (`sha256sum -c` format, paths relative to the repository root):
+
+| List | Files | SHA-256 of the list |
+|---|---|---|
+| `testdata/CHECKSUMS.sha256` (market-risk, trades, counterparty-risk) | 1,215 | `d28501fef33da27ede00430c621ff280d8cfae4ab24320fa550b4818e85ac301` |
+| `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,408 | `890fef514627dbb0397d4917a006ee7418f0de1ef4f99bdcb7e12ab4d539b165` |
+
+Check: `sha256sum -c testdata/CHECKSUMS.sha256 && sha256sum -c checksums/moved-files.sha256` from the repository root, and against the framework tree
+with each path mapped by the table below (the framework paths of the test data are `data/testdata/<folder>/...`). The golden inputs among them: every
+file of `tests/it/src/test/resources/shapes/**` (route shapes), `tests/console/snapshots/**`, `tests/console/answers/**`, `modules/*/data/**`,
+`modules/*/packs/**/samples`, `tools/testdata/edited/trade-*.jsonl`. `testdata/testdata.yaml` is the one derived file (the 31 banking rows of the framework's
+`data/testdata/testdata.yaml`); it is not in the lists.
+
+The built lake's table checksums (G-data's second half) are compared in package P5, against the reference taken in P0.
+
+## Where each moved item came from and went (files, size)
+
+| Destination | Files | Size |
+|---|---|---|
+| `config` | 15 | 0.0 MB |
+| `console-plugin` | 63 | 0.7 MB |
+| `distribution` | 1 | 0.0 MB |
+| `docs/architecture` | 40 | 4.4 MB |
+| `docs/contracts` | 5 | 0.5 MB |
+| `docs/how-it-fits` | 3 | 0.3 MB |
+| `docs/img` | 1 | 0.2 MB |
+| `docs/knowledge` | 1 | 0.1 MB |
+| `docs/lenses` | 80 | 9.0 MB |
+| `docs/loaders` | 1 | 0.0 MB |
+| `docs/loads` | 7 | 0.1 MB |
+| `docs/plans` | 14 | 0.6 MB |
+| `docs/tutorials` | 20 | 0.0 MB |
+| `modules/banking` | 788 | 10.9 MB |
+| `modules/trading-systems` | 503 | 13.3 MB |
+| `run-configs` | 1 | 0.0 MB |
+| `testdata` | 1215 | 160.4 MB |
+| `tests/connectors` | 66 | 0.0 MB |
+| `tests/console` | 169 | 6.7 MB |
+| `tests/it` | 225 | 1.2 MB |
+| `tests/server` | 116 | 1.1 MB |
+| `tests/tools` | 36 | 0.4 MB |
+| `tools/bench` | 4 | 0.1 MB |
+| `tools/ccr` | 2 | 0.0 MB |
+| `tools/docs` | 5 | 0.0 MB |
+| `tools/loaders` | 85 | 0.6 MB |
+| `tools/packgen` | 127 | 1.1 MB |
+| `tools/pvgen` | 8 | 0.1 MB |
+| `tools/samplegen` | 19 | 0.1 MB |
+| `tools/testdata` | 3 | 0.1 MB |
+
+| Framework path | Repository path |
+|---|---|
+| `modules/banking`, `modules/trading-systems` | same |
+| `drishti-console/plugins/banking` | `console-plugin/banking` |
+| `drishti-console/web/static/elements/drishti-risk` | `modules/banking/elements/drishti-risk` |
+| `data/testdata/{market-risk,trades,counterparty-risk}` | `testdata/...` |
+| `config/distributions/drishti.risk.yaml` | `distribution/drishti.risk.yaml` |
+| `config/modules/banking.yaml`, `config/homes/core/risk-controller.*`, `config/ui-kit/fragments/risk-links.*`, `config/connectors.examples/*/risk-store.yaml` | same |
+| `tools/packgen/{banking,var,ccr,sensitivity,trades}`, `tools/pvgen`, `tools/samplegen`, `tools/ccr`, `tools/loaders/mrloader` | same |
+| `tools/bench/{trades,var_bench,vargen,test_bench_trades}.py`, `tools/docs/{shots/_risk,_var,var,varskip; trading_products}.py`, `tools/testdata/edited/trade-*` | same |
+| `testing/drishti-modules-it` (pom, shapes, harness: PackagedServer, SideBySide, BehaviourDiff, RouteShapes, BootedPackages, ExposureHomesSideBySide; tests tagged banking or trading-systems) | `tests/it/` |
+| `testing/connectors/{var-*,mr-cube-off,exposure-*,hierarchy-column-missing,recent-store-api,trading-sutra-next-equivalence}` | `tests/connectors/` |
+| `kernel/drishti-server` tests tagged banking or trading-systems | `tests/server/`; the tagged tests of other framework projects (`kernel/*`, `plugins`, `compute`, `deploy`) under `tests/server/other/<framework path>` |
+| `drishti-console/tests` tagged files, risk helpers, snapshots, answers, contracts, shadow sutras | `tests/console/` |
+| `tools/**` tests tagged banking or trading-systems | `tests/tools/` |
+| `docs/contracts/{FRTB,SIMM}.md`, `packs/{counterparty-risk,market-risk,trading}.md`; `docs/guides/loads/load-{csv-counterparty,csv-limits-and-factors,csv-sensitivities-and-pnl,portfolio,positions,scenario-pv,trade}`; `docs/loaders/mrloader`; the risk, trading, CCR, FRTB, SIMM, VaR lens mock-ups; var-playground, stress-window, ro1-var-change mock-ups; the `DRISHTI_RISK_DESIGN`, `COUNTERPARTY_ENGINES` plans and the contract plans; `docs/knowledge/risk.md`; tutorial 23 and its desk, trade and counterparty data | `docs/...` (load pages in `docs/loads/`) |
+
+History kept for everything except the three test-data folders (one import commit). Not copied: the six guides and Help live in `modules/banking/guides` and
+`modules/banking/docs` (they moved with the module).
+
+## Still open (for P4 to P8)
+
+- **No build yet.** No root pom, `.mvn/maven.config`, `tools/app.py` or `drishti.banking.yaml`: P4. The module poms still name the framework's parent by relative path.
+- **Risk engine pin.** `drishti.risk.version` (0.2.3), `drishti.risk.home` and `install-risk-engines` are still in the framework's root pom and `packaging/dist`; they move in P4/P8.
+- **Shared framework code the moved tools import**: `tools/packgen/common`, `tools/packgen/{childkinds,readme,...}.py`, `tools/loaders/common`, `tools/module_layout.py`, `tools/testenv.py`, `drishti-console/tests/conftest.py` and helper modules
+  (`bi_report_helpers.py` and similar) are not copied: the application runs against a framework checkout or install (`DRISHTI_FRAMEWORK`). Tests in `tests/console` and `tests/server/other` that need
+  framework fixtures are re-pointed in P5/P7 (P6 decides each kernel-project test).
+- **The doctor's golden figures** are in `config/acceptance.yaml`; the framework's `tools/doctor.py` and `test_doctor_acceptance.py` still hold them (P9).
+- **Console bridge** (`plugins.dirs`, install step, Elements path `/m/banking/elements`): P7.
+- **docs not moved**: the framework's generic mock-ups (admin-modules, bi-depth, navigation, menus, pivot-fields, ready-upload, virtual-tables, pack-designer, market, world), the stock-module load pages and contracts.
