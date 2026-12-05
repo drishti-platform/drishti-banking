@@ -1,0 +1,57 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+"""The banking start: the framework install plus the banking .dmod files and the stock modules they require, through the framework's SDK start
+harness (<framework>/sdk/harness/sdk_harness.py). Banking is loaded and NOT refused (a .dmod stamped for another exec jar is refused with one log
+line and the module simply missing: the server log is read for it), and exactly the expected modules are listed.
+
+Build first:  python3 tools/app.py build && python3 tools/app.py pack
+Run:          DRISHTI_HOME=<framework install> python3 -m pytest -q tests/test_start.py      (or: python3 tools/app.py test)
+One JVM, heavy: one at a time."""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+HOME = Path(os.environ["DRISHTI_HOME"]) if os.environ.get("DRISHTI_HOME") else None
+HARNESS = HOME / "sdk" / "harness" / "sdk_harness.py" if HOME else None
+DMODS = sorted((ROOT / "target" / "dmod").glob("*.dmod"))
+DISTRIBUTION = ROOT / "distribution" / "drishti.banking.yaml"
+EXPECTED = ("banking", "trading-systems", "market-data", "reference-data")      # the distribution's modules: what must be listed, and all that may be
+
+pytestmark = [pytest.mark.module_banking,
+              pytest.mark.skipif(HARNESS is None or not HARNESS.is_file(), reason="needs DRISHTI_HOME: a framework install whose `build sdk` shipped sdk/harness"),
+              pytest.mark.skipif(len(DMODS) < 2, reason="needs the packed modules: python3 tools/app.py build && python3 tools/app.py pack")]
+
+
+def stock() -> list[Path]:
+    return [p for s in ("market-data", "reference-data") for p in sorted((HOME / "modules").glob(f"{s}-*.dmod"))]
+
+
+def start(work: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(HARNESS), "start-check", "--home", str(HOME), "--work", str(work), "--keep", *args],
+                          capture_output=True, text=True, timeout=900)
+
+
+def test_banking_is_loaded_and_not_refused_with_exactly_the_expected_modules(tmp_path):
+    assert len(stock()) == 2, f"the framework install has no packed market-data and reference-data in {HOME / 'modules'}"
+    mods = [a for p in [*DMODS, *stock()] for a in ("--module", str(p))]
+    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--only-modules", *[a for m in EXPECTED for a in ("--expect-module", m)])
+    log = (tmp_path / "server.log").read_text(errors="replace") if (tmp_path / "server.log").is_file() else ""
+    assert r.returncode == 0, r.stdout + r.stderr + log[-2000:]
+    refused = [line for line in log.splitlines() if "module refused" in line or "refused" in line and "module" in line.lower()]
+    assert not refused, "a module was refused (a stamp of another exec jar?):\n" + "\n".join(refused[:5])
+    for m in EXPECTED:
+        assert m in r.stdout, r.stdout
+
+
+def test_without_banking_the_distribution_is_refused_by_name_not_half_started(tmp_path):
+    """The distribution requires banking: with only the stock modules dropped in, the start stops with the module named (exit 2)."""
+    mods = [a for p in stock() for a in ("--module", str(p))]
+    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--timeout", "90")
+    assert r.returncode == 2
+    assert "banking" in (r.stdout + r.stderr)
