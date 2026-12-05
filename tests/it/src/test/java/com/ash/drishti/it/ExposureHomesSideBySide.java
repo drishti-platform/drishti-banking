@@ -111,7 +111,7 @@ final class ExposureHomesSideBySide {
                 try {
                     JsonNode n = server.get("/api/v1/homes/" + h + "/tables/" + t);
                     n.path("rows").forEach(r -> {
-                        if (!FrameworkParts.isHealthRow(r)) {
+                        if (!HomesSideBySideTest.isHealthRow(r)) {
                             rows.add(r.toString());
                         }
                     });

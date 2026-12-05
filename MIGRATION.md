@@ -135,8 +135,10 @@ framework's reactor is built or named by path. `mvn package` of the root compile
 - **The repository view** (`Roots.view()`, `target/it-view`): links only, the framework's layout with this application in it (site config with
   `distribution/` added, this repository's two modules beside the framework's others, the merged test data, the framework's docs, examples, console,
   tools, lib), for the tests written against "the repository" (ConfigResolution.repository, ModuleHomes.source, the Help centre's files).
-- **Framework names the moved classes read**: the members of `HomesSideBySideTest` and `F2ReadersOnEngineTest` (tagged kernel, still in the framework)
-  copied unchanged into `FrameworkParts`.
+- **The last banking tests of the framework's modules-it** (P8): `PackagedVarGoldenSept29Test`, `…Sept30Test`, `RiskSideBySideCadTest`,
+  `RiskMaxPartsSideBySideTest`, `BehaviourDiffVarTest`, `BehaviourDiffExposureTest`, `VarRouteShapeTest`, `HomesSideBySideTest`,
+  `ExposureHomesOfficialSideBySideTest`, `F2ReadersOnEngineTest`, `OpenBlasBoundTest`, `NoInTreeRefusalLiteralTest` (tagged kernel there by
+  vocabulary) moved here; the members the other tests read come from them directly (no copy).
 - **Settings names**: the harness sets `DRISHTI_MODULE_BANKING_VAR_WINDOW` and `DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED` (the retired
   `DRISHTI_VAR_SCENARIO_WINDOW` / `DRISHTI_VAR_SYSTEM_BASKETS_SEED` refuse a packaged start); the framework's commit `652da28c64` (i9e/phase0) did the same
   and added the guard `tools/test_retired_settings_unset.py`.

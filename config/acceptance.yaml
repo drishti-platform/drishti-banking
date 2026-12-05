@@ -7,6 +7,8 @@ acceptance:
   stack-data:
     var: 167372692
     expected-shortfall: 210131972
+  # the tests that prove them, every one in tests/it (the four of 29 and 30 September, CAD and most parts moved from the framework's
+  # modules-it with the rest, package P8); tests/test_acceptance.py checks that each is there
   tests:
     - PackagedVarGoldenTest
     - PackagedVarGoldenSept29Test

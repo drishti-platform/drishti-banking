@@ -125,7 +125,7 @@ class RiskSpeedCheckTest {
         env.put("DRISHTI_VAR_PRELOAD_PREVIOUS_DATE", "false");
         if (PAGES) {                                                    // the pages that read VaR figures inside Drishti ask the engine
             env.put("DRISHTI_VAR_CONSUMERS_ROUTE", "engine");
-            env.put("DRISHTI_HOMES_ROLES_*", String.join(",", FrameworkParts.HOMES));
+            env.put("DRISHTI_HOMES_ROLES_*", String.join(",", HomesSideBySideTest.HOMES));
         }
         Map<String, Object> settings = new LinkedHashMap<>();
         settings.put("var", Map.of("official", Map.of("on-start", false)));
@@ -392,8 +392,8 @@ class RiskSpeedCheckTest {
         }
         families.put("position", positionPages);
         List<String> homes = new ArrayList<>();
-        for (String h : FrameworkParts.HOMES) {
-            for (String t : FrameworkParts.TABLES) {
+        for (String h : HomesSideBySideTest.HOMES) {
+            for (String t : HomesSideBySideTest.TABLES) {
                 homes.add("/api/v1/homes/" + h + "/tables/" + t);
             }
         }
