@@ -83,8 +83,8 @@ History kept for everything except the three test-data folders (one import commi
 
 ## Still open (for P4 to P8)
 
-- **No build yet.** No root pom, `.mvn/maven.config`, `tools/app.py` or `drishti.banking.yaml`: P4. The module poms still name the framework's parent by relative path.
-- **Risk engine pin.** `drishti.risk.version` (0.2.3), `drishti.risk.home` and `install-risk-engines` are still in the framework's root pom and `packaging/dist`; they move in P4/P8.
+- **Build (P4, done):** root `pom.xml` (parent `drishti-parent` from the framework's SDK repository at the exact `-Drevision` of `.mvn/maven.config`), module poms re-parented to it, `tools/app.py`, `distribution/drishti.banking.yaml`, `tests/test_start.py`, `tests/test_pin.py`.
+- **Risk engine pin (P4, copied here; P8 removes the framework's):** `drishti.risk.version` 0.2.3 and `drishti.risk.home` are in this root pom; `install-risk-engines` is `tools/app.py install-risk-engines`. **P8 must delete from the framework:** `drishti.risk.version` and `drishti.risk.home` (root `pom.xml`, the Drishti Risk comment above them) and the `install-risk-engines` antrun execution with its comment (`packaging/dist/pom.xml`). Not deleted yet.
 - **Shared framework code the moved tools import**: `tools/packgen/common`, `tools/packgen/{childkinds,readme,...}.py`, `tools/loaders/common`, `tools/module_layout.py`, `tools/testenv.py`, `drishti-console/tests/conftest.py` and helper modules
   (`bi_report_helpers.py` and similar) are not copied: the application runs against a framework checkout or install (`DRISHTI_FRAMEWORK`). Tests in `tests/console` and `tests/server/other` that need
   framework fixtures are re-pointed in P5/P7 (P6 decides each kernel-project test).

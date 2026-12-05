@@ -9,8 +9,8 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-**State: package P3 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository exists with its files and
-history; it does not build yet (poms, pack, install, goldens: P4 and P5). The framework still holds its own copy until G-app is green.
+**State: package P4 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository has its files, history and
+build (`python3 tools/app.py build|pack|install|test`, against one exact framework revision, `.mvn/maven.config`); the goldens are P5. The framework still holds its own copy until G-app is green.
 
 ## Layout
 
@@ -19,7 +19,7 @@ history; it does not build yet (poms, pack, install, goldens: P4 and P5). The fr
 | `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
 | `modules/trading-systems/` | the `trading-systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
 | `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge; deleted by the i9f second cut); loaded from an install folder |
-| `distribution/` | `drishti.risk.yaml` (moved as it is); `drishti.banking.yaml` is new work (P4) |
+| `distribution/` | `drishti.risk.yaml` (moved as it is); `drishti.banking.yaml` is the primary distribution |
 | `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples, `acceptance.yaml` (the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
