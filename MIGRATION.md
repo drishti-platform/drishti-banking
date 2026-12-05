@@ -16,7 +16,7 @@ SHA-256 of every moved file, taken from the framework tree before the copy and c
 | List | Files | SHA-256 of the list |
 |---|---|---|
 | `testdata/CHECKSUMS.sha256` (market-risk, trades, counterparty-risk) | 1,215 | `d28501fef33da27ede00430c621ff280d8cfae4ab24320fa550b4818e85ac301` |
-| `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,408 | `890fef514627dbb0397d4917a006ee7418f0de1ef4f99bdcb7e12ab4d539b165` |
+| `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,408 | `e46feba0d774393266084ab360b64a7c32bb011f5f433f5ebc6650945664ecc7` |
 
 Check: `sha256sum -c testdata/CHECKSUMS.sha256 && sha256sum -c checksums/moved-files.sha256` from the repository root, and against the framework tree
 with each path mapped by the table below (the framework paths of the test data are `data/testdata/<folder>/...`). The golden inputs among them: every
@@ -91,3 +91,7 @@ History kept for everything except the three test-data folders (one import commi
 - **The doctor's golden figures** are in `config/acceptance.yaml`; the framework's `tools/doctor.py` and `test_doctor_acceptance.py` still hold them (P9).
 - **Console bridge** (`plugins.dirs`, install step, Elements path `/m/banking/elements`): P7.
 - **docs not moved**: the framework's generic mock-ups (admin-modules, bi-depth, navigation, menus, pivot-fields, ready-upload, virtual-tables, pack-designer, market, world), the stock-module load pages and contracts.
+
+## Fixes after the start test (i9e)
+
+The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML 1.1 key `on:` in `engines/ccr.yaml` and `engines/market-risk.yaml` is quoted (`"on":`), because the module host reads engine files as properties and refused banking at start; and the ten `bi/tables/*.table.yaml` drop `from.connector` (conformance C9: a module binds no connector; the kind's own dataset resolves it). The checksum list and its hash above are updated for these 12 files.
