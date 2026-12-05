@@ -15,7 +15,7 @@ SHA-256 of every moved file, taken from the framework tree before the copy and c
 
 | List | Files | SHA-256 of the list |
 |---|---|---|
-| `testdata/CHECKSUMS.sha256` (market-risk, trades, counterparty-risk) | 1,215 | `d28501fef33da27ede00430c621ff280d8cfae4ab24320fa550b4818e85ac301` |
+| `testdata/CHECKSUMS.sha256` (market-risk, trades, counterparty-risk) | 1,215 | `0c537408c366653c696c9445c91cf846e7c0dd97567a42893ca7838cbb300730` |
 | `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,408 | `e46feba0d774393266084ab360b64a7c32bb011f5f433f5ebc6650945664ecc7` |
 
 Check: `sha256sum -c testdata/CHECKSUMS.sha256 && sha256sum -c checksums/moved-files.sha256` from the repository root, and against the framework tree
@@ -148,3 +148,11 @@ framework's reactor is built or named by path. `mvn package` of the root compile
   `SyntheticHistoryOnEngineTest`, `PackagedPackLifecycleTest`, `PreparedDateTest`, the pom) no longer match `checksums/moved-files.sha256`, which records
   the move; the golden inputs among the listed files (259: route shapes, snapshots, answers, module data, pack samples, edited trades, the VaR golden
   matrix) all still match.
+
+## The SIMM parameter row (i9e P8)
+
+`testdata/counterparty-risk/simm-parameters/simm-parameters.2026-09-30.jsonl.gz` is regenerated from its source, the TOY file
+`modules/banking/java/banking-compute/src/test/resources/simm/simm-toy.yaml` (the generator's rule, `tools/packgen/sensitivity/make_sensitivity_data.py`
+`simm_parameter_rows`: the row's `TEXT` is the file as delivered). Phase 0 R5 changed one comment line of the file (a guide's path) without regenerating
+the row, so the in-tree SIMM (the file, SHA-256 `1aaadcae…`) and the engine (the lake row, `92e0b44c…`) named different parameter sets in
+`PARAMETER_SHA256` while every figure agreed (SimmSideBySideTest). Only that file and its line of `testdata/CHECKSUMS.sha256` changed.

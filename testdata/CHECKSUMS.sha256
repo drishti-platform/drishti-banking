@@ -479,7 +479,7 @@ ff0d35c8e4eca4ea80331f7845dd796fe41c2d9ea3988d1b26574a6751429f1d  testdata/count
 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64  testdata/counterparty-risk/sa-ccr/sa-ccr.2026-09-28.jsonl.gz
 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64  testdata/counterparty-risk/sa-ccr/sa-ccr.2026-09-29.jsonl.gz
 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64  testdata/counterparty-risk/sa-ccr/sa-ccr.2026-09-30.jsonl.gz
-059b52a0e7146aab1edcce766d866c066aea6eb75fe8793d0a35c89a5daed706  testdata/counterparty-risk/simm-parameters/simm-parameters.2026-09-30.jsonl.gz
+fa76429dc4aae7d9ff9f245d083058f3a9fb9336f89ced95995eaa41af13ac4c  testdata/counterparty-risk/simm-parameters/simm-parameters.2026-09-30.jsonl.gz
 efa73db7c4890a4cceaeab9223192e1f7e72661b36e7d77d76a3a0532758bc10  testdata/counterparty-risk/simm/simm.2026-07-08.jsonl.gz
 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64  testdata/counterparty-risk/simm/simm.2026-07-09.jsonl.gz
 9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64  testdata/counterparty-risk/simm/simm.2026-07-10.jsonl.gz
