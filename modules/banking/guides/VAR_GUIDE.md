@@ -31,7 +31,7 @@ Drishti's implementation and the regulatory side; other documents link here. Any
 one table what Drishti receives, what it computes, what it keeps only as a cache and what it records officially. The rest of the guide
 keeps to those four words.
 
-**Related documents:** [REGULATORY_VAR_REPORTING.md](REGULATORY_VAR_REPORTING.md) (the regulatory reports that need VaR) and [OVERSIGHT_LENS.md](../../../docs/architecture/LENSES.md#5-oversight-lens) (what market risk oversight needs, why VaR moved, the proposed Oversight lens). For the proposed market risk cube on this engine (a pivot with correct non-additive totals, sensitivities, FRTB SA and IMA, pre-deal pricing, every data contract), see the design: [MR_CUBE_LENS.md](../../../docs/architecture/LENSES.md#6-mr-cube-lens).
+**Related documents:** [REGULATORY_VAR_REPORTING.md](REGULATORY_VAR_REPORTING.md) (the regulatory reports that need VaR) and OVERSIGHT_LENS.md (what market risk oversight needs, why VaR moved, the proposed Oversight lens). For the proposed market risk cube on this engine (a pivot with correct non-additive totals, sensitivities, FRTB SA and IMA, pre-deal pricing, every data contract), see the design: MR_CUBE_LENS.md.
 
 On 2026-10-26 this guide replaced five documents (this guide's first version, the explorer's page, the data contract `VAR.md`, the
 engine design and the data model); they were deleted (in git at tag v2.9.5). Where a design said otherwise,
@@ -173,7 +173,7 @@ FRTB's liquidity horizons or stressed calibration). Age-weighted and filtered me
 
 In words, with the scope's vector `v` (N values, gains positive) and its scenarios sorted worst first (equal P&Ls, and **near-equal**
 ones within a relative 1e-12 of the vector's largest P&L: the older scenario first, so the VaR date never depends on the last bits of a
-sum, whichever path summed it: [HIGH_PERFORMANCE_NATIVE.md section 6.2](../../../docs/plans/HIGH_PERFORMANCE_NATIVE.md#62-precision-and-parity)).
+sum, whichever path summed it: HIGH_PERFORMANCE_NATIVE.md section 6.2).
 The exact formulas are in [section 18](#18-the-computation).
 
 | Measure | Definition | At N = 509 |
@@ -472,7 +472,7 @@ scope's VaR) with its share and a bar, marginal VaR per million of market value,
 component. **+ basket** on a row adds it to your basket ([section 3.5](#35-construct-your-basket)); the row's own click still drills in.
 By position and by trade, a desk's table has hundreds to thousands of rows: the page reads it as Apache Arrow (61 to 65% fewer
 bytes than JSON, the same table cell for cell); everything else on the page stays JSON. `?tables=json` in the address makes it ask JSON
-([DATA_GUIDE.md › Data formats: JSON Lines is the standard, section 2.6](../../../docs/guides/DATA_GUIDE.md#26-arrow-to-the-browser-where-it-pays)).
+(DATA_GUIDE.md › Data formats: JSON Lines is the standard, section 2.6).
 
 ![The rates desk's contributions: three books, their components adding up to the desk's VaR](../../../docs/guides/img/var/04-contributions.jpg)
 
@@ -573,7 +573,7 @@ basket, so you can save it again. Captures taken of the basket are kept: each st
 and says the basket no longer exists. Official end-of-day records never name a basket. A basket changed by its owner after you opened
 the dialog is not deleted unseen: the dialog says it changed (`409`) and you look again. Administrators manage everyone's baskets in
 **Admin → Ad-hoc scopes** (every owner's, filtered by owner, **Delete** with an optional reason that goes to the audit log and to the
-owner's inbox; [OPERATIONS_GUIDE.md](../../../docs/guides/OPERATIONS_GUIDE.md#126-deleting-peoples-var-baskets)). CLI: `drishti.py var basket-delete <name>`
+owner's inbox; OPERATIONS_GUIDE.md). CLI: `drishti.py var basket-delete <name>`
 (yours), `--owner <user> --reason <text>` (an administrator, anyone's). API: `POST /api/v1/risk/var/basket/sheet` (the checks and figures),
 `GET /api/v1/risk/var/basket/sheet?scope=` (a basket, a system basket's copy or a scope laid into the sheet), `POST /api/v1/risk/var/basket/sheet.xlsx`,
 `POST /api/v1/risk/var/baskets` (save, edit), `DELETE /api/v1/risk/var/baskets/<owner>/<name>` ([section 11](#11-the-api)).
@@ -585,7 +585,7 @@ owner's inbox; [OPERATIONS_GUIDE.md](../../../docs/guides/OPERATIONS_GUIDE.md#12
 ### 3.6 How this number was built
 
 How a VaR figure was built is the **Explain** drawer's tab **Inputs & lineage** (the one Explain of every number,
-[USER_GUIDE.md, "Explain: one for every number"](../../../docs/guides/USER_GUIDE.md#explain-one-for-every-number)): **Explain ›** in the toolbar (or the key
+USER_GUIDE.md, "Explain: one for every number"): **Explain ›** in the toolbar (or the key
 **E**), or a click on the VaR or ES tile, slides the drawer over the right of the screen; **Esc** or **✕** closes it and the focus goes
 back to where it was. It starts under the top bar, so the command line and the bar's menus stay in reach; on a phone it rises from the
 bottom. Its four tabs are the same on every screen: **Formula** (the rank rule with the scope's numbers: N, k, the k-th worst scenario
@@ -751,7 +751,7 @@ horizon and confidence pickers can pass theirs. Only the 1-day horizon is comput
 
 **Fast.** The rows are virtualised (only those in view are in the table, so 509 rows by 60 dates scroll as smoothly as 20). A matrix of
 more than about 4,000 cells travels as Arrow (the browser reads its columns as typed arrays), a small one as JSON
-([DATA_GUIDE.md › Data formats: JSON Lines is the standard, section 6](../../../docs/guides/DATA_GUIDE.md#2-data-formats-json-lines-is-the-standard)).
+(DATA_GUIDE.md › Data formats: JSON Lines is the standard, section 6).
 
 **On a phone** the page is the glance form: the chart (both views, every type), how many of the dates it is in the tail, a
 scenario picker and the details; the full matrix is on a larger screen. Nothing scrolls sideways.
@@ -759,7 +759,7 @@ scenario picker and the details; the full matrix is on a larger screen. Nothing 
 ![The scenario matrix on a 390 px phone: the glance form](../../../docs/tutorials/img/t25/21-scenario-matrix-phone.jpg)
 
 **Editions.** `SMAT` is part of Drishti Risk and Drishti Trading (`commands.words.SMAT: on`); Drishti Market and Drishti World leave it
-out: the command answers `DRS-4023`, `/smat` and `/api/smat/...` answer 404, and no page offers the link ([LENSES.md](../../../docs/guides/ADMIN_GUIDE.md#12-what-a-lens-is)).
+out: the command answers `DRS-4023`, `/smat` and `/api/smat/...` answer 404, and no page offers the link (LENSES.md).
 From the command line: `drishti.py var matrix <id> [--days N] [--by trade] [--csv]` ([section 10](#10-the-command-line)); the API:
 `GET /api/v1/risk/var/matrix` ([section 11.1](#111-the-endpoints)).
 
@@ -844,7 +844,7 @@ pivots. It opens the drawer at Why it moved; the drawer's **Open as a page ›**
 
 In the drawer the same answer has three views (**Waterfall**, **Matrix**: the scope and each child node, the steps across,
 and **Sentences**) with the two dates to compare; it answers any scope the page answers (a node, a portfolio, a basket, an ad-hoc scope), and by default it compares the business date before the newest with the
-newest. The design and its reasoning are in [OVERSIGHT_LENS.md section 4.1](../../../docs/plans/LENSES_PROPOSALS.md#531-ro1-var-change-explanation).
+newest. The design and its reasoning are in OVERSIGHT_LENS.md section 4.1.
 
 **In plain words.** Drishti moves **one thing at a time** from yesterday's state to today's (the corrections to yesterday's data, the
 books that moved, the trades that left, the oldest day leaving the scenario window, the market, the newest day entering it, the new
@@ -1021,7 +1021,7 @@ formula over the state before it and Data, and its ranks), **Drivers** (the engi
 line), `split-amendments` (true), `top` (10), `drivers-max` (2,000 trades per step whose incremental VaR is computed, the largest by their
 share of the state's tail), `cache-minutes` (10: answers are kept, never stored), `cache-mb` (32, weighed in bytes) and `matrix-max` (60
 child nodes). The API: `GET /api/v1/explain?kind=var&scope=…&from=…&to=…&part=why` (`view=matrix` for the Matrix view;
-[API_REFERENCE.md, "Explain"](../../../docs/guides/API_REFERENCE.md#18-explain-any-number)) and `GET /api/v1/risk/var/explain.xlsx` ([section 11.1](#111-the-endpoints)); the
+API_REFERENCE.md, "Explain") and `GET /api/v1/risk/var/explain.xlsx` ([section 11.1](#111-the-endpoints)); the
 same entitlements as the scope's VaR (a scope is resolved as you on each date).
 
 ### 3.12 Parametric VaR beside historical (PVAR)
@@ -1376,7 +1376,7 @@ SP       := whitespace (or, before an operator, a closing ')'; after it, an open
 | Rules and positions | `WHERE:` and `POS:` take whole positions; `TRD:` takes single trades (a position held in part is a *partial* part) |
 | Entitlements | the resolved set is intersected with the trades the viewer may see; the rest are counted (`hidden`). A scope that names `POS`, `TRD`, `CPTY`, `WHERE`, `BASKET`, `CAPTURE` or a `PORT:` of a basket-type system basket is refused (`403 DRS-5002`) unless every resolved trade is at `positions` level for the viewer; `CPTY:` is refused to a viewer who sees `COUNTERPARTY` masked |
 | Warnings | data-quality findings about what was resolved, in `provenance.warnings`: a legal entity's trades outside its `LEGAL` node, a `LEGAL` node holding another entity's trades ([section 5.5](#55-scope-words-by-a-trades-attribute)) |
-| Kind of a scope | `node` (exactly one node term, `LE:` included when its `LEGAL` node exists, a configured word's node too), `position`, `trade` (exactly one id), `portfolio`, `basket`, `capture`, `rule`, `counterparty`, [`legal-entity`](../../../docs/contracts/packs/core.md#example-core-legal-entity) ([contract](../../../docs/contracts/packs/core.md#le-bank-legal-entity-legal-entity)) (one term of that word), else `adhoc` |
+| Kind of a scope | `node` (exactly one node term, `LE:` included when its `LEGAL` node exists, a configured word's node too), `position`, `trade` (exactly one id), `portfolio`, `basket`, `capture`, `rule`, `counterparty`, `legal-entity` (contract) (one term of that word), else `adhoc` |
 | Date | resolved on the request's date: a `CAPTURE:` or a basket of trades holds ids; trades the date does not have are `unknown` |
 
 **Aggregate-only access** ([section 9](#9-who-sees-what-entitlements-and-audit)): a scope that is a node or a hierarchy or rule system basket
@@ -1386,7 +1386,7 @@ treated like `BASKET:`: an aggregate-only viewer cannot probe a stored basket of
 ### 5.4 The position rule language (`WHERE:` and RULE portfolios)
 
 The same grammar in `PositionRule` (Java) and `tools/packgen/var/rules.py` (the generator), so a rule has the same members in both: a
-small part of DEL ([RACHANA_REFERENCE.md › Rachana-EL expressions](../../../docs/guides/RACHANA_REFERENCE.md#rachana-el-expressions)) evaluated over the positions' columns.
+small part of DEL (RACHANA_REFERENCE.md › Rachana-EL expressions) evaluated over the positions' columns.
 
 ```
 rule  := or
@@ -1415,8 +1415,8 @@ Membership of a rule is evaluated per date against that date's positions: the sa
 |---|---|---|
 | `LE:<id>` | **the bank's legal entity (decided 2026-10-25, open question 14):** the trades whose booking `LEGAL_ENTITY` is the entity (`LE:NY` is `LE-NY` too). The `LEGAL` hierarchy rolls up by books; when its node `LEGAL~<id>` misses some of the entity's trades or holds another entity's, the answer is still the trades' entity and the difference is a data-quality warning in `provenance.warnings`. The node, when it exists, gives the scope its children, limit and official history | `LEGAL_ENTITY` of the trade vectors |
 | `CPTY:<id>[,<id>…]` | the trades with that counterparty, across books and positions (compared ignoring case); refused to an aggregate-only viewer and to a viewer who sees `COUNTERPARTY` masked | `COUNTERPARTY` of the trade vectors |
-| `GROUP:<id>` | **PARKED** (product owner, 2026-10-25: fundamentals and VaR only): the trades with any member of a connected group (GLEIF parents) | `counterparty`, [`lei-entity`](../../../docs/contracts/packs/gleif.md#example-gleif-lei-entity) ([contract](../../../docs/contracts/packs/gleif.md#lei-lei-legal-entity-lei-entity)) |
-| `NSET:<id>` | **PARKED**: the trades of a netting set | [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-netting-set) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (`TRADE_IDS`) |
+| `GROUP:<id>` | **PARKED** (product owner, 2026-10-25: fundamentals and VaR only): the trades with any member of a connected group (GLEIF parents) | `counterparty`, `lei-entity` (contract) |
+| `NSET:<id>` | **PARKED**: the trades of a netting set | [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (`TRADE_IDS`) |
 
 ### 5.6 Examples on the test data
 
@@ -1447,7 +1447,7 @@ and hand-picked sets risk management reports on, the same for everyone who may o
 read from a data feed (the `portfolio` kind of earlier releases is gone: a load of a `portfolio` file is refused, saying so): the basket
 store keeps it under the **system scope**, `var/system-baskets/<ID>.json` in the content store, beside people's own baskets
 (`var/baskets/<owner>/`, [section 5.8](#58-baskets)); every version is kept, and an edit on one server is read at the next request on every
-server of a cluster ([DATA_ARCHITECTURE.md section 5](../../../docs/architecture/DATA_ARCHITECTURE.md#5-the-content-store-user-content-every-node-reaches)).
+server of a cluster (DATA_ARCHITECTURE.md section 5).
 Its figures are always the engine's.
 
 | Type | Definition | Becomes the scope | Demo |
@@ -1471,7 +1471,7 @@ Its **VaR limit** is a `var-limit` row of `HIERARCHY` `PORTFOLIO` whose `NODE_ID
 **Who changes them.** Everyone who may open VaR reads every system basket (the System baskets drop-down, key `B`; `PORT <GO>`;
 `GET /api/v1/risk/var/system-baskets`). Creating, editing and retiring one needs the permission **`var:system-baskets`**: a role that
 lists it (Admin → Roles → *Permissions*, or `permissions: [var:system-baskets]` of a configured role,
-[ACCESS_MODEL.md section 19.8](../../../docs/architecture/KERNEL_AND_MODULES.md#198-the-backend)), or an administrator. It is
+ACCESS_MODEL.md section 19.8), or an administrator. It is
 done in the basket sheet itself ([section 3.5](#35-construct-your-basket)): a holder of the permission sees **System basket** under the
 sheet, the basket's fields; *Edit a copy* on a system basket fills them with it. **Save system basket** saves a `basket` from the sheet's
 position and trade columns, a `hierarchy` from its node (or the one node the sheet holds) and a `rule` from its condition; the same id is
@@ -1568,7 +1568,7 @@ A basket of two parts or more is broken down **by part** (`by=part`, the default
 standalone VaR is the part alone inside the basket, its component VaR the part's trades not already in an earlier part, so the components
 add up to the basket's VaR and a trade in two parts counts once. It is a RULE when it is a single rule (the scope starts with `WHERE:` and
 has no ` + `), else a BASKET; private unless you share it read-only with users or roles (*Share read-only with*: each reader sees it
-through their own entitlements). Baskets are stored in the **content store** ([DATA_ARCHITECTURE.md](../../../docs/architecture/DATA_ARCHITECTURE.md#5-the-content-store-user-content-every-node-reaches)) at `var/baskets/<owner>/<name>.json`, so
+through their own entitlements). Baskets are stored in the **content store** (DATA_ARCHITECTURE.md) at `var/baskets/<owner>/<name>.json`, so
 they follow their owner across the servers of a cluster and every version is kept; they are listed in the explorer's *My baskets* drop-down (yours, then those shared with you)
 and opened as `BASKET:<owner>/<name>` or `VAR SCOPE <name> <GO>`. A basket of nodes and rules is **dynamic** (what matches on the date
 you look at); one of ids is **static** (a later date may not hold them: *unknown*). Every save, edit and delete is audited.
@@ -1721,7 +1721,7 @@ feed the regulatory backtest of [section 18.11](#1811-backtesting-for-regulation
 ## 8. What-if and VaR as a kind
 
 The **computed kind** `var-result` of the market-risk pack makes VaR an ordinary kind, served by a reactive connector (`plugin: reactive`,
-[REACTIVE_CONNECTOR.md](../../../docs/connectors/types/reactive/README.md)): by command (`VRES DESK:RATES <GO>`), link (`/v/var-result/DESK:RATES`),
+REACTIVE_CONNECTOR.md): by command (`VRES DESK:RATES <GO>`), link (`/v/var-result/DESK:RATES`),
 the entities and compute APIs, the CLI (`drishti.py compute run var-engine var-result DESK:RATES`), search and the AI tools, with the
 explorer's entitlements (computed as the person asking: their nodes, masks and audit entry; cached per view signature). Names decided
 (open question 12): `var-result`, fields `VAR` with `CONFIDENCE` (never `VAR_99`); the retired kind name `var` is not reused. The
@@ -1730,7 +1730,7 @@ worst scenarios and the vector, and the explorer and the API serve paths and his
 `modules/banking/packs/market-risk/contracts/var-result.contract.yaml` (class `computed`). The **pre-deal what-if** is the same engine's, asked
 through the VaR API (`POST /api/v1/risk/var/what-if`, [section 8.2](#82-the-what-if-the-java-engine)), not a kind.
 
-**Ids.** The id is the scope text. Like every computed id ([ComputeRef](../../../docs/connectors/types/reactive/README.md#reading-a-computed-kind)), a
+**Ids.** The id is the scope text. Like every computed id (ComputeRef), a
 `~` inside it is written `%7E` (`NODE:MGMT%7EDESK-RATES`; prefer `DESK:RATES`, which needs none), `=` `%3D` (a `WHERE:` rule's `==`),
 and parameters ride after a `~` (`DESK:RATES~ccy=EUR`). A scope with a `/` (a basket) is read through the compute API's body,
 not a link.
@@ -1840,7 +1840,7 @@ The design ([section 30](#30-the-design-record)). What-if pricing is not built; 
 systems are built** (the subsection *Intraday updates* below).
 
 **What-if changes.** A sandbox is a person's private what-if: a base scope and a list of changes; only its owner sees or changes it
-([DATA_ARCHITECTURE.md › Reactive connectors, section 4.9](../../../docs/architecture/DATA_ARCHITECTURE.md#49-isolation-two-users-never-see-each-others-answers)).
+(DATA_ARCHITECTURE.md › Reactive connectors, section 4.9).
 
 | Change | How its vector is obtained | Pricing needed |
 |---|---|---|
@@ -1852,18 +1852,18 @@ systems are built** (the subsection *Intraday updates* below).
 
 **Pricing over the scenario days.** The pricer receives the trade, the base market of the business date (assembled by the server as
 AI_GUIDE.md › Server-side pricing: the quant service (proposed), section 7 describes) and the scenario set's market moves, and returns the 509 P&Ls. QLRisk's
-`MarketRiskEngine.scenario_pnl` is the default path ([bi/README.md section 9.2](../../../docs/architecture/ARCHITECTURE.md#298-pricing-engines-planned)),
+`MarketRiskEngine.scenario_pnl` is the default path (bi/README.md section 9.2),
 QuantLib-Java the Java alternative. The pricer's scenario moves must be the **same moves the batch used**; a **reprice check** proves it:
 for a sample of existing trades in the scope the engine reprices them and compares with their stored vectors, and shows the agreement on
 the what-if panel (*parity with the batch: 0.02%*); a scope whose check fails beyond tolerance shows its what-if numbers in amber with
 the reason. For the sandbox the engine returns before and after VaR, ES and limit use; each change's incremental VaR (in the order
 listed, and standalone); the new trade's component VaR in the scope; overlaid distributions; and a waterfall from before to after.
-*Book via write-back…* turns a sandbox's change into a change request ([ARCHITECTURE.md › 31 Collaboration, write-back and approvals](../../../docs/architecture/ARCHITECTURE.md#31-collaboration-write-back-and-approvals)); once applied,
+*Book via write-back…* turns a sandbox's change into a change request (ARCHITECTURE.md › 31 Collaboration, write-back and approvals); once applied,
 the event trigger recomputes the real scopes; the sandbox is left as it was. Without QLRisk declared stable, what-if offers only the
 changes that need no pricing.
 
 **Intraday events.** Overnight vectors describe the morning's positions; the design keeps an **intraday layer** on top of them,
-recomputed on the reactive connectors' triggers ([DATA_ARCHITECTURE.md › Reactive connectors, section 4.7](../../../docs/architecture/DATA_ARCHITECTURE.md#47-triggers-computing-on-events)):
+recomputed on the reactive connectors' triggers (DATA_ARCHITECTURE.md › Reactive connectors, section 4.7):
 
 | Event | Trigger | Effect on the intraday layer |
 |---|---|---|
@@ -1873,11 +1873,11 @@ recomputed on the reactive connectors' triggers ([DATA_ARCHITECTURE.md › React
 | the overnight batch publishes new vectors | `data-version` | the intraday layer of that date is dropped: the batch's vectors include the day's trades |
 
 An event changes the vector of the trade's book and every node above it by (new − old), and every saved basket holding the trade;
-nothing else is recomputed ([DATA_ARCHITECTURE.md › Reactive connectors, section 4.10.2](../../../docs/architecture/DATA_ARCHITECTURE.md#4102-incremental-recompute)). An
+nothing else is recomputed (DATA_ARCHITECTURE.md › Reactive connectors, section 4.10.2). An
 intraday result says which events it includes (`L17:3412`, `trade-kafka p3:182277`) and is labelled *intraday*; the official numbers
 come only from the batch. The submitter of a write-back receives their own change's incremental VaR, computed against the state just
 before their event, under their change id; everyone watching the scope receives the new shared number
-([DATA_ARCHITECTURE.md › Reactive connectors, section 4.9.2](../../../docs/architecture/DATA_ARCHITECTURE.md#492-two-traders-two-amendments-the-same-second)). Until a
+(DATA_ARCHITECTURE.md › Reactive connectors, section 4.9.2). Until a
 pricer is available an amended or booked trade gets no intraday vector (*intraday change not reflected: pricing unavailable*);
 cancellations, which need no pricing, are applied. A trade moved between books moves its vector to another ancestor chain, with no
 repricing.
@@ -1955,7 +1955,7 @@ run.
 A pricing system may publish the same updates to a **PV topic** instead of writing files; the two channels mix on one date, the latest
 `COMPUTED_AT` per trade winning across both. The market-risk pack's connector **`pv-updates`** (plugin `var-pv-stream`, **off by
 default**: `DRISHTI_VAR_PV_STREAM=true`) reads it like the Kafka connector (every partition from the beginning, no consumer group, its
-`bootstrap-servers`, security and `client.*` settings; [KAFKA_CONNECTOR.md section 17](../../../plugins/drishti-plugin-kafka/README.md#the-var-pv-topic-var-pv-stream)).
+`bootstrap-servers`, security and `client.*` settings; KAFKA_CONNECTOR.md section 17).
 
 ```text
 pricing system ──► PV topic (each message's value JSONL text: one or more records; the key not read)
@@ -2097,8 +2097,8 @@ retention; official numbers are kept 7 years ([section 19](#19-official-end-of-d
 
 ## 10. The command line
 
-`drishti.py var …` (`modules/banking/tools/varcli.py`) asks the server's `/api/v1/risk/var` as your token's user ([CLI_REFERENCE.md section 5.12](../../../docs/guides/CLI_REFERENCE.md#var-the-var-engine),
-[CLI_REFERENCE.md](../../../docs/guides/CLI_REFERENCE.md#var-the-var-engine)):
+`drishti.py var …` (`modules/banking/tools/varcli.py`) asks the server's `/api/v1/risk/var` as your token's user (CLI_REFERENCE.md section 5.12,
+CLI_REFERENCE.md):
 
 | Command | Does |
 |---|---|
@@ -2165,7 +2165,7 @@ Drishti Bank                     112,041,646  160,143,809      74.7%    9572
 ### 11.1 The endpoints
 
 Base `/api/v1/risk/var`, JSON, as the caller (security on: the token's user or the console's session;
-[API_REFERENCE.md](../../../docs/guides/API_REFERENCE.md#19-var-engine-apiv1riskvar)). Every scope endpoint takes `scope` and the platform's `asOf=YYYY-MM-DD` (or the
+API_REFERENCE.md). Every scope endpoint takes `scope` and the platform's `asOf=YYYY-MM-DD` (or the
 `X-Drishti-As-Of` header; default, and when later than the newest date with vectors: the newest; a date that is not one run answers
 the date before it, with a warning). Errors are RFC 7807 problems with a `code` ([section 20](#20-validation-errors-and-data-quality)).
 
@@ -2219,7 +2219,7 @@ the date before it, with a warning). Errors are RFC 7807 problems with a `code` 
 | `GET /playground/estimate` | `scope` or `ids`, `asOf`, `ccy`, `set` | the export's choices for the scope: `positions`, `layout`, `columns`, `rows`, `cells`, `formulas`, `bytes`, `size`, `recalc`, `apps`, `refused` (why it cannot be made) |
 | `GET /playground.xlsx` | as `/playground`, and `count` (`100`, `500` the default, `1000`, `10000`, `all`) | the workbook, streamed (`X-Drishti-Positions`, `X-Drishti-Estimated-Bytes`); a size no application opens, or above `playground.export-max-cells`: `400` in words before a byte is sent |
 | `GET /playground/template` | `positions` (10; 1 to 500), `scenarios` (509; 20 to 5,000) | the empty workbook: every formula in place, to paste PVs into and recalculate offline |
-| `GET /explain.xlsx` | `scope`, `from`, `to`, `confidence` | why VaR moved as a workbook of formulas, checked against the engine (the explanation itself: `GET /api/v1/explain?kind=var`, [API_REFERENCE.md, "Explain"](../../../docs/guides/API_REFERENCE.md#18-explain-any-number)) |
+| `GET /explain.xlsx` | `scope`, `from`, `to`, `confidence` | why VaR moved as a workbook of formulas, checked against the engine (the explanation itself: `GET /api/v1/explain?kind=var`, API_REFERENCE.md, "Explain") |
 
 ```
 GET  /api/v1/risk/var/scope?scope=DESK:DESK-RATES               headline, ancestors, backtest summary, provenance
@@ -2317,7 +2317,7 @@ The last answers:
 | `membershipHash` | string | the set's digest ([section 25](#25-one-business-date-in-memory)) |
 | `computedAt` | string | ISO-8601 instant of this answer |
 | `computeMs`, `cache`, `loadedMs` | integer, `hit`/`miss`, integer | time of this answer, cache use, the date's load time |
-| `inputs` | object | every input table's data version on the date (`pnl-vector`, `scenario-pv`, `scenario-set`, `var-limit`), `scenarioSet`, `batchIds`, `positionRules` (the rules' digest): the shared rules' *input tables' versions and batch ids* ([README.md section 11](../../../docs/contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)) |
+| `inputs` | object | every input table's data version on the date (`pnl-vector`, `scenario-pv`, `scenario-set`, `var-limit`), `scenarioSet`, `batchIds`, `positionRules` (the rules' digest): the shared rules' *input tables' versions and batch ids* (README.md section 11) |
 | `rejected`, `rejections` | integer, list | rows of the date rejected at load and the first 20 reasons (`DRS-5201 <trade>: <why>`) |
 | `excluded` | integer | rows of the date left out as not live (status, maturity) |
 | `positionRules` | string | the position rules the date was built with ([section 15.6](#156-positions-derived-by-drishti)) |
@@ -2426,7 +2426,7 @@ the optional fields `PARAMETRIC_VAR`, `PARAMETRIC_ES`, `PARAMETRIC_MU`, `PARAMET
 
 ## 12. Settings
 
-`drishti.var.*` in the engine's own file, `config/engines/var.yaml` (its switch `drishti.engines.var.enabled`; [OPERATIONS_GUIDE.md section 21](../../../docs/guides/ADMIN_GUIDE.md#21-compute-engines-on-or-off)) ([CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishtivar--the-var-engine)), bound
+`drishti.var.*` in the engine's own file, `config/engines/var.yaml` (its switch `drishti.engines.var.enabled`; OPERATIONS_GUIDE.md section 21) (CONFIGURATION.md), bound
 by `VarProperties` (`@ConfigurationProperties("drishti.var")`); `GET /api/v1/risk/var/status` shows the effective values.
 
 | Setting | application.yaml | Default when unset or invalid | Meaning |
@@ -2519,13 +2519,13 @@ VaR needs no compute workers: every figure, the what-if included, is the server'
 | other numbers than this guide's | the lake was built with `--as-of today`: trades matured since 2026-09-30 drop out | rebuild with `--as-of data` |
 
 The server's log names every load, hot file built or reopened, and refusal; `GET /api/v1/risk/var/status` shows what is open and on disk.
-More codes: [OPERATIONS_GUIDE.md](../../../docs/guides/OPERATIONS_GUIDE.md#21-troubleshooting).
+More codes: OPERATIONS_GUIDE.md.
 
 ## Part II · The data contract
 
 ## 14. The contract at a glance
 
-*Contract version 1.5 · 2026-10-27 · Shared rules: [the contracts' README](../../../docs/contracts/README.md).* This part is the data contract of
+*Contract version 1.5 · 2026-10-27 · Shared rules: the contracts' README.* This part is the data contract of
 Drishti's VaR engine: what an upstream risk batch delivers, what Drishti builds from it, and what Drishti answers. Every column, type,
 key and formula was checked against the code and the committed test data on 2026-10-25. Where the designs say otherwise, the code wins
 and the difference is noted (**Design differs**). The shared rules of every contract (the common risk lake, keys, types, dates, signs,
@@ -2571,8 +2571,8 @@ also served as the computed kind `var-result` through a reactive connector; the 
 | The full trade set (9,572 live trades) in the test data, and the 28 system baskets of the pack's seed | Built | §22, §5.7 |
 | An optional "risk position" grouping for viewing (book × product × currency × underlying × maturity quarter) | PLANNED | §15.6 |
 | Tiered memory: each loaded date a memory-mapped local hot file (float32 position rows in hierarchy order, the trades of fungible positions, float64 aggregates; Delta stays float64), the heap holding aggregates, columns and links; history dates opened lazily from their file; rebuilt when the inputs change; cleaned on eviction and shutdown | Built | §26 |
-| The benchmark 1 M trades × 50 dates (`VarTierBenchmark`, opt-in): measured at 100,000 trades × 5 dates, extrapolated | Built (measured locally; the full run is for a server) | [BENCHMARK.md section 5.2](../../../docs/admin/BENCHMARK.md#52-the-tiered-store-vartierbenchmark) |
-| Sharding the hot store across Drishti*net nodes | Built (off by default: the pack's `sharding:` block) | §28, [DATA_ARCHITECTURE.md section 13](../../../docs/architecture/DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built) |
+| The benchmark 1 M trades × 50 dates (`VarTierBenchmark`, opt-in): measured at 100,000 trades × 5 dates, extrapolated | Built (measured locally; the full run is for a server) | BENCHMARK.md section 5.2 |
+| Sharding the hot store across Drishti*net nodes | Built (off by default: the pack's `sharding:` block) | §28, DATA_ARCHITECTURE.md section 13 |
 | The common risk lake (domain `risk`, one connector `risk-store` for every risk pack) | PLANNED (VaR's tables already there) | §15.1 |
 | The computed kind `var-result` (`VRES`, the Java engine through the reactive connector `var-engine`) and the pre-deal what-if (`POST /api/v1/risk/var/what-if`, the same engine: copies of booked trades or scopes, trades priced elsewhere, the stressed window) | Built | §8 |
 | VaR by a trade column (`by=attribute:TRADER_ID`), summed over every trade of the scope, the column's mask honoured | Built | §11.3 |
@@ -2620,12 +2620,12 @@ promotes, and every field's type, is its data contract (each section below links
 
 | Kind | `drishti.var.kinds` key (default) | Lake key (`id`) | Promoted columns (pack.yaml) | Vector columns |
 |---|---|---|---|---|
-| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-vector) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `vector` (`pnl-vector`) | `VECTOR_ID` | 23 ([section 15.2](#152-pnl-vector-one-pl-vector-per-trade)) | `PNL` |
-| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv` (`scenario-pv`) | `SCENARIO_PV_ID` | 24 ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | `SCENARIO_PV` |
-| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario` (`fx-scenario`) | `FX_SCENARIO_ID` | `CURRENCY`, `RATE`, `SCENARIO_SET_ID` | none (`RATES` stays in the document) |
-| [`fx-spot`](../../../docs/contracts/packs/market-data.md#example-market-data-fx-spot) ([contract](../../../docs/contracts/packs/market-data.md#fx-fx-spot-rate-fx-spot)) (market-data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
-| [`scenario-set`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-set) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set` (`scenario-set`) | `SCENARIO_SET_ID` | none | none |
-| [`var-limit`](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `limit` (`var-limit`) | `LIMIT_ID` | `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY` | none |
+| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `vector` (`pnl-vector`) | `VECTOR_ID` | 23 ([section 15.2](#152-pnl-vector-one-pl-vector-per-trade)) | `PNL` |
+| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv` (`scenario-pv`) | `SCENARIO_PV_ID` | 24 ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | `SCENARIO_PV` |
+| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario` (`fx-scenario`) | `FX_SCENARIO_ID` | `CURRENCY`, `RATE`, `SCENARIO_SET_ID` | none (`RATES` stays in the document) |
+| `fx-spot` (contract) (market-data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
+| [`scenario-set`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set` (`scenario-set`) | `SCENARIO_SET_ID` | none | none |
+| [`var-limit`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `limit` (`var-limit`) | `LIMIT_ID` | `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY` | none |
 | `position` (served, not stored) | `position` (`position`) | `POSITION_ID` | (the `var-positions` connector) | none |
 
 The connector's layout in the market-risk pack (`modules/banking/packs/market-risk/pack.yaml`):
@@ -2658,10 +2658,10 @@ keeps its Delta log and its removed files 7 years (`delta.logRetentionDuration` 
 server (`drishti.var.official.retention-years`, 7). Lake maintenance (`lake maintain`, Admin → Lakes) never vacuums a file nor deletes
 a business date of those domains younger than 7 years, whatever a table's settings say: a lower `vacuum-hours` or `keep-business-days`
 is raised (61,368 hours; 1,827 business days) and the run says so (`retention-floor`); a lake's `retain-years:` changes it per domain
-([OPERATIONS_GUIDE.md](../../../docs/guides/OPERATIONS_GUIDE.md#16-lake-maintenance-and-scheduling)). The connector only reads, and never vacuums.
+(OPERATIONS_GUIDE.md). The connector only reads, and never vacuums.
 
 **The common risk lake (planned).** The VaR tables are already in domain `risk` behind `risk-store`. Every risk pack reads
-the same lake through that one connector ([README.md section 2](../../../docs/contracts/README.md#2-the-common-risk-lake)); nothing changes for
+the same lake through that one connector (README.md section 2); nothing changes for
 VaR's tables.
 
 ### 15.2 `pnl-vector`: one P&L vector per trade
@@ -2675,7 +2675,7 @@ positions may send one row per position, its `TRADE_ID` the position's id (an OT
 The engine reads a field as a column when the table keeps it promoted (`LEGAL_ENTITY`, `DESK` and `TT_BOOK` must be, or the load
 fails); some it reads only for the checks of section 20; the rest are kept for people, links and audit.
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`pnl-vector.contract.yaml`](../packs/market-risk/contracts/pnl-vector.contract.yaml), published as [PNLV: `pnl-vector`](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-vector).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`pnl-vector.contract.yaml`](../packs/market-risk/contracts/pnl-vector.contract.yaml), published as [PNLV: `pnl-vector`](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 `POSITION_ID` and `INSTRUMENT_ID` are not delivered: the engine derives them; an upstream value is not read. A per-risk-class
 split (`PNL_BY_RISK_CLASS`, `{IR, FX, CR, EQ, CO}` vectors adding up to `PNL`) is designed and not built.
@@ -2689,7 +2689,7 @@ not live, it is left out (counted as `excluded`); a wrong length, a null or NaN,
 rejected (`DRS-5201`, counted and listed in the provenance); otherwise it gets its position and joins the store. A null `PNL` is a
 **failed** row: counted (`provenance.failed`), never taken as zero.
 
-**The vector** ([README.md section 8](../../../docs/contracts/README.md#8-vectors-and-other-arrays)):
+**The vector** (README.md section 8):
 
 | Property | Contract |
 |---|---|
@@ -2710,7 +2710,7 @@ sets refuse the stress set alone.
 
 **The page.** `SSET HS-509` shows the set's facts (business date, number of days, window, horizon, revaluation, batch), a paged grid of every scenario day with its index *i* (0 is the oldest: the position in every vector of the date), a note that every vector of the date is in this order, and the FX scenarios of the set as links.
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`scenario-set.contract.yaml`](../packs/market-risk/contracts/scenario-set.contract.yaml), published as [SSET: `scenario-set`](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-set).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`scenario-set.contract.yaml`](../packs/market-risk/contracts/scenario-set.contract.yaml), published as [SSET: `scenario-set`](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 Scenario days are business days of the USNY calendar (`tools/packgen/var/make_var_data.py`, `business_days`). The set is itself dated,
 so the meaning of index *i* is never ambiguous: each date moves the window by one day (the oldest scenario day drops out, the newest
@@ -2819,7 +2819,7 @@ built: a node's backtest reads its official `HYPO_PNL`; any other scope replays 
 | Restatement | rewrite the whole date (`lake build` replaces a business date); `RESTATEMENT` + 1; a new `BATCH_ID` |
 | Intraday | the changed trades only, appended (`lake build --mode append`), `RUN_KIND: INTRADAY`, each batch its own `BATCH_ID` and a later `COMPUTED_AT`, the morning run's scenario set; applied on the loaded date without a reload ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)) |
 
-**Sequence**, following the shared delivery rules ([README.md section 9](../../../docs/contracts/README.md#9-delivery-writing-a-business-date)):
+**Sequence**, following the shared delivery rules (README.md section 9):
 
 ```
  upstream batch                                   Drishti
@@ -2848,7 +2848,7 @@ capture is taken again with the next result version; the earlier one is kept. Ti
 day*) reads the table at that instant, within the 7 years kept.
 
 **A date deleted from the lake.** `drishti.py lake delete` removes whole business dates from a table
-([DATA_LAKE_GUIDE.md section 5.8](../../../docs/guides/DATA_LAKE_GUIDE.md#58-delete-business-dates)) and sends the data-load signal with status `deleted`. For an
+(DATA_LAKE_GUIDE.md section 5.8) and sends the data-load signal with status `deleted`. For an
 input kind (`pnl-vector`, `scenario-pv`, `scenario-set`, `fx-scenario`, `var-limit`) or `trade`, the engine drops the date at once, as a
 reload does (its book, hot file, reporting currencies, cached answers; audited `var-reload`, *scenario-pv of the date was deleted from the
 lake*), and captures nothing. What a request then sees:
@@ -2898,7 +2898,7 @@ plus `CURRENCY`, `BASE_PV` and the valuation dates.
 
 **The page.** `SPV <id>` shows the position or trade (linked), its currency, base PV and scenario set, a chart of the P&L (PV minus base PV, in the position's own currency) and one of the PV under each scenario day, and a paged grid (index *i*, scenario day, PV, P&L); the links lead to the scenario set and the position.
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`scenario-pv.contract.yaml`](../packs/market-risk/contracts/scenario-pv.contract.yaml), published as [SPV: `scenario-pv`](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`scenario-pv.contract.yaml`](../packs/market-risk/contracts/scenario-pv.contract.yaml), published as [SPV: `scenario-pv`](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 **What the load checks** (each a rejected row, counted and listed in `provenance.rejections`, never padded): a `null` or `NaN` in
 `SCENARIO_PV` is a **scenario that failed to price**: `DRS-5206 <trade>: 1 scenario failed to price: 312 (2025-11-21); the trade is not
@@ -2923,7 +2923,7 @@ read when a date loads, not watched.
 
 **The page.** `FXS FXS-EUR-HS-509` shows the currency, quote and today's rate, a chart of the rate under each scenario day (the x axis is the scenario set's `SCENARIO_DATES`, read through the set's link), a paged grid (index *i*, scenario day, rate, change against today's rate in percent) and a link to its scenario set.
 
-**Fields and example of `fx-scenario`.** Every field is its data contract, [`fx-scenario.contract.yaml`](../packs/market-risk/contracts/fx-scenario.contract.yaml), published as [FXS: `fx-scenario`](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario).
+**Fields and example of `fx-scenario`.** Every field is its data contract, [`fx-scenario.contract.yaml`](../packs/market-risk/contracts/fx-scenario.contract.yaml), published as [FXS: `fx-scenario`](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 **On the test data.** The Endur trades (1,339: 1,089 USD, 246 EUR, 4 CAD) come as scenario PVs: a factor-model move,
 valued in the trade's currency (`tools/packgen/var/scenario_fx.py`). A USD trade's P&L from its scenario PVs is its P&L
@@ -3153,7 +3153,7 @@ present it must say the same (`DRS-5208`). **The currency caveat:** scenario PVs
 currency with each scenario's FX (section 15.11); a P&L vector's conversion is approximate, since the currency move inside the trade is
 already folded into the vector, so `inputsBySystem.<system>.tradesWithoutPv` counts the records that limit multi-currency exactness.
 
-**Loading production position-level scenario PVs.** The fields are the contract's ([`scenario-pv.contract.yaml`](../packs/market-risk/contracts/scenario-pv.contract.yaml)); which of them the engine reads, what each missing one does, the files, the load, the two dates Why it moved needs and the checks are the runbook [DATA_LAKE_GUIDE.md 16.1](../../../docs/guides/DATA_LAKE_GUIDE.md#161-production-position-level-scenario-pvs-for-var-explain-and-why-it-moved). **One form and one grain per system per date** (`DRS-5210`), and a position under two nodes of a hierarchy is one record per node, its id `<position>@<level value>` (the demo: `POS-BOOK-RATES-1~XCH-BOND_FUTURE-AUD-01@DIV-MARKETS/LL-0010`). Pin it with `drishti.var.inputs`: `ENDUR: {form: pv, grain: position}` and the same for each system; `make_var_data.py --inputs-config` prints the demo's.
+**Loading production position-level scenario PVs.** The fields are the contract's ([`scenario-pv.contract.yaml`](../packs/market-risk/contracts/scenario-pv.contract.yaml)); which of them the engine reads, what each missing one does, the files, the load, the two dates Why it moved needs and the checks are the runbook DATA_LAKE_GUIDE.md 16.1. **One form and one grain per system per date** (`DRS-5210`), and a position under two nodes of a hierarchy is one record per node, its id `<position>@<level value>` (the demo: `POS-BOOK-RATES-1~XCH-BOND_FUTURE-AUD-01@DIV-MARKETS/LL-0010`). Pin it with `drishti.var.inputs`: `ENDUR: {form: pv, grain: position}` and the same for each system; `make_var_data.py --inputs-config` prints the demo's.
 
 **Visibility.** Every answer's provenance carries `inputsBySystem`: per source system on the date, `form`, `grain`, `rows`,
 `decidedBy` (*record fields*, or *record fields, agreeing with the pin pv, position*) and `tradesWithoutPv`; `GET /api/v1/risk/var/status`
@@ -3324,10 +3324,10 @@ server; `VarHierarchyApiTest` a fourth tree, the words and the limits.
 **Grain:** one row per node with a limit and business date. **Key:** `LIMIT_ID` = `VL-<NODE_ID>`. **Row count:** 157 in the test data
 (41: the 43 nodes of LL but two letter-desk nodes left without one; the 88 MGMT and LEGAL nodes; the 28 system baskets, hierarchy
 `PORTFOLIO`, `NODE_ID` the system basket's id: every VaR limit lives here, with its currency, decision 8 of
-[DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes)). Read for the hierarchies whose `limits` names the kind
+DATA_ARCHITECTURE.md section 12). Read for the hierarchies whose `limits` names the kind
 (`drishti.var.kinds.limit`, `var-limit`) and for the system baskets (`HIERARCHY` `PORTFOLIO`); JSON Lines, one row a line.
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`var-limit.contract.yaml`](../packs/market-risk/contracts/var-limit.contract.yaml), published as [VLIM: `var-limit`](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`var-limit.contract.yaml`](../packs/market-risk/contracts/var-limit.contract.yaml), published as [VLIM: `var-limit`](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 **A row and its node.** `NODE_ID` is the id the engine builds from the promoted columns (`MGMT~DESK-RATES`, `LL~LL-0003/DESK-RATES`):
 the bank's own desk, legal-entity or letter code, one to one. A row whose node is not on the date is told apart:
@@ -3353,7 +3353,7 @@ not this kind: it is the risk model's P&L, shown beside these two as the **risk-
 **Grain:** one row per desk (and its legal entity) per business date. **Key:** `DESK_PNL_ID` = `DPNL-<DESK_ID>-<BUSINESS_DATE>`.
 **Row count:** 2,600 in the test data (10 desks × 260 business days to 2026-09-30). JSON Lines, one row a line.
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`desk-pnl.contract.yaml`](../packs/market-risk/contracts/desk-pnl.contract.yaml), published as [DPNL: `desk-pnl`](../../../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md#example-market-risk-desk-pnl).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`desk-pnl.contract.yaml`](../packs/market-risk/contracts/desk-pnl.contract.yaml), published as [DPNL: `desk-pnl`](../../../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/market-risk.md).
 
 **On the test data** (`tools/packgen/var/desk_pnl.py`, generated by `make_var_data.py`): a desk's risk-theoretical P&L of a date is its
 scenario P&L of the scenario day before it (today's trades under that day's move: the official record's convention); the hypothetical
@@ -3373,10 +3373,10 @@ those columns. Positions are derived from those rows, not from the trade master:
 | `trade` (ENDUR, CALYPSO, MUREX connectors; TRD) | `TRADE_ID` | the generator (the batch's copy of each trade); the pages' links | live trades, status, maturity, book, signed quantity, product and currency, version; the security id a bank's batch copies |
 | `desk` (core pack; DESK) | `DESK_ID`, `BOOKS[].ID` | generator | book → desk, desk → legal entity, desk names; the hierarchies |
 | `book` (BOOK) | `TT_BOOK` | pages (links) | |
-| [`legal-entity`](../../../docs/contracts/packs/core.md#example-core-legal-entity) ([contract](../../../docs/contracts/packs/core.md#le-bank-legal-entity-legal-entity)) (LE) | `LEGAL_ENTITY` | generator (via desks); pages | `LE:` reads the trades' own `LEGAL_ENTITY` ([section 5.5](#55-scope-words-by-a-trades-attribute)) |
-| [`trade-valuation`](../../../docs/contracts/packs/market-risk.md#example-market-risk-trade-valuation) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (TVAL) | `VALUATION_ID` = `TVAL-<TRADE_ID>` | generator | `MTM` → `PV` |
+| `legal-entity` (contract) (LE) | `LEGAL_ENTITY` | generator (via desks); pages | `LE:` reads the trades' own `LEGAL_ENTITY` ([section 5.5](#55-scope-words-by-a-trades-attribute)) |
+| [`trade-valuation`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (TVAL) | `VALUATION_ID` = `TVAL-<TRADE_ID>` | generator | `MTM` → `PV` |
 | `counterparty` (CPTY) | `COUNTERPARTY` | pages (links) | `CPTY:` reads the trades' own `COUNTERPARTY` |
-| [`lei-entity`](../../../docs/contracts/packs/gleif.md#example-gleif-lei-entity) ([contract](../../../docs/contracts/packs/gleif.md#lei-lei-legal-entity-lei-entity)) (LEI), `netting-set` (NSET) | `LEI`, `NETTING_SET` | `GROUP:` and `NSET:` scopes (parked) | |
+| `lei-entity` (contract) (LEI), `netting-set` (NSET) | `LEI`, `NETTING_SET` | `GROUP:` and `NSET:` scopes (parked) | |
 
 Positions link to trades (`graph.fields.TRADE_IDS` → `trade`); the explorer links each trade row to `TRD:<id>` and each node to its
 `NODE:` scope.
@@ -3385,7 +3385,7 @@ Positions link to trades (`graph.fields.TRADE_IDS` → `trade`); the explorer li
 
 | Convention | Rule |
 |---|---|
-| P&L sign | gain positive, loss negative ([README.md section 7](../../../docs/contracts/README.md#7-currencies-units-and-signs)) |
+| P&L sign | gain positive, loss negative (README.md section 7) |
 | VaR, ES | **reported as positive numbers** for a loss (VaR = −(k-th worst P&L)); a scope whose k-th worst scenario is a gain has a **negative** VaR, shown as such |
 | Component VaR | signed: a hedge has a negative component; components add up to the scope's VaR |
 | Currency | USD for every vector and every figure (`REPORTING_CCY`); no FX conversion in the engine |
@@ -3513,9 +3513,9 @@ the sources already send (P&L vectors or scenario PVs, [section 15](#15-inputs-f
 
 **Sums for any scope come first.** A scope's 10-day vector is the windowed sum of its **1-day vector**, which the engine sums from the
 position rows (the hot file's float32 rows in float64, or a node's float64 aggregate) in the fixed reduction order
-([CLUSTER_GUIDE.md section 6.7](../../../docs/guides/CLUSTER_GUIDE.md#15-sizing-memory-cpu-and-disk)). The windowing is a fixed left-to-right sum of ten values, so
+(CLUSTER_GUIDE.md section 6.7). The windowing is a fixed left-to-right sum of ten values, so
 a node's 10-day vector is **equal to the bit** whatever the shards and threads that summed its 1-day vector
-([DATA_ARCHITECTURE.md section 13](../../../docs/architecture/DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): the partials stay the 1-day vectors, never windows). **Tested:**
+(DATA_ARCHITECTURE.md section 13: the partials stay the 1-day vectors, never windows). **Tested:**
 `VarLensTest` (√10 equals the 1-day VaR and ES × √10 exactly at every confidence; the windows by hand on `1, 2, … 14` give `55, 65, 75,
 85, 95`; 509 → 500, 250 → 241; the ranks; ES; components adding up; the 10-day vector of four scopes the same bits on 1, 2, 3, 8 and 24
 threads), `ShardAssemblyTest` (23 scopes over six shards, three held and three through an owner: the 10-day vectors, VaR and ES
@@ -3638,10 +3638,10 @@ through the same feed and the same contracts as the normal set ([section 15](#15
 
 | Input | The normal set | The stress set |
 |---|---|---|
-| [`scenario-set`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-set) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | one row, e.g. `HS-509`: the date's recent days | one more row, its own `SCENARIO_SET_ID` (`HS-STRESS-2008`), **`SET_TYPE: STRESS`**, `SCENARIO_DATES` the stress period's days in date order; optionally `SYNTHETIC: true` and a `DESCRIPTION` |
-| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) (preferred) | each trade's (or position's) PVs under the normal scenarios, in its own currency, with its base PV | the same trade's PVs under the **stress** scenarios, the **same base PV** (one valuation today), `SCENARIO_SET_ID` the stress set's |
-| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-vector) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) (accepted) | each trade's P&L vector in USD | its P&L vector under the stress scenarios, `SCENARIO_SET_ID` the stress set's |
-| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | each currency's rate today and under each normal scenario | each currency's rates under each **stress** scenario, `SCENARIO_SET_ID` the stress set's |
+| [`scenario-set`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | one row, e.g. `HS-509`: the date's recent days | one more row, its own `SCENARIO_SET_ID` (`HS-STRESS-2008`), **`SET_TYPE: STRESS`**, `SCENARIO_DATES` the stress period's days in date order; optionally `SYNTHETIC: true` and a `DESCRIPTION` |
+| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) (preferred) | each trade's (or position's) PVs under the normal scenarios, in its own currency, with its base PV | the same trade's PVs under the **stress** scenarios, the **same base PV** (one valuation today), `SCENARIO_SET_ID` the stress set's |
+| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) (accepted) | each trade's P&L vector in USD | its P&L vector under the stress scenarios, `SCENARIO_SET_ID` the stress set's |
+| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | each currency's rate today and under each normal scenario | each currency's rates under each **stress** scenario, `SCENARIO_SET_ID` the stress set's |
 
 The rows sit in the same tables: the engine tells them apart by `SCENARIO_SET_ID` (so the connector must promote that column, as the
 market-risk pack does), and a set is the stress set when its `SET_TYPE` is `STRESS` or, when it does not say, when its id starts with
@@ -3700,7 +3700,7 @@ this date* (`404`, `DRS-1001`); its normal VaR is unaffected.
 | The CLI | `drishti.py var show BANK --stressed`, `--stressed --horizon 10d --method sum`; `parts`, `path`, `history`, `tree` take `--stressed` too |
 | VRES | `VRES BANK~set=stressed` (`SET` in the result) |
 
-**Configuration** ([CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishtivarstress)):
+**Configuration** (CONFIGURATION.md):
 
 | Key | Default | What it does |
 |---|---|---|
@@ -3857,7 +3857,7 @@ VaR itself always uses the stress set the date holds.
 
 **From the command line:** `drishti.py var stress-window BANK` (the analysis as text), `--propose --first 2007-11-30 --note "..."`, `--proposals` (it is decided in the queue: `drishti.py approvals approve stress-window SWP-000001`) ([section 10](#10-the-command-line)).
 
-**The API** (every endpoint in [API_REFERENCE.md](../../../docs/guides/API_REFERENCE.md)):
+**The API** (every endpoint in API_REFERENCE.md):
 
 | Call | What |
 |---|---|
@@ -3870,7 +3870,7 @@ A date without long-history rows answers `404` in words; a node without a row `4
 20 days or longer than the history `400`; a row whose dates and values differ in length, or whose dates do not increase, `400`. A date
 without a stress set still answers (no current window, said in `currentNote`).
 
-**Configuration** ([CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishtivarstress-window)):
+**Configuration** (CONFIGURATION.md):
 
 | Key | Default | What it does |
 |---|---|---|
@@ -4063,7 +4063,7 @@ the setting's other value. The stressed set, the window and the reporting curren
 Parametric tab: named `PMu`, `PSigma`, `PZ` = `NORM.S.INV(PConfidence)`, `PEsFactor`, `PVaR`, `PES` beside the engine's with checks, a row
 a scenario, a row a position; recalculated by LibreOffice it equals the engine to the cent).
 
-**Settings** (`drishti.var.parametric.*` in `config/engines/var.yaml`; [CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md)): `enabled` (true; off:
+**Settings** (`drishti.var.parametric.*` in `config/engines/var.yaml`; CONFIGURATION.md): `enabled` (true; off:
 no block, the toggle shows a notice, the playground's Parametric tab and `parametric=true` are refused in words), `weighting` (`equal` or `ewma`), `lambda` (0.94),
 `horizon-rule` (`lens` or `square-root-of-time`), `curve-points` (121), `matrix-max-parts` (60), `show-curve` (true). Not in the official
 end-of-day records (a capture keeps it on demand).
@@ -4121,7 +4121,7 @@ diversification  = Σ standalone VaRᵢ − VaR(v)
 (z·cov/σ alone adds up to z·σ). Parts that do not partition the scope (a selection) do not add up. For nodes and groups (no size) the
 marginal is shown *per +1% of the part*, `0.01 × component VaRᵢ`. The **correlation matrix** of up to `matrix-max-parts` (60) parts is
 `C = XᵀX` with X the centred N × k matrix (`X_ji = √w_j·(p_ij − μᵢ)`), one `dgemm` through the BLAS seam
-([HIGH_PERFORMANCE_NATIVE.md](../../../docs/plans/HIGH_PERFORMANCE_NATIVE.md)), `R_il = C_il / √(C_ii·C_ll)`, `σ² = Σ C` returned as a
+(HIGH_PERFORMANCE_NATIVE.md), `R_il = C_il / √(C_ii·C_ll)`, `σ² = Σ C` returned as a
 check; beyond 60 parts the largest by |component VaR|, `truncated: true`. The components never come from the matrix: each is one `ddot` of
 its centred vector with the scope's, in index order, so the figures never depend on which BLAS answered.
 
@@ -4199,7 +4199,7 @@ The node history ([section 7](#7-history-and-backtesting), mode `official`) read
 `GET /captures?scope=<a node>` lists the node's official captures (a date's latest result version each) beside people's, for a viewer
 who sees every node. The backtest of a record counts exceptions over the official history up to the day before plus the day
 (`exceptions250`, `light`). Captures remain the only stored copy of a computed figure
-([README.md section 11](../../../docs/contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)). These are the numbers of record:
+(README.md section 11). These are the numbers of record:
 each can be recomputed from its inputs (the same vectors, the same engine version) at any later date.
 
 **Published official results.** Each official capture run is also appended to
@@ -4266,7 +4266,7 @@ No vectors and no trade or position rows are published; the capture itself keeps
 **In BI.** The published table is also the read-only kind `var-official` (`VOFF`) of the market-risk pack, served by the Delta
 connector `var-results` for BI and other readers (still no engine reads it; the guard allows only a read-only connector of computed
 kinds). The sample report **Market risk: VaR** (`modules/banking/bi/reports/market-risk-var.report.yaml`, model `market-risk-var`;
-[TABLES_AND_MODELS.md](../../../docs/guides/bi/TABLES_AND_MODELS.md)) shows the bank's VaR and ES, VaR by desk and by legal entity, the bank and a desk over time, and every node
+TABLES_AND_MODELS.md) shows the bank's VaR and ES, VaR by desk and by legal entity, the bank and a desk over time, and every node
 with its limit use, from the latest result version of each date; it never adds VaRs across nodes.
 
 ## 20. Validation, errors and data quality
@@ -4406,7 +4406,7 @@ The stress results stay stored (one per desk and scenario, `STR`, with a positiv
 derived, not stored: `stress-scenario-pnl` (`SSPNL`, connector `mr-derived` of the market-risk pack) adds the desks' results of one
 scenario once per business date: the bank's P&L, the number of desks, the worst desk, each desk's limit use and the breaches. The
 stress-scenario page shows it in two panels, **Bank P&L under this scenario** and **Desks under this scenario**
-([DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes) section 13). It does not touch VaR: `VAR BANK` on 2026-09-30 stays
+(DATA_ARCHITECTURE.md section 12 section 13). It does not touch VaR: `VAR BANK` on 2026-09-30 stays
 112,041,646.
 
 ![SCN SCN-COVID2020: the bank's P&L under the scenario, the desks' results added, and each desk with its limit use](../../../docs/guides/img/computed/04-stress-scenario.jpg)
@@ -4442,12 +4442,12 @@ The kinds, on the newest date (each of the other two dates has the same files):
 
 | Kind | Folder files | Dated | Documents on 2026-09-30 | Bytes (gzip), 2026-09-30 |
 |---|---|---|---|---|
-| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-vector) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `pnl-vector-<date>.tar`: `pnl-vector/<date>/cob.part-001.jsonl.gz` … `part-010` | 2026-09-28 to 2026-09-30 | **8,233** trades (CALYPSO 4,155, MUREX 4,078; all `ok`), every vector 509 values (the Endur trades moved to `scenario-pv`) | 13,451,636 |
-| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv-<date>.tar`: `scenario-pv/<date>/cob.part-001.jsonl.gz` … `part-003` | 2026-09-28 to 2026-09-30 | **1,339** Endur trades (USD 1,089, EUR 246, CAD 4), 509 scenario PVs and a base PV each, in cents of the trade's currency ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | 2,770,923 |
-| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario.tar`: `fx-scenario/<date>/cob.jsonl.gz` | 2026-09-28 to 2026-09-30 | 6 currencies (AUD, CAD, CHF, EUR, GBP, JPY): today's `fx-spot` mid and 509 scenario rates moved by the factor model's FX factors | 16,315 |
-| [`scenario-set`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-set) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set.tar`: `scenario-set/<date>/cob.jsonl.gz` | 2026-09-28 to 2026-09-30 | 1 (`HS-509`, 2024-09-17 to 2026-09-29) | 1,399 |
+| [`pnl-vector`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `pnl-vector-<date>.tar`: `pnl-vector/<date>/cob.part-001.jsonl.gz` … `part-010` | 2026-09-28 to 2026-09-30 | **8,233** trades (CALYPSO 4,155, MUREX 4,078; all `ok`), every vector 509 values (the Endur trades moved to `scenario-pv`) | 13,451,636 |
+| [`scenario-pv`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv-<date>.tar`: `scenario-pv/<date>/cob.part-001.jsonl.gz` … `part-003` | 2026-09-28 to 2026-09-30 | **1,339** Endur trades (USD 1,089, EUR 246, CAD 4), 509 scenario PVs and a base PV each, in cents of the trade's currency ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | 2,770,923 |
+| [`fx-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario.tar`: `fx-scenario/<date>/cob.jsonl.gz` | 2026-09-28 to 2026-09-30 | 6 currencies (AUD, CAD, CHF, EUR, GBP, JPY): today's `fx-spot` mid and 509 scenario rates moved by the factor model's FX factors | 16,315 |
+| [`scenario-set`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set.tar`: `scenario-set/<date>/cob.jsonl.gz` | 2026-09-28 to 2026-09-30 | 1 (`HS-509`, 2024-09-17 to 2026-09-29) | 1,399 |
 | `portfolio` | `portfolio.<date>.jsonl.gz` | 2026-09-28 to 2026-09-30 | **28** definitions | 1,643 |
-| [`var-limit`](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `var-limit.<date>.jsonl.gz` | 2026-09-28 to 2026-09-30 | **157** limits | 1,858 |
+| [`var-limit`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `var-limit.<date>.jsonl.gz` | 2026-09-28 to 2026-09-30 | **157** limits | 1,858 |
 
 The data's 30 books hold every live trade of the date (9,572; open question 1), over 10 desks and 4 legal entities (`LE-FRA`, `LE-LDN`,
 `LE-NY`, `LE-TKY`). The rules derive 7,984 positions. The 28 portfolios: one HIERARCHY portfolio per desk (`PF-<DESK>-DESK`, 10)
@@ -4572,7 +4572,7 @@ table and charts, VaR and ES history, bank to desk to book to position, any ad-h
 first class. Its principles: vectors, not prices; one engine for every scope (a hierarchy node is only a scope that happens to be
 precomputed); additive where it can be, honest where it cannot (P&L vectors and ES contributions add up, VaR does not: the screens show
 diversification); every number reproducible (each result carries its stamp: input versions, scenario set, method, engine,
-[DATA_ARCHITECTURE.md › Reactive connectors, section 4.8](../../../docs/architecture/DATA_ARCHITECTURE.md#48-point-in-time-stamping-ordering-and-idempotence)); entitled
+DATA_ARCHITECTURE.md › Reactive connectors, section 4.8); entitled
 as the viewer; packs stay declarative.
 
 | Part | Implementation |
@@ -4586,7 +4586,7 @@ as the viewer; packs stay declarative.
 **The compute boundary.** Base VaR is sums of stored vectors and measures over the sums, in the server's JVM on a bounded pool
 (`drishti.module.banking.var.threads`). The heavy work that needs Python or a pricer (what-if pricing over the scenarios, intraday repricing:
 [section 8.4](#84-what-if-pricing-and-intraday-recomputes)) is a separate request of whole trades to price, which the compute
-workers of [README.md](../../../docs/guides/bi/README.md) serve: any number of workers (their count is configuration, never
+workers of README.md serve: any number of workers (their count is configuration, never
 code), one trade or a batch each, the 509 values each returns joining as a vector. Nothing in the engine assumes one worker or calls
 one in its request path. Moving gigabytes of vectors into a Python worker for every query would be too slow; every VaR figure is the
 server's.
@@ -4951,14 +4951,14 @@ year of business dates is about 800 GB of hot files on local NVMe disk (3.14 GB 
 **Sizing.** The heap holds the dates in memory times their heap each, plus the skeleton and caches; the page
 cache holds what is read of their hot files. At 1,000,000 positions `-Xmx6g` held two dates and 200 users (heap after GC 2.4 GB);
 add about 1.2 GB of `-Xmx` a further date kept open ([section 27.1](#271-bytes-per-date),
-[BENCHMARK.md section 4.8](../../../docs/admin/BENCHMARK.md#48-1000000-positions-the-heap-and-what-the-formula-missed)).
+BENCHMARK.md section 4.8).
 
 ### 26.9 Faster paths and their precision (planned)
 
 A Java 25 build will use accelerated implementations automatically (memory-mapped access through `MemorySegment`, SIMD sums, BLAS through
 OpenBLAS for many scopes at once) where their needs are met, and a Java 21 build today's code; a native mode setting (auto or off)
-chooses ([HIGH_PERFORMANCE_NATIVE.md section 2.8](../../../docs/plans/HIGH_PERFORMANCE_NATIVE.md#28-two-builds-one-code-base-the-baseline-and-the-accelerated-path-side-by-side)).
-Every faster path must give today's answers ([section 6.2 of that document](../../../docs/plans/HIGH_PERFORMANCE_NATIVE.md#62-precision-and-parity)):
+chooses (HIGH_PERFORMANCE_NATIVE.md section 2.8).
+Every faster path must give today's answers (section 6.2 of that document):
 
 - **SIMD sums: bit-exact** against a plain-Java twin that adds in the same order;
 - **BLAS:** each scenario total within a **relative 10⁻¹²** of today's (twelve significant digits; on a total of 100 million, a
@@ -4975,9 +4975,9 @@ precision (float32, section 26.6) is the larger term, and a float64 hot file is 
 
 Every measurement of the VaR engine (the tiered store and the heap tier, a date's first open, the cost per request, the 200,000-position
 run on one server and a three-node cluster) and the extrapolations to 2.3M and 10M positions, with the design's reference bank, are in
-[BENCHMARK.md](../../../docs/admin/BENCHMARK.md) sections [4](../../../docs/admin/BENCHMARK.md#4-the-200000-position-var-and-cluster-run),
-[5](../../../docs/admin/BENCHMARK.md#5-var-the-store-a-dates-first-open-and-the-cost-per-request) and
-[12](../../../docs/admin/BENCHMARK.md#12-scaling-fits-and-extrapolation-to-23m-and-10m-positions). What a date holds:
+BENCHMARK.md sections 4,
+5 and
+12. What a date holds:
 
 ### 27.1 Bytes per date
 
@@ -5012,7 +5012,7 @@ H_date ≈ H_book × (1 + currency books built ahead + the stress book) + about 
 
 T trades, P positions, B books, K cells, N nodes, S scenarios, C trade currencies a node. At T = P = 1,000,000, N = 27,024, B + K =
 130,000, S = 509, C = 1: 244 MB + 360 MB + 110 MB + about 25 MB of names + 2 MB of runs + 30 MB ≈ **0.77 GB a book**. **Confirmed
-by the 1,000,000-position benchmark** (single server, Java 21, G1, `-Xmx6g`; [BENCHMARK.md section 4.8](../../../docs/admin/BENCHMARK.md#48-1000000-positions-the-heap-and-what-the-formula-missed)):
+by the 1,000,000-position benchmark** (single server, Java 21, G1, `-Xmx6g`; BENCHMARK.md section 4.8):
 the two dates took 0.58 and 0.86 GB of heap after GC, **0.72 GB a date on average**; the heap after GC was 0.77 GB at start, 2.2 GB with
 both dates open and 2.4 GB after 200 users, and the resident memory 6.9 GB with both dates open (11.2 GB after the users, the page cache
 of the two mapped hot files included). So **`-Xmx6g` serves 1,000,000 positions with two dates in use**; each further date kept open adds
@@ -5022,7 +5022,7 @@ aggregates. The rest of the heap is the columns and ids (`108·T + 136·P` and `
 `P·S·4 + Q·S·4 + A·S·8 + N·C·(S+1)·8 + about 120·T` a book (2.9 GB at 1,000,000).
 
 These formulas, term by term, with the heap to set, the RAM, the disk by folder and the settings for your own sizes, are in the planner
-workbook ([CLUSTER_GUIDE.md section 9.7](../../../docs/guides/CLUSTER_GUIDE.md#155-the-sizing-planner)).
+workbook (CLUSTER_GUIDE.md section 9.7).
 
 A memory budget applies to the heap tier (`drishti.var.memory-budget-mb`: float64 rows, 8 bytes a value); a date over it answers
 `503 DRS-5204`. The mapped tier's rows are bounded by the disk (a hard limit) and the page cache (advisory), section 26.8; its heap by
@@ -5149,13 +5149,13 @@ rows in order:
 
 **Cost.** CPU is unchanged (the same decode, spread over threads, plus one copy of each row into a chunk, about 4 KB a 509-value row);
 wall time for the read falls with the threads until the load's own thread, which takes the rows into the intake and the spill, is the
-limit (measured: [BENCHMARK.md section 5.4](../../../docs/admin/BENCHMARK.md#54-a-dates-first-open)). A date of more positions has more row groups, and the read keeps every thread busy up to `threads`; memory beyond the
+limit (measured: BENCHMARK.md section 5.4). A date of more positions has more row groups, and the read keeps every thread busy up to `threads`; memory beyond the
 buffer does not grow with the date. Several dates loading at once (`drishti.var.load-threads`, 2) each have their own decoders.
 
 ### 27a.7 Cost per request
 
 P is the scope's positions, T its trades, S the scenarios (509), N the date's trades. Measured at 50,000 positions and extrapolated to
-2.3M: [BENCHMARK.md section 5.5](../../../docs/admin/BENCHMARK.md#55-the-cost-per-request).
+2.3M: BENCHMARK.md section 5.5.
 
 | Answer | Work |
 |---|---|
@@ -5168,11 +5168,11 @@ Scope membership itself adds nothing that grows with the date: a position costs 
 
 ## 28. Sharding across Drishti\*net
 
-Deploying a sharded cluster (owners and coordinators per role, shard sizes, zones, drains, failure timings): [CLUSTER_GUIDE.md](../../../docs/guides/CLUSTER_GUIDE.md).
+Deploying a sharded cluster (owners and coordinators per role, shard sizes, zones, drains, failure timings): CLUSTER_GUIDE.md.
 
 **Off by default.** With no `sharding:` block in the market-risk pack and no `drishti.var.sharding.enabled`, every server holds whole dates
 as in sections 25 to 27. Switched on, a date's rows are spread over the Drishti\*net members (how it is built:
-[DATA_ARCHITECTURE.md section 13](../../../docs/architecture/DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built)). In short:
+DATA_ARCHITECTURE.md section 13). In short:
 
 - **A shard map per date**: the date's rows counted per legal entity and desk (columns only, no vector), cut into contiguous ranges near
   `target-shard-mb` (a desk never split), the same on every member that reads the same data (`ShardMap`).
@@ -5205,11 +5205,11 @@ two shards would break this, so such a date is refused (`422 DRS-5217`) rather t
 
 **Operating it**: switching it on, how many shards and where (`target-shard-mb`, `replicas`, `coordinator-only`, `zone-tag`), the
 hand-over timings, stopping a member safely with a drain, and what each failure looks like and what to do are in
-[DATA_ARCHITECTURE.md, VaR sharding for operators](../../../docs/architecture/DATA_ARCHITECTURE.md#14-var-sharding-for-operators); every setting
-with its default is in [CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md).
+DATA_ARCHITECTURE.md, VaR sharding for operators; every setting
+with its default is in CONFIGURATION.md.
 
 The shard books are hot files too: caches, rebuilt from the lake, under the same disk budget ([section 26](#26-the-tiered-memory-and-the-hot-file)).
-What sharding costs and gives on one machine is measured in [BENCHMARK.md section 4](../../../docs/admin/BENCHMARK.md#4-the-200000-position-var-and-cluster-run).
+What sharding costs and gives on one machine is measured in BENCHMARK.md section 4.
 
 ## 29. The P&L vector in the lake
 
@@ -5314,7 +5314,7 @@ record.
 
 **The explorer as a Sutra (not built).** The design made the explorer an ordinary Sutra of the market-risk pack built from UI kit
 fragments, reading the reactive kinds through `source:` with `params:`
-([DATA_ARCHITECTURE.md › Reactive connectors, section 4.12](../../../docs/architecture/DATA_ARCHITECTURE.md#412-one-screen-many-connectors)), with new fragments (a
+(DATA_ARCHITECTURE.md › Reactive connectors, section 4.12), with new fragments (a
 distribution histogram with marked lines, a sorted-tail chart, a hierarchy tree with measures). Three static mock-ups were made (the
 explorer, the what-if panel, the write-back review with its recompute status), shared with the product owner and kept outside the
 repository; the explorer was built as a console page from the first. On a phone the design made the hierarchy a drop-down; the
@@ -5350,7 +5350,7 @@ wholly inside, so 8,420 leaves are summed (about 34 MB, about 10 ms); the stamp 
 | V3 | baskets, entitlements by node (`positions`, `aggregate`), audit entries, official numbers; captures (new, product owner 2026-10-24). Accepted: an aggregate-only viewer sees a division's numbers and never a position; every answer is audited | built |
 | *VaR complete* parts 1 and 2 | retired stored kinds, derived positions, official captures and their publication, 7-year retention (part 1); the tiered memory, the benchmark, the computed kind, the what-if, `drishti.py var` (part 2) | built |
 | V4 | what-if: sandboxes, unwind and linear scaling, the reprice check; pricing through QLRisk if its API is stable; the QuantLib-Java parity. Accepted: a sandbox removing three trades matches the scope minus those trades exactly; with QLRisk, a new swap's incremental VaR in under 3 s | partly: copies of booked trades and vectors priced elsewhere ([section 8.2](#82-the-what-if-the-java-engine)); pricing planned ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)) |
-| V5 | intraday: `write-back` and `data-version` triggers, the intraday layer, per-event impacts, pushes ([ARCHITECTURE.md › 31.7 The applied event, triggers and viewers](../../../docs/architecture/ARCHITECTURE.md#317-the-applied-event-triggers-and-viewers)). Accepted: two traders' amendments to one book: each sees their own impact, both see one shared number stamped with both events | planned |
+| V5 | intraday: `write-back` and `data-version` triggers, the intraday layer, per-event impacts, pushes (ARCHITECTURE.md › 31.7 The applied event, triggers and viewers). Accepted: two traders' amendments to one book: each sees their own impact, both see one shared number stamped with both events | planned |
 | V6 | scale: sharding across Drishti\*net, the targets measured on a real server. Accepted: the measured numbers published; any target missed has a stated reason and plan | the hot store built (part 2); sharding built ([section 28](#28-sharding-across-drishtinet)) |
 
 **Tests.** The design asked for: additivity (a scope's vector equals the sum of its trades'; node vectors equal their children's sums);
@@ -5399,11 +5399,11 @@ Everything in this list is **design, not built**; the plan row that builds it is
 | VaR by risk type (`PNL_BY_RISK_CLASS` vectors and the diversification line) | gap G6 of [REGULATORY_VAR_REPORTING.md](REGULATORY_VAR_REPORTING.md#45-var-by-risk-type-and-diversification) |
 | What-if **pricing** of amended or new trades over the scenarios through QLRisk, only when its API is declared stable, with the reprice check, *Book via write-back…* and the QuantLib-Java alternative | V4, [section 8.4](#84-what-if-pricing-and-intraday-recomputes); QLRisk pre-deal is proposed |
 | Intraday recomputes from **write-backs** and per-event impacts (the intraday updates from files and Kafka are built) | V5, section 8.4 |
-| The full 1 M × 50 benchmark on a real server; the 2.3M-position figures are extrapolated | V6, [BENCHMARK.md sections 5.2 and 12](../../../docs/admin/BENCHMARK.md#52-the-tiered-store-vartierbenchmark) |
+| The full 1 M × 50 benchmark on a real server; the 2.3M-position figures are extrapolated | V6, BENCHMARK.md sections 5.2 and 12 |
 | The lake layout at bank scale: the sort by hierarchy, the partition by scenario set, file and row-group sizes, `BYTE_STREAM_SPLIT` + ZSTD | open question 7, [section 29.2](#292-the-layout-the-design-chose-and-what-is-built) |
 | Age-weighted and filtered methods; ES backtests (Acerbi–Székely) | [section 18.3](#183-decomposition-of-a-scope-into-parts), [section 18.4](#184-history-and-backtest) |
 | The batch's due time and completeness rule; the load checks still not made | open question 4, [section 20.3](#203-what-the-load-checks) |
-| An optional *risk position* grouping for viewing; cubes and the overnight precomputation | [section 30](#30-the-design-record); the market risk cube in [MR_CUBE_LENS.md](../../../docs/architecture/LENSES.md#6-mr-cube-lens) |
+| An optional *risk position* grouping for viewing; cubes and the overnight precomputation | [section 30](#30-the-design-record); the market risk cube in MR_CUBE_LENS.md |
 | The common risk lake for every risk pack; the scope words `GROUP:` and `NSET:` | parked, [section 15.1](#151-where-they-live) |
 
 Built since this list was first written: regulatory backtesting, period statistics and the report framework with its pilot pack
@@ -5427,20 +5427,20 @@ annual report's trading VaR table (built); the US needs 10-day VaR and stressed 
 | Where | Status | What it shows of VaR |
 |---|---|---|
 | **The full product** (no edition) | built | the VaR explorer (`VAR BANK <GO>`, [section 3](#3-the-explorer-screen-by-screen)) with the Horizon, Confidence, ES and Reporting currency pickers; the position and portfolio pages; the computed kind `VRES` and the what-if under the basket's sheet; the scenario matrix `SMAT`; the official records (`VOFF`); BI's VaR datasets; the API and the CLI |
-| **Drishti Risk** (edition `risk`, risk managers) | built | the same engine and commands (`VAR`, `VRES`, `VOFF`, `VLIM`, `PORT`, `POS`, `PNLV`, `SPV`, `FXS`, `SSET`, `SMAT`); the three landings: the Risk desk's VaR and ES tiles, the backtest and VaR by desk with limit use; the command landing's VaR chips and baskets; the risk map's hierarchy with VaR and limit use per node ([LENSES.md](../../../docs/guides/ADMIN_GUIDE.md#161-drishti-risk), [RISK_LENS.md](../../../docs/architecture/LENSES.md#12-what-it-answers-today)) |
-| **Drishti Trading** (edition `trading`, traders and desk heads) | built | "my book's" VaR, path and contributions; VaR limits; `SMAT`; the **new-trade check** from one VaR what-if and one pre-deal check ([TRADING_LENS.md](../../../docs/architecture/LENSES.md#222-the-new-trade-check)); no `SPV`, `FXS`, `SSET` or `VOFF` |
+| **Drishti Risk** (edition `risk`, risk managers) | built | the same engine and commands (`VAR`, `VRES`, `VOFF`, `VLIM`, `PORT`, `POS`, `PNLV`, `SPV`, `FXS`, `SSET`, `SMAT`); the three landings: the Risk desk's VaR and ES tiles, the backtest and VaR by desk with limit use; the command landing's VaR chips and baskets; the risk map's hierarchy with VaR and limit use per node (LENSES.md, RISK_LENS.md) |
+| **Drishti Trading** (edition `trading`, traders and desk heads) | built | "my book's" VaR, path and contributions; VaR limits; `SMAT`; the **new-trade check** from one VaR what-if and one pre-deal check (TRADING_LENS.md); no `SPV`, `FXS`, `SSET` or `VOFF` |
 | **Drishti Market** and **Drishti World** | built | no VaR (`VAR` and `SMAT` off) |
-| A phone | built | the explorer's phone layout ([section 3.8](#38-on-a-phone)); the configured phone tiers are a design ([MOBILE_DISPLAY.md](../../../docs/guides/BUILD_GUIDE.md#32-designing-for-phones)) |
-| **Oversight**, **CRO** and **CIO** lenses; the **market risk cube** | design, not built | why VaR moved, breaches and escalation, the committee pack ([OVERSIGHT_LENS.md](../../../docs/architecture/LENSES.md#5-oversight-lens)); the CRO's VaR against risk appetite ([CRO_LENS.md](../../../docs/architecture/LENSES.md#8-cro-lens)); the CIO's view of whether the risk data behind VaR is on time and trustworthy: the 7am risk-ready time, official captures, the hot files' disk ([CIO_LENS.md](../../../docs/architecture/LENSES.md#9-cio-lens)); a pivot with correct non-additive VaR totals ([MR_CUBE_LENS.md](../../../docs/architecture/LENSES.md#6-mr-cube-lens)) |
+| A phone | built | the explorer's phone layout ([section 3.8](#38-on-a-phone)); the configured phone tiers are a design (MOBILE_DISPLAY.md) |
+| **Oversight**, **CRO** and **CIO** lenses; the **market risk cube** | design, not built | why VaR moved, breaches and escalation, the committee pack (OVERSIGHT_LENS.md); the CRO's VaR against risk appetite (CRO_LENS.md); the CIO's view of whether the risk data behind VaR is on time and trustworthy: the 7am risk-ready time, official captures, the hot files' disk (CIO_LENS.md); a pivot with correct non-additive VaR totals (MR_CUBE_LENS.md) |
 
 Under every edition the engine is the same: any scope, any currency, intraday, official records, the what-if, the API and the CLI. The
 lens gaps that concern VaR (stressed VaR on the landings, horizon and confidence there, backtesting on the bank's P&L, why it moved) are
-listed in [RISK_LENS.md section 5](../../../docs/plans/LENSES_PROPOSALS.md#13-gaps-and-proposals) and
-[TRADING_LENS.md section 5](../../../docs/plans/LENSES_PROPOSALS.md#23-gaps-and-proposals).
+listed in RISK_LENS.md section 5 and
+TRADING_LENS.md section 5.
 
 ## 34. Configuration keys
 
-Every key is in the one configuration document, [CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishtivar--the-var-engine) (generated and
+Every key is in the one configuration document, CONFIGURATION.md (generated and
 checked; also in the console under Help → Configuration); [section 12](#12-settings) of this guide explains each with its effect on
 the figures. By purpose:
 
@@ -5462,11 +5462,11 @@ the figures. By purpose:
 
 ## 35. Measured performance
 
-Every VaR measurement is in [BENCHMARK.md](../../../docs/admin/BENCHMARK.md): the 200,000-position run on one server and a three-node sharded cluster
-with 50, 100 and 200 users, Java 21 and 25, G1 and ZGC ([section 4](../../../docs/admin/BENCHMARK.md#4-the-200000-position-var-and-cluster-run)); the
-store, a date's first open and the cost per request ([section 5](../../../docs/admin/BENCHMARK.md#5-var-the-store-a-dates-first-open-and-the-cost-per-request));
-the loaders ([section 7](../../../docs/admin/BENCHMARK.md#7-the-loaders)); and the extrapolations to 2.3M and 10M positions
-([section 12](../../../docs/admin/BENCHMARK.md#12-scaling-fits-and-extrapolation-to-23m-and-10m-positions)).
+Every VaR measurement is in BENCHMARK.md: the 200,000-position run on one server and a three-node sharded cluster
+with 50, 100 and 200 users, Java 21 and 25, G1 and ZGC (section 4); the
+store, a date's first open and the cost per request (section 5);
+the loaders (section 7); and the extrapolations to 2.3M and 10M positions
+(section 12).
 
 ## 36. VaR data: every dataset the engine reads
 
@@ -5477,7 +5477,7 @@ dates to the latest business days when it is built, so a file dated 2026-09-30 a
 
 <!-- The block below is generated by tools/docs/guide_data.py from tools/docs/guide_data.yaml: edit the spec, not the block. -->
 <!-- guide-data:begin var -->
-Each dataset: what it is for, whether it is required and where its sample lives, linked to its data contract and its example ([how to read these tables](../../../docs/contracts/README.md#17-the-data-tables-of-the-guides)). How files are named, dated and loaded: [DATA_LAKE_GUIDE.md](../../../docs/guides/DATA_LAKE_GUIDE.md#5-routing-business-dates-modes-repeats-and-undo).
+Each dataset: what it is for, whether it is required and where its sample lives, linked to its data contract and its example (how to read these tables). How files are named, dated and loaded: DATA_LAKE_GUIDE.md.
 
 ### 36.1 At a glance
 
@@ -5506,7 +5506,7 @@ length (509 in the sample); the engine uses the newest `drishti.module.banking.v
 - **`SCENARIO_DATES`:** strictly increasing; the newest N are the window. Every vector names its set in `SCENARIO_SET_ID`.
 
 - **Data contract:** [`scenario-set`](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set) (SSET), key `SCENARIO_SET_ID`; 13 fields, 10 required; the file [`scenario-set.contract.yaml`](../packs/market-risk/contracts/scenario-set.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-set) (files `data/testdata/market-risk/scenario-set/scenario-set.tar`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/scenario-set/scenario-set.tar`).
 
 ### 36.3 `scenario-pv`: scenario PVs per trade (preferred)
 
@@ -5520,7 +5520,7 @@ so a trade's position is known without reading the trade itself.
 - **`BATCH_ID`, `RESTATEMENT`, `RUN_KIND`:** which run produced it; a restatement replaces the earlier row.
 
 - **Data contract:** [`scenario-pv`](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv) (SPV), key `SCENARIO_PV_ID`; 40 fields, 28 required; the file [`scenario-pv.contract.yaml`](../packs/market-risk/contracts/scenario-pv.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv) (files `data/testdata/market-risk/scenario-pv/scenario-pv-*.tar`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/scenario-pv/scenario-pv-*.tar`).
 
 ### 36.4 `pnl-vector`: P&L vectors per trade (accepted)
 
@@ -5542,7 +5542,7 @@ One row per currency per business date: the currency's rate (`QUOTE`, USD per on
 derives the same rates from `fx-spot` history of each scenario day.
 
 - **Data contract:** [`fx-scenario`](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario) (FXS), key `FX_SCENARIO_ID`; 9 fields, 9 required; the file [`fx-scenario.contract.yaml`](../packs/market-risk/contracts/fx-scenario.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario) (files `data/testdata/market-risk/fx-scenario/fx-scenario.tar`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/fx-scenario/fx-scenario.tar`).
 
 ### 36.6 `fx-spot`: FX history
 
@@ -5550,8 +5550,8 @@ Market data: each currency pair's quote today and its recent history (`HISTORY`)
 Reporting currency picker), for today's conversion, and to derive scenario FX when `fx-scenario` is not supplied. It is read, never
 watched: a change during the day does not recompute VaR.
 
-- **Data contract:** [`fx-spot`](../../../docs/contracts/packs/market-data.md#fx-fx-spot-rate-fx-spot) (FX), key `PAIR`; 11 fields, 11 required; the file [`fx-spot.contract.yaml`](../../market-data/packs/market-data/contracts/fx-spot.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-data.md#example-market-data-fx-spot) (files `data/testdata/market-data/fx-spot/fx-spot.*.jsonl.gz`).
+- **Data contract:** `fx-spot` (FX), key `PAIR`; 11 fields, 11 required; the file `fx-spot.contract.yaml`.
+- **Example:** a real record of the test data (files `data/testdata/market-data/fx-spot/fx-spot.*.jsonl.gz`).
 
 ### 36.7 `var-limit`: VaR limits
 
@@ -5560,7 +5560,7 @@ own horizon and confidence (the screen says *not comparable* otherwise). A syste
 whose `NODE_ID` is the basket's id ([5.7](#57-system-baskets)): the system baskets themselves are kept in Drishti, not data.
 
 - **Data contract:** [`var-limit`](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit) (VLIM), key `LIMIT_ID`; 10 fields, 7 required; the file [`var-limit.contract.yaml`](../packs/market-risk/contracts/var-limit.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit) (files `data/testdata/market-risk/var-limit/var-limit.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/var-limit/var-limit.*.jsonl.gz`).
 
 ### 36.8 `desk-pnl`: actual and hypothetical P&L for backtesting
 
@@ -5568,7 +5568,7 @@ Each desk's real P&L per day, from finance: **actual** (with intraday trading an
 and fees. The backtest compares each day's VaR with these to count exceptions and set the traffic-light zone (Backtest ›).
 
 - **Data contract:** [`desk-pnl`](../../../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl) (DPNL), key `DESK_PNL_ID`; 10 fields, 8 required; the file [`desk-pnl.contract.yaml`](../packs/market-risk/contracts/desk-pnl.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-desk-pnl) (files `data/testdata/market-risk/desk-pnl/desk-pnl.tar`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/desk-pnl/desk-pnl.tar`).
 
 ### 36.9 `pnl-history`: the long history of each node
 
@@ -5576,7 +5576,7 @@ A node's P&L over many years (`HISTORY_DATES`, `PNL`), e.g. from 2007, so a stre
 drawn. The sample's history is synthetic (`SYNTHETIC: true`), anchored to the stress set and HS-509.
 
 - **Data contract:** [`pnl-history`](../../../docs/contracts/packs/market-risk.md#pnlh-long-history-pl-of-a-hierarchy-node-stress-window-selection-pnl-history) (PNLH), key `HISTORY_ID`; 16 fields, 10 required; the file [`pnl-history.contract.yaml`](../packs/market-risk/contracts/pnl-history.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-history) (files `data/testdata/market-risk/pnl-history/pnl-history.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/pnl-history/pnl-history.*.jsonl.gz`).
 
 ### 36.10 `trade-valuation`: each trade's value today
 
@@ -5584,7 +5584,7 @@ The trade's MTM today with its attributes (desk, portfolio, counterparty, nettin
 What-if; not needed for the VaR number itself, which comes from the vectors.
 
 - **Data contract:** [`trade-valuation`](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation) (TVAL), key `VALUATION_ID`; 21 fields, 17 required; the file [`trade-valuation.contract.yaml`](../packs/market-risk/contracts/trade-valuation.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md#example-market-risk-trade-valuation) (files `data/testdata/market-risk/trade-valuation/trade-valuation.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/trade-valuation/trade-valuation.*.jsonl.gz`).
 
 ### 36.11 The trades: `trade_murex`, `trade_endur`, `trade_calypso`
 
@@ -5594,7 +5594,7 @@ columns), but every position links to its trade, and hierarchies may be built fr
 fields; a real trade also carries its `LEGS` and `EVENTS` (cash flows, fixings).
 
 - **Data contract:** [`trade`](../../../docs/contracts/packs/trading.md#trd-trade-trade) (TRD), key `TRADE_ID`; 48 fields, 25 required; the file [`trade.contract.yaml`](../../trading-systems/packs/trading/contracts/trade.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/trading.md#example-trades-murex) (files `data/testdata/trades/murex/trade_murex.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/trading.md) (files `data/testdata/trades/murex/trade_murex.*.jsonl.gz`).
 <!-- guide-data:end -->
 
 ### 36.14 From an input row to a position
@@ -5659,7 +5659,7 @@ About 1 h 30 min in all; each part can be done on its own day.
 
 ### Before you start
 
-- [Tutorial 1, Part A](../../../docs/tutorials/01-first-15-minutes.md#part-a--install-start-and-look-around) done: a server and console you can build, start and stop.
+- Tutorial 1, Part A done: a server and console you can build, start and stop.
 - The market-risk pack loaded (it is in the quick-start packs).
 - For the command-line steps: `DRISHTI_SERVER=http://localhost:18480` and `DRISHTI_TOKEN=...` (My account → API tokens), or `--user`
   with sign-in off. The outputs below were captured as the user `rita` with sign-in off.
@@ -5745,9 +5745,9 @@ VAR BANK  ·  Drishti Bank  ·  node  ·  2026-09-30
 
 ![VAR BANK: the hierarchy with every node's VaR and limit bar, the six tiles, the P&L path](../../../docs/tutorials/img/t25/01-bank.jpg)
 
-**What it reads.** The market-risk pack's connector `risk-store` keeps the P&L vector as a `list<double>` column of the [`pnl-vector`](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-vector) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector))
+**What it reads.** The market-risk pack's connector `risk-store` keeps the P&L vector as a `list<double>` column of the [`pnl-vector`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector))
 table, and the trades a batch sends as **scenario PVs** in their own currency as the `list<double>` column `SCENARIO_PV` of
-the [`scenario-pv`](../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) table, with each currency's scenario FX in [`fx-scenario`](../../../docs/contracts/packs/market-risk.md#example-market-risk-fx-scenario) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) (`modules/banking/packs/market-risk/pack.yaml`):
+the [`scenario-pv`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) table, with each currency's scenario FX in [`fx-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) (`modules/banking/packs/market-risk/pack.yaml`):
 
 ```yaml
 connectors:
@@ -6121,7 +6121,7 @@ VAR PORT:PF-RATES-TOP3  ·  Rates top three  ·  portfolio  ·  2026-09-30
 Without the permission the import answers `403` *… does not hold the permission var:system-baskets*.
 
 **In YAML.** There is no YAML home for system baskets: the file above is only a way in (and `export` a way out). Their VaR limit is a
-row of [`var-limit`](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit) of hierarchy `PORTFOLIO` whose `NODE_ID` is the basket's id; the
+row of [`var-limit`](../../../docs/contracts/packs/market-risk.md) of hierarchy `PORTFOLIO` whose `NODE_ID` is the basket's id; the
 permission is a role's `permissions:` list:
 
 ```yaml
@@ -6448,7 +6448,7 @@ hierarchies:
 
 A node is every distinct path of the rows' values (`MGMT~DESK-RATES`, `LL~LL-0011`, `LL~LL-0011/DESK-RATES`), named by its reference
 entity when there is one (the desk `DESK-RATES` is *Rates · Swaps and options*), its limit a row of
-[`var-limit`](../../../docs/contracts/packs/market-risk.md#example-market-risk-var-limit) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))
+[`var-limit`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))
 (one row per node, USD), and LL's word names a node in any scope (`LL:LL-0011`). Every VaR limit lives in `var-limit`, with its
 currency: MGMT's, LEGAL's, LL's and each system basket's (a row of hierarchy `PORTFOLIO`).
 
@@ -7108,14 +7108,14 @@ connector's `lake` must then name `data/iceberg`); `drishti.py var intraday --lo
   data contract (Part II), sizing for a bank of a million trades and the benchmark (Part III), troubleshooting.
 - Back to Delta, and the official results on Iceberg: [tutorial 16, Part E](../../../docs/tutorials/23-the-risk-lake-on-iceberg.md).
 - Load your own batch: the columns are in [VAR_GUIDE.md section 15](VAR_GUIDE.md#15-inputs-from-upstream-engines); send the data-load
-  signal ([tutorial 12](../../../docs/tutorials/16-load-your-own-data-into-a-new-lake.md)) and the date is reloaded and captured officially.
-- Put a computed VaR on your own screen: a Sutra panel can read `var-result` like [tutorial 19, Part C](../../../docs/tutorials/25-computed-panels.md)'s computed panels.
+  signal (tutorial 12) and the date is reloaded and captured officially.
+- Put a computed VaR on your own screen: a Sutra panel can read `var-result` like tutorial 19, Part C's computed panels.
 - [VAR_GUIDE.md section 3.12](VAR_GUIDE.md#312-parametric-var-beside-historical-pvar) (the screen) and
   [section 18.15](VAR_GUIDE.md#1815-parametric-var-and-es-a-cross-check) (the method, EWMA, the 10-day lens, the decomposition).
 - [PARAMETRIC_VAR.md](VAR_GUIDE.md): the design, the worked example and the open questions.
-- [API_REFERENCE.md, VaR engine](../../../docs/guides/API_REFERENCE.md#19-var-engine-apiv1riskvar): the `parametric` block, `parametric=false`, `matrix=true`,
-  `measure=parametric`; [CLI_REFERENCE.md, var](../../../docs/guides/CLI_REFERENCE.md#var-the-var-engine): `--no-parametric`, `--matrix`, `--measure`.
-- [The pivot tutorial, Part C](../../../docs/guides/bi/PIVOT_SCALE_AND_CUBES.md#part-c--the-mr-cube-desks-by-risk-class-with-the-right-totals): the MR cube.
+- API_REFERENCE.md, VaR engine: the `parametric` block, `parametric=false`, `matrix=true`,
+  `measure=parametric`; CLI_REFERENCE.md, var: `--no-parametric`, `--matrix`, `--measure`.
+- The pivot tutorial, Part C: the MR cube.
 
 ### If something goes wrong
 
@@ -7124,7 +7124,7 @@ connector's `lake` must then name `data/iceberg`); `drishti.py var intraday --lo
 | *no P&L vectors in any connector* | build the lake (step 1); is the market-risk pack loaded? |
 | other numbers than these | you built the lake with `--as-of today`: trades matured since 2026-09-30 drop out; rebuild with `--as-of data` |
 | *no P&L vectors in any connector*, and the lake has no `scenario-pv` table | built without it, or `--only` without it: rebuild with the `--only` list of step 1 |
-| `--ccy` answers `422 DRS-5207` | the date has no rates for that currency: supply them in `fx-scenario`, or load enough FX history in [`fx-spot`](../../../docs/contracts/packs/market-data.md#example-market-data-fx-spot) ([contract](../../../docs/contracts/packs/market-data.md#fx-fx-spot-rate-fx-spot)) ([VAR_GUIDE.md section 15.9](VAR_GUIDE.md#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
+| `--ccy` answers `422 DRS-5207` | the date has no rates for that currency: supply them in `fx-scenario`, or load enough FX history in `fx-spot` (contract) ([VAR_GUIDE.md section 15.9](VAR_GUIDE.md#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
 | `PORT <id>` says *no system basket …* | the page opens on the newest date the engine holds; a basket valid only before or after it (its *Valid from*, *Valid to*) is not there: `PORT <GO>` lists the ones that are |
 | *System basket* is not under the sheet | your roles do not hold `var:system-baskets`: an administrator gives it (Admin → Roles → Permissions) |
 | an import answers `403` | the same: the permission `var:system-baskets` |
@@ -7162,7 +7162,7 @@ Each kind is read from the Delta Lake folder of its **data domain** (`data/delta
 
 | Connector | Folder | Domain | Tables | Kinds |
 |---|---|---|---|---|
-| `risk-store` | `data/delta/demo/risk/` | Market-risk results: VaR, stress, FRTB, P&L explain | snapshot (every business date) | [`stress-scenario`](../../../docs/contracts/packs/market-risk.md#example-market-risk-stress-scenario) ([contract](../../../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)), [`stress-result`](../../../docs/contracts/packs/market-risk.md#example-market-risk-stress-result) ([contract](../../../docs/contracts/packs/market-risk.md#str-stress-result-stress-result)), [`frtb-sensitivity`](../../../docs/contracts/packs/market-risk.md#example-market-risk-frtb-sensitivity) ([contract](../../../docs/contracts/packs/market-risk.md#frtb-frtb-sensitivities-frtb-sensitivity)), [`pnl-explain`](../../../docs/contracts/packs/market-risk.md#example-market-risk-pnl-explain) ([contract](../../../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain)), `trade-valuation` |
+| `risk-store` | `data/delta/demo/risk/` | Market-risk results: VaR, stress, FRTB, P&L explain | snapshot (every business date) | [`stress-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)), [`stress-result`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#str-stress-result-stress-result)), [`frtb-sensitivity`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#frtb-frtb-sensitivities-frtb-sensitivity)), [`pnl-explain`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain)), `trade-valuation` |
 
 #### Value at risk: the VaR engine
 
@@ -7170,7 +7170,7 @@ The pack's VaR is computed, never stored: the server adds up one P&L vector per 
 
 The VaR guide (`modules/banking/guides/VAR_GUIDE.md`) explains every number with worked examples, the data flow, the scope grammar, the memory tiers and sizing, entitlements, the CLI and the API; the VaR tutorial, Part A (`modules/banking/guides/VAR_GUIDE.md`) walks through it on the test data; the data contract is its Part II.
 
-Load real data into each domain's folder, or point a domain at a database instead by overriding its connector in the site configuration. For a demonstration lake built from the generated samples, with the Python you run Drishti with (Windows `py -3.13`), run `python3 tools/packgen/banking/make_data.py --lake data/delta/demo`: it writes the history as JSON Lines rows (`data/build/lake-rows`), then loads them (generating and loading are separate steps, [Data formats](../../../docs/guides/DATA_GUIDE.md#2-data-formats-json-lines-is-the-standard)).
+Load real data into each domain's folder, or point a domain at a database instead by overriding its connector in the site configuration. For a demonstration lake built from the generated samples, with the Python you run Drishti with (Windows `py -3.13`), run `python3 tools/packgen/banking/make_data.py --lake data/delta/demo`: it writes the history as JSON Lines rows (`data/build/lake-rows`), then loads them (generating and loading are separate steps, Data formats).
 
 ### Kinds
 
@@ -7218,7 +7218,7 @@ A trade's valuation from the risk engine, for every source system: MTM, one-day 
 
 **Fields its Sutra reads:** `TRADE_ID`, `SOURCE_SYSTEM`, `MTM`, `PNL_1D`, `DV01`, `NOTIONAL`, `VALUATION_DATE`.
 
-**Links:** `TRADE_ID` → Trade (`trade`), `DESK` → Desk (`desk`), `NETTING_SET` → Netting set ([`netting-set`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-netting-set) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set))).
+**Links:** `TRADE_ID` → Trade (`trade`), `DESK` → Desk (`desk`), `NETTING_SET` → Netting set ([`netting-set`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set))).
 
 ### Who can see it
 

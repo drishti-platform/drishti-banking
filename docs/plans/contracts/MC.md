@@ -6,7 +6,7 @@
 
 # MC: margin calls, the data contract
 
-*Version 1.0 · 2026-10-25 · Shared rules: [README.md](../../contracts/README.md) · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · CSAs and netting sets:
+*Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · CSAs and netting sets:
 [NSET.md](NSET.md) · Collateral values: [COLL.md](COLL.md)*
 
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
@@ -374,7 +374,7 @@ against 1,450,000 actual, inside the 100,000 tolerance; IM expected 1,800,000 (S
 
 `THRESHOLD` and `MTA` in `BY_CSA` are the transferor's for the expected direction (the counterparty's here).
 
-**margin-official: a desk row** (the shared columns of [README.md section 11](../../contracts/README.md), the figures of section 9.3):
+**margin-official: a desk row** (the shared columns of README.md section 11, the figures of section 9.3):
 
 ```json
 {"BUSINESS_DATE":"2026-09-30","HIERARCHY":"MGMT","NODE_ID":"DESK:DESK-RATES","NODE_NAME":"Rates","PARENT_ID":"DIV:DIV-MARKETS","LEVEL":"desk","CAPTURE_ID":"CAP-MC-2026-09-30-OFFICIAL","RESULT_VERSION":1,"INPUT_VERSIONS":"{\"margin-call\":{\"version\":96,\"batches\":[\"B-2026-09-30-01\"]}}","COMPUTED_AT":"2026-10-01T06:42:00Z","CONTRACT_VERSION":"1.0","EXPECTED_WE_CALL":1500000.0,"EXPECTED_THEY_CALL":0.0,"ACTUAL_WE_CALL":1450000.0,"ACTUAL_THEY_CALL":0.0,"EXPECTED_IM_WE_CALL":1800000.0,"EXPECTED_IM_THEY_CALL":0.0,"ACTUAL_IM_WE_CALL":1800000.0,"ACTUAL_IM_THEY_CALL":0.0,"CSAS":1,"MATCHED":2,"DIFFERENCES":0,"NOT_CALLED":0,"UNEXPECTED":0,"DIRECTION_MISMATCH":0,"DISPUTED":0}

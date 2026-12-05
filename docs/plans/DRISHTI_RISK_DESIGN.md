@@ -26,7 +26,7 @@ product: a shared risk kernel and engine modules (market risk first, then counte
 risk last, after its own design check). The engine never prices. Every risk number is computed in Java. In-process library
 first; a separate engine process only if measurements or a clear need justify it.
 
-**Amended 2026-11-22 (the owner's acceptance test for engines, [ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) section 0).** Drishti Risk reaches a Drishti
+**Amended 2026-11-22 (the owner's acceptance test for engines, ENGINE_INTEGRATION_DESIGN section 0).** Drishti Risk reaches a Drishti
 server as **one engine JAR copied into the server's lib folder**, never as a compile-time dependency. Section 0a says what that
 changes here; text it supersedes is marked DELETED where it stood (git keeps it). By the owner's later decision the product is
 built in the combined i8 (milestones R1 and R2), not in a release of its own; the step lists of sections 9 to 11 stand.
@@ -86,7 +86,7 @@ conformance kit (`risk-tck`); Drishti's gate is its goldens unchanged (`VarGolde
 ## 0a. Delivery: one engine JAR in the server's lib folder
 
 The reasoning, the class loading, the compatibility rule and the decisions (EN-29 to EN-44, accepted by the owner on 2026-11-22) are in
-[ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) sections 0 and 9; the normative text is [ENGINE_SPEC](https://github.com/drishti-platform/drishti-engine/blob/develop/spec/1/SPEC.md) section 17. For this product:
+ENGINE_INTEGRATION_DESIGN sections 0 and 9; the normative text is [ENGINE_SPEC](https://github.com/drishti-platform/drishti-engine/blob/develop/spec/1/SPEC.md) section 17. For this product:
 
 | | What it is |
 |---|---|
@@ -96,12 +96,12 @@ The reasoning, the class loading, the compatibility rule and the decisions (EN-2
 | How it is built and proven | in the `drishti-risk` repository, with no Drishti application: unit tests on the kit's harness, `risk-tck` (the engine kit plus Risk's cases and the recorder comparison), the kit's delivery group on the merged JAR |
 | How Drishti gets it | a distribution lists the JAR's version and SHA-384; packaging copies the file into `<home>/lib/engines`; `config/engines/market-risk.yaml` and `ccr.yaml` bind it |
 | How it is upgraded | the file is replaced and the node restarted (a cluster, node by node). No Drishti build |
-| What Drishti compiles against | nothing of `com.ash.risk`. The banking module's remaining code uses the engine API's values and output names ([ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) 9.3) |
+| What Drishti compiles against | nothing of `com.ash.risk`. The banking module's remaining code uses the engine API's values and output names (ENGINE_INTEGRATION_DESIGN 9.3) |
 | The other build outputs | the product's own Maven modules, `risk-cli` and the facade of 4.1, for a second customer who embeds the library. They are not what a Drishti server loads |
 
 What this changes below: 4.1 (how a host finds the engines), 4.3 (the ports), 5.2 to 5.4 (what stays in Drishti), 7 (how the
 goldens call), 8 (the pin), 9.1 (Drishti's guards), 10 (D1, D3, D4, D8) and RK-3, RK-7, RK-16, RK-19. The estimate's change is
-in [ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) section 14 (lane E15, and D1 and D3 mostly gone).
+in ENGINE_INTEGRATION_DESIGN section 14 (lane E15, and D1 and D3 mostly gone).
 
 ## 1. Positioning
 
@@ -276,7 +276,7 @@ does not pass the kit and cannot be released.
 
 Amended 2026-11-22: none of what stays may name a Risk type. Properties classes become the engines' `options` (old keys as
 aliases); a controller whose route is a plain ask becomes an alias of the generic endpoint; the rest ask through the generic
-engine host by output name ([ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) 9.3). How many of the 5,765 and 8,200 lines remain is measured at R2.
+engine host by output name (ENGINE_INTEGRATION_DESIGN 9.3). How many of the 5,765 and 8,200 lines remain is measured at R2.
 
 ### 5.3 Adapters left, and new
 
@@ -439,9 +439,9 @@ One sitting on the i9 integration branch, other builders off the banking module;
 | D1 | The JAR: the distribution lists `drishti-risk-<version>.jar` with its SHA-384; packaging copies it into `lib/engines`; `config/engines/market-risk.yaml`, `ccr.yaml`. DELETED: the `drishti.risk.version` property and `risk-bom` | the drop-in test: the server jar as built runs the engines from the copied file | S | 0.5 |
 | D2 | Delete: `banking-compute`, the moved classes of `banking-service`, `compute.vector`, `compute.linalg`, `server.playground`, the moved tests, `tools/pvgen` | the build fails only where an import must change | S | 1 |
 | D3 | **DELETED** (2026-11-22): the scripted import rewrite to `com.ash.risk..`. Nothing in Drishti imports Risk; what stays is rewritten onto engine API values in D4 | | | 0 |
-| D4 | **What stays, on the engine API only** ([ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) 9.3, lane E15): access rules as visibility rules; plain-ask routes as aliases of the generic endpoints; pivot, Flight form, intraday stream, sign-off and explain panels through the generic host by output name; engine switches are the engine files. DELETED: `drishti-risk-host`, one `RiskRuntime` per server | module tests; the banking browser files; start on few cores | **O** | 6.5 (E15) |
+| D4 | **What stays, on the engine API only** (ENGINE_INTEGRATION_DESIGN 9.3, lane E15): access rules as visibility rules; plain-ask routes as aliases of the generic endpoints; pivot, Flight form, intraday stream, sign-off and explain panels through the generic host by output name; engine switches are the engine files. DELETED: `drishti-risk-host`, one `RiskRuntime` per server | module tests; the banking browser files; start on few cores | **O** | 6.5 (E15) |
 | D5 | Commands: `var`, `exp`, `frtb`, `simm` of `tools/drishti.py`; callers of `pvgen` | the affected Python tests | S | 1.5 |
-| D6 | Guards of 9.1 on, failing; the two reactor guards of [ENGINE_INTEGRATION_DESIGN](ENGINE_INTEGRATION_DESIGN.md) 0.11 | the guards | S | 1 |
+| D6 | Guards of 9.1 on, failing; the two reactor guards of ENGINE_INTEGRATION_DESIGN 0.11 | the guards | S | 1 |
 | D7 | Docs: the five guides cut to Drishti's part with links; contract profiles; `CONFIGURATION.md` regenerated; README counts; CHANGELOG; the deck | docs checks | S 2, H 1.5 | 3.5 |
 | D8 | **Proof**: section 7's Drishti rows through the dropped JAR; the kit inside Drishti; the cluster's sharded answers equal the single server's; Risk `1.0.0` replaced by a `1.0.1` build with the server jar's hash unchanged | all exact; any difference stops the migration | O | 2.5 |
 | D9 | **The one drill**, then the tag | green drill | lead | 1 |

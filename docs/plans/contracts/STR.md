@@ -6,7 +6,7 @@
 
 # STR, stress P&L: the data contract
 
-*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: [README.md](../../contracts/README.md) · Model contract:
+*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: README.md · Model contract:
 [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Sensitivities: [FRTB.md](../../contracts/FRTB.md#32-the-shared-sensitivity-table-position-sensitivity-sens)*
 
 This is the planned data contract of **STR**: the P&L of any set of trades under a stress scenario, computed when asked, either by
@@ -377,7 +377,7 @@ mean over the scope's trades: open question 3) and the scenario's shocks (JSON i
 ### 9.4 Official end-of-day captures and the published table
 
 After a date's `scenario-pnl` (and `sensitivity`) are complete, Drishti captures every node × every programme scenario and publishes
-to `${DRISHTI_DELTA_ROOT}/risk-results/stress-official/` ([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures),
+to `${DRISHTI_DELTA_ROOT}/risk-results/stress-official/` (README.md section 11,
 product owner 2026-10-25): **one row per node, scenario and business date** (the scenario is part of the row's grain), the shared
 columns (`BUSINESS_DATE`, `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `INPUT_VERSIONS`,
 `COMPUTED_AT`, `CONTRACT_VERSION`) and:
@@ -589,7 +589,7 @@ A factor's `PNL` in `BY_FACTOR` includes its gamma term (GIRR: 1,000,000 − 10,
 ```
 
 **stress-official: the book's row for `SCN-X`** (the shared columns are
-[README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)'s):
+README.md section 11's):
 
 ```json
 {"BUSINESS_DATE":"2026-09-30","HIERARCHY":"MGMT","NODE_ID":"BOOK:BOOK-X","NODE_NAME":"BOOK-X","PARENT_ID":"DESK:DESK-RATES","LEVEL":"book","CAPTURE_ID":"CAP-STR-2026-09-30-OFFICIAL","RESULT_VERSION":1,"INPUT_VERSIONS":"{\"scenario-pnl\":{\"version\":21,\"batches\":[\"B-STR-2026-09-30-01\"]}}","COMPUTED_AT":"2026-10-01T06:42:00Z","CONTRACT_VERSION":"1.0","SCENARIO_ID":"SCN-X","SCENARIO_VERSION":3,"SCENARIO_NAME":"Rates up, equities down","METHOD":"full","PNL":775000.0,"PNL_SENSITIVITY":810000.0,"LIMIT":500000.0,"LIMIT_USE":0.0,"LIMIT_STATUS":"ok","TRADE_COUNT":2,"MISSING_TRADES":0}

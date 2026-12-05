@@ -9,7 +9,7 @@
 *Contract version 2.0 · 2026-11-02 · **Status:** design, not built. The sensitivity inputs are the shared ones of [FRTB.md](FRTB.md)
 (contracts `planned`, demo data generated); the engine, its screens and its playground are the design to build · Method:
 [SENSITIVITIES_AND_FRTB_SA.md section 8](../../modules/banking/guides/SIMM_GUIDE.md#5-the-method) · Fields and worked records:
-[FRTB_DATA_STRUCTURES.md](FRTB.md) · Shared rules: [README.md](README.md)*
+[FRTB_DATA_STRUCTURES.md](FRTB.md) · Shared rules: README.md*
 
 This is the data contract of Drishti's **ISDA SIMM** engine: the Standard Initial Margin Model of the International Swaps and Derivatives
 Association, computed per **netting set**, per **regime** and per the **SIMM version** the netting set's CSA names, from the same position

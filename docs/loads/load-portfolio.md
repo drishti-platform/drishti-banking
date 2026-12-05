@@ -30,7 +30,7 @@ Windows   cd C:\drishti
           py -3.13 tools\loaders\mrloader\csv_load.py --kind book --source pvf --csv D:\pvf\portfolio_d2.csv --date 2026-11-27 --load --lake demo
 ```
 
-`--source pvf` selects the PVF column names (`kinds/book.pvf.yaml`); without it the canonical `book.csv` columns are read (`BOOK_ID, NAME, DESK, ...`, the sample below). The date is the `--date` you type; only the rows valid on it (`VALID_DT <= date < VALID_TO_DT`) are read. `--inbox` instead of `--load` hands the files to the running server. A book needs its desk first: load `desk` (and `legal-entity`) before it, see [organisation](load-csv-organisation.md).
+`--source pvf` selects the PVF column names (`kinds/book.pvf.yaml`); without it the canonical `book.csv` columns are read (`BOOK_ID, NAME, DESK, ...`, the sample below). The date is the `--date` you type; only the rows valid on it (`VALID_DT <= date < VALID_TO_DT`) are read. `--inbox` instead of `--load` hands the files to the running server. A book needs its desk first: load `desk` (and `legal-entity`) before it, see organisation.
 
 **What you see when it worked** (a real dry run of this page's author on the synthetic 20-portfolio file of `pvf_gen.py`; the load itself is the same command with `--load`, whose output is the `lake-build ok ...` line of every load):
 
@@ -89,7 +89,7 @@ Windows   py -3.13 tools\drishti.py lake status --lake demo
 
 ## Reference
 
-**What it writes.** `reference/book`, kind `book`: [the CSV format of `book`](../../contracts/CSV_FORMATS.md#book-book-from-csv) (every column, its mapping and sample). The PVF mapping is `tools/loaders/mrloader/kinds/book.pvf.yaml`: `BOOK_ID` is built from the portfolio name (`PORT_100000` becomes `BOOK-PORT-100000`), `NAME` from the description else the name, `DESK` from `DESK_NM` else `PORTFOLIO_GROUP_NM` (`DESK-UNKNOWN` when neither).
+**What it writes.** `reference/book`, kind `book`: the CSV format of `book` (every column, its mapping and sample). The PVF mapping is `tools/loaders/mrloader/kinds/book.pvf.yaml`: `BOOK_ID` is built from the portfolio name (`PORT_100000` becomes `BOOK-PORT-100000`), `NAME` from the description else the name, `DESK` from `DESK_NM` else `PORTFOLIO_GROUP_NM` (`DESK-UNKNOWN` when neither).
 **Input and date rules.** One CSV, a row per portfolio. Delimiter, encoding, decimals and date format are **declared** in the mapping's `csv:` block over `kinds/shared/csv.yaml`, never guessed; a cell that does not fit rejects its row with a code (`BAD_DATE`, `BAD_NUMBER`, `MISSING_REQUIRED`, `EXCEL_NUMBER_ID`, `DUPLICATE_KEY`). Names are free (`--csv` points at the file).
 
 **A real example** (the canonical sample `tools/loaders/mrloader/samples/book.csv`):
@@ -112,4 +112,4 @@ PORT_100002,Fx Options-Zrh book 1,FX OPTIONS-ZRH,Fair value (FVTPL),Trading book
 | *kind refused* | masters refuse on any rejected row | fix the file, run again |
 | *lake demo has no table for reference.book* | the lake file lacks the entry | add `reference.book: {id: BOOK_ID}` to `config/lakes/<lake>.yaml` |
 
-More: [CSV_FORMATS.md](../../contracts/CSV_FORMATS.md), [BANK_DATA_GUIDE.md section 7](../../../modules/banking/guides/BANK_DATA_GUIDE.md#7-the-daily-run-csv-extracts-to-var-and-exposure-inputs) and [the mrloader README](../../../tools/loaders/mrloader/README.md).
+More: CSV_FORMATS.md, BANK_DATA_GUIDE.md section 7 and the mrloader README.

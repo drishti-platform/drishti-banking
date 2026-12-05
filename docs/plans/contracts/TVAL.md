@@ -6,14 +6,14 @@
 
 # TVAL, trade valuation totals: the data contract
 
-*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: [README.md](../../contracts/README.md) · Model contract:
-[VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Roadmap: [the release notes](../../../RELEASE_NOTES.md)*
+*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: README.md · Model contract:
+[VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Roadmap: the release notes*
 
 This is the planned data contract of **TVAL**: the valuation of any set of trades, summed and broken down when asked, from one
 valuation row per trade that an upstream engine delivers. It replaces the stored kind `trade-valuation`. Everything here is a
 **proposal**: names may still change, and each change will be recorded in [section 16](#16-open-questions-and-the-change-table).
 The shared rules (the common risk lake, keys, types, dates, signs, delivery, validation, answers, entitlements, versioning, retirement)
-are in [README.md](../../contracts/README.md); the scope grammar, captures, baskets, official end-of-day captures and the entitlement model are VaR's
+are in README.md; the scope grammar, captures, baskets, official end-of-day captures and the entitlement model are VaR's
 ([VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance)) and are referred to, not repeated.
 
 **Sources read for this contract (2026-10-25):** `modules/banking/packs/market-risk/contracts/trade-valuation.contract.yaml`, the pack's
@@ -46,7 +46,7 @@ are in [README.md](../../contracts/README.md); the scope grammar, captures, bask
 **What it is.** The mark-to-market (MtM), one-day P&L, DV01 and notional of **any set of trades**, summed and broken down by any
 column of the trades (desk, book, counterparty, netting set, product, currency, maturity bucket, legal entity …), in USD or any
 reporting currency, for any business date. The per-trade values stay **inputs** from the upstream valuation engine (the boundary of
-[the release notes](../../../RELEASE_NOTES.md));
+the release notes);
 Drishti computes everything above the trade.
 
 **Commands.** `TVAL <scope> <GO>` (`TVAL DESK RATES <GO>`, `TVAL CPTY CP-SUMMIT <GO>`, `TVAL TRD 1000001 <GO>`); the API
@@ -96,7 +96,7 @@ ${DRISHTI_DELTA_ROOT}/risk/
 └── valuation/        business_date=YYYY-MM-DD/part-*.parquet     one row per trade per business date      (PLANNED)
 ```
 
-Served by the common connector `risk-store` (`plugin: delta`, domain `risk`; [README.md section 2](../../contracts/README.md#2-the-common-risk-lake)).
+Served by the common connector `risk-store` (`plugin: delta`, domain `risk`; README.md section 2).
 The physical layout follows VaR's ([VAR_GUIDE.md section 15.1](../../../modules/banking/guides/VAR_GUIDE.md#151-where-they-live)): `id` STRING (the key below), `doc` STRING (the
 whole row as JSON, for audit), `business_date` DATE (the partition) and the promoted columns marked **P** below.
 
@@ -109,7 +109,7 @@ P&L explain sees their last value, §3.4). **Partitioning:** `business_date`; ro
 the engine does not depend on the order). **Cadence:** once per business date after the close; intraday rows are open question 2.
 **Due:** to be agreed (open question 1). **Retention:** 7 years (product owner, 2026-10-25), Delta time travel kept for the same.
 
-Req. is **required**, **optional** or **derived** ([README.md section 5](../../contracts/README.md#5-types-names-and-encodings)). P = promoted to a
+Req. is **required**, **optional** or **derived** (README.md section 5). P = promoted to a
 Delta column (the engine reads it without parsing the document).
 
 | Column | Type (Delta) | Req. | P | Unit, sign | Meaning | Example |
@@ -173,7 +173,7 @@ trades; the day-over-day change shows it under *gone*).
 
 | Convention | Rule |
 |---|---|
-| MtM sign | positive: the trade is an asset of the bank (the counterparty owes); negative: a liability ([README.md section 7](../../contracts/README.md#7-currencies-units-and-signs)) |
+| MtM sign | positive: the trade is an asset of the bank (the counterparty owes); negative: a liability (README.md section 7) |
 | Clean or dirty | `MTM` is **dirty** (accrued included); `ACCRUED` may be shown apart; open question 3 |
 | P&L sign | gain positive |
 | DV01, CS01 | USD change of `MTM` for **+1 bp** parallel, so a receiver swap has a positive DV01 |
@@ -369,7 +369,7 @@ the reactive cache holds the record. A load signal on `valuation` or `trade` dro
 
 When a date's `valuation` rows are complete, Drishti captures every node of both hierarchies (`MGMT`, `LEGAL`) as the official record
 (VaR's mechanism, [VAR_GUIDE.md section 19](../../../modules/banking/guides/VAR_GUIDE.md#19-official-end-of-day-results)) and publishes it to `${DRISHTI_DELTA_ROOT}/risk-results/tval-official/`
-([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures), product owner 2026-10-25): one row per node
+(README.md section 11, product owner 2026-10-25): one row per node
 per business date, the shared columns (`BUSINESS_DATE`, `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`,
 `RESULT_VERSION`, `INPUT_VERSIONS`, `COMPUTED_AT`, `CONTRACT_VERSION`) and TVAL's figures:
 
@@ -595,7 +595,7 @@ Each line is one record (wrapped here only by the code block's width). The input
 ```
 
 **tval-official: the bank's row** of the date, with the bridge from 2026-09-29 of [section 15](#15-a-worked-example) (the shared
-columns are [README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)'s):
+columns are README.md section 11's):
 
 ```json
 {"BUSINESS_DATE":"2026-09-30","HIERARCHY":"MGMT","NODE_ID":"BANK","NODE_NAME":"Drishti Bank","PARENT_ID":"","LEVEL":"bank","CAPTURE_ID":"CAP-TVAL-2026-09-30-OFFICIAL","RESULT_VERSION":1,"INPUT_VERSIONS":"{\"valuation\":{\"version\":57,\"batches\":[\"B-VAL-2026-09-30-02\"]}}","COMPUTED_AT":"2026-10-01T06:42:00Z","CONTRACT_VERSION":"1.0","CURRENCY":"USD","MTM":191300.0,"MTM_POSITIVE":300000.0,"MTM_NEGATIVE":-108700.0,"MTM_GROSS":408700.0,"MTM_CHANGE":66300.0,"MTM_CHANGE_CONTINUING":11300.0,"MTM_CHANGE_NEW":50000.0,"MTM_CHANGE_GONE":5000.0,"PNL_1D":null,"DV01":400.0,"CS01":null,"NOTIONAL":100000000.0,"TRADE_COUNT":3,"VALUED_COUNT":3,"PROXIED_COUNT":0,"FAILED_COUNT":0,"MISSING_COUNT":0}

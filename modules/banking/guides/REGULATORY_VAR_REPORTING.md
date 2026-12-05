@@ -57,7 +57,7 @@ reporting and legal teams to decide. Drishti computes the figures, lays them out
 | Report or figure | Who needs it | Drishti | Section |
 |---|---|---|---|
 | Trading VaR by risk type, period end, average, high, low (annual report) | every listed Canadian bank; §217.212 in the US | **Built** (the pilot `annual-report-var`); rows by risk type **Built — needs the bank's data** (a risk-type hierarchy or the planned risk-type mapping) | [3.2](#32-annual-report-trading-var-by-risk-type-canada-mda) |
-| Backtesting: exceptions, zone, multiplier, chart | US subpart F, OSFI internal models, Pillar 3 MR2, §217.212 | **Built — needs the bank's data** ([`desk-pnl`](../../../docs/contracts/packs/market-risk.md#example-market-risk-desk-pnl)); the pilot `var-backtesting-chart` | [3.3](#33-backtesting-chart-and-exceptions-both-countries) |
+| Backtesting: exceptions, zone, multiplier, chart | US subpart F, OSFI internal models, Pillar 3 MR2, §217.212 | **Built — needs the bank's data** ([`desk-pnl`](../../../docs/contracts/packs/market-risk.md)); the pilot `var-backtesting-chart` | [3.3](#33-backtesting-chart-and-exceptions-both-countries) |
 | VaR and stressed VaR, 1-day and 10-day, latest, 60-day and 12-week averages | US subpart F, FFIEC 102 | **Built** | [3.7](#37-us-market-risk-capital-217204), [3.8](#38-ffiec-102-market-risk-regulatory-report-us) |
 | Market risk capital (VaR term + stressed VaR term + add-ons) and its RWA | US subpart F, FFIEC 102, FR Y-9C | **Not built (designed)**: needs the planned capital inputs | [4.7](#47-capital) |
 | FFIEC 102 and §217.212 report definitions | US filers | **Not built (designed)**: every figure but the add-ons is built | [3.8](#38-ffiec-102-market-risk-regulatory-report-us), [3.9](#39-217212-market-risk-disclosures-us) |
@@ -670,8 +670,8 @@ the sign-off. Submission stays with the bank's reporting team; a regulator's ele
 
 | Screen | Command | Mock-up (chosen) | Status |
 |---|---|---|---|
-| Backtesting: chart of 250 days (APL bars, HPL line, −VaR 99% and 97.5%, exceptions), zone card with both confidences and all three P&Ls, the bank and desks table, exceptions with the desks that drove them, export | `VAR <scope> BACKTEST` | [A](../../../docs/architecture/mockups/backtesting/A.html) ([B](../../../docs/architecture/mockups/backtesting/B.html), [C](../../../docs/architecture/mockups/backtesting/C.html)) | **Built**; on a phone the zone card only |
-| Review and sign-off: the pilot pack, period statistics, the report as filed (a click shows a cell's lineage), narrative, sign-off chain, files, checks with evidence | `VAR REPORT <report> <period>`, `VAR REPORTS` | [A](../../../docs/architecture/mockups/report-signoff/A.html) ([B](../../../docs/architecture/mockups/report-signoff/B.html), [C](../../../docs/architecture/mockups/report-signoff/C.html)) | **Built** |
+| Backtesting: chart of 250 days (APL bars, HPL line, −VaR 99% and 97.5%, exceptions), zone card with both confidences and all three P&Ls, the bank and desks table, exceptions with the desks that drove them, export | `VAR <scope> BACKTEST` | A (B, C) | **Built**; on a phone the zone card only |
+| Review and sign-off: the pilot pack, period statistics, the report as filed (a click shows a cell's lineage), narrative, sign-off chain, files, checks with evidence | `VAR REPORT <report> <period>`, `VAR REPORTS` | A (B, C) | **Built** |
 | Period statistics | `VAR <scope> STATS <period>` | within the review screen | **Built** |
 | Stress window selection | — | [A](../../../docs/architecture/mockups/stress-window/A.html) ([B](../../../docs/architecture/mockups/stress-window/B.html), [C](../../../docs/architecture/mockups/stress-window/C.html)) | **Not built (designed)** |
 
@@ -704,7 +704,7 @@ the sign-off. Submission stays with the bank's reporting team; a regulator's ele
 ### 7.2 Planned inputs
 
 Contracts written before the data exists (`status: planned`: no command, no test data and no engine reads them yet;
-[the contracts README, section 16](../../../docs/contracts/README.md#16-contracts-of-every-command)). Each lists every field on
+the contracts README, section 16). Each lists every field on
 [the market-risk contracts page](../../../docs/contracts/packs/market-risk.md#planned-inputs).
 
 | Proposed command | Input | Grain and cadence | Key fields | Unlocks |

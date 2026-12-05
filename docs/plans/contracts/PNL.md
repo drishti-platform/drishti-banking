@@ -6,7 +6,7 @@
 
 # PNL, P&L explain: the data contract
 
-*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: [README.md](../../contracts/README.md) · Model contract:
+*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: README.md · Model contract:
 [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Inputs shared with [TVAL.md](TVAL.md) (valuations) and [FRTB.md](../../contracts/FRTB.md) (sensitivities)*
 
 This is the planned data contract of **PNL**, P&L explain: the day-over-day P&L of any set of trades, from the upstream engine's
@@ -313,7 +313,7 @@ Arrow table (`MOVE_KEY`, `MOVE`); output the explain by class and factor. Nothin
 ### 9.4 Official end-of-day captures and the published table
 
 When T is complete, Drishti captures every node of both hierarchies (the daily sign-off record) and publishes to
-`${DRISHTI_DELTA_ROOT}/risk-results/pnl-official/` ([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures),
+`${DRISHTI_DELTA_ROOT}/risk-results/pnl-official/` (README.md section 11,
 product owner 2026-10-25): one row per node per business date T, the shared columns (`BUSINESS_DATE`, `HIERARCHY`, `NODE_ID`,
 `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `INPUT_VERSIONS`, `COMPUTED_AT`, `CONTRACT_VERSION`) and:
 
@@ -495,7 +495,7 @@ FRTB.md's.
 ```
 
 The children here are listed by trade (`by=trade`, two of the five shown). **pnl-official: the book's row** of the sign-off (the
-shared columns are [README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)'s):
+shared columns are README.md section 11's):
 
 ```json
 {"BUSINESS_DATE":"2026-09-30","HIERARCHY":"MGMT","NODE_ID":"BOOK:BOOK-X","NODE_NAME":"BOOK-X","PARENT_ID":"DESK:DESK-RATES","LEVEL":"book","CAPTURE_ID":"CAP-PNL-2026-09-30-OFFICIAL","RESULT_VERSION":1,"INPUT_VERSIONS":"{\"valuation\":{\"version\":57,\"batches\":[\"B-VAL-2026-09-30-02\"]},\"market-move\":{\"version\":12,\"batches\":[\"B-MOVE-2026-09-30-01\"]}}","COMPUTED_AT":"2026-10-01T06:42:00Z","CONTRACT_VERSION":"1.0","FROM_DATE":"2026-09-29","MTM_FROM":1550000.0,"MTM_TO":1540000.0,"ACTUAL":29700.0,"HYPOTHETICAL":18200.0,"EXPLAINED":30878.0,"UNEXPLAINED":-1178.0,"UNEXPLAINED_RATIO":-0.0397,"WITHIN_TOLERANCE":true,"DELTA_GIRR":30000.0,"DELTA_CSR":0.0,"DELTA_EQ":-12000.0,"DELTA_COMM":0.0,"DELTA_FX":500.0,"GAMMA":1278.0,"VEGA":800.0,"THETA":-1400.0,"NEW_TRADES":1500.0,"AMENDMENTS":10000.0,"ENDED_TRADES":200.0,"FEES":0.0,"CASH":39700.0,"TRADE_COUNT":5,"NEW_COUNT":1,"AMENDED_COUNT":1,"ENDED_COUNT":1,"MISSING_COUNT":0}

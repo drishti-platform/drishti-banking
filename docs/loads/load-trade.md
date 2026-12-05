@@ -155,7 +155,7 @@ The pivot prints one row per system and a grand total (the runbook's tested run 
 
 ## Reference
 
-**What it writes.** Lake `demo` (or your trade lake), tables `trading/trade_<system>`, kind `trade` (mnemonic `TRD`). The contract of every field: [TRD, the trade contract](../../contracts/packs/trading.md#trd-trade-trade). The files are stored **as the system sent them**; the field map (`modules/source-<system>/mappings/<system>-trade.yaml`) is applied when trades are read, so a new attribute costs nothing at load. The load checks no field of a trade: get the key, `SOURCE_SYSTEM`, status, product, counterparty, legal entity and book right.
+**What it writes.** Lake `demo` (or your trade lake), tables `trading/trade_<system>`, kind `trade` (mnemonic `TRD`). The contract of every field: TRD, the trade contract. The files are stored **as the system sent them**; the field map (`modules/source-<system>/mappings/<system>-trade.yaml`) is applied when trades are read, so a new attribute costs nothing at load. The load checks no field of a trade: get the key, `SOURCE_SYSTEM`, status, product, counterparty, legal entity and book right.
 
 **Input and file naming.** JSON Lines, gzip recommended (`.jsonl`, `.jsonl.gz`, `.zip`, `.tar.gz` are read), `UPPER_SNAKE` field names.
 
@@ -168,8 +168,8 @@ The pivot prints one row per system and a grand total (the runbook's tested run 
 | SwapOne | `swapone-<date>.jsonl.gz` | `SWAP_ID` | `trading/trade_swapone` |
 | ICI | `ici-<date>.jsonl.gz` | `TICKET_NO` | `trading/trade_ici` |
 
-The date is in the name as `YYYY-MM-DD` (`-(\d{4}-\d{2}-\d{2})\.`; a name that does not match is refused), or `--as-of` on the command line, or `business-date:` in a `.ready` file (which wins). A `.ready` may also say `lake:`, `mode:`, `sha256:` and `rows:` (a file cut short fails before anything is written); every key is in [DATA_LAKE_GUIDE.md section 4](../DATA_LAKE_GUIDE.md#4-the-ready-file-every-key).
-**The lake must describe the table.** A writer never creates a table the lake file does not describe: a load into a table with no entry stops with *lake X has no table for DOMAIN.TABLE: add its entry to config/lakes/X.yaml*. The shipped `demo` lake has the entries of the standard kinds; `risklake` ships with the entries of the kinds this page loads (the worked example in [DATA_LAKE_GUIDE.md section 2.1](../DATA_LAKE_GUIDE.md#21-a-worked-example-configlakesrisklakeyaml) shows how to tune one); keep the file with your site's settings, and point the connectors at the lake (`config/connectors/*.yaml`, `lake:`). The commands below say `--lake demo`; use your lake's name.
+The date is in the name as `YYYY-MM-DD` (`-(\d{4}-\d{2}-\d{2})\.`; a name that does not match is refused), or `--as-of` on the command line, or `business-date:` in a `.ready` file (which wins). A `.ready` may also say `lake:`, `mode:`, `sha256:` and `rows:` (a file cut short fails before anything is written); every key is in DATA_LAKE_GUIDE.md section 4.
+**The lake must describe the table.** A writer never creates a table the lake file does not describe: a load into a table with no entry stops with *lake X has no table for DOMAIN.TABLE: add its entry to config/lakes/X.yaml*. The shipped `demo` lake has the entries of the standard kinds; `risklake` ships with the entries of the kinds this page loads (the worked example in DATA_LAKE_GUIDE.md section 2.1 shows how to tune one); keep the file with your site's settings, and point the connectors at the lake (`config/connectors/*.yaml`, `lake:`). The commands below say `--lake demo`; use your lake's name.
 
 **A real example** (two rows of `data/testdata/trades/endur`, synthetic and fictitious; fields cut to 14 of about 80):
 
@@ -192,4 +192,4 @@ The date is in the name as `YYYY-MM-DD` (`-(\d{4}-\d{2}-\d{2})\.`; a name that d
 | *lake demo has no table for trading.trade_xyz* | the lake file has no entry for the table | add it (above) |
 | 404 *no source holds trade/ID ... for DATE* | the id is not in that date's file | ask the date that has it; send full dates |
 
-More: [DATA_LAKE_GUIDE.md section 16.2](../DATA_LAKE_GUIDE.md#162-production-trades-from-the-source-systems) (the runbook, sizing and the field maps) and [BANK_DATA_GUIDE.md section 8](../../../modules/banking/guides/BANK_DATA_GUIDE.md#8-the-trading-module) (the trading module).
+More: DATA_LAKE_GUIDE.md section 16.2 (the runbook, sizing and the field maps) and BANK_DATA_GUIDE.md section 8 (the trading module).

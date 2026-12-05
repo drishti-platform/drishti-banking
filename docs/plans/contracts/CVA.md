@@ -6,7 +6,7 @@
 
 # CVA: credit and other valuation adjustments, the data contract
 
-*Version 1.0 · 2026-10-25 · Shared rules: [README.md](../../contracts/README.md) · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Exposure: [EXPOSURE_GUIDE.md](../../../modules/banking/guides/EXPOSURE_GUIDE.md) ·
+*Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Exposure: [EXPOSURE_GUIDE.md](../../../modules/banking/guides/EXPOSURE_GUIDE.md) ·
 SA-CCR (for BA-CVA): [SACCR.md](SACCR.md) · Wrong-way risk: [WWR.md](WWR.md)*
 
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
@@ -75,8 +75,8 @@ CVA has **no input table of its own**. It reads:
 |---|---|---|
 | `exposure-path`, `simulation-run` | [EXPOSURE_GUIDE.md](../../../modules/banking/guides/EXPOSURE_GUIDE.md) section 15 | EE, ENE per netting set and primary date (through `exposure-result`); the run should be `RISK_NEUTRAL` (EXPOSURE_GUIDE.md open question 4) |
 | `saccr-trade` and its result | [SACCR.md](SACCR.md) | EAD and effective maturity per netting set for BA-CVA |
-| `credit-curve` (market-data pack) | [`credit-curve.contract.yaml`](../../../modules/market-data/packs/market-data/contracts/credit-curve.contract.yaml) | `POINTS[]` (`TENOR`, `SPREAD` in bp, `HAZARD`, `SURVIVAL`), `RECOVERY`, `CURRENCY` |
-| `ir-curve` (market-data pack) | [`ir-curve.contract.yaml`](../../../modules/market-data/packs/market-data/contracts/ir-curve.contract.yaml) | the USD OIS discount curve (`POINTS[]`) |
+| `credit-curve` (market-data pack) | `credit-curve.contract.yaml` | `POINTS[]` (`TENOR`, `SPREAD` in bp, `HAZARD`, `SURVIVAL`), `RECOVERY`, `CURRENCY` |
+| `ir-curve` (market-data pack) | `ir-curve.contract.yaml` | the USD OIS discount curve (`POINTS[]`) |
 | SIMM IM ([SIMM.md](../../contracts/SIMM.md)) | | IM profile for the MVA hook |
 
 Cadence: whenever its inputs change (the reactive triggers, §9.4). Due: after the exposure run and the end-of-day market data.
@@ -254,7 +254,7 @@ CSV: `GET /scope/contributions?format=csv`.
 ### 9.3 Published official results (`cva-official`, `cva-official-cpty`)
 
 The two tables of [NSET.md section 9.5](NSET.md#95-published-official-results-nset-official-nset-official-cpty), with the shared columns
-([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)) and these. Node rows sum the xVA of the node's
+(README.md section 11) and these. Node rows sum the xVA of the node's
 netting sets; `BA_CVA` of a node is computed over its counterparties (not summed). This is the table finance reads for the day's CVA
 reserve.
 

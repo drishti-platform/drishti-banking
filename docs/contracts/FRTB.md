@@ -10,7 +10,7 @@
 engine (SBM, DRC, RRAO), the capital screen `FRSA`, the playground and its recipes are built; the `default-risk` and `residual-risk`
 contracts are `planned`; the computed kind `frtb-sa-result`, the reactive connectors and the official captures are design · Method and
 use: [FRTB_SA_GUIDE.md](../../modules/banking/guides/FRTB_SA_GUIDE.md) · Every field, every bucket grid and the worked records: sections 17 to 27 ·
-Shared rules: [README.md](README.md) · The same sensitivities feed [SIMM.md](SIMM.md), [STR.md](../plans/contracts/STR.md) and [PNL.md](../plans/contracts/PNL.md)*
+Shared rules: README.md · The same sensitivities feed [SIMM.md](SIMM.md), [STR.md](../plans/contracts/STR.md) and [PNL.md](../plans/contracts/PNL.md)*
 
 This is the data contract of Drishti's **FRTB standardised approach** (FRTB-SA): the sensitivities-based method (SBM, Basel MAR21), the
 default risk charge for non-securitisations (DRC, MAR22) and the residual risk add-on (RRAO, MAR23). It says what an upstream team
@@ -126,15 +126,15 @@ ${DRISHTI_DELTA_ROOT}/risk/                     the common risk lake, connector 
 └── capital-input/          business_date=YYYY-MM-DD/   one row per filer, regime and date                                (planned)
 ```
 
-Delta or Iceberg tables, one per kind, as every risk input ([README.md section 2](README.md#2-the-common-risk-lake)); delivered as JSON
+Delta or Iceberg tables, one per kind, as every risk input (README.md section 2); delivered as JSON
 Lines (UTF-8, gzip, one record per line) and loaded into the lake, or written directly by a Delta or Iceberg writer that follows the
 contract. The YAML contracts are the machine-readable truth for the two planned kinds:
 [`position-sensitivity.contract.yaml`](../../modules/banking/packs/market-risk/contracts/position-sensitivity.contract.yaml),
 [`risk-factor.contract.yaml`](../../modules/banking/packs/market-risk/contracts/risk-factor.contract.yaml) and
 [`capital-input.contract.yaml`](../../modules/banking/packs/market-risk/contracts/capital-input.contract.yaml); their generated pages are in
 [packs/market-risk.md](packs/market-risk.md#sens-position-sensitivities-position-sensitivity) and a real demo record of each is on the same
-page: [position-sensitivity](packs/market-risk.md#example-market-risk-position-sensitivity) and
-[risk-factor](packs/market-risk.md#example-market-risk-risk-factor).
+page: [position-sensitivity](packs/market-risk.md) and
+[risk-factor](packs/market-risk.md).
 
 ### 3.2 The shared sensitivity table: position-sensitivity (SENS)
 
@@ -291,7 +291,7 @@ to the regulatory VaR capital ([REGULATORY_VAR_REPORTING.md](../../modules/banki
 | Complete when | every live position with VaR vectors has a record (`ok`, `proxied` or `failed`); the reverse (sensitivities without vectors) is also reported, by desk |
 | Dictionary | `risk-factor` is delivered on change, before the first business date a new factor applies to; a date without a delivery keeps the last |
 
-This differs from [README.md section 6](README.md#6-dates-as-of-and-restatements), where a date is replaced whole: sensitivities are
+This differs from README.md section 6, where a date is replaced whole: sensitivities are
 replaced per record, because intraday batches carry only what changed. **Which records a figure used** is always recorded: the batch ids
 and the table versions are in every answer's provenance and in every playground recipe (section 9.7), so a figure is reproducible after
 any later batch.
@@ -484,7 +484,7 @@ Built at load, indexed like the VaR vectors (position ordinal, then factor ordin
 **A scope's netted sensitivities** are accumulated into a dense float64 array indexed by factor ordinal (2 MB at 250,000 factors; one per
 thread), in position-ordinal order, then compacted to the non-zero factors and grouped by class and bucket. In a cluster, each owner sums
 its shards and the coordinator adds the partial sums in shard order, then applies the formula once
-([DATA_ARCHITECTURE.md section 13](../architecture/DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built)).
+(DATA_ARCHITECTURE.md section 13).
 
 ### 7.3 Load
 
@@ -601,7 +601,7 @@ it again **to the cent**, months later, because it reads the recorded versions, 
 
 ## 10. Validation, errors and data quality
 
-[README.md section 10](README.md#10-validation-and-rejects) holds. The checks of the sensitivity load, with what is refused and the words
+README.md section 10 holds. The checks of the sensitivity load, with what is refused and the words
 shown on the data-trust card and in the load report (codes proposed, range `DRS-532x`; `<…>` filled in):
 
 | Check | Refused | Words |
@@ -757,11 +757,11 @@ exists it is the machine-readable truth and its generated page lists the same fi
 ([packs/market-risk.md](packs/market-risk.md#sens-position-sensitivities-position-sensitivity)); these sections add the meaning, the units
 and the rules that tie the fields together.
 
-- **Types** are those of [README.md section 5](README.md#5-types-names-and-encodings): `id`, `text`, `date` (YYYY-MM-DD), `timestamp`
+- **Types** are those of README.md section 5: `id`, `text`, `date` (YYYY-MM-DD), `timestamp`
   (ISO 8601, UTC), `integer`, `amount` (a signed decimal in a currency), `rate` (a decimal), `boolean`, `record list`, `text list`, `id list`.
 - **Required** means the record is refused without it; **optional** may be absent or null; **conditional** names its condition.
 - **Files** are JSON Lines: UTF-8, one record per line, gzip allowed (`.jsonl.gz`); field names in UPPER_SNAKE as written here.
-  Unknown fields are ignored (an additive change, [README.md section 13](README.md#13-versioning-a-contract)).
+  Unknown fields are ignored (an additive change, README.md section 13).
 - **Signs:** every sensitivity is the position's gain for the stated up-move. **Amounts** are in the currency named beside them.
 
 ## 18. The factor naming standard

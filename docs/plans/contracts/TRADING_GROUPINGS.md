@@ -6,7 +6,7 @@
 
 # CTRD, PTRD, LTRD, ITRD, the trading groupings: the data contract
 
-*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: [README.md](../../contracts/README.md) · Model contract:
+*Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: README.md · Model contract:
 [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Figures from [TVAL.md](TVAL.md) and [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance)*
 
 This is the planned data contract of the four **trading groupings**: the pages that list every trade with a counterparty (CTRD), in a
@@ -14,7 +14,7 @@ portfolio or book (PTRD), booked by one of the bank's legal entities (LTRD), or 
 summaries made by a `derived` connector over the trade master, capped at 1,000 member trades. When built they are **one computed page
 over the scope engine**: every trade, paged, sorted and filtered on the server, for any business date, with the scope's valuation
 (TVAL) and VaR beside it. Everything here is a **proposal**; names may change, and each change will be recorded in
-[section 16](#16-open-questions-and-the-change-table). The shared rules are in [README.md](../../contracts/README.md); the scope grammar, captures,
+[section 16](#16-open-questions-and-the-change-table). The shared rules are in README.md; the scope grammar, captures,
 baskets and entitlements are VaR's ([VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance)).
 
 **Sources read for this contract (2026-10-25):** `modules/trading-systems/packs/trading/pack.yaml` (the connector `trade-pages`, its four kinds'
@@ -285,7 +285,7 @@ limits: { timeout: 10s, wait: 50ms, max-inflight-per-user: 8 }
 
 The groupings' money figures are TVAL's and VaR's, published in their own tables (`risk-results/tval-official/`,
 `risk-results/var-official/`). The groupings publish only their profile figures by node to
-`${DRISHTI_DELTA_ROOT}/risk-results/trades-official/` ([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures),
+`${DRISHTI_DELTA_ROOT}/risk-results/trades-official/` (README.md section 11,
 product owner 2026-10-25): one row per node of both hierarchies per business date, the shared columns (`BUSINESS_DATE`, `HIERARCHY`,
 `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `INPUT_VERSIONS`, `COMPUTED_AT`, `CONTRACT_VERSION`) and:
 
@@ -302,7 +302,7 @@ Counterparty, index and trader keys are not nodes and are not published; no trad
 
 ### 9.4 The page
 
-The page (mock-ups first, [the release notes](../../../RELEASE_NOTES.md))
+The page (mock-ups first, the release notes)
 shows the header of the scope's master (counterparty, book, legal entity, index), the figures, the profile charts and the trade grid
 (server paging, column sort, status chips with counts, CSV).
 
@@ -479,7 +479,7 @@ its notional is the first leg's, 141,900,000 USD. An event with an empty `AMOUNT
 ```
 
 **trades-official: the row of book `BOOK-2`** (T3, T4 and T5; the shared columns are
-[README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)'s):
+README.md section 11's):
 
 ```json
 {"BUSINESS_DATE":"2026-09-30","HIERARCHY":"MGMT","NODE_ID":"BOOK:BOOK-2","NODE_NAME":"BOOK-2","PARENT_ID":"DESK:DESK-RATES","LEVEL":"book","CAPTURE_ID":"CAP-TRADES-2026-09-30-OFFICIAL","RESULT_VERSION":1,"INPUT_VERSIONS":"{\"trade\":{\"version\":118,\"batches\":[]}}","COMPUTED_AT":"2026-10-01T06:42:00Z","CONTRACT_VERSION":"1.0","TRADE_COUNT":3,"LIVE_COUNT":1,"NEW_COUNT":1,"VALIDATED_COUNT":0,"AMENDED_COUNT":0,"CANCELLED_COUNT":1,"MATURED_COUNT":1,"NOTIONAL_USD":3000000.0,"PAY_7D":0.0,"PAY_30D":0.0,"PAY_90D":7500.0,"PAY_7D_EVENTS":0,"PAY_30D_EVENTS":0,"PAY_90D_EVENTS":1,"COUNTERPARTY_COUNT":1}

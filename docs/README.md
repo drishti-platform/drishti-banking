@@ -1,0 +1,56 @@
+<!--
+  Project Drishti · Any data. Any domain. One grammar.
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+-->
+
+# Drishti Banking: documents
+
+The documents of the application. The framework's documents (architecture, the framework guides, its settings) are the framework's own;
+this repository holds everything about banking and trading. The module's Help (the six guides below)
+reaches the framework's Help at run time, through the module, and shows only where the module is installed and on.
+
+## Install and operate
+
+| Document | What it is |
+|---|---|
+| [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
+| [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |
+| [SETTINGS.md](SETTINGS.md) | every setting of the application, generated from its files (`python3 tools/settings_reference.py`) |
+
+## Guides
+
+| Guide | What it covers |
+|---|---|
+| [BANK_DATA_GUIDE.md](../modules/banking/guides/BANK_DATA_GUIDE.md) | the trading and bank data: kinds, loading, the data contracts in practice |
+| [VAR_GUIDE.md](../modules/banking/guides/VAR_GUIDE.md) | market risk: VaR, expected shortfall, the playground, hierarchies |
+| [REGULATORY_VAR_REPORTING.md](../modules/banking/guides/REGULATORY_VAR_REPORTING.md) | regulatory reporting of VaR to cell level |
+| [EXPOSURE_GUIDE.md](../modules/banking/guides/EXPOSURE_GUIDE.md) | counterparty exposure, netting sets, collateral, the pre-deal check |
+| [FRTB_SA_GUIDE.md](../modules/banking/guides/FRTB_SA_GUIDE.md) | the FRTB standardised approach |
+| [SIMM_GUIDE.md](../modules/banking/guides/SIMM_GUIDE.md) | initial margin, SIMM |
+
+## Loading data
+
+| Page | What it covers |
+|---|---|
+| [load-trade.md](loads/load-trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
+| [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files |
+| [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV loads |
+| [mrloader.md](loaders/mrloader.md) | the market-risk loader's command line |
+
+## Reference and design
+
+| Document | What it is |
+|---|---|
+| [FRTB.md](contracts/FRTB.md), [SIMM.md](contracts/SIMM.md) | the data contracts of the two capital measures |
+| [risk.md](knowledge/risk.md) | the risk knowledge pages the assistant reads |
+| [23-the-risk-lake-on-iceberg.md](tutorials/23-the-risk-lake-on-iceberg.md) | tutorial: the risk lake on Iceberg |
+| [DRISHTI_RISK_DESIGN.md](plans/DRISHTI_RISK_DESIGN.md), [COUNTERPARTY_ENGINES.md](plans/COUNTERPARTY_ENGINES.md) | the engines' design |
+
+The pack data contracts under `contracts/packs` and `plans/contracts`, the lens mock-ups under `lenses/mockups` and the architecture examples under
+`architecture` are the working material of the modules and are read from the files.
+
+## Guards of these documents
+
+`python3 tools/check_docs.py` checks that every relative link and image resolves (and a `#fragment` names a heading), that every source and
+document file carries the copyright header, and that no document carries an unfinished marker, a link into a checkout on a disk, or is left
+unlinked. `tools/test_docs_guards.py` runs it, and checks that `SETTINGS.md` is what the files say.

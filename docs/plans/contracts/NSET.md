@@ -6,8 +6,8 @@
 
 # NSET: netting sets, the data contract
 
-*Version 1.0 · 2026-10-25 · Shared rules: [README.md](../../contracts/README.md) · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Roadmap:
-[the release notes](../../../RELEASE_NOTES.md)*
+*Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Roadmap:
+the release notes*
 
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
 may change before the release, and each change will be recorded in [section 16](#16-open-questions-and-the-change-table).
@@ -28,7 +28,7 @@ counterparty-risk contracts, in the order of the roadmap:
 | 8 | [CVA.md](CVA.md) | CVA, DVA, FVA, BA-CVA | none (reads market data and EXP) |
 | 9 | [WWR.md](WWR.md) | wrong-way risk | `credit-path` (optional) |
 
-The shared rules of every contract are in [README.md](../../contracts/README.md). Where a rule is the same as VaR's (scope grammar, captures,
+The shared rules of every contract are in README.md. Where a rule is the same as VaR's (scope grammar, captures,
 provenance, entitlements, the reactive connector), this page refers to [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) and states only the difference.
 
 **Sources read for this contract (2026-10-25):** `modules/banking/packs/counterparty-risk/contracts/*.contract.yaml`, its `samples/`,
@@ -104,7 +104,7 @@ counterparty measure (they all start from the netting set).
 ### 3.1 Where they live
 
 When built, the counterparty terms move from the domains `credit` (`credit-store`) and `legal` (`legal-store`) to the common risk lake,
-domain `risk`, read through the one connector `risk-store` ([README.md section 2](../../contracts/README.md#2-the-common-risk-lake)). The masters that
+domain `risk`, read through the one connector `risk-store` (README.md section 2). The masters that
 stay where they are: `trade` (trading pack), `counterparty` and `counterparty-group` (core pack; GRP.md moves the group's membership),
 market data, GLEIF.
 
@@ -467,7 +467,7 @@ The pack routes the kind (`routes: { nset-figures: nset-engine }`) and keeps `ne
 ### 9.5 Published official results (`nset-official`, `nset-official-cpty`)
 
 Every counterparty measure publishes its official end-of-day captures to the read-only results area of the lake
-([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures), product owner 2026-10-25; VaR's table in
+(README.md section 11, product owner 2026-10-25; VaR's table in
 [VAR_GUIDE.md section 19](../../../modules/banking/guides/VAR_GUIDE.md#19-official-end-of-day-results)). For counterparty measures the natural rows are not only hierarchy nodes, so this contract
 proposes **two tables per measure**, the same for all nine counterparty contracts:
 

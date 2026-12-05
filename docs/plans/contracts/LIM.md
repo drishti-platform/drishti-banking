@@ -6,7 +6,7 @@
 
 # LIM: credit limits and their usage, the data contract
 
-*Version 1.0 · 2026-10-25 · Shared rules: [README.md](../../contracts/README.md) · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting: [NSET.md](NSET.md) ·
+*Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting: [NSET.md](NSET.md) ·
 Usage measures: [EXPOSURE_GUIDE.md](../../../modules/banking/guides/EXPOSURE_GUIDE.md), [SACCR.md](SACCR.md) · Groups: [GRP.md](GRP.md)*
 
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
@@ -233,7 +233,7 @@ CSV: `GET /breaches?format=csv`: `limit_id,scope,measure,bucket,limit,usage,util
 ### 9.3 Published official results (`limit-official`, `limit-official-cpty`)
 
 The two tables of [NSET.md section 9.5](NSET.md#95-published-official-results-nset-official-nset-official-cpty), with the shared
-columns ([README.md section 11](../../contracts/README.md#11-what-drishti-answers-computed-kinds-the-api-captures)). The node table carries, per hierarchy
+columns (README.md section 11). The node table carries, per hierarchy
 node, the counts of limits in each status among the counterparties the node faces and the total headroom of SA-CCR EAD limits. The
 restricted `-cpty` table's natural row is **the limit** (row level `limit`, `NODE_ID` the limit id).
 

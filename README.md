@@ -22,10 +22,21 @@ build (`python3 tools/app.py build|pack|install|test`, against one exact framewo
 | `distribution/` | `drishti.risk.yaml` (moved as it is); `drishti.banking.yaml` is the primary distribution |
 | `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples, `acceptance.yaml` (the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
-| `tools/` | generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
+| `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
 | `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `tests/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
-| `docs/` | contracts, load pages, lens documents and mock-ups, design plans, tutorial data, architecture examples |
+| `docs/` | install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
 | `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
 
 History of every moved code, config, test and document file is kept (rewritten with `git filter-repo` from the framework branch `i9e/genomics-out`);
 the three test-data folders (157 MB) start from one import commit; the framework's history stays their record.
+
+## Documents
+
+Install: [docs/INSTALL.md](docs/INSTALL.md). Moving a running single install to the framework plus this application:
+[docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). Every setting the application brings: [docs/SETTINGS.md](docs/SETTINGS.md)
+(generated). The guides of the two modules are in `modules/banking/guides/`; the module's Help reaches the framework's Help at run time.
+
+```
+python3 tools/check_docs.py              # links, copyright headers, documentation rot
+python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fail when it is stale)
+```

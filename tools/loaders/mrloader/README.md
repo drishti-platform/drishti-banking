@@ -10,7 +10,7 @@ For the person who loads the bank's own files each business day: the PVF scenari
 CSV datasets (desks, books, limits, sensitivities, exposure inputs). Nothing here is downloaded: you drop files in a folder, run one
 command, and the day lands in the lake **`risklake`** (or the lake you name) for the VaR and exposure engines.
 Depth, column by column: [BANK_DATA_GUIDE.md](../../../modules/banking/guides/BANK_DATA_GUIDE.md) (sections 1 to 7). The generated page of every
-CSV kind: [CSV_FORMATS.md](../../../docs/contracts/CSV_FORMATS.md).
+CSV kind: CSV_FORMATS.md.
 
 On Linux write `python3`; on Windows write `py -3.13` and `\` in paths. Below, `PY` stands for that interpreter.
 
@@ -228,4 +228,4 @@ in this folder carries a real extract, and real extracts are never committed.
 
 ## Per-type guides
 
-One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: [docs/guides/loads/README.md](../../../docs/guides/loads/README.md) (for this folder: [trades](../../../docs/guides/loads/load-trade.md), [scenario PVs](../../../docs/guides/loads/load-scenario-pv.md), [positions](../../../docs/guides/loads/load-positions.md), [portfolios](../../../docs/guides/loads/load-portfolio.md) and the four [CSV families](../../../docs/guides/loads/load-csv-organisation.md)).
+One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: docs/guides/loads/README.md (for this folder: trades, scenario PVs, positions, portfolios and the four CSV families).

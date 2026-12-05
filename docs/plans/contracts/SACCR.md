@@ -6,7 +6,7 @@
 
 # SACCR: the standardised approach for counterparty credit risk, the data contract
 
-*Version 1.0 · 2026-10-25 · Shared rules: [README.md](../../contracts/README.md) · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting sets, CSAs and
+*Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting sets, CSAs and
 membership: [NSET.md](NSET.md) · Collateral: [COLL.md](COLL.md)*
 
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
@@ -608,7 +608,7 @@ add-on of their own:
 
 The 100% risk weight is the RWA hook's default for an unrated corporate.
 
-**saccr-official: a desk row** (the shared columns of [README.md section 11](../../contracts/README.md), the figure columns of section 9.5; the
+**saccr-official: a desk row** (the shared columns of README.md section 11, the figure columns of section 9.5; the
 multiplier, alpha and the booleans are left empty above a netting set):
 
 ```json

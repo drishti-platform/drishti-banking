@@ -102,3 +102,10 @@ The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML
 
 - **Java (P6), 114 files:** (a) 3 banking tests, now in `tests/it` (`ShippedRoutesTest`, `PythonBiTest`, `PythonBiApiTest`: they read `modules/banking`); (b) 111 kernel tests that name banking or trading-systems only as fixture words stay in the framework (39 of them already moved to neutral fixtures: `sample`, `sample-pack`, `sample-official`, `alpha`/`beta`/`gamma`/`delta` source systems). `tests/server` is gone from this repository.
 - **Python (P7), 149 files in `tests/console` and `tests/tools`:** all run here against the framework (`DRISHTI_FRAMEWORK`); 55 are banking tests (a), 94 are framework tests tagged by vocabulary (b) that stay in the framework too: the copies here can be dropped when P9 has re-pointed the framework's.
+
+## Documents edited after the move (P12)
+
+The guides, pack READMEs, load pages, contracts, plans and the tutorial linked into framework folders by relative paths that do not exist here; those
+links are now plain text (a framework document is named, not linked), and 88 screenshots they show were copied from the framework (`docs/guides/img`,
+`docs/tutorials/img`). The 46 documents whose text changed have their new SHA-256 in `checksums/moved-files.sha256`; the rest are as moved.
+`tools/check_docs.py` guards links, headers and rot from here on.

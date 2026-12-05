@@ -79,7 +79,7 @@ The `risk/scenario-pv` row count is the number of positions written (284 above, 
 
 ## Reference
 
-**What it writes.** The positions are part of `risk/scenario-pv` records (grain `POSITION`; fields `POSITION_ID`, `TRADE_IDS`, `QUANTITY`, `BASE_PV`, `SCENARIO_PV`, the book and the desk) and are never a table of their own. The derived `position` kind is described in its contract ([position](../../../modules/banking/packs/market-risk/contracts/position.contract.yaml): `class: drishti-owned`, derived when a date loads, id `POS-<TT_BOOK>~<security>` or `POS-<TT_BOOK>~<trade>`).
+**What it writes.** The positions are part of `risk/scenario-pv` records (grain `POSITION`; fields `POSITION_ID`, `TRADE_IDS`, `QUANTITY`, `BASE_PV`, `SCENARIO_PV`, the book and the desk) and are never a table of their own. The derived `position` kind is described in its contract (position: `class: drishti-owned`, derived when a date loads, id `POS-<TT_BOOK>~<security>` or `POS-<TT_BOOK>~<trade>`).
 **Input and date rules.** `pos_YYYYMMDD.csv`: `position_id, src_position_id, portfolio_id, currency_cd, portfolio_nm, transit_cd, position_amt, trade_id, tv_product_type, mf1_pnl_type`. The date is the `--date` you type; the file name's digits are a convention. `position_amt` has no sign in the extract (the engine reads the PVs, not the sign).
 
 **A real example** (synthetic, from `pvf_gen.py`):
@@ -100,4 +100,4 @@ position_id,src_position_id,portfolio_id,currency_cd,portfolio_nm,transit_cd,pos
 | *has no usable path rows of DATE* | `--date` differs from the `valid_dt` in the file | use the file's date |
 | a position appears twice | the same `position_id` in two extracts of one date | send one file per date |
 
-More: [scenario PVs](load-scenario-pv.md), [BANK_DATA_GUIDE.md](../../../modules/banking/guides/BANK_DATA_GUIDE.md) (section 1, what each file is) and [VAR_GUIDE.md](../../../modules/banking/guides/VAR_GUIDE.md) (positions in the VaR).
+More: [scenario PVs](load-scenario-pv.md), BANK_DATA_GUIDE.md (section 1, what each file is) and VAR_GUIDE.md (positions in the VaR).

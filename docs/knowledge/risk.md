@@ -15,7 +15,7 @@
 -->
 # Risk
 
-*Knowledge · what the words mean and how Drishti's data connects them. The [Knowledge home](README.md) lists every page.*
+*Knowledge · what the words mean and how Drishti's data connects them. The Knowledge home lists every page.*
 
 The risk a bank's trades carry, in plain words: **market risk** (how much the trades could lose when markets move: VaR, expected
 shortfall, contributions, backtesting), **counterparty credit risk** (how much the bank could lose if the other side of its trades
@@ -483,7 +483,7 @@ computed yet.
 figure: there is no approved model behind it, and SA-CCR's EAD (stored) is a different formula.
 
 **A counterparty is not a legal entity of the bank.** `CP-ALDERSHOT` is the firm the bank trades with; `LE-LDN` is the bank's own
-company that booked the trades. A netting set joins one of each. See [Entities and ownership](data.md#2-entities-and-ownership).
+company that booked the trades. A netting set joins one of each. See Entities and ownership.
 
 ## 3. Trades and products
 
@@ -604,7 +604,7 @@ else, a stored set of positions for VaR. A desk owns several books.
 VaR or exposure.
 
 **Counterparty and legal entity.** The counterparty is the firm on the other side; the legal entity is the bank's own company that
-booked the trade. See [Entities and ownership](data.md#2-entities-and-ownership).
+booked the trade. See Entities and ownership.
 
 ## 4. Glossary
 
@@ -711,12 +711,12 @@ booked the trade. See [Entities and ownership](data.md#2-entities-and-ownership)
 - [The VaR tutorial, Part A: VaR from the bank to a trade](../../modules/banking/guides/VAR_GUIDE.md#part-a--historical-var-from-the-bank-to-a-trade): fifteen hands-on steps, the last the scenario matrix.
 - [Exposure guide](../../modules/banking/guides/EXPOSURE_GUIDE.md): every exposure measure with worked numbers, the explorer, collateral, the pre-deal what-if, the data contract.
 - [The exposure tutorial: exposure from the bank to a trade](../../modules/banking/guides/EXPOSURE_GUIDE.md): eight hands-on steps.
-- [Tutorial 1, Part E: an entity over time](../tutorials/05-an-entity-over-time.md) (`TRD 1000015 30 <GO>`).
-- [Groupings and analytics guide](../guides/bi/GROUPINGS_AND_ANALYTICS.md).
+- Tutorial 1, Part E: an entity over time (`TRD 1000015 30 <GO>`).
+- Groupings and analytics guide.
 - The stored results' contracts: [NSET](../plans/contracts/NSET.md), [CVA](../plans/contracts/CVA.md), [SA-CCR](../plans/contracts/SACCR.md),
   [SIMM](../contracts/SIMM.md), [collateral](../plans/contracts/COLL.md), [margin calls](../plans/contracts/MC.md), [limits](../plans/contracts/LIM.md),
   [groups](../plans/contracts/GRP.md), [wrong-way risk](../plans/contracts/WWR.md); the [trading groupings contract](../plans/contracts/TRADING_GROUPINGS.md)
   (CTRD, LTRD, PTRD, ITRD) and [trade valuations](../plans/contracts/TVAL.md).
-- [Data](data.md): [entities and ownership](data.md#2-entities-and-ownership) (who the counterparties and the bank's legal entities
-  are) and [data and contracts](data.md#3-data-and-contracts) (fundamental, input and computed data; where the trades come from and how
+- Data: entities and ownership (who the counterparties and the bank's legal entities
+  are) and data and contracts (fundamental, input and computed data; where the trades come from and how
   they are loaded).

@@ -99,4 +99,4 @@ The pack's files are written by `tools/packgen/readme.py wss`; its `--check` fai
 
 ## See also
 
-- [Packs](../../../../docs/guides/BUILD_GUIDE.md#31-the-packs-that-ship-turning-them-on-who-sees-which) and the [pack developer's guide](../../../../docs/guides/BUILD_GUIDE.md) (the README standard).
+- Packs and the pack developer's guide (the README standard).

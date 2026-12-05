@@ -35,7 +35,7 @@ Windows   cd C:\drishti
 
 `--dry-run` converts nothing and writes nothing; `--plan` with `--load` says what each load would do. `--lake` is the lake your connectors read (`demo` as shipped); `--server` tells a running server that the date landed (leave it off when the server is stopped; a secured server also needs `--token-file FILE`).
 Instead of loading yourself, hand the files to the running server with `--inbox` in place of `--load`: they are copied to `data/dataload/inbox` and the node that owns the data load loads them. Order is always **set, FX, PVs**; the driver does it for you and stops at the first failure.
-**The lake must describe the table.** A writer never creates a table the lake file does not describe: a load into a table with no entry stops with *lake X has no table for DOMAIN.TABLE: add its entry to config/lakes/X.yaml*. The shipped `demo` lake has the entries of the standard kinds; `risklake` ships with the entries of the kinds this page loads (the worked example in [DATA_LAKE_GUIDE.md section 2.1](../DATA_LAKE_GUIDE.md#21-a-worked-example-configlakesrisklakeyaml) shows how to tune one); keep the file with your site's settings, and point the connectors at the lake (`config/connectors/*.yaml`, `lake:`). The commands below say `--lake demo`; use your lake's name.
+**The lake must describe the table.** A writer never creates a table the lake file does not describe: a load into a table with no entry stops with *lake X has no table for DOMAIN.TABLE: add its entry to config/lakes/X.yaml*. The shipped `demo` lake has the entries of the standard kinds; `risklake` ships with the entries of the kinds this page loads (the worked example in DATA_LAKE_GUIDE.md section 2.1 shows how to tune one); keep the file with your site's settings, and point the connectors at the lake (`config/connectors/*.yaml`, `lake:`). The commands below say `--lake demo`; use your lake's name.
 
 **What you see when it worked** (a real run of this page's author on a synthetic 300-position extract made by `pvf_gen.py`, loaded into a scratch data folder; lines cut for width):
 
@@ -141,7 +141,7 @@ Expect one `scenario-pv` row per record written (the run printed the count: 284 
 
 ## Reference
 
-**What it writes.** `risk/scenario-set` (the 251 scenario days), `risk/fx-scenario` (when `--fx`) and `risk/scenario-pv`. The contracts: [scenario-pv](../../contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv) ([sample](../../contracts/packs/market-risk.md#example-market-risk-scenario-pv)), [scenario-set](../../contracts/packs/market-risk.md#sset-scenario-set-scenario-set) and [fx-scenario](../../contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario). Output files are `<table>.<date>.jsonl.gz` plus a `.ready` marker naming the lake; the lake takes the date from that name.
+**What it writes.** `risk/scenario-set` (the 251 scenario days), `risk/fx-scenario` (when `--fx`) and `risk/scenario-pv`. The contracts: scenario-pv (sample), scenario-set and fx-scenario. Output files are `<table>.<date>.jsonl.gz` plus a `.ready` marker naming the lake; the lake takes the date from that name.
 
 **Input and date rules.**
 
@@ -184,4 +184,4 @@ position_id,valid_dt,risk_metric_cd,dataset_cd,shock_group_nm,val,path_num,histo
 | memory error on the full extract | one chunk too large | `--chunk 20000` (default 50,000) |
 | Windows: *can't open file*, a path cut at a space | an unquoted path with a space | put the path in quotes |
 
-More: [BANK_DATA_GUIDE.md](../../../modules/banking/guides/BANK_DATA_GUIDE.md) (every column, the join rules and the mapping) and [the mrloader README](../../../tools/loaders/mrloader/README.md).
+More: BANK_DATA_GUIDE.md (every column, the join rules and the mapping) and the mrloader README.

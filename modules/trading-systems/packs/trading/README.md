@@ -291,11 +291,11 @@ The pack's files are written by `tools/packgen/banking/make_docs.py`; its `--che
 
 ## Data contracts
 
-Every kind of the pack has a data contract: a YAML file beside the pack (`modules/trading-systems/packs/trading/contracts/<kind>.contract.yaml`, checked against `tools/contracts.schema.json`) that says what one record is, its key, how it is stored and dated, and every field with its type, presence, unit and meaning. The contracts are published on [docs/contracts/packs/trading.md](../../../../docs/contracts/packs/trading.md) and each kind's example (a real record of the test data, every field explained) on [docs/contracts/packs](../../../../docs/contracts/packs/README.md); this README links them and copies neither. Check them against the pack and its data with `python3 tools/contracts.py check` (or `drishti.py contract check`); show one with `python3 tools/contracts.py show <MNEMONIC>`.
+Every kind of the pack has a data contract: a YAML file beside the pack (`modules/trading-systems/packs/trading/contracts/<kind>.contract.yaml`, checked against `tools/contracts.schema.json`) that says what one record is, its key, how it is stored and dated, and every field with its type, presence, unit and meaning. The contracts are published on [docs/contracts/packs/trading.md](../../../../docs/contracts/packs/trading.md) and each kind's example (a real record of the test data, every field explained) on docs/contracts/packs; this README links them and copies neither. Check them against the pack and its data with `python3 tools/contracts.py check` (or `drishti.py contract check`); show one with `python3 tools/contracts.py show <MNEMONIC>`.
 
 | Command | Kind | Class | Key | Grain | Contract | Example |
 |---|---|---|---|---|---|---|
-| `TRD` | `trade` | fundamental | `TRADE_ID` | One row per trade per business date, keyed by TRADE_ID. | [TRD: Trade](../../../../docs/contracts/packs/trading.md#trd-trade-trade) (`contracts/trade.contract.yaml`) | [example](../../../../docs/contracts/packs/trading.md#example-trades-endur) |
+| `TRD` | `trade` | fundamental | `TRADE_ID` | One row per trade per business date, keyed by TRADE_ID. | [TRD: Trade](../../../../docs/contracts/packs/trading.md#trd-trade-trade) (`contracts/trade.contract.yaml`) | [example](../../../../docs/contracts/packs/trading.md) |
 | `CTRD` | `counterparty-trades` | computed | `COUNTERPARTY` | One record per COUNTERPARTY of the trade records, computed when asked. | [CTRD: Counterparty trades (derived from trades)](../../../../docs/contracts/packs/trading.md#ctrd-counterparty-trades-derived-from-trades-counterparty-trades) (`contracts/counterparty-trades.contract.yaml`) | — (computed when asked) |
 | `PTRD` | `portfolio-trades` | computed | `PORTFOLIO` | One record per PORTFOLIO of the trade records, computed when asked. | [PTRD: Portfolio trades (derived from trades)](../../../../docs/contracts/packs/trading.md#ptrd-portfolio-trades-derived-from-trades-portfolio-trades) (`contracts/portfolio-trades.contract.yaml`) | — (computed when asked) |
 | `LTRD` | `legal-entity-trades` | computed | `LEGAL_ENTITY` | One record per LEGAL_ENTITY of the trade records, computed when asked. | [LTRD: Legal entity trades (derived from trades)](../../../../docs/contracts/packs/trading.md#ltrd-legal-entity-trades-derived-from-trades-legal-entity-trades) (`contracts/legal-entity-trades.contract.yaml`) | — (computed when asked) |
@@ -305,7 +305,7 @@ Every kind of the pack has a data contract: a YAML file beside the pack (`module
 
 ## Data retrieval
 
-Where each kind's data comes from, how it reaches the lake and how to check it. Three origins: **external** data, fetched from a public source by its data feed (each source, its licence and worked examples on the [External data](../../../../docs/guides/WORLD_DATA_GUIDE.md) help page); **synthetic** test data (or hand-written reference data), written by a generator with fictitious names; **computed** by a Drishti engine when it is asked, never stored by a source.
+Where each kind's data comes from, how it reaches the lake and how to check it. Three origins: **external** data, fetched from a public source by its data feed (each source, its licence and worked examples on the External data help page); **synthetic** test data (or hand-written reference data), written by a generator with fictitious names; **computed** by a Drishti engine when it is asked, never stored by a source.
 
 | Command | Kind | Origin | How it reaches Drishti |
 |---|---|---|---|
@@ -323,11 +323,11 @@ Where each kind's data comes from, how it reaches the lake and how to check it. 
 
 ### Into the lake, checking, offline
 
-- **The lake.** `python3 tools/drishti.py lake demo` reads `data/testdata/testdata.yaml` and writes every dataset (test data, the committed public-data snapshots) into `<data>/delta/<domain>/<kind>/`, where the pack's Delta connector serves it; a computed kind needs nothing loaded. `lake build` loads your own large JSON exports the same way ([Command line](../../../../docs/guides/CLI_REFERENCE.md)).
+- **The lake.** `python3 tools/drishti.py lake demo` reads `data/testdata/testdata.yaml` and writes every dataset (test data, the committed public-data snapshots) into `<data>/delta/<domain>/<kind>/`, where the pack's Delta connector serves it; a computed kind needs nothing loaded. `lake build` loads your own large JSON exports the same way (Command line).
 - **Checking.** `python3 tools/contracts.py check` compares every contract with the pack and its data; each generator's `--check` (above) fails when the committed files differ from what it would write; in the console, `<MNEMONIC> <GO>` lists a kind and the pack's code opens its overview with the count of each kind.
 - **Offline.** Everything committed works without a network: the test data and the public-data snapshots are in the repository and `lake demo` reads only them. A data feed runs offline from its download cache (`--offline`); a connector that reaches the internet (news, yfinance, the public-data feeds) is off as shipped and never starts on a machine configured offline (`drishti.offline.plugins`).
 
 ## See also
 
 - [How to use the trading pack](../../../banking/guides/BANK_DATA_GUIDE.md#trading-pack): what it holds, its screens and a walk-through, in BANK_DATA_GUIDE.md.
-- [Packs](../../../../docs/guides/BUILD_GUIDE.md#31-the-packs-that-ship-turning-them-on-who-sees-which) and the [pack developer's guide](../../../../docs/guides/BUILD_GUIDE.md) (the README standard).
+- Packs and the pack developer's guide (the README standard).

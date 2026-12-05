@@ -92,11 +92,11 @@ settings:
 `plugin: iceberg` at the top of `data/connectors/risk-store.yaml`.
 
 These are standard Apache Iceberg v2 tables: Spark, Trino, Snowflake or pyiceberg read them as they are. To try it with pyiceberg,
-see [the data lake guide, section 15](../guides/DATA_LAKE_GUIDE.md#15-iceberg-spec-compliance).
+see the data lake guide, section 15.
 
-**Further:** [ICEBERG_CONNECTOR.md](../../plugins/drishti-plugin-iceberg/README.md) (the connector, sections 18 and 19),
+**Further:** ICEBERG_CONNECTOR.md (the connector, sections 18 and 19),
 [../guides/DATA_GUIDE.md section 11](../../modules/banking/guides/BANK_DATA_GUIDE.md#92-mixed-delta-and-iceberg-storage) (mixed storage). What Drishti reads and writes of the Iceberg spec:
-[DATA_LAKE_GUIDE.md section 15](../guides/DATA_LAKE_GUIDE.md#15-iceberg-spec-compliance).
+DATA_LAKE_GUIDE.md section 15.
 
 ## Step 2 · Publish the official results to Iceberg
 
@@ -105,7 +105,7 @@ The server captures every node of every hierarchy officially when a date loads, 
 Delta is the default; Iceberg is one setting. **A table keeps the format it was created in**, so give the Iceberg table a root of its
 own; the Iceberg root of step 1 is the natural one.
 
-**The YAML** (`application.local.yaml` in the server's working folder; [CONFIGURATION.md](../admin/CONFIGURATION.md)):
+**The YAML** (`application.local.yaml` in the server's working folder; CONFIGURATION.md):
 
 ```yaml
 drishti:
@@ -137,7 +137,7 @@ With the root of the YAML above it publishes (step 3). A date already captured i
 applies from the next capture.
 
 **Further:** [VAR_GUIDE.md section 19](../../modules/banking/guides/VAR_GUIDE.md#19-official-end-of-day-results),
-[EXPOSURE_GUIDE.md](../../modules/banking/guides/EXPOSURE_GUIDE.md) (section 20), on S3: [CLUSTER_GUIDE.md › Drishti on AWS: ECS, EFS and S3, section 22](../guides/CLUSTER_GUIDE.md#1212-iceberg-on-aws-and-official-results-in-s3).
+[EXPOSURE_GUIDE.md](../../modules/banking/guides/EXPOSURE_GUIDE.md) (section 20), on S3: CLUSTER_GUIDE.md › Drishti on AWS: ECS, EFS and S3, section 22.
 
 ## Step 3 · Start the server and look at the connectors
 
@@ -168,7 +168,7 @@ $ drishti.py var official
 `data/iceberg/risk-results/var-official` with its JSON Lines beside it (`data/iceberg/risk-results/jsonl/var-official/2026-09-30/var-official-v1.jsonl`).
 `var-results` still says `delta`: step 5 is about it.
 
-**Further:** [../guides/DATA_GUIDE.md section 9](../guides/DATA_GUIDE.md#9-connector-files-and-admin--connectors) (Admin → Connectors).
+**Further:** ../guides/DATA_GUIDE.md section 9 (Admin → Connectors).
 
 ## Step 4 · Each table's format in Admin → Lakes
 
@@ -181,13 +181,13 @@ $ drishti.py var official
 
 **The YAML** (`data/lakes/lake-maintenance.yaml`, what the page writes): a lake `format: auto` (the default) maintains each table in
 its own format, Iceberg's by snapshot expiry and orphan-file removal under the 7-year floor of `risk` and `risk-results`
-([OPERATIONS_GUIDE.md › Lake maintenance: Admin → Lakes → Maintain and `lake maintain`, section 8](../guides/OPERATIONS_GUIDE.md#163-iceberg-lakes)).
+(OPERATIONS_GUIDE.md › Lake maintenance: Admin → Lakes → Maintain and `lake maintain`, section 8).
 
 **You should see** `trading/trade_murex` as **Delta**, the seven risk tables and `risk-results/var-official` as **Iceberg**. The risk
 tables are maintained here like the ones `drishti.py lake build --format iceberg` writes: the copy leaves the same build record
 (`<iceberg root>/_drishti-lake/tables-built.json`, with the Delta table's pack and kind).
 
-**Further:** lake maintenance and its schedule are in [OPERATIONS_GUIDE.md](../guides/OPERATIONS_GUIDE.md#16-lake-maintenance-and-scheduling).
+**Further:** lake maintenance and its schedule are in OPERATIONS_GUIDE.md.
 
 ## Step 5 · BI's reader of the official results follows the format
 
@@ -222,7 +222,7 @@ settings:
 **You should see** `var-results` on `iceberg` and running, and the official records read back: `VOFF HIERARCHY == 'LL'` on
 2026-09-30 finds 43 of the 131 rows.
 
-**Further:** [../guides/DATA_GUIDE.md section 9, "Connector layers"](../guides/DATA_GUIDE.md#connector-layers) (templates, overrides,
+**Further:** ../guides/DATA_GUIDE.md section 9, "Connector layers" (templates, overrides,
 files an earlier release left).
 
 ## Step 6 · Back to Delta
@@ -245,9 +245,9 @@ a table keeps its format). A full build without `--store risk=…` also puts the
 
 ## Next steps
 
-- [DATA_LAKE_GUIDE.md](../guides/DATA_LAKE_GUIDE.md): every key, a Delta lake in S3, an Iceberg lake over REST, an in-memory store.
-- Your own lake on Iceberg, Databricks or a REST catalog: [Using Drishti with Databricks Delta Lake or Apache Iceberg](../guides/DATA_GUIDE.md#3-using-drishti-with-databricks-delta-lake-or-apache-iceberg).
-- On AWS (S3, Glue, S3 Tables, the scripts in `deploy/aws/iceberg/`): [CLUSTER_GUIDE.md › Drishti on AWS: ECS, EFS and S3, section 22](../guides/CLUSTER_GUIDE.md#1212-iceberg-on-aws-and-official-results-in-s3).
+- DATA_LAKE_GUIDE.md: every key, a Delta lake in S3, an Iceberg lake over REST, an in-memory store.
+- Your own lake on Iceberg, Databricks or a REST catalog: Using Drishti with Databricks Delta Lake or Apache Iceberg.
+- On AWS (S3, Glue, S3 Tables, the scripts in `deploy/aws/iceberg/`): CLUSTER_GUIDE.md › Drishti on AWS: ECS, EFS and S3, section 22.
 - Exposure on the same lake: [the exposure tutorial](../../modules/banking/guides/EXPOSURE_GUIDE.md) after a full `--store risk=iceberg` build.
 
 ## If something goes wrong

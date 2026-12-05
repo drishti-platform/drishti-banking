@@ -23,6 +23,8 @@ sections:
     file: ../guides/VAR_GUIDE.md
   - title: 'Counterparty risk: the exposure guide'
     file: ../guides/EXPOSURE_GUIDE.md
+  - title: 'Regulatory VaR reporting'
+    file: ../guides/REGULATORY_VAR_REPORTING.md
   - title: 'Tutorial: frtb sa'
     file: ../guides/FRTB_SA_GUIDE.md
   - title: 'Tutorial: simm'

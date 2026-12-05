@@ -29,7 +29,7 @@ VaR follows the same rule: [VAR_GUIDE.md](VAR_GUIDE.md) and the VaR tutorial, Pa
 
 For the proposed counterparty credit risk cube on this engine (allocated exposure, the GLEIF group roll-up, limits by tenor with
 headroom, CVA, SA-CCR, SIMM, wrong-way risk, pre-deal pricing on paths, every data contract), see the design:
-[CCR_CUBE_LENS.md](../../../docs/architecture/LENSES.md#7-ccr-cube-lens).
+CCR_CUBE_LENS.md.
 
 Every number below that is not a hand-made example is the engine's on the demo lake that `drishti.py lake demo` builds by default
 (`--exposure demo`): the run `XR-2026-09-30-01` (business date 2026-09-30, 200 paths, 24 grid dates of which 13 primary) generated for
@@ -274,7 +274,7 @@ From top to bottom:
 | Trade | **In its netting set**, By tenor (alone), Captures |
 
 - **Explain**: every figure tile (peak PFE, EPE, EEPE, EAD) is explained by the one Explain
-  ([USER_GUIDE.md, "Explain: one for every number"](../../../docs/guides/USER_GUIDE.md#explain-one-for-every-number)): hover for the preview, click (or
+  (USER_GUIDE.md, "Explain: one for every number"): hover for the preview, click (or
   **Explain ›**, key **E**) for the drawer: **Formula** (the definition with the scope's figures: the quantile and paths, the averaging
   horizon, α × EEPE), **Inputs & lineage** (the run, the model and seed, the calibration, the grid, the method, the contributions, the
   flags and warnings, the tier, the view and the inputs' versions), the checks; **Why it moved** and **Workbook** are marked *Under
@@ -293,7 +293,7 @@ On a phone the panels stack: the command line, the tree, then the tiles and the 
 - **Counterparties** (the board): one row per counterparty: a small EE profile, peak PFE, EPE, the stored **limit** and **used**
   (the computed peak PFE at the limit's confidence over the limit, its bar and chip in the tone of the server's status), the number of
   netting sets; 25 rows at a time, largest first; a row
-  opens the counterparty. The limit is the [`credit-limit`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-credit-limit) ([contract](../../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) record read as stored (`drishti.ccr.exposure.kinds.limit`); LIM stays parked,
+  opens the counterparty. The limit is the [`credit-limit`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) record read as stored (`drishti.ccr.exposure.kinds.limit`); LIM stays parked,
   see [section 28](#28-open-items) on its low utilisation.
 - **Legal entities** (bank): per legal entity its EE profile, peak PFE, EPE, netting sets and share of the bank's peak.
 - **Netting sets** (counterparty or ad-hoc): per set its CSA, EE profile, EPE, **peak PFE alone** and **PFE contribution** (the shares
@@ -503,8 +503,8 @@ answers **approve**, **refer** or **decline**, with the method and the template 
 | Kind | Command | Class | What |
 |---|---|---|---|
 | `exposure-result` | `EXP <scope>` | computed (reactive connector `exposure-engine`, Java `ExposureResultEngine`) | a scope's figures, profile, netting sets, flags, provenance |
-| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) | `XRUN` | input | the run's identity and grid |
-| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) | `XPATH` | input (Delta connector `exposure-store`) | every trade's MtM on every path at every grid date |
+| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) | `XRUN` | input | the run's identity and grid |
+| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) | `XPATH` | input (Delta connector `exposure-store`) | every trade's MtM on every path at every grid date |
 
 The id of a computed answer is the scope text with parameters after `~`: `CPTY:CP-ALDERSHOT~q=0.99`. `exposure-result` takes `q`,
 `collateral` (`lagged`, `current`, `none`) and `run` (empty: the newest complete run). Its contract is a generated page in
@@ -583,7 +583,7 @@ All under `/api/v1/risk/exposure`. Every `GET` takes `asOf` (the business date; 
 | `GET /scopes/{scope}` | as above | the path form for a simple scope (`/scopes/NSET:NS-ALDERSHOT-FRA`) |
 | `GET /scope/profile` | `scope`, `dates` (`primary` or `all`), `format=csv` or `format=jsonl` | the profile only, for charts; CSV `tenor,date,t,ee,ene,eee,pfe,pfe_99,ee_uncoll` |
 | `GET /scope/distribution` | `scope`, `date` (a primary date or tenor; default the peak), `bins` (`histogram-bins`, 42), **`bands`** (`true`: also the path fan, the 5, 25, 50, 75 and 95% quantiles of the paths' exposure at every primary date) | `histogram {edges, counts}`, `quantiles`, `mean`, `zeroShare`, `bands` |
-| `GET /scope/contributions` | `scope`, `by` (`child`, `netting-set`, `counterparty`, [`legal-entity`](../../../docs/contracts/packs/core.md#example-core-legal-entity) ([contract](../../../docs/contracts/packs/core.md#le-bank-legal-entity-legal-entity)), `trade`, `asset`), `figure` (`EE`, `EPE`, `PFE`), `date` (EE), **`alone`** (`true`, by trade: each trade's peak PFE alone, uncollateralised, too), **`profile`** (`true`, by trade: each trade's EE contribution at every primary date) | rows `{key, scope, label, kind, value, pct, incremental}` (with `alone`: `peakPfeAlone`; with `profile`: `profile[]`), `total`, `date`, `parts`, `truncated` |
+| `GET /scope/contributions` | `scope`, `by` (`child`, `netting-set`, `counterparty`, `legal-entity` (contract), `trade`, `asset`), `figure` (`EE`, `EPE`, `PFE`), `date` (EE), **`alone`** (`true`, by trade: each trade's peak PFE alone, uncollateralised, too), **`profile`** (`true`, by trade: each trade's EE contribution at every primary date) | rows `{key, scope, label, kind, value, pct, incremental}` (with `alone`: `peakPfeAlone`; with `profile`: `profile[]`), `total`, `date`, `parts`, `truncated` |
 | `GET /tree` | `q` | the bank, legal entities, groups, counterparties (with their stored limit and use) and netting sets with EPE and peak PFE; sets without paths `noPaths` |
 | `POST /what-if` | body `{scope, method: paths|addon, q, collateral, candidates: [{tradeId, label, nettingSet, paths: {copyOf, factor} | {runId, mtm} | {runId, arrow}, assetClass, notional, maturityDate, mtm, delta}]}` | `{base, with, incremental: {epe, peakPfe, profile[]}, method, flags, items, note}` ([section 7](#7-pre-deal-what-if)); a `copyOf` of a trade you do not see trade by trade `403` |
 | `POST /predeal` | body `{command: "PREDEAL <counterparty> LIKE <trade> <notional> …"}` or the same as fields; `asOf` | `{checkId, command, decision: approve|refer|decline, reason, reasons, method, template, nettingSet, limit {…, buckets}, exposure {base, with, incremental}, saCcr, flags}` ([section 18.9](#189-the-pre-deal-check)) |
@@ -597,13 +597,13 @@ All under `/api/v1/risk/exposure`. Every `GET` takes `asOf` (the business date; 
 | `POST /official` | `asOf` | take the official capture now (administrators) |
 | `POST /reload` | | drop the loaded dates (administrators) |
 
-Codes: [section 21](#21-validation-errors-and-data-quality). The full endpoint list of Drishti is [API_REFERENCE.md](../../../docs/guides/API_REFERENCE.md).
+Codes: [section 21](#21-validation-errors-and-data-quality). The full endpoint list of Drishti is API_REFERENCE.md.
 
 ## 12. Settings
 
-Every setting is under `drishti.ccr.exposure` in the engine's own file, `config/engines/exposure.yaml` (its switch `drishti.engines.exposure.enabled`; [OPERATIONS_GUIDE.md section 21](../../../docs/guides/ADMIN_GUIDE.md#21-compute-engines-on-or-off)) (and [CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishticcrexposure--the-exposure-engine)).
+Every setting is under `drishti.ccr.exposure` in the engine's own file, `config/engines/exposure.yaml` (its switch `drishti.engines.exposure.enabled`; OPERATIONS_GUIDE.md section 21) (and CONFIGURATION.md).
 
-Every setting of this part, with its type, default, environment variable, meaning and whether a change needs a restart, is in the one configuration document: [CONFIGURATION.md, `drishti.ccr.exposure`](../../../docs/admin/CONFIGURATION.md#drishticcrexposure) (also at Help → Configuration in the console).
+Every setting of this part, with its type, default, environment variable, meaning and whether a change needs a restart, is in the one configuration document: CONFIGURATION.md, `drishti.ccr.exposure` (also at Help → Configuration in the console).
 
 Also the token rules: `POST /api/v1/risk/exposure/what-if` and `POST /api/v1/risk/exposure/predeal` are `read`, `POST /captures` `risk:write`, `POST
 /reload` and `POST /official` never a token's.
@@ -629,7 +629,7 @@ Also the token rules: `POST /api/v1/risk/exposure/what-if` and `POST /api/v1/ris
 
 ## Part II · The data contract
 
-*Version 1.2 · Built · Shared rules: [contracts README.md](../../../docs/contracts/README.md) · Model
+*Version 1.2 · Built · Shared rules: contracts README.md · Model
 contract: [VAR_GUIDE.md Part II](VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting, the CSA terms and the counterparty scopes:
 [sections 4, 5, 9 and 20](#4-scopes)*
 
@@ -665,8 +665,8 @@ the profile figures on `netting-set` (section 22.1 lists what was removed). Its 
 
 | Part | Status |
 |---|---|
-| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) (one row per simulation run and date: the grid, the paths, the seed, the model) | BUILT |
-| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) (one row per trade × grid date: a vector of MtM over the paths) | BUILT |
+| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) (one row per simulation run and date: the grid, the paths, the seed, the model) | BUILT |
+| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) (one row per trade × grid date: a vector of MtM over the paths) | BUILT |
 | Netting per path, collateral per path with the margin period of risk, EE, ENE, EPE, EEE, EEPE, PFE, peaks, contributions | BUILT |
 | Tiered memory: netting-set path matrices in memory-mapped per-date files, trade paths read only for drills and what-ifs | BUILT (one node; sharding PLANNED) |
 | Incremental exposure before dealing: the conservative proxy (`addon`) | BUILT |
@@ -697,7 +697,7 @@ internal model), and traders (what a new trade does to a counterparty's PFE befo
 
 **Methodology.** Monte Carlo exposure simulation post-processing as in Basel CRE53 (internal models method: EE, effective EE, EEPE,
 alpha 1.4) and the industry's PFE practice for limits. Drishti does **not** simulate markets or price trades: the paths are inputs
-(the contracts' README.md section 3). QLRisk may later produce them ([README.md](../../../docs/guides/bi/README.md)).
+(the contracts' README.md section 3). QLRisk may later produce them (README.md).
 
 ## 15. Inputs from upstream engines
 
@@ -713,11 +713,11 @@ ${DRISHTI_DELTA_ROOT}/risk/
 
 | Kind | Key | Grain | Read by | Cadence | Due |
 |---|---|---|---|---|---|
-| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) | `RUN_ID` | run × date | EXP, CVA, LIM, GRP, WWR | daily | before the paths (to be agreed) |
-| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) | `PATH_ROW_ID` | trade × grid date × run | EXP, CVA, LIM, GRP, WWR | daily | **to be agreed** (open question 1); a large bank's run often lands overnight, 04:00–07:00 local |
+| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) | `RUN_ID` | run × date | EXP, CVA, LIM, GRP, WWR | daily | before the paths (to be agreed) |
+| [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path)) | `PATH_ROW_ID` | trade × grid date × run | EXP, CVA, LIM, GRP, WWR | daily | **to be agreed** (open question 1); a large bank's run often lands overnight, 04:00–07:00 local |
 
-Beside them the engine reads, for the date (E0 of [DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes)):
-[`trade-valuation`](../../../docs/contracts/packs/market-risk.md#example-market-risk-trade-valuation) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (each netting set's members, a live status naming the set, and their MtM today: the market-risk pack's kind, which
+Beside them the engine reads, for the date (E0 of DATA_ARCHITECTURE.md section 12):
+[`trade-valuation`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (each netting set's members, a live status naming the set, and their MtM today: the market-risk pack's kind, which
 VaR reads too), `netting-set` (the set's terms and links: counterparty, legal entity, CSA, collateral balance; no figure), `csa` (the
 terms), `collateral-balance` (the holdings, after haircut), `credit-limit` (the counterparty's approved limit) and the counterparty and
 group masters. Each of their data-load signals reloads the date (the connector's triggers; `drishti.ccr.exposure.kinds.*` names them).
@@ -727,7 +727,7 @@ group masters. Each of their data-load signals reloads the date (the connector's
 **Grain:** one row per run and business date. **Row count:** 1 per date (a second, *stressed* calibration run is open question 4).
 The paths of `exposure-path` are ordered by this row exactly as the P&L vectors are ordered by the scenario set (VAR_GUIDE.md section 15.3).
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`simulation-run.contract.yaml`](../packs/counterparty-risk/contracts/simulation-run.contract.yaml), published as [XRUN: `simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`simulation-run.contract.yaml`](../packs/counterparty-risk/contracts/simulation-run.contract.yaml), published as [XRUN: `simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/counterparty-risk.md).
 
 **The grid.** Recommended (not required): daily to 2 weeks, weekly to 3 months, monthly to 1 year, quarterly to 5 years, semi-annual to
 10 years, annual to 30 years (about 50 primary dates), each with one look-back date `LOOKBACK_DAYS` before it, shared where two coincide.
@@ -755,7 +755,7 @@ The lake is partitioned by `business_date` only (`RUN_ID` is a column); the demo
 reads `list<float>` too (each value widened exactly to float64) and the lake writer writes float32 vector columns (`vector32`). In the lake the paths are served by the counterparty-risk pack's Delta connector `exposure-store` from the risk lake's domain
 (`<root>/risk/simulation-run/`, `<root>/risk/exposure-path/`, layout `vectors: [MTM]`).
 
-**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`exposure-path.contract.yaml`](../packs/counterparty-risk/contracts/exposure-path.contract.yaml), published as [XPATH: `exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path).
+**Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`exposure-path.contract.yaml`](../packs/counterparty-risk/contracts/exposure-path.contract.yaml), published as [XPATH: `exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path); a real record of the test data with every field explained is its [example](../../../docs/contracts/packs/counterparty-risk.md).
 
 **The vector** (the contracts' README.md section 8, with one stated difference):
 
@@ -787,12 +787,12 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 
 | Kind | Key | Read for |
 |---|---|---|
-| [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-netting-set) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)), `netting-set-member`, `csa` (section 5) | `NETTING_SET`, `CSA` | membership (checks), margined or not, thresholds, MTA, IA, rounding, MPOR, IM |
+| [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)), `netting-set-member`, `csa` (section 5) | `NETTING_SET`, `CSA` | membership (checks), margined or not, thresholds, MTA, IA, rounding, MPOR, IM |
 | `collateral-holding` (COLL.md) | `NETTING_SET` | today's collateral (the `current` collateral model, independent amounts, IM held) |
 | `valuation` ([TVAL.md](../../../docs/plans/contracts/TVAL.md)) | `TRADE_ID` | t₀ exposure (today's MtM) and the check that path means start near it |
 | `trade` | `TRADE_ID` | maturity (sparse rows), status |
 | `counterparty`, `counterparty-group` | | `CPTY:` and `GROUP:` scopes (section 4) |
-| [`ir-curve`](../../../docs/contracts/packs/market-data.md#example-market-data-ir-curve) ([contract](../../../docs/contracts/packs/market-data.md#crv-interest-rate-curve-ir-curve)) (market-data) | `CRV-USD-…` | discount factors when `VALUE_BASIS` is `FUTURE` and a discounted figure is asked (CVA.md) |
+| `ir-curve` (contract) (market-data) | `CRV-USD-…` | discount factors when `VALUE_BASIS` is `FUTURE` and a discounted figure is asked (CVA.md) |
 
 ## 17. Conventions specific to exposure
 
@@ -831,7 +831,7 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 `histogram-bins` (42), `t0-tolerance` (0.10), `kinds.*`, `access.<role>[<counterparty, group or legal entity>]`, `official.*` and
 `retention.*` (§27.3). `memory-budget-gb` 0 is a quarter of the heap and bounds the date's value matrices while it loads (float64,
 G × P per netting set). `im-model: current` reads the initial margin held from the collateral holding's `IM_HELD` (the test data has
-none: 0). Every setting is in [CONFIGURATION.md](../../../docs/admin/CONFIGURATION.md#drishticcrexposure--the-exposure-engine).
+none: 0). Every setting is in CONFIGURATION.md.
 
 ### 18.2 Netting per path
 
@@ -869,7 +869,7 @@ Unmargined sets: C = IA held (or 0).
 
 - A primary date whose look-back date would fall on or before the business date (1W and 2W on a 10-day margin period) has no look-back
   point: its collateral is today's collateral held, as nothing called later settles within the margin period. (E0 of
-  [DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes)) that is the balance's holdings **after haircut** (`POSITIONS[].VALUE`,
+  DATA_ARCHITECTURE.md section 12) that is the balance's holdings **after haircut** (`POSITIONS[].VALUE`,
   held positive, posted negative; a balance without positions gives its `NET`, also after haircut in the test data).
 - Rounding is applied to the change from today's collateral (`CsaTerms.called`); only the held side is shortened by the counterparty's
   MTA, as above (the posted side is not: conservative).
@@ -906,7 +906,7 @@ remaining maturity in the scope, capped at 1 year. Sums and means in float64.
 longest remaining maturity of the scope's trades (their `MATURITY_DATE`, else their last grid date), capped at 1 year; T = 0 gives EPE =
 EEPE = 0. The peaks are over the primary dates only (t₀ is CE), the earliest date on a tie. CE uses each set's value today, the sum of its
 live member trades' MtM, less today's collateral (after haircut) and IM. (E0 of
-[DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes)) the members and their MtM are read from `trade-valuation` (a live
+DATA_ARCHITECTURE.md section 12) the members and their MtM are read from `trade-valuation` (a live
 status, the set in `NETTING_SET`; a member past its maturity date is in no figure and flags the set `PAST_MATURITY`), not the set's
 stored `TRADES[].MTM`; a date without trade valuations reads the stored members. Implemented in
 `ExposureMath` (Java) and `ccrmath.py` (Python), compared on the test data by `ExposureParityTest`.
@@ -1316,8 +1316,8 @@ input or fundamental kind carries `EPE`, `EEPE`, `PFE_PEAK`, `EE_PEAK`.
   paths for the netting set NS-… on <date>". The badge of a netting set is its net MtM. `LIMIT` and `CVA` stay stored (no stored `UTILISATION`: its formula is unknown)
   (LIM and CVA are parked); the stored CVA, the SA-CCR figures, a credit limit's stored used amount and utilisation and the
   counterparty's stored net MtM show *Under construction* in their place until their engines are built
-  ([UNDER_CONSTRUCTION.md](../../../docs/admin/UNDER_CONSTRUCTION.md)); the walks of the live demo do not move exposure figures.
-- **Computed attributes** ([DATA_ARCHITECTURE.md section 12](../../../docs/architecture/DATA_ARCHITECTURE.md#12-computed-and-derived-attributes) section 13): beside the stored figures the netting-set page
+  (UNDER_CONSTRUCTION.md); the walks of the live demo do not move exposure figures.
+- **Computed attributes** (DATA_ARCHITECTURE.md section 12 section 13): beside the stored figures the netting-set page
   shows the totals derived from the trade valuations (derived kind `nset-mtm`: net MtM, live trades, gross positive and negative,
   netting benefit, net-to-gross, uncollateralised CE, MtM by product group, the live-status trades past their maturity date) with the
   difference to the stored net MtM; the counterparty page the same from `cpty-mtm` (its CE uncollateralised per set first). The engine's CE
@@ -1643,7 +1643,7 @@ The product owner decided 7 years for VaR's input vectors. 7 years is about 1,76
 | statistics per set and counterparty (EE, ENE, EEE, PFE 95/99 per primary date), float64 | 0.22 GB | 0.4 TB | **every date, 7 years** |
 | trade EE contributions per primary date, float32 | 1,000,000 × 50 × 4 = 0.2 GB | 0.35 TB | **every date, 7 years** (audit of who drove the exposure) |
 | official end-of-day captures (counterparty profiles) | about 0.05 GB | 0.1 TB | 7 years |
-| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) rows | KB | MB | 7 years (reproducibility) |
+| [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run)) rows | KB | MB | 7 years (reproducibility) |
 
 At P = 2,000 and G = 50 every number above is a fifth. Under the proposal the standing storage is about 130 TB at full size (64 + 50 + 17 TB of paths and matrices, under 1 TB of statistics,
 contributions and captures) (instead of
@@ -1661,7 +1661,7 @@ trade paths are the lake owner's: `GET /api/v1/risk/exposure/retention` lists ea
 `ExposureTierBenchmark` (opt-in) loads a date of synthetic netting sets as the server does and times the scopes, contributions and
 what-ifs: measured at 10,000 and 100,000 trades (a set or a counterparty in under a millisecond, the bank of 9,901 sets in 61 ms), and
 extrapolated to a bank of 1,000,000 trades at P = 2,000, G = 50 and P = 5,000, G = 100 against the targets of §27.1. The method, the
-command, every figure and what limits a large bank: [BENCHMARK.md section 6](../../../docs/admin/BENCHMARK.md#6-exposure).
+command, every figure and what limits a large bank: BENCHMARK.md section 6.
 
 ## 28. Open items
 
@@ -1671,7 +1671,7 @@ command, every figure and what limits a large bank: [BENCHMARK.md section 6](../
 | **Loading a large bank on one node** | open (§27.4): the load keeps every set's value matrix in float64 on the heap until the date is built (80 GB at P = 2,000, G = 50; 400 GB at P = 5,000, G = 100), so a large bank needs the sharding below or a set-at-a-time load (§26.3's design); the memory budget refuses a date over it (`DRS-5445`) |
 | **Contributions by trade at a large bank's size** | open (§27.4): the trade-path read streams the date's whole `exposure-path` table, minutes at 0.4 to 2 TB; pruning by `NETTING_SET` (planned, §26.2) makes it a set's 0.4 to 2 GB. Its trades' paths are held in float64 (4 GB for 1,000 trades at P = 5,000, G = 100) |
 | **Scopes of many sets at P = 5,000** | open (§27.4): a scope's matrices are summed on one thread; a group of 200 sets is about 0.3 s at P = 5,000, G = 100 (target 150 ms). Summing in parallel, or a `STAT` section of per-set statistics, would meet it |
-| **Sharding across Drishti\*net** | planned: counterparties in contiguous ranges aligned to groups, two replicas, a group across nodes summed by the coordinator (§26.2); today it is one node. The full design (key `COUNTERPARTY`, `NETTING_SET`; partial path matrices; quantiles after the combine; the migration) is [CLUSTER_GUIDE.md section 6](../../../docs/architecture/ARCHITECTURE.md#3211-exposure-sharding-design-not-built), plan row CD10 |
+| **Sharding across Drishti\*net** | planned: counterparties in contiguous ranges aligned to groups, two replicas, a group across nodes summed by the coordinator (§26.2); today it is one node. The full design (key `COUNTERPARTY`, `NETTING_SET`; partial path matrices; quantiles after the combine; the migration) is CLUSTER_GUIDE.md section 6, plan row CD10 |
 | **The restricted (wall-crossed) list** | not built (§9): access is by counterparty, group or legal entity at `trades`, `aggregate` or `none` |
 | **Stored credit limits read very low utilisation** | the `credit-limit` records (read as stored, `kinds.limit`) were sized on stored profiles, 3 to 30 times the computed peaks on the large sets (§22.2: median computed / stored 0.08), so the board's *used* reads 0.1% to a few percent. Limits (LIM) are parked; resizing them on the computed PFE comes with the LIM engine |
 | Several runs on one date (`STRESSED`, `EAD_IMM_STRESSED`) | not built (§24.1, question 4) |
@@ -1687,7 +1687,7 @@ Every dataset the exposure engine reads.
 
 <!-- The block below is generated by tools/docs/guide_data.py from tools/docs/guide_data.yaml: edit the spec, not the block. -->
 <!-- guide-data:begin exposure -->
-Each dataset: what it is for, whether it is required and where its sample lives, linked to its data contract and its example ([how to read these tables](../../../docs/contracts/README.md#17-the-data-tables-of-the-guides)). How files are named, dated and loaded: [DATA_LAKE_GUIDE.md](../../../docs/guides/DATA_LAKE_GUIDE.md#5-routing-business-dates-modes-repeats-and-undo).
+Each dataset: what it is for, whether it is required and where its sample lives, linked to its data contract and its example (how to read these tables). How files are named, dated and loaded: DATA_LAKE_GUIDE.md.
 
 ### 29.1 At a glance
 
@@ -1710,7 +1710,7 @@ One row per simulation run and business date: the grid dates (with their look-ba
 seed. The paths of `exposure-path` are ordered by this row exactly as the P&L vectors are ordered by VaR's scenario set.
 
 - **Data contract:** [`simulation-run`](../../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run) (XRUN), key `RUN_ID`; 24 fields, 24 required; the file [`simulation-run.contract.yaml`](../packs/counterparty-risk/contracts/simulation-run.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-simulation-run) (files `data/testdata/counterparty-risk/simulation-run/simulation-run.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md) (files `data/testdata/counterparty-risk/simulation-run/simulation-run.*.jsonl.gz`).
 
 ### 29.3 `exposure-path`: every trade's MtM on every path
 
@@ -1718,7 +1718,7 @@ The large input: one row per trade, grid date and run, `MTM` holding the trade's
 trades per path and date; an absent row after maturity means the trade is worth 0 there.
 
 - **Data contract:** [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path) (XPATH), key `PATH_ROW_ID`; 22 fields, 20 required; the file [`exposure-path.contract.yaml`](../packs/counterparty-risk/contracts/exposure-path.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path) (files `data/testdata/counterparty-risk/exposure-path/exposure-path.tar`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md) (files `data/testdata/counterparty-risk/exposure-path/exposure-path.tar`).
 
 ### 29.4 `netting-set`: the netting sets and their trades
 
@@ -1726,7 +1726,7 @@ Each netting set with its counterparty, legal entity, agreement and CSA, and its
 before flooring at zero.
 
 - **Data contract:** [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set) (NSET), key `NETTING_SET_ID`; 19 fields, 5 required; the file [`netting-set.contract.yaml`](../packs/counterparty-risk/contracts/netting-set.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-netting-set) (files `data/testdata/counterparty-risk/netting-set/netting-set.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md) (files `data/testdata/counterparty-risk/netting-set/netting-set.*.jsonl.gz`).
 
 ### 29.5 `csa`: the collateral terms
 
@@ -1734,7 +1734,7 @@ A credit support annex's terms: thresholds, minimum transfer amount, independent
 collateral on each path is computed with. A netting set without a CSA is unmargined.
 
 - **Data contract:** [`csa`](../../../docs/contracts/packs/counterparty-risk.md#csa-credit-support-annex-csa) (CSA), key `CSA_ID`; 18 fields, 15 required; the file [`csa.contract.yaml`](../packs/counterparty-risk/contracts/csa.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-csa) (files `data/testdata/counterparty-risk/csa/csa.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md) (files `data/testdata/counterparty-risk/csa/csa.*.jsonl.gz`).
 
 ### 29.6 `collateral-balance`: today's collateral
 
@@ -1742,22 +1742,22 @@ The collateral account of a netting set today: what is held and posted. Read by 
 amounts and initial margin held.
 
 - **Data contract:** [`collateral-balance`](../../../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance) (COLL), key `BALANCE_ID`; 8 fields, 5 required; the file [`collateral-balance.contract.yaml`](../packs/counterparty-risk/contracts/collateral-balance.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-collateral-balance) (files `data/testdata/counterparty-risk/collateral-balance/collateral-balance.*.jsonl.gz`).
+- **Example:** [a real record of the test data](../../../docs/contracts/packs/counterparty-risk.md) (files `data/testdata/counterparty-risk/collateral-balance/collateral-balance.*.jsonl.gz`).
 
 ### 29.7 `counterparty`: the counterparties
 
 The core pack's counterparties: the `CPTY:` scope adds the exposures of a counterparty's netting sets per path; the name and rating
 label the explorer.
 
-- **Data contract:** [`counterparty`](../../../docs/contracts/packs/core.md#cpty-counterparty-counterparty) (CPTY), key `COUNTERPARTY_ID`; 19 fields, 4 required; the file [`counterparty.contract.yaml`](../../reference-data/packs/core/contracts/counterparty.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/core.md#example-core-counterparty) (files `data/testdata/core/counterparty/counterparty.*.jsonl.gz`).
+- **Data contract:** `counterparty` (CPTY), key `COUNTERPARTY_ID`; 19 fields, 4 required; the file `counterparty.contract.yaml`.
+- **Example:** a real record of the test data (files `data/testdata/core/counterparty/counterparty.*.jsonl.gz`).
 
 ### 29.8 `counterparty-group`: connected groups
 
 A group of connected counterparties (a parent and its subsidiaries): the `GROUP:` scope.
 
-- **Data contract:** [`counterparty-group`](../../../docs/contracts/packs/core.md#grp-counterparty-group-counterparty-group) (GRP), key `GROUP_ID`; 5 fields, 2 required; the file [`counterparty-group.contract.yaml`](../../reference-data/packs/core/contracts/counterparty-group.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/core.md#example-core-counterparty-group) (files `data/testdata/core/counterparty-group/counterparty-group.*.jsonl.gz`).
+- **Data contract:** `counterparty-group` (GRP), key `GROUP_ID`; 5 fields, 2 required; the file `counterparty-group.contract.yaml`.
+- **Example:** a real record of the test data (files `data/testdata/core/counterparty-group/counterparty-group.*.jsonl.gz`).
 <!-- guide-data:end -->
 
 ---
@@ -1783,7 +1783,7 @@ About 35 minutes.
 
 ### Before you start
 
-- [Tutorial 1, Part A](../../../docs/tutorials/01-first-15-minutes.md#part-a--install-start-and-look-around) done: a server and console you can build, start and stop.
+- Tutorial 1, Part A done: a server and console you can build, start and stop.
 - The counterparty-risk and core packs loaded (they are in the quick-start packs).
 - For the command-line steps: `DRISHTI_SERVER=http://localhost:18480` and `DRISHTI_TOKEN=...` (My account → API tokens), or `--user`
   with sign-in off. The outputs below were captured as the user `rita` with sign-in off.
@@ -1848,7 +1848,7 @@ matured trade, so fewer trades fit than before and only CP-SUMMIT stays without 
 The command line at the top carries the PFE confidence (q 95% or 99%), collateralised or uncollateralised, and the official-capture chip;
 the tree on the left holds the bank, its legal entities, counterparties, netting sets and an open set's trades, each with its peak PFE.
 
-**What it reads.** The counterparty-risk pack's connector `exposure-store` keeps the paths as a vector column of the [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-exposure-path) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path))
+**What it reads.** The counterparty-risk pack's connector `exposure-store` keeps the paths as a vector column of the [`exposure-path`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path))
 table (`modules/banking/packs/counterparty-risk/pack.yaml`):
 
 ```yaml
@@ -1917,7 +1917,7 @@ Solaris Energy Corp.         41,436,951         7.4   29,674,485
 
 **What it means.** London's peak PFE (558.8 million at 2M) is far below the sum of its counterparties' own peaks: their bad paths are
 not the same paths and their peaks fall on different dates. The contributions are the paths around London's 95% quantile at its peak
-date, scaled to add up to it. The limit column reads the pack's stored [`credit-limit`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-credit-limit) ([contract](../../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) rows as stored: they were sized on
+date, scaled to add up to it. The limit column reads the pack's stored [`credit-limit`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) rows as stored: they were sized on
 stored profiles, so the use is low (5.0% for Aldershot).
 
 **You should see** LE-LDN at 558,766,819 with 17 netting sets and 2,403 trades (`drishti.py exposure show LE:LE-LDN`), Bramble the
@@ -2311,7 +2311,7 @@ published tables in the lake.
   API ([section 11](EXPOSURE_GUIDE.md#11-the-api)), the data contract (Part II) and how a date is held in memory and on disk
   ([section 26](EXPOSURE_GUIDE.md#26-one-date-in-memory-and-the-hot-file)).
 - Load your own simulator's run: the columns are in [EXPOSURE_GUIDE.md section 15](EXPOSURE_GUIDE.md#15-inputs-from-upstream-engines);
-  send the data-load signal ([tutorial 12](../../../docs/tutorials/16-load-your-own-data-into-a-new-lake.md)) and the date is reloaded and captured officially.
+  send the data-load signal (tutorial 12) and the date is reloaded and captured officially.
 - Compare with VaR: [the VaR tutorial, Part A](VAR_GUIDE.md#part-a--historical-var-from-the-bank-to-a-trade) walks the same way from the bank to a trade for market risk.
 
 ### If something goes wrong
@@ -2352,8 +2352,8 @@ Each kind is read from the Delta Lake folder of its **data domain** (`data/delta
 | Connector | Folder | Domain | Tables | Kinds |
 |---|---|---|---|---|
 | `legal-store` | `data/delta/demo/legal/` | Legal agreements: ISDA masters and credit support annexes | effective (a row when an entity changes) | `agreement`, `csa` |
-| `credit-store` | `data/delta/demo/credit/` | Counterparty-credit results: exposure, CVA, SA-CCR, limits | snapshot (every business date) | `netting-set`, `credit-limit`, `cva`, [`sa-ccr`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-sa-ccr) ([contract](../../../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) |
-| `collateral-store` | `data/delta/demo/collateral/` | Collateral and margin: balances, calls, SIMM | snapshot (every business date) | `collateral-balance`, [`margin-call`](../../../docs/contracts/packs/counterparty-risk.md#example-counterparty-risk-margin-call) ([contract](../../../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call)), `simm` |
+| `credit-store` | `data/delta/demo/credit/` | Counterparty-credit results: exposure, CVA, SA-CCR, limits | snapshot (every business date) | `netting-set`, `credit-limit`, `cva`, [`sa-ccr`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) |
+| `collateral-store` | `data/delta/demo/collateral/` | Collateral and margin: balances, calls, SIMM | snapshot (every business date) | `collateral-balance`, [`margin-call`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call)), `simm` |
 
 #### Exposure: the exposure engine
 
@@ -2361,7 +2361,7 @@ The pack's exposure profiles are computed, never stored: the server nets every t
 
 The exposure guide (`modules/banking/guides/EXPOSURE_GUIDE.md`) explains every number with worked examples, the explorer, scopes, collateral, captures, the what-if, entitlements, the CLI, the API and the settings; the exposure tutorial (`modules/banking/guides/EXPOSURE_GUIDE.md`) walks through it on the test data; the data contract is its Part II.
 
-Load real data into each domain's folder, or point a domain at a database instead by overriding its connector in the site configuration. For a demonstration lake built from the generated samples, with the Python you run Drishti with (Windows `py -3.13`), run `python3 tools/packgen/banking/make_data.py --lake data/delta/demo`: it writes the history as JSON Lines rows (`data/build/lake-rows`), then loads them (generating and loading are separate steps, [Data formats](../../../docs/guides/DATA_GUIDE.md#2-data-formats-json-lines-is-the-standard)).
+Load real data into each domain's folder, or point a domain at a database instead by overriding its connector in the site configuration. For a demonstration lake built from the generated samples, with the Python you run Drishti with (Windows `py -3.13`), run `python3 tools/packgen/banking/make_data.py --lake data/delta/demo`: it writes the history as JSON Lines rows (`data/build/lake-rows`), then loads them (generating and loading are separate steps, Data formats).
 
 ### Kinds
 
@@ -2415,7 +2415,7 @@ Credit, debit and funding valuation adjustments with sensitivities.
 
 **Fields its Sutra reads:** `CVA`, `DVA`, `FVA`, `KVA`, `CS01`, `COMPONENTS`, `SENSITIVITIES`.
 
-**Links:** `NETTING_SET` → Netting set (`netting-set`), `CREDIT_CURVE` → Counterparty curve ([`credit-curve`](../../../docs/contracts/packs/market-data.md#example-market-data-credit-curve) ([contract](../../../docs/contracts/packs/market-data.md#cds-credit-curve-credit-curve))).
+**Links:** `NETTING_SET` → Netting set (`netting-set`), `CREDIT_CURVE` → Counterparty curve (`credit-curve` (contract)).
 
 #### SA-CCR exposure (`sa-ccr`)
 
