@@ -15,17 +15,18 @@
   See the LICENSE file in the root of this repository for the full terms.
 -->
 <!-- The Drishti Banking application: the banking and trading-systems modules on ONE exact revision of the Drishti framework. The parent is the
-     framework's own (drishti-parent) taken from the framework's SDK repository (python <framework>/tools/drishti.py build sdk --framework): the
-     one version, ${revision}, is the framework's and is pinned in .mvn/maven.config. The framework names nothing here. Build with tools/app.py. -->
+     framework's own (drishti-parent) taken from the framework's SDK repository (build sdk, framework tier, in the framework): the
+     one version, the framework's, is pinned here and in .mvn/maven.config (${revision} of the module poms). The framework names nothing here. Build with tools/app.py. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>com.ash.drishti</groupId>
     <artifactId>drishti-parent</artifactId>
-    <version>${revision}</version>
+    <version>2.9.11.i9c</version>   <!-- the exact framework revision: a parent taken from a repository needs the literal version; it must equal .mvn/maven.config (tests/test_pin.py) -->
     <relativePath/>   <!-- from the framework's SDK repository: mvn -s <framework>/sdk/settings.xml (tools/app.py does) -->
   </parent>
   <artifactId>drishti-banking-app</artifactId>
+  <version>${revision}</version>
   <packaging>pom</packaging>
   <name>drishti-banking-app</name>
   <description>Drishti Banking: market risk (VaR, ES, FRTB-SA, SIMM), counterparty exposure and the trading-system source modules, as two modules on the Drishti framework.</description>

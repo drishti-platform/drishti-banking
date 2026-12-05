@@ -12,8 +12,20 @@ ROOT = Path(__file__).resolve().parents[1]
 POMS = [p for p in ROOT.rglob("pom.xml") if "target" not in p.parts and "it" not in p.relative_to(ROOT).parts[:2][1:]]
 
 
+def test_every_pom_parses():
+    import xml.etree.ElementTree as ET
+    for p in POMS:
+        ET.parse(p)
+
+
 def test_the_framework_revision_is_one_exact_value():
     assert re.fullmatch(r"-Drevision=\d+(\.\d+)+\.\w+", (ROOT / ".mvn" / "maven.config").read_text(encoding="utf-8").strip())
+
+
+def test_the_parent_version_is_the_revision_of_maven_config():
+    rev = (ROOT / ".mvn" / "maven.config").read_text(encoding="utf-8").strip().split("=", 1)[1]
+    parent = re.search(r"<parent>.*?</parent>", (ROOT / "pom.xml").read_text(encoding="utf-8"), re.S).group(0)
+    assert f"<version>{rev}</version>" in parent
 
 
 def test_the_risk_engine_pin_is_exact():

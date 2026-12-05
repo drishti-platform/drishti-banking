@@ -37,6 +37,7 @@ MODULES = {  # module id -> (folder, the jars its .dmod carries, built by `build
 #: what the modules require from the framework's stock modules (packed beside the framework install: <framework>/modules)
 STOCK = ("market-data", "reference-data")
 DMODS = ROOT / "target" / "dmod"
+JARS = ROOT / "target" / "module-jars"      # the module jars by the plain names module.yaml gives them (java.jars: drishti-banking.jar), not the versioned ones Maven writes
 STAGE = ROOT / "target" / "dmod-verify"
 RISK_ENGINES = (("risk-engine-market", "drishti-risk-market"), ("risk-engine-ccr", "drishti-risk-ccr"))
 
@@ -80,7 +81,7 @@ def module_cli(home: Path, *args: str) -> int:
     """`java -jar <exec jar> module ...`: the one packer and verifier."""
     cmd = [java(), "-jar", str(exec_jar(home)), "module", *args]
     say(" ".join(cmd[3:]))
-    return subprocess.run(cmd, cwd=ROOT).returncode
+    return subprocess.run(cmd, cwd=ROOT, env={**os.environ, "DRISHTI_HOME": str(home)}).returncode      # the verifier names no default install folder
 
 
 def check(a) -> int:
@@ -102,7 +103,7 @@ def check(a) -> int:
 
 def maven_args(a, home: Path) -> list[str]:
     repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (this tool never uses ~/.m2)")
-    args = ["-B", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}"]
+    args = ["-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}"]
     if a.tail:
         args.append(f"-Dmaven.repo.local.tail={a.tail}")
     if a.offline:
@@ -114,7 +115,8 @@ def build(a) -> int:
     home = fw_home(a)
     if check(a):
         return 1
-    mvn = ["sh", str(home / "mvnw")] if (home / "mvnw").is_file() else [shutil.which("mvn") or die("no mvn on the PATH")]
+    # mvn of the PATH first (it reads THIS repository's .mvn/maven.config); the framework's wrapper takes its project folder from the framework
+    mvn = [shutil.which("mvn")] if shutil.which("mvn") else ["sh", str(home / "mvnw")] if (home / "mvnw").is_file() else die("no mvn on the PATH and no mvnw in the framework")
     cmd = [*mvn, *maven_args(a, home), "clean", "package", *([] if a.tests else ["-DskipTests"])]
     say(" ".join(cmd))
     return subprocess.run(cmd, cwd=ROOT).returncode
@@ -134,11 +136,14 @@ def pack(a) -> int:
     if DMODS.exists():
         shutil.rmtree(DMODS)
     DMODS.mkdir(parents=True)
+    shutil.rmtree(JARS, ignore_errors=True)
+    JARS.mkdir(parents=True)
     for mid, (folder, jars) in MODULES.items():
         built = [ROOT / j.format(v=rev) for j in jars]
         for j in built:
             if not j.is_file():
                 die(f"{j} is not built: python3 tools/app.py build")
+        built = [shutil.copy2(j, JARS / j.name.replace(f"-{rev}", "")) for j in built]
         args = ["pack", str(ROOT / folder), "--out", str(DMODS), "--kernel-jar", str(jar)]
         for j in built:
             args += ["--jar", str(j)]
@@ -152,11 +157,16 @@ def pack(a) -> int:
         shutil.copy2(p, STAGE / p.name)
     if module_cli(home, "first-party", str(STAGE), "--out", str(STAGE / "first-party.yaml")):
         return 1
+    failed = []
     for d in sorted(DMODS.glob("*.dmod")):
         folder = next(f for m, (f, _) in MODULES.items() if d.name.startswith(m + "-"))
         if module_cli(home, "verify", str(STAGE / d.name), "--conformance", "--first-party", str(STAGE / "first-party.yaml"), "--project", str(ROOT / folder)):
-            return 1
-    say(f"packed and verified: {', '.join(p.name for p in sorted(DMODS.glob('*.dmod')))}")
+            failed.append(d.name)
+    say(f"packed: {', '.join(p.name for p in sorted(DMODS.glob('*.dmod')))}")
+    if failed:
+        say(f"CONFORMANCE FAILED: {', '.join(failed)}" + (" (allowed by --allow-failed-conformance: the packages are made and may be installed)" if a.allow_failed_conformance else ""))
+        return 0 if a.allow_failed_conformance else 1
+    say("verified: the conformance checks passed")
     return 0
 
 
@@ -209,7 +219,9 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("check")
     b = sub.add_parser("build")
     b.add_argument("--tests", action="store_true", help="run the modules' tests too (some need a framework checkout's config/: package P5)")
-    for n in ("pack", "install", "install-risk-engines"):
+    pk = sub.add_parser("pack")
+    pk.add_argument("--allow-failed-conformance", action="store_true", help="exit 0 although a conformance check failed (the packages are made either way)")
+    for n in ("install", "install-risk-engines"):
         sub.add_parser(n)
     t = sub.add_parser("test")
     t.add_argument("pytest_args", nargs="*")

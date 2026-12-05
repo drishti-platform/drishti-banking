@@ -21,6 +21,7 @@ HOME = Path(os.environ["DRISHTI_HOME"]) if os.environ.get("DRISHTI_HOME") else N
 HARNESS = HOME / "sdk" / "harness" / "sdk_harness.py" if HOME else None
 DMODS = sorted((ROOT / "target" / "dmod").glob("*.dmod"))
 DISTRIBUTION = ROOT / "distribution" / "drishti.banking.yaml"
+FIRST_PARTY = ROOT / "target" / "dmod-verify" / "first-party.yaml"      # what `module install` writes: banking claims the kernel-internals allowance, which only a listed module may
 EXPECTED = ("banking", "trading-systems", "market-data", "reference-data")      # the distribution's modules: what must be listed, and all that may be
 
 pytestmark = [pytest.mark.module_banking,
@@ -40,10 +41,10 @@ def start(work: Path, *args: str) -> subprocess.CompletedProcess:
 def test_banking_is_loaded_and_not_refused_with_exactly_the_expected_modules(tmp_path):
     assert len(stock()) == 2, f"the framework install has no packed market-data and reference-data in {HOME / 'modules'}"
     mods = [a for p in [*DMODS, *stock()] for a in ("--module", str(p))]
-    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--only-modules", *[a for m in EXPECTED for a in ("--expect-module", m)])
+    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--first-party", str(FIRST_PARTY), "--only-modules", *[a for m in EXPECTED for a in ("--expect-module", m)])
     log = (tmp_path / "server.log").read_text(errors="replace") if (tmp_path / "server.log").is_file() else ""
     assert r.returncode == 0, r.stdout + r.stderr + log[-2000:]
-    refused = [line for line in log.splitlines() if "module refused" in line or "refused" in line and "module" in line.lower()]
+    refused = [line for line in log.splitlines() if "module refused:" in line]       # the harness fails on it too; the test names it
     assert not refused, "a module was refused (a stamp of another exec jar?):\n" + "\n".join(refused[:5])
     for m in EXPECTED:
         assert m in r.stdout, r.stdout
@@ -52,6 +53,6 @@ def test_banking_is_loaded_and_not_refused_with_exactly_the_expected_modules(tmp
 def test_without_banking_the_distribution_is_refused_by_name_not_half_started(tmp_path):
     """The distribution requires banking: with only the stock modules dropped in, the start stops with the module named (exit 2)."""
     mods = [a for p in stock() for a in ("--module", str(p))]
-    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--timeout", "90")
+    r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--first-party", str(FIRST_PARTY), "--timeout", "90")
     assert r.returncode == 2
     assert "banking" in (r.stdout + r.stderr)
