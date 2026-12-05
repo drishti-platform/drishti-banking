@@ -42,7 +42,23 @@ import org.junit.jupiter.api.Test;
 @Tag("module-trading-systems")
 class AdminModulesRecordTest {
 
-    static final Path REPO = Path.of(com.ash.lake.tck.TestRoots.repo());
+    /**
+     * The recorded answer is the framework console's (drishti-console/tests/answers/admin-modules.json of the pinned framework): a copy of it under
+     * this project's target/ is compared, so a run writes nothing into the framework or this repository.
+     */
+    static final Path REPO = recordedRoot();
+
+    private static Path recordedRoot() {
+        try {
+            Path root = Path.of(System.getProperty("drishti.g14.dir")).resolve("recorded").toAbsolutePath().normalize();
+            Path answers = java.nio.file.Files.createDirectories(root.resolve("drishti-console/tests/answers"));
+            java.nio.file.Files.copy(com.ash.drishti.it.Roots.framework().resolve("drishti-console/tests/answers/admin-modules.json"), answers.resolve("admin-modules.json"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            return root;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("the framework's recorded admin-modules answer cannot be copied: " + e, e);
+        }
+    }
     static final String KERNEL = "2.9.11.i9";
 
     @Test
