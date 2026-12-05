@@ -3,6 +3,11 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+<p><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/brand/drishti_banking-mark-on-dark.svg">
+  <img src="docs/brand/drishti_banking-mark-on-light.svg" alt="Drishti Banking mark: the Drishti orbit with the Banking satellite" width="96">
+</picture></p>
+
 # Drishti Banking
 
 The banking application of Drishti: market risk (VaR, expected shortfall, FRTB SA, SIMM), counterparty exposure, trading-system source modules
