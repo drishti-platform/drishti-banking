@@ -24,7 +24,7 @@
    The figures are the server's: VaR, ES and EEPE come in the spec or the rows (var, es, eepe: a number or a field). Only a page with no
    server (the gallery, a standalone app) leaves them out, and then they are computed from the rows given and the card says so. */
 import { buildLimitLadder, buildVarAttribution, buildScenarioMatrix } from './drishti_risk-kinds2.js';
-import { buildHistogram, buildSeriesChart, buildWaterfall, quantile, num, fieldOf, registerKind, kindOf, toneColour } from '../../../vendor/drishti-elements/3.6.0-dev/elements/drishti-chart/src/drishti_index.js';
+import { buildHistogram, buildSeriesChart, buildWaterfall, quantile, num, fieldOf, registerKind, kindOf, toneColour } from '../../../vendor/drishti-elements/3.6.0/elements/drishti-chart/src/drishti_index.js';
 
 /** The Basel backtest zones over 250 days: exceptions to the zone, and the plus factor of each count. */
 export const TRAFFIC_LIGHT = Object.freeze({ green: [0, 4], amber: [5, 9], red: [10, Infinity],
@@ -82,7 +82,7 @@ export function buildPnlDistribution(spec, rows, env) {
     annotations: [{ type: 'line', axis: 'x', value: -v, label: 'VaR ' + pct(conf.var), tone: 'bad', style: 'solid' }, { type: 'line', axis: 'x', value: -es, label: 'ES ' + pct(conf.es), tone: 'accent' }].concat(spec.annotations || []) });
   const p = spec.parametric;
   if (p && num(p.var) !== null) {
-    // the fitted normal (modules/banking/guides/VAR_GUIDE.md section 8): the server's curve on the bars' scale and its VaR, drawn as given
+    // the fitted normal (docs/guides/VAR_GUIDE.md section 8): the server's curve on the bars' scale and its VaR, drawn as given
     s.annotations = s.annotations.concat([{ type: 'line', axis: 'x', value: -num(p.var), label: 'parametric ' + env.fmt(num(p.var)), tone: 'warn', style: 'dashed', showValue: false }]);
   }
   const b = buildHistogram(s, rows, env);
