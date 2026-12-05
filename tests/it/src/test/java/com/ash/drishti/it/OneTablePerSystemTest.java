@@ -62,7 +62,7 @@ class OneTablePerSystemTest {
     Path tmp;
 
     private static Path repo() {
-        Path p = Path.of(com.ash.lake.tck.TestRoots.repo());   // the repository, absolute, never the working folder
+        Path p = Roots.view();   // the repository view: this application's modules and test data in the framework's layout
         assertThat(p.resolve("modules/trading-systems/packs/swapone")).as("the repository root").isDirectory();
         return p;
     }

@@ -50,7 +50,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @Tag("module")
 @Tag("module-trading-systems")
 @SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.sources.plugins.demo.settings.ticking=false",
-        "drishti.packs.enabled=trading,counterparty-risk", "drishti.edit.file=../../config/edit/edit.yaml", "DRISHTI_EDIT_ENABLED=true",
+        "drishti.packs.enabled=trading,counterparty-risk", "drishti.edit.file=${drishti.framework}/config/edit/edit.yaml", "DRISHTI_EDIT_ENABLED=true",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/peerwrites-${random.uuid}.db",
         "drishti.placement.file=${drishti.test.dir}/peerwrites-${random.uuid}/placement.yaml"})
 @AutoConfigureMockMvc(addFilters = false)

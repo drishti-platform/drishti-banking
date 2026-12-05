@@ -14,8 +14,10 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-**State: package P4 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository has its files, history and
-build (`python3 tools/app.py build|pack|install|test`, against one exact framework revision, `.mvn/maven.config`); the goldens are P5. The framework still holds its own copy until G-app is green.
+**State: package P5 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository has its files, history and
+build (`python3 tools/app.py build|pack|install|test`, against one exact framework revision, `.mvn/maven.config`), and its goldens: `tests/it` (a module
+of the root pom) runs the VaR golden and the risk side by sides on the framework install's exec jar with this repository's packages, over a lake of the
+framework's stock test data plus `testdata/` (`python3 tools/drill.py --parts goldens,it`; MIGRATION.md, P5). G-app is green with 0 differences.
 
 ## Layout
 

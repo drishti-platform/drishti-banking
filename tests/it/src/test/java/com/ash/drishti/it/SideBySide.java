@@ -35,10 +35,10 @@ final class SideBySide {
     int compared;
     int sameBits;
 
-    /** The folder of Drishti Risk's engine JARs a test drops into its server: {@code -Ddrishti.risk.jars}, else the build's own {@code <repo>/lib/engines}. */
+    /** The folder of Drishti Risk's engine JARs a test drops into its server: {@code -Ddrishti.risk.jars}, else the framework install's {@code lib/engines} (app.py install-risk-engines). */
     static String riskJars() {
         String given = System.getProperty("drishti.risk.jars", "");
-        return given.isBlank() ? PackagedServer.REPO.resolve("lib").resolve("engines").toString() : given;
+        return given.isBlank() ? PackagedServer.FW.resolve("lib").resolve("engines").toString() : given;
     }
 
     /**
@@ -57,7 +57,7 @@ final class SideBySide {
         if (present) {
             return;
         }
-        String why = "no Drishti Risk engine JARs in '" + jars + "' (the Drishti build places them in <repo>/lib/engines; or -Ddrishti.risk.jars=<folder>)";
+        String why = "no Drishti Risk engine JARs in '" + jars + "' (python3 tools/app.py install-risk-engines places them in <framework>/lib/engines; or -Ddrishti.risk.jars=<folder>)";
         if (System.getenv("DRILL_REQUIRE_ENGINES") != null) {
             org.junit.jupiter.api.Assertions.fail(why + ": the drill needs them, this lane would run no engine test");
         }

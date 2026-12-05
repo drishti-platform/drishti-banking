@@ -7,20 +7,22 @@ command this repository already has (tools/app.py, pytest, Maven). Modelled on t
     python3 tools/drill.py [--framework DIR] [--maven-repo DIR] [--out DIR] [--heavy] [--parts a,b] [--resume] [--allow-blocked] [--list] [--dry]
 
 The framework is one folder (a checkout or an install: --framework, else DRISHTI_FRAMEWORK, else DRISHTI_HOME), pinned by .mvn/maven.config. The parts,
-in order, with the minutes each is budgeted (the target is 45 to 60 minutes in all):
+in order, with the minutes each is budgeted (about 110 minutes in all; the goldens and it parts are most of it):
 
   preflight   1  the pin (app.py check), java, the machine's load
   build       8  app.py build --tests: the modules and their unit tests
   pack        3  app.py pack: the .dmod files and the conformance checks (a failed check fails the part)
   install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the framework install
   start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
-  goldens    10  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework
-  it          8  the rest of tests/it
+  goldens    30  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework (measured 29 min, 2 forks)
+  it         40  the rest of tests/it
   console     8  the banking console tests that need no browser (tests/DECISIONS.tsv, class a-py)
   browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB ... (a-py files named *_browser)
 
-``goldens`` and ``it`` are BLOCKED until the tests/it harness is re-pointed at the pinned framework (package P5: tests/it/pom.xml is not yet a module of
-the root pom, and its dependencies are the framework's reactor artifacts). A blocked part is reported by name and fails the drill unless --allow-blocked.
+``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
+jar and stock packages, this application's packages (pack) and the Risk engine JARs (install, or --risk-jars), over a lake of the framework's stock test
+data plus testdata/ (tools/itlake.py). DRILL_REQUIRE_ENGINES is set, so a missing engine JAR fails a test instead of skipping it. A part is BLOCKED
+(reported by name, failing the drill unless --allow-blocked) when tests/it is not a module of the root pom or the SDK lacks the test kit.
 
 The journal, ``<out>/journal.jsonl`` (default target/drill): one line per finished part: part, outcome (passed | failed | blocked), seconds, key, failed
 test ids (pytest parts). The key is the application's commit and uncommitted changes plus the framework's exec jar: a part passed under the same key is
@@ -46,7 +48,7 @@ import framework  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
 PARTS = {"preflight": (1, "check"), "build": (8, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
-         "goldens": (10, "maven"), "it": (8, "maven"), "console": (8, "pytest"), "browser": (14, "pytest")}
+         "goldens": (30, "maven"), "it": (40, "maven"), "console": (8, "pytest"), "browser": (14, "pytest")}
 GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
 START_TESTS = ("tests/test_start.py", "tests/test_pin.py")
 
@@ -137,8 +139,8 @@ def it_blocker(root: Path = ROOT, sdk_repo: Path | None = None) -> str:
     pom = (root / "pom.xml").read_text(encoding="utf-8")
     if "<module>tests/it</module>" not in pom:
         return "tests/it is not a module of the root pom: the goldens' harness is not re-pointed at the pinned framework yet (package P5, see MIGRATION.md)"
-    if sdk_repo is not None and not list(sdk_repo.glob("com/ash/drishti/drishti-testkit/*/*.jar")):
-        return f"the framework's SDK has no drishti-testkit jar in {sdk_repo} (build sdk --framework must ship the test kit the goldens use)"
+    if sdk_repo is not None and not all(list(sdk_repo.glob(f"com/ash/drishti/{a}/*/*.jar")) for a in ("drishti-testkit", "drishti-testroots")):
+        return f"the framework's SDK has no drishti-testkit jar in {sdk_repo} (build sdk --framework must ship the test kit and test roots the goldens use)"
     return ""
 
 
@@ -175,7 +177,14 @@ def pytest_cmd(out: Path, part: str, targets: list[str]) -> list[str]:
 def maven_cmd(a, home: Path, part: str) -> list[str]:
     repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or sys.exit("[drill] name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO")
     base = ["mvn", "-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}",
-            "-f", str(ROOT / "tests" / "it" / "pom.xml"), "clean", "verify"]
+            "-f", str(ROOT / "tests" / "it" / "pom.xml"), *(["clean"] if part == "goldens" else []), "verify"]   # it after goldens: the lane server of goldens may still hold its folder under target/ (reaped by its watchdog), and it is reused
+    if a.tail:
+        base.insert(6, f"-Dmaven.repo.local.tail={a.tail}")
+    if a.risk_jars:
+        base.insert(6, f"-Ddrishti.risk.jars={a.risk_jars}")
+    recorded = a.risk_recorded or os.environ.get("DRISHTI_RISK_RECORDED")
+    if recorded:
+        base.insert(6, f"-Ddrishti.risk.recorded={recorded}")   # ExposureSideBySideTest's raw-bit reference (drishti-risk tck/recorded/ccr/recorder-<date>.yaml)
     if part == "goldens":
         return [*base, f"-Dtest={','.join(GOLDENS)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
     return [*base, f"-Dtest=!{',!'.join(GOLDENS)}"]
@@ -207,7 +216,7 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
     """One part: its command in a process group of its own, stopped by that group when it runs past twice its budget. (outcome, failed ids, seconds)"""
     t0 = time.monotonic()
     if part in ("goldens", "it"):
-        why = it_blocker(ROOT, home / "sdk" / "repository" if (home / "sdk" / "repository").is_dir() else None)
+        why = it_blocker(ROOT, home / "sdk" / "repo" if (home / "sdk" / "repo").is_dir() else None)
         if why:
             say(f"{part}: BLOCKED: {why}")
             return "blocked", [], 0.0
@@ -216,6 +225,8 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
     if a.dry:
         return "passed", [], 0.0
     env = {**os.environ, "DRISHTI_FRAMEWORK": str(home), "DRISHTI_HOME": str(home), "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
+    if part in ("goldens", "it"):
+        env["DRILL_REQUIRE_ENGINES"] = "1"            # a test without the Risk engine JARs fails, never skips: a green part ran them
     log = (out / f"{part}.log").open("ab")
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
@@ -240,6 +251,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--framework")
     p.add_argument("--maven-repo")
     p.add_argument("--tail")
+    p.add_argument("--risk-recorded", help="Drishti Risk's CCR recorder file (tck/recorded/ccr/recorder-<date>.yaml) for ExposureSideBySideTest; else DRISHTI_RISK_RECORDED")
+    p.add_argument("--risk-jars", help="the folder of Drishti Risk's engine JARs for tests/it (default: the framework install's lib/engines)")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--out", default=str(ROOT / "target" / "drill"))
     p.add_argument("--parts", help="comma list (default: all, in order)")

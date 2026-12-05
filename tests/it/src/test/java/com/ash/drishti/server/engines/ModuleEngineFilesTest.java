@@ -17,7 +17,6 @@ package com.ash.drishti.server.engines;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.lake.tck.TestRoots;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.nio.file.Files;
@@ -31,7 +30,7 @@ import org.junit.jupiter.api.Test;
 @Tag("module-banking")
 class ModuleEngineFilesTest {
 
-    static final Path REPO = Path.of(TestRoots.repo()).toAbsolutePath().normalize();
+    static final Path REPO = com.ash.drishti.it.Roots.view();
 
     @Test
     void theSiteFolderHoldsTheCoresEngineFilesAndEachModuleItsOwn() throws Exception {

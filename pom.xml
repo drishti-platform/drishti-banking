@@ -40,5 +40,7 @@
   <modules>
     <module>modules/banking</module>
     <module>modules/trading-systems</module>
+    <!-- the packaged-server tests (the goldens, the side by sides, the route shapes): compiled by `package`, run by `verify` after tools/app.py pack -->
+    <module>tests/it</module>
   </modules>
 </project>

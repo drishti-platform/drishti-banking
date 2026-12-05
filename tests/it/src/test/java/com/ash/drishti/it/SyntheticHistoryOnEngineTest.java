@@ -77,8 +77,8 @@ class SyntheticHistoryOnEngineTest {
             List<String> differences = new ArrayList<>();
             for (var e : inTree.entrySet()) {
                 JsonNode b = engine.get(e.getKey());
-                F2ReadersOnEngineTest.drop(e.getValue());
-                F2ReadersOnEngineTest.drop(b);
+                FrameworkParts.drop(e.getValue());
+                FrameworkParts.drop(b);
                 if (!e.getValue().equals(b)) {
                     List<String> where = new ArrayList<>();
                     ConsumersSideBySideTest.diff("", e.getValue(), b, where);

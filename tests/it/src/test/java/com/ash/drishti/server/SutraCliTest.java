@@ -15,7 +15,6 @@
  */
 package com.ash.drishti.server;
 
-import com.ash.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishti.common.JsonCodec;
@@ -52,7 +51,7 @@ import org.springframework.boot.test.context.SpringBootTest;
         "drishti.builder.designs.dir=${drishti.test.dir}/sutra-cli-files-${random.uuid}"})
 class SutraCliTest {
 
-    private static final Path ROOT = Path.of(TestRoots.repo());
+    private static final Path ROOT = com.ash.drishti.it.Roots.view();
     private static final String SUTRA = """
             rachana: 1.2
             sutra: widget

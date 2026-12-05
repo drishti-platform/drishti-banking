@@ -38,10 +38,10 @@ import org.springframework.core.env.StandardEnvironment;
 @Tag("module-banking")
 class DistributionsTest {
 
-    static final Path DIR = Path.of(TestRoots.repo(), "config", "distributions");
-    static final Path MODULES = Path.of(TestRoots.repo(), "modules");
+    static final Path DIR = Path.of(com.ash.drishti.it.Roots.viewString(), "config", "distributions");
+    static final Path MODULES = Path.of(com.ash.drishti.it.Roots.viewString(), "modules");
     /** The checkout's modules in source mode (KERNEL_AND_MODULES.md section 4.2.1). */
-    static final com.ash.drishti.api.resolution.ModuleHomes SOURCE = com.ash.drishti.api.resolution.ModuleHomes.source(Path.of(TestRoots.repo()));
+    static final com.ash.drishti.api.resolution.ModuleHomes SOURCE = com.ash.drishti.api.resolution.ModuleHomes.source(com.ash.drishti.it.Roots.view());
     static final String PRODUCT_DEFAULTS = "Config resource 'class path resource [application.yaml]' via location 'optional:classpath:/'";
 
     static StandardEnvironment boot(Object... site) {
@@ -63,7 +63,7 @@ class DistributionsTest {
     }
 
     static Distribution read(String name) {
-        return Distributions.read(Distributions.file(DIR, name), DIR.resolve(Distributions.KERNEL), SOURCE, Path.of(TestRoots.repo(), "config", "packs"));
+        return Distributions.read(Distributions.file(DIR, name), DIR.resolve(Distributions.KERNEL), SOURCE, Path.of(com.ash.drishti.it.Roots.viewString(), "config", "packs"));
     }
 
     @Test
@@ -74,7 +74,7 @@ class DistributionsTest {
             assertThat(env.getProperty("drishti.branding.product")).startsWith("Drishti");
         }
         assertThat(boot("distribution", "finance").getProperty("drishti.branding.product")).isEqualTo("Drishti Finance");   // --distribution=
-        assertThat(boot("drishti.distribution", "../../config/distributions/drishti.risk.yaml").getProperty("drishti.branding.product"))
+        assertThat(boot("drishti.distribution", com.ash.drishti.it.Roots.viewString() + "/config/distributions/drishti.risk.yaml").getProperty("drishti.branding.product"))
                 .isEqualTo("Drishti Risk");                                                                                // a path
         assertThatThrownBy(() -> boot("drishti.distribution", "nosuch")).hasMessageContaining("no distribution file");
     }
@@ -116,7 +116,7 @@ class DistributionsTest {
         assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market-data", "reference-data", "trading-systems");
         assertThat(read("risk").packs()).contains("market-data", "trading").doesNotContain("world-economy", "us-equities");
         assertThatThrownBy(() -> Distributions.read(Distributions.file(DIR, "risk"), DIR.resolve(Distributions.KERNEL),
-                com.ash.drishti.api.resolution.ModuleHomes.none(), Path.of(TestRoots.repo(), "config", "packs")))
+                com.ash.drishti.api.resolution.ModuleHomes.none(), Path.of(com.ash.drishti.it.Roots.viewString(), "config", "packs")))
                 .hasMessageContaining("is not among the modules this server booted");
     }
 
@@ -204,7 +204,7 @@ class DistributionsTest {
 
     @Test
     void theFeatureSwitchesAreKernelYamlsAndAnEngineIsPresetOffOnly() throws Exception {
-        assertThat(java.nio.file.Files.exists(Path.of(TestRoots.repo(), "config", "lenses", "features.yaml"))).as("one home: kernel.yaml's features:").isFalse();
+        assertThat(java.nio.file.Files.exists(Path.of(com.ash.drishti.it.Roots.viewString(), "config", "lenses", "features.yaml"))).as("one home: kernel.yaml's features:").isFalse();
         Map<String, List<String>> server = EditionEnvironmentPostProcessor.featureMapping(DIR, "server");
         assertThat(server).containsEntry("calc", List.of("drishti.calc.enabled")).containsEntry("var", List.of("drishti.engines.var.enabled"));
         assertThat(EditionEnvironmentPostProcessor.featureMapping(DIR, "console")).containsEntry("build", List.of("features.build"));

@@ -54,8 +54,8 @@ final class RouteShapes {
 
     static final boolean RECORD = Boolean.getBoolean("shapes.record") || Boolean.getBoolean("shapes.rerecord");
     static final boolean RERECORD = Boolean.getBoolean("shapes.rerecord");
-    static final Path DIR = PackagedServer.REPO.resolve("testing/drishti-modules-it/src/test/resources/shapes/i7n");
-    static final Path REPORTS = PackagedServer.REPO.resolve("testing/drishti-modules-it/target");
+    static final Path DIR = PackagedServer.REPO.resolve("tests/it/src/test/resources/shapes/i7n");
+    static final Path REPORTS = PackagedServer.REPO.resolve("tests/it/target");
     /** Top-level figures compared by value (everything else is shape only: ids, times, durations and notes are not figures). */
     static final Set<String> FIGURES = Set.of("var", "es", "k", "esCount", "scenarios", "trades", "limit", "businessDate", "currency", "confidence",
             "esConfidence", "peakPfe", "epe", "eepe", "ce", "peakEe", "total", "before", "after", "change", "canonical", "kind", "size", "count");

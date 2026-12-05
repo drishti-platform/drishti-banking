@@ -48,7 +48,79 @@ import java.util.stream.Stream;
  */
 final class PackagedServer implements AutoCloseable {
 
+    /** This application's repository (TestRoots: the folder holding .mvn and pom.xml): the golden files, the modules' sources, the shapes, testdata/. */
     static final Path REPO = Path.of(TestRoots.repo()).toAbsolutePath().normalize();
+    /**
+     * The pinned framework ({@code -Ddrishti.framework}, the folder tools/app.py names): its exec jar and stock packages, its tools (the lake build,
+     * the lane servers), its site {@code config/} and its {@code lib/} ({@code lib/engines}: the Risk engine JARs app.py install placed).
+     */
+    static final Path FW = framework();
+
+    private static Path framework() {
+        String named = System.getProperty("drishti.framework", "").strip();
+        if (named.isEmpty() || named.startsWith("${") || !Files.isDirectory(Path.of(named))) {
+            throw new IllegalStateException("no framework folder (-Ddrishti.framework='" + named + "'): run through tools/app.py, or mvn -Ddrishti.home=<framework>");
+        }
+        return Path.of(named).toAbsolutePath().normalize();
+    }
+
+    /**
+     * The site's {@code config/} every test server is given: the framework's {@code config/} with this application's {@code config/} files over it
+     * (its module settings, Homes, fragments and connector examples; not {@code acceptance.yaml}, the doctor's file). Written once per content into
+     * {@code <g14>/site-config-<hash>} (a stamp file says it is whole), read only after.
+     */
+    static Path siteConfig() throws IOException {
+        Path known = SITE_CONFIG;
+        if (known != null) {
+            return known;
+        }
+        synchronized (PackagedServer.class) {
+            if (SITE_CONFIG != null) {
+                return SITE_CONFIG;
+            }
+            Map<String, Path> files = new java.util.TreeMap<>();
+            for (Path root : List.of(FW.resolve("config"), REPO.resolve("config"))) {
+                try (Stream<Path> s = Files.walk(root)) {
+                    for (Path f : s.filter(Files::isRegularFile).sorted().toList()) {
+                        String rel = root.relativize(f).toString().replace('\\', '/');
+                        if (root.equals(REPO.resolve("config")) && rel.equals("acceptance.yaml")) {
+                            continue;
+                        }
+                        files.put(rel, f);                     // the application's file over the framework's of the same name
+                    }
+                }
+            }
+            StringBuilder fp = new StringBuilder();
+            for (Map.Entry<String, Path> e : files.entrySet()) {
+                fp.append(e.getKey()).append('|').append(Hashes.sha256Hex(Files.readAllBytes(e.getValue()))).append('\n');
+            }
+            Path dir = Path.of(System.getProperty("drishti.g14.dir")).resolve("site-config-" + Hashes.sha256Hex(fp.toString()).substring(0, 12)).toAbsolutePath().normalize();
+            Files.createDirectories(dir.getParent());
+            try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(dir.resolveSibling(dir.getFileName() + ".lock"),
+                    java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE); java.nio.channels.FileLock lock = ch.lock()) {
+                Path stamp = dir.resolveSibling(dir.getFileName() + ".BUILT");
+                if (!Files.exists(stamp)) {
+                    if (Files.exists(dir)) {
+                        try (Stream<Path> old = Files.walk(dir)) {
+                            for (Path x : old.sorted(java.util.Comparator.reverseOrder()).toList()) {
+                                Files.delete(x);
+                            }
+                        }
+                    }
+                    for (Map.Entry<String, Path> e : files.entrySet()) {
+                        Path t = dir.resolve(e.getKey());
+                        Files.createDirectories(t.getParent());
+                        Files.copy(e.getValue(), t, StandardCopyOption.COPY_ATTRIBUTES);
+                    }
+                    Files.writeString(stamp, fp.toString());
+                }
+            }
+            SITE_CONFIG = dir;
+            return dir;
+        }
+    }
+
+    private static volatile Path SITE_CONFIG;
     static final ObjectMapper JSON = new ObjectMapper();
 
     private final Path work;
@@ -263,7 +335,7 @@ final class PackagedServer implements AutoCloseable {
     static Path execJar() {
         String name = System.getProperty("drishti.exec.jar");
         if (name == null || !Files.isRegularFile(Path.of(name))) {
-            throw new IllegalStateException("no exec jar at " + name + ": the server jar is built by drishti-app (./mvnw package -pl testing/drishti-modules-it -am)");
+            throw new IllegalStateException("no exec jar at " + name + ": the framework install's lib/ holds it (-Ddrishti.home=<framework>, python tools/drishti.py build jar there)");
         }
         return Path.of(name).toAbsolutePath().normalize();
     }
@@ -273,7 +345,7 @@ final class PackagedServer implements AutoCloseable {
         Path home = Path.of(System.getProperty("drishti.modules.home"));
         try (Stream<Path> s = Files.list(home)) {
             if (s.noneMatch(p -> p.getFileName().toString().endsWith(".dmod"))) {
-                throw new IllegalStateException(home + " holds no .dmod package: packaging/dist builds them");
+                throw new IllegalStateException(home + " holds no .dmod package: the pre-integration-test step copies the framework's and target/dmod's (python3 tools/app.py pack)");
             }
         } catch (IOException e) {
             throw new IllegalStateException("no modules folder " + home, e);
@@ -292,12 +364,12 @@ final class PackagedServer implements AutoCloseable {
             throw new IllegalStateException("the lake tests need a Python with drishti_lake: set DRISHTI_PYTHON to its path (now '" + py + "'); the pinned "
                     + "wheel goes in lib/wheels, see lib/lake-wheel.pin");
         }
-        Process p = new ProcessBuilder(py, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import lakewheel", REPO.resolve("tools/lake").toString())
+        Process p = new ProcessBuilder(py, "-c", "import sys; sys.path.insert(0, sys.argv[1]); import lakewheel", FW.resolve("tools/lake").toString())
                 .redirectErrorStream(true).start();
         String out = new String(p.getInputStream().readAllBytes());
         if (p.waitFor() != 0) {
             throw new IllegalStateException("the lake tests need a Python with drishti_lake, and " + py + " has none: " + out.strip()
-                    + "\nInstall drishti-console/requirements.txt into it, or put the pinned wheel in " + REPO.resolve("lib/wheels") + ", or set DRISHTI_PYTHON to a python that has it");
+                    + "\nInstall drishti-console/requirements.txt into it, or put the pinned wheel in " + FW.resolve("lib/wheels") + ", or set DRISHTI_PYTHON to a python that has it");
         }
         return py;
     }
@@ -361,7 +433,7 @@ final class PackagedServer implements AutoCloseable {
             return known;
         }
         Path lane = Files.createDirectories(laneDir());
-        Path lib = Files.createDirectories(REPO.resolve("lib"));
+        Path lib = Files.createDirectories(FW.resolve("lib"));
         Path folder;
         try (java.nio.channels.FileChannel ch = java.nio.channels.FileChannel.open(lane.resolve("lake-lib.lock"), java.nio.file.StandardOpenOption.CREATE,
                 java.nio.file.StandardOpenOption.WRITE); java.nio.channels.FileLock lock = ch.lock()) {
@@ -387,16 +459,17 @@ final class PackagedServer implements AutoCloseable {
 
     private static Path lookUp(Path lane, String only, String asOf, List<String> extra) throws IOException, InterruptedException {
         boolean shared = only.isEmpty() && asOf.equals(SHARED_AS_OF) && extra.equals(SHARED_EXTRA);
-        List<String> cmd = new ArrayList<>(shared
-                ? List.of(lakePython(), "-c", "import sys; sys.path[:0] = sys.argv[1:3]; import var_stack; print(var_stack.shared_cache_folder())",
-                        REPO.resolve("drishti-console/tests").toString(), REPO.resolve("tools").toString())
-                : List.of(lakePython(), "-c", "import sys; sys.path.insert(0, sys.argv[1]); import lake_cache; "
-                        + "print(lake_cache.demo_lake(sys.argv[2], sys.argv[3], tuple(sys.argv[4:])))", REPO.resolve("tools/drillkit").toString(), only, asOf));
-        if (!shared) {
+        // the lake of the framework's stock test data plus this application's testdata/ (tools/itlake.py: one merged test-data folder, the
+        // framework's lake build and lake cache, keyed by both repositories' sources)
+        List<String> cmd = new ArrayList<>(List.of(lakePython(), REPO.resolve("tools/itlake.py").toString(), "--framework", FW.toString()));
+        if (shared) {
+            cmd.add("--shared");
+        } else {
+            cmd.addAll(List.of("--only", only, "--as-of", asOf, "--"));
             cmd.addAll(extra);
         }
         Path log = lane.resolve("lake-" + Hashes.sha256Hex(only + "|" + asOf + "|" + extra).substring(0, 12) + ".log");
-        ProcessBuilder pb = new ProcessBuilder(cmd).directory(REPO.toFile()).redirectError(log.toFile());
+        ProcessBuilder pb = new ProcessBuilder(cmd).directory(FW.toFile()).redirectError(log.toFile());
         // the lake build boots the modules (the resolver): into the lane's own scratch folders, never the checkout's data/ or the home folder
         isolate(pb.environment(), lane.resolve("lake-home"), Set.of("DRISHTI_PYTHON", "DRISHTI_JAVA_HOME", "DRISHTI_RESOLVED_CACHE", "DRISHTI_LAKE_CACHE",
                 "DRISHTI_LAKE_BUILD_THREADS",
@@ -553,13 +626,13 @@ final class PackagedServer implements AutoCloseable {
         Path tmp = Files.createTempFile(lane, key, ".tmp");
         Files.writeString(tmp, json);
         Files.move(tmp, cmdFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-        List<String> cmd = new ArrayList<>(List.of(lakePython(), REPO.resolve("tools/lane_servers.py").toString(), "ensure", "--dir", lane.toString(),
+        List<String> cmd = new ArrayList<>(List.of(lakePython(), FW.resolve("tools/lane_servers.py").toString(), "ensure", "--dir", lane.toString(),
                 "--key", profile.name(), "--cmd-file", cmdFile.toString()));      // the registry's key: the profile, the jar's digest, the lake's hash
         for (long pid : attachers()) {
             cmd.addAll(List.of("--attach-pid", Long.toString(pid)));
         }
         Path err = lane.resolve(key + ".ensure-" + ProcessHandle.current().pid() + ".log");
-        Process p = new ProcessBuilder(cmd).directory(REPO.toFile()).redirectError(err.toFile()).start();
+        Process p = new ProcessBuilder(cmd).directory(FW.toFile()).redirectError(err.toFile()).start();
         String out = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip();
         if (!p.waitFor(20, java.util.concurrent.TimeUnit.MINUTES)) {
             p.destroyForcibly().waitFor();
@@ -579,6 +652,7 @@ final class PackagedServer implements AutoCloseable {
         server.watchHeap();                                             // i9a heap A0: the evidence at the first squeeze line
         System.out.println("lane server " + state.path("key").asText(key) + ": " + server.base + " (pid " + pid + ", started by " + state.path("started_by").asLong()
                 + (state.path("started_by").asLong() == p.pid() ? ", this JVM's ask" : "") + "), work " + work);
+        ExpectedModules.check(work);                                    // a refused module of the install fails the run, with its reason
         LANE.put(key, server);
         return server;
     }
@@ -610,7 +684,7 @@ final class PackagedServer implements AutoCloseable {
     static Map<String, Object> spec(Profile profile, Path lake) throws IOException {
         List<List<String>> links = new ArrayList<>();
         List<List<String>> copies = new ArrayList<>();
-        try (Stream<Path> s = Files.list(REPO.resolve("config"))) {
+        try (Stream<Path> s = Files.list(siteConfig())) {
             for (Path c : s.sorted().toList()) {
                 String n = c.getFileName().toString();
                 if (!n.equals("connectors") && !n.equals("net")) {
@@ -646,9 +720,9 @@ final class PackagedServer implements AutoCloseable {
         env.put("DRISHTI_DELTA_ROOT", lake.resolve("delta").toString());
         env.put("DRISHTI_DEMO_ENABLED", "false");
         env.put("DRISHTI_OFFLINE", "true");
-        env.put("DRISHTI_VAR_SYSTEM_BASKETS_SEED", "true");
+        env.put("DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED", "true");
         env.put("DRISHTI_BUSINESS_TODAY", SHARED_AS_OF);                           // the lake's last date
-        env.put("DRISHTI_VAR_SCENARIO_WINDOW", "all");                             // the whole scenario set (509 in the test data)
+        env.put("DRISHTI_MODULE_BANKING_VAR_WINDOW", "all");                             // the whole scenario set (509 in the test data)
         env.put("DRISHTI_VAR_HOT_DIR", "{work}/var-hot");
         env.put("DRISHTI_VAR_OFFICIAL_ROOT", "{work}/var-official");               // the official results in the server's own folder: the lake is read only
         env.put("LAKE_VAR_OFFICIAL_ROOT", "{work}/var-official");
@@ -757,7 +831,7 @@ final class PackagedServer implements AutoCloseable {
 
     private static void leanDistribution(Path config) throws IOException {
         Path dir = Files.createDirectories(config.resolve("distributions"));
-        try (Stream<Path> s = Files.list(REPO.resolve("config/distributions"))) {
+        try (Stream<Path> s = Files.list(siteConfig().resolve("distributions"))) {
             for (Path c : s.toList()) {
                 Files.createSymbolicLink(dir.resolve(c.getFileName()), c);
             }
@@ -777,7 +851,7 @@ final class PackagedServer implements AutoCloseable {
         SharedDates dates = lake.toAbsolutePath().normalize().equals(SHARED) ? new SharedDates() : null;   // the shared lake: its dates
         Files.createDirectories(work);
         Path config = Files.createDirectories(work.resolve("config"));
-        try (Stream<Path> s = Files.list(REPO.resolve("config"))) {
+        try (Stream<Path> s = Files.list(siteConfig())) {
             for (Path c : s.toList()) {
                 String n = c.getFileName().toString();
                 if (!n.equals("connectors") && !n.equals("net") && !(lean && n.equals("distributions")) && !Files.exists(config.resolve(n), java.nio.file.LinkOption.NOFOLLOW_LINKS)) {   // a part the test made itself stays
@@ -800,8 +874,8 @@ final class PackagedServer implements AutoCloseable {
                 Files.copy(p, modules.resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING);   // the install's packages, as built
             }
         }
-        if (riskAnswers) {          // the engines the build placed in <repo>/lib/engines, as an install has them (links; a JAR a test dropped there stays)
-            Path built = REPO.resolve("lib").resolve("engines");
+        if (riskAnswers) {          // the engines of the framework install's lib/engines (app.py install-risk-engines: the pin), as an install has them (links; a JAR a test dropped there stays)
+            Path built = FW.resolve("lib").resolve("engines");
             if (Files.isDirectory(built)) {
                 Path engines = Files.createDirectories(work.resolve("lib").resolve("engines"));
                 try (Stream<Path> s = Files.list(built)) {
@@ -830,9 +904,9 @@ final class PackagedServer implements AutoCloseable {
         env.put("DRISHTI_DELTA_ROOT", lake.resolve("delta").toString());
         env.put("DRISHTI_DEMO_ENABLED", "false");
         env.put("DRISHTI_OFFLINE", "true");
-        env.put("DRISHTI_VAR_SYSTEM_BASKETS_SEED", "true");
+        env.put("DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED", "true");
         env.put("DRISHTI_BUSINESS_TODAY", dates == null ? today : dates.toLake(today));
-        env.put("DRISHTI_VAR_SCENARIO_WINDOW", "all");                                  // the whole scenario set (509 in the test data), not the 250-day default
+        env.put("DRISHTI_MODULE_BANKING_VAR_WINDOW", "all");                                  // the whole scenario set (509 in the test data), not the 250-day default
         env.put("DRISHTI_VAR_HOT_DIR", work.resolve("var-hot").toString());
         env.put("DRISHTI_VAR_OFFICIAL_ROOT", work.resolve("var-official").toString());
         env.put("LAKE_VAR_OFFICIAL_ROOT", work.resolve("var-official").toString());     // its reader (var-results: BI, the engine's var-history) reads where it publishes
@@ -868,6 +942,14 @@ final class PackagedServer implements AutoCloseable {
             server.writeEvidence(server.evidence("the server did not become ready: " + e.getMessage()));
             server.close();
             throw e;
+        }
+        if (!lean) {
+            try {
+                ExpectedModules.check(work);                            // a refused module of the install fails the run, with its reason
+            } catch (RuntimeException e) {
+                server.close();
+                throw e;
+            }
         }
         return server;
     }

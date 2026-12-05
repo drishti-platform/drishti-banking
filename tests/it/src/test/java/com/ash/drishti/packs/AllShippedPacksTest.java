@@ -15,7 +15,6 @@
  */
 package com.ash.drishti.packs;
 
-import com.ash.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.file.Files;
@@ -35,20 +34,20 @@ import org.junit.jupiter.api.Test;
 @Tag("module-trading-systems")
 class AllShippedPacksTest {
 
-    static final Path SHIPPED = Path.of(TestRoots.repo(), "config", "packs").toAbsolutePath().normalize();
+    static final Path SHIPPED = Path.of(com.ash.drishti.it.Roots.viewString(), "config", "packs").toAbsolutePath().normalize();
 
     /** The repository's resolution with every module on, and the examples' folder as the site's deployed packs (or none). */
     static com.ash.drishti.api.resolution.ConfigResolution repo(Path deployed) {
-        Path modules = Path.of(TestRoots.repo(), "modules").toAbsolutePath().normalize();
+        Path modules = Path.of(com.ash.drishti.it.Roots.viewString(), "modules").toAbsolutePath().normalize();
         return com.ash.drishti.api.resolution.ConfigResolution.build(new com.ash.drishti.api.resolution.ResolutionSettings(SHIPPED,
                 deployed == null ? SHIPPED.resolve("no-deployed-packs") : deployed, SHIPPED.resolve("core"), modules, java.util.List.of(),
-                com.ash.drishti.api.resolution.ModuleHomes.source(Path.of(TestRoots.repo()))), id -> true);
+                com.ash.drishti.api.resolution.ModuleHomes.source(com.ash.drishti.it.Roots.view())), id -> true);
     }
 
     static final com.ash.drishti.api.resolution.ConfigResolution REPO = repo(null);
     /** The packs on with no setting: the kernel's and every module's (Distributions.defaultPacks; no module ships a pack off by default). */
-    static final List<String> DEFAULTS = com.ash.drishti.packs.distribution.Distributions.defaultPacks(Path.of(TestRoots.repo(), "config", "distributions", "kernel.yaml"), com.ash.drishti.api.resolution.ModuleHomes.source(Path.of(TestRoots.repo())));
-    static final Path EXAMPLES = Path.of(TestRoots.repo(), "examples", "packs").toAbsolutePath().normalize();
+    static final List<String> DEFAULTS = com.ash.drishti.packs.distribution.Distributions.defaultPacks(Path.of(com.ash.drishti.it.Roots.viewString(), "config", "distributions", "kernel.yaml"), com.ash.drishti.api.resolution.ModuleHomes.source(com.ash.drishti.it.Roots.view()));
+    static final Path EXAMPLES = Path.of(com.ash.drishti.it.Roots.viewString(), "examples", "packs").toAbsolutePath().normalize();
 
     /** Not on by default: only the example compute pack (no module ships a pack off by default: owner 2026-11-28, every pack on as in i7n). */
     static final List<String> OPT_IN = List.of("compute-demo");
@@ -85,7 +84,7 @@ class AllShippedPacksTest {
     @Test
     void noTwoShippedPacksDeclareTheSameRoleDifferently() {
         Path dir = SHIPPED;
-        assertThat(Files.isDirectory(Path.of(TestRoots.repo(), "modules"))).as("the shipped modules folder").isTrue();
+        assertThat(Files.isDirectory(Path.of(com.ash.drishti.it.Roots.viewString(), "modules"))).as("the shipped modules folder").isTrue();
         List<String> all = REPO.packs().names();
         assertThat(all).hasSizeGreaterThanOrEqualTo(DEFAULTS.size());
         List<String> clashes = new ArrayList<>();

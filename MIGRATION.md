@@ -109,3 +109,40 @@ The guides, pack READMEs, load pages, contracts, plans and the tutorial linked i
 links are now plain text (a framework document is named, not linked), and 88 screenshots they show were copied from the framework (`docs/guides/img`,
 `docs/tutorials/img`). The 46 documents whose text changed have their new SHA-256 in `checksums/moved-files.sha256`; the rest are as moved.
 `tools/check_docs.py` guards links, headers and rot from here on.
+
+## P5: tests/it on the pinned framework (i9e)
+
+`tests/it` is a module of the root pom (`drishti-banking-it`, parent `drishti-banking-app`). Its test dependencies (`drishti-server` and its test jar,
+`drishti-engine` test jar, `drishti-testkit`, `drishti-testroots`) come from the framework's SDK repository at the exact revision; nothing of the
+framework's reactor is built or named by path. `mvn package` of the root compiles it; its tests run in `verify` (integration-test), after `app.py pack`.
+
+- **The server under test** (`PackagedServer`): the exec jar of the framework install (`<framework>/lib/drishti-server-<revision>-exec.jar`), the install's
+  stock `.dmod` packages with this repository's `banking` and `trading-systems` packages (`target/dmod`) in their place, and a first-party list of all of them
+  written by the install's own packer (`target/modules-home`, the pre-integration-test step); the Risk engine JARs of the install's `lib/engines`
+  (`app.py install-risk-engines`: the 0.2.3 pin) or `-Ddrishti.risk.jars`. The site `config/` is the framework's with this repository's `config/` files over
+  it (not `acceptance.yaml`). Every start is checked by `ExpectedModules`: a refused package (banking stamped for another exec jar) fails the run with
+  the refusal's reason.
+- **The lake** (`tools/itlake.py`): one merged test-data folder, the framework's `data/testdata` folders but this repository's three, plus `testdata/`
+  (`market-risk`, `trades`, `counterparty-risk`), and one `testdata.yaml` (the framework's stock datasets, then `testdata/testdata.yaml`'s 31); built by
+  the framework's `lake demo --testdata <merged>` through its lake cache, keyed by both repositories' sources. Still read from the framework tree by
+  its lake build (for P8): `tools/packgen/{banking,ccr,trades}`, `modules/trading-systems/packs/<system>` (`build_demo_lakes.py`), and the modules the
+  resolver boots (the install's `modules/`).
+- **The in-process tests** (Spring contexts: `server/*`, `packs/*`) run on the install's own kernel: the drishti-server jar inside the exec jar is put
+  on the test class path in place of the SDK's (`target/install-kernel`), because the SDK repository's drishti-server jar is a later build of the
+  same revision (build.time 15:24:54Z against the exec jar's 15:15:25Z on i9e-bout) and refuses packages packed for the exec jar ("module refused:
+  banking ... built for kernel ..."): before this, 19 in-process classes ran with banking refused and passed without it. Framework follow-up: `build
+  sdk --framework` should ship the jars of the exec jar's own build.
+- **The repository view** (`Roots.view()`, `target/it-view`): links only, the framework's layout with this application in it (site config with
+  `distribution/` added, this repository's two modules beside the framework's others, the merged test data, the framework's docs, examples, console,
+  tools, lib), for the tests written against "the repository" (ConfigResolution.repository, ModuleHomes.source, the Help centre's files).
+- **Framework names the moved classes read**: the members of `HomesSideBySideTest` and `F2ReadersOnEngineTest` (tagged kernel, still in the framework)
+  copied unchanged into `FrameworkParts`.
+- **Settings names**: the harness sets `DRISHTI_MODULE_BANKING_VAR_WINDOW` and `DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED` (the retired
+  `DRISHTI_VAR_SCENARIO_WINDOW` / `DRISHTI_VAR_SYSTEM_BASKETS_SEED` refuse a packaged start); the framework's commit `652da28c64` (i9e/phase0) did the same
+  and added the guard `tools/test_retired_settings_unset.py`.
+- **Run**: `python3 tools/drill.py --parts goldens,it --heavy` (or `mvn -s <framework>/sdk/settings.xml -Drevision=<rev> -Ddrishti.home=<framework>
+  -f tests/it/pom.xml verify -Dtest=PackagedVarGoldenTest,RiskSideBySideTest`).
+- **The code files changed in the re-pointing** (`PackagedServer`, `SideBySide`, `RouteShapes`, `ExposureHomesSideBySide`, `RiskSpeedCheckTest`,
+  `SyntheticHistoryOnEngineTest`, `PackagedPackLifecycleTest`, `PreparedDateTest`, the pom) no longer match `checksums/moved-files.sha256`, which records
+  the move; the golden inputs among the listed files (259: route shapes, snapshots, answers, module data, pack samples, edited trades, the VaR golden
+  matrix) all still match.

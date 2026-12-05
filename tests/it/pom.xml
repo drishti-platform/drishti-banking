@@ -14,59 +14,87 @@
 
   See the LICENSE file in the root of this repository for the full terms.
 -->
+<!-- The application's packaged-server tests (i9e P5): the VaR goldens, the risk side by sides, the route shapes and their harness (PackagedServer,
+     SideBySide, BehaviourDiff), run against ONE pinned framework: the exec jar and the stock .dmod packages of the framework install
+     (-Ddrishti.home=<framework>, what tools/app.py passes), this application's two .dmod packages (target/dmod, made by tools/app.py pack
+     against that exec jar), Drishti Risk's engine JARs and a lake built from the framework's stock test data plus this repository's testdata/.
+     Its test dependencies are the framework's, from the framework's SDK repository at the exact revision (mvn -s <framework>/sdk/settings.xml). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
     <groupId>com.ash.drishti</groupId>
-    <artifactId>drishti-parent</artifactId>
+    <artifactId>drishti-banking-app</artifactId>
     <version>${revision}</version>
     <relativePath>../../pom.xml</relativePath>
   </parent>
-  <artifactId>drishti-modules-it</artifactId>
-  <name>drishti-modules-it</name>
-  <description>The tests that need the real modules (E1): the server over the built packages, the VaR golden through a packaged server (G14)</description>
+  <artifactId>drishti-banking-it</artifactId>
+  <name>drishti-banking-it</name>
+  <description>The banking application's tests on a packaged server: the VaR golden, the risk side by sides and the route shapes, on the pinned framework</description>
   <dependencies>
     <dependency><groupId>com.ash.tools</groupId><artifactId>tools-codec</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version></dependency>
+    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-engine</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-testkit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-testroots</artifactId><version>${project.version}</version><scope>test</scope></dependency>
-    <!-- build order only: the packages (packaging/dist/target/dmod) and the exec jar (drishti-app) this project's tests run on; nothing of them is on the class path -->
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-modules</artifactId><version>${project.version}</version><type>pom</type><scope>test</scope>
-      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-app</artifactId><version>${project.version}</version><type>pom</type><scope>test</scope>
-      <exclusions><exclusion><groupId>*</groupId><artifactId>*</artifactId></exclusion></exclusions></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka-test</artifactId><scope>test</scope></dependency>
   </dependencies>
   <properties>
+    <!-- the pinned framework: a checkout built with `build jar` and `build sdk` (framework tier), or an install (tools/app.py passes -Ddrishti.home) -->
+    <drishti.framework>${drishti.home}</drishti.framework>
+    <drishti.app.root>${project.basedir}/../..</drishti.app.root>
+    <drishti.exec.jar>${drishti.framework}/lib/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
+    <!-- Drishti Risk's engine JARs copied into each test server's lib/engines; empty: the framework install's lib/engines (tools/app.py install-risk-engines put the pinned ones there) -->
     <drishti.risk.jars></drishti.risk.jars>
     <drishti.python></drishti.python>
     <drishti.risk.recorded></drishti.risk.recorded>
-    <drishti.repo>${project.basedir}/../..</drishti.repo>
     <drishti.modules.home>${project.build.directory}/modules-home</drishti.modules.home>
     <!-- the speed classes (tag timing: ExposureSpeedCheckTest, RiskSpeedCheckTest, PreparedDateTest) assert time: the parent pom's timing-budget-tests runs them here, alone -->
     <drishti.timing.skip>false</drishti.timing.skip>
-    <drishti.modules-it.forks>4</drishti.modules-it.forks>
+    <drishti.it.forks>2</drishti.it.forks>
+    <maven.deploy.skip>true</maven.deploy.skip>
+    <maven.install.skip>true</maven.install.skip>
   </properties>
   <build>
     <plugins>
       <plugin>
-        <!-- the modules as an install holds them: the twelve packages of packaging/dist and their first-party.yaml, no source folder, never the repository's modules/ -->
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-resources-plugin</artifactId>
+        <!-- the modules as the test servers run them: the framework install's stock packages, this application's two (target/dmod, packed against the
+             install's exec jar), and a first-party list of all of them written by the install's own packer -->
+        <artifactId>maven-antrun-plugin</artifactId>
         <executions>
           <execution>
             <id>modules-home</id>
-            <phase>generate-test-resources</phase>
-            <goals><goal>copy-resources</goal></goals>
+            <phase>pre-integration-test</phase>
+            <goals><goal>run</goal></goals>
             <configuration>
-              <outputDirectory>${project.build.directory}/modules-home</outputDirectory>
-              <resources><resource><directory>${project.basedir}/../../packaging/dist/target/dmod</directory></resource></resources>
+              <target>
+                <fail message="no ${drishti.exec.jar}: name the framework with -Ddrishti.home=&lt;framework&gt; (python3 tools/app.py does)">
+                  <condition><not><available file="${drishti.exec.jar}"/></not></condition>
+                </fail>
+                <fail message="no banking package in ${drishti.app.root}/target/dmod: python3 tools/app.py build and pack first">
+                  <condition><not><resourcecount count="2"><fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading-systems-*.dmod" erroronmissingdir="false"/></resourcecount></not></condition>
+                </fail>
+                <delete dir="${drishti.modules.home}"/>
+                <copy todir="${drishti.modules.home}">
+                  <fileset dir="${drishti.framework}/modules" includes="*.dmod" excludes="banking-*.dmod,trading-systems-*.dmod"/>
+                  <fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading-systems-*.dmod"/>
+                </copy>
+                <!-- the kernel of the in-process tests: the install's own drishti-server jar, from inside its exec jar (the stamp the packages were
+                     packed for; the SDK repository's drishti-server jar is a later build of the same revision, which refuses them) -->
+                <delete dir="${project.build.directory}/install-kernel"/>
+                <unzip src="${drishti.exec.jar}" dest="${project.build.directory}/install-kernel">
+                  <patternset><include name="BOOT-INF/lib/drishti-server-${project.version}.jar"/></patternset>
+                  <mapper type="flatten"/>
+                </unzip>
+                <java jar="${drishti.exec.jar}" fork="true" failonerror="true" dir="${project.build.directory}">
+                  <env key="DRISHTI_HOME" value="${drishti.framework}"/>
+                  <arg value="module"/><arg value="first-party"/><arg value="${drishti.modules.home}"/><arg value="--out"/><arg value="${drishti.modules.home}/first-party.yaml"/>
+                </java>
+              </target>
             </configuration>
           </execution>
         </executions>
@@ -76,38 +104,45 @@
         <artifactId>maven-surefire-plugin</artifactId>
         <executions>
           <execution>
-            <!-- every test of this project runs on packaged modules and the exec jar (packaging/dist, drishti-app), which exist after the package
-                 phase: the tests run in the integration-test step (./mvnw verify), so ./mvnw test on a clean tree builds nothing of them and fails nowhere -->
+            <!-- every test here runs on the packaged modules (target/dmod, made after the build by tools/app.py pack): the tests run in the
+                 integration-test step (mvn verify), so `mvn package` of the root builds and compiles them and runs nothing -->
             <id>default-test</id>
+            <phase>integration-test</phase>
+          </execution>
+          <execution>
+            <id>timing-budget-tests</id>
             <phase>integration-test</phase>
           </execution>
         </executions>
         <configuration>
-          <!-- a JVM per test class: a module's functions are registered once per JVM (Rachana's function table is the process's), so two servers on the
-               same packages in one JVM refuse the second ("provided twice") -->
+          <!-- a JVM per test class: a module's functions are registered once per JVM, so two servers on the same packages in one JVM refuse the second -->
           <reuseForks>false</reuseForks>
-          <!-- each class starts a real server (often two paths) on its copy of a lake built once per run (PackagedServer.buildLake): four side by side, about 1.5 GB of server heap each -->
-          <forkCount>${drishti.modules-it.forks}</forkCount>
+          <forkCount>${drishti.it.forks}</forkCount>
+          <!-- the in-process kernel is the install's (see modules-home above): the SDK's drishti-server jars leave the class path, the install's jar and
+               the SDK's test jar (helpers, no stamp) take their place -->
+          <classpathDependencyExcludes>
+            <classpathDependencyExclude>com.ash.drishti:drishti-server</classpathDependencyExclude>
+          </classpathDependencyExcludes>
+          <additionalClasspathElements>
+            <additionalClasspathElement>${project.build.directory}/install-kernel/drishti-server-${project.version}.jar</additionalClasspathElement>
+            <additionalClasspathElement>${settings.localRepository}/com/ash/drishti/drishti-server/${project.version}/drishti-server-${project.version}-tests.jar</additionalClasspathElement>
+          </additionalClasspathElements>
           <systemPropertyVariables>
-            <drishti.sdk.archetype>${project.basedir}/../../drishti-sdk/drishti-module-archetype/src/main/resources</drishti.sdk.archetype>
-            <!-- the one folder a test fork writes into (TestRun in the tests): every path below and in the tests' properties is
-                 under it, and the fork removes it when it ends, so a run leaves nothing in target/ but the build's own output -->
+            <drishti.framework>${drishti.framework}</drishti.framework>
+            <drishti.sdk.archetype>${drishti.framework}/drishti-sdk/drishti-module-archetype/src/main/resources</drishti.sdk.archetype>
             <drishti.test.dir>${project.build.directory}/test-run/fork${surefire.forkNumber}</drishti.test.dir>
             <drishti.data.dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/data</drishti.data.dir>
             <drishti.identity.users-file>${project.build.directory}/test-run/fork${surefire.forkNumber}/identity/users.json</drishti.identity.users-file>
             <drishti.identity.audit-file>${project.build.directory}/test-run/fork${surefire.forkNumber}/identity/audit.jsonl</drishti.identity.audit-file>
             <drishti.identity.iterations>1000</drishti.identity.iterations>
-            <!-- the tests' scratch may sit on a RAM disk beside other suites: a free-space guard of 1 GB and 1%, not the site's 20 GB and 10% -->
             <drishti.disk.min-free-gb>1</drishti.disk.min-free-gb>
             <drishti.disk.min-free-percent>1</drishti.disk.min-free-percent>
             <spring.test.context.cache.maxSize>8</spring.test.context.cache.maxSize>
-            <drishti.packs.dir>${project.basedir}/../../config/packs</drishti.packs.dir>
-            <drishti.modules.home>${project.build.directory}/modules-home</drishti.modules.home>
-            <drishti.ui-kit.dir>${project.basedir}/../../config/ui-kit</drishti.ui-kit.dir>
+            <drishti.packs.dir>${drishti.framework}/config/packs</drishti.packs.dir>
+            <drishti.modules.home>${drishti.modules.home}</drishti.modules.home>
+            <drishti.ui-kit.dir>${drishti.framework}/config/ui-kit</drishti.ui-kit.dir>
             <drishti.ui-kit.site-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/ui-kit</drishti.ui-kit.site-dir>
-            <!-- the retired example packs stay loadable for the tests that use them as fixtures (finance, logistics…);
-                 tests that name no packs keep finance, the fixture most of them were written against -->
-            <drishti.packs.extra-dirs>${project.basedir}/../../examples/packs</drishti.packs.extra-dirs>
+            <drishti.packs.extra-dirs>${drishti.framework}/examples/packs</drishti.packs.extra-dirs>
             <drishti.packs.enabled>finance</drishti.packs.enabled>
             <drishti.rachana.dirs>${project.build.directory}/test-run/fork${surefire.forkNumber}/no-site-sutras</drishti.rachana.dirs>
             <drishti.identity.preferences-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/identity/preferences</drishti.identity.preferences-dir>
@@ -115,41 +150,19 @@
             <DRISHTI_CACHE_ROOT>${project.build.directory}/test-run/fork${surefire.forkNumber}/cache</DRISHTI_CACHE_ROOT>
             <drishti.sources.connectors-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/connectors</drishti.sources.connectors-dir>
             <drishti.bi.governance.imports-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/bi-imports</drishti.bi.governance.imports-dir>
-          <!-- G14: the server jar of this reactor and the packages it is started on -->
-            <!-- the helpers of drishti-server's test jar find their resources (sutra-next-data, bi/samples) under the module root: drishti-server's -->
-            <lake.module.root>${project.basedir}/../../kernel/drishti-server</lake.module.root>
+            <!-- the helpers of drishti-server's test jar find their resources (sutra-next-data, bi/samples) under the module root: the framework's drishti-server -->
+            <lake.module.root>${drishti.framework}/kernel/drishti-server</lake.module.root>
             <drishti.g14.dir>${project.build.directory}/g14</drishti.g14.dir>
-            <!-- R2 side by side (RiskSideBySideTest): a folder holding Drishti Risk's engine JARs, copied into the test server's lib/engines; empty skips it -->
+            <!-- the repository view (Roots.view): outside tests/, as a framework checkout's paths are (a test asserts a listing names no /tests/ folder) -->
+            <drishti.it.view.dir>${drishti.app.root}/target/it-view</drishti.it.view.dir>
             <drishti.risk.jars>${drishti.risk.jars}</drishti.risk.jars>
-            <!-- the Python that builds the tests' lakes (it needs the drishti_lake wheel): default: the console environment of the checkout (what the drill uses); -Ddrishti.python=/abs/venv/bin/python overrides -->
             <drishti.python>${drishti.python}</drishti.python>
-            <!-- R2 side by side (ExposureSideBySideTest): drishti-risk's tck/recorded/ccr/recorder-<date>.yaml, the raw-bit reference; empty skips it -->
             <drishti.risk.recorded>${drishti.risk.recorded}</drishti.risk.recorded>
-            <drishti.module.jars>${project.basedir}/../../packaging/dist/target/module-jars</drishti.module.jars>
-            <drishti.exec.jar>${project.basedir}/../../kernel/drishti-server/target/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
+            <drishti.module.jars>${drishti.app.root}/target/module-jars</drishti.module.jars>
+            <drishti.exec.jar>${drishti.exec.jar}</drishti.exec.jar>
           </systemPropertyVariables>
         </configuration>
       </plugin>
     </plugins>
   </build>
-  <profiles>
-    <!-- the drill's java-it lane: the parent's profile of this id skips every other module's tests; this module's run. From the gate's build
-         (I9B_DRILL_DESIGN, "Java parts from the gate's build"): after `clean install -DskipTests` in the same tree, run
-         `./mvnw -o verify -pl testing/drishti-modules-it -Ddrishti.only-modules-it` with no -am and no clean: the reactor's jars come from
-         the local repository, the exec jar, the packages and lib/engines from the gate's target/ folders (the paths below), so nothing is
-         compiled or packaged again and the lane servers the gate warmed (keyed by the exec jar's digest) are the ones the tests attach to -->
-    <profile>
-      <id>only-modules-it</id>
-      <activation><property><name>drishti.only-modules-it</name></property></activation>
-      <build>
-        <plugins>
-          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
-            <configuration><skipTests>false</skipTests></configuration>
-          </plugin>
-        </plugins>
-      </build>
-    </profile>
-  </profiles>
 </project>

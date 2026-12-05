@@ -201,7 +201,7 @@ class ConsumersSideBySideTest {
 
     /** The ids of a kind's records of the date in the lake's test data (core/desk, core/legal-entity). */
     private static List<String> ids(String kind) throws IOException {
-        Path f = PackagedServer.REPO.resolve("data/testdata/core/" + kind + "/" + kind + ".2026-09-30.jsonl.gz");
+        Path f = Roots.view().resolve("data/testdata/core/" + kind + "/" + kind + ".2026-09-30.jsonl.gz");
         List<String> out = new ArrayList<>();
         try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.util.zip.GZIPInputStream(Files.newInputStream(f)),
                 java.nio.charset.StandardCharsets.UTF_8))) {

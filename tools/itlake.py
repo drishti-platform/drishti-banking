@@ -1,0 +1,113 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+"""The lake of the packaged-server tests (tests/it): the framework's stock test data plus this application's testdata/, built by the framework's
+own lake build and kept in the framework's lake cache. Prints the lake's cache folder (``delta/`` and ``connectors/`` inside) on its last line.
+
+    python3 tools/itlake.py --framework DIR --shared                         the ONE shared lake (every dataset, lane_profile.AS_OF, its options)
+    python3 tools/itlake.py --framework DIR --only PREFIXES --as-of DATE [-- EXTRA...]
+    python3 tools/itlake.py --framework DIR --merged-only                    only the merged test-data folder (printed)
+
+The two data roots become one test-data folder in the cache (``<cache>/<hash>/testdata``): a link to every folder of the framework's
+data/testdata but this application's, a link to each of this application's folders (testdata/market-risk, trades, counterparty-risk), and one
+testdata.yaml: the framework's datasets that are not this application's, then this application's (testdata/testdata.yaml), with the business
+dates and as-of of both, which must be equal. The lake is ``lake demo --testdata <that folder>`` through the framework's lake_cache, under a hash
+of both repositories' sources (the framework's lake_cache hash, or DRISHTI_LAKE_HASH, and this repository's test data, packs and module files)."""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import hashlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP_SOURCES = ("testdata", "modules/*/packs", "modules/*/module.yaml", "modules/*/data", "tools/itlake.py")
+
+
+def app_hash(root: Path = ROOT) -> str:
+    """This repository's part of the key: the index's blob ids of its lake inputs and the content of every one edited or added."""
+    def git(*a: str) -> str:
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True, check=True).stdout
+    h = hashlib.sha256(git("ls-files", "-s", "--", *APP_SOURCES).encode())
+    for line in sorted(set(git("ls-files", "-m", "--others", "--exclude-standard", "--", *APP_SOURCES).splitlines())):
+        p = root / line
+        h.update(line.encode())
+        h.update(p.read_bytes() if p.is_file() else b"deleted")
+    return h.hexdigest()
+
+
+def app_folders(root: Path = ROOT) -> list[str]:
+    return sorted(p.name for p in (root / "testdata").iterdir() if p.is_dir())
+
+
+def merged_doc(fw_doc: dict, app_doc: dict, mine: list[str]) -> dict:
+    """The framework's testdata.yaml without this application's datasets, then this application's rows; dates must agree."""
+    for k in ("business-dates", "as-of"):
+        if fw_doc.get(k) != app_doc.get(k):
+            raise SystemExit(f"itlake: the framework's and this application's testdata.yaml differ in {k}: the two data roots are not one test data")
+    theirs = [d for d in fw_doc.get("datasets", []) if (d.get("folder") or "").split("/")[0] not in mine]
+    return {**fw_doc, "datasets": theirs + list(app_doc.get("datasets", []))}
+
+
+def merge(fw: Path, into: Path, root: Path = ROOT) -> Path:
+    """Writes the merged test-data folder ``into`` (once: a stamp file says it is whole)."""
+    import yaml
+    stamp = into.parent / (into.name + ".MERGED")
+    if stamp.exists() and (into / "testdata.yaml").is_file():
+        return into
+    mine = app_folders(root)
+    src = fw / "data" / "testdata"
+    if into.exists():
+        for p in sorted(into.iterdir()):
+            p.unlink() if p.is_symlink() or p.is_file() else None
+    into.mkdir(parents=True, exist_ok=True)
+    for p in sorted(src.iterdir()):
+        if p.is_dir() and p.name not in mine:
+            (into / p.name).symlink_to(p.resolve())
+    for name in mine:
+        (into / name).symlink_to((root / "testdata" / name).resolve())
+    doc = merged_doc(yaml.safe_load((src / "testdata.yaml").read_text(encoding="utf-8")),
+                     yaml.safe_load((root / "testdata" / "testdata.yaml").read_text(encoding="utf-8")), mine)
+    (into / "testdata.yaml").write_text("# Written by drishti-banking tools/itlake.py: the framework's stock datasets, then the application's. Do not edit.\n"
+                                        + yaml.safe_dump(doc, sort_keys=False, allow_unicode=True), encoding="utf-8")
+    stamp.write_text("merged\n", encoding="utf-8")
+    return into
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("--framework", required=True, help="the pinned framework checkout (its tools/drillkit/lake_cache.py builds the lake)")
+    ap.add_argument("--shared", action="store_true")
+    ap.add_argument("--merged-only", action="store_true")
+    ap.add_argument("--only", default="")
+    ap.add_argument("--as-of", default="data")
+    ap.add_argument("extra", nargs="*")
+    a = ap.parse_args(argv)
+    fw = Path(a.framework).expanduser().resolve()
+    sys.path[:0] = [str(fw / "tools" / "drillkit"), str(fw / "tools")]
+    import lake_cache
+    fw_hash = os.environ.get(lake_cache.HASH_ENV) or lake_cache.source_hash(fw)
+    key = hashlib.sha256(f"{fw_hash}\n{app_hash()}".encode()).hexdigest()[:16]
+    os.environ[lake_cache.HASH_ENV] = key                       # the cache folder of both roots' sources (lake_cache reads it)
+    base = lake_cache.cache_root(fw) / key
+    base.mkdir(parents=True, exist_ok=True)
+    with open(base / "testdata.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        td = merge(fw, base / "testdata")
+    if a.merged_only:
+        print(td)
+        return 0
+    if a.shared:
+        import lane_profile
+        only, as_of, extra = "", lane_profile.AS_OF, tuple(lane_profile.EXTRA)
+    else:
+        only, as_of, extra = a.only, a.as_of, tuple(a.extra)
+    folder = lake_cache.demo_lake(only, as_of, (*extra, "--testdata", str(td)), root=fw, python=sys.executable)
+    print(folder)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
