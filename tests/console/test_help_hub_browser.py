@@ -22,6 +22,7 @@ static/js/drishti_help.js), dark and light:
 - on a phone (390 px): search first, the most used row scrolls sideways inside itself, the tiles stand in one column, every tile and
   row a finger tall, nothing scrolls sideways.
 DRISHTI_HELP_SHOTS=<folder> saves screenshots. Skipped when Playwright or its Chromium is missing."""
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import os
 from pathlib import Path
 

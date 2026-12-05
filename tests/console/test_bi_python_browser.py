@@ -19,6 +19,7 @@ strict policy (no WebAssembly, no violation) and the designer offers the python 
 
 Skipped when Playwright, Chromium, the built server jar or pandas and pyarrow are missing, or a scratch port is in use.
 Never run with pytest -n (the ports are fixed)."""
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import os
 import statistics
@@ -36,7 +37,7 @@ from bi_report_helpers import clean, open_report, sign_in  # noqa: E402
 from bi_report_stack import ROOT, trade  # noqa: E402
 
 DAY = "2026-10-08"
-SAMPLE = ROOT / "modules/banking/bi/reports/python-desk-risk.report.yaml"
+SAMPLE = APP / "modules/banking/bi/reports/python-desk-risk.report.yaml"
 
 
 def variant(run: str) -> str:

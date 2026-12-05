@@ -1,0 +1,264 @@
+class	framework path	app path or note
+a-java	testing/drishti-it/src/test/java/com/ash/drishti/it/ShippedRoutesTest.java	tests/it/src/test/java (moved)
+a-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/PythonBiApiTest.java	tests/it/src/test/java (moved)
+a-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/report/PythonBiTest.java	tests/it/src/test/java (moved)
+b-java	compute/drishti-bicompute/src/test/java/com/ash/drishti/bicompute/lang/DifferentialTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-bicompute/src/test/java/com/ash/drishti/bicompute/rachana/RachanaAggregatesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-compute/src/test/java/com/ash/drishti/compute/ApprovalsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-compute/src/test/java/com/ash/drishti/compute/ComputeSettingsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-inference/src/test/java/com/ash/drishti/inference/InferenceEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-inference/src/test/java/com/ash/drishti/inference/PackSectionsTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/ReferenceSutrasTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/SutraRegistryTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/UnderConstructionTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-tables/src/test/java/com/ash/drishti/tables/check/TableChecksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-tables/src/test/java/com/ash/drishti/tables/materialize/MaterializationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	examples/connector/src/test/java/com/ash/drishti/examples/dayfolder/DayFolderContractTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/HitIndexTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/ModuleOverridesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/PackCarriesRulesAndMapsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/TableCatalogueTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/SearchScopeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-common/src/test/java/com/ash/drishti/common/NamedResourcesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine-host/src/test/java/com/ash/drishti/enginehost/HostPartsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/design/AutoDesignerTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/history/DocumentDiffTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/search/PhraseParserTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/shape/ShapeExamplesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/derived/DerivedStoreParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/SourceRegistryRetryTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/SourceShapeTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-identity/src/test/java/com/ash/drishti/identity/SwitchLedgerReaderTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/bindings/BindingResolverTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/bindings/BindingsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/ConnectorFilesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/edition/EditionsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/LaunchRootsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/module/RetiredModulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/OfficialReadersTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackAnchorsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackHealthTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLakeBindingTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLifecyclesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLoaderTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-registry/src/test/java/com/ash/drishti/registry/AccessRegistryTest.java	stays in the framework with neutral fixtures
+b-java	net/drishti-net/src/test/java/com/ash/drishti/net/CapabilityTableTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoLazyLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoPackWalksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-aerospike/src/test/java/com/ash/drishti/plugin/aerospike/AerospikeSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraDeltaEqualityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraPartitionKeyTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaColumnMappingTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaNewestLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaParallelVectorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaVectorColumnTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-duckdb/src/test/java/com/ash/drishti/plugin/duckdb/DuckDbSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/ExternalLakeTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/IcebergParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/OfficialS3Test.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/WherePushdownTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishti/plugin/jdbc/PostgresLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishti/plugin/jdbc/QueryModeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-kafka/src/test/java/com/ash/drishti/plugin/kafka/KafkaSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-mongodb/src/test/java/com/ash/drishti/plugin/mongodb/MongoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-redis/src/test/java/com/ash/drishti/plugin/redis/RedisSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	testing/drishti-it/src/test/java/com/ash/drishti/it/KernelNamesNoEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	testing/drishti-it/src/test/java/com/ash/drishti/it/SourceShapeParityTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/admission/AdmissionGateTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/AlertsAndMonitorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/BiApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/engine/LatestHeldDateTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/engine/LiveTablesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/model/PackModelsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/mq/BiFoundationRecorder.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bindings/BindingServiceTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/runs/RunGaugesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/runs/StatementReplayTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/BuilderDesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/BuilderOpsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/CalcApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/calc/RiskStatsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/collab/ThreadApiContract.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/CommandHistoryTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/connectors/ConnectorBadgeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/connectors/TemplateMergeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/data/DataSelectionTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/dataload/PackSwitchRulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/datamap/DataMapApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DesignOpenAccessTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DrishtiApplicationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/edit/EditTriggersTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/edit/SourceRoutingTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/enginehost/PrincipalAccessModuleRowsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/engines/EngineCatalogueTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/explain/PackGuidesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/IdentityApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ImpactTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/modules/ModuleGateFilterTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/net/NetForwardTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/PacksServedWithoutDemoTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/pivot/RachanaFiguresTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/profile/ProductionProfileTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/security/RowRulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/SecurityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/sources/SourcePackSwitchTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/switches/CommandSwitchesApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/switches/FunctionsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewJsonBytesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewModelSchemaTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewPipelineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/WorkspaceApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+a-py	drishti-console/tests/test_bi_python_browser.py	tests/console/test_bi_python_browser.py
+a-py	drishti-console/tests/test_bi_wave_c_browser.py	tests/console/test_bi_wave_c_browser.py
+a-py	drishti-console/tests/test_calc_snippets_stats.py	tests/console/test_calc_snippets_stats.py
+a-py	drishti-console/tests/test_cube_presets.py	tests/console/test_cube_presets.py
+a-py	drishti-console/tests/test_deep_trade_browser.py	tests/console/test_deep_trade_browser.py
+a-py	drishti-console/tests/test_every_mnemonic_opens_live.py	tests/console/test_every_mnemonic_opens_live.py
+a-py	drishti-console/tests/test_exposure_explorer_browser.py	tests/console/test_exposure_explorer_browser.py
+a-py	drishti-console/tests/test_exposure_explorer_engine_browser.py	tests/console/test_exposure_explorer_engine_browser.py
+a-py	drishti-console/tests/test_exposure_routes.py	tests/console/test_exposure_routes.py
+a-py	drishti-console/tests/test_frtb.py	tests/console/test_frtb.py
+a-py	drishti-console/tests/test_frtb_simm_select_browser.py	tests/console/test_frtb_simm_select_browser.py
+a-py	drishti-console/tests/test_guide_data.py	tests/console/test_guide_data.py
+a-py	drishti-console/tests/test_lens_menus.py	tests/console/test_lens_menus.py
+a-py	drishti-console/tests/test_lens_menus_browser.py	tests/console/test_lens_menus_browser.py
+a-py	drishti-console/tests/test_mcube.py	tests/console/test_mcube.py
+a-py	drishti-console/tests/test_module_api_proxy.py	tests/console/test_module_api_proxy.py
+a-py	drishti-console/tests/test_modules_off.py	tests/console/test_modules_off.py
+a-py	drishti-console/tests/test_mr_cube_browser.py	tests/console/test_mr_cube_browser.py
+a-py	drishti-console/tests/test_no_browser_risk_maths.py	tests/console/test_no_browser_risk_maths.py
+a-py	drishti-console/tests/test_play.py	tests/console/test_play.py
+a-py	drishti-console/tests/test_play_browser.py	tests/console/test_play_browser.py
+a-py	drishti-console/tests/test_predeal_browser.py	tests/console/test_predeal_browser.py
+a-py	drishti-console/tests/test_pvar_browser.py	tests/console/test_pvar_browser.py
+a-py	drishti-console/tests/test_pvar_play.py	tests/console/test_pvar_play.py
+a-py	drishti-console/tests/test_pvar_routes.py	tests/console/test_pvar_routes.py
+a-py	drishti-console/tests/test_python_runtime_answers.py	tests/console/test_python_runtime_answers.py
+a-py	drishti-console/tests/test_quant.py	tests/console/test_quant.py
+a-py	drishti-console/tests/test_risk_key_contracts.py	tests/console/test_risk_key_contracts.py
+a-py	drishti-console/tests/test_simm.py	tests/console/test_simm.py
+a-py	drishti-console/tests/test_simm_engine_browser.py	tests/console/test_simm_engine_browser.py
+a-py	drishti-console/tests/test_smat.py	tests/console/test_smat.py
+a-py	drishti-console/tests/test_smat_browser.py	tests/console/test_smat_browser.py
+a-py	drishti-console/tests/test_stress_window_browser.py	tests/console/test_stress_window_browser.py
+a-py	drishti-console/tests/test_stress_window_routes.py	tests/console/test_stress_window_routes.py
+a-py	drishti-console/tests/test_var_basket_sheet_browser.py	tests/console/test_var_basket_sheet_browser.py
+a-py	drishti-console/tests/test_var_currency_browser.py	tests/console/test_var_currency_browser.py
+a-py	drishti-console/tests/test_var_explain_everywhere.py	tests/console/test_var_explain_everywhere.py
+a-py	drishti-console/tests/test_var_explorer_browser.py	tests/console/test_var_explorer_browser.py
+a-py	drishti-console/tests/test_var_explorer_engine_browser.py	tests/console/test_var_explorer_engine_browser.py
+a-py	drishti-console/tests/test_var_family_figures_browser.py	tests/console/test_var_family_figures_browser.py
+a-py	drishti-console/tests/test_var_layout_keeps_everything.py	tests/console/test_var_layout_keeps_everything.py
+a-py	drishti-console/tests/test_var_lens_browser.py	tests/console/test_var_lens_browser.py
+a-py	drishti-console/tests/test_var_page_scope_browser.py	tests/console/test_var_page_scope_browser.py
+a-py	drishti-console/tests/test_var_parts_shown_browser.py	tests/console/test_var_parts_shown_browser.py
+a-py	drishti-console/tests/test_var_regulatory_browser.py	tests/console/test_var_regulatory_browser.py
+a-py	drishti-console/tests/test_var_regulatory_routes.py	tests/console/test_var_regulatory_routes.py
+a-py	drishti-console/tests/test_var_routes.py	tests/console/test_var_routes.py
+a-py	tools/bench/test_net_soak.py	tests/tools/bench/test_net_soak.py
+a-py	tools/lake/test_retention.py	tests/tools/lake/test_retention.py
+a-py	tools/test_contracts.py	tests/tools/test_contracts.py
+a-py	tools/test_guide_contract_links.py	tests/tools/test_guide_contract_links.py
+a-py	tools/test_module_rationalisation.py	tests/tools/test_module_rationalisation.py
+a-py	tools/test_sutragen_quality.py	tests/tools/test_sutragen_quality.py
+a-py	tools/testdata/test_deterministic.py	tests/tools/testdata/test_deterministic.py
+a-py	tools/testdata/test_testdata.py	tests/tools/testdata/test_testdata.py
+b-py	drishti-console/tests/test_about_hints_browser.py	tests/console/test_about_hints_browser.py
+b-py	drishti-console/tests/test_admin.py	tests/console/test_admin.py
+b-py	drishti-console/tests/test_admin_bindings.py	tests/console/test_admin_bindings.py
+b-py	drishti-console/tests/test_admin_compute.py	tests/console/test_admin_compute.py
+b-py	drishti-console/tests/test_admin_net_stack_browser.py	tests/console/test_admin_net_stack_browser.py
+b-py	drishti-console/tests/test_admin_ready_browser.py	tests/console/test_admin_ready_browser.py
+b-py	drishti-console/tests/test_arrow_bench_bi_browser.py	tests/console/test_arrow_bench_bi_browser.py
+b-py	drishti-console/tests/test_bi_gov_browser.py	tests/console/test_bi_gov_browser.py
+b-py	drishti-console/tests/test_bi_multi_dataset_browser.py	tests/console/test_bi_multi_dataset_browser.py
+b-py	drishti-console/tests/test_bi_runs_browser.py	tests/console/test_bi_runs_browser.py
+b-py	drishti-console/tests/test_build_designs_browser.py	tests/console/test_build_designs_browser.py
+b-py	drishti-console/tests/test_busy.py	tests/console/test_busy.py
+b-py	drishti-console/tests/test_busy_browser.py	tests/console/test_busy_browser.py
+b-py	drishti-console/tests/test_calc.py	tests/console/test_calc.py
+b-py	drishti-console/tests/test_compute_panels.py	tests/console/test_compute_panels.py
+b-py	drishti-console/tests/test_console_write_gaps.py	tests/console/test_console_write_gaps.py
+b-py	drishti-console/tests/test_contrast.py	tests/console/test_contrast.py
+b-py	drishti-console/tests/test_data_view.py	tests/console/test_data_view.py
+b-py	drishti-console/tests/test_data_view_browser.py	tests/console/test_data_view_browser.py
+b-py	drishti-console/tests/test_dataload_inbox.py	tests/console/test_dataload_inbox.py
+b-py	drishti-console/tests/test_dataload_inbox_browser.py	tests/console/test_dataload_inbox_browser.py
+b-py	drishti-console/tests/test_datamap.py	tests/console/test_datamap.py
+b-py	drishti-console/tests/test_designer.py	tests/console/test_designer.py
+b-py	drishti-console/tests/test_designer_browser.py	tests/console/test_designer_browser.py
+b-py	drishti-console/tests/test_designer_grid.py	tests/console/test_designer_grid.py
+b-py	drishti-console/tests/test_designer_grid_browser.py	tests/console/test_designer_grid_browser.py
+b-py	drishti-console/tests/test_designer_settings.py	tests/console/test_designer_settings.py
+b-py	drishti-console/tests/test_distributions.py	tests/console/test_distributions.py
+b-py	drishti-console/tests/test_docs_rot.py	tests/console/test_docs_rot.py
+b-py	drishti-console/tests/test_edition.py	tests/console/test_edition.py
+b-py	drishti-console/tests/test_embed_controls_browser.py	tests/console/test_embed_controls_browser.py
+b-py	drishti-console/tests/test_embed_elements2_browser.py	tests/console/test_embed_elements2_browser.py
+b-py	drishti-console/tests/test_engine_off_everywhere.py	tests/console/test_engine_off_everywhere.py
+b-py	drishti-console/tests/test_engine_pages_menu.py	tests/console/test_engine_pages_menu.py
+b-py	drishti-console/tests/test_engines_browser.py	tests/console/test_engines_browser.py
+b-py	drishti-console/tests/test_form_routes.py	tests/console/test_form_routes.py
+b-py	drishti-console/tests/test_functions.py	tests/console/test_functions.py
+b-py	drishti-console/tests/test_functions_browser.py	tests/console/test_functions_browser.py
+b-py	drishti-console/tests/test_guide_images.py	tests/console/test_guide_images.py
+b-py	drishti-console/tests/test_help_hub_browser.py	tests/console/test_help_hub_browser.py
+b-py	drishti-console/tests/test_help_pack_switch.py	tests/console/test_help_pack_switch.py
+b-py	drishti-console/tests/test_knowledge.py	tests/console/test_knowledge.py
+b-py	drishti-console/tests/test_landing.py	tests/console/test_landing.py
+b-py	drishti-console/tests/test_live_tabs_browser.py	tests/console/test_live_tabs_browser.py
+b-py	drishti-console/tests/test_monitors_alerts.py	tests/console/test_monitors_alerts.py
+b-py	drishti-console/tests/test_page_walk_browser.py	tests/console/test_page_walk_browser.py
+b-py	drishti-console/tests/test_record_forms.py	tests/console/test_record_forms.py
+b-py	drishti-console/tests/test_record_forms_browser.py	tests/console/test_record_forms_browser.py
+b-py	drishti-console/tests/test_refresh_browser.py	tests/console/test_refresh_browser.py
+b-py	drishti-console/tests/test_release_from_other_folder.py	tests/console/test_release_from_other_folder.py
+b-py	drishti-console/tests/test_render_followups.py	tests/console/test_render_followups.py
+b-py	drishti-console/tests/test_render_parity_browser.py	tests/console/test_render_parity_browser.py
+b-py	drishti-console/tests/test_screen_grid_browser.py	tests/console/test_screen_grid_browser.py
+b-py	drishti-console/tests/test_settings_workers.py	tests/console/test_settings_workers.py
+b-py	drishti-console/tests/test_sitemap.py	tests/console/test_sitemap.py
+b-py	drishti-console/tests/test_sutra_wire_browser.py	tests/console/test_sutra_wire_browser.py
+b-py	drishti-console/tests/test_table_chart_browser.py	tests/console/test_table_chart_browser.py
+b-py	drishti-console/tests/test_terminal.py	tests/console/test_terminal.py
+b-py	drishti-console/tests/test_under_construction.py	tests/console/test_under_construction.py
+b-py	drishti-console/tests/test_upgrade_counts.py	tests/console/test_upgrade_counts.py
+b-py	drishti-console/tests/test_user_stamps_workers.py	tests/console/test_user_stamps_workers.py
+b-py	drishti-console/tests/test_view_macros.py	tests/console/test_view_macros.py
+b-py	drishti-console/tests/test_w1_model_designer_browser.py	tests/console/test_w1_model_designer_browser.py
+b-py	drishti-console/tests/test_wire_masks.py	tests/console/test_wire_masks.py
+b-py	drishti-console/tests/test_workbench_add_browser.py	tests/console/test_workbench_add_browser.py
+b-py	drishti-console/tests/test_write_back_browser.py	tests/console/test_write_back_browser.py
+b-py	tools/lake/test_delete.py	tests/tools/lake/test_delete.py
+b-py	tools/lake/test_demo.py	tests/tools/lake/test_demo.py
+b-py	tools/lake/test_external_lake.py	tests/tools/lake/test_external_lake.py
+b-py	tools/lake/test_feedfiles.py	tests/tools/lake/test_feedfiles.py
+b-py	tools/lake/test_feedroute.py	tests/tools/lake/test_feedroute.py
+b-py	tools/lake/test_javaload.py	tests/tools/lake/test_javaload.py
+b-py	tools/lake/test_kind_connector.py	tests/tools/lake/test_kind_connector.py
+b-py	tools/lake/test_lakeconfig.py	tests/tools/lake/test_lakeconfig.py
+b-py	tools/lake/test_maintain.py	tests/tools/lake/test_maintain.py
+b-py	tools/lake/test_maintain_iceberg.py	tests/tools/lake/test_maintain_iceberg.py
+b-py	tools/lake/test_names.py	tests/tools/lake/test_names.py
+b-py	tools/lake/test_older_layout.py	tests/tools/lake/test_older_layout.py
+b-py	tools/lake/test_stores.py	tests/tools/lake/test_stores.py
+b-py	tools/lake/test_undo.py	tests/tools/lake/test_undo.py
+b-py	tools/lake/test_vectors.py	tests/tools/lake/test_vectors.py
+b-py	tools/test_build_demo_lakes.py	tests/tools/test_build_demo_lakes.py
+b-py	tools/test_cli_biruns.py	tests/tools/test_cli_biruns.py
+b-py	tools/test_cli_busy.py	tests/tools/test_cli_busy.py
+b-py	tools/test_clusterlakes.py	tests/tools/test_clusterlakes.py
+b-py	tools/test_datacli.py	tests/tools/test_datacli.py
+b-py	tools/test_dataloadcli.py	tests/tools/test_dataloadcli.py
+b-py	tools/test_deploy_aws.py	tests/tools/test_deploy_aws.py
+b-py	tools/test_empty_lakes.py	tests/tools/test_empty_lakes.py
+b-py	tools/test_enginescli.py	tests/tools/test_enginescli.py
+b-py	tools/test_entitypath.py	tests/tools/test_entitypath.py
+b-py	tools/test_knowledge_pages.py	tests/tools/test_knowledge_pages.py
+b-py	tools/test_pack_new_source.py	tests/tools/test_pack_new_source.py
+b-py	tools/test_sample_docs.py	tests/tools/test_sample_docs.py

@@ -35,6 +35,7 @@ data built into a scratch lake (lake demo --only market-risk/<the VaR kinds>) an
 - a trade page's Risk group (risk-links@1): its P&L vector and its VaR one click away, and why it has no exposure.
 
 Screenshots go to DRISHTI_VAR_SHOTS when it names a folder. Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import os
 import time
 import urllib.error
@@ -49,7 +50,7 @@ import pytest
 from test_workbench_browser import browser, wait  # noqa: F401 - fixtures and helpers
 from select_helpers import choose, labels  # <drishti-select>: drishti-inputs' Select
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 #: the trade-grain files share one own server, on one worker (trade_grain_stack.GROUP, wb_live.own_group_stack)
 pytestmark = pytest.mark.xdist_group("own-trade-grain")
 VAR_DATA = ",".join([f"market-risk/{k}" for k in ("scenario-pv", "fx-scenario", "scenario-set", "var-limit")] + ["core/desk", "core/book", "core/legal-entity"] + ["trades/murex"])

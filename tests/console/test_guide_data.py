@@ -16,13 +16,14 @@
 data contract and its example, never a copied record."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import importlib.util
 
 import pytest
 
 from conftest import CONSOLE
 
-ROOT = CONSOLE.parent
+ROOT = FW
 
 
 def _tool():

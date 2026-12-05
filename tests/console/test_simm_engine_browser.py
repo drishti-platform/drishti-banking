@@ -17,6 +17,7 @@ its netting-set list and a netting set's record answer with the keys the page re
 Every case must pass on the engine path.
 
 Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import json
 import shutil
 import urllib.request
@@ -31,7 +32,7 @@ from test_workbench_browser import browser, wait  # noqa: F401 - fixtures and he
 
 
 #: the toy parameter file the SIMM tests install (the licensed ISDA files are never in the repository): without one no SIMM figure exists
-SIMM_TOY = Path(__file__).resolve().parents[2] / "modules/banking/java/banking-compute/src/test/resources/simm/simm-toy.yaml"
+SIMM_TOY = APP / "modules/banking/java/banking-compute/src/test/resources/simm/simm-toy.yaml"
 
 
 @pytest.fixture(scope="module")

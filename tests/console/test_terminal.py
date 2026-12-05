@@ -13,6 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """The terminal: command dispatch, entity views for the four mockups, errors and the JSON proxy."""
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 
 from core.backend import BackendError
@@ -86,7 +87,7 @@ def test_live_views_load_the_live_script(client):
 def test_stream_relays_frames_with_server_rendered_panels(client, backend):
     import json as _json
 
-    irs = _json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "view_trade_IRS-48213.json").read_text())
+    irs = _json.loads((CONSOLE / "tests" / "fixtures" / "view_trade_IRS-48213.json").read_text())
     dv01 = next(p for p in irs["panels"] if p["id"] == "dv01")
     curve = next(p for p in irs["panels"] if p["id"] == "curve")
     frame = {"seq": 1, "generation": 1743, "latencyMs": 3.1, "p99Ms": 12.0, "patches": [
@@ -327,7 +328,7 @@ def test_a_bad_search_says_why(client, backend):
 def test_one_channel_carries_every_live_subscription_of_a_tab(client, backend, monkeypatch):
     import json as _json
 
-    irs = _json.loads((__import__("pathlib").Path(__file__).parent / "fixtures" / "view_trade_IRS-48213.json").read_text())
+    irs = _json.loads((CONSOLE / "tests" / "fixtures" / "view_trade_IRS-48213.json").read_text())
 
     async def fake_stream(kind, id_, ident=None, opened=None):
         yield "view", _json.dumps(irs)
@@ -354,10 +355,10 @@ def test_pages_never_open_their_own_event_streams():
     """Browsers allow six connections per site: every live feature shares the browser's one channel (drishti_channel.js, which
     hands every tab's subscriptions to the hub in drishti_live-hub.js, the only code that opens it)."""
     from pathlib import Path
-    js = Path(__file__).resolve().parent.parent / "web" / "static" / "js"
+    js = CONSOLE / "web" / "static" / "js"
     offenders = [f.name for f in js.glob("*.js") if "EventSource(" in f.read_text() and f.name != "drishti_live-hub.js"]
     assert offenders == []
-    page = (Path(__file__).resolve().parent.parent / "web" / "templates" / "base.html").read_text()
+    page = (CONSOLE / "web" / "templates" / "base.html").read_text()
     assert page.index("drishti_live-hub.js") < page.index("drishti_channel.js") < page.index("drishti_alerts.js")
 
 

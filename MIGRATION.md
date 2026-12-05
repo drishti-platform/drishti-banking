@@ -89,9 +89,16 @@ History kept for everything except the three test-data folders (one import commi
   (`bi_report_helpers.py` and similar) are not copied: the application runs against a framework checkout or install (`DRISHTI_FRAMEWORK`). Tests in `tests/console` and `tests/server/other` that need
   framework fixtures are re-pointed in P5/P7 (P6 decides each kernel-project test).
 - **The doctor's golden figures** are in `config/acceptance.yaml`; the framework's `tools/doctor.py` and `test_doctor_acceptance.py` still hold them (P9).
-- **Console bridge** (`plugins.dirs`, install step, Elements path `/m/banking/elements`): P7.
+- **Console bridge (P7, done):** the framework console's `plugins.dirs` (drishti-console/core/modules.py `configure`, listed in CONFIGURATION.md) names the folder `tools/app.py install-console` fills (`<framework>/console/plugins/banking`, with the Elements library under its `static/elements/drishti-risk`, so `/static/elements/drishti-risk/...` is served unchanged; the `/m/banking/elements` form waits for i9f). `tests/console/conftest.py` runs the framework's conftest and gives the console this repository's `console-plugin/` as `plugins.dirs`.
 - **docs not moved**: the framework's generic mock-ups (admin-modules, bi-depth, navigation, menus, pivot-fields, ready-upload, virtual-tables, pack-designer, market, world), the stock-module load pages and contracts.
 
 ## Fixes after the start test (i9e)
 
 The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML 1.1 key `on:` in `engines/ccr.yaml` and `engines/market-risk.yaml` is quoted (`"on":`), because the module host reads engine files as properties and refused banking at start; and the ten `bi/tables/*.table.yaml` drop `from.connector` (conformance C9: a module binds no connector; the kind's own dataset resolves it). The checksum list and its hash above are updated for these 12 files.
+
+## P6 and P7: tests (i9e)
+
+`tests/DECISIONS.tsv` lists every banking-tagged test file with its class; `tests/FRAMEWORK_REMOVALS.txt` lists what the framework drops (staged, not committed: P8 commits it after G-app is green).
+
+- **Java (P6), 114 files:** (a) 3 banking tests, now in `tests/it` (`ShippedRoutesTest`, `PythonBiTest`, `PythonBiApiTest`: they read `modules/banking`); (b) 111 kernel tests that name banking or trading-systems only as fixture words stay in the framework (39 of them already moved to neutral fixtures: `sample`, `sample-pack`, `sample-official`, `alpha`/`beta`/`gamma`/`delta` source systems). `tests/server` is gone from this repository.
+- **Python (P7), 149 files in `tests/console` and `tests/tools`:** all run here against the framework (`DRISHTI_FRAMEWORK`); 55 are banking tests (a), 94 are framework tests tagged by vocabulary (b) that stay in the framework too: the copies here can be dropped when P9 has re-pointed the framework's.

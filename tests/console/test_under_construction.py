@@ -18,6 +18,7 @@ the chip); a page's figure under construction is the server's (tone uc), drawn a
 exists, every matched Sutra honours its treatment) is drishti-rachana's UnderConstructionTest."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import importlib.util
 import re
 
@@ -27,7 +28,7 @@ from conftest import CONSOLE
 from core import under_construction
 from test_edition import _app, _client
 
-ROOT = CONSOLE.parent
+ROOT = FW
 
 
 def _tool():

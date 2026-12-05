@@ -67,6 +67,7 @@ def test_health(client):
 
 
 # --- test tags (tools/test_tags.py) ---
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import pytest as _tag_pytest  # noqa: E402
 _TAGGED = ['module', 'module_banking']
 _mine = globals().get('pytestmark', [])

@@ -18,6 +18,7 @@ VaR command, menu, Help page or AI tool; Risk has no economy command; market dat
 two consoles over one server show two distributions. The compile itself is the server's (DistributionsTest, ConsoleAnswersServerTest)."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 
 import pytest
@@ -193,7 +194,7 @@ def test_admin_white_label_shows_the_distributions_side_by_side(backend, monkeyp
 
 def test_a_stack_file_runs_a_risk_and_a_finance_console_over_one_cluster():
     import importlib.util
-    spec = importlib.util.spec_from_file_location("drishti_cluster", CONSOLE.parent / "tools" / "launch" / "clusterctl.py")
+    spec = importlib.util.spec_from_file_location("drishti_cluster", FW / "tools" / "launch" / "clusterctl.py")
     cluster = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cluster)
     stack = {"nodes": [{"name": "n1", "port": 18480}], "console": {"port": 17480, "servers": ["n1"], "settings": {"A": "1"}},

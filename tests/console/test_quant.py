@@ -18,6 +18,7 @@ It needs numpy (scipy, when present, is a second opinion), which the console its
 tests are skipped. Run them with numpy and scipy installed: ``python -m pytest drishti-console/tests/test_quant.py``."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import importlib.util
 import json
 import math
@@ -28,7 +29,7 @@ import pytest
 
 np = pytest.importorskip("numpy")
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 _spec = importlib.util.spec_from_file_location("quant", ROOT / "drishti-console/web/static/calc/drishti_quant.py")
 q = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(q)

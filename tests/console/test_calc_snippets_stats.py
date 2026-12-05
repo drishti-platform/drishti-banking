@@ -16,6 +16,7 @@ This is NOT a browser test (no page, no Pyodide): all four snippets run as the p
 module under test, its bridge stood in), and the stand-in answers get / search / stats with fixed documents and fixed numbers, so
 what is shown can only be what the stand-in said the server said. The real page path (drishti.stats -> drishti_calc.js ->
 console -> server) needs the browser lane's stack and is not covered here. The snippets exist twice (packgen source and pack copy): same body, both checked."""
+from conftest import APP, FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import ast
 import asyncio
 import importlib.util
@@ -27,13 +28,13 @@ from unittest.mock import MagicMock
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 CALC = ROOT / "drishti-console" / "web" / "static" / "calc"
-SNIPS = ROOT / "tools" / "packgen" / "banking" / "snippets"
+SNIPS = APP / "tools" / "packgen" / "banking" / "snippets"
 PACKS = {
-    "collateral_haircuts.py": (SNIPS / "counterparty-risk", ROOT / "modules/banking/packs/counterparty-risk/python"),
-    "concentration_hhi.py": (SNIPS / "counterparty-risk", ROOT / "modules/banking/packs/counterparty-risk/python"),
-    "frtb_girr_delta.py": (SNIPS / "market-risk", ROOT / "modules/banking/packs/market-risk/python"),
+    "collateral_haircuts.py": (SNIPS / "counterparty-risk", APP / "modules/banking/packs/counterparty-risk/python"),
+    "concentration_hhi.py": (SNIPS / "counterparty-risk", APP / "modules/banking/packs/counterparty-risk/python"),
+    "frtb_girr_delta.py": (SNIPS / "market-risk", APP / "modules/banking/packs/market-risk/python"),
     "price_drawdown.py": (SNIPS / "market-data", ROOT / "modules/market-data/packs/market-data/python"),
 }
 FIXED = {"hhi": {"value": 0.4321}, "max-drawdown": {"drawdown": -25.0, "peak": 1, "trough": 2, "series": [0.0, 0.0, -25.0, -20.0]},

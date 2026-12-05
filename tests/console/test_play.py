@@ -19,6 +19,7 @@ Risk; not Drishti Finance, DRS-4023). The workbook's own figures against the eng
 VarPlaygroundApiTest's (headless LibreOffice, to the cent)."""
 from __future__ import annotations
 
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import pytest
 from fastapi.testclient import TestClient
 
@@ -155,7 +156,7 @@ def test_drishti_finance_has_no_playground(backend, monkeypatch):
 
 def test_the_var_page_link_carries_the_pages_date_and_settings():
     """The VaR page's Playground link opens the same view: the page's date (asOf), currency, horizon, measure, confidences and set."""
-    js = (CONSOLE / "plugins" / "banking" / "static" / "js" / "drishti_play-link.js").read_text(encoding="utf-8")
+    js = (APP / "console-plugin" / "banking" / "static" / "js" / "drishti_play-link.js").read_text(encoding="utf-8")
     for k in ("asOf", "ccy", "h", "m", "q", "esq", "set"):
         assert f'"{k}"' in js, k
 

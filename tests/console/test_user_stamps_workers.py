@@ -26,7 +26,6 @@ from core.packs import Packs
 from core.settings import UserSettings
 from core.user_stamps import UserStamps
 
-CONSOLE = Path(__file__).resolve().parent.parent
 ME = SimpleNamespace(user="trader1")
 OTHER = SimpleNamespace(user="trader2")
 

@@ -20,6 +20,7 @@ one) or the selected row across the dates, in Line, Dots, Area or Bars (remember
 matches; one date open says so; the selected row stays visible; the details give the cell's rank, PV, FX, days in the tail and source; PV, the change and Only tail scenarios redraw; By trade asks for the trades; the CSV and Arrow exports download.
 Every theme draws the heat and the outline; a phone gets the glance form without sideways scrolling; no request leaves the console's host.
 Skipped when Playwright or its Chromium is missing."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import server_answers
 import random
 import socket
@@ -342,7 +343,7 @@ def test_a_phone_gets_the_glance_form_without_sideways_scrolling(browser, smat_c
 
 def _shot(page, name):
     """A picture of the chart card, only where a scratch/ folder sits beside the console (a working copy); never part of the repository."""
-    out = CONSOLE.parent / "scratch"
+    out = FW / "scratch"
     if out.is_dir():
         page.locator(".sm-side").screenshot(path=str(out / f"smat-{name}.png"))
 

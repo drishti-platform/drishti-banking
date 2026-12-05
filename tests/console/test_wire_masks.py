@@ -13,13 +13,14 @@
 # See the LICENSE file in the root of this repository for the full terms.
 """Masks across panels (RACHANA_REFERENCE.md 15, the decided behaviour): a panel that follows a value masked for the reader shows nothing, and
 says so in words ("Hidden for you"), never an empty panel or the generic "no data"."""
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader
 
 from core import base_path, half_up
 
-TEMPLATES = Path(__file__).resolve().parents[1] / "web" / "templates"
+TEMPLATES = CONSOLE / "web" / "templates"
 
 
 def no_data(panel: dict) -> str:

@@ -18,11 +18,12 @@ marked ``data-explain-link`` that it upgrades; VAR_GUIDE.md section 3.11): the V
 the VaR reports (a cell's lineage, the period-end tile), Home's VaR tile, the Sutra pages' VaR and ES the engine computed (a system
 basket, a position, a desk, a book, a legal entity), a BI visual of one VaR or ES, and the MR cube's figures. A new screen that shows
 VaR or ES is added here with its control; none draws an Explain link of its own."""
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 from pathlib import Path
 
-CONSOLE = Path(__file__).resolve().parents[1]
-JS = CONSOLE / "plugins" / "banking" / "static" / "js"
+CONSOLE = CONSOLE
+JS = APP / "console-plugin" / "banking" / "static" / "js"
 
 #: (file, what it shows, the text that proves the one control is used there)
 SITES = [
@@ -32,7 +33,7 @@ SITES = [
     (JS / "drishti_var-reports.js", "the period-end tile", "E.link({ kind: \"var\", measure: \"var\", scope: String(st.node)"),
     (CONSOLE / "web" / "static" / "js" / "drishti_bi-frame.js", "a BI visual of one VaR or ES", "E.link(req, { cls: 'bi-vis-explain' })"),
     (CONSOLE / "web" / "templates" / "_macros" / "view.html", "a Sutra page's VaR and ES", "figure_explain(vm, c)"),
-    (CONSOLE / "plugins" / "banking" / "console_hooks.py", "the rule naming the VaR and ES figures", 'plugins.figure_explainer({"kind": "var"'),
+    (APP / "console-plugin" / "banking" / "console_hooks.py", "the rule naming the VaR and ES figures", 'plugins.figure_explainer({"kind": "var"'),
     (JS / "drishti_mr-lens.js", "the MR cube's figures", 'setAttribute("data-explain"'),
 ]
 
@@ -45,7 +46,7 @@ def test_every_var_and_es_figure_carries_the_one_explain_control():
 def test_no_screen_draws_an_explain_link_of_its_own():
     """The words "Explain ›" in a link are the control's alone (a toolbar button may name itself so)."""
     own = re.compile(r"<a[^>]*>\s*Explain ›")
-    for p in list((CONSOLE / "plugins").rglob("*.html")) + list((CONSOLE / "web" / "templates").rglob("*.html")):
+    for p in list((APP / "console-plugin").rglob("*.html")) + list((CONSOLE / "web" / "templates").rglob("*.html")):
         for m in own.finditer(p.read_text(encoding="utf-8")):
             assert "data-explain-link" in m.group(0), f"{p.name}: an Explain › link that is not the one control"
 

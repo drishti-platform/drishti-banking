@@ -26,6 +26,7 @@ Green on in-tree; the guard of the lanes that put the engine behind the pages (t
 ``python test_risk_key_contracts.py --write`` rewrites the ``reads`` lists from the scan (a deliberate act: the diff is the review)."""
 from __future__ import annotations
 
+from conftest import APP, FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 import sys
 from pathlib import Path
@@ -33,10 +34,10 @@ from pathlib import Path
 import pytest
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 CONTRACT = Path(__file__).resolve().parent / "contracts" / "risk_keys.yaml"
 SHAPES = ROOT / "testing" / "drishti-modules-it" / "src" / "test" / "resources" / "shapes" / "i7n"
-JS = ROOT / "drishti-console" / "plugins" / "banking" / "static" / "js"
+JS = APP / "console-plugin" / "banking" / "static" / "js"
 #: the page scripts and the command-line tools that read the risk answers: every one is named in the contract
 RISK_PAGES = ("drishti_var-", "drishti_exposure-", "drishti_simm", "drishti_scenario-matrix")
 

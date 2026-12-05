@@ -16,6 +16,7 @@
 words a search of the Knowledge pages), its type-ahead, the help centre's Knowledge section and the "What does this mean?" links."""
 from __future__ import annotations
 
+from conftest import CONSOLE, FW  # the framework's and this repository's folders (tests/console/conftest.py)
 from pathlib import Path
 
 import pytest
@@ -23,8 +24,7 @@ import yaml
 
 from core.knowledge import Glossary, anchor
 
-CONSOLE = Path(__file__).resolve().parent.parent
-DOCS = CONSOLE.parent / "docs"
+DOCS = FW / "docs"
 
 
 @pytest.mark.parametrize("typed,where", [("WHAT <GO>", "/what"), ("what", "/what"), ("WHAT PFE <GO>", "/what?q=PFE"),

@@ -17,6 +17,7 @@ deleting an alert rule. Each: a valid request with its effect read back (the sav
 refused with its DRS code."""
 from __future__ import annotations
 
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import pytest
 
 pytest.importorskip("pyarrow")

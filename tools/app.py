@@ -6,7 +6,10 @@
     python3 tools/app.py build  [--tests]               mvn package of the two modules against the framework's SDK repository (<framework>/sdk)
     python3 tools/app.py pack                           the two .dmod files in target/dmod, each packed against THE EXEC JAR it will run on
                                                         (<framework>/lib/drishti-server-<revision>-exec.jar), then the conformance checks
-    python3 tools/app.py install                        the .dmod files into <framework>/modules, and the Risk engine JARs into <framework>/lib/engines
+    python3 tools/app.py install                        the .dmod files into <framework>/modules, the Risk engine JARs into <framework>/lib/engines, and
+                                                        the console part (install-console)
+    python3 tools/app.py install-console                only the console part: console-plugin/banking (with its Elements library) into the plugin folder
+                                                        (--console-plugins <folder>, else <framework>/console/plugins); prints the one setting that names it
     python3 tools/app.py install-risk-engines           only the Risk engine JARs (the pin: drishti.risk.version of pom.xml, built at DRISHTI_RISK_HOME)
     python3 tools/app.py test                           tests/ (the start test: the framework install plus the banking .dmod files)
 
@@ -191,13 +194,47 @@ def install_risk_engines(a) -> int:
     return 0
 
 
+PLUGIN_ID = "banking"
+PLUGIN_SRC = ROOT / "console-plugin" / PLUGIN_ID
+ELEMENTS_SRC = ROOT / "modules" / "banking" / "elements" / "drishti-risk"   # the domain Elements library: one source, placed under the plugin's static/
+
+
+def console_plugins_dir(a, home: Path) -> Path:
+    """The plugin folder the console's setting ``plugins.dirs`` names: --console-plugins, else <framework>/console/plugins (explicit, shown)."""
+    named = getattr(a, "console_plugins", None)
+    return Path(named).expanduser().resolve() if named else home / "console" / "plugins"
+
+
+def install_console(a) -> int:
+    """Places the format-1 console part (console-plugin/banking, unchanged, package name plugins.banking) and its Elements library in the folder
+    the console reads as ``plugins.dirs``. The console's setting is not written here: the line to give it is printed (and tests/console/conftest.py
+    sets it for the tests). The framework's loader (drishti-console/core/modules.py) ends in i9f with the second cut."""
+    home = fw_home(a)
+    if not (PLUGIN_SRC / "plugin.yaml").is_file():
+        die(f"{PLUGIN_SRC}/plugin.yaml is missing")
+    root = console_plugins_dir(a, home)
+    target = root / PLUGIN_ID
+    if target.exists():
+        shutil.rmtree(target)                                   # a clean copy: a file the new version no longer has does not stay
+    root.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(PLUGIN_SRC, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    if ELEMENTS_SRC.is_dir():
+        shutil.copytree(ELEMENTS_SRC, target / "static" / "elements" / "drishti-risk", ignore=shutil.ignore_patterns("__pycache__"))
+    say(f"console part placed in {target}")
+    say(f"the console reads it through its setting plugins.dirs = {root}   (console config, or DRISHTI_CONSOLE__PLUGINS__DIRS={root}; "
+        "an absolute folder or one starting with ${drishti.home})")
+    return 0
+
+
 def install(a) -> int:
     home = fw_home(a)
     if not sorted(DMODS.glob("*.dmod")):
         die("no packages in target/dmod: python3 tools/app.py pack")
     if module_cli(home, "install", str(DMODS), "--into", str(home / "modules"), "--only", ",".join(MODULES)):
         return 1
-    return install_risk_engines(a)
+    if install_risk_engines(a):
+        return 1
+    return install_console(a)
 
 
 def test(a) -> int:
@@ -221,8 +258,10 @@ def parser() -> argparse.ArgumentParser:
     b.add_argument("--tests", action="store_true", help="run the modules' tests too (some need a framework checkout's config/: package P5)")
     pk = sub.add_parser("pack")
     pk.add_argument("--allow-failed-conformance", action="store_true", help="exit 0 although a conformance check failed (the packages are made either way)")
-    for n in ("install", "install-risk-engines"):
-        sub.add_parser(n)
+    for n in ("install", "install-console", "install-risk-engines"):
+        sp = sub.add_parser(n)
+        if n != "install-risk-engines":
+            sp.add_argument("--console-plugins", help="the console plugin folder (its setting plugins.dirs); else <framework>/console/plugins")
     t = sub.add_parser("test")
     t.add_argument("pytest_args", nargs="*")
     return p
@@ -230,7 +269,7 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
-    return {"check": check, "build": build, "pack": pack, "install": install, "install-risk-engines": install_risk_engines, "test": test}[a.cmd](a)
+    return {"check": check, "build": build, "pack": pack, "install": install, "install-console": install_console, "install-risk-engines": install_risk_engines, "test": test}[a.cmd](a)
 
 
 if __name__ == "__main__":

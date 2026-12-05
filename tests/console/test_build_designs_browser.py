@@ -17,6 +17,7 @@ rest, the tree by keyboard, the filter, a download, and the set surviving a relo
 
 Runs Chromium through Playwright; skipped when Playwright or its Chromium is not installed (`pip install playwright`
 and `playwright install chromium`). The console runs in-process on a free port against the stand-in server."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import json
 import shutil
@@ -86,7 +87,7 @@ def test_new_examples_showcase_opens_a_design_page_with_all_21_panels(console_ur
 
 
 def test_new_folder_of_examples_then_auto_design(console_url, browser):
-    examples = Path(__file__).resolve().parents[2] / "docs" / "guides" / "examples"
+    examples = FW / "docs" / "guides" / "examples"
     folder = Path(tempfile.mkdtemp(prefix="drishti-examples-"))           # the top-level examples only: schemas/ holds the
     for f in examples.iterdir():                                          # New pack guide's JSONL, more samples than one design takes
         if f.is_file():

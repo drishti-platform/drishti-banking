@@ -36,6 +36,7 @@ directly to print every finding at once.
 """
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import functools
 import importlib.util
 import re
@@ -45,7 +46,7 @@ from pathlib import Path
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 sys.path.insert(0, str(ROOT / "drishti-console"))
 from core.guides import GithubSlugger  # noqa: E402
 

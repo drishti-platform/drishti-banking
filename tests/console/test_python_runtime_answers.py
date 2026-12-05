@@ -28,6 +28,7 @@ versions that differ from the lock: ``GET /bi/python/runtime`` says why), and wh
 missing, or a scratch port is in use. Never run with pytest -n (the ports are fixed)."""
 from __future__ import annotations
 
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import os
 import sys
@@ -43,8 +44,8 @@ import bi_report_stack  # noqa: E402
 from bi_report_stack import ROOT, api  # noqa: E402
 
 PY_MODEL = "desk-pnl-vs-exposure-py@1"
-BOARD = ROOT / "modules/banking/bi/reports/python-wall.report.yaml"
-SOURCE = ROOT / "modules/banking/bi/reports/python-desk-risk.report.yaml"
+BOARD = APP / "modules/banking/bi/reports/python-wall.report.yaml"
+SOURCE = APP / "modules/banking/bi/reports/python-desk-risk.report.yaml"
 RISK = ("rita", ["risk"])
 HEAD = ("hana", ["desk-head"])
 

@@ -14,6 +14,7 @@
 
 """Calc, the console side: the panel on a view (offered by a pack, allowed by a role), its routes, the runtime folder,
 and the security headers that let only its worker compile WebAssembly."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import html
 import re
 from pathlib import Path
@@ -189,7 +190,7 @@ def test_calc_is_a_labs_switch_off_as_shipped_and_never_publishes():
     settings = load_settings(CONSOLE / "config")
     assert settings.get("labs.calc") in (False, "false") and settings.get("calc") is None
     assert Calc(settings, CONSOLE / "web").enabled is False
-    root = CONSOLE.parent
+    root = FW
     server = (root / "kernel/drishti-server/src/main/resources/application.yaml").read_text(encoding="utf-8")
     assert "enabled: ${DRISHTI_LABS_CALC:false}" in server
     assert "console: [labs.calc]" in (root / "config/distributions/kernel.yaml").read_text(encoding="utf-8")   # the one feature mapping

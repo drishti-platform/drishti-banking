@@ -15,6 +15,7 @@
 """The designer's Grid mode (RACHANA_REFERENCE.md › Screen designer and the Build workbench, section 3.31): the formula parser, the Sutra ⇄ cells ⇄ formulas round trip on every pack
 Sutra (and on screens with areas), the panels a click opens as cells of their own (A2a ... opens from A2), the column widths, the steps
 (a formula typed, merge, split, insert, delete, move, make it a grid) and the routes."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import copy
 import re
 from pathlib import Path
@@ -25,7 +26,7 @@ import yaml
 from core import designer, designer_grid as dg
 from test_designer import SUTRA, on  # noqa: F401 - the designer routes' fixture
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 PACK_SUTRAS = sorted([*(ROOT / "config").glob("**/*.sutra.yaml"), *(ROOT / "modules").glob("*/packs/**/*.sutra.yaml"), *(ROOT / "examples" / "packs").glob("**/*.sutra.yaml")])
 #: the shipped Sutras that place their panels with `layout: areas` (the fund page, the company page since 2.9.2): a spreadsheet of areas, not one column
 AREA_SUTRAS = [p for p in PACK_SUTRAS if "\nlayout:" in p.read_text()]

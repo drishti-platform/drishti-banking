@@ -18,6 +18,7 @@ Drishti keeps Views, Risk, BI, Build, Admin and Help. The modules' menus come fr
 when the distribution keeps its command."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import module_layout
 import server_answers
 import re
@@ -29,7 +30,7 @@ from conftest import CONSOLE
 from core.auth import Identity
 from test_edition import RISK_ABOUT, _app, _client
 
-ROOT = CONSOLE.parent
+ROOT = FW
 
 
 def _menus(html: str) -> list[str]:

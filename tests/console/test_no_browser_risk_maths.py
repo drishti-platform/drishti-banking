@@ -17,10 +17,11 @@
 Calc's folder static/calc/ holds the Python runtime's modules only: drishti.py and drishti_bi.py (they ask the server) and
 drishti_quant.py (the snippets' pricing maths and, until the market-risk engine serves them, the three VaR functions and Kupiec; test_quant.py allows those names only).
 Console JS must not carry a risk formula, and the risk statistics Calc uses are the server's (drishti.stats)."""
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 from pathlib import Path
 
-WEB = Path(__file__).resolve().parents[1] / "web" / "static"
+WEB = CONSOLE / "web" / "static"
 ALLOWED = {"drishti.py", "drishti_bi.py", "drishti_quant.py"}
 RISK_NAMES = re.compile(r"\b(?:def\s+|function\s+)(historical_var|expected_shortfall|parametric_var|kupiec_pof|max_drawdown|"
                         r"frtb_bucket_charge|frtb_across_buckets|hhi|sharpe|histVar|expectedShortfall|kupiec)\b", re.I)

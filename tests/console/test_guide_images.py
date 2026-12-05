@@ -18,6 +18,7 @@ Every guide's screenshots are made by tools/docs/screenshots.py (one module per 
 docs/connectors/img/connectors/): a guide that shows a picture that is not there fails here, so does a picture no guide shows, and so does a picture
 the script cannot make. Then the screen designer guide (docs/guides/RACHANA_REFERENCE.md): in the help centre, F1 on every Build page, linked from
 the Build menu, QUICKSTART and RACHANA_REFERENCE.md."""
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 from pathlib import Path
 import re
 import subprocess
@@ -27,7 +28,7 @@ import pytest
 
 from conftest import CONSOLE
 
-ROOT = CONSOLE.parent
+ROOT = FW
 DOCS = ROOT / "docs"
 GUIDE = DOCS / "guides" / "RACHANA_REFERENCE.md"
 IMG = DOCS / "guides" / "img" / "designer"

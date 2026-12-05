@@ -19,6 +19,7 @@ on the upgraded one, the trades of each source system among them, and no site fi
 upgraded) is written to $DRISHTI_COUNT_TABLE when set."""
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import hashlib
 import json
 import os
@@ -34,7 +35,7 @@ import pytest
 
 from wb_live import _stack
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 FROM = "v2.9.11.i_2_3"
 ONLY = "trading,core,market-data,counterparty-risk,market-risk"   # the demo packs whose connectors the tag generated: trades per system, VaR inputs
 #: every trade of three systems and the VaR inputs on one server: past the default heap (OutOfMemoryError reading the trades)

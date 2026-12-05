@@ -28,6 +28,7 @@ every drill server does, so every request is the administrator's); the one Pytho
 """
 from __future__ import annotations
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import json
 import os
 from testenv import install_env  # noqa: E402 - the one environment scrub (tools/testenv.py)
@@ -49,7 +50,7 @@ import pytest
 import java_launch  # noqa: E402
 import var_stack  # noqa: E402 - the ONE shared read-only test lake
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = FW
 
 def _free_port() -> int:
     with socket.socket() as s:

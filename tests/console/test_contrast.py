@@ -13,6 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """WCAG contrast is computed, not asserted: text >= 4.5:1, accents >= 3:1, for every theme."""
+from conftest import CONSOLE  # the framework's and this repository's folders (tests/console/conftest.py)
 import re
 from pathlib import Path
 from core import elements_pin
@@ -77,7 +78,7 @@ THEMES = ("terminal", "light", "wallstreet", "blue", "green", "crimson", "crimso
 # (inputs, the command line), panels and the second surface (code, headers).
 TEXT_TOKENS = ("ink", "muted", "faint", "link", "accent", "accent-strong", "pos", "neg", "ok", "warn", "bad")
 GROUNDS = ("bg", "bg-2", "surface", "surface-2")
-CSS = Path(__file__).resolve().parent.parent / "web" / "static" / "css"
+CSS = CONSOLE / "web" / "static" / "css"
 
 
 def test_every_text_colour_reads_on_every_ground_in_every_theme():

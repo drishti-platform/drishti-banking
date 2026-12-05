@@ -23,6 +23,7 @@ figure and every line of the explanation. The server-rendered page and the scrip
 2.9.11.e folded the drawer and the Why it moved tab into the one Explain (THIN_CONSOLE_DESIGN.md section 8.3, drishti-insight): every line
 of How this number was built is now the server's (VarNumberExplainer.java, checked below row for row), the tab is the drawer's Why it
 moved, and Explain › (E) opens it; the drawer's What-if moved to the toolbar."""
+from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import os
 import re
@@ -97,7 +98,7 @@ EXPLORER_INVENTORY = [
 ]
 
 #: every line of How this number was built, now the server's Inputs & lineage (VarNumberExplainer.java), as the box labelled them
-EXPLAINER = Path(__file__).resolve().parents[2] / "modules/banking/java/banking-service/src/main/java/com/ash/drishti/banking/var/VarNumberExplainer.java"
+EXPLAINER = APP / "modules/banking/java/banking-service/src/main/java/com/ash/drishti/banking/var/VarNumberExplainer.java"
 EXPLAINER_INVENTORY = ['"Scope"', '"Reporting currency"', '"Input"', '"By source system"', '"Intraday"', '"Scenario FX"', '"Cross rates"',
                        '"Resolved"', '"Positions"', '"Trades"', '"Outside your view"', '"Unknown ids"', '"Warnings"', '"Rows left out"',
                        '"Vectors"', '"Scenario set"', '"Method"', '"ES"', '"Components"', '"Positions by"', '"Engine"', '"View"', '"Members"',
