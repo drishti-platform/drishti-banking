@@ -113,19 +113,35 @@ python tools/drishti.py build sdk --framework                        # the modul
 ls <install>/modules                                                 # exactly external-data, market-data, news-and-events, reference-data (.dmod) and first-party.yaml
 ```
 
+**3.6b Put the Lake Python wheel 0.9.4 in place (offline; you install it yourself).** The server runs Lake 0.9.4 (Java); the console and the tools import
+Lake's Python, which must be the same release (`lib/lake-wheel.pin`). The wheel is in the release (`<install>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`),
+or build it as `lib/lake-wheel.pin` says. Nothing is installed for you and nothing is fetched. Install it into the Python environment the console runs in, from
+the file, with no index:
+
+```
+<console-python> -m pip install --no-index --no-deps --force-reinstall <install>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl
+python3 <install>/tools/lake/lakewheel.py                            # prints the pin and "(ok)" for the wheel
+<console-python> -c "import drishti_lake; print(drishti_lake.__version__)"    # 0.9.4
+```
+
+(`<console-python>` is the interpreter of the console's environment, for example `<install>/drishti-console/.venv/bin/python`, Windows
+`<install>\drishti-console\.venv\Scripts\python.exe`.) An environment that still holds 0.9.3 is stepped over by the wheel in `lib/wheels` when the tools
+start, and refused in words when that file is missing; install it anyway so the console and the tools agree.
+
 **3.7 Check the edits again.** `git -C <install> status --porcelain -- config deploy` lists your edits as modified or untracked files: each of the files of
 `<backup>/edited.txt` is there. The framework no longer holds the banking module, so `modules/` carries the stock modules only until step 4.
 
 ## 4. Install the application
 
-From `<app>`, with the framework folder named once (`--framework <install>`, or the variable `DRISHTI_FRAMEWORK`) and the Drishti Risk of the pin named
-with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`, else `../drishti-risk`):
+From `<app>`, with the framework folder named once (`--framework <install>`, or the variable `DRISHTI_FRAMEWORK`), the Drishti Risk of the pin named
+with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`, else `../drishti-risk`) and the Maven local
+repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it, and the tool never writes `~/.m2`):
 
 ```
-python3 tools/app.py --framework <install> --risk-home <risk-folder> check
-python3 tools/app.py --framework <install> --risk-home <risk-folder> build
-python3 tools/app.py --framework <install> --risk-home <risk-folder> pack
-python3 tools/app.py --framework <install> --risk-home <risk-folder> install --console-plugins <install>/console/plugins
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> check
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> build
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> pack
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> install --console-plugins <install>/console/plugins
 ```
 
 | Command | What it does |

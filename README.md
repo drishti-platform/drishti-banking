@@ -22,14 +22,18 @@ You need a built Drishti framework folder at the revision named in `.mvn/maven.c
 engine JARs of the pin (`drishti.risk.version` in `pom.xml`). Nothing is installed for you: the tools check and print the command to run.
 
 ```
-python3 tools/app.py --framework <framework-folder> check        # the pin, the framework's SDK and exec jar
-python3 tools/app.py --framework <framework-folder> build        # both modules against the framework's SDK
-python3 tools/app.py --framework <framework-folder> pack         # the two .dmod files, stamped with that exec jar
-python3 tools/app.py --framework <framework-folder> install      # modules, Risk engine JARs, console part
+python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> check      # the pin, the framework's SDK and exec jar
+python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> build      # both modules against the framework's SDK
+python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> pack       # the two .dmod files, stamped with that exec jar
+python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> install    # modules, Risk engine JARs, console part
 ```
 
+`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `~/.m2` is never used); `--risk-home` (or
+`DRISHTI_RISK_HOME`, else `../drishti-risk`) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
+its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
+
 Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line), select
-`distribution/drishti.banking.yaml`, and start the framework as usual (`python tools/drishti.py start cluster`). To check it:
+`distribution/drishti.banking.yaml` (`DRISHTI_DISTRIBUTION=<path>`), and start the framework as usual (`python tools/drishti.py start cluster`). To check it:
 `python tools/drishti.py doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
 
 ```
