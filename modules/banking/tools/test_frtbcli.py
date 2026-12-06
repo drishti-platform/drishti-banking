@@ -30,7 +30,7 @@ import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-SPEC = importlib.util.spec_from_file_location("frtbcli", HERE / "frtbcli.py")
+SPEC = importlib.util.spec_from_file_location("frtbcli", HERE.parent / "cli" / "frtbcli.py")
 X = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(X)
 

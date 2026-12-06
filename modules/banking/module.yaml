@@ -367,6 +367,11 @@ console:
         label: Counterparty-risk cube
         desc: 'The Pivot''s counterparty preset: exposure by counterparty and tenor against limits, with the right totals · also CCUBE <GO>'
         requires: ['word:EXP', 'word:PIVOT']
+cli:                                    # the command groups drishti.py loads from an installed module (each file registers its groups: register(groups, srv, ctx))
+- cli/varcli.py                         # var show|parts|path|whatif ...
+- cli/expcli.py                         # exposure
+- cli/frtbcli.py                        # sens, frtb, play frtb
+- cli/simmcli.py                        # simm, play simm
 functions:
 - word: VAR
   api:

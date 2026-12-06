@@ -27,7 +27,7 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location("expcli", Path(__file__).resolve().parent / "expcli.py")
+SPEC = importlib.util.spec_from_file_location("expcli", Path(__file__).resolve().parent.parent / "cli" / "expcli.py")
 X = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(X)
 

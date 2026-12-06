@@ -10,6 +10,8 @@
 - First release as its own repository. The banking and trading-systems modules, the console plugin, the Drishti Risk pin, the Banking distribution
   (`drishti.banking.yaml`, with `drishti.risk.yaml`), the banking guides, lenses, mock-ups and test data moved out of the Drishti framework, which is
   now domain-free. The history of every moved code, config, test and document file is kept.
+- The `var`, `exposure`, `sens`, `frtb`, `simm` and `play` command groups ship in the package: `module.yaml` declares `cli:` (the four files now in
+  `modules/banking/cli/`, their tests stay in `tools/`), so a packaged install has them; `tests/test_packaged_cli.py` proves it.
 - `tools/app.py` builds, packs, installs and tests the application against one exact framework revision (`.mvn/maven.config`); a `.dmod` is packed
   against the exec jar of the install it runs on.
 - `tools/drill.py`: the application's proof set (build, pack, install, start, goldens, risk side by sides, tests) in parts, with a resumable journal.

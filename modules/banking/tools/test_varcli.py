@@ -28,7 +28,7 @@ import unittest
 import urllib.parse
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location("varcli", Path(__file__).resolve().parent / "varcli.py")
+SPEC = importlib.util.spec_from_file_location("varcli", Path(__file__).resolve().parent.parent / "cli" / "varcli.py")
 V = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(V)
 

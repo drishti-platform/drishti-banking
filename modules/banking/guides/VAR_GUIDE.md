@@ -2097,7 +2097,7 @@ retention; official numbers are kept 7 years ([section 19](#19-official-end-of-d
 
 ## 10. The command line
 
-`drishti.py var …` (`modules/banking/tools/varcli.py`) asks the server's `/api/v1/risk/var` as your token's user (CLI_REFERENCE.md section 5.12,
+`drishti.py var …` (`modules/banking/cli/varcli.py`) asks the server's `/api/v1/risk/var` as your token's user (CLI_REFERENCE.md section 5.12,
 CLI_REFERENCE.md):
 
 | Command | Does |

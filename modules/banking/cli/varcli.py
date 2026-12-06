@@ -34,9 +34,17 @@ import urllib.parse
 from clitable import money, table
 
 
+_ROOT = None                      # the framework's folder, given by drishti.py when it registers the group (a module's own folder says nothing of it)
+
+
+def framework_root():
+    """The framework folder (tools/lake and tools/drishti.py are in it): the one drishti.py gave, else three folders up (a source checkout)."""
+    return _ROOT or __import__("pathlib").Path(__file__).resolve().parents[3]
+
+
 def _demo_root() -> str:
     """The demo lake's root (config/lakes/demo.yaml): where intraday PVs are appended unless --lake says otherwise."""
-    p = str(__import__("pathlib").Path(__file__).resolve().parents[3] / "tools" / "lake")
+    p = str(framework_root() / "tools" / "lake")
     if p not in sys.path:
         sys.path.insert(0, p)
     import lakeconfig
@@ -459,7 +467,7 @@ def load_intraday(path: str, lake: str, day: str | None, signal: str | None, tok
     if day:
         rows = move_dates(rows, day)
     import sys as _sys
-    _sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[3] / "tools" / "lake"))
+    _sys.path.insert(0, str(framework_root() / "tools" / "lake"))
     import lakewheel  # noqa: F401  (the drishti-lake wheel on the path: tools/lake/lakewheel.py)
     from drishti_lake import filedate
     if why := filedate.date_error(src.name):
@@ -477,7 +485,7 @@ def load_intraday(path: str, lake: str, day: str | None, signal: str | None, tok
     if dry_run:
         say("dry run: nothing written")
         return 0
-    root = Path(__file__).resolve().parents[3]          # the checkout (modules/banking/modules/banking/tools/varcli.py)
+    root = framework_root()          # the framework folder
     rc = 0
     for kind, kr in kinds.items():
         key = "SCENARIO_PV_ID" if kind == "scenario-pv" else "VECTOR_ID"
@@ -497,6 +505,8 @@ def load_intraday(path: str, lake: str, day: str | None, signal: str | None, tok
 def register(groups, srv, ctx: dict) -> None:
     """Adds ``var show|parts|path|history|tree|status|shards|capture|captures|compare|basket|baskets|basket-delete|official|reload|whatif``."""
     import argparse
+    global _ROOT
+    _ROOT = ctx.get("root") or _ROOT
 
     Api, CliError, say_json = ctx["Api"], ctx["CliError"], ctx["say_json"]
     enc = urllib.parse.urlencode
