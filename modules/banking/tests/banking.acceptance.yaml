@@ -1,0 +1,17 @@
+# Project Drishti · Any data. Any domain. One grammar.
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+#
+# The banking module's acceptance check, asked by the framework's `doctor --acceptance` when the server loaded this module (module resource
+# kind `acceptance`, read through the one resolver; the framework's own checks are in its config/acceptance). VAR BANK opened through the
+# console as a person types it, then its two figures as the screen asks for them, compared with the release's on the demo lake.
+# The same figures as config/acceptance.yaml (the goldens' list); they must not change in the move.
+acceptance:
+  checks:
+    - name: VAR BANK
+      open: ["/go?q=VAR%20BANK"]
+      get: /m/banking/api/var/scope?scope=BANK
+      timeout: 300
+      fix: lake demo --engine java
+      expect:
+        - {label: "VaR 99%", field: var, equals: 167372692}
+        - {label: "ES 97.5%", field: es, equals: 210131972}
