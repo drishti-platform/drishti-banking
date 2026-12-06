@@ -28,8 +28,8 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> install    # modules, Risk engine JARs, console part
 ```
 
-`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `~/.m2` is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`, else `../drishti-risk`) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
+`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
+`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
 its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
 
 Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line), select

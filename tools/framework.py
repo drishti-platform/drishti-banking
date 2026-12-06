@@ -3,7 +3,7 @@
 """Where the Drishti framework is, and how this repository's Python reaches the framework code its moved tools import
 (tools/packgen/common, tools/loaders/common, module_layout.py, testenv.py, resolved.py, the launch helpers).
 
-The framework is one folder, a checkout or an install, named by DRISHTI_FRAMEWORK (else DRISHTI_HOME, else ../drishti). This repository holds
+The framework is one folder, a checkout or an install, named by DRISHTI_FRAMEWORK (else DRISHTI_HOME); neither set is a stop, never a guess at a sibling checkout. This repository holds
 no copy of that code: `reach()` appends the framework's folders to sys.path (after this repository's own, so nothing of ours is shadowed).
 tools/app.py, the root conftest.py and the moved tools' tests call it."""
 from __future__ import annotations
@@ -17,14 +17,25 @@ ROOT = Path(__file__).resolve().parents[1]
 SHARED = ("tools", "tools/launch", "tools/packgen/common", "tools/loaders/common", "tools/lake")
 
 
+def named() -> Path | None:
+    """The framework folder DRISHTI_FRAMEWORK (else DRISHTI_HOME) names; None when neither is set."""
+    given = os.environ.get("DRISHTI_FRAMEWORK") or os.environ.get("DRISHTI_HOME")
+    return Path(given).expanduser().resolve() if given else None
+
+
 def root() -> Path:
-    """The framework folder: DRISHTI_FRAMEWORK, else DRISHTI_HOME, else the sibling checkout ../drishti."""
-    return Path(os.environ.get("DRISHTI_FRAMEWORK") or os.environ.get("DRISHTI_HOME") or ROOT.parent / "drishti").expanduser().resolve()
+    """The framework folder: DRISHTI_FRAMEWORK, else DRISHTI_HOME; unset: a clear stop."""
+    fw = named()
+    if fw is None:
+        raise SystemExit("DRISHTI_FRAMEWORK is not set: set it to the folder of the framework install or checkout (docs/DEPLOYMENT_GUIDE.md), or pass --framework")
+    return fw
 
 
 def reach() -> list[str]:
     """Appends the framework's shared folders (those that exist) to sys.path; returns what was added."""
-    fw, added = root(), []
+    fw, added = named(), []
+    if fw is None:        # nothing named: only the tests and tools that need the framework stop, each with root()'s message
+        return added
     for rel in SHARED:
         p = str(fw / rel)
         if (fw / rel).is_dir() and p not in sys.path:

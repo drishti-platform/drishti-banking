@@ -134,8 +134,8 @@ start, and refused in words when that file is missing; install it anyway so the 
 ## 4. Install the application
 
 From `<app>`, with the framework folder named once (`--framework <install>`, or the variable `DRISHTI_FRAMEWORK`), the Drishti Risk of the pin named
-with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`, else `../drishti-risk`) and the Maven local
-repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it, and the tool never writes `~/.m2`):
+with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`; one is required) and the Maven local
+repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it, and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO`):
 
 ```
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> check

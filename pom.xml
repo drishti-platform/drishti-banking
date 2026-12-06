@@ -35,7 +35,7 @@
          (tools/app.py install-risk-engines), the ones the default route (var.route = engine; in-tree asks the in-tree path) asks. Pinned to one exact version.
          drishti.risk.home is the built drishti-risk checkout (java/risk-engine-*/target holds the JARs); DRISHTI_RISK_HOME or -Ddrishti.risk.home names another. -->
     <drishti.risk.version>0.2.3</drishti.risk.version>
-    <drishti.risk.home>${maven.multiModuleProjectDirectory}/../drishti-risk</drishti.risk.home>
+    <drishti.risk.home>${env.DRISHTI_RISK_HOME}</drishti.risk.home>
   </properties>
   <modules>
     <module>modules/banking</module>

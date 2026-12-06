@@ -405,9 +405,9 @@ step ends green on its check and can be paused after it. Grades: F Fable, O Opus
 | K9 | **Kit complete**: the matrix, the SPI kit, coverage and additive gates, the outside recalculation, the third-party runner | green on the whole matrix | O 4, S 5 | 9 |
 | K10 | **`risk-cli`** and the sample day (`pvgen` moved); `risk-jdbc`, `risk-lake` | the sample day through the command equals the recorder | S | 4 |
 | K11 | **Process-model measurement** (section 6.3, item 4) | figures in the benchmark document | O | 1.5 |
-| K12 | Public API review against three consumers (Drishti's adapter sketch, the command, a 50-line sample project); `module-info`; API dump frozen | the sample builds from `~/.m2` only | F 1, S 1.5 | 2.5 |
+| K12 | Public API review against three consumers (Drishti's adapter sketch, the command, a 50-line sample project); `module-info`; API dump frozen | the sample builds from `$DRISHTI_LOCAL_MAVEN_REPO` only | F 1, S 1.5 | 2.5 |
 | K13 | Docs: README, one guide per engine module (the method sections moved, host words removed), `SPI.md`, `TCK.md`, `CONTRACTS.md`, `METHODS.md`, CHANGELOG | link and stale checks | S 4, H 2 | 6 |
-| K14 | Release tooling; `v1.0.0` candidate into `~/.m2`; a Drishti side branch on the pin with the goldens and the tier benchmarks run | section 7's Drishti rows on the side branch | S | 2 |
+| K14 | Release tooling; `v1.0.0` candidate into `$DRISHTI_LOCAL_MAVEN_REPO`; a Drishti side branch on the pin with the goldens and the tier benchmarks run | section 7's Drishti rows on the side branch | S | 2 |
 | K15 | **Designs**: liquidity and climate modules (measures, contracts, playground mock-ups, 2 to 3 each for the owner to pick); the non-financial-risk check | the owner's review | F | 4 |
 | | **In the product's repository** | | | **73** |
 
@@ -521,7 +521,7 @@ one large one.
 | RK-16 | The workbook writer | The playground framework moves to the kernel and writes through drishti-tools `tools-xlsx` (TL-2), a provided family library of the engine JAR. DELETED: `XlsxWriter` as a public kernel type and the `com.ash.common:xlsx` alternative |
 | RK-17 | Liquidity, climate, non-financial risk | **Designs and mock-ups in i9 (K15); built in i14 and i15; non-financial risk only after the check** |
 | RK-18 | Accuracy gate | **Raw-bit equality to the recorder at every step; Drishti's goldens unedited; the kit is the release gate; nothing but the move in the move** |
-| RK-19 | Delivery | **One engine JAR copied into `<home>/lib/engines`, released from the tag only; no Maven dependency in Drishti** (0a). DELETED: jars in `~/.m2` pinned by one property and `risk-bom` |
+| RK-19 | Delivery | **One engine JAR copied into `<home>/lib/engines`, released from the tag only; no Maven dependency in Drishti** (0a). DELETED: jars in `$DRISHTI_LOCAL_MAVEN_REPO` pinned by one property and `risk-bom` |
 | RK-20 | Freeze | **Freeze `modules/banking/java`, `compute.vector`, `compute.linalg`, `server.playground` on Drishti from the freeze commit to D9**; owner-directed fixes in that window are made in the product and reach Drishti with the pin |
 
 ## Owner decision (2026-11-22): liquidity and climate inside Drishti Risk, isolated

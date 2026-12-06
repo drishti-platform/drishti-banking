@@ -6,7 +6,7 @@
 # Drishti Banking: IntelliJ IDEA, PyCharm and VS Code
 
 How to open the application in the three IDEs, build and test it, and run and debug it against a Drishti framework install. The IDE setup of the framework itself
-(its server launchers, the settings file `~/drishti-envs/dev.ini`, the console's environment, the PKIX note behind a company proxy) is the framework's
+(its server launchers, the settings file `<your folder>/dev.ini`, the console's environment, the PKIX note behind a company proxy) is the framework's
 [IDE guide](https://github.com/drishti-platform/drishti/blob/main/docs/guides/IDE_GUIDE.md) and is not repeated here. Deploying is [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md); testing is [QA_GUIDE.md](QA_GUIDE.md).
 
 | IDE | Use it for | Open this |
@@ -44,7 +44,7 @@ Nothing here writes a machine path, creates an environment or installs a library
 | Variable | Value |
 |---|---|
 | `DRISHTI_FRAMEWORK` | the framework folder (the install the application is built for) |
-| `DRISHTI_LOCAL_MAVEN_REPO` | Maven's local repository folder (never `~/.m2`) |
+| `DRISHTI_LOCAL_MAVEN_REPO` | Maven's local repository folder (never `$DRISHTI_LOCAL_MAVEN_REPO`) |
 | `DRISHTI_RISK_HOME` | the built Drishti Risk of the pin |
 
 In IntelliJ and PyCharm set them under **Run, Edit Configurations, Edit configuration templates** (Python, Maven), or in the environment you start the IDE from; in VS Code in
@@ -63,7 +63,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 4. **Build:** run `Drishti Banking: build modules`; **unit tests:** `Drishti Banking: unit tests`, or the green arrow beside one test class. A packed, installable result still comes from `Drishti Banking: pack` and `install`
    (PyCharm or the command line): the `.dmod` is stamped against the exec jar of the install.
 5. **Debug the Java in a running server.** The application runs inside the framework's server JVM. Add one line to that server's JVM options file (the framework's
-   `~/drishti-envs/jvm-<profile>.args`):
+   `<your folder>/jvm-<profile>.args`):
 
    ```
    -agentlibjdwp=transport=dt_socket,server=y,suspend=n,address=localhost:5005

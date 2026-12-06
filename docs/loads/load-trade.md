@@ -28,10 +28,10 @@ Two ways, the same result. **A. The data inbox** (the production way: the server
 ```text
 Linux     cp /landing/endur-2026-11-27.jsonl.gz /opt/drishti/data/dataload/inbox/
           touch /opt/drishti/data/dataload/inbox/endur-2026-11-27.jsonl.gz.ready
-          cd /opt/drishti && python3.13 tools/drishti.py dataload run --wait --token-file ~/.drishti-token
+          cd /opt/drishti && python3.13 tools/drishti.py dataload run --wait --token-file <token file>
 Windows   copy C:\landing\endur-2026-11-27.jsonl.gz C:\drishti\data\dataload\inbox\
           type nul > C:\drishti\data\dataload\inbox\endur-2026-11-27.jsonl.gz.ready
-          cd C:\drishti && py -3.13 tools\drishti.py dataload run --wait --token-file %USERPROFILE%\.drishti-token
+          cd C:\drishti && py -3.13 tools\drishti.py dataload run --wait --token-file <token file>
 ```
 
 The file goes first and its `.ready` marker last: the marker says the file is complete. An empty marker is enough; the module's rule names the table (`endur-*.jsonl.gz` goes to `trading/trade_endur`) and reads the date from the name.
@@ -74,7 +74,7 @@ Schedule the job **after your extract lands** (the load does not wait for a file
 
 ```text
 SHELL=/bin/bash
-30 19 * * 1-5 cd /opt/drishti && d=$(date +\%F) && python3.13 tools/drishti.py lake build --engine java --from /landing/endur-$d.jsonl.gz --as-of $d --lake demo --pack modules/trading-systems/packs/trading --kind trade --connector trade-endur --key TRADE_ID --signal http://localhost:18480 --token-file $HOME/.drishti-token >> $HOME/drishti-trades.log 2>&1
+30 19 * * 1-5 cd /opt/drishti && d=$(date +\%F) && python3.13 tools/drishti.py lake build --engine java --from /landing/endur-$d.jsonl.gz --as-of $d --lake demo --pack modules/trading-systems/packs/trading --kind trade --connector trade-endur --key TRADE_ID --signal http://localhost:18480 --token-file <log file> >> <log file> 2>&1
 ```
 
 Cron starts with an empty environment: put the working folder (`cd /opt/drishti`) and any variable in the line or the crontab, as above. For the inbox way (A) schedule the copy, the `touch` and `dataload run --wait` in one script the same way.
@@ -145,10 +145,10 @@ lock: free
 The count is the file's: `zcat endur-2026-11-27.jsonl.gz | wc -l` (Windows: load the same file and compare the `rows written`). With a server running:
 
 ```text
-Linux     python3.13 tools/drishti.py dataload status --token-file ~/.drishti-token
-          python3.13 tools/drishti.py pivot run --source trade --date 2026-11-27 --rows SOURCE_SYSTEM --values "count()" --token-file ~/.drishti-token
-Windows   py -3.13 tools\drishti.py dataload status --token-file %USERPROFILE%\.drishti-token
-          py -3.13 tools\drishti.py pivot run --source trade --date 2026-11-27 --rows SOURCE_SYSTEM --values "count()" --token-file %USERPROFILE%\.drishti-token
+Linux     python3.13 tools/drishti.py dataload status --token-file <token file>
+          python3.13 tools/drishti.py pivot run --source trade --date 2026-11-27 --rows SOURCE_SYSTEM --values "count()" --token-file <token file>
+Windows   py -3.13 tools\drishti.py dataload status --token-file <token file>
+          py -3.13 tools\drishti.py pivot run --source trade --date 2026-11-27 --rows SOURCE_SYSTEM --values "count()" --token-file <token file>
 ```
 
 The pivot prints one row per system and a grand total (the runbook's tested run showed `ENDUR 4,407 ... Grand total 12,753` for six systems on 2026-07-08). In the console: Admin → Data loads (Inbox, outbox, failed, lakes, feeds) and the Trades menu's blotter, filtered on `SOURCE_SYSTEM`; `TRD <id>` shows one trade. `python3.13 tools/drishti.py doctor` checks Java, the jar, the libraries and the folders.

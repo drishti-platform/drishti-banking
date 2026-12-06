@@ -15,7 +15,7 @@
 """Guards on the committed test data (data/testdata): small files, a manifest that matches them, 5,000 production-shaped trades per
 source system with unique ids and real amendments, UPPER_SNAKE attributes everywhere, the six look-alike counterparties with their
 netting sets, and NO real data: every counterparty is a fictitious CP- id, and when the user's real extracts are on this machine
-(~/Downloads/endur.json, ComSwap.json) none of their trade ids or counterparty names appears anywhere in the test data. Stdlib and
+(endur.json, ComSwap.json in DRISHTI_REAL_SAMPLES_DIR) none of their trade ids or counterparty names appears anywhere in the test data. Stdlib and
 PyYAML only.
 
     python3 -m unittest -q tools/testdata/test_testdata.py
@@ -23,6 +23,7 @@ PyYAML only.
 from __future__ import annotations
 
 import json
+import os
 import re
 import sys
 import unittest
@@ -43,7 +44,8 @@ import lakewheel  # noqa: F401  (the drishti-lake wheel on the path: tools/lake/
 from drishti_lake import filedate  # noqa: E402
 
 UPPER = re.compile(r"^[A-Z][A-Z0-9_]*$")
-REAL = [Path.home() / "Downloads" / "endur.json", Path.home() / "Downloads" / "ComSwap.json"]
+REAL_DIR = os.environ.get("DRISHTI_REAL_SAMPLES_DIR")      # the folder holding the user's real extracts (local only); unset: the check is skipped
+REAL = [Path(REAL_DIR) / "endur.json", Path(REAL_DIR) / "ComSwap.json"] if REAL_DIR else []
 LOOKALIKES = ("CP-VAULTGUARD", "CP-HARBOURLINE-LDN", "CP-HOUSE", "CP-METROEX", "CP-PRAIRIEGAS", "CP-NORTHPLAINS")
 
 

@@ -104,7 +104,7 @@ Schedule it **after your extract has landed** (the load does not wait for a file
 
 ```text
 SHELL=/bin/bash
-45 18 * * 1-5 cd /opt/drishti && d=$(date +\%F) && python3.13 tools/loaders/mrloader/mr_run.py --date $d --from /data/mr/$d --day /site/counterparty.yaml --load --lake demo --server http://localhost:18480 >> $HOME/drishti-mr-counterparty.log 2>&1
+45 18 * * 1-5 cd /opt/drishti && d=$(date +\%F) && python3.13 tools/loaders/mrloader/mr_run.py --date $d --from /data/mr/$d --day /site/counterparty.yaml --load --lake demo --server http://localhost:18480 >> <log file> 2>&1
 ```
 
 Cron starts with an empty environment: put the working folder (`cd /opt/drishti`) and any variable in the line or the crontab, as above. 

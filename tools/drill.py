@@ -27,7 +27,7 @@ data plus testdata/ (tools/itlake.py). DRILL_REQUIRE_ENGINES is set, so a missin
 The journal, ``<out>/journal.jsonl`` (default target/drill): one line per finished part: part, outcome (passed | failed | blocked), seconds, key, failed
 test ids (pytest parts). The key is the application's commit and uncommitted changes plus the framework's exec jar: a part passed under the same key is
 not run again (--resume); a failed pytest part runs only its failed tests again. ``--heavy`` runs every part through the machine's heavy.sh slots
-(DRISHTI_HEAVY, default ~/.cache/drishti-lanes/heavy.sh). One drill at a time: it takes the lock <out>/drill.lock."""
+(DRISHTI_HEAVY: the heavy-job slot script; --heavy stops without it). One drill at a time: it takes the lock <out>/drill.lock."""
 from __future__ import annotations
 
 import argparse
@@ -208,8 +208,12 @@ def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
 
 
 def heavy(a, cmd: list[str]) -> list[str]:
-    h = os.environ.get("DRISHTI_HEAVY") or str(Path.home() / ".cache" / "drishti-lanes" / "heavy.sh")
-    return ["bash", h, *cmd] if a.heavy else cmd
+    if not a.heavy:
+        return cmd
+    h = os.environ.get("DRISHTI_HEAVY")
+    if not h:
+        raise SystemExit("--heavy needs DRISHTI_HEAVY: the heavy-job slot script (an absolute path)")
+    return ["bash", h, *cmd]
 
 
 def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str, list[str], float]:

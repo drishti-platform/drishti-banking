@@ -11,7 +11,7 @@ that install, configure it, start it with the framework, verify it with the bank
 
 Drishti Banking is an application on the Drishti framework: two modules (`banking`, `trading-systems`), a console part and the Drishti Risk engines,
 installed **into** a framework folder. The framework never names it. Everything that is the framework's job (installing Java and Python, the data folder,
-the settings file `~/drishti-envs/dev.ini`, clusters, services, PostgreSQL, TLS, the Lake wheel) is in the framework's
+the settings file `<your folder>/dev.ini`, clusters, services, PostgreSQL, TLS, the Lake wheel) is in the framework's
 [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/main/docs/DEPLOYMENT_AND_QA_GUIDE.md) and its
 [Operations guide](https://github.com/drishti-platform/drishti/blob/main/docs/guides/OPERATIONS_GUIDE.md); this guide covers what the application adds.
 
@@ -30,7 +30,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 | Python 3.11 or newer (tested on 3.13) | runs `tools/app.py`, `tools/drill.py` and the framework's `tools/drishti.py`. The libraries the console needs are **checked, never installed**: the tool prints the command for you to run. Drishti makes no virtual environment | `python3` | `py -3.13` | `python3` |
 | Drishti Lake wheel 0.9.4 | installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
 | Drishti Risk of the pin | the two engine JARs of `drishti.risk.version` in `pom.xml`, built in `<risk>` | | | |
-| A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it and the tool never writes `~/.m2` | | | |
+| A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO` | | | |
 
 **The Lake wheel.** Install it from the framework's `lib/wheels`, offline, into the Python that runs the console (never from a public index):
 
@@ -57,9 +57,9 @@ Name the three locations once, as environment variables, so the commands below s
 
 | Variable | Equivalent flag | Meaning |
 |---|---|---|
-| `DRISHTI_FRAMEWORK` (else `DRISHTI_HOME`, else `../drishti`) | `--framework` | the framework folder |
+| `DRISHTI_FRAMEWORK` (else `DRISHTI_HOME`; one is required) | `--framework` | the framework folder |
 | `DRISHTI_LOCAL_MAVEN_REPO` | `--maven-repo` | Maven's local repository |
-| `DRISHTI_RISK_HOME` (else `../drishti-risk`) | `--risk-home` | the built Drishti Risk |
+| `DRISHTI_RISK_HOME` (required by `install-risk-engines`) | `--risk-home` | the built Drishti Risk |
 
 Linux and macOS: `export DRISHTI_FRAMEWORK=<framework> DRISHTI_LOCAL_MAVEN_REPO=<maven-repo> DRISHTI_RISK_HOME=<risk>`. Windows (PowerShell):
 `$env:DRISHTI_FRAMEWORK="<framework>"` and the same for the other two. The examples below spell the flags out, which also works.

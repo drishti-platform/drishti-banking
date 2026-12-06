@@ -14,10 +14,10 @@
     python3 tools/app.py test                           tests/ (the start test: the framework install plus the banking .dmod files)
 
 The framework is a folder, a checkout built with `python tools/drishti.py build jar` and `build sdk --framework`, or an install: --framework,
-else DRISHTI_FRAMEWORK, else DRISHTI_HOME, else ../drishti. The framework never names this application; this one is built on the revision in
+else DRISHTI_FRAMEWORK, else DRISHTI_HOME (one of them is required). The framework never names this application; this one is built on the revision in
 .mvn/maven.config and refuses any other. A .dmod is stamped with the build of the exec jar it was packed against: a different jar refuses it,
 so pack runs against the jar the module will run on and never another.
-Maven's local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (never ~/.m2 by this tool); the SDK is read through <framework>/sdk/settings.xml."""
+Maven's local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (never Maven's default repository by this tool); the SDK is read through <framework>/sdk/settings.xml."""
 from __future__ import annotations
 
 import argparse
@@ -105,7 +105,7 @@ def check(a) -> int:
 
 
 def maven_args(a, home: Path) -> list[str]:
-    repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (this tool never uses ~/.m2)")
+    repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (this tool never uses Maven's default repository)")
     args = ["-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.framework={home}"]
     if a.tail:
         args.append(f"-Dmaven.repo.local.tail={a.tail}")
@@ -177,7 +177,10 @@ def install_risk_engines(a) -> int:
     """The pin: the two Drishti Risk engine JARs of drishti.risk.version into <home>/lib/engines (an older drishti-risk JAR there is replaced; a missing
     JAR stops it). Ported from the framework's packaging/dist (install-risk-engines)."""
     home, ver = fw_home(a), risk_pin()
-    risk = Path(a.risk_home or os.environ.get("DRISHTI_RISK_HOME") or ROOT.parent / "drishti-risk").expanduser()
+    given = a.risk_home or os.environ.get("DRISHTI_RISK_HOME")
+    if not given:
+        die("name the built drishti-risk checkout: --risk-home or DRISHTI_RISK_HOME")
+    risk = Path(given).expanduser()
     jars = [risk / "java" / folder / "target" / f"{name}-{ver}.jar" for folder, name in RISK_ENGINES]
     missing = [str(j) for j in jars if not j.is_file()]
     if missing:
@@ -247,11 +250,11 @@ def test(a) -> int:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--framework", help="the framework folder (a checkout or an install); else DRISHTI_FRAMEWORK, DRISHTI_HOME, ../drishti")
+    p.add_argument("--framework", help="the framework folder (a checkout or an install); else DRISHTI_FRAMEWORK or DRISHTI_HOME (one of them is required)")
     p.add_argument("--maven-repo", help="Maven's local repository (else DRISHTI_LOCAL_MAVEN_REPO)")
     p.add_argument("--tail", help="a read-only second repository the build falls back to (-Dmaven.repo.local.tail)")
     p.add_argument("--offline", action="store_true")
-    p.add_argument("--risk-home", help="the built drishti-risk checkout (else DRISHTI_RISK_HOME, else ../drishti-risk)")
+    p.add_argument("--risk-home", help="the built drishti-risk checkout (else DRISHTI_RISK_HOME; one of them is required)")
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
     b = sub.add_parser("build")
