@@ -25,26 +25,35 @@ runs one of them.
 python3 tools/app.py --framework <framework-folder> check
 python3 tools/app.py --framework <framework-folder> build
 python3 tools/app.py --framework <framework-folder> pack
-python3 tools/app.py --framework <framework-folder> install
+python3 tools/app.py --framework <framework-folder> --app-home <application-folder> --envs <settings-folder> install
 ```
 
 1. `check` reports the tools, the framework folder, the exec jar and the revision, and refuses a framework of another revision.
 2. `build` compiles both modules against the SDK of the framework.
 3. `pack` writes the two `.dmod` files to `target/dmod`, each stamped with the exec jar it will run on, then runs the conformance checks of the
    packages beside the stock ones.
-4. `install` places the `.dmod` files in `<framework>/modules`, the Drishti Risk JARs in `<framework>/lib/engines` and the console part in the
-   console plugin folder (`--console-plugins <folder>`, else `<this repo>/target/console-plugins`, the application's own folder).
+4. `install` writes **the application's own folder** (`--app-home`, else `DRISHTI_APP_HOME`; an absolute folder that is neither this repository nor
+   inside the framework): the `.dmod` files and their `first-party.yaml` in `modules/`, `distribution/drishti.banking.yaml`, the Drishti Risk JARs in
+   `engines/` and the console part in `console-plugins/` (`--console-plugins <folder>` names another). It also writes **`banking.ini`** in the
+   settings folder (`--envs`, else `DRISHTI_ENVS`): `drishti.distribution` and the whole lists `drishti.modules.home` and `drishti.engines.home` (the
+   framework's folder first, then the application's), all absolute.
 
-> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
-> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
-> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
-> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
-> own folders and never touches the framework install.
+> **What the install touches.** The application's own folder and **one file of the settings folder, `banking.ini`**. The framework folder, `base.ini`
+> and `secrets.ini` are never written, and the tool refuses an `--app-home` that is the framework folder or inside it. Removing the application is
+> deleting its folder and `banking.ini`.
 
 The command prints one more thing to do: tell the console where its plugin folder is, with the setting `plugins.dirs` (an absolute folder,
-or one starting with `${drishti.home}`; the environment form is `DRISHTI_CONSOLE__PLUGINS__DIRS`). Then start the framework as usual
-(`python tools/drishti.py start server` and `start console`, or `start cluster`), and select the application's distribution file,
-`distribution/drishti.banking.yaml`, which brings the brand, the Risk, Trading and Market lenses and the module list.
+or one starting with `${drishti.home}`; the environment form is `DRISHTI_CONSOLE__PLUGINS__DIRS`). The settings folder (`DRISHTI_ENVS`) holds `base.ini`
+(the install's own: framework folder, data folder, ports; the framework's `config/settings.examples/base.ini` is the example) and, optionally,
+`secrets.ini`. Start the application with the framework's tools and its name:
+
+```
+export DRISHTI_ENVS=<settings-folder>
+python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; the console and a cluster take the same --app
+```
+
+A missing `base.ini` or `banking.ini`, or `DRISHTI_ENVS` unset, stops the start with a line that names the file and the fix. `banking.ini` names the
+distribution file `distribution/drishti.banking.yaml`, which brings the brand, the Risk, Trading and Market lenses and the module list.
 
 ## Check the install
 
