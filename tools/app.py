@@ -266,7 +266,7 @@ def app_settings(a, home: Path, folder: Path) -> dict[str, str]:
     """What the application's own settings file holds: its distribution and the whole list of module and engine folders (the framework's first), all absolute."""
     return {"drishti.distribution": str(folder / "distribution" / "drishti.banking.yaml"),
             "drishti.modules.home": f"{home / 'modules'},{folder / 'modules'}",
-            "drishti.engines.home": f"{home / 'lib' / 'engines'},{folder / 'engines'}"}
+            "drishti.engine-lib.path": f"{home / 'lib' / 'engines'},{folder / 'engines'}"}
 
 
 def install(a) -> int:

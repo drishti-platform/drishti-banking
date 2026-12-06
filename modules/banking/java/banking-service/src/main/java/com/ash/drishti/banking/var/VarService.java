@@ -393,7 +393,11 @@ public final class VarService implements AutoCloseable {
         try {
             return work.get();
         } finally {
-            MORNING.set(was);
+            if (was) {
+                MORNING.set(true);                                // nested inside another morning-only run: it stays on
+            } else {
+                MORNING.remove();                                 // back to the default, and the thread's slot is removed, not left set
+            }
         }
     }
 

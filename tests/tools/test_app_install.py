@@ -86,7 +86,7 @@ def test_install_writes_only_the_application_folder_and_its_ini(setup):
     keys = app.layers(setup.fw).settingsfile.read(setup.envs / "banking.ini")
     assert keys == {"drishti.distribution": str(home / "distribution" / "drishti.banking.yaml"),
                     "drishti.modules.home": f"{setup.fw / 'modules'},{home / 'modules'}",
-                    "drishti.engines.home": f"{setup.fw / 'lib' / 'engines'},{home / 'engines'}"}
+                    "drishti.engine-lib.path": f"{setup.fw / 'lib' / 'engines'},{home / 'engines'}"}
     # the framework's own tools read base.ini + banking.ini + secrets.ini, banking's keys last of the first two
     assert [f.name for f in app.layers(setup.fw).layered("banking", envs=setup.envs)] == ["base.ini", "banking.ini", "secrets.ini"]
 

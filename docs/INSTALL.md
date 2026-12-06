@@ -35,7 +35,7 @@ python3 tools/app.py --framework <framework-folder> --app-home <application-fold
 4. `install` writes **the application's own folder** (`--app-home`, else `DRISHTI_APP_HOME`; an absolute folder that is neither this repository nor
    inside the framework): the `.dmod` files and their `first-party.yaml` in `modules/`, `distribution/drishti.banking.yaml`, the Drishti Risk JARs in
    `engines/` and the console part in `console-plugins/` (`--console-plugins <folder>` names another). It also writes **`banking.ini`** in the
-   settings folder (`--envs`, else `DRISHTI_ENVS`): `drishti.distribution` and the whole lists `drishti.modules.home` and `drishti.engines.home` (the
+   settings folder (`--envs`, else `DRISHTI_ENVS`): `drishti.distribution` and the whole lists `drishti.modules.home` and `drishti.engine-lib.path` (the
    framework's folder first, then the application's), all absolute.
 
 > **What the install touches.** The application's own folder and **one file of the settings folder, `banking.ini`**. The framework folder, `base.ini`

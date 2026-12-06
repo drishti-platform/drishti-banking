@@ -100,7 +100,11 @@ final class VarShardRows {
         try {
             return work.get();
         } finally {
-            STATS.set(before);
+            if (before == null) {
+                STATS.remove();                                   // never leave the thread's slot set (a pooled thread keeps it for its life)
+            } else {
+                STATS.set(before);
+            }
         }
     }
 

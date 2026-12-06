@@ -216,7 +216,7 @@ your `dev.ini` into it).
 > **What the install touches.** It writes **only the application's own folder** (`<app-home>`: `modules/`, `distribution/`, `engines/`, `console-plugins/`)
 > and **one file of the settings folder, `banking.ini`**. The framework install (`<install>`), `base.ini` and `secrets.ini` are never written, and the
 > tool refuses an `--app-home` that is the framework folder or inside it. `banking.ini` names the whole folder lists (`drishti.modules.home` =
-> `<install>/modules,<app-home>/modules`, `drishti.engines.home` = `<install>/lib/engines,<app-home>/engines`) and `drishti.distribution`. The old
+> `<install>/modules,<app-home>/modules`, `drishti.engine-lib.path` = `<install>/lib/engines,<app-home>/engines`) and `drishti.distribution`. The old
 > packages in `<install>/modules` are removed once (step 3.5); nothing of the application is placed there again.
 
 Run `pack` again after any change of the framework jar: a `.dmod` packed against another jar is refused at the start. After `install`,
