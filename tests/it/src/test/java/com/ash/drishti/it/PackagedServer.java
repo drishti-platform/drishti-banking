@@ -546,7 +546,7 @@ final class PackagedServer implements AutoCloseable {
 
     /**
      * What a process the test starts must not inherit from its caller (the owner's stack and shell): every {@code DRISHTI_*} and {@code LAKE_*}
-     * but {@code keep}, and the home folder (so {@code ~/drishti-envs/dev.ini} and {@code ~/.cache} are not read or written). The Python's own
+     * but {@code keep}, and the home folder (so {@code <home>/<envs>/dev.ini} and {@code <home>/.cache} are not read or written). The Python's own
      * user site stays where it was ({@code PYTHONUSERBASE}), because the lake tools' Python may have its libraries there.
      */
     static void isolate(Map<String, String> env, Path home, Set<String> keep) {
