@@ -106,7 +106,7 @@ rm -f <install>/lib/drishti-server-*-exec.jar                        # one serve
 ```
 
 **3.6a Have the pinned products in the Maven repository, and the platform engines built.** The framework build is offline: it takes Drishti Tools, Rachana,
-Drishti Lake and the engine API from the Maven repository of the user who runs it (`~/.m2/repository`, or the one that user's `settings.xml` names), at the versions
+Drishti Lake and the engine API from the Maven local repository the build uses (`$DRISHTI_LOCAL_MAVEN_REPO`; without it, the one the running user's `settings.xml` names), at the versions
 `<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.engine.version`). An install that moved from an
 older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
 release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.4**), in this order, from a checkout of the tag; every command writes the
@@ -121,9 +121,9 @@ git -C <drishti-engines> checkout <engines tag> && (cd <drishti-engines>/java &&
 ```
 
 Each checkout is a clone of the product's repository at its tag (`https://github.com/drishti-platform/<product>.git`) or the source bundle of the release. `build all`
-copies the four platform engine JARs from the built `drishti-engines` checkout that sits **beside `<install>`** (`<install>/../drishti-engines`); a checkout elsewhere
+copies the four platform engine JARs from the built `drishti-engines` checkout that sits **beside `<install>`** (the sibling folder of `<install>`, `<drishti-engines>`); a checkout elsewhere
 is named with `-Ddrishti.engines.home=<folder>`, and without one the build stops and says where it looked. Check before step 3.6:
-`ls ~/.m2/repository/com/ash/lake/lake-bom/0.9.4/lake-bom-0.9.4.pom` (or the same path in the repository the build uses) and `ls <install>/../drishti-engines/java/engine-*/target/*.jar`.
+`ls $DRISHTI_LOCAL_MAVEN_REPO/com/ash/lake/lake-bom/0.9.4/lake-bom-0.9.4.pom` and `ls <drishti-engines>/java/engine-*/target/*.jar`.
 
 **3.6 Build the framework: the jar, the four stock modules and the SDK.**
 
