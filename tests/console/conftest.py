@@ -31,7 +31,10 @@ exec(compile((_FWT / "conftest.py").read_text(encoding="utf-8"), str(_FWT / "con
 _ns["__file__"] = str(APP / "tests" / "console" / "conftest.py")
 
 # the bridge: after the framework's scrub (which drops the caller's DRISHTI_*), before any console starts (children inherit it)
-PLUGIN_ROOT = os.environ.get("DRISHTI_CONSOLE__PLUGINS__DIRS") or str(APP / "console-plugin")
+# the install's folder (tools/app.py install places the console part there, with the domain Elements library under its static/elements) when it
+# has the part, else this repository's source folder (which has no Elements library: its pages that load it do not draw)
+_INSTALLED = FW / "console" / "plugins"
+PLUGIN_ROOT = os.environ.get("DRISHTI_CONSOLE__PLUGINS__DIRS") or str(_INSTALLED if (_INSTALLED / "banking" / "plugin.yaml").is_file() else APP / "console-plugin")
 os.environ["DRISHTI_CONSOLE__PLUGINS__DIRS"] = PLUGIN_ROOT
 from core import modules as _modules  # noqa: E402
 
@@ -55,3 +58,81 @@ lane_profile.LANE_MODULE = "banking"
 lane_profile.WINDOW_ENV = "DRISHTI_MODULE_BANKING_VAR_WINDOW"
 lane_profile.BASKETS_ENV = "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED"
 lane_profile.SAME_AS_PROFILE = {*lane_profile.SAME_AS_PROFILE, lane_profile.BASKETS_ENV}
+
+# the stand-in server's answers (the framework's server_answers): this application's recorded installation answer first (tests/console/answers/
+# bootstrap-<name>.json: the framework's stock modules with banking and trading-systems installed, the answer a server with this application gives
+# for GET /api/v1/console/bootstrap), then the framework's own; and the console parts the stand-in lists as shipped include this application's two
+# modules (their folders: module.yaml, console/, elements/, docs/), as the server's module list gives them
+import functools  # noqa: E402
+
+import server_answers  # noqa: E402
+
+_APP_ANSWERS = APP / "tests" / "console" / "answers"
+_framework_recorded = server_answers._recorded
+
+
+@functools.lru_cache(maxsize=8)
+def _recorded(name: str) -> str:
+    own = _APP_ANSWERS / f"bootstrap-{name}.json"
+    return own.read_text(encoding="utf-8") if own.is_file() else _framework_recorded(name)
+
+
+server_answers._recorded = _recorded
+_framework_shipped = server_answers._shipped
+
+
+@functools.lru_cache(maxsize=1)
+def _shipped() -> dict:
+    import yaml
+
+    out = dict(_framework_shipped())
+    for mid in ("banking", "trading-systems"):
+        folder = APP / "modules" / mid
+        manifest = yaml.safe_load((folder / "module.yaml").read_text(encoding="utf-8")) or {}
+        if (folder / "console" / "plugin.yaml").is_file():
+            out[mid] = (folder, str(manifest.get("version") or "0"), str(manifest.get("title") or mid))
+    return out
+
+
+server_answers._shipped = _shipped
+
+# where the packs, kinds and modules are, for the framework's Python tools (tools/resolved.py asks the Java resolver for a checkout: a folder with
+# modules/<id>/ and config/). The framework's installed folder holds the application's modules as packages only, so the resolver is given a
+# checkout made of both: the framework's own module folders and this application's, and the framework's config (the install placed the
+# application's site files in it)
+import resolved  # noqa: E402
+
+
+def _resolve_root() -> Path:
+    root = APP / "target" / "resolve-root"
+    modules = root / "modules"
+    modules.mkdir(parents=True, exist_ok=True)
+    links = {p.name: p for p in (FW / "modules").iterdir() if p.is_dir()}
+    links.update({mid: APP / "modules" / mid for mid in ("banking", "trading-systems")})
+    for name, target in links.items():
+        link = modules / name
+        if not (link.is_symlink() and link.resolve() == target.resolve()):
+            try:                                       # pytest-xdist workers make it together: one wins, the others find it made
+                if link.is_symlink() or link.exists():
+                    link.unlink()
+                link.symlink_to(target, target_is_directory=True)
+            except (FileExistsError, FileNotFoundError):
+                pass
+    for name in ("config", "data"):
+        link = root / name
+        if (FW / name).exists() and not link.is_symlink():
+            try:
+                link.symlink_to(FW / name, target_is_directory=True)
+            except FileExistsError:
+                pass
+    return root
+
+
+_repository = resolved.repository
+
+
+def _repository_of_both(root=None, connectors=None):
+    return _repository(root or _resolve_root(), connectors)
+
+
+resolved.repository = _repository_of_both
