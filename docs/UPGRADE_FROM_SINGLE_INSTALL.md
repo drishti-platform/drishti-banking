@@ -183,7 +183,7 @@ ls <install>/modules                                 # four stock packages, bank
 
 The banking module declares the acceptance check (`modules/banking/tests/banking.acceptance.yaml`), so the run asks the module's own question and
 passes when it prints the two figures of the stack's data, **VaR 99% 167,372,692** and **expected shortfall 97.5% 210,131,972**, the figures the
-application's own goldens hold (`config/acceptance.yaml`). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
+application's own goldens hold (the same file). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
 **Admin -> Modules** and read exactly `external-data`, `market-data`, `news-and-events`, `reference-data`, `banking` and `trading-systems`, all on; open
 **Admin -> Engines** and read the two Drishti Risk engines on. A site edit of step 3 is still in place (for example an edited engine file) or reported by step 6.
 If a figure differs, do not edit anything: go back (next section), then look at Health's lines for the module and the engine files.

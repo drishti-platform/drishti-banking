@@ -46,7 +46,7 @@ or one starting with `${drishti.home}`; the environment form is `DRISHTI_CONSOLE
 and every module must load. On a running install, **Admin -> Modules** shows `banking` and `trading-systems` on, **Admin -> Engines** the engines on, and
 `python tools/drishti.py doctor --acceptance` asks the acceptance check the banking module declares
 (`modules/banking/tests/banking.acceptance.yaml`) and compares the stack's VaR and expected shortfall with the golden figures of
-`config/acceptance.yaml`.
+the same file.
 
 ## Settings
 
