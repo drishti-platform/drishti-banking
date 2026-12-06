@@ -77,7 +77,7 @@ class VarOfficialBiTest {
                     "../tables/banking/market-risk-var.model.yaml", "reports/banking/market-risk-var.report.yaml")) {
                 Path dest = to.resolve(f.replace("../", ""));                  // the table layer's files under tables/, BI's report beside
                 Files.createDirectories(dest.getParent());
-                Files.copy(com.ash.drishti.server.TestRun.shippedBanking(f), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(shippedBanking(f), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
@@ -190,5 +190,12 @@ class VarOfficialBiTest {
                 + "\"where\":[{\"field\":\"nodes.NODE_ID\",\"op\":\"eq\",\"value\":\"MGMT~BANK\"}],\"time\":{\"as-of\":\"" + D1 + "\"}}";
         String btAnswer = mvc.perform(post("/api/v1/bi/mq").contentType(MediaType.APPLICATION_JSON).content(bt)).andReturn().getResponse().getContentAsString();
         assertThat(json.readTree(btAnswer).path("rows").get(0).get(1).asDouble()).as(btAnswer).isEqualTo(80.0);
+    }
+
+    /** A banking BI or table file by the path it had under config/bi (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
+    static java.nio.file.Path shippedBanking(String legacy) {
+        String name = legacy.substring(legacy.lastIndexOf('/') + 1);
+        String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));
+        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.module()).resolve("../../bi").resolve(kind).resolve(name).normalize();
     }
 }

@@ -86,7 +86,7 @@ class ExposureOfficialBiTest {
             for (String f : files) {
                 Path dest = to.resolve(f.replace("../", ""));                  // the table layer's files under tables/, BI's report beside
                 Files.createDirectories(dest.getParent());
-                Files.copy(com.ash.drishti.server.TestRun.shippedBanking(f), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(shippedBanking(f), dest, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             }
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
@@ -188,5 +188,12 @@ class ExposureOfficialBiTest {
                 .as("a counterparty's PFE is its own row").containsExactlyInAnyOrderEntriesOf(Map.of("CP-A", 65.0, "CP-B", 11.0));
         assertThat(byFirst(mq("{\"fields\":[\"set_exposure.COUNTERPARTY\"],\"measures\":[\"Exposure (EE peak)\"]}", d), 1))
                 .containsExactlyInAnyOrderEntriesOf(Map.of("CP-A", 34.0, "CP-B", 7.0));
+    }
+
+    /** A banking BI or table file by the path it had under config/bi (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
+    static java.nio.file.Path shippedBanking(String legacy) {
+        String name = legacy.substring(legacy.lastIndexOf('/') + 1);
+        String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));
+        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.module()).resolve("../../bi").resolve(kind).resolve(name).normalize();
     }
 }

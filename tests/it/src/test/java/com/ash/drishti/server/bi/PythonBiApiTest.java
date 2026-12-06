@@ -71,7 +71,7 @@ class PythonBiApiTest {
                     "python/banking/pnl-histogram.python.yaml", "reports/banking/python-desk-risk.report.yaml")) {
                 Path to = FOLDER.resolve(f.replace("../", ""));
                 Files.createDirectories(to.getParent());
-                Files.writeString(to, Files.readString(com.ash.drishti.server.TestRun.shippedBanking(f)).replace("sample: true", "sample: false"));
+                Files.writeString(to, Files.readString(shippedBanking(f)).replace("sample: true", "sample: false"));
             }
         } catch (IOException e) {
             throw new IllegalStateException(e);
@@ -187,5 +187,12 @@ class PythonBiApiTest {
         assertThat(visual.path("manifest").path("source").asText()).contains("np.histogram");
         refused(call("POST", "/api/v1/bi/reports/file:report:python-desk-risk/python", as("cat", "reader"), Map.of("page", "risk", "visual", "nope")), 422, "DRS-9035");
         call("POST", "/api/v1/bi/reports/file:report:python-desk-risk/python", as("dan", "nobi"), Map.of("page", "risk", "visual", "volatility")).andExpect(status().isForbidden());
+    }
+
+    /** A banking BI or table file by the path it had under config/bi: the banking module's bi/<kind>/<name> in this repository's view. */
+    static java.nio.file.Path shippedBanking(String legacy) {
+        String name = legacy.substring(legacy.lastIndexOf('/') + 1);
+        String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));
+        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.repo(), "modules", "banking", "bi", kind, name);
     }
 }
