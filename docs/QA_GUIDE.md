@@ -1,0 +1,116 @@
+<!--
+  Project Drishti · Any data. Any domain. One grammar.
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+-->
+
+# Drishti Banking: QA guide
+
+How QA proves Drishti Banking on its own, against one pinned Drishti framework install: the application's test suites, the drill that runs them in parts, the
+golden figures, what green looks like and how to report a failure. A PDF copy is [QA_GUIDE.pdf](QA_GUIDE.pdf). Preparing the machine and installing are in the
+[DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md); the framework's own QA (its server, console, lakes, cluster) is the framework's
+[Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/main/docs/DEPLOYMENT_AND_QA_GUIDE.md) and is not repeated here.
+
+**Conventions** are those of the deployment guide: `<framework>`, `<app>`, `<risk>`, `<maven-repo>`; Linux and macOS write `python3`, Windows `py -3.13`.
+Heavy commands take minutes; run **one at a time** and keep the lake small on a laptop. The tests use temporary folders and clean them up; remove anything
+else a run left in your temp folder.
+
+## 1. The test suites
+
+| Suite | Where | What it proves | Run alone |
+|---|---|---|---|
+| Unit | `modules/banking/java`, `modules/trading-systems/java` (`src/test`) | the Java of both modules, no server | `python3 tools/app.py ... build --tests` |
+| Start | `tests/test_start.py`, `tests/test_pin.py` | the framework install plus the two `.dmod` files start in one JVM, every module loads, the catalogue does not leak the other application; the pin names one revision | `python3 tools/app.py --framework <framework> test` |
+| Goldens | `tests/it` (Maven): `PackagedVarGoldenTest` | the packaged VaR and ES figures on the stack's data | `python3 tools/drill.py --framework <framework> --parts goldens` |
+| Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the September 29 and 30 goldens, the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
+| Integration (`it`) | the rest of `tests/it` | routes, homes, engines, packs, readers on an engine over the application's packages | `python3 tools/drill.py --framework <framework> --parts it` |
+| Console | `tests/console`, `tests/tools`, the files marked class `a-py` in `tests/DECISIONS.tsv` | the console part, the generated pages, tools and contracts, no browser | `--parts console` |
+| Browser | the `*_browser.py` files of `tests/console` | the banking pages in a browser: VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB | `--parts browser` |
+| Docs guards | `tools/test_docs_guards.py`, `tools/check_docs.py` | links, copyright headers, no unfinished markers, `SETTINGS.md` current | `python3 tools/check_docs.py` |
+| Acceptance and drill | `tests/test_acceptance.py`, `tests/test_drill.py`, `tests/test_itlake.py` | the golden figures' file, the drill's own logic, the lake the `it` parts build | `python3 -m pytest -q tests/test_acceptance.py` |
+
+`tests/DECISIONS.tsv` records, for every test the framework once held, whether it moved here (`a-java`, `a-py`) or stays there (`b-java`, `b-py`) and why. The console and browser parts run exactly the `a-py` files it lists.
+
+## 2. Prepare
+
+Install as the deployment guide says (section 4 there), with the Lake wheel 0.9.4 in the Python you test with. The browser tests need Playwright's Chromium
+installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository and the Risk
+home once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
+(`tck/recorded/ccr/recorder-<date>.yaml`) are named with `--risk-recorded` (or `DRISHTI_RISK_RECORDED`).
+
+## 3. The drill
+
+`tools/drill.py` runs the application's proof set in parts, one after the other, each in a process group of its own, with a journal. It is the one full run of a release.
+
+```
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --list        # parts and budgets, runs nothing
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --dry         # the command of each part, runs nothing
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --risk-recorded <recorder.yaml>     # all parts
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --parts goldens,it --heavy          # chosen parts, through the machine's heavy-job slots
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resume                            # after a failure
+```
+
+| Part | Minutes | Command | What it proves |
+|---|---|---|---|
+| `preflight` | 1 | `app.py check` | the pin, Java, the machine's load; fails fast on a wrong framework revision |
+| `build` | 8 | `app.py build --tests` | both modules compile and their unit tests pass |
+| `pack` | 3 | `app.py pack` | the two `.dmod` files and the conformance checks (a failed check fails the part) |
+| `install` | 1 | `app.py install` | the `.dmod` files, the two Risk engine JARs and the console part land in the framework install |
+| `start` | 4 | `tests/test_start.py`, `tests/test_pin.py` | the install starts in one JVM, every module loads, the pin holds |
+| `goldens` | 30 | Maven, `tests/it`: `PackagedVarGoldenTest`, `RiskSideBySideTest` | the packaged figures and the engine side by side, on the framework's exec jar over a lake of its stock test data plus `testdata/` |
+| `it` | 40 | Maven, the rest of `tests/it` | every other integration and side-by-side test |
+| `console` | 8 | pytest, the `a-py` files without a browser | the console part, tools and contracts |
+| `browser` | 14 | pytest, the `a-py` files named `*_browser` | the banking pages in a browser |
+
+About 110 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
+`tests/it`, default the install's `lib/engines`), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
+
+How it behaves:
+
+* `DRILL_REQUIRE_ENGINES` is set, so a missing engine JAR **fails** a test and never skips it.
+* A part is **blocked** (reported by name, and failing the drill unless `--allow-blocked`) when `tests/it` is not a module of the root pom or the SDK lacks the test kit.
+* The **journal** `<out>/journal.jsonl` holds one line per finished part: part, outcome (`passed`, `failed`, `blocked`), seconds, key and the failed test ids. The key is the
+  application's commit and uncommitted changes plus the framework's exec jar. `--resume` skips a part that passed under the same key and runs only the failed tests of a
+  failed pytest part. One drill at a time (the lock `<out>/drill.lock`). A part over twice its budget is stopped by its process group.
+
+## 4. The golden figures
+
+The one home of the figures is `modules/banking/tests/banking.acceptance.yaml`; the Java goldens and `doctor --acceptance` both read it.
+
+| Figure | Value | Proved by |
+|---|---|---|
+| VaR 99% (`VAR BANK`) | **167,372,692** | `PackagedVarGoldenTest` (and the 29 and 30 September goldens), `doctor --acceptance` |
+| Expected shortfall 97.5% | **210,131,972** | the same |
+
+They are exact integers, compared with `equals`; a difference of one is a failure. They must not change with a release that changes no model. A release that
+changes a model changes the file, the tests and the deck of figures together, with the reason in `CHANGELOG.md`.
+
+## 5. What green looks like
+
+* `drill.py` ends with `summary: preflight passed ..., build passed ..., ... browser passed ..., total N min of 109 budgeted` and exit code 0; every journal line says `passed`.
+* `python3 tools/drishti.py doctor --acceptance` on the running install prints `VAR BANK`: VaR 99% 167,372,692 and ES 97.5% 210,131,972, both ok.
+* `python3 tools/check_docs.py` prints no line; `python3 tools/settings_reference.py --check` exits 0.
+* **Admin -> Modules** lists `banking` and `trading-systems` on; **Admin -> Engines** the Risk engines on; **Admin -> Health** has no `module resources, upgrade` line left.
+* A skipped test is not green when it is a test of this list: the Risk engine tests must run (`DRILL_REQUIRE_ENGINES`), and a test that reports a missing framework
+  install (`DRISHTI_HOME` not set; `tests/test_start.py` skips without it) has not run at all.
+
+The manual checks of a release, by a person in the console (sign in as the framework's guide says): open `VAR BANK` and read the figures; open the VaR explorer, a
+playground, the exposure and the counterparty pages, SIMM and FRTB; open the trading home and one source system's deal page (Endur, Calypso, Murex, WSS, SwapOne, ICI);
+switch the lens between Risk, Trading and Market; change the theme. Pages must show data, no error banner, no empty chart.
+
+## 6. Reporting a failure
+
+Do not edit anything to make a figure agree. Collect, then file one report per failing part:
+
+1. **Identify:** the application's commit (`git rev-parse HEAD` in `<app>`), the framework revision (`.mvn/maven.config`) and its exec jar name, the Risk pin
+   (`drishti.risk.version` in `pom.xml`), the operating system, Java and Python versions.
+2. **The failing part and test ids:** the line of `<out>/journal.jsonl` (`target/drill/journal.jsonl`), and `<out>/<part>.xml` (the JUnit file of a pytest part).
+   For Maven parts, the `target/surefire-reports` folder of `tests/it`.
+3. **The log:** the part's log, `<out>/<part>.log`; for a start failure the server log of the run and the `DRS-` or `ENG-` codes in it (the framework's Admin -> Health
+   shows them). Never paste a secret, token or password.
+4. **Reproduce small:** `python3 tools/drill.py --framework <framework> --parts <part> --resume` (only the failed tests run again), or one test with
+   `python3 -m pytest -q tests/<file>::<test>`.
+5. **Say what you saw against what is expected** (the figure you read, the golden above), whether `--resume` repeats it, and whether it happens on the framework's
+   own checks too (then it is the framework's: report it there).
+
+Failures that are not the application's core functions are recorded as carried items in `docs/plans/I9F_CARRY_IN.md` with the test id, the cause and the decision; the
+release goes ahead only on that decision.
