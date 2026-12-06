@@ -8,7 +8,7 @@
 
 *Contract version 2.0 · 2026-11-02 · **Status:** design, not built. The sensitivity inputs are the shared ones of [FRTB.md](FRTB.md)
 (contracts `planned`, demo data generated); the engine, its screens and its playground are the design to build · Method:
-[SENSITIVITIES_AND_FRTB_SA.md section 8](../../modules/banking/guides/SIMM_GUIDE.md#5-the-method) · Fields and worked records:
+[SENSITIVITIES_AND_FRTB_SA.md section 8](../../guides/SIMM_GUIDE.md#5-the-method) · Fields and worked records:
 [FRTB_DATA_STRUCTURES.md](FRTB.md) · Shared rules: README.md*
 
 This is the data contract of Drishti's **ISDA SIMM** engine: the Standard Initial Margin Model of the International Swaps and Derivatives
@@ -48,7 +48,7 @@ with the breakdown by product class, risk class, measure (delta, vega, curvature
 concentration factors applied, and the add-ons; the margin against the counterparty's call, to explain a dispute; and the same model
 over any other scope as an analytic (a desk's SIMM, labelled *analytic, not a margin*).
 
-**Commands (built in 2.9.11; [SIMM_GUIDE.md section 9](../../modules/banking/guides/SIMM_GUIDE.md#9-api-command-line-and-settings)).**
+**Commands (built in 2.9.11; [SIMM_GUIDE.md section 9](../../guides/SIMM_GUIDE.md#9-api-command-line-and-settings)).**
 
 | What | Command | API | CLI |
 |---|---|---|---|
@@ -61,8 +61,8 @@ over any other scope as an analytic (a desk's SIMM, labelled *analytic, not a ma
 | Sensitivities: the shared `position-sensitivity` (SENS) and the dictionary `risk-factor` (RFAC) | contracts `planned`, demo data generated | [FRTB.md section 3.2](FRTB.md#32-the-shared-sensitivity-table-position-sensitivity-sens), section 3.2 here |
 | The CSA's SIMM terms (version, regimes, calculation currency, add-ons) | read from the `csa` records when present (`SIMM_VERSION`, `IM_COLLECT_REGIMES`, `IM_POST_REGIMES`, `IM_CALCULATION_CURRENCY`, `IM_MODEL`, `IM_FIXED_ADDON`, `IM_PRODUCT_MULTIPLIERS`, `IM_ADDON_FACTORS`, `IM_DISPUTE_TOLERANCE`); not in its contract yet | section 4 |
 | Notional add-on lines (`simm-addon`) and the counterparty's CRIF (`crif-external`) | drafts | sections 3.3, 3.4 |
-| The parameter file per SIMM version, shipped empty | built: the structure `capital-parameters/simm.yaml`, read and checked by the engine (`DRS-5333`) | section 6.1, [SIMM_GUIDE.md section 4](../../modules/banking/guides/SIMM_GUIDE.md#4-the-licensed-parameter-file) |
-| The engine, the computed kind `simm-result` (the answer of `GET /api/v1/simm`), the playground | built (the contributions and incremental IM of section 9.2 and the CRIF export are not yet) | sections 6 to 9, [SIMM_GUIDE.md](../../modules/banking/guides/SIMM_GUIDE.md) |
+| The parameter file per SIMM version, shipped empty | built: the structure `capital-parameters/simm.yaml`, read and checked by the engine (`DRS-5333`) | section 6.1, [SIMM_GUIDE.md section 4](../../guides/SIMM_GUIDE.md#4-the-licensed-parameter-file) |
+| The engine, the computed kind `simm-result` (the answer of `GET /api/v1/simm`), the playground | built (the contributions and incremental IM of section 9.2 and the CRIF export are not yet) | sections 6 to 9, [SIMM_GUIDE.md](../../guides/SIMM_GUIDE.md) |
 
 ## 2. The measure in one page
 
@@ -95,13 +95,13 @@ ${DRISHTI_DELTA_ROOT}/risk/
 ```
 
 No separate SIMM sensitivity table: SIMM reads the same records as FRTB-SA (contracts
-[`position-sensitivity.contract.yaml`](../../modules/banking/packs/market-risk/contracts/position-sensitivity.contract.yaml) and
-[`risk-factor.contract.yaml`](../../modules/banking/packs/market-risk/contracts/risk-factor.contract.yaml)). **What SIMM reads from SENS:** the elements with measures
+[`position-sensitivity.contract.yaml`](../../packs/market-risk/contracts/position-sensitivity.contract.yaml) and
+[`risk-factor.contract.yaml`](../../packs/market-risk/contracts/risk-factor.contract.yaml)). **What SIMM reads from SENS:** the elements with measures
 `DV01`, `IE01`, `CS01`, `DELTA`, `VEGA` (with `IMPLIED_VOL`) and `BASE_CORR`; not `CURVATURE_UP`, `CURVATURE_DOWN` or `GAMMA` (SIMM's
 curvature is computed from the vegas). A bank whose systems already produce CRIF loads it into SENS by the mapping of
 [FRTB_DATA_STRUCTURES.md section 11.1](FRTB.md#271-from-isda-crif-rows).
 
-**Units, as delivered** ([design section 2.3](../../modules/banking/guides/FRTB_SA_GUIDE.md#3-the-inputs-and-their-data-contract)):
+**Units, as delivered** ([design section 2.3](../../guides/FRTB_SA_GUIDE.md#3-the-inputs-and-their-data-contract)):
 
 ```
 SIMM delta                         DV01, IE01, CS01 per bp and DELTA per 1 %, as delivered (SIMM's own units)
@@ -224,13 +224,13 @@ uncleared trade of a netting set under SIMM has sensitivities; a netting set wit
 
 ## 6. The computation
 
-[Design section 8](../../modules/banking/guides/SIMM_GUIDE.md#5-the-method), checked against the methodology in
-[design section 18](../../modules/banking/guides/FRTB_SA_GUIDE.md#16-tests-and-the-rules-they-were-checked-against). Paragraph numbers are those of SIMM
+[Design section 8](../../guides/SIMM_GUIDE.md#5-the-method), checked against the methodology in
+[design section 18](../../guides/FRTB_SA_GUIDE.md#16-tests-and-the-rules-they-were-checked-against). Paragraph numbers are those of SIMM
 2.8+2512.
 
 ### 6.1 Parameters: one licensed file per version
 
-The structure is [`simm.yaml`](../architecture/capital-parameters/simm.yaml): `version`, `effective-from`, `source`,
+The structure is `simm.yaml`: `version`, `effective-from`, `source`,
 `holding-period-days`, the product and risk classes, `risk-class-correlation` (ψ), and per risk class the tenors, buckets, delta risk
 weights, correlations (ρ, the sub-curve φ for rates, γ), vega risk weights, concentration thresholds (delta and vega) and historical
 volatility ratios (HVR); the curvature constants; the add-on keys. **Every number is `null` as shipped.** The bank puts each licensed
@@ -365,7 +365,7 @@ incremental IM of a candidate trade, `IM(set + trade) − IM(set)`, computed in 
 
 ### 9.3 The playground (`PLAY SIMM`)
 
-One netting set, or a few side by side ([design section 12.2](../../modules/banking/guides/SIMM_GUIDE.md#8-the-simm-playground-play-simm)).
+One netting set, or a few side by side ([design section 12.2](../../guides/SIMM_GUIDE.md#8-the-simm-playground-play-simm)).
 Tabs: Main (SIMM per product class and the total against the engine, with check cells), Config (the licensed parameters of the version
 and the Choices of section 6.9), Data (the sensitivities), WS (with the concentration factors), Buckets, Classes (ψ), Curvature (SF(t),
 θ, λ), Add-ons, Explain, Provenance. **The template ships with formulas and empty parameter cells**; the bank's export fills them from
@@ -433,7 +433,7 @@ figure, labelled *stored, not computed*, until the bank's sensitivities cover th
 ## 15. A worked example
 
 **Toy parameters, not ISDA's.** Cases 6 and 11 of the design
-([design section 13.1](../../modules/banking/guides/FRTB_SA_GUIDE.md#10-the-hand-built-cases)) and one netting set end to end.
+([design section 13.1](../../guides/FRTB_SA_GUIDE.md#10-the-hand-built-cases)) and one netting set end to end.
 
 **Case 6.** One currency, WS = 50 · (−1,000) and 60 · 400 per bp, ρ = 0.8, CR = 1:
 `K = sqrt(50,000² + 24,000² − 2 · 0.8 · 50,000 · 24,000) = 34,000`. Two risk classes of one product class, IM 50,000 and 30,000,
@@ -467,7 +467,7 @@ Delta_IR = 382,700.58 and **SIMM = 450,195.27**: the concentration adds 23,588.8
 
 ## 16. Open questions and decisions
 
-**Decided** ([design section 16](../../modules/banking/guides/FRTB_SA_GUIDE.md#15-decisions-and-the-screens-chosen)): SIMM's numbers shipped empty, the bank's
+**Decided** ([design section 16](../../guides/FRTB_SA_GUIDE.md#15-decisions-and-the-screens-chosen)): SIMM's numbers shipped empty, the bank's
 licensed file by version recorded on every figure (11); credit indices one qualifier, look-through later (5); rates vega in lognormal
 points by default, normal declared per source (3); the screens: the netting-set list with the counterparty comparison as a second tab (1).
 
@@ -480,7 +480,7 @@ points by default, normal declared per source (3); the screens: the netting-set 
 | 3 | The CRIF definition of each volatility row's `Amount` for the installed version, and the rule that turns it into `VEGA` per volatility point | section 3.2 |
 | 4 | Equity repo under SIMM, per the installed version's CRIF rule | section 3.2 |
 | 5 | SIMM-only vertices (`2w`, `1m`): delivered as their own factors (no FRTB vertex) or not at all | [FRTB.md section 16](FRTB.md#16-open-questions-and-decisions) |
-| 6 | Schedule IM for the netting sets that use it: here, or with the margin call ([MC.md](../plans/contracts/MC.md)) | section 3.5 |
+| 6 | Schedule IM for the netting sets that use it: here, or with the margin call (MC.md) | section 3.5 |
 | 7 | The comparison sources (`crif-external`): which counterparties, custodians or vendors, in which format | section 3.4 |
 
 ## 17. JSON examples

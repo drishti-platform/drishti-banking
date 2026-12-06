@@ -17,7 +17,7 @@
 
 # Data contracts of the counterparty-risk pack
 
-One section per command of the pack: the shape of its data, how it is stored and checked, and what a person still has to confirm. The rules every contract shares are in the contracts README; the index of every command is packs/README.md. The pack's README, [modules/banking/packs/counterparty-risk/README.md](../../../modules/banking/packs/counterparty-risk/README.md), links each kind here and to its example (tools/packgen/common/guide_data.py) next to where each kind's data comes from (*Data retrieval*).
+One section per command of the pack: the shape of its data, how it is stored and checked, and what a person still has to confirm. The rules every contract shares are in the contracts README; the index of every command is packs/README.md. The pack's README, [modules/banking/packs/counterparty-risk/README.md](../../../packs/counterparty-risk/README.md), links each kind here and to its example (tools/packgen/common/guide_data.py) next to where each kind's data comes from (*Data retrieval*).
 
 | Command | Kind | Class | Status | Fields | To review |
 |---|---|---|---|---|---|
@@ -44,7 +44,7 @@ ISDA, GMRA or GMSLA master agreement with its key elections.
 
 |  |  |
 |---|---|
-| Contract | [agreement.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/agreement.contract.yaml) · version 1.1 |
+| Contract | [agreement.contract.yaml](../../../packs/counterparty-risk/contracts/agreement.contract.yaml) · version 1.1 |
 | Class | fundamental |
 | Status | active |
 | Source | legal-docs |
@@ -140,7 +140,7 @@ Collateral terms: thresholds, minimum transfer, eligible collateral and haircuts
 
 |  |  |
 |---|---|
-| Contract | [csa.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/csa.contract.yaml) · version 1.1 |
+| Contract | [csa.contract.yaml](../../../packs/counterparty-risk/contracts/csa.contract.yaml) · version 1.1 |
 | Class | fundamental |
 | Status | active |
 | Source | legal-docs |
@@ -255,7 +255,7 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 
 |  |  |
 |---|---|
-| Contract | [netting-set.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/netting-set.contract.yaml) · version 1.1 |
+| Contract | [netting-set.contract.yaml](../../../packs/counterparty-risk/contracts/netting-set.contract.yaml) · version 1.1 |
 | Class | fundamental |
 | Status | active |
 | Source | xva-engine |
@@ -429,7 +429,7 @@ PFE limit by tenor bucket for a counterparty, with utilisation.
 
 |  |  |
 |---|---|
-| Contract | [credit-limit.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/credit-limit.contract.yaml) · version 1.1 |
+| Contract | [credit-limit.contract.yaml](../../../packs/counterparty-risk/contracts/credit-limit.contract.yaml) · version 1.1 |
 | Class | fundamental |
 | Status | active |
 | Source | limits-system |
@@ -528,7 +528,7 @@ Credit, debit and funding valuation adjustments with sensitivities.
 
 |  |  |
 |---|---|
-| Contract | [cva.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/cva.contract.yaml) · version 1.0 |
+| Contract | [cva.contract.yaml](../../../packs/counterparty-risk/contracts/cva.contract.yaml) · version 1.0 |
 | Class | fundamental |
 | Status | active |
 | Source | xva-engine |
@@ -644,7 +644,7 @@ Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier.
 
 |  |  |
 |---|---|
-| Contract | [sa-ccr.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/sa-ccr.contract.yaml) · version 1.0 |
+| Contract | [sa-ccr.contract.yaml](../../../packs/counterparty-risk/contracts/sa-ccr.contract.yaml) · version 1.0 |
 | Class | fundamental |
 | Status | active |
 | Source | capital-engine |
@@ -759,7 +759,7 @@ Collateral held and posted under a CSA, by asset, after haircuts.
 
 |  |  |
 |---|---|
-| Contract | [collateral-balance.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/collateral-balance.contract.yaml) · version 1.1 |
+| Contract | [collateral-balance.contract.yaml](../../../packs/counterparty-risk/contracts/collateral-balance.contract.yaml) · version 1.1 |
 | Class | fundamental |
 | Status | active |
 | Source | collateral-system |
@@ -863,7 +863,7 @@ A variation or initial margin call and its settlement status.
 
 |  |  |
 |---|---|
-| Contract | [margin-call.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/margin-call.contract.yaml) · version 1.0 |
+| Contract | [margin-call.contract.yaml](../../../packs/counterparty-risk/contracts/margin-call.contract.yaml) · version 1.0 |
 | Class | fundamental |
 | Status | active |
 | Source | collateral-system |
@@ -967,7 +967,7 @@ Initial margin by risk class and product class.
 
 |  |  |
 |---|---|
-| Contract | [simm.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/simm.contract.yaml) · version 1.0 |
+| Contract | [simm.contract.yaml](../../../packs/counterparty-risk/contracts/simm.contract.yaml) · version 1.0 |
 | Class | fundamental |
 | Status | active |
 | Source | margin-engine |
@@ -1055,7 +1055,7 @@ The bank's licensed ISDA SIMM parameter files, one row a version, the file as de
 
 |  |  |
 |---|---|
-| Contract | [simm-parameters.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/simm-parameters.contract.yaml) · version 1.0 |
+| Contract | [simm-parameters.contract.yaml](../../../packs/counterparty-risk/contracts/simm-parameters.contract.yaml) · version 1.0 |
 | Class | input |
 | Status | active |
 | Source | the bank's ISDA SIMM licence (the calibration ISDA publishes for each version) |
@@ -1107,7 +1107,7 @@ An upstream exposure simulation of a business date: its paths, its grid of futur
 
 |  |  |
 |---|---|
-| Contract | [simulation-run.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/simulation-run.contract.yaml) · version 1.0 |
+| Contract | [simulation-run.contract.yaml](../../../packs/counterparty-risk/contracts/simulation-run.contract.yaml) · version 1.0 |
 | Class | input |
 | Status | active |
 | Source | the upstream exposure simulator (test data: tools/packgen/ccr/make_ccr_data.py) |
@@ -1230,7 +1230,7 @@ One trade's mark to market on every path of a simulation run at one grid date, i
 
 |  |  |
 |---|---|
-| Contract | [exposure-path.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/exposure-path.contract.yaml) · version 1.1 |
+| Contract | [exposure-path.contract.yaml](../../../packs/counterparty-risk/contracts/exposure-path.contract.yaml) · version 1.1 |
 | Class | input |
 | Status | active |
 | Source | the upstream exposure simulator (test data: tools/packgen/ccr/make_ccr_data.py) |
@@ -1346,7 +1346,7 @@ The exposure profile (EE, ENE, EEE, PFE at 95% and 99%, EE without collateral) a
 
 |  |  |
 |---|---|
-| Contract | [exposure-result.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/exposure-result.contract.yaml) · version 1.0 |
+| Contract | [exposure-result.contract.yaml](../../../packs/counterparty-risk/contracts/exposure-result.contract.yaml) · version 1.0 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the reactive connector exposure-engine (java engine com.ash.drishti.banking.exposure.ExposureResultEngine) |
@@ -1406,7 +1406,7 @@ The official end-of-day exposure (current exposure, EPE, effective EPE, peak EE,
 
 |  |  |
 |---|---|
-| Contract | [exposure-official-cpty.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/exposure-official-cpty.contract.yaml) · version 1.1 |
+| Contract | [exposure-official-cpty.contract.yaml](../../../packs/counterparty-risk/contracts/exposure-official-cpty.contract.yaml) · version 1.1 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the official end-of-day exposure capture (ExposureOfficial), appended by ExposurePublisher to risk-results/exposure-official-cpty |
@@ -1475,7 +1475,7 @@ A netting set's MtM totals derived from the trade valuations of its live trades,
 
 |  |  |
 |---|---|
-| Contract | [nset-mtm.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/nset-mtm.contract.yaml) · version 1.0 |
+| Contract | [nset-mtm.contract.yaml](../../../packs/counterparty-risk/contracts/nset-mtm.contract.yaml) · version 1.0 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the derived connector ccr-derived over the kind trade-valuation |
@@ -1549,7 +1549,7 @@ A counterparty's MtM totals derived from the trade valuations of its live trades
 
 |  |  |
 |---|---|
-| Contract | [cpty-mtm.contract.yaml](../../../modules/banking/packs/counterparty-risk/contracts/cpty-mtm.contract.yaml) · version 1.0 |
+| Contract | [cpty-mtm.contract.yaml](../../../packs/counterparty-risk/contracts/cpty-mtm.contract.yaml) · version 1.0 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the derived connector ccr-derived over the kind trade-valuation |

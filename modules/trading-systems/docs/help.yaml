@@ -37,3 +37,8 @@ sections:
   - title: ICI
     file: ../packs/ici/README.md
     pack: ici                    # the page follows the pack's switch: shown only while the pack is on
+- id: contracts
+  title: Data contracts
+  pages:
+  - title: 'Trading data contracts'
+    file: contracts/packs/trading.md

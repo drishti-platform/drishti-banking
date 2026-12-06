@@ -46,7 +46,7 @@ def _guide_root() -> Path:
                 pass
 
     base = _resolve_root()
-    for page in [*(FW / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "docs" / "contracts" / "packs").glob("*.md")]:
+    for page in [*(FW / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "modules").glob("*/docs/contracts/packs/*.md")]:
         link(root / "docs" / "contracts" / "packs" / page.name, page)
     link(root / "data" / "testdata", itlake.prepare(FW, Path(os.environ["APP_TEST_MODULES"]))[1])
     return base, root

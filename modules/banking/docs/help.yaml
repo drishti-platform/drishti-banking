@@ -29,3 +29,14 @@ sections:
     file: ../guides/FRTB_SA_GUIDE.md
   - title: 'Tutorial: simm'
     file: ../guides/SIMM_GUIDE.md
+- id: contracts
+  title: Data contracts
+  pages:
+  - title: 'Market risk data contracts'
+    file: contracts/packs/market-risk.md
+  - title: 'Counterparty risk data contracts'
+    file: contracts/packs/counterparty-risk.md
+  - title: 'ISDA SIMM contract'
+    file: contracts/SIMM.md
+  - title: 'FRTB standardised approach contract'
+    file: contracts/FRTB.md

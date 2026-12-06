@@ -58,7 +58,7 @@ space in quotes; the examples use `data/pvf/...`, which Windows also accepts.
 | (made by the run) | the date's 251 scenario days | **scenario-set** (`risk/scenario-set`), loaded first | `--date` |
 | `fx_YYYYMMDD.csv` (optional, yours) | scenario FX per currency ([pvf_fx_scenario.py](../../../tools/loaders/mrloader/pvf_fx_scenario.py) `--help`: long or wide form) | **fx-scenario** (`risk/fx-scenario`), loaded between the set and the PVs | `--date` |
 
-The data contracts and sample records of the kinds: scenario-pv ([contract](../../../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv), [sample](../../../docs/contracts/packs/market-risk.md)), scenario-set ([contract](../../../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set), [sample](../../../docs/contracts/packs/market-risk.md)) and fx-scenario ([contract](../../../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario), [sample](../../../docs/contracts/packs/market-risk.md)).
+The data contracts and sample records of the kinds: scenario-pv ([contract](../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv), [sample](../docs/contracts/packs/market-risk.md)), scenario-set ([contract](../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set), [sample](../docs/contracts/packs/market-risk.md)) and fx-scenario ([contract](../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario), [sample](../docs/contracts/packs/market-risk.md)).
 
 `path_pv_final.csv`, `path_pv_final.jsonl` and `bad_positions_audit.log` in `data/pvf` are the older single-script output: the loader does not
 read them. **The date is always the `--date` you type**, never the file name's digits (the name is only a convention); a file with no rows
@@ -344,9 +344,9 @@ python3 tools/loaders/mrloader/mr_run.py --date 2026-10-29 --from data/mr/2026-1
 | `tools/loaders/mrloader/kind_docs.py` | writes (`--check`: checks) the generated page of every kind's CSV, `docs/contracts/CSV_FORMATS.md` |
 | `tools/loaders/mrloader/mr_gen.py` | a seeded synthetic day of every kind's CSV (the committed samples; `--with-pvf` adds the day's PVF extract) |
 
-The kinds shipped: wave 1 for VaR (`legal-entity`, `desk`, `book` and `book.pvf`, [`risk-factor`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)), [`var-limit`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)), [`desk-pnl`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl)),
-[`position-sensitivity`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)); the scenario PVs, set and FX through the PVF scripts below) and wave 2 for exposure (`counterparty-group`,
-`counterparty`, `agreement`, `csa`, `netting-set`, `collateral-balance`, `credit-limit`, [`trade-valuation`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation))). Wave 3 (exposure paths,
+The kinds shipped: wave 1 for VaR (`legal-entity`, `desk`, `book` and `book.pvf`, [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)), [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)), [`desk-pnl`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl)),
+[`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)); the scenario PVs, set and FX through the PVF scripts below) and wave 2 for exposure (`counterparty-group`,
+`counterparty`, `agreement`, `csa`, `netting-set`, `collateral-balance`, `credit-limit`, [`trade-valuation`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation))). Wave 3 (exposure paths,
 P&L vectors and history, trades from CSV) waits for the extracts' shapes. The pages: CSV_FORMATS.md.
 
 It writes `<kind>.<date>.jsonl`, `<kind>.<date>.jsonl.gz` and its `.ready`, `<kind>.<date>.rejects.csv` and `<kind>.<date>.summary.json`
@@ -356,7 +356,7 @@ row with a reason code (`BAD_DATE`, `BAD_NUMBER`, `EXCEL_NUMBER_ID`, `MISSING_RE
 refuses the whole kind (`on-reject: refuse`: fix the file and run again); the large kinds skip the row up to `max-rejects`. The shipped
 mappings read canonical columns; **a bank's own column names are a mapping file of its own, given by explicit path** (`--mapping FILE`,
 kept with the site's settings), never edited into the shipped ones. Kinds that are computed or another system's answer (`var-result`,
-[`frtb-sensitivity`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#frtb-frtb-sensitivities-frtb-sensitivity)), `simm`, `portfolio` ...) are refused with the reason and what to load instead (`kinds/shared/never.yaml`).
+[`frtb-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#frtb-frtb-sensitivities-frtb-sensitivity)), `simm`, `portfolio` ...) are refused with the reason and what to load instead (`kinds/shared/never.yaml`).
 
 ### The PVF loader
 
@@ -761,8 +761,8 @@ The scenario PVs, the scenario set and the scenario FX of the PVF source are wri
 | `simm` | an initial margin, another system's answer: the SIMM engine computes it from position-sensitivity (load that) |
 | `sa-ccr` | an exposure at default, another system's answer: computed from the trades, netting sets and collateral |
 | `cva` | a CVA, another system's answer: computed from the exposure paths and the credit curves |
-| [`stress-result`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#str-stress-result-stress-result)) | a stress P&L, another system's answer: computed from the stress scenarios and the positions |
-| [`pnl-explain`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain)) | a P&L explain, another system's answer: computed from the sensitivities and the market moves |
+| [`stress-result`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#str-stress-result-stress-result)) | a stress P&L, another system's answer: computed from the stress scenarios and the positions |
+| [`pnl-explain`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain)) | a P&L explain, another system's answer: computed from the sensitivities and the market moves |
 | `portfolio` | Drishti has no portfolio kind: a booking portfolio is the book (load book), a reporting tree is built from the scenario-PV rows, a watched set of positions is a system basket kept in Drishti |
 | every kind of class `computed` or `drishti-owned` | Drishti computes or keeps it |
 
@@ -889,7 +889,7 @@ python3 tools/loaders/mrloader/pvf_fx_scenario.py  --date 2026-11-18 --fx tools/
 
 ## Trading pack
 
-The pack's commands, connectors, kinds, roles and data contracts are generated into [its README](../../trading-systems/packs/trading/README.md) and its [contract page](../../../docs/contracts/packs/trading.md); nothing is copied here: [data contracts](../../trading-systems/packs/trading/README.md#data-contracts), [data retrieval](../../trading-systems/packs/trading/README.md#data-retrieval). The next section lists its products.
+The pack's commands, connectors, kinds, roles and data contracts are generated into [its README](../../trading-systems/packs/trading/README.md) and its [contract page](../../trading-systems/docs/contracts/packs/trading.md); nothing is copied here: [data contracts](../../trading-systems/packs/trading/README.md#data-contracts), [data retrieval](../../trading-systems/packs/trading/README.md#data-retrieval). The next section lists its products.
 
 ## Trading products
 
@@ -1519,7 +1519,7 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `CAP_VOL_SURFACE` | Cap vol surface | `cap-vol-surface` (contract) | `market-data` | `market` |
 | `CCP` | CCP | `ccp` | `core` | `reference` |
 | `CLEARING_ACCOUNT` | Clearing account | `clearing-account` (contract) | `core` | `reference` |
-| `COLLATERAL_BALANCE` | Collateral | [`collateral-balance`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance)) | `counterparty-risk` | `collateral` |
+| `COLLATERAL_BALANCE` | Collateral | [`collateral-balance`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance)) | `counterparty-risk` | `collateral` |
 | `COLLATERAL_BALANCES` | Collateral | `collateral-balance` | `counterparty-risk` | `collateral` |
 | `COMMODITY_CURVE` | Commodity curve | `commodity-curve` (contract) | `market-data` | `market` |
 | `COMMODITY_REF` | Commodity | `commodity` | `market-data` | `market` |
@@ -1527,7 +1527,7 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `CORRELATION` | Correlation | `correlation-matrix` (contract) | `market-data` | `market` |
 | `COUNTERPARTY` | Counterparty | `counterparty` | `core` | `reference` |
 | `CREDIT_CURVE` | Credit curve | `credit-curve` (contract) | `market-data` | `market` |
-| `CREDIT_LIMIT` | Credit limit | [`credit-limit`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) | `counterparty-risk` | `credit` |
+| `CREDIT_LIMIT` | Credit limit | [`credit-limit`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) | `counterparty-risk` | `credit` |
 | `CSA` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CSAS` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CVA_RESULT` | CVA | `cva` | `counterparty-risk` | `credit` |
@@ -1549,13 +1549,13 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `INFLATION_INDEX` | Inflation index | `inflation-index` (contract) | `market-data` | `market` |
 | `ISSUER` | Reference entity | `issuer` | `core` | `reference` |
 | `LEGAL_ENTITY` | Legal entity | `legal-entity` (contract) | `core` | `reference` |
-| `NETTING_SET` | Netting set | [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) | `counterparty-risk` | `credit` |
+| `NETTING_SET` | Netting set | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) | `counterparty-risk` | `credit` |
 | `NETTING_SETS` | Netting set | `netting-set` | `counterparty-risk` | `credit` |
 | `ORIGINAL_COUNTERPARTY` | Original counterparty | `counterparty` | `core` | `reference` |
 | `PORTFOLIO` | Portfolio | `book` | `core` | `reference` |
 | `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market-data` | `market` |
-| `SACCR` | SA-CCR | [`sa-ccr`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) | `counterparty-risk` | `credit` |
-| `SCENARIO` | Scenario | [`stress-scenario`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
+| `SACCR` | SA-CCR | [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) | `counterparty-risk` | `credit` |
+| `SCENARIO` | Scenario | [`stress-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
 | `SIMM` | SIMM | `simm` | `counterparty-risk` | `collateral` |
 | `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market-data` | `market` |
 | `TRADER` | Trader | `trader` | `core` | `reference` |
@@ -1689,7 +1689,7 @@ every data type, every field explained for the query that must produce it, is in
 | Business days | 60 (USNY calendar; the test data's 2026-07-08 to 2026-09-30) |
 | Trades | 5,000 per source system on the last day, 15,000 in all (4,407 ENDUR, 3,471 CALYPSO, 4,198 MUREX on the first); about 3–7% amended each day (`TRADE_VERSION` moves) |
 | Source systems | `ENDUR` (ids `1000001` …), `CALYPSO` (`CLY-3000001` …), `MUREX` (`MX-20000001` …): ids unique across them |
-| Tables | 85 (measured 2026-10-28): 3 trade tables, the test-data datasets of the banking packs (with [`var-limit`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
+| Tables | 85 (measured 2026-10-28): 3 trade tables, the test-data datasets of the banking packs (with [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
 | Disk | about 3.4 GB (measured 2026-10-28, `du` of the 89 tables; the committed test data: about 181 MB, the VaR data on three business dates) |
 | Counterparties | fictitious look-alikes (`CP-NORTHPLAINS`, `CP-VAULTGUARD`, …), with UEN, country of risk, legal entity, agreements and netting sets holding their trades |
 
@@ -2003,8 +2003,8 @@ every kind below 40 times and checks the identities in the second column. The ki
 | `commodity-curve` (contract) | `FRONT` with every month (parallel, a little blur); `FRONT` is the first month; `ROLL`; `SHAPE` flips between backwardation and contango when the first two months swap | open interest (end of day) |
 | `credit-curve` (contract) | `SPREAD_5Y` with every tenor's spread; `HAZARD = SPREAD / 1e4 / (1 - recovery)`; `SURVIVAL = exp(-HAZARD × tenor)`; `PD_1Y = 1 - SURVIVAL(1Y)` | recovery, clause (terms) |
 | `bond` | `PRICE`; `YIELD` from the price and modified duration; `Z_SPREAD` moves against the price; today's history point | the coupon schedule, the terms |
-| [`trade-valuation`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (market-risk) | `MTM`; `PNL_1D = MTM - opening MTM` | the trade's terms (in the `trade` kind, which does not tick) |
-| [`netting-set`](../../../docs/contracts/packs/counterparty-risk.md) ([contract](../../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (counterparty-risk) | each listed trade's `MTM` walks; each asset class's total (`BY_ASSET`) is its trades (plus the unlisted ones, fixed) and `NET_MTM` is the sum; `UTILISATION` moves with it (exposure itself, EE and PFE, is not stored on the netting set: the exposure engine computes it) | collateral (moves on margin calls), the agreement |
+| [`trade-valuation`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (market-risk) | `MTM`; `PNL_1D = MTM - opening MTM` | the trade's terms (in the `trade` kind, which does not tick) |
+| [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (counterparty-risk) | each listed trade's `MTM` walks; each asset class's total (`BY_ASSET`) is its trades (plus the unlisted ones, fixed) and `NET_MTM` is the sum; `UTILISATION` moves with it (exposure itself, EE and PFE, is not stored on the netting set: the exposure engine computes it) | collateral (moves on margin calls), the agreement |
 | `book` (core) | each of the ten largest trades' `MTM` (`TOP_TRADES`) walks; `MTM` is those plus the rest (fixed) | trade count and DV01 (end of day) |
 
 The retired example packs in `examples/packs/` keep their own walks (key risk indicators, card and deposit accounts, LCR, intraday
@@ -2023,7 +2023,7 @@ Every loader except Delta Lake's reads the same JSON lines, one per entity per b
  "columns": {"TRADE_ID": "MX-20000001", …}}
 ```
 
-`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields are its [contract](../../../docs/contracts/packs/trading.md#trd-trade-trade) and a whole record, every field explained, is its [example](../../../docs/contracts/packs/trading.md). Two
+`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields are its [contract](../../trading-systems/docs/contracts/packs/trading.md#trd-trade-trade) and a whole record, every field explained, is its [example](../../trading-systems/docs/contracts/packs/trading.md). Two
 generators write it, by the load rules (DATA_LAKE_GUIDE.md): rows of several kinds or days go
 in a tar of `<kind>/<YYYY-MM-DD>/rows.jsonl` folders, each row in its own date's folder, and the loaders file each row under its
 folder's date (never the row's `date`, which stays in the row as data):

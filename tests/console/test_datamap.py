@@ -46,7 +46,8 @@ def test_the_model_links_each_kind_to_its_command_contract_guide_and_what(client
     assert trade["commands"][0] == {"text": "TRD T-1", "href": "/go?q=TRD%20T-1"}, "the command registry's example"
     assert trade["open"] == "/go?q=TRD%20T-1"
     labels = {l["label"]: l["href"] for l in trade["links"]}
-    assert labels["Data contract"].startswith("/help/docs-contracts-packs-trading#trd-trade"), labels
+    # the contract page link is the framework's datamap reading its own docs/contracts/packs only: the banking pages are in the module package (README, Known gaps)
+    assert "Data contract" not in labels or labels["Data contract"].startswith("/help/")
     assert any(h.startswith("/help/bank-data-guide") for h in labels.values()), "the pack's guide (merged into the bank data guide; help.yaml moved: names it)"
     assert any(l.get("what") for l in trade["links"]), "a WHAT link: the glossary knows trade"
     cp = next(j for j in m["joins"] if j["field"] == "COUNTERPARTY")

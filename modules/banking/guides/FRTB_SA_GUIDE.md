@@ -23,7 +23,7 @@ when asked, for any scope, never stored as a figure.** The input is one table of
 each factor is and where it falls in the regulator's grid; the parameters are configuration files that name their paragraphs. Every figure
 opens in a playground that shows the same calculation as spreadsheet formulas, with every method choice a switch you can flip, compare
 and reproduce. The tutorial is [the FRTB-SA tutorial](FRTB_SA_GUIDE.md); the data contract, every field of
-every record and the worked records are [FRTB.md](../../../docs/contracts/FRTB.md).
+every record and the worked records are [FRTB.md](../docs/contracts/FRTB.md).
 
 ## Contents
 
@@ -74,13 +74,13 @@ All money is in the reporting currency (USD unless asked); every sensitivity is 
 
 ## 3. The inputs and their data contract
 
-The full data contract (every field, its unit, the checks, the record layouts and the samples) is [FRTB.md](../../../docs/contracts/FRTB.md); the
+The full data contract (every field, its unit, the checks, the record layouts and the samples) is [FRTB.md](../docs/contracts/FRTB.md); the
 YAML contracts are in `modules/banking/packs/market-risk/contracts/`. In short:
 
 | Kind (command) | What | Grain | Required |
 |---|---|---|---|
-| [`position-sensitivity`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
-| [`risk-factor`](../../../docs/contracts/packs/market-risk.md) ([contract](../../../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
+| [`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
+| [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
 | `default-risk` (DRCI, planned) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
 | `residual-risk` (RRAI, planned) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
 
@@ -372,23 +372,23 @@ One record per position (or trade), date and batch with a sparse `SENSITIVITIES[
 `IMPLIED_VOL`; curvature up and down with `SHOCK_SIZE`. Each element names its factor by the standard name the factor dictionary
 defines.
 
-- **Data contract:** [`position-sensitivity`](../../../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity) (SENS), key `SENSITIVITY_ID`; 28 fields, 19 required; the file [`position-sensitivity.contract.yaml`](../packs/market-risk/contracts/position-sensitivity.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/position-sensitivity/position-sensitivity.*.jsonl.gz`).
+- **Data contract:** [`position-sensitivity`](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity) (SENS), key `SENSITIVITY_ID`; 28 fields, 19 required; the file [`position-sensitivity.contract.yaml`](../packs/market-risk/contracts/position-sensitivity.contract.yaml).
+- **Example:** [a real record of the test data](../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/position-sensitivity/position-sensitivity.*.jsonl.gz`).
 
 ### 13.3 `risk-factor`: the factor dictionary
 
 One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB and SIMM buckets,
 seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own name to it.
 
-- **Data contract:** [`risk-factor`](../../../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file [`risk-factor.contract.yaml`](../packs/market-risk/contracts/risk-factor.contract.yaml).
-- **Example:** [a real record of the test data](../../../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/risk-factor/risk-factor.*.jsonl.gz`).
+- **Data contract:** [`risk-factor`](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file [`risk-factor.contract.yaml`](../packs/market-risk/contracts/risk-factor.contract.yaml).
+- **Example:** [a real record of the test data](../docs/contracts/packs/market-risk.md) (files `data/testdata/market-risk/risk-factor/risk-factor.*.jsonl.gz`).
 
 ### 13.4 `default-risk`: the DRC inputs
 
 The default risk charge's inputs per position and obligor. Without them the answer says *DRC not computed: no default-risk inputs*,
 never 0.
 
-- **Data contract:** [`default-risk`](../../../docs/contracts/packs/market-risk.md#drci-default-risk-inputs-the-drc-per-position-and-obligor-default-risk) (DRCI), key `DEFAULT_RISK_ID`; 15 fields, 10 required; the file [`default-risk.contract.yaml`](../packs/market-risk/contracts/default-risk.contract.yaml).
+- **Data contract:** [`default-risk`](../docs/contracts/packs/market-risk.md#drci-default-risk-inputs-the-drc-per-position-and-obligor-default-risk) (DRCI), key `DEFAULT_RISK_ID`; 15 fields, 10 required; the file [`default-risk.contract.yaml`](../packs/market-risk/contracts/default-risk.contract.yaml).
 - **Example:** no sample in the demo data.
 
 ### 13.5 `residual-risk`: the RRAO inputs
@@ -396,7 +396,7 @@ never 0.
 The residual risk add-on's class (exotic, other, none) and gross notional per trade. Without them the engine derives the class from
 each position's `PRODUCT_TYPE` and its notional from the VaR book.
 
-- **Data contract:** [`residual-risk`](../../../docs/contracts/packs/market-risk.md#rrai-residual-risk-inputs-the-rrao-per-trade-residual-risk) (RRAI), key `RESIDUAL_RISK_ID`; 12 fields, 7 required; the file [`residual-risk.contract.yaml`](../packs/market-risk/contracts/residual-risk.contract.yaml).
+- **Data contract:** [`residual-risk`](../docs/contracts/packs/market-risk.md#rrai-residual-risk-inputs-the-rrao-per-trade-residual-risk) (RRAI), key `RESIDUAL_RISK_ID`; 12 fields, 7 required; the file [`residual-risk.contract.yaml`](../packs/market-risk/contracts/residual-risk.contract.yaml).
 - **Example:** no sample in the demo data.
 <!-- guide-data:end -->
 
@@ -445,7 +445,7 @@ The screen options, three each, are self-contained mock-ups (dark by default, `#
 **Proposed, not built:** the consistency check of sensitivities against VaR (for a sample of positions, the first-order P&L
 Σ_k s_k · Δx_k,j of each scenario j against the position's scenario P&L, the correlation per desk on the data-trust card: it catches
 sensitivities and vectors from different runs or trades); the bank's own limit grids (a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
-that sensitivity limits name); the official FRTB-SA captures per filer and date ([FRTB.md section 9.6](../../../docs/contracts/FRTB.md#96-official-captures)).
+that sensitivity limits name); the official FRTB-SA captures per filer and date ([FRTB.md section 9.6](../docs/contracts/FRTB.md#96-official-captures)).
 
 ## 16. Tests and the rules they were checked against
 
@@ -732,7 +732,7 @@ drishti:
 ### Next steps
 
 - The [FRTB-SA guide](FRTB_SA_GUIDE.md): every formula, rule and setting.
-- The data contract: [FRTB.md](../../../docs/contracts/FRTB.md).
+- The data contract: [FRTB.md](../docs/contracts/FRTB.md).
 - [The SIMM tutorial](SIMM_GUIDE.md): SIMM from the same sensitivities.
 
 ### If something goes wrong

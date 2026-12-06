@@ -81,3 +81,8 @@ Test: [docs/QA_GUIDE.md](docs/QA_GUIDE.md) (the suites, the drill, the golden fi
 python3 tools/check_docs.py              # links, copyright headers, documentation rot
 python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fail when it is stale)
 ```
+
+## Known gaps
+
+- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay; a module contribution point for guide-data specs is carried into i9f.
+- **Datamap contract links.** The framework's datamap looks for a kind's contract page in its own `docs/contracts/packs/` only, so the banking and trading-systems contract pages (now in each module's `docs/contracts/packs/`, listed in its `help.yaml`) are not linked from the datamap yet.
