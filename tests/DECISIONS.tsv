@@ -262,3 +262,13 @@ b-py	tools/test_entitypath.py	tests/tools/test_entitypath.py
 b-py	tools/test_knowledge_pages.py	tests/tools/test_knowledge_pages.py
 b-py	tools/test_pack_new_source.py	tests/tools/test_pack_new_source.py
 b-py	tools/test_sample_docs.py	tests/tools/test_sample_docs.py
+b-py	drishti-console/tests/bi_data_shots.py	tests/console/bi_data_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_exposure_fixture.py	tests/console/bi_exposure_fixture.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_gov_stack.py	tests/console/bi_gov_stack.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_python_shots.py	tests/console/bi_python_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_report_shots.py	tests/console/bi_report_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_report_stack.py	tests/console/bi_report_stack.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/bi_visuals_shots.py	tests/console/bi_visuals_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/embed_stack.py	tests/console/embed_stack.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/test_bi_reports_cross_browser.py	tests/console/test_bi_reports_cross_browser.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/test_embed_controls_browser.py	tests/console/test_embed_controls_browser.py (the framework keeps a stock-pack stack of the same name)

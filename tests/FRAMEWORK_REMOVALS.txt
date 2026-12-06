@@ -184,3 +184,10 @@ drishti-console/web/static/elements/drishti-risk/src/drishti_risk-grid.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-kinds.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-kinds2.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-tree.js
+drishti-console/tests/bi_data_shots.py
+drishti-console/tests/bi_exposure_fixture.py
+drishti-console/tests/bi_python_shots.py
+drishti-console/tests/bi_report_shots.py
+drishti-console/tests/bi_visuals_shots.py
+drishti-console/tests/test_bi_reports_cross_browser.py
+drishti-console/tests/test_embed_controls_browser.py
