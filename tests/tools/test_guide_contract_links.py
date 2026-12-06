@@ -38,8 +38,17 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-PACKS_DOCS = ROOT / "docs" / "contracts" / "packs"
+APP = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(APP / "tools"))
+import framework  # noqa: E402 - tools/framework.py: where the framework is (DRISHTI_FRAMEWORK)
+
+FW = framework.root()                        # the framework: its tools, its test data, its guides
+framework.reach()
+import approot  # noqa: E402
+
+approot.patch_resolver()
+ROOT = APP                                   # the pages and contracts of this repository (the framework's contracts are read through FW)
+PACKS_DOCS = [*(FW / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "modules").glob("*/docs/contracts/packs/*.md")]
 PAGES = ("docs/guides/*.md", "docs/tutorials/*.md", "config/packs/*/*/guides/*.md", "modules/*/packs/*/guides/*.md", "modules/banking/packs/*/guides/*.md")
 FENCE = re.compile(r"^```.*?^```[ \t]*$", re.S | re.M)
 JSON_BLOCK = re.compile(r"^```jsonc?[ \t]*\n(.*?)^```", re.S | re.M)
@@ -48,27 +57,20 @@ CONTRACT_FILE = re.compile(r"(?:\{([a-z0-9,\- ]+)\}|([a-z][a-z0-9-]*))\.contract
 TICKED = re.compile(r"`([a-z][a-z0-9]*(?:-[a-z0-9]+)+)`")
 SAMPLE_LINK = re.compile(r"contracts/packs/([a-z0-9-]+)\.md#example-([a-z0-9_-]+)\)")
 
-_spec = importlib.util.spec_from_file_location("drishti_guide_data_for_links", ROOT / "tools" / "docs" / "guide_data.py")
+_spec = importlib.util.spec_from_file_location("drishti_guide_data_for_links", FW / "tools" / "docs" / "guide_data.py")
 GD = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(GD)
 
 # (page, a text the block contains) -> why the block is not a copy of a contract record. Can only shrink.
-ALLOWED: dict[tuple[str, str], str] = {
-    ("docs/guides/BUILD_GUIDE.md", '"SOURCE_SYSTEM": "MUREX", "TRADE_ID": "MX-20000001", "TRANSACTION_ID"'):
-        "the answer of GET /entities/trade/MX-20000001/raw whose paths section 6's Sutra examples walk ($.LEGS[1].CASH_FLOWS…)",
-    ("docs/guides/BUILD_GUIDE.md", '"COUNTERPARTY_ID": "CP-MERIDIAN-RE"'):
-        "the answer of GET /entities/counterparty/CP-MERIDIAN-RE/raw that section 12's first Sutra reads, path by path",
-    ("docs/guides/RACHANA_REFERENCE.md", '"SOURCE_SYSTEM": "MUREX", "TRADE_ID": "MX-20000001", "TRADE_STATUS"'):
-        "the answer of GET /api/v1/entities/trade/MX-20000001/raw that the reference's example Sutra reads, path by path",
-}
+ALLOWED: dict[tuple[str, str], str] = {}      # the framework's guides' three allowed blocks left with them; none of this repository's guides copies a record
 
 
 def anchors() -> dict[str, tuple[str, str]]:
     """kind (the test-data folder's table name) -> (its pack page's stem, its example's <domain>-<table> anchor suffix), from the pages'
     <a id="example-<domain>-<table>"></a>."""
     out: dict[str, tuple[str, str]] = {}
-    domains = sorted((d.name for d in (ROOT / "data" / "testdata").iterdir() if d.is_dir()), key=len, reverse=True) + ["core"]
-    for page in sorted(PACKS_DOCS.glob("*.md")):
+    domains = sorted((d.name for root in (FW / "data" / "testdata", APP / "testdata") if root.is_dir() for d in root.iterdir() if d.is_dir()), key=len, reverse=True) + ["core"]
+    for page in sorted(PACKS_DOCS):
         for a in re.findall(r'<a id="example-([^"]+)"></a>', page.read_text(encoding="utf-8")):
             domain = next(d for d in [*domains, page.stem] if a.startswith(d + "-"))      # a domain name may hold hyphens (market-risk)
             out.setdefault(a[len(domain) + 1:], (page.stem, a))

@@ -29,16 +29,28 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+APP = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(APP / "tools"))
+import framework  # noqa: E402 - tools/framework.py: where the framework is (DRISHTI_FRAMEWORK)
+
+ROOT = framework.root()                      # the framework: the tool and the shared test data
+framework.reach()
+import approot  # noqa: E402
+import itlake  # noqa: E402
+
+_RR = approot.patch_resolver()
 _spec = importlib.util.spec_from_file_location("drishti_sample_docs", ROOT / "tools" / "testdata" / "sample_docs.py")
 S = importlib.util.module_from_spec(_spec)
 sys.modules[_spec.name] = S
 _spec.loader.exec_module(S)
+S.ROOT = _RR                      # the extra sample rows are named from the resolver's root (modules/banking/…, tools/testdata/edited/…)
+S.TESTDATA = itlake.merge(ROOT, APP / "target" / "merged-testdata")      # the framework's test data and this repository's, as one
 
 
 @functools.lru_cache(maxsize=1)
 def _scans():
-    return S.scan_all(S.pages())
+    # in this process, one page at a time: the tool's own worker processes start fresh and would read the framework's test data alone
+    return {p["name"]: S._scan_named(p["name"]) for p in S.pages()}
 
 
 def test_every_test_data_folder_has_its_example():
@@ -50,7 +62,7 @@ def test_every_test_data_folder_has_its_example():
     folders = sorted(str(d.relative_to(S.TESTDATA)) for d in S.TESTDATA.glob("*/*/")          # its feed files: dated .jsonl.gz, or tars
                      if (any(d.glob("*.jsonl.gz")) or any(d.glob("*.tar"))) and str(d.relative_to(S.TESTDATA)) not in native)
     assert len(folders) >= 69
-    text = "\n".join(p.read_text(encoding="utf-8") for p in (ROOT / "docs" / "contracts" / "packs").glob("*.md"))
+    text = "\n".join(p.read_text(encoding="utf-8") for p in [*(ROOT / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "modules").glob("*/docs/contracts/packs/*.md")])
     missing = [f for f in folders if f'<a id="example-{f.replace("/", "-")}"></a>' not in text]
     assert not missing, f"no example on a contract page for {missing}: run python3 tools/contracts.py docs"
 
