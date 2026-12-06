@@ -193,7 +193,7 @@ VaR on the date: `PY tools/drishti.py var show BANK --date 2026-10-29`, or `VAR`
 ## Scheduling
 
 These loaders take files you deliver, so schedule them *after* your extract lands. Linux cron, 19:30 on weekdays:
-`30 19 * * 1-5 cd /opt/drishti && python3 tools/loaders/mrloader/mr_run.py --date $(date +\%F) --from /data/mr/$(date +\%F) --day /site/day.yaml --inbox >> $HOME/mr.log 2>&1`.
+`30 19 * * 1-5 cd /opt/drishti && python3 tools/loaders/mrloader/mr_run.py --date $(date +\%F) --from /data/mr/$(date +\%F) --day /site/day.yaml --inbox >> <log file> 2>&1`.
 Windows Task Scheduler: a small `.ps1` that computes the date (`Get-Date -Format yyyy-MM-dd`) and runs the same `py -3.13 tools\loaders\mrloader\mr_run.py ...`;
 `schtasks /Create /TN "Drishti mr day" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST 19:30 /TR "powershell -File C:\site\mr-day.ps1"`. The task's
 *Last Run Result* is the exit code (0 done, 1 refused with one line saying why).

@@ -50,7 +50,7 @@ Schedule it after the PVF extract, next to the PVF job (the PVF run itself does 
 
 ```text
 SHELL=/bin/bash
-5 20 * * 1-5 cd /opt/drishti && python3.13 tools/loaders/mrloader/csv_load.py --kind book --source pvf --csv /data/pvf/portfolio_d2.csv --date $(date +\%F) --load --lake demo --server http://localhost:18480 >> $HOME/drishti-book.log 2>&1
+5 20 * * 1-5 cd /opt/drishti && python3.13 tools/loaders/mrloader/csv_load.py --kind book --source pvf --csv /data/pvf/portfolio_d2.csv --date $(date +\%F) --load --lake demo --server http://localhost:18480 >> <log file> 2>&1
 ```
 
 Windows (the script computes the date; register it as on [the trade page](load-trade.md#schedule-it)):

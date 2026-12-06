@@ -158,7 +158,7 @@
   </build>
   <properties>
     <!-- the framework install the application builds against (tools/app.py passes -Ddrishti.framework: not -Ddrishti.home, which Maven hands to every test JVM as the anchor of its relative paths): its stock module sources are served to the tests beside this application's -->
-    <drishti.framework>${maven.multiModuleProjectDirectory}/../drishti</drishti.framework>
+    <drishti.framework>${env.DRISHTI_FRAMEWORK}</drishti.framework>
     <test.root>${project.build.directory}/test-root</test.root>
     <test.modules.home>${test.root}/modules</test.modules.home>
     <!-- Arrow's memory module (the official IPC writers, Arrow Flight) reads java.nio.Buffer.address -->

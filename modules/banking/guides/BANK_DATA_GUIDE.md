@@ -68,7 +68,7 @@ from that name, so a date can be loaded again (it replaces that date as a whole)
 ## 2. One-time setup
 
 1. **Prepare the machine** (Python environment, settings file, data folder): `python3 tools/drishti.py setup` (Windows `py -3.13 tools\drishti.py setup`).
-   It writes `~/drishti-envs/dev.ini` (Windows `%USERPROFILE%\drishti-envs\dev.ini`). Details: DEPLOYMENT_AND_QA_GUIDE.md section 1.6.
+   It writes `<your folder>/dev.ini` (Windows `<settings folder>\dev.ini`). Details: DEPLOYMENT_AND_QA_GUIDE.md section 1.6.
 2. **Build or place the server jar.** The loader asks the jar where the packs and contracts are, even to convert only:
    `PY tools/drishti.py build jar` puts `drishti-server-<version>-exec.jar` in `lib/`. Without it every script stops with *no server jar in .../lib*.
    Loading needs Java 21 (`DRISHTI_JAVA_HOME` or `drishti.java.home` in the settings file).
@@ -93,7 +93,7 @@ from that name, so a date can be loaded again (it replaces that date as a whole)
 
    Check with `PY tools/drishti.py lake check`. Why, and going back to the demo: DATA_LAKE_GUIDE.md section 6.
 4. Every command below that loads or deletes takes `--settings` **before the command name** when your settings file is not the default:
-   `PY tools/drishti.py --settings ~/drishti-envs/dev.ini lake ...` (Windows `--settings %USERPROFILE%\drishti-envs\dev.ini`). The
+   `PY tools/drishti.py --settings <your folder>/dev.ini lake ...` (Windows `--settings <settings folder>\dev.ini`). The
    `pvf_*.py` and `mr_run.py` scripts take `--settings FILE` after their own name.
 
 ## 3. Check a day's files (before anything is loaded)
@@ -634,7 +634,7 @@ first).
 
 ```bash
 python3 tools/loaders/mrloader/pvf_scenario_set.py --date 2026-11-18 --remove --lake risklake --dry-run      # what would go
-python3 tools/loaders/mrloader/pvf_scenario_set.py --date 2026-11-18 --remove --lake risklake --server http://<host>:18480 --token-file ~/drishti-token
+python3 tools/loaders/mrloader/pvf_scenario_set.py --date 2026-11-18 --remove --lake risklake --server http://<host>:18480 --token-file <your folder>
 python3 tools/loaders/mrloader/pvf_scenario_set.py --date 2026-11-18 --remove --lake risklake --yes --no-signal    # scripts; tell no server
 ```
 

@@ -69,7 +69,7 @@ Schedule the load **after your PVF extract has landed**, with the date computed 
 
 ```text
 SHELL=/bin/bash
-0 20 * * 1-5 cd /opt/drishti && d=$(date +\%Y\%m\%d) && iso=$(date +\%F) && python3.13 tools/loaders/mrloader/pvf_run.py --pv /data/pvf/pvf_path_$d.csv --portfolio /data/pvf/portfolio_d2.csv --positions /data/pvf/pos_$d.csv --date $iso --load --lake demo --server http://localhost:18480 >> $HOME/drishti-pvf.log 2>&1
+0 20 * * 1-5 cd /opt/drishti && d=$(date +\%Y\%m\%d) && iso=$(date +\%F) && python3.13 tools/loaders/mrloader/pvf_run.py --pv /data/pvf/pvf_path_$d.csv --portfolio /data/pvf/portfolio_d2.csv --positions /data/pvf/pos_$d.csv --date $iso --load --lake demo --server http://localhost:18480 >> <log file> 2>&1
 ```
 
 Cron starts with an empty environment: put the working folder (`cd /opt/drishti`) and any variable in the line or the crontab, as above. 

@@ -28,8 +28,8 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> install    # modules, Risk engine JARs, console part
 ```
 
-`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `~/.m2` is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`, else `../drishti-risk`) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
+`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
+`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
 its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
 
 Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line), select
@@ -57,14 +57,17 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
 | `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
-| `docs/` | install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
+| `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
+| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
 | `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
 
 History of every moved code, config, test and document file is kept; the three test-data folders (157 MB, synthetic) start from one import commit.
 
 ## Documents
 
-Install: [docs/INSTALL.md](docs/INSTALL.md). Moving a running single install to the framework plus this application:
+Deploy: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) (prerequisites, build, install, configure, start, verify, upgrade, roll back; Linux, Windows, macOS).
+Test: [docs/QA_GUIDE.md](docs/QA_GUIDE.md) (the suites, the drill, the golden figures, reporting a failure). Develop: [docs/IDE_GUIDE.md](docs/IDE_GUIDE.md)
+(IntelliJ IDEA, PyCharm, VS Code; the launchers in `run-configs/` and `drishti-banking.code-workspace`). Install, short form: [docs/INSTALL.md](docs/INSTALL.md). Moving a running single install to the framework plus this application:
 [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). Every setting the application brings: [docs/SETTINGS.md](docs/SETTINGS.md)
 (generated). The guides of the two modules are in `modules/banking/guides/`; the module's Help reaches the framework's Help at run time.
 

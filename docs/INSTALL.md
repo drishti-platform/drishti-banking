@@ -57,3 +57,7 @@ and the distribution files of this repository; the framework's own settings are 
 
 An install that has the banking module inside the one Drishti folder moves to this shape as described in
 [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md).
+
+## The full guides
+
+The step-by-step guide for every operating system is [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md); how QA tests the application is [QA_GUIDE.md](QA_GUIDE.md).
