@@ -124,7 +124,7 @@ def _resolve_root() -> Path:
                 link.symlink_to(target, target_is_directory=True)
             except (FileExistsError, FileNotFoundError):
                 pass
-    for name in ("config", "data"):
+    for name in ("config", "data", "docs"):
         link = root / name
         if (FW / name).exists() and not link.is_symlink():
             try:

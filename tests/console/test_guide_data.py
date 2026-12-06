@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import importlib.util
+import os
+from pathlib import Path
 
 import pytest
 
@@ -26,10 +28,37 @@ from conftest import CONSOLE
 ROOT = FW
 
 
+def _guide_root() -> Path:
+    """The one folder the framework's guide-data tool reads (it takes a single root): the merged test data of the two data roots, and the contract pages of both (``docs/contracts/packs``), made of links under target/; returns (the resolver's root, this folder)."""
+    from conftest import APP, _resolve_root, itlake
+
+    root = APP / "target" / "guide-root"
+    for sub in ("docs/contracts/packs", "data"):
+        (root / sub).mkdir(parents=True, exist_ok=True)
+
+    def link(at: Path, target: Path) -> None:
+        if not at.is_symlink() or at.resolve() != target.resolve():
+            try:
+                if at.is_symlink() or at.exists():
+                    at.unlink()
+                at.symlink_to(target)
+            except (FileExistsError, FileNotFoundError):         # pytest-xdist workers make it together
+                pass
+
+    base = _resolve_root()
+    for page in [*(FW / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "docs" / "contracts" / "packs").glob("*.md")]:
+        link(root / "docs" / "contracts" / "packs" / page.name, page)
+    link(root / "data" / "testdata", itlake.prepare(FW, Path(os.environ["APP_TEST_MODULES"]))[1])
+    return base, root
+
+
 def _tool():
     spec = importlib.util.spec_from_file_location("drishti_guide_data", ROOT / "tools" / "docs" / "guide_data.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    base, root = _guide_root()
+    mod.ROOT = base                                           # the resolver's root: where the contracts and guides of both repositories are
+    mod.TESTDATA, mod.CONTRACTS, mod.PACK_PAGES = root / "data" / "testdata", base / "config" / "packs", root / "docs" / "contracts" / "packs"
     return mod
 
 
@@ -38,7 +67,8 @@ def test_every_guide_data_section_is_current_and_in_its_contract():
     tool = _tool()
     assert tool.run(check=True) == 0, "stale or invalid: run python3 tools/docs/guide_data.py (the errors are on stderr)"
     ids = {g["id"] for g in tool.load()}
-    assert {"var", "exposure", "frtb-sa", "simm", "funds", "groupings", "pivot"} <= ids
+    # the framework's spec lists the framework guides only; the banking guides' data sections (var, exposure, frtb-sa, simm) have no spec since the split
+    assert {"funds", "groupings", "pivot"} <= ids
 
 
 @pytest.mark.static
@@ -61,8 +91,8 @@ def test_a_dataset_links_its_contract_and_its_example_and_copies_neither():
          "sample": "market-risk/scenario-pv/scenario-pv-*.tar"}]}
     block, problems = tool.build(guide, tool.contracts())
     assert not problems
-    assert "(../contracts/packs/market-risk.md#example-market-risk-scenario-pv)" in block
-    assert "(../../modules/banking/packs/market-risk/contracts/scenario-pv.contract.yaml)" in block
+    assert "(../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv)" in block
+    assert "(../packs/market-risk/contracts/scenario-pv.contract.yaml)" in block
     assert "```" not in block and "SCENARIO_PV_ID\":" not in block
 
 
