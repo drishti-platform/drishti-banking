@@ -4,7 +4,8 @@
 # The banking module's acceptance check, asked by the framework's `doctor --acceptance` when the server loaded this module (module resource
 # kind `acceptance`, read through the one resolver; the framework's own checks are in its config/acceptance). VAR BANK opened through the
 # console as a person types it, then its two figures as the screen asks for them, compared with the release's on the demo lake.
-# The same figures as config/acceptance.yaml (the goldens' list); they must not change in the move.
+# The one home of the application's golden figures: the checks above, the figures (stack-data) and the tests that prove them (tests, differences);
+# they must not change in the move.
 acceptance:
   checks:
     - name: VAR BANK
@@ -15,3 +16,16 @@ acceptance:
       expect:
         - {label: "VaR 99%", field: var, equals: 167372692}
         - {label: "ES 97.5%", field: es, equals: 210131972}
+  stack-data:
+    var: 167372692
+    expected-shortfall: 210131972
+  # the tests that prove them, every one in tests/it (the four of 29 and 30 September, CAD and most parts moved from the framework's
+  # modules-it with the rest, package P8); tests/test_acceptance.py checks that each is there
+  tests:
+    - PackagedVarGoldenTest
+    - PackagedVarGoldenSept29Test
+    - PackagedVarGoldenSept30Test
+    - RiskSideBySideTest
+    - RiskSideBySideCadTest
+    - RiskMaxPartsSideBySideTest
+  differences: 0

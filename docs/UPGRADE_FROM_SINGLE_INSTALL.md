@@ -127,7 +127,7 @@ python tools/drishti.py doctor --acceptance          # the acceptance run throug
 ```
 
 The acceptance run passes when it prints the two figures of the stack's data, **VaR 99% 167,372,692** and **expected shortfall 97.5% 210,131,972**, the figures
-the application's own goldens hold (`config/acceptance.yaml`). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
+the application's own goldens hold (`modules/banking/tests/banking.acceptance.yaml`). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
 **Admin -> Modules** and read `banking` and `trading-systems` on; open **Admin -> Engines** and read the two Drishti Risk engines on.
 If a figure differs, do not edit anything: go back (next section), then look at Health's lines for the module and the engine files.
 
