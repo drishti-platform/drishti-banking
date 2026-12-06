@@ -6,12 +6,17 @@
     python3 tools/app.py build  [--tests]               mvn package of the two modules against the framework's SDK repository (<framework>/sdk)
     python3 tools/app.py pack                           the two .dmod files in target/dmod, each packed against THE EXEC JAR it will run on
                                                         (<framework>/lib/drishti-server-<revision>-exec.jar), then the conformance checks
-    python3 tools/app.py install                        the .dmod files into <framework>/modules, the Risk engine JARs into <framework>/lib/engines, and
-                                                        the console part (install-console)
+    python3 tools/app.py install                        into the APPLICATION's folder (--app-home): the .dmod files in <app-home>/modules, the distribution,
+                                                        the Risk engine JARs in <app-home>/engines and the console part; and <settings folder>/banking.ini
+                                                        (the one file the application writes there; --envs or DRISHTI_ENVS). The framework folder is only read.
     python3 tools/app.py install-console                only the console part: console-plugin/banking (with its Elements library) into the plugin folder
                                                         (--console-plugins <folder>, else <this repo>/target/console-plugins); prints the one setting that names it
     python3 tools/app.py install-risk-engines           only the Risk engine JARs (the pin: drishti.risk.version of pom.xml, built at DRISHTI_RISK_HOME)
     python3 tools/app.py test                           tests/ (the start test: the framework install plus the banking .dmod files)
+
+The application's folder (--app-home, else DRISHTI_APP_HOME; absolute; never this repository's own folder and never inside the framework) is where
+`install` writes; start the application with `python tools/drishti.py --app banking start server` (the framework's tools read base.ini,
+banking.ini and secrets.ini of the settings folder). Removing the application is deleting its folder and banking.ini.
 
 The framework is a folder, a checkout built with `python tools/drishti.py build jar` and `build sdk --framework`, or an install: --framework,
 else DRISHTI_FRAMEWORK, else DRISHTI_HOME (one of them is required). The framework never names this application; this one is built on the revision in
@@ -174,9 +179,10 @@ def pack(a) -> int:
 
 
 def install_risk_engines(a) -> int:
-    """The pin: the two Drishti Risk engine JARs of drishti.risk.version into <home>/lib/engines (an older drishti-risk JAR there is replaced; a missing
+    """The pin: the two Drishti Risk engine JARs of drishti.risk.version into <app-home>/engines, the application's own folder (an older drishti-risk JAR there is replaced; a missing
     JAR stops it). Ported from the framework's packaging/dist (install-risk-engines)."""
     home, ver = fw_home(a), risk_pin()
+    out = app_home(a, home) / "engines"
     given = a.risk_home or os.environ.get("DRISHTI_RISK_HOME")
     if not given:
         die("name the built drishti-risk checkout: --risk-home or DRISHTI_RISK_HOME")
@@ -185,7 +191,6 @@ def install_risk_engines(a) -> int:
     missing = [str(j) for j in jars if not j.is_file()]
     if missing:
         die(f"Drishti Risk {ver} is not built at {risk} (missing {', '.join(missing)}): build it (cd java; ./mvnw package -DskipTests) or pass --risk-home / DRISHTI_RISK_HOME")
-    out = home / "lib" / "engines"
     out.mkdir(parents=True, exist_ok=True)
     for old in out.glob("drishti-risk-*.jar"):
         old.unlink()
@@ -202,10 +207,28 @@ PLUGIN_SRC = ROOT / "console-plugin" / PLUGIN_ID
 ELEMENTS_SRC = ROOT / "modules" / "banking" / "elements" / "drishti-risk"   # the domain Elements library: one source, placed under the plugin's static/
 
 
+def app_home(a, home: Path | None = None) -> Path:
+    """The application's folder (``--app-home``, else DRISHTI_APP_HOME): absolute, not this repository's own folder (its modules/ holds sources) and not
+    inside the framework folder (the framework is read only to the application's installer)."""
+    given = (getattr(a, "app_home", None) or os.environ.get("DRISHTI_APP_HOME") or "").strip()
+    if not given:
+        die("name the application's folder: --app-home <folder> or DRISHTI_APP_HOME (an absolute folder the install writes: modules, engines, distribution, console part)")
+    folder = Path(given).expanduser()
+    if not folder.is_absolute():
+        die(f"--app-home {given} is not an absolute path: name the folder in full")
+    folder = folder.resolve()
+    fw = home or framework.root()
+    if folder == ROOT or ROOT in folder.parents and not folder.is_relative_to(ROOT / "target"):
+        die(f"--app-home {folder} is inside this repository ({ROOT}), whose modules/ holds the sources: name another folder (or one under target/)")
+    if folder == fw or fw in folder.parents:
+        die(f"--app-home {folder} is the framework folder or inside it: the framework is read only to an application's install; name the application's own folder")
+    return folder
+
+
 def console_plugins_dir(a, home: Path) -> Path:
-    """The plugin folder the console's setting ``plugins.dirs`` names: --console-plugins, else this application's own folder target/console-plugins (explicit, shown)."""
+    """The plugin folder the console's setting ``plugins.dirs`` names: --console-plugins, else <app-home>/console-plugins (explicit, shown)."""
     named = getattr(a, "console_plugins", None)
-    return Path(named).expanduser().resolve() if named else ROOT / "target" / "console-plugins"
+    return Path(named).expanduser().resolve() if named else app_home(a, home) / "console-plugins"
 
 
 def install_console(a) -> int:
@@ -229,15 +252,43 @@ def install_console(a) -> int:
     return 0
 
 
+def layers(home: Path):
+    """The framework's settings layering (tools/settings_layers.py, the one implementation of ``--app`` and the layered files), imported from the framework."""
+    framework.reach()
+    try:
+        import settings_layers
+    except ImportError:
+        die(f"the framework {home} has no tools/settings_layers.py (the layered settings, module model MM04): build this application on a framework revision that has it")
+    return settings_layers
+
+
+def app_settings(a, home: Path, folder: Path) -> dict[str, str]:
+    """What the application's own settings file holds: its distribution and the whole list of module and engine folders (the framework's first), all absolute."""
+    return {"drishti.distribution": str(folder / "distribution" / "drishti.banking.yaml"),
+            "drishti.modules.home": f"{home / 'modules'},{folder / 'modules'}",
+            "drishti.engines.home": f"{home / 'lib' / 'engines'},{folder / 'engines'}"}
+
+
 def install(a) -> int:
+    """Installs into the application's folder and writes ``<settings folder>/banking.ini``; never writes the framework folder, ``base.ini`` or ``secrets.ini``."""
     home = fw_home(a)
+    folder = app_home(a, home)
+    lay = layers(home)
+    envs = Path(a.envs).expanduser() if getattr(a, "envs", None) else lay.envs_dir()
     if not sorted(DMODS.glob("*.dmod")):
         die("no packages in target/dmod: python3 tools/app.py pack")
-    if module_cli(home, "install", str(DMODS), "--into", str(home / "modules"), "--only", ",".join(MODULES)):
+    if module_cli(home, "install", str(DMODS), "--into", str(folder / "modules"), "--only", ",".join(MODULES)):
         return 1
+    (folder / "distribution").mkdir(parents=True, exist_ok=True)
+    for f in sorted((ROOT / "distribution").glob("*.yaml")):
+        shutil.copy2(f, folder / "distribution" / f.name)
     if install_risk_engines(a):
         return 1
-    return install_console(a)
+    if install_console(a):
+        return 1
+    ini = lay.write_app(PLUGIN_ID, app_settings(a, home, folder), envs=envs, modules=[PLUGIN_ID, *MODULES])
+    say(f"settings written: {ini}   (start with: python tools/drishti.py --app {PLUGIN_ID} start server; DRISHTI_ENVS={envs})")
+    return 0
 
 
 def test(a) -> int:
@@ -251,6 +302,8 @@ def test(a) -> int:
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--framework", help="the framework folder (a checkout or an install); else DRISHTI_FRAMEWORK or DRISHTI_HOME (one of them is required)")
+    p.add_argument("--app-home", help="the application's folder, where install writes (else DRISHTI_APP_HOME; one of them is required by install)")
+    p.add_argument("--envs", help="the settings folder install writes banking.ini into (else DRISHTI_ENVS)")
     p.add_argument("--maven-repo", help="Maven's local repository (else DRISHTI_LOCAL_MAVEN_REPO)")
     p.add_argument("--tail", help="a read-only second repository the build falls back to (-Dmaven.repo.local.tail)")
     p.add_argument("--offline", action="store_true")
