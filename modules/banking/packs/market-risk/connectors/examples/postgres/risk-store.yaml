@@ -17,7 +17,7 @@ plugin: jdbc
 description: risk-store read from postgres (the former application-postgres.yaml profile)
 settings:
   domain: risk
-  url: ${DRISHTI_PG_URL:jdbc:postgresql://localhost:5432/drishti}
+  url: ${DRISHTI_PG_URL}                      # e.g. the site's PostgreSQL JDBC URL
   user: ${DRISHTI_PG_USER:drishti}
   password: ${DRISHTI_PG_PASSWORD}
   table: risk.entities

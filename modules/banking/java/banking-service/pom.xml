@@ -93,11 +93,6 @@
                 <mkdir dir="${test.modules.home}"/>
                 <mkdir dir="${test.root}/config/packs"/>   <!-- the site's folders of a checkout (no pack of its own: the packs are the modules'), empty -->
                 <mkdir dir="${test.root}/config/engines"/>
-                <!-- the site's ui-kit: the framework's fragments and brand, then this application's own on top -->
-                <copy todir="${test.root}/config/ui-kit">
-                  <fileset dir="${drishti.framework}/config/ui-kit"/>
-                  <fileset dir="${maven.multiModuleProjectDirectory}/config/ui-kit"/>
-                </copy>
                 <symlink link="${test.modules.home}/banking" resource="${maven.multiModuleProjectDirectory}/modules/banking"/>
                 <symlink link="${test.modules.home}/trading-systems" resource="${maven.multiModuleProjectDirectory}/modules/trading-systems"/>
                 <symlink link="${test.modules.home}/market-data" resource="${drishti.framework}/modules/market-data"/>
@@ -139,7 +134,7 @@
             <drishti.framework>${drishti.framework}</drishti.framework>   <!-- the framework install: its site files some tests read (config/under-construction.yaml, distributions) -->
             <drishti.distributions-dir>${maven.multiModuleProjectDirectory}/distribution</drishti.distributions-dir>
             <drishti.framework.distributions>${drishti.framework}/config/distributions</drishti.framework.distributions>
-            <drishti.ui-kit.dir>${test.root}/config/ui-kit</drishti.ui-kit.dir>
+            <drishti.ui-kit.dir>${drishti.framework}/config/ui-kit</drishti.ui-kit.dir>
             <drishti.ui-kit.site-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/ui-kit</drishti.ui-kit.site-dir>
             <!-- the retired example packs stay loadable for the tests that use them as fixtures (finance, logistics…);
                  tests that name no packs keep finance, the fixture most of them were written against -->

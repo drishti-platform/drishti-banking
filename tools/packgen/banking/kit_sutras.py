@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """Sutra Next for generated Sutras (docs/guides/RACHANA_REFERENCE.md, open question 4): the generators write a panel as a use of a
-Drishti UI kit fragment (config/ui-kit/fragments) when one draws exactly that panel, and give every Sutra a generated doc:
+Drishti UI kit fragment (the framework's config/ui-kit/fragments) when one draws exactly that panel, and give every Sutra a generated doc:
 docstring (summary, description, params, examples, since) built from the taxonomy and the kind's metadata.
 
 A panel becomes a fragment use only when the fragment draws it exactly: the same kind, the same options, nothing the fragment
@@ -31,7 +31,12 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
-KIT = ROOT / "config" / "ui-kit" / "fragments"
+import sys  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402
+
+KIT = framework.root() / "config" / "ui-kit" / "fragments"      # the framework's UI kit: this application holds none
 SINCE = "2.7.0"
 SUMMARY_MAX = 120
 CURVE_TABLE = ("Tenor", "Instrument", "Quote", "Zero", "DF")

@@ -63,7 +63,9 @@ def hand_sutra(hand: str) -> pathlib.Path:
     return HAND.parents[1] / system / "sutras" / f"{name}.v1.sutra.yaml"
 
 
-KIT = ROOT / "config" / "ui-kit" / "fragments"
+import framework  # noqa: E402
+
+KIT = framework.root() / "config" / "ui-kit" / "fragments"      # the framework's UI kit: this application holds none
 WORK = ROOT / "data" / "tmp" / "sutragen-quality"
 BAR = 0.90
 

@@ -136,3 +136,18 @@ def _repository_of_both(root=None, connectors=None):
 
 
 resolved.repository = _repository_of_both
+
+# this application's modules are listed only when the server's about answer names its loaded modules (a server that does not say, an "older
+# server", shows the framework's shipped modules alone: a finance server never hosts banking's console part)
+_framework_listing = server_answers.shipped_listing
+
+
+def _listing(loaded) -> dict:
+    out = _framework_listing(loaded)
+    if loaded is None:
+        out = {**out, "modules": [m for m in out["modules"] if m["id"] not in ("banking", "trading-systems")]}
+        out["fingerprint"] = "shipped|" + ",".join(m["id"] for m in out["modules"])
+    return out
+
+
+server_answers.shipped_listing = _listing

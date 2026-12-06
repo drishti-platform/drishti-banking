@@ -108,11 +108,11 @@ def test_a_source_pack_adds_its_native_fields_section_to_the_trade_page(system):
 
 
 def test_the_distributions_name_the_new_modules_only():
-    risk = yaml.safe_load((ROOT / "config" / "distributions" / "drishti.risk.yaml").read_text(encoding="utf-8"))
+    risk = yaml.safe_load((Path(__file__).resolve().parents[2] / "distribution" / "drishti.risk.yaml").read_text(encoding="utf-8"))
     ids = [m["id"] for m in risk["modules"]]
     assert ids == ["banking", "market-data", "reference-data", "trading-systems"]
     for name in ("finance", "public-sector"):
-        d = yaml.safe_load((ROOT / "config" / "distributions" / f"drishti.{name}.yaml").read_text(encoding="utf-8"))
+        d = yaml.safe_load((__import__("framework").root() / "config" / "distributions" / f"drishti.{name}.yaml").read_text(encoding="utf-8"))
         assert not {"trading", "trading-systems", *(f"source-{s}" for s in SOURCES)} & {m["id"] for m in d.get("modules", []) if isinstance(m, dict)}
 
 

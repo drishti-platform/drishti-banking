@@ -68,7 +68,8 @@ The built lake's table checksums (G-data's second half) are compared in package 
 | `drishti-console/web/static/elements/drishti-risk` | `modules/banking/elements/drishti-risk` |
 | `data/testdata/{market-risk,trades,counterparty-risk}` | `testdata/...` |
 | `config/distributions/drishti.risk.yaml` | `distribution/drishti.risk.yaml` |
-| `config/modules/banking.yaml`, `config/homes/core/risk-controller.*`, `config/ui-kit/fragments/risk-links.*`, `config/connectors.examples/*/risk-store.yaml` | same |
+| `config/modules/banking.yaml`, `config/homes/core/risk-controller.*`, `config/connectors.examples/*/risk-store.yaml` | same |
+| `config/ui-kit/fragments/risk-links.*` | `modules/banking/ui-kit/fragments/` (packed in the package; the framework reads a module's `ui-kit/` through its module-resources resolver) |
 | `tools/packgen/{banking,var,ccr,sensitivity,trades}`, `tools/pvgen`, `tools/samplegen`, `tools/ccr`, `tools/loaders/mrloader` | same |
 | `tools/bench/{trades,var_bench,vargen,test_bench_trades}.py`, `tools/docs/{shots/_risk,_var,var,varskip; trading_products}.py`, `tools/testdata/edited/trade-*` | same |
 | `testing/drishti-modules-it` (pom, shapes, harness: PackagedServer, SideBySide, BehaviourDiff, RouteShapes, BootedPackages, ExposureHomesSideBySide; tests tagged banking or trading-systems) | `tests/it/` |

@@ -229,32 +229,13 @@ def install_console(a) -> int:
     return 0
 
 
-SITE_CONFIG_SRC = ROOT / "config"
-
-
-def install_site_config(a) -> int:
-    """Places this application's site files (config/: the module switch, the Risk controller home, the UI kit fragment ``risk-links``, the connector
-    examples) in the framework's <home>/config, beside the framework's own. The framework has one UI kit folder (``drishti.ui-kit.dir``, default
-    <config>/ui-kit) and no module key that adds a fragment to it, so a fragment the Sutras of this application use (``use: risk-links@1``) is
-    placed here, or the Sutras fail with DRS-2048 (no block). Files are copied over, none of the framework's is removed."""
-    home = fw_home(a)
-    n = 0
-    for src in sorted(p for p in SITE_CONFIG_SRC.rglob("*") if p.is_file() and "__pycache__" not in p.parts):
-        dest = home / "config" / src.relative_to(SITE_CONFIG_SRC)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
-        n += 1
-    say(f"site configuration: {n} file(s) of config/ placed in {home / 'config'}")
-    return 0
-
-
 def install(a) -> int:
     home = fw_home(a)
     if not sorted(DMODS.glob("*.dmod")):
         die("no packages in target/dmod: python3 tools/app.py pack")
     if module_cli(home, "install", str(DMODS), "--into", str(home / "modules"), "--only", ",".join(MODULES)):
         return 1
-    if install_risk_engines(a) or install_site_config(a):
+    if install_risk_engines(a):
         return 1
     return install_console(a)
 
