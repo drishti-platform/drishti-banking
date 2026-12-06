@@ -16,6 +16,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
 | [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |
 | [SETTINGS.md](SETTINGS.md) | every setting of the application, generated from its files (`python3 tools/settings_reference.py`) |
+| [plans/I9F_CARRY_IN.md](plans/I9F_CARRY_IN.md) | the open items carried from this release into the next, one row each: test id, cause, decision |
 
 ## Guides
 
