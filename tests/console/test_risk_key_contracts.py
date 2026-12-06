@@ -15,7 +15,7 @@
 """The key contract of the risk answers (docs/plans/I9A_ANALYSIS.md, section 6, T6; i9a lane T): ``contracts/risk_keys.yaml`` lists, per answer, the keys
 the pages, the command-line tools and the server-side readers read (section 2 of the analysis, by file), and, per reader file, the answer keys it reads.
 
-* (a) every key an answer lists is in the recorded shapes of that answer (testing/drishti-modules-it/src/test/resources/shapes/i7n/<family>/*.json,
+* (a) every key an answer lists is in the recorded shapes of that answer (tests/it/src/test/resources/shapes/i7n/<family>/*.json,
   the i8 packaged server's ``path=in-tree`` answers): a key a reader needs and no recorded answer carries is a mistake of the list;
 * (b) each reader file is scanned for answer-key reads: one that is not in its ``reads`` list is a *new read* and must be declared (add it to the
   file's list and to the answer's keys: the review sees it); a reader file of the risk pages that the list does not name fails too;
@@ -36,7 +36,7 @@ import yaml
 
 ROOT = FW
 CONTRACT = Path(__file__).resolve().parent / "contracts" / "risk_keys.yaml"
-SHAPES = ROOT / "testing" / "drishti-modules-it" / "src" / "test" / "resources" / "shapes" / "i7n"
+SHAPES = APP / "tests" / "it" / "src" / "test" / "resources" / "shapes" / "i7n"      # this repository's recorded answers
 JS = APP / "console-plugin" / "banking" / "static" / "js"
 #: the page scripts and the command-line tools that read the risk answers: every one is named in the contract
 RISK_PAGES = ("drishti_var-", "drishti_exposure-", "drishti_simm", "drishti_scenario-matrix")
@@ -78,7 +78,7 @@ def test_the_contract_names_every_risk_reader():
     pages = {p.name for p in JS.glob("drishti_*.js") if p.name.startswith(RISK_PAGES)}
     assert pages - named == set(), f"a risk page script the key contract does not name (add it to contracts/risk_keys.yaml): {sorted(pages - named)}"
     for r in named:
-        assert (JS / r).is_file() or (ROOT / r).is_file(), f"{r}: no such reader file"
+        assert (JS / r).is_file() or (APP / r).is_file(), f"{r}: no such reader file"
     for tool in ("modules/banking/cli/varcli.py", "modules/banking/cli/expcli.py", "modules/banking/cli/simmcli.py"):
         assert tool in named, tool
 
@@ -95,7 +95,7 @@ def test_every_listed_key_is_in_the_recorded_shapes(answer):
 @pytest.mark.parametrize("reader", sorted(load()["readers"]))
 def test_a_reader_reads_no_undeclared_answer_key(reader):
     r = load()["readers"][reader]
-    path = JS / reader if (JS / reader).is_file() else ROOT / reader
+    path = JS / reader if (JS / reader).is_file() else APP / reader
     got = scan(path, r.get("vars", []))
     new = sorted(got - set(r["reads"]) - set(r.get("ignore", [])))
     assert new == [], (f"{reader} reads answer keys the contract does not list: {new}. Declare them (the file's reads list in contracts/risk_keys.yaml and "
@@ -113,7 +113,7 @@ def write() -> None:
     """Rewrites each reader's ``reads`` from the scan (keeping ``vars``, ``ignore`` and the answers' keys)."""
     c = load()
     for reader, r in c["readers"].items():
-        path = JS / reader if (JS / reader).is_file() else ROOT / reader
+        path = JS / reader if (JS / reader).is_file() else APP / reader
         r["reads"] = sorted(scan(path, r.get("vars", [])) - set(r.get("ignore", [])))
     CONTRACT.write_text(HEADER + yaml.safe_dump(c, sort_keys=False, width=160))
 
