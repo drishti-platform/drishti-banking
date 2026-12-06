@@ -453,6 +453,8 @@ settings:                               # read as drishti.module.banking.<key> (
   - { key: simm.default-version, type: string, retired: drishti.simm.default-version, group: SIMM, meaning: "The SIMM version for a CSA naming none" }
   - { key: sensitivities.cache-minutes, type: int, retired: drishti.sensitivities.cache-minutes, group: Sensitivities, meaning: "How long a date's sensitivities stay in memory" }
   - { key: mr-cube.sbm-max-cells, type: int, retired: drishti.cube.mr.sbm-max-cells, group: MR cube, meaning: "The most cells whose FRTB-SA SBM one view computes" }
+  production-off:                       # switches a production server refuses (the framework's ProductionProfile reads them from here)
+  - { key: drishti.regulatory.synthetic-history, why: "synthetic demo VaR records would be published (var-official-synthetic) and read by the risk engine beside the official ones. Fix: remove DRISHTI_SYNTHETIC_HISTORY (production never seeds)" }
   gone:                                 # settings removed outright (no successor): a site that sets one stops the start
   - var.zero-copy
   - drishti.var.path                    # the env names DRISHTI_VAR_PATH / DRISHTI_EXPOSURE_PATH / DRISHTI_VAR_CONSUMERS_PATH / DRISHTI_VAR_ZERO_COPY bind to these
