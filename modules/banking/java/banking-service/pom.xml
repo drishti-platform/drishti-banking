@@ -85,7 +85,11 @@
             <goals><goal>run</goal></goals>
             <configuration>
               <target>
-                <delete dir="${test.root}"/>
+                <!-- the links themselves, never what they point at: a plain delete dir walks through the banking link into this module's
+                     own sources (and the framework's) when a build without clean finds the last run's test root -->
+                <delete includeemptydirs="true" removeNotFollowedSymlinks="true" quiet="true">
+                  <fileset dir="${test.root}" followsymlinks="false" defaultexcludes="false" erroronmissingdir="false"/>
+                </delete>
                 <mkdir dir="${test.modules.home}"/>
                 <mkdir dir="${test.root}/config/packs"/>   <!-- the site's folders of a checkout (no pack of its own: the packs are the modules'), empty -->
                 <mkdir dir="${test.root}/config/engines"/>
