@@ -33,7 +33,13 @@ python3 tools/app.py --framework <framework-folder> install
 3. `pack` writes the two `.dmod` files to `target/dmod`, each stamped with the exec jar it will run on, then runs the conformance checks of the
    packages beside the stock ones.
 4. `install` places the `.dmod` files in `<framework>/modules`, the Drishti Risk JARs in `<framework>/lib/engines` and the console part in the
-   console plugin folder (`--console-plugins <folder>`, else `<framework>/console/plugins`).
+   console plugin folder (`--console-plugins <folder>`, else `<this repo>/target/console-plugins`, the application's own folder).
+
+> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
+> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
+> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
+> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
+> own folders and never touches the framework install.
 
 The command prints one more thing to do: tell the console where its plugin folder is, with the setting `plugins.dirs` (an absolute folder,
 or one starting with `${drishti.home}`; the environment form is `DRISHTI_CONSOLE__PLUGINS__DIRS`). Then start the framework as usual

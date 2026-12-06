@@ -9,7 +9,7 @@
     python3 tools/app.py install                        the .dmod files into <framework>/modules, the Risk engine JARs into <framework>/lib/engines, and
                                                         the console part (install-console)
     python3 tools/app.py install-console                only the console part: console-plugin/banking (with its Elements library) into the plugin folder
-                                                        (--console-plugins <folder>, else <framework>/console/plugins); prints the one setting that names it
+                                                        (--console-plugins <folder>, else <this repo>/target/console-plugins); prints the one setting that names it
     python3 tools/app.py install-risk-engines           only the Risk engine JARs (the pin: drishti.risk.version of pom.xml, built at DRISHTI_RISK_HOME)
     python3 tools/app.py test                           tests/ (the start test: the framework install plus the banking .dmod files)
 
@@ -203,9 +203,9 @@ ELEMENTS_SRC = ROOT / "modules" / "banking" / "elements" / "drishti-risk"   # th
 
 
 def console_plugins_dir(a, home: Path) -> Path:
-    """The plugin folder the console's setting ``plugins.dirs`` names: --console-plugins, else <framework>/console/plugins (explicit, shown)."""
+    """The plugin folder the console's setting ``plugins.dirs`` names: --console-plugins, else this application's own folder target/console-plugins (explicit, shown)."""
     named = getattr(a, "console_plugins", None)
-    return Path(named).expanduser().resolve() if named else home / "console" / "plugins"
+    return Path(named).expanduser().resolve() if named else ROOT / "target" / "console-plugins"
 
 
 def install_console(a) -> int:
@@ -264,7 +264,7 @@ def parser() -> argparse.ArgumentParser:
     for n in ("install", "install-console", "install-risk-engines"):
         sp = sub.add_parser(n)
         if n != "install-risk-engines":
-            sp.add_argument("--console-plugins", help="the console plugin folder (its setting plugins.dirs); else <framework>/console/plugins")
+            sp.add_argument("--console-plugins", help="the console plugin folder (its setting plugins.dirs); else this application's target/console-plugins")
     t = sub.add_parser("test")
     t.add_argument("pytest_args", nargs="*")
     return p

@@ -32,7 +32,13 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 `DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
 its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
 
-Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line), select
+> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
+> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
+> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
+> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
+> own folders and never touches the framework install.
+
+Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line; the folder is `<app folder>/target/console-plugins`, `--console-plugins <folder>` changes it), select
 `distribution/drishti.banking.yaml` (`DRISHTI_DISTRIBUTION=<path>`), and start the framework as usual (`python tools/drishti.py start cluster`). To check it:
 `python tools/drishti.py doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
 

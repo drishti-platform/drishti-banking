@@ -84,12 +84,18 @@ packed against another jar is refused at start. Stop the framework before a buil
 ## 4. Install into a framework install
 
 ```
-python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <maven-repo> install --console-plugins <framework>/console/plugins
+python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <maven-repo> install --console-plugins <app>/target/console-plugins
 ```
 
 `install` runs three things you can also run alone: `install-risk-engines` (the two Drishti Risk engine JARs of the pin into `<framework>/lib/engines`; an
 older `drishti-risk-*.jar` is replaced, a missing JAR stops the command and names it), the two `.dmod` files into `<framework>/modules`, and
-`install-console` (`console-plugin/banking` with its Elements library into the plugin folder, `--console-plugins <folder>`, else `<framework>/console/plugins`).
+`install-console` (`console-plugin/banking` with its Elements library into the plugin folder, `--console-plugins <folder>`, else `<app>/target/console-plugins`, the application's own folder).
+
+> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
+> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
+> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
+> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
+> own folders and never touches the framework install.
 
 Check: `ls <framework>/modules` lists the framework's stock packages plus `banking-*.dmod` and `trading-systems-*.dmod`, and `ls <framework>/lib/engines` the Risk JARs.
 
@@ -103,7 +109,7 @@ The application brings its settings with it; you choose three things.
    ```yaml
    console:
      settings:
-       DRISHTI_CONSOLE__PLUGINS__DIRS: "<framework>/console/plugins"
+       DRISHTI_CONSOLE__PLUGINS__DIRS: "<app>/target/console-plugins"
    ```
 
 2. **The distribution.** Select `distribution/drishti.banking.yaml` of this repository (`DRISHTI_DISTRIBUTION=<app>/distribution/drishti.banking.yaml`): the brand,
@@ -175,7 +181,7 @@ The data folder is never touched by the application, so only the program is retu
 ```
 python3 tools/drishti.py stop cluster
 rm <framework>/modules/banking-*.dmod <framework>/modules/trading-systems-*.dmod          # Windows: del
-rm -r <framework>/console/plugins/banking                                                  # Windows: rmdir /s
+rm -r <app>/target/console-plugins/banking                                                  # Windows: rmdir /s
 ```
 
 Restore the previous `.dmod` files, the previous Risk JARs in `<framework>/lib/engines` and the previous `plugins.dirs` from your backup (or `git checkout` the

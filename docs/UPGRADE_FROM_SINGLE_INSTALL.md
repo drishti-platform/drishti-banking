@@ -161,7 +161,7 @@ repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `b
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> check
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> build
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> pack
-python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> install --console-plugins <install>/console/plugins
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> install --console-plugins <app>/target/console-plugins
 ```
 
 | Command | What it does |
@@ -171,7 +171,13 @@ python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-rep
 | `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks |
 | `install` | runs `install-risk-engines`, then the two `.dmod` files into `<install>/modules`, then `install-console` |
 | `install-risk-engines` | only the two Drishti Risk engine JARs of the pin into `<install>/lib/engines` (an older `drishti-risk-*.jar` is replaced); a missing JAR stops the command and names it |
-| `install-console` | only the console part: `console-plugin/banking` and its Elements library into the plugin folder |
+| `install-console` | only the console part: `console-plugin/banking` and its Elements library into the plugin folder (`--console-plugins <folder>`, default `<app>/target/console-plugins`) |
+
+> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
+> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
+> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
+> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
+> own folders and never touches the framework install.
 
 Run `pack` again after any change of the framework jar: a `.dmod` packed against another jar is refused at the start. After `install`,
 `ls <install>/modules` lists the four stock packages and `banking-*.dmod` and `trading-systems-*.dmod`.
@@ -185,7 +191,7 @@ variable. For the cluster file `deploy/stack/stack.yaml`:
 ```yaml
 console:
   settings:
-    DRISHTI_CONSOLE__PLUGINS__DIRS: "<install>/console/plugins"
+    DRISHTI_CONSOLE__PLUGINS__DIRS: "<app>/target/console-plugins"
 ```
 
 A root named here comes before the console's own `plugins/` folder, so the application's plugin wins on a name. A relative folder is refused with
@@ -232,7 +238,7 @@ server jar, the old packages, the old engines and your edits.
 ```
 python tools/drishti.py stop cluster
 git -C <install> checkout -f $(cat <backup>/old-revision.txt)          # -f: the files of the release and the restored site copies give way
-rm -rf <install>/modules <install>/console/plugins/banking <install>/lib/drishti-server-*-exec.jar <install>/lib/engines
+rm -rf <install>/modules <app>/target/console-plugins/banking <install>/lib/drishti-server-*-exec.jar <install>/lib/engines
 tar -C <install> -xzf <backup>/drishti-before-split.tgz modules lib     # the old packages, the old server jar, the old engines
 cp -a <backup>/site-edits/. <install>/                                   # your edits of tracked files, at their old paths
 ```
