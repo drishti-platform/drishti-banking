@@ -238,6 +238,12 @@ routes:
   sutra: counterparty-risk/cpty-mtm
   function: CPMTM
   title: Counterparty MtM totals (derived from the trade valuations)
+# the pages no menu of their own reaches, and the module's Admin tab (read by the framework while the module is on: console/plugin.yaml format 2)
+in-context:
+  /mcube: the market-risk cube (the word MCUBE and the Pivot's presets)
+  /var/statistics: the VaR explorer
+admin-pages:
+  - {id: scopes, label: Scopes, href: /admin/scopes, icon: diagram-3, desc: "Ad-hoc VaR scopes (baskets) saved by users: who owns them, who they are shared with, delete."}
 # The endpoints its pages call, through the console's API proxy at /m/banking/api/<path>, forwarded to /api/v1/risk/<path> as the person
 # (KERNEL_AND_MODULES.md section 9.5). Anything not listed is 404 at the console; the server applies its gates (module, function, permission,
 # audit) to what is. A page sends the server's own parameter names.
