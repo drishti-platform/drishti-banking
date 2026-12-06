@@ -51,6 +51,12 @@ os.environ["APP_TEST_MODULES"] = str(_modules_home)
 _key, _td, _ini = itlake.prepare(FW, _modules_home)
 var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--settings", str(_ini))
 
+# the servers the tests start: this application's own settings file (the distribution named by path, its two modules switched on) goes to every
+# JVM through the framework's launch helper (-Ddrishti.settings.file), so the framework's folders are written nowhere
+import java_launch  # noqa: E402
+
+java_launch._mod.set_settings(str(itlake.server_ini(_ini.parent)))
+
 # the application whose lane servers the framework's profiles start: banking (its system baskets seed, the VaR window of the var-all profile)
 import lane_profile  # noqa: E402
 
@@ -137,17 +143,3 @@ def _repository_of_both(root=None, connectors=None):
 
 resolved.repository = _repository_of_both
 
-# this application's modules are listed only when the server's about answer names its loaded modules (a server that does not say, an "older
-# server", shows the framework's shipped modules alone: a finance server never hosts banking's console part)
-_framework_listing = server_answers.shipped_listing
-
-
-def _listing(loaded) -> dict:
-    out = _framework_listing(loaded)
-    if loaded is None:
-        out = {**out, "modules": [m for m in out["modules"] if m["id"] not in ("banking", "trading-systems")]}
-        out["fingerprint"] = "shipped|" + ",".join(m["id"] for m in out["modules"])
-    return out
-
-
-server_answers.shipped_listing = _listing

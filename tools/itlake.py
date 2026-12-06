@@ -110,7 +110,20 @@ def prepare(fw: Path, modules_home: Path | None = None) -> tuple[str, Path, Path
     # the merged test data, naming the framework's home and this run's modules folder, handed to the lake build with --settings
     ini = base / "lake-settings.ini"
     ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={home.resolve().as_posix()}\n", encoding="utf-8")
+    server_ini(base)
     return key, td, ini
+
+
+def server_ini(base: Path) -> Path:
+    """``banking.ini``, this application's own settings file for the servers its tests start (the framework's launch helper gives every JVM
+    ``-Ddrishti.settings.file``): the distribution named by path (this repository's ``distribution/drishti.banking.yaml``) and the switches of the
+    application's two modules. Nothing is written into the framework's folders (no ``config/distributions``, no ``config/modules``)."""
+    ini = base / "banking.ini"
+    text = (f"drishti.distribution={(ROOT / 'distribution' / 'drishti.banking.yaml').as_posix()}\n"
+            "drishti.modules.banking.enabled=true\ndrishti.modules.trading-systems.enabled=true\n")
+    if not ini.is_file() or ini.read_text(encoding="utf-8") != text:
+        ini.write_text(text, encoding="utf-8")
+    return ini
 
 
 def main(argv: list[str] | None = None) -> int:
