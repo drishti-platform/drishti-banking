@@ -34,7 +34,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="needs Playwright (
 from test_live_tabs_browser import _free_port  # noqa: E402
 from test_workbench_browser import wait  # noqa: E402
 import engine_fakes  # noqa: E402
-from module_api_fake import host_banking
+from banking_host import host_banking
 
 COLS = [{"key": k, "title": t} for k, t in (("TRD", "Trade"), ("POS", "Position"), ("PORT", "System basket"), ("BOOK", "Book"),
                                             ("DESK", "Desk"), ("LL", "Limit letter"), ("CPTY", "Counterparty"))]

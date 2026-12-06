@@ -40,7 +40,7 @@ pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install
 from conftest import CONSOLE, FakeBackend  # noqa: E402
 from core.backend import BackendError  # noqa: E402
 import engine_fakes  # noqa: E402
-from module_api_fake import host_banking
+from banking_host import host_banking
 import select_helpers  # noqa: E402
 from test_live_tabs_browser import browser  # noqa: E402,F401 - the shared browser fixture
 from scratch_ports import worker_port  # noqa: E402

@@ -18,11 +18,11 @@ marked ``data-explain-link`` that it upgrades; VAR_GUIDE.md section 3.11): the V
 the VaR reports (a cell's lineage, the period-end tile), Home's VaR tile, the Sutra pages' VaR and ES the engine computed (a system
 basket, a position, a desk, a book, a legal entity), a BI visual of one VaR or ES, and the MR cube's figures. A new screen that shows
 VaR or ES is added here with its control; none draws an Explain link of its own."""
-from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
+from conftest import APP, FW  # the application and the framework folders (tests/console/conftest.py)
 import re
 from pathlib import Path
 
-CONSOLE = CONSOLE
+CONSOLE = FW / "drishti-console"
 JS = APP / "console-plugin" / "banking" / "static" / "js"
 
 #: (file, what it shows, the text that proves the one control is used there)

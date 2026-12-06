@@ -33,7 +33,7 @@ import time
 import pytest
 
 import engine_fakes
-from module_api_fake import host_banking
+from banking_host import host_banking
 from conftest import CONSOLE, FakeBackend
 
 sync_api = pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")

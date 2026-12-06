@@ -36,3 +36,22 @@ os.environ["DRISHTI_CONSOLE__PLUGINS__DIRS"] = PLUGIN_ROOT
 from core import modules as _modules  # noqa: E402
 
 _modules.configure(PLUGIN_ROOT)
+
+# the banking data: the framework's shared lake holds its stock datasets only, so the tests that read trades, market risk or counterparty risk
+# read the lake of the two data roots (tools/itlake.py: the framework's stock test data, then this application's testdata/), built once by the
+# framework's own lake build and kept in its lake cache; the framework's ``var_stack.shared_cache_folder`` is pointed at it
+import itlake  # noqa: E402
+import var_stack  # noqa: E402
+
+_modules_home = Path(os.environ.get("APP_TEST_MODULES") or FW / "modules")
+os.environ["APP_TEST_MODULES"] = str(_modules_home)
+_key, _td, _ini = itlake.prepare(FW, _modules_home)
+var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--settings", str(_ini))
+
+# the application whose lane servers the framework's profiles start: banking (its system baskets seed, the VaR window of the var-all profile)
+import lane_profile  # noqa: E402
+
+lane_profile.LANE_MODULE = "banking"
+lane_profile.WINDOW_ENV = "DRISHTI_MODULE_BANKING_VAR_WINDOW"
+lane_profile.BASKETS_ENV = "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED"
+lane_profile.SAME_AS_PROFILE = {*lane_profile.SAME_AS_PROFILE, lane_profile.BASKETS_ENV}

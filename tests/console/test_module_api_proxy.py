@@ -25,6 +25,7 @@ import yaml
 from core import module_api
 from core.auth import Identity
 from core.backend import BackendError
+from conftest import APP
 from module_api_fake import REPO, Calls, Upstream, host, module_folder
 
 PLUGIN = """format: 2
@@ -215,7 +216,7 @@ def test_a_module_with_a_bad_api_block_is_not_hosted(client, tmp_path, monkeypat
 
 
 # ---- banking: the declared endpoints -----------------------------------------------------------------------------------------------------
-BANKING = yaml.safe_load((REPO / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8"))["api"]
+BANKING = yaml.safe_load((APP / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8"))["api"]
 RISK = module_api.parse("banking", BANKING)
 
 
@@ -281,7 +282,7 @@ def test_banking_does_not_declare_what_its_pages_never_call(method, rest):
 def _controllers() -> list[tuple[str, re.Pattern]]:
     """Every mapping of banking's controllers: (method, full path from /api/v1 as a pattern), read from the Java sources."""
     out = []
-    for f in sorted((REPO / "modules" / "banking" / "java").rglob("*Controller.java")):
+    for f in sorted((APP / "modules" / "banking" / "java").rglob("*Controller.java")):
         text = f.read_text(encoding="utf-8")
         base = re.search(r'@RequestMapping\(\s*"([^"]*)"', text)
         base = base.group(1) if base else ""
@@ -291,7 +292,7 @@ def _controllers() -> list[tuple[str, re.Pattern]]:
     return out
 
 
-@pytest.mark.skipif(not (REPO / "modules" / "banking" / "java").is_dir(), reason="the module's sources are not here")
+@pytest.mark.skipif(not (APP / "modules" / "banking" / "java").is_dir(), reason="the module's sources are not here")
 def test_every_declared_line_is_an_endpoint_the_server_has():
     controllers = _controllers()
     assert len(controllers) > 80, "the controllers' mappings were not read"
@@ -304,7 +305,7 @@ def test_every_declared_line_is_an_endpoint_the_server_has():
 
 
 def test_banking_holds_a_report_period_and_a_narrative_to_their_grammar_and_size(client, backend, monkeypatch, tmp_path):
-    host(client.app, monkeypatch, tmp_path, REPO / "modules" / "banking")
+    host(client.app, monkeypatch, tmp_path, APP / "modules" / "banking")
     calls = Calls(backend, monkeypatch)
     ok = "/m/banking/api/var/reports/annual-report-var/runs/FY2026Q1"
     assert client.get(ok).status_code == 200 and client.get(ok.replace("FY2026Q1", "2026-01-01..2026-03-31")).status_code == 200

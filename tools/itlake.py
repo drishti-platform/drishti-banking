@@ -86,6 +86,33 @@ def merge(fw: Path, into: Path, root: Path = ROOT) -> Path:
     return into
 
 
+def prepare(fw: Path, modules_home: Path | None = None) -> tuple[str, Path, Path]:
+    """The two data roots made one: (the cache key of both repositories' sources, the merged test-data folder, the settings file the lake build is
+    handed). Sets DRISHTI_LAKE_HASH to the key (the framework's lake_cache reads it)."""
+    sys.path[:0] = [str(fw / "tools" / "drillkit"), str(fw / "tools")]
+    import lake_cache
+    fw_hash = os.environ.get("APP_TEST_FW_HASH") or os.environ.get(lake_cache.HASH_ENV) or lake_cache.source_hash(fw)
+    os.environ["APP_TEST_FW_HASH"] = fw_hash                    # a second call (a pytest-xdist worker) keys the same, not on the key set below
+    key = hashlib.sha256(f"{fw_hash}\n{app_hash()}".encode()).hexdigest()[:16]
+    os.environ[lake_cache.HASH_ENV] = key                       # the cache folder of both roots' sources (lake_cache reads it)
+    base = lake_cache.cache_root(fw) / key
+    base.mkdir(parents=True, exist_ok=True)
+    with open(base / "testdata.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        td = merge(fw, base / "testdata")
+    # the lake build resolves every dataset's pack through the framework's resolver: it must see this application's modules, so it boots the
+    # packages of the run's modules folder (the framework's stock packages and this repository's, written by tests/it's pre-integration step)
+    home = modules_home or Path(os.environ.get("DRISHTI_ITLAKE_MODULES") or ROOT / "tests" / "it" / "target" / "modules-home")
+    if not (home / "banking-1.0.0.dmod").is_file():
+        raise SystemExit(f"itlake: {home} holds no banking package: pack first (tools/app.py pack, then tests/it's pre-integration step), "
+                         "or name the folder with DRISHTI_ITLAKE_MODULES")
+    # a folder outside the framework's checkout is taken only from a settings file named on purpose (the framework's trust rule): one beside
+    # the merged test data, naming the framework's home and this run's modules folder, handed to the lake build with --settings
+    ini = base / "lake-settings.ini"
+    ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={home.resolve().as_posix()}\n", encoding="utf-8")
+    return key, td, ini
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--framework", required=True, help="the pinned framework checkout (its tools/drillkit/lake_cache.py builds the lake)")
@@ -96,26 +123,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("extra", nargs="*")
     a = ap.parse_args(argv)
     fw = Path(a.framework).expanduser().resolve()
-    sys.path[:0] = [str(fw / "tools" / "drillkit"), str(fw / "tools")]
+    _key, td, ini = prepare(fw)
     import lake_cache
-    fw_hash = os.environ.get(lake_cache.HASH_ENV) or lake_cache.source_hash(fw)
-    key = hashlib.sha256(f"{fw_hash}\n{app_hash()}".encode()).hexdigest()[:16]
-    os.environ[lake_cache.HASH_ENV] = key                       # the cache folder of both roots' sources (lake_cache reads it)
-    base = lake_cache.cache_root(fw) / key
-    base.mkdir(parents=True, exist_ok=True)
-    with open(base / "testdata.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
-        td = merge(fw, base / "testdata")
-    # the lake build resolves every dataset's pack through the framework's resolver: it must see this application's modules, so it boots the
-    # packages of the run's modules folder (the framework's stock packages and this repository's, written by tests/it's pre-integration step)
-    home = Path(os.environ.get("DRISHTI_ITLAKE_MODULES") or ROOT / "tests" / "it" / "target" / "modules-home")
-    if not (home / "banking-1.0.0.dmod").is_file():
-        raise SystemExit(f"itlake: {home} holds no banking package: pack first (tools/app.py pack, then tests/it's pre-integration step), "
-                         "or name the folder with DRISHTI_ITLAKE_MODULES")
-    # a folder outside the framework's checkout is taken only from a settings file named on purpose (the framework's trust rule): one beside
-    # the merged test data, naming the framework's home and this run's modules folder, handed to the lake build with --settings
-    ini = base / "lake-settings.ini"
-    ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={home.resolve().as_posix()}\n", encoding="utf-8")
     if a.merged_only:
         print(td)
         return 0

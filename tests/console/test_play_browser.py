@@ -33,7 +33,7 @@ from conftest import CONSOLE, FakeBackend  # noqa: E402
 from test_live_tabs_browser import browser  # noqa: E402,F401 - the shared browser fixture
 from select_helpers import choose, options, value  # <drishti-select>: drishti-inputs' Select
 import engine_fakes  # noqa: E402
-from module_api_fake import host_banking
+from banking_host import host_banking
 
 N, SHOWN, TOTAL = 509, 500, 560
 

@@ -37,7 +37,7 @@ from risk_elements import chart, chart_ready  # noqa: E402
 from test_live_tabs_browser import browser  # noqa: E402,F401 - the shared browser fixture
 from test_page_widths_browser import AUDIT  # noqa: E402
 import engine_fakes  # noqa: E402
-from module_api_fake import host_banking
+from banking_host import host_banking
 
 THEMES = ["terminal", "light", "wallstreet", "blue", "green", "crimson", "crimson-dark", "terminal-green", "terminal-crimson", "terminal-blue"]
 N, DAYS = 509, 20

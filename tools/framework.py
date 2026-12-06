@@ -18,8 +18,11 @@ SHARED = ("tools", "tools/launch", "tools/packgen/common", "tools/loaders/common
 
 
 def root() -> Path:
-    """The framework folder: DRISHTI_FRAMEWORK, else DRISHTI_HOME, else the sibling checkout ../drishti."""
-    return Path(os.environ.get("DRISHTI_FRAMEWORK") or os.environ.get("DRISHTI_HOME") or ROOT.parent / "drishti").expanduser().resolve()
+    """The framework folder: DRISHTI_FRAMEWORK, else DRISHTI_HOME, else the folder an earlier call held (the framework's console conftest drops every
+    DRISHTI_* setting of the caller, so a pytest-xdist worker would lose it), else the sibling checkout ../drishti."""
+    fw = Path(os.environ.get("DRISHTI_FRAMEWORK") or os.environ.get("DRISHTI_HOME") or os.environ.get("APP_TEST_FRAMEWORK") or ROOT.parent / "drishti").expanduser().resolve()
+    os.environ["APP_TEST_FRAMEWORK"] = str(fw)
+    return fw
 
 
 def reach() -> list[str]:

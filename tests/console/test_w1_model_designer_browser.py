@@ -15,13 +15,13 @@
 """Wave W1 of the model layer in Chromium (docs/architecture/ARCHITECTURE.md §28 › The model layer: the specification of wave W1, section 9), over the real server and console on scratch ports 18918 and
 17918 (security on, the trading and core packs, a small file lake of trades and desks): a pack-generated dataset is listed and browsable (grain,
 keys, meanings, time mode); a new model takes it and the desks, the pack reference is suggested and accepted in one click; a measure gets its default
-from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
-from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 from the column; a role restricted on trades but not on desks raises the safeguard beside the Security tab and is resolved with one click; the model is
 saved; a report started from it reads the model in its Fields pane; and the model query's answer equals the old dataset query over the same rows.
 
 Skipped when Playwright, Chromium or the built server jar is missing, or a scratch port is in use. Each pytest-xdist worker adds 100 to the ports (tests/scratch_ports.py)."""
 from __future__ import annotations
+
+from conftest import FW  # the framework folder (tests/console/conftest.py)
 
 import glob
 import json

@@ -35,7 +35,7 @@ import pytest
 
 from conftest import CONSOLE, FakeBackend
 import engine_fakes  # noqa: E402
-from module_api_fake import host_banking
+from banking_host import host_banking
 
 # ------------------------------------------------------------------------------------------------------------------ the inventory
 #: the page as served (terminal/var.html): (what it is, the text that must be in the page)

@@ -44,7 +44,8 @@ def test_the_json_routes_pass_a_busy_refusal_on_with_its_retry_after_and_words()
 
 
 def test_a_var_panel_gets_the_busy_refusal_with_retry_after(client, backend, monkeypatch, tmp_path):
-    from module_api_fake import Calls, host_banking
+    from banking_host import host_banking
+    from module_api_fake import Calls
     host_banking(client.app, monkeypatch, tmp_path)
     Calls(backend, monkeypatch, answer=lambda m, p: _busy("DRS-9502", "2026-10-01 cannot be opened just yet", "load", "20"))
     r = client.get("/m/banking/api/var/scope", params={"scope": "DESK:DESK-COMM", "asOf": "2026-10-01"})
