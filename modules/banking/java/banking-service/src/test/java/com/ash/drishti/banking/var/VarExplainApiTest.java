@@ -74,7 +74,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.security.roles.desk-y.kinds[0]=*", "drishti.security.roles.desk-y.raw=true",
-        "drishti.var.access.desk-y[MGMT~DESK-Y]=positions", "drishti.under-construction.file=../../../../config/under-construction.yaml",
+        "drishti.var.access.desk-y[MGMT~DESK-Y]=positions", "drishti.under-construction.file=${drishti.framework}/config/under-construction.yaml",
         "drishti.module.banking.var.threads=2", "drishti.var.tier.close-grace-seconds=0", "drishti.engines.mr-cube.enabled=true",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc

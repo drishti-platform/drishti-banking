@@ -176,7 +176,7 @@ def pytest_cmd(out: Path, part: str, targets: list[str]) -> list[str]:
 
 def maven_cmd(a, home: Path, part: str) -> list[str]:
     repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or sys.exit("[drill] name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO")
-    base = ["mvn", "-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}",
+    base = ["mvn", "-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.framework={home}",
             "-f", str(ROOT / "tests" / "it" / "pom.xml"), *(["clean"] if part == "goldens" else []), "verify"]   # it after goldens: the lane server of goldens may still hold its folder under target/ (reaped by its watchdog), and it is reused
     if a.tail:
         base.insert(6, f"-Dmaven.repo.local.tail={a.tail}")

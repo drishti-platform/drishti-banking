@@ -16,7 +16,7 @@
 -->
 <!-- The application's packaged-server tests (i9e P5): the VaR goldens, the risk side by sides, the route shapes and their harness (PackagedServer,
      SideBySide, BehaviourDiff), run against ONE pinned framework: the exec jar and the stock .dmod packages of the framework install
-     (-Ddrishti.home=<framework>, what tools/app.py passes), this application's two .dmod packages (target/dmod, made by tools/app.py pack
+     (-Ddrishti.framework=<framework>, what tools/app.py passes), this application's two .dmod packages (target/dmod, made by tools/app.py pack
      against that exec jar), Drishti Risk's engine JARs and a lake built from the framework's stock test data plus this repository's testdata/.
      Its test dependencies are the framework's, from the framework's SDK repository at the exact revision (mvn -s <framework>/sdk/settings.xml). -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -44,8 +44,8 @@
     <dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka-test</artifactId><scope>test</scope></dependency>
   </dependencies>
   <properties>
-    <!-- the pinned framework: a checkout built with `build jar` and `build sdk` (framework tier), or an install (tools/app.py passes -Ddrishti.home) -->
-    <drishti.framework>${drishti.home}</drishti.framework>
+    <!-- the pinned framework: a checkout built with `build jar` and `build sdk` (framework tier), or an install (tools/app.py passes -Ddrishti.framework; not -Ddrishti.home, which Maven would hand to every test JVM as the anchor of its relative paths) -->
+    <drishti.framework>${maven.multiModuleProjectDirectory}/../drishti</drishti.framework>
     <drishti.app.root>${project.basedir}/../..</drishti.app.root>
     <drishti.exec.jar>${drishti.framework}/lib/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
     <!-- Drishti Risk's engine JARs copied into each test server's lib/engines; empty: the framework install's lib/engines (tools/app.py install-risk-engines put the pinned ones there) -->
@@ -72,7 +72,7 @@
             <goals><goal>run</goal></goals>
             <configuration>
               <target>
-                <fail message="no ${drishti.exec.jar}: name the framework with -Ddrishti.home=&lt;framework&gt; (python3 tools/app.py does)">
+                <fail message="no ${drishti.exec.jar}: name the framework with -Ddrishti.framework=&lt;framework&gt; (python3 tools/app.py does)">
                   <condition><not><available file="${drishti.exec.jar}"/></not></condition>
                 </fail>
                 <fail message="no banking package in ${drishti.app.root}/target/dmod: python3 tools/app.py build and pack first">

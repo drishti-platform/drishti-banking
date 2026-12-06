@@ -39,7 +39,7 @@ import org.springframework.test.web.servlet.MvcResult;
  */
 @Tag("module")
 @Tag("module-banking")
-@SpringBootTest(properties = {"drishti.distribution=finance", "drishti.distributions-dir=../../../../config/distributions", "drishti.packs.dir=../../../../config/packs",
+@SpringBootTest(properties = {"drishti.distribution=finance", "drishti.distributions-dir=${drishti.framework.distributions}", "drishti.packs.dir=../../../../config/packs",
         "drishti.packs.enabled=default", "drishti.rachana.hot-reload=false", "drishti.sources.plugins.demo.enabled=false",
         "drishti.bi.dir=../../../../config/bi", "drishti.tables.root=../../../../config/tables", "drishti.bi.query.store-dir=${drishti.test.dir}/finance-bi-store/${random.uuid}",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/finance-${random.uuid}/identity.db"})

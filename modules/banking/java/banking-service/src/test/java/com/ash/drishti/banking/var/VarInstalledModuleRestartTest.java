@@ -58,8 +58,8 @@ class VarInstalledModuleRestartTest {
     @Test
     void varAnswersFromTheInstalledModuleAfterEachRestart() throws Exception {
         Path repo = TestDataBook.root();
-        install(repo.resolve("modules/market-data"), work, "drishti-market-data.jar");              // banking requires it
-        install(repo.resolve("modules/reference-data"), work);                                     // and these two (reference-data: packs only, no jar)
+        install(framework().resolve("modules/market-data"), work, "drishti-market-data.jar");              // banking requires it
+        install(framework().resolve("modules/reference-data"), work);                                     // and these two (reference-data: packs only, no jar)
         install(repo.resolve("modules/trading-systems"), work, "drishti-trading.jar");
         Path modules = install(repo.resolve("modules/banking"), work, "drishti-banking.jar", "drishti-compute-banking.jar");
         assertThat(modules.resolve("banking-1.0.0.dmod")).isRegularFile();
@@ -102,6 +102,11 @@ class VarInstalledModuleRestartTest {
     /** The settings as command-line arguments: they win over the test fork's system properties (drishti.packs.enabled, drishti.data.dir ...). */
     private static String[] args(Map<String, Object> props) {
         return props.entrySet().stream().map(e -> "--" + e.getKey() + "=" + e.getValue()).toArray(String[]::new);
+    }
+
+    /** The framework install the application builds against (its stock modules: market-data, reference-data), named by -Ddrishti.framework. */
+    static Path framework() {
+        return Path.of(System.getProperty("drishti.framework")).toAbsolutePath().normalize();
     }
 
     /**

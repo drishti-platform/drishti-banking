@@ -41,7 +41,7 @@ import org.springframework.core.env.ConfigurableEnvironment;
 @Tag("module-banking")
 class EnginePropertiesDumpTest {
 
-    static final Path REPO = Path.of(System.getProperty("drishti.modules.home", "../../../../modules")).toAbsolutePath().normalize().getParent();
+    static final Path REPO = Path.of(System.getProperty("drishti.modules.home", "../../../../modules")).toAbsolutePath().normalize().getParent();   // the test root: modules/ (this application and the stock ones) beside an empty config/
 
     /** Stops the application once its environment is ready: nothing else is built. */
     static final class Ready extends RuntimeException {

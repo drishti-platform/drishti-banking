@@ -74,6 +74,38 @@
         </executions>
       </plugin>
       <plugin>
+        <!-- the modules the tests serve (drishti.modules.home, source mode): this application's own two and the framework's stock modules they require
+             (banking requires market-data and reference-data; the packs the tests turn on come from external-data and news-and-events), linked, never copied -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>test-modules</id>
+            <phase>process-test-classes</phase>
+            <goals><goal>run</goal></goals>
+            <configuration>
+              <target>
+                <delete dir="${test.root}"/>
+                <mkdir dir="${test.modules.home}"/>
+                <mkdir dir="${test.root}/config/packs"/>   <!-- the site's folders of a checkout (no pack of its own: the packs are the modules'), empty -->
+                <mkdir dir="${test.root}/config/engines"/>
+                <!-- the site's ui-kit: the framework's fragments and brand, then this application's own on top -->
+                <copy todir="${test.root}/config/ui-kit">
+                  <fileset dir="${drishti.framework}/config/ui-kit"/>
+                  <fileset dir="${maven.multiModuleProjectDirectory}/config/ui-kit"/>
+                </copy>
+                <symlink link="${test.modules.home}/banking" resource="${maven.multiModuleProjectDirectory}/modules/banking"/>
+                <symlink link="${test.modules.home}/trading-systems" resource="${maven.multiModuleProjectDirectory}/modules/trading-systems"/>
+                <symlink link="${test.modules.home}/market-data" resource="${drishti.framework}/modules/market-data"/>
+                <symlink link="${test.modules.home}/reference-data" resource="${drishti.framework}/modules/reference-data"/>
+                <symlink link="${test.modules.home}/external-data" resource="${drishti.framework}/modules/external-data"/>
+                <symlink link="${test.modules.home}/news-and-events" resource="${drishti.framework}/modules/news-and-events"/>
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-surefire-plugin</artifactId>
         <configuration>
@@ -96,11 +128,14 @@
             <drishti.disk.min-free-gb>1</drishti.disk.min-free-gb>
             <drishti.disk.min-free-percent>1</drishti.disk.min-free-percent>
             <spring.test.context.cache.maxSize>4</spring.test.context.cache.maxSize>
-            <drishti.packs.dir>${project.basedir}/../../../../config/packs</drishti.packs.dir>
-            <drishti.modules.home>${project.basedir}/../../../../modules</drishti.modules.home>
+            <drishti.packs.dir>${test.root}/config/packs</drishti.packs.dir>
+            <drishti.modules.home>${test.modules.home}</drishti.modules.home>
             <!-- the tests serve the module SOURCES of this folder, whether or not a build left packages there (E1): source mode, read and not loaded -->
             <drishti.modules.sources>true</drishti.modules.sources>
-            <drishti.ui-kit.dir>${project.basedir}/../../../../config/ui-kit</drishti.ui-kit.dir>
+            <drishti.framework>${drishti.framework}</drishti.framework>   <!-- the framework install: its site files some tests read (config/under-construction.yaml, distributions) -->
+            <drishti.distributions-dir>${maven.multiModuleProjectDirectory}/distribution</drishti.distributions-dir>
+            <drishti.framework.distributions>${drishti.framework}/config/distributions</drishti.framework.distributions>
+            <drishti.ui-kit.dir>${test.root}/config/ui-kit</drishti.ui-kit.dir>
             <drishti.ui-kit.site-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/ui-kit</drishti.ui-kit.site-dir>
             <!-- the retired example packs stay loadable for the tests that use them as fixtures (finance, logistics…);
                  tests that name no packs keep finance, the fixture most of them were written against -->
@@ -118,6 +153,10 @@
     </plugins>
   </build>
   <properties>
+    <!-- the framework install the application builds against (tools/app.py passes -Ddrishti.framework: not -Ddrishti.home, which Maven hands to every test JVM as the anchor of its relative paths): its stock module sources are served to the tests beside this application's -->
+    <drishti.framework>${maven.multiModuleProjectDirectory}/../drishti</drishti.framework>
+    <test.root>${project.build.directory}/test-root</test.root>
+    <test.modules.home>${test.root}/modules</test.modules.home>
     <!-- Arrow's memory module (the official IPC writers, Arrow Flight) reads java.nio.Buffer.address -->
     <argLine>--add-opens=java.base/java.nio=ALL-UNNAMED</argLine>
   </properties>

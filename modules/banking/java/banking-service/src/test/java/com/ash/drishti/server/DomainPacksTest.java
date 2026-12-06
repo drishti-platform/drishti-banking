@@ -59,7 +59,7 @@ class DomainPacksTest {
         int opened = 0;
         for (String pack : com.ash.drishti.packs.PackPaths.enabled(environment).split(",")) {
             JsonNode manifest = new ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory()).readTree(
-                    Files.readString(com.ash.drishti.api.resolution.ConfigResolution.repository(Path.of(TestRoots.repo(), "config", "packs").toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml")));
+                    Files.readString(com.ash.drishti.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml")));
             for (JsonNode ex : manifest.path("console").path("examples")) {
                 String typed = ex.get(0).asText();
                 if (typed.startsWith("VAR ") || typed.startsWith("EXP ")) {
@@ -111,13 +111,15 @@ class DomainPacksTest {
     private static java.util.Set<String> lakeKinds() {
         try {
             java.util.Set<String> kinds = new java.util.HashSet<>();
-            JsonNode datasets = new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
-                    .readTree(Path.of(TestRoots.repo(), "data", "testdata", "testdata.yaml").toFile()).path("datasets");
-            datasets.forEach(d -> {
-                if (d.has("snapshot")) {
-                    kinds.add(d.path("kind").asText());
-                }
-            });
+            // the manifests of the framework's stock modules (its data/testdata) and of this application (testdata/)
+            for (Path manifest : java.util.List.of(Path.of(System.getProperty("drishti.framework"), "data", "testdata", "testdata.yaml"), Path.of(TestRoots.repo(), "testdata", "testdata.yaml"))) {
+                new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+                        .readTree(manifest.toFile()).path("datasets").forEach(d -> {
+                            if (d.has("snapshot")) {
+                                kinds.add(d.path("kind").asText());
+                            }
+                        });
+            }
             return kinds;
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
@@ -126,7 +128,7 @@ class DomainPacksTest {
 
     /** The pack's samples catalogue lists the kind, so this test's demo connector serves it (the VaR kinds keep reference samples only). */
     private static boolean demoServes(String pack, String kind) throws java.io.IOException {
-        for (JsonNode e : com.ash.drishti.common.PackSamples.catalogEntries(com.ash.drishti.api.resolution.ConfigResolution.repository(Path.of(TestRoots.repo(), "config", "packs").toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples"))) {   // catalog.jsonl
+        for (JsonNode e : com.ash.drishti.common.PackSamples.catalogEntries(com.ash.drishti.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples"))) {   // catalog.jsonl
             if (kind.equals(e.path("kind").asText())) {
                 return true;
             }

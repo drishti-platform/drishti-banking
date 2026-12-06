@@ -46,7 +46,7 @@ class VarHomeBacktestRefusalTest {
         when(engine.running()).thenReturn(true);
         when(svc.props()).thenReturn(mock(VarProperties.class));
         if (outcome instanceof RuntimeException e) {
-            when(engine.history(any(), any(), any(), any(), any())).thenThrow(e);
+            org.mockito.Mockito.doThrow(e).when(engine).history(any(), any(), any(), any(), any());   // doThrow: a second stubbing in one test must not call the first one's
         }
     }
 

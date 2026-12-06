@@ -142,7 +142,7 @@ framework's reactor is built or named by path. `mvn package` of the root compile
 - **Settings names**: the harness sets `DRISHTI_MODULE_BANKING_VAR_WINDOW` and `DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED` (the retired
   `DRISHTI_VAR_SCENARIO_WINDOW` / `DRISHTI_VAR_SYSTEM_BASKETS_SEED` refuse a packaged start); the framework's commit `652da28c64` (i9e/phase0) did the same
   and added the guard `tools/test_retired_settings_unset.py`.
-- **Run**: `python3 tools/drill.py --parts goldens,it --heavy` (or `mvn -s <framework>/sdk/settings.xml -Drevision=<rev> -Ddrishti.home=<framework>
+- **Run**: `python3 tools/drill.py --parts goldens,it --heavy` (or `mvn -s <framework>/sdk/settings.xml -Drevision=<rev> -Ddrishti.framework=<framework>
   -f tests/it/pom.xml verify -Dtest=PackagedVarGoldenTest,RiskSideBySideTest`).
 - **The code files changed in the re-pointing** (`PackagedServer`, `SideBySide`, `RouteShapes`, `ExposureHomesSideBySide`, `RiskSpeedCheckTest`,
   `SyntheticHistoryOnEngineTest`, `PackagedPackLifecycleTest`, `PreparedDateTest`, the pom) no longer match `checksums/moved-files.sha256`, which records

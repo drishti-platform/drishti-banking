@@ -106,7 +106,7 @@ def check(a) -> int:
 
 def maven_args(a, home: Path) -> list[str]:
     repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO (this tool never uses ~/.m2)")
-    args = ["-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.home={home}"]
+    args = ["-B", f"-Drevision={revision()}", "-s", str(home / "sdk" / "settings.xml"), f"-Dmaven.repo.local={repo}", f"-Ddrishti.framework={home}"]
     if a.tail:
         args.append(f"-Dmaven.repo.local.tail={a.tail}")
     if a.offline:

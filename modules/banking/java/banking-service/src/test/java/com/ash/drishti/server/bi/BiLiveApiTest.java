@@ -78,7 +78,7 @@ class BiLiveApiTest {
             for (String kind : List.of("tables/banking", "reports/banking")) {                   // a board is a report with board pages since 2.4.0 (R7)
                 Path to = com.ash.drishti.server.TestRun.root().resolve("bi-live-folder/" + kind);
                 Files.createDirectories(to);
-                try (var files = Files.list(Path.of(kind.startsWith("tables") ? "../../../../config/" + kind : "../../../../config/bi/" + kind))) {
+                try (var files = Files.list(Path.of(TestRoots.repo(), "modules", "banking", "bi", kind.substring(0, kind.indexOf('/'))))) {
                     for (Path f : files.filter(p -> p.getFileName().toString().contains("live") || p.getFileName().toString().startsWith("desk-wall")).toList()) {
                         Files.copy(f, to.resolve(f.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     }
@@ -322,7 +322,7 @@ class BiLiveApiTest {
     void aPerspectiveVisualOverTwoTablesAndAnUnknownAggregateAreRefused() throws Exception {
         String author = as("wes", "live-author");
         // the 2.1 copy keeps its Perspective pivot (config/bi has a matrix since 2.3.0, the browser computing nothing)
-        String yaml = Files.readString(Path.of(TestRoots.repo(), "kernel", "drishti-server", "src", "test", "resources", "bi", "samples", "reports", "live-trading-desk.report.yaml")).replace("aggregates: { trade.MTM: sum, trade.NOTIONAL: sum }",
+        String yaml = Files.readString(Path.of(TestRoots.module(), "src", "test", "resources", "bi", "samples", "reports", "live-trading-desk.report.yaml")).replace("aggregates: { trade.MTM: sum, trade.NOTIONAL: sum }",
                 "aggregates: { trade.MTM: total }");
         JsonNode r = ok(call("POST", "/api/v1/bi/reports/validate", author, json.writeValueAsString(Map.of("yaml", yaml))));
         assertThat(r.path("valid").asBoolean()).isFalse();

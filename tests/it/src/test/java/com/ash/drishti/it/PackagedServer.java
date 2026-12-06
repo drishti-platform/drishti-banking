@@ -59,7 +59,7 @@ final class PackagedServer implements AutoCloseable {
     private static Path framework() {
         String named = System.getProperty("drishti.framework", "").strip();
         if (named.isEmpty() || named.startsWith("${") || !Files.isDirectory(Path.of(named))) {
-            throw new IllegalStateException("no framework folder (-Ddrishti.framework='" + named + "'): run through tools/app.py, or mvn -Ddrishti.home=<framework>");
+            throw new IllegalStateException("no framework folder (-Ddrishti.framework='" + named + "'): run through tools/app.py, or mvn -Ddrishti.framework=<framework>");
         }
         return Path.of(named).toAbsolutePath().normalize();
     }

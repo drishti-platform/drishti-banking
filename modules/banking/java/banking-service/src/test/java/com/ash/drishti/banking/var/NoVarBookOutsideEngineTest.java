@@ -90,11 +90,11 @@ class NoVarBookOutsideEngineTest {
     static Path root() {
         Path p = Path.of(TestRoots.module()).toAbsolutePath();
         for (Path at = p; at != null; at = at.getParent()) {
-            if (Files.exists(at.resolve("mvnw")) && Files.isDirectory(at.resolve("modules/banking"))) {
+            if (Files.isDirectory(at.resolve(".mvn")) && Files.isDirectory(at.resolve("modules/banking"))) {
                 return at;
             }
         }
-        throw new IllegalStateException("no checkout root (mvnw and modules/banking) above " + p);
+        throw new IllegalStateException("no checkout root (.mvn and modules/banking) above " + p);
     }
 
     /** Every production Java file of the checkout that names VarBook, by its path from the root. */
