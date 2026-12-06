@@ -26,9 +26,9 @@ routers: [plugins.banking.routes.trading_routes, plugins.banking.routes.var_regu
           plugins.banking.routes.smat_routes, plugins.banking.routes.frtb_routes, plugins.banking.routes.simm_routes,
           plugins.banking.routes.play_routes, plugins.banking.routes.exposure_routes, plugins.banking.routes.mcube_routes]
 # files that fill the core's hooks on import (core/plugins.py): the Build home's types, the landings' figures
-registers: [plugins.banking.build_types, plugins.banking.routes.trading_routes, plugins.banking.console_hooks]
+registers: [plugins.banking.build_types, plugins.banking.routes.trading_routes, plugins.banking.console_hooks, plugins.banking.describe_trades]
 # its other Python modules (the core imports none of them: tests/test_module_boundaries.py)
-code: [plugins.banking.console_hooks, plugins.banking.risk_api]
+code: [plugins.banking.console_hooks, plugins.banking.risk_api, plugins.banking.describe_trades]
 
 # its engines and command words are the module's manifest's, in the server's installation answer (modules[].features and words; the
 # engines' words, pages, menus, Help, tiles and lenses are the engine catalogue's): this file keeps no copy

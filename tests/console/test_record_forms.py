@@ -21,8 +21,11 @@ import re
 
 import pytest
 
+from core import plugins
 from core import describe, designer, designer_forms
 from core.backend import BackendError
+
+plugins.load()                                    # the banking module's Describe vocabulary registers on import
 
 
 def _panel(client, p, embed=False) -> str:
