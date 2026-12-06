@@ -392,6 +392,13 @@ def demo_sets(inputs: Inputs, limit: int = DEMO_TRADES) -> list[str]:
     return sorted(out)
 
 
+def lake_demo(testdata: Path, out: Path, dates: list[str], last: str, mode: str) -> str:
+    """The framework's lake demo calls this for the exposure run's datasets (testdata.yaml ``generated:``; tools/itlake.py names it):
+    ``mode`` demo (the demo's 9,500 trades) or ten-thousand (the local 10,000); members live on the lake's last date."""
+    n_sets, n_trades, _ = write_demo(testdata, out, dates, last, MAX_TRADES if mode == "ten-thousand" else DEMO_TRADES)
+    return f"{n_sets} netting sets, {n_trades:,} trades"
+
+
 def write_demo(testdata: Path, out: Path, dates: list[str], live_on: str | None = None, limit: int = DEMO_TRADES) -> tuple[int, int, list[dict]]:
     """The demo run (``demo_sets``, the committed run's paths and grid) as test-data files under ``out``: (sets, trades, entries).
     tools/lake/demo.py loads it in place of the committed run, so the demo lake has exposure for most counterparties; nothing of it is

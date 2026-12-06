@@ -26,6 +26,15 @@ ROOT = Path(__file__).resolve().parents[1]
 APP_SOURCES = ("testdata", "modules/*/packs", "modules/*/module.yaml", "modules/*/data", "tools/itlake.py")
 
 
+#: the exposure run is generated for the demo (lake demo --exposure demo or ten-thousand) from the committed netting sets and CSAs by this
+#: repository's generator; --exposure committed (the tests' shared lake) loads the committed run. The framework's lake build runs what the
+#: test data names (testdata.yaml generated: {by, call}); the paths are absolute because the merged folder lives in the lake cache.
+GENERATED_FOLDERS = ("counterparty-risk/simulation-run", "counterparty-risk/exposure-path")
+GENERATED = {"by": str(ROOT / "tools" / "packgen" / "ccr" / "make_ccr_data.py"), "call": "lake_demo"}
+#: lake demo --with-real (LOCAL ONLY): real trade extracts added to a local lake by this repository's builder
+LOCAL_EXTRAS = {"by": str(ROOT / "tools" / "packgen" / "trades" / "real_extras.py"), "call": "build"}
+
+
 def app_hash(root: Path = ROOT) -> str:
     """This repository's part of the key: the index's blob ids of its lake inputs and the content of every one edited or added."""
     def git(*a: str) -> str:
@@ -48,7 +57,8 @@ def merged_doc(fw_doc: dict, app_doc: dict, mine: list[str]) -> dict:
         if fw_doc.get(k) != app_doc.get(k):
             raise SystemExit(f"itlake: the framework's and this application's testdata.yaml differ in {k}: the two data roots are not one test data")
     theirs = [d for d in fw_doc.get("datasets", []) if (d.get("folder") or "").split("/")[0] not in mine]
-    return {**fw_doc, "datasets": theirs + list(app_doc.get("datasets", []))}
+    ours = [({**d, "generated": GENERATED} if d.get("folder") in GENERATED_FOLDERS else d) for d in app_doc.get("datasets", [])]
+    return {**fw_doc, "datasets": theirs + ours, "local-extras": LOCAL_EXTRAS}
 
 
 def merge(fw: Path, into: Path, root: Path = ROOT) -> Path:
@@ -96,6 +106,16 @@ def main(argv: list[str] | None = None) -> int:
     with open(base / "testdata.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         td = merge(fw, base / "testdata")
+    # the lake build resolves every dataset's pack through the framework's resolver: it must see this application's modules, so it boots the
+    # packages of the run's modules folder (the framework's stock packages and this repository's, written by tests/it's pre-integration step)
+    home = Path(os.environ.get("DRISHTI_ITLAKE_MODULES") or ROOT / "tests" / "it" / "target" / "modules-home")
+    if not (home / "banking-1.0.0.dmod").is_file():
+        raise SystemExit(f"itlake: {home} holds no banking package: pack first (tools/app.py pack, then tests/it's pre-integration step), "
+                         "or name the folder with DRISHTI_ITLAKE_MODULES")
+    # a folder outside the framework's checkout is taken only from a settings file named on purpose (the framework's trust rule): one beside
+    # the merged test data, naming the framework's home and this run's modules folder, handed to the lake build with --settings
+    ini = base / "lake-settings.ini"
+    ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={home.resolve().as_posix()}\n", encoding="utf-8")
     if a.merged_only:
         print(td)
         return 0
@@ -104,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
         only, as_of, extra = "", lane_profile.AS_OF, tuple(lane_profile.EXTRA)
     else:
         only, as_of, extra = a.only, a.as_of, tuple(a.extra)
-    folder = lake_cache.demo_lake(only, as_of, (*extra, "--testdata", str(td)), root=fw, python=sys.executable)
+    folder = lake_cache.demo_lake(only, as_of, (*extra, "--testdata", str(td), "--settings", str(ini)), root=fw, python=sys.executable)
     print(folder)
     return 0
 
