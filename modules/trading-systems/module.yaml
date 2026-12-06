@@ -112,6 +112,15 @@ blotters:
   folder: blotters
   list:
   - trade
+settings:                               # no settings of its own; the module ids it retired (moved from the framework's RetiredModules): a site that still
+  retired-modules:                      # switches one stops the start, naming what to switch instead
+  - { id: trading, use: "the module trading-systems (the pack trading is in it)" }
+  - { id: source-endur, use: "the pack endur of the module trading-systems (switch the pack in Admin -> Artifacts)" }
+  - { id: source-calypso, use: "the pack calypso of the module trading-systems (switch the pack in Admin -> Artifacts)" }
+  - { id: source-murex, use: "the pack murex of the module trading-systems (switch the pack in Admin -> Artifacts)" }
+  - { id: source-wss, use: "the pack wss of the module trading-systems (switch the pack in Admin -> Artifacts)" }
+  - { id: source-swapone, use: "the pack swapone of the module trading-systems (switch the pack in Admin -> Artifacts)" }
+  - { id: source-ici, use: "the pack ici of the module trading-systems (switch the pack in Admin -> Artifacts)" }
 parts:
   feeds: {class: feed, contains: [live-sets]}       # the listener: one runner per placement (KERNEL_AND_MODULES.md section 4.11.2)
   console: {class: light, contains: [console-bundle, help]}

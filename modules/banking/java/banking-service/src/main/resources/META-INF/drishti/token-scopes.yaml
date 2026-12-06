@@ -28,6 +28,27 @@ read-posts:
   - /api/v1/risk/exposure/predeal        # the pre-deal check (EXPOSURE_GUIDE.md section 18.9) for the caller: computed, audited, stores nothing else
   - /api/v1/risk/var/what-if             # VaR before and after hypothetical trades (VAR_GUIDE.md section 8.5) for the caller: computed by the Python engine, stores nothing
 # write scopes a token may be given (risk:write also keeps the core's sandboxes and cancellations, as it always did)
+# The person-only writes (joined to drishti.security.token-never while banking is on; moved from the framework's application.yaml):
+# a person in the console, never a token, whatever its scopes.
+never:
+  - "POST /api/v1/risk/var/reload"              # reloading the VaR vectors: an administrator in the console
+  - "POST /api/v1/risk/var/official"            # running the official end-of-day VaR capture: an administrator in the console
+  - "POST /api/v1/risk/var/official/synthetic-history"   # seeding a demo server's synthetic official records: an administrator
+  - "POST /api/v1/risk/var/reports/*/runs/*/narrative"  # a report's maker writes the narrative as a person, never a token
+  - "POST /api/v1/approvals/var-report/**"          # a report's maker, checker and approver sign as people (the Approvals queue), never a token
+  - "POST /api/v1/risk/var/stress-window/proposals"      # proposing a stress window is a governance step a person takes
+  - "POST /api/v1/approvals/stress-window/**"       # approving or rejecting one, by a second person
+  - "POST /api/v1/risk/var/intraday/streams/*/apply"   # applying a PV topic's waiting window now: an administrator in the console
+  # VaR shards (docs/architecture/DATA_ARCHITECTURE.md section 14). /partial is one member's call to another, signed with the cluster key
+  # and made as the caller (their on-behalf-of token; the owner applies their rights again): like /compute/peer/**, never a token's.
+  # It reads data but is no read POST for a token, which would only add a door to the members' channel. /shards/drain takes a member's
+  # shards away before it stops: an administrator (console, drishti.py var shards --drain, a task's stop hook signed in as one), never
+  # a token, like /var/reload.
+  - "POST /api/v1/risk/var/partial"
+  - "POST /api/v1/risk/var/partials"            # many sets of one shard in one call: the same channel as /partial
+  - "POST /api/v1/risk/var/shards/drain"
+  - "POST /api/v1/risk/exposure/reload"         # reloading the exposure paths: an administrator in the console
+  - "POST /api/v1/risk/exposure/official"       # running the official end-of-day exposure capture: an administrator in the console
 scopes:
   "risk:write":
     description: "Save, share and delete your VaR baskets, capture VaR and exposure results, keep your what-if sandboxes and cancel your own computations (VAR_GUIDE.md, EXPOSURE_GUIDE.md, DATA_ARCHITECTURE.md). Your own items only (an administrator's token may also delete anyone's basket, as its user may); the bank's data is never changed."
