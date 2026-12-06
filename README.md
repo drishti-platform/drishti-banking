@@ -14,10 +14,32 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-**State: package P5 of the i9e banking extraction** (`~/drishti-bench-scratch/plans/banking-extraction.md`): the repository has its files, history and
-build (`python3 tools/app.py build|pack|install|test`, against one exact framework revision, `.mvn/maven.config`), and its goldens: `tests/it` (a module
-of the root pom) runs the VaR golden and the risk side by sides on the framework install's exec jar with this repository's packages, over a lake of the
-framework's stock test data plus `testdata/` (`python3 tools/drill.py --parts goldens,it`; MIGRATION.md, P5). G-app is green with 0 differences.
+Version 1.0.0, for Drishti framework i9e (`v2.9.11.i_9e`) and Drishti Risk 0.2.3.
+
+## Install, build, run, test
+
+You need a built Drishti framework folder at the revision named in `.mvn/maven.config`, the JDK and Maven it names, Python 3, and the two Drishti Risk
+engine JARs of the pin (`drishti.risk.version` in `pom.xml`). Nothing is installed for you: the tools check and print the command to run.
+
+```
+python3 tools/app.py --framework <framework-folder> check        # the pin, the framework's SDK and exec jar
+python3 tools/app.py --framework <framework-folder> build        # both modules against the framework's SDK
+python3 tools/app.py --framework <framework-folder> pack         # the two .dmod files, stamped with that exec jar
+python3 tools/app.py --framework <framework-folder> install      # modules, Risk engine JARs, console part
+```
+
+Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line), select
+`distribution/drishti.banking.yaml`, and start the framework as usual (`python tools/drishti.py start cluster`). To check it:
+`python tools/drishti.py doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
+
+```
+python3 tools/app.py --framework <framework-folder> test           # the start test: the framework install plus the two .dmod files
+python3 tools/drill.py --framework <framework-folder> --list       # the application's own proof set, in parts (goldens, side by sides, it)
+```
+
+An application release is source: the `.dmod` files are packed on the install against that install's exec jar, never shipped pre-packed. Moving a
+running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). What changed in this release:
+[CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Layout
 
@@ -34,8 +56,7 @@ framework's stock test data plus `testdata/` (`python3 tools/drill.py --parts go
 | `docs/` | install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
 | `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
 
-History of every moved code, config, test and document file is kept (rewritten with `git filter-repo` from the framework branch `i9e/genomics-out`);
-the three test-data folders (157 MB) start from one import commit; the framework's history stays their record.
+History of every moved code, config, test and document file is kept; the three test-data folders (157 MB, synthetic) start from one import commit.
 
 ## Documents
 

@@ -1,0 +1,19 @@
+<!--
+  Project Drishti · Any data. Any domain. One grammar.
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
+-->
+
+# Changelog
+
+## 1.0.0 (for Drishti framework i9e, `v2.9.11.i_9e`; Drishti Risk 0.2.3)
+
+- First release as its own repository. The banking and trading-systems modules, the console plugin, the Drishti Risk pin, the Banking distribution
+  (`drishti.banking.yaml`, with `drishti.risk.yaml`), the banking guides, lenses, mock-ups and test data moved out of the Drishti framework, which is
+  now domain-free. The history of every moved code, config, test and document file is kept.
+- `tools/app.py` builds, packs, installs and tests the application against one exact framework revision (`.mvn/maven.config`); a `.dmod` is packed
+  against the exec jar of the install it runs on.
+- `tools/drill.py`: the application's proof set (build, pack, install, start, goldens, risk side by sides, tests) in parts, with a resumable journal.
+- `config/acceptance.yaml` holds the golden figures: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972, unchanged by the move.
+- `docs/UPGRADE_FROM_SINGLE_INSTALL.md`: moving a running single install (backup, framework upgrade, application install, `plugins.dirs`, the upgrade
+  report, verification, roll back).
+- The VaR settings take the module's keys (`DRISHTI_MODULE_BANKING_VAR_*`); the `DRISHTI_VAR_*` variables are retired.
