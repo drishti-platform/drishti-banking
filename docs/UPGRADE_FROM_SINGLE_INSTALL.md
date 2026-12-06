@@ -69,9 +69,9 @@ while read -r f; do mkdir -p "<backup>/site-edits/$(dirname "$f")"; cp -p "<inst
 
 ```
 git -C <install> fetch --tags
-git -C <install> diff --name-only --diff-filter=D HEAD <framework-revision> | sort > <backup>/removed.txt
-sort <backup>/edited.txt | comm -12 - <backup>/removed.txt > <backup>/edited-and-removed.txt      # the edits that belong to the application now
-sort <backup>/edited.txt | comm -23 - <backup>/removed.txt > <backup>/edited-and-kept.txt         # the edits of files the release still has
+git -C <install> diff --name-only --diff-filter=D HEAD <framework-revision> | LC_ALL=C sort > <backup>/removed.txt
+LC_ALL=C sort <backup>/edited.txt | LC_ALL=C comm -12 - <backup>/removed.txt > <backup>/edited-and-removed.txt      # the edits that belong to the application now
+LC_ALL=C sort <backup>/edited.txt | LC_ALL=C comm -23 - <backup>/removed.txt > <backup>/edited-and-kept.txt         # the edits of files the release still has
 xargs -a <backup>/edited-and-kept.txt -r git -C <install> diff HEAD -- > <backup>/edited-and-kept.patch   # empty when none
 ```
 
@@ -104,6 +104,26 @@ old build's packages in place, and a package built for another jar is refused at
 rm -f <install>/modules/*.dmod <install>/modules/first-party.yaml
 rm -f <install>/lib/drishti-server-*-exec.jar                        # one server jar only (the old one is in the backup)
 ```
+
+**3.6a Have the pinned products in the Maven repository, and the platform engines built.** The framework build is offline: it takes Drishti Tools, Rachana,
+Drishti Lake and the engine API from the Maven repository of the user who runs it (`~/.m2/repository`, or the one that user's `settings.xml` names), at the versions
+`<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.engine.version`). An install that moved from an
+older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
+release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.4**), in this order, from a checkout of the tag; every command writes the
+Maven repository of the user running it:
+
+```
+git -C <drishti-lake> checkout v0.9.4 && (cd <drishti-lake>/java && ./mvnw -q install -DskipTests)        # lake-bom, lake-api, ...: 0.9.4
+git -C <drishti-tools> checkout <tools tag> && (cd <drishti-tools>/java && ./mvnw -q install -DskipTests)    # only when the pin moved
+git -C <drishti-rachana> checkout <rachana tag> && (cd <drishti-rachana>/java && ./mvnw -q install -DskipTests)
+git -C <drishti-engine> checkout <engine tag> && (cd <drishti-engine>/java && ./mvnw -q install -DskipTests)
+git -C <drishti-engines> checkout <engines tag> && (cd <drishti-engines>/java && ./mvnw -q package -DskipTests)    # the four platform engine JARs: copied, never a dependency
+```
+
+Each checkout is a clone of the product's repository at its tag (`https://github.com/drishti-platform/<product>.git`) or the source bundle of the release. `build all`
+copies the four platform engine JARs from the built `drishti-engines` checkout that sits **beside `<install>`** (`<install>/../drishti-engines`); a checkout elsewhere
+is named with `-Ddrishti.engines.home=<folder>`, and without one the build stops and says where it looked. Check before step 3.6:
+`ls ~/.m2/repository/com/ash/lake/lake-bom/0.9.4/lake-bom-0.9.4.pom` (or the same path in the repository the build uses) and `ls <install>/../drishti-engines/java/engine-*/target/*.jar`.
 
 **3.6 Build the framework: the jar, the four stock modules and the SDK.**
 
