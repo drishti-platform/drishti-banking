@@ -75,7 +75,7 @@ class SystemBasketGoldenTest {
         repo = TestDataBook.root();
         sums = new ParallelSums(4, 4096);
         book = TestDataBook.build(repo, sums);
-        limits = TestDataBook.limits(repo.resolve("data/testdata/market-risk"), "PORTFOLIO");
+        limits = TestDataBook.limits(repo.resolve("testdata/market-risk"), "PORTFOLIO");
     }
 
     @AfterAll

@@ -47,7 +47,7 @@ The built lake's table checksums (G-data's second half) are compared in package 
 | `modules/trading-systems` | 503 | 13.3 MB |
 | `run-configs` | 1 | 0.0 MB |
 | `testdata` | 1215 | 160.4 MB |
-| `tests/connectors` | 66 | 0.0 MB |
+| `testing/connectors` | 66 | 0.0 MB |
 | `tests/console` | 169 | 6.7 MB |
 | `tests/it` | 225 | 1.2 MB |
 | `tests/server` | 116 | 1.1 MB |
@@ -72,7 +72,7 @@ The built lake's table checksums (G-data's second half) are compared in package 
 | `tools/packgen/{banking,var,ccr,sensitivity,trades}`, `tools/pvgen`, `tools/samplegen`, `tools/ccr`, `tools/loaders/mrloader` | same |
 | `tools/bench/{trades,var_bench,vargen,test_bench_trades}.py`, `tools/docs/{shots/_risk,_var,var,varskip; trading_products}.py`, `tools/testdata/edited/trade-*` | same |
 | `testing/drishti-modules-it` (pom, shapes, harness: PackagedServer, SideBySide, BehaviourDiff, RouteShapes, BootedPackages, ExposureHomesSideBySide; tests tagged banking or trading-systems) | `tests/it/` |
-| `testing/connectors/{var-*,mr-cube-off,exposure-*,hierarchy-column-missing,recent-store-api,trading-sutra-next-equivalence}` | `tests/connectors/` |
+| `testing/connectors/{var-*,mr-cube-off,exposure-*,hierarchy-column-missing,recent-store-api,trading-sutra-next-equivalence}` | `testing/connectors/` |
 | `kernel/drishti-server` tests tagged banking or trading-systems | `tests/server/`; the tagged tests of other framework projects (`kernel/*`, `plugins`, `compute`, `deploy`) under `tests/server/other/<framework path>` |
 | `drishti-console/tests` tagged files, risk helpers, snapshots, answers, contracts, shadow sutras | `tests/console/` |
 | `tools/**` tests tagged banking or trading-systems | `tests/tools/` |

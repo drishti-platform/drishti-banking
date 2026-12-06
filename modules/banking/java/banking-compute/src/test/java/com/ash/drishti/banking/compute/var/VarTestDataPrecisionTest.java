@@ -42,7 +42,7 @@ import org.junit.jupiter.api.io.TempDir;
  * The float32 hot copy on the committed test data (VAR_GUIDE.md sections 26 and 22: 9,572 live trades of 2026-09-30 in 7,984 positions,
  * 8,233 sent as P&amp;L vectors and 1,339 as scenario PVs in their own currency, converted to USD here as the server's intake does
  * (ScenarioFx.pnlFromPv with the supplied scenario FX); the
- * market-risk pack's position rules, the 88 hierarchy nodes), read straight from {@code data/testdata/market-risk/}: the same date built
+ * market-risk pack's position rules, the 88 hierarchy nodes), read straight from {@code testdata/market-risk/}: the same date built
  * on the heap (float64, as the lake holds it) and through its hot file. Every node's VaR and ES are the same to the cent (float64
  * aggregates); every position's, every book's minus a trade, every counterparty's and a set of baskets are within the stated
  * tolerance: <b>1 USD and 1e-7 of the VaR</b>, under the proven bound 2^-24 x the date's gross P&amp;L of the worst scenario. The
@@ -61,11 +61,11 @@ class VarTestDataPrecisionTest {
 
     static Path root() {
         Path p = Path.of(TestRoots.module());
-        while (p != null && !Files.isDirectory(p.resolve("data/testdata/market-risk/scenario-pv"))) {
+        while (p != null && !Files.isDirectory(p.resolve("testdata/market-risk/scenario-pv"))) {
             p = p.getParent();
         }
         if (p == null) {
-            throw new IllegalStateException("the committed test data (data/testdata/market-risk) is not above " + Path.of(TestRoots.module()));
+            throw new IllegalStateException("the committed test data (testdata/market-risk) is not above " + Path.of(TestRoots.module()));
         }
         return p;
     }
@@ -81,7 +81,7 @@ class VarTestDataPrecisionTest {
     }
 
     /**
-     * The business date these tests read: the newest of the committed VaR dates (data/testdata holds three, 2026-09-28 to 2026-09-30, each
+     * The business date these tests read: the newest of the committed VaR dates (testdata holds three, 2026-09-28 to 2026-09-30, each
      * date in files of its own: a dated file, or the date folder of a tar; drishti-testkit FeedFiles reads both).
      */
     static final String DATE = "2026-09-30";
@@ -202,7 +202,7 @@ class VarTestDataPrecisionTest {
     @SuppressWarnings("unchecked")
     static void load() throws IOException {
         Path repo = root();
-        Path data = repo.resolve("data/testdata/market-risk");
+        Path data = repo.resolve("testdata/market-risk");
         Map<String, Object> pack = new ObjectMapper(new YAMLFactory()).readValue(repo.resolve("modules/banking/packs/market-risk/pack.yaml").toFile(), Map.class);
         PositionRules rules = PositionRules.of((Map<?, ?>) pack.get("positions"));
         List<LocalDate> scen = new ArrayList<>();

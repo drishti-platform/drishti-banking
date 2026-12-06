@@ -75,7 +75,7 @@ class VarGoldenMatrixTest {
         assertThat(baskets.seed(seed, "test", null)).as("seeded").isEqualTo(28);
         try (ParallelSums sums = new ParallelSums(4, 4096)) {
             for (String date : DATES) {
-                Map<String, Double> limits = TestDataBook.limits(repo.resolve("data/testdata/market-risk"), "PORTFOLIO", date);
+                Map<String, Double> limits = TestDataBook.limits(repo.resolve("testdata/market-risk"), "PORTFOLIO", date);
                 Map<String, VarDate.Portfolio> defs = new TreeMap<>(baskets.portfolios(LocalDate.parse(date), limits));
                 assertThat(defs).as(date + " baskets").hasSize(28);
                 for (Map.Entry<Integer, TestDataBook.Book> e : TestDataBook.books(repo, sums, date, 509, 250).entrySet()) {

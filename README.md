@@ -52,7 +52,7 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples, `acceptance.yaml` (the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
-| `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `tests/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
+| `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
 | `docs/` | install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
 | `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
 

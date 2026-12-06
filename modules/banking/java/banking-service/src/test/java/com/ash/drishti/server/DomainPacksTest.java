@@ -102,12 +102,12 @@ class DomainPacksTest {
     @Test
     void aCounterpartyLinksToItsEconomyAndItsAgreementInOtherPacks() {
         ViewModel v = pipeline.view(commands.require("CPTY CP-NORTHBRIDGE"));
-        // the economy is public data served from its lake (data/testdata, demo off: its pages are proved over the lake in drishti-modules-it);
+        // the economy is public data served from its lake (testdata, demo off: its pages are proved over the lake in drishti-modules-it);
         // here the demo's samples keep a few reference rows, so the link must be offered, and its target is not read
         assertThat(links(v)).filteredOn(l -> l.link() != null && "economy".equals(l.link().kind())).isNotEmpty();
     }
 
-    /** The kinds whose data is a public-data snapshot in data/testdata (served from their lake, not from the pack's samples): read from the manifest, not listed. */
+    /** The kinds whose data is a public-data snapshot in testdata (served from their lake, not from the pack's samples): read from the manifest, not listed. */
     private static java.util.Set<String> lakeKinds() {
         try {
             java.util.Set<String> kinds = new java.util.HashSet<>();

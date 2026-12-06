@@ -1,0 +1,185 @@
+# Project Drishti · Any data. Any domain. One grammar.
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY AND CONFIDENTIAL.
+#
+# This file is the confidential and proprietary property of Ashutosh Sinha.
+# Unauthorised copying, use, modification, distribution or disclosure of this
+# file, via any medium, is strictly prohibited except with the express prior
+# written permission of the copyright holder.
+#
+# See the LICENSE file in the root of this repository for the full terms.
+
+# Finance · capital markets pack for Drishti.
+pack: finance
+version: 1.0.0
+code: FIN             # typed alone, opens this pack's overview
+title: Finance · capital markets
+description: >-
+  Trades (interest rate swaps, FX swaps, listed futures and more), netting sets, CSAs, master agreements,
+  curves, credit limits, clearing accounts and books (and a book P&L derived from the trades), with the four reference Sutras, finance vocabulary for
+  inference, and live sample data behind the mockups.
+kinds: [trade, netting-set, csa, agreement, curve, counterparty, credit-limit, clearing-account, contract-spec, index, fx-spot, book, fixing, book-pnl]
+sutras: sutras
+formats: config/formats.yaml
+semantics: config/semantics.yaml
+samples: samples
+mnemonics:                      # <MNEMONIC> <ID> <GO>
+  TRD:  { kind: trade, label: Trade }
+  NSET: { kind: netting-set, label: Netting set }
+  CSA:  { kind: csa, label: Credit support annex }
+  AGR:  { kind: agreement, label: Master agreement }
+  CRV:  { kind: curve, label: Curve }
+  CPTY: { kind: counterparty, label: Counterparty }
+  LIM:  { kind: credit-limit, label: Credit limit }
+  CLR:  { kind: clearing-account, label: Clearing account }
+  SPEC: { kind: contract-spec, label: Contract specification }
+  IDX:  { kind: index, label: Rate index }
+  FXS:  { kind: fx-spot, label: FX spot }
+  BOOK: { kind: book, label: Book }
+  FIX:  { kind: fixing, label: Rate fixings (feed file) }
+  BPNL: { kind: book-pnl, label: Book P&L (derived from trades) }
+graph:
+  id-patterns:                  # identifiers whose kind is not stated
+    - { pattern: "^(IRS|FXS|CFT|XCS|SWPT)-\\d+$", kind: trade }
+    - { pattern: "^NS-", kind: netting-set }
+    - { pattern: "^CSA-", kind: csa }
+    - { pattern: "^ISDA-", kind: agreement }
+    - { pattern: "^CP-", kind: counterparty }
+    - { pattern: "^LIM-", kind: credit-limit }
+    - { pattern: "^CLR-", kind: clearing-account }
+  fields:                       # document field -> linked entity
+    nettingSet:      { kind: netting-set, label: Netting set }
+    agreement:       { kind: agreement, label: Agreement }
+    csa:             { kind: csa, label: CSA }
+    creditLimit:     { kind: credit-limit, label: Credit limit }
+    discountCurve:   { kind: curve, label: Discount curve }
+    discountCurves:  { kind: curve, label: Discount curve }
+    forwardCurve:    { kind: curve, label: Forward curve }
+    index:           { kind: index, label: Index }
+    spot:            { kind: fx-spot, label: Spot }
+    clearingAccount: { kind: clearing-account, label: Clearing account }
+    contractSpec:    { kind: contract-spec, label: Contract spec }
+    book:            { kind: book, label: Book }
+    tradeIds:        { kind: trade, label: Trade }
+  impact:                       # F8: what depends on an entity
+    follow: [nettingSet, creditLimit]          # roll dependents up into their netting sets and limits
+    measures: { trade: "$.mtm", netting-set: "$.netMtm", credit-limit: "$.limit" }
+    formats:  { trade: signed0, netting-set: signed0, credit-limit: compact }
+  badges:                       # kind -> Rachana-EL over the linked document
+    netting-set: "'EE ' + fmt($.eePeak, 'compact')"
+    csa: "'threshold ' + $.threshold"
+    curve: "$.status"
+    fx-spot: "$.status"
+    credit-limit: "fmt($.limit, 'compact')"
+    clearing-account: "'IM limit ' + fmt($.imLimit, 'pct0')"
+    contract-spec: "$.exchange"
+connectors:                     # history for the business-date picker (build it with tools/samplegen/lake.py --domain finance)
+  finance-lake:
+    plugin: delta
+    enabled: ${DRISHTI_LAKE_ENABLED:true}
+    settings: { root: "${DRISHTI_DELTA_ROOT:${drishti.data.dir}/delta/demo}", domain: finance, lookback-days: 10, layout: { trade: { search: true }, netting-set: { search: true }, csa: { search: true }, agreement: { search: true }, curve: { search: true }, counterparty: { search: true }, credit-limit: { search: true }, clearing-account: { search: true }, contract-spec: { search: true }, index: { search: true }, fx-spot: { search: true }, book: { search: true }, fixing: { search: true } } }
+  book-totals:                  # a derived kind: computed from the trades, wherever they come from (see BUILD_GUIDE.md)
+    plugin: derived
+    kinds: [book-pnl]
+    settings:
+      refresh: 30s              # recomputed at most this often per business date
+      book-pnl:
+        from: trade             # the kind it is built from
+        group-by: $.book        # one book-pnl per book
+        id-field: book          # the key, in the field `book` (a link to the book)
+        members: tradeIds       # the member trades, as links
+        fields:
+          tradeCount: count
+          mtm: sum $.mtm
+          dv01: sum $.dv01
+          largestNotional: max $.notional
+          worstMtm: min $.mtm
+          currencies: distinct $.currency
+        rows:                   # one row per member trade, for the Sutra's table
+          trade: $.tradeId
+          product: $.product
+          currency: $.currency
+          notional: $.notional
+          mtm: $.mtm
+routes:
+  book-pnl: book-totals
+pivot:                          # a Pivot tab on search results and pick lists of these kinds (USER_GUIDE.md, The Pivot tab)
+  trade:
+    fields: [book, desk, productType, currency, maturityTenor, counterparty.name, nettingSet, notional, mtm, risk.dv01]
+    rows: [book]
+    columns: [currency]
+    values: [{ field: mtm, agg: sum }]
+    filters: [productType]
+form:                          # FORM finance: the search form of each kind (see the form: section of the pack developer guide)
+  trade:
+    - { path: tradeId, label: Trade id, type: id, group: Identity, order: 1, help: "One or many: paste a list; MX-2* is any id starting MX-2." }
+    - { path: productType, label: Product type, type: enum, group: Product, order: 2 }
+    - { path: direction, type: enum, group: Product, order: 3 }
+    - { path: book, type: enum, group: Where, order: 4 }
+    - { path: desk, type: enum, group: Where, order: 5 }
+    - { path: mtm, label: MTM, type: amount, operators: [">", "<", between, "="], group: Money, order: 6, help: "Amounts take k, m and bn: 250k, 1.5m." }
+    - { path: tradeDate, type: date, group: Dates, order: 7 }
+  counterparty:
+    - { path: counterpartyId, label: Counterparty id, type: id, group: Identity }
+    - { path: name, type: text, group: Identity }
+    - { path: country, type: enum, group: Profile }
+    - { path: status, type: enum, group: Profile }
+    - { path: onboarded, type: date, group: Profile }
+  netting-set:
+    - { path: nettingSetId, label: Netting set id, type: id }
+    - { path: netMtm, label: Net MTM, type: amount }
+    - { path: limit, type: amount }
+    - { path: utilisation, type: number, help: "A share of the limit: 0.8 is 80%." }
+  credit-limit:
+    - { path: limitId, label: Limit id, type: id }
+    - { path: status, type: enum }
+    - { path: limit, type: amount }
+    - { path: utilisation, type: number }
+    - { path: reviewDue, type: date }
+roles:                         # calc: may use Calc, Python in the browser (docs/guides/USER_GUIDE.md)
+  trader: { kinds: [trade, curve, fx-spot, index, book, contract-spec, clearing-account, counterparty, fixing, book-pnl], calc: true }
+  risk:   { kinds: ["*"], raw: true, calc: true }
+alerts:                         # suggested alert rules, offered per kind
+  - { kind: netting-set, name: "PFE near limit", when: "$.utilisation > 0.8", severity: warn, message: "${$.nettingSetId}: utilisation ${fmt($.utilisation, 'pct0')} of limit" }
+  - { kind: netting-set, name: "Net MTM below −1.5m", when: "$.netMtm < -1500000", severity: warn, message: "${$.nettingSetId}: net MTM ${fmt($.netMtm, 'signed0')}" }
+  - { kind: trade, name: "MTM below −450k", when: "$.mtm < -450000", severity: warn, message: "${$.tradeId}: MTM ${fmt($.mtm, 'signed0')}" }
+  - { kind: trade, name: "Variation margin above 100k today", when: "$.margin.variationMarginToday > 100000", severity: info, message: "${$.tradeId}: VM today ${fmt($.margin.variationMarginToday, 'signed0')}" }
+console:                        # read by the console
+  examples:
+    - ["TRD IRS-48213", "Interest rate swap · legs, cashflows, SOFR curve, DV01"]
+    - ["TRD FXS-20931", "FX swap · near and far legs, forward points"]
+    - ["TRD CFT-77120", "Commodity future · settlements and variation margin"]
+    - ["NSET NS-NORTH-01", "Netting set · exposure profile, member trades, CSA"]
+    - ["TRD IRS-47102", "A trade with no Sutra · laid out by inference alone"]
+    - ["CRV USD-SOFR", "A curve · inferred"]
+    - ["FIX SOFR-HISTORY", "A feed file (JSON Lines) · inferred"]
+    - ["BPNL RATES-NY-3", "A derived kind · a book's P&L summed from its trades"]
+  workspaces: config/workspaces.yaml
+  help: config/help.yaml
+  monitors:
+    Credit watch: [ { kind: netting-set, id: NS-NORTH-01 }, { kind: netting-set, id: NS-HARB-02 }, { kind: trade, id: IRS-48213 }, { kind: trade, id: FXS-20931 }, { kind: trade, id: CFT-77120 } ]
+python:                         # Calc on this pack's kinds (Alt+C on a view); snippets here and in python/*.py
+  enabled: true
+  snippets:
+    - title: MTM under parallel rate moves
+      description: The swap's MTM after parallel moves of -100 to +100 bp from its DV01, and DV01 by tenor.
+      kinds: [trade]
+      code: |
+        import pandas as pd
+
+        mtm, dv01 = view.doc["mtm"], view.doc["risk"]["dv01"]
+        moves = pd.DataFrame({"shift_bp": [-100, -50, -25, -10, 0, 10, 25, 50, 100]})
+        moves["mtm"] = mtm + moves["shift_bp"] * dv01      # DV01: the change in value for +1 bp
+        show(moves, title=f"{view.id}: MTM {mtm:,.0f}, DV01 {dv01:,.0f} per bp")
+        chart(moves, kind="line", x="shift_bp", y="mtm", title="MTM after a parallel move (bp)")
+        chart(pd.DataFrame(view.doc.get("dv01ByTenor") or []), kind="bar", x="tenor", y="dv01", title="DV01 by tenor")
+    - title: Member trades, summed from the screen
+      description: The netting set's member trades as a DataFrame (view.tables), MTM by product, and the largest positions.
+      kinds: [netting-set]
+      code: |
+        trades = view.tables["Member trades"]          # the panel, as you see it, as a DataFrame
+        show(trades.groupby("Product", as_index=False)["MTM (USD)"].sum(), title="MTM by product")
+        show(trades.sort_values("MTM (USD)").head(5).reset_index(drop=True), title="Five most negative positions")

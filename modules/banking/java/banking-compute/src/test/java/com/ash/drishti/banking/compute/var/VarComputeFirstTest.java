@@ -59,7 +59,7 @@ class VarComputeFirstTest {
     @SuppressWarnings("unchecked")
     static void load() throws IOException {
         Path repo = VarTestDataPrecisionTest.root();
-        data = repo.resolve("data/testdata/market-risk");
+        data = repo.resolve("testdata/market-risk");
         Map<String, Object> pack = new ObjectMapper(new YAMLFactory()).readValue(repo.resolve("modules/banking/packs/market-risk/pack.yaml").toFile(), Map.class);
         rules = PositionRules.of((Map<?, ?>) pack.get("positions"));
         scen = dates(false);

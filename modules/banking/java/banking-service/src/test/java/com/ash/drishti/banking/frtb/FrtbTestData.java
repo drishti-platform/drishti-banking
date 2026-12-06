@@ -31,7 +31,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
-/** The committed demo sensitivities and factor dictionary (data/testdata/market-risk/) read as a connector would serve them. */
+/** The committed demo sensitivities and factor dictionary (testdata/market-risk/) read as a connector would serve them. */
 final class FrtbTestData {
 
     private static final ObjectMapper JSON = new ObjectMapper();
@@ -41,12 +41,12 @@ final class FrtbTestData {
 
     static Path root() {
         Path p = Path.of(TestRoots.repo());
-        return Files.isDirectory(p.resolve("data/testdata")) ? p : Path.of(TestRoots.module(), ".");
+        return Files.isDirectory(p.resolve("testdata")) ? p : Path.of(TestRoots.module(), ".");
     }
 
     static List<DataNode> read(String kind) {
         return CACHE.computeIfAbsent(kind, k -> {
-            Path dir = root().resolve("data/testdata/market-risk").resolve(k);
+            Path dir = root().resolve("testdata/market-risk").resolve(k);
             List<DataNode> out = new ArrayList<>();
             if (!Files.isDirectory(dir)) {
                 return null;

@@ -34,8 +34,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.zip.GZIPInputStream;
 
 /**
- * The committed demo data read as connectors would serve them: the sensitivities and the dictionary (data/testdata/market-risk/), the
- * netting sets, CSAs and stored SIMM figures (data/testdata/counterparty-risk/, the snapshot then the day files), and the TOY parameter
+ * The committed demo data read as connectors would serve them: the sensitivities and the dictionary (testdata/market-risk/), the
+ * netting sets, CSAs and stored SIMM figures (testdata/counterparty-risk/, the snapshot then the day files), and the TOY parameter
  * file of drishti-compute's tests (round illustrative numbers, not ISDA's).
  */
 final class SimmTestData {
@@ -49,7 +49,7 @@ final class SimmTestData {
 
     static Path root() {
         Path p = Path.of(TestRoots.repo());
-        return Files.isDirectory(p.resolve("data/testdata")) ? p : Path.of(TestRoots.module(), ".");
+        return Files.isDirectory(p.resolve("testdata")) ? p : Path.of(TestRoots.module(), ".");
     }
 
     /** The toy parameter folder (modules/banking/java/banking-compute/src/test/resources/simm: simm-toy.yaml only). */
@@ -63,7 +63,7 @@ final class SimmTestData {
             return null;
         }
         return CACHE.computeIfAbsent(kind, k -> {
-            Path dir = root().resolve("data/testdata").resolve(domain).resolve(k);
+            Path dir = root().resolve("testdata").resolve(domain).resolve(k);
             List<DataNode> out = new ArrayList<>();
             try (var files = Files.list(dir)) {
                 // <kind>.<YYYY-MM-DD>.jsonl.gz in date order: the first day's snapshot, then each day's changes (the newest record of a key last)

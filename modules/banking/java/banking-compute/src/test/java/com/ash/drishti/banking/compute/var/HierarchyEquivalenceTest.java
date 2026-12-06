@@ -41,7 +41,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The golden test of the hierarchies (VAR_GUIDE.md section 15.14) on the committed test data of 2026-09-30, read straight from
- * {@code data/testdata/market-risk/} as {@link VarTestDataPrecisionTest} reads it.
+ * {@code testdata/market-risk/} as {@link VarTestDataPrecisionTest} reads it.
  *
  * <p>{@code var/hierarchy-golden-2026-09-30.json} holds the MGMT, LEGAL and LL trees as they were built before the hierarchies came from
  * the promoted columns only (MGMT and LEGAL then from rows of their own, LL from the columns), in USD and in EUR: every node's parent,
@@ -109,7 +109,7 @@ class HierarchyEquivalenceTest {
     @SuppressWarnings("unchecked")
     static void load() throws IOException {
         Path repo = VarTestDataPrecisionTest.root();
-        data = repo.resolve("data/testdata/market-risk");
+        data = repo.resolve("testdata/market-risk");
         Map<String, Object> pack = new ObjectMapper(new YAMLFactory()).readValue(repo.resolve("modules/banking/packs/market-risk/pack.yaml").toFile(), Map.class);
         rules = PositionRules.of((Map<?, ?>) pack.get("positions"));
         // the pack's own hierarchies are the ones this test builds (the root name is the server's drishti.module.banking.var.root-name)

@@ -39,7 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * Java against the Python reference (tools/packgen/ccr/ccrmath.py) on the committed test data: the eight netting sets of
- * {@code data/testdata/counterparty-risk/exposure-path/} built into a date on the heap (float64, as the lake holds them) and through its
+ * {@code testdata/counterparty-risk/exposure-path/} built into a date on the heap (float64, as the lake holds them) and through its
  * hot file (float32), and every set's figures and profile, and CP-ALDERSHOT's (its four sets summed per path), compared with
  * {@code src/test/resources/ccr/reference.json} (written by make_ccr_data.py). On the heap they agree to 1e-6 USD; from the hot file
  * within float32's rounding of the set's values (2^-24 of the largest value on any path, a few USD here). Then: a counterparty's EE is
@@ -59,11 +59,11 @@ class ExposureParityTest {
 
     static Path root() {
         Path p = Path.of(TestRoots.module());
-        while (p != null && !Files.isDirectory(p.resolve("data/testdata/counterparty-risk/exposure-path"))) {
+        while (p != null && !Files.isDirectory(p.resolve("testdata/counterparty-risk/exposure-path"))) {
             p = p.getParent();
         }
         if (p == null) {
-            throw new IllegalStateException("the committed test data (data/testdata/counterparty-risk) is not above " + Path.of(TestRoots.module()));
+            throw new IllegalStateException("the committed test data (testdata/counterparty-risk) is not above " + Path.of(TestRoots.module()));
         }
         return p;
     }
@@ -84,7 +84,7 @@ class ExposureParityTest {
     }
 
     static ExposureBook build(Path hot) throws IOException {
-        Path data = root().resolve("data/testdata/counterparty-risk");
+        Path data = root().resolve("testdata/counterparty-risk");
         JsonNode[] run = new JsonNode[1];
         lines(data.resolve("simulation-run"), n -> run[0] = n);
         List<LocalDate> dates = new ArrayList<>();

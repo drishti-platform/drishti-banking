@@ -37,7 +37,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * The VaR book of the committed test data's demo date (data/testdata/market-risk, 2026-09-30, USD), built as the server's intake builds
+ * The VaR book of the committed test data's demo date (testdata/market-risk, 2026-09-30, USD), built as the server's intake builds
  * it: the market-risk pack's position rules and hierarchies (from the trades' promoted columns, with the var-limit rows), the scenario
  * PVs converted with the supplied scenario FX, the P&amp;L vectors as they are.
  */
@@ -48,14 +48,14 @@ final class TestDataBook {
 
     private TestDataBook() {}
 
-    /** The repository's root (the folder holding data/testdata/market-risk). */
+    /** The repository's root (the folder holding testdata/market-risk). */
     static Path root() {
         Path p = Path.of(TestRoots.module());
-        while (p != null && !Files.isDirectory(p.resolve("data/testdata/market-risk/scenario-pv"))) {
+        while (p != null && !Files.isDirectory(p.resolve("testdata/market-risk/scenario-pv"))) {
             p = p.getParent();
         }
         if (p == null) {
-            throw new IllegalStateException("the committed test data (data/testdata/market-risk) is not above " + Path.of(TestRoots.module()));
+            throw new IllegalStateException("the committed test data (testdata/market-risk) is not above " + Path.of(TestRoots.module()));
         }
         return p;
     }
@@ -126,7 +126,7 @@ final class TestDataBook {
      * window is the full window's vectors cut to their newest N; P&amp;L from scenario PVs is computed on the full set first.
      */
     static Map<Integer, Book> books(Path repo, ParallelSums sums, String date, int... windows) throws IOException {
-        Path data = repo.resolve("data/testdata/market-risk");
+        Path data = repo.resolve("testdata/market-risk");
         PositionRules rules = rules(repo);
         List<LocalDate> scen = new ArrayList<>();
         lines(data.resolve("scenario-set"), date, n -> n.path("SCENARIO_DATES").forEach(d -> scen.add(LocalDate.parse(d.asText()))));
