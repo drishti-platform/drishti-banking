@@ -59,9 +59,9 @@ contextual:
   play: module-banking-2
   var-stress-window: module-banking-2
   stress-window: module-banking-2
-  var-backtesting: module-banking-4
-  var-statistics: module-banking-4
-  var-reports: module-banking-4
+  var-backtesting: module-banking-4#46-backtesting
+  var-statistics: module-banking-4#44-period-statistics
+  var-reports: module-banking-4#6-controls-definitions-checks-frozen-runs-and-sign-off
   exposure: module-banking-3
   frtb-sa: module-banking-5
   frtb: module-banking-5

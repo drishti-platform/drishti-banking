@@ -153,7 +153,7 @@ def f1_opens(pg, anchor):
     pg.locator("h1").first.click()
     pg.keyboard.press("F1")
     pg.wait_for_url("**/help/**")
-    assert "regulatory-var-reporting" in pg.url and pg.url.endswith("#" + anchor), pg.url
+    assert "module-banking-4" in pg.url and pg.url.endswith("#" + anchor), pg.url                 # the module's Help page 4, the regulatory VaR reporting guide (docs/help.yaml contextual:)
 
 
 # ---------------------------------------------------------------------------------------------------------------------------------- backtest
