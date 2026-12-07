@@ -44,6 +44,8 @@ kinds:
 - var-official
 - var-official-synthetic
 - stress-scenario-pnl
+- correlation-result
+- equity-beta
 sutras: sutras
 formats: config/formats.yaml
 mnemonics:
@@ -107,6 +109,12 @@ mnemonics:
   SSPNL:
     kind: stress-scenario-pnl
     label: Stress P&L of a scenario across desks (derived from the stress results)
+  CORRC:
+    kind: correlation-result
+    label: Correlations of a factor set (computed from price history)
+  EQB:
+    kind: equity-beta
+    label: An equity's beta against its index (computed from price history)
 graph:
   id-patterns:
   - pattern: ^PNL-.+-HS-[0-9]+$
@@ -815,6 +823,12 @@ console:
     - The rates desk's VaR as an ordinary kind (computed when asked, as you; the explorer is VAR DESK:RATES)
   - - VAR BANK 10D SUM
     - 'The bank''s 10-day VaR from 10 consecutive days (VAR BANK 10D SQRT: the 1-day × √10; VAR BANK 95: at 95%)'
+  - - CORR CORR-EU-EQ
+    - European equities · correlations computed from the factors' price history (window and estimator on the page)
+  - - CORRC CORR-G10FX~estimator=ledoit-wolf
+    - 'The computed kind itself: G10 FX correlations, Ledoit-Wolf shrinkage'
+  - - EQB EQ-NVTK
+    - Novatek's beta against the Nasdaq-100, computed from both price histories
 python:
   enabled: true
 roles:

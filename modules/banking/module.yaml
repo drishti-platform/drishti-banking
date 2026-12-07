@@ -58,6 +58,8 @@ provides:
     - var-official
     - var-official-synthetic
     - stress-scenario-pnl
+    - correlation-result
+    - equity-beta
     counterparty-risk:
     - agreement
     - csa
@@ -420,6 +422,8 @@ functions:
 - VOFF
 - VOFS
 - SSPNL
+- CORRC
+- EQB
 - AGR
 - CSA
 - NSET
