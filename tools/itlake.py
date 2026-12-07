@@ -116,7 +116,7 @@ def prepare(fw: Path, modules_home: Path | None = None) -> tuple[str, Path, Path
 
 def app_home() -> Path | None:
     """The folder the application was installed into (``tools/app.py install``: APP_TEST_APP_HOME, a name the framework conftest does not scrub), when the run names one."""
-    given = (os.environ.get("APP_TEST_APP_HOME") or "").strip()
+    given = (os.environ.get("APP_TEST_APP_HOME") or os.environ.get("DRISHTI_APP_HOME") or "").strip()
     return Path(given).expanduser().resolve() if given else None
 
 
