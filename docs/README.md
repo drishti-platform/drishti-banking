@@ -45,8 +45,8 @@ reaches the framework's Help at run time, through the module, and shows only whe
 
 | Document | What it is |
 |---|---|
-| [FRTB.md](contracts/FRTB.md), [SIMM.md](contracts/SIMM.md) | the data contracts of the two capital measures |
-| [risk.md](knowledge/risk.md) | the risk knowledge pages the assistant reads |
+| [FRTB.md](../modules/banking/docs/contracts/FRTB.md), [SIMM.md](../modules/banking/docs/contracts/SIMM.md) | the data contracts of the two capital measures |
+| [risk.md](../modules/banking/docs/knowledge/risk.md) | the risk knowledge pages the assistant reads |
 | [23-the-risk-lake-on-iceberg.md](tutorials/23-the-risk-lake-on-iceberg.md) | tutorial: the risk lake on Iceberg |
 | [DRISHTI_RISK_DESIGN.md](plans/DRISHTI_RISK_DESIGN.md), [COUNTERPARTY_ENGINES.md](plans/COUNTERPARTY_ENGINES.md) | the engines' design |
 

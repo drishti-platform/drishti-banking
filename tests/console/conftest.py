@@ -107,19 +107,6 @@ def _shipped() -> dict:
 
 server_answers._shipped = _shipped
 
-# the console's module parts ask the server's public answers as the service identity (module_parts._who: ``ident=``, MM10); the framework's stand-in
-# server (FakeBackend.public) does not take it yet, so every module part failed to load and the console drew none of banking's. Taken here, not
-# changed in the framework (reported to it: add ``**who`` to FakeBackend.public)
-import inspect  # noqa: E402
-
-if "who" not in inspect.signature(FakeBackend.public).parameters and not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in inspect.signature(FakeBackend.public).parameters.values()):
-    _fb_public = FakeBackend.public
-
-    async def _public(self, path, raw=False, timeout=30.0, **who):
-        return await _fb_public(self, path, raw, timeout)
-
-    FakeBackend.public = _public
-
 # where the packs, kinds and modules are, for the framework's Python tools (tools/resolved.py asks the Java resolver for a checkout: a folder with
 # modules/<id>/ and config/). The framework's installed folder holds the application's modules as packages only, so the resolver is given a
 # checkout made of both: the framework's own module folders and this application's, and the framework's config (the install placed the
@@ -161,3 +148,36 @@ def _repository_of_both(root=None, connectors=None):
 
 resolved.repository = _repository_of_both
 
+# the pack Sutras the framework's render-parity test lists come from the checkout built above (modules linked from the framework and this
+# application), so their paths are relative to it, not to the framework's own folder
+import pack_views as _pack_views  # noqa: E402
+
+_pack_views.ROOT = _resolve_root()
+
+
+
+# ---- the Banking console: every console a test of this application starts hosts this application's two console parts (banking and
+# trading-systems), as the console of a server with both modules installed does. ``create_app`` is wrapped here (the framework's own ``client``
+# fixture, and the tests that make an app of their own, call it); a module that the server's answer does not list is still hidden by the console
+# (core/menus.py hosted_shown), so a test of a distribution without banking sees none of it.
+import core.app as _core_app  # noqa: E402
+import pytest  # noqa: E402
+
+_framework_create_app = _core_app.create_app
+
+
+def _create_app_with_modules(*args, **kwargs):
+    from banking_host import host_both
+    app = _framework_create_app(*args, **kwargs)
+    host_both(app)
+    return app
+
+
+_core_app.create_app = _create_app_with_modules
+create_app = _create_app_with_modules                       # the name the framework's conftest (this namespace) calls
+
+
+@pytest.fixture
+def bclient(client):
+    """The console with this application's parts hosted: every console here is that (the wrapper above); kept as the name tests of banking ask for."""
+    return client

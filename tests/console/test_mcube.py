@@ -33,7 +33,7 @@ from test_play import RISK_ABOUT, _app
     ("MCUBE @asha/morning", "/pivot?preset=mr&view=asha%2Fmorning"),
     ("VAR BANK", None),
 ])
-def test_mcube_and_its_forms(typed, where):
+def test_mcube_and_its_forms(client, typed, where):
     assert mcube_command(typed.split()) == where
 
 

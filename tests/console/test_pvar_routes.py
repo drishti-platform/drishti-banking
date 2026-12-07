@@ -16,7 +16,7 @@
 explorer (pm=1) and, when on, the tiles, the tree's columns and the Normal curve toggle; PVAR is only an alias that opens the explorer with
 the toggle on, on the scope and lens VAR would read: no screen, view or menu item of its own; the console passes parametric= and matrix= to
 the engine and nothing else."""
-import pathlib
+from conftest import CONSOLE
 
 from plugins.banking.routes.var_routes import pvar_command, var_command, var_suggestions
 
@@ -50,7 +50,7 @@ def test_the_explorer_has_a_parametric_toggle_and_no_views_of_its_own(client):
 
 
 def test_no_menu_item_names_parametric_var(client):
-    menus = (pathlib.CONSOLE / "config" / "sitemap.yaml").read_text()
+    menus = (CONSOLE / "config" / "sitemap.yaml").read_text()
     assert "PVAR" not in menus and "Parametric VaR" not in menus
 
 

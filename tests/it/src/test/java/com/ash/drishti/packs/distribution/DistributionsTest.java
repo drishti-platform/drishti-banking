@@ -94,7 +94,7 @@ class DistributionsTest {
         assertThat(e.commandShown("USEQ")).isTrue();
         assertThat(e.commandShown("ECON")).isTrue();
         assertThat(e.wordOn("PIVOT")).isTrue();
-        assertThat(env.getProperty("drishti.engines.var.enabled")).isEqualTo("false");   // the engines Finance leaves out are off on its kernel
+        assertThat(env.getProperty("drishti.engines.var.enabled")).as("the VaR engine is the banking module's: Finance has no such module, so the kernel has no such switch").isNull();
         assertThat(PackPaths.enabled(env)).doesNotContain("market-risk").contains("market-data", "us-equities", "world-economy");
         assertThat(read("finance").featuresOff()).contains("var", "exposure", "frtb-sa", "simm", "sensitivities", "mr-cube");
         assertThat(env.getProperty("drishti.lenses")).isEqualTo("markets,world");          // the Markets lens: capital-markets' own
@@ -206,7 +206,7 @@ class DistributionsTest {
     void theFeatureSwitchesAreKernelYamlsAndAnEngineIsPresetOffOnly() throws Exception {
         assertThat(java.nio.file.Files.exists(Path.of(com.ash.drishti.it.Roots.viewString(), "config", "lenses", "features.yaml"))).as("one home: kernel.yaml's features:").isFalse();
         Map<String, List<String>> server = EditionEnvironmentPostProcessor.featureMapping(DIR, "server");
-        assertThat(server).containsEntry("calc", List.of("drishti.calc.enabled")).containsEntry("var", List.of("drishti.engines.var.enabled"));
+        assertThat(server).containsEntry("calc", List.of("drishti.calc.enabled")).doesNotContainKey("var");   // an engine's switch is its module's, not the kernel's
         assertThat(EditionEnvironmentPostProcessor.featureMapping(DIR, "console")).containsEntry("build", List.of("features.build"));
         Path dir = java.nio.file.Files.createTempDirectory(java.nio.file.Files.createDirectories(Path.of(TestRoots.module(), "target")), "dist");
         java.nio.file.Files.copy(DIR.resolve(Distributions.KERNEL), dir.resolve(Distributions.KERNEL));
@@ -214,7 +214,7 @@ class DistributionsTest {
                 "brand: { product: Mine }", "modules: [{ id: banking }]", "features: { calc: off, var: on, exposure: off }", ""));
         StandardEnvironment env = boot(Distributions.DIR, dir.toString(), "drishti.distribution", "mine");
         assertThat(env.getProperty("drishti.calc.enabled")).isEqualTo("false");
-        assertThat(env.getProperty("drishti.engines.exposure.enabled")).as("off: it does not exist here").isEqualTo("false");
+        assertThat(env.getProperty("drishti.engines.exposure.enabled")).as("an engine's switch is its module's, never the distribution's: off or on, the kernel carries none").isNull();
         assertThat(env.getProperty("drishti.engines.var.enabled")).as("on is the engine switch's to say, never the distribution's").isNull();
     }
 }

@@ -7,7 +7,7 @@
 # PNL, P&L explain: the data contract
 
 *Version 1.0 · 2026-10-25 · **Status:** proposed, not built (planned, parked) · Shared rules: README.md · Model contract:
-[VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Inputs shared with [TVAL.md](TVAL.md) (valuations) and [FRTB.md](../../contracts/FRTB.md) (sensitivities)*
+[VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Inputs shared with [TVAL.md](TVAL.md) (valuations) and [FRTB.md](../../../modules/banking/docs/contracts/FRTB.md) (sensitivities)*
 
 This is the planned data contract of **PNL**, P&L explain: the day-over-day P&L of any set of trades, from the upstream engine's
 valuations, attributed to market moves through the trades' sensitivities (delta, gamma, vega), to time (theta and carry), to new,
@@ -153,7 +153,7 @@ time: after the T valuation batch (to be agreed, open question 3).
 | Convention | Rule |
 |---|---|
 | Signs | P&L gain positive; cash received positive; `MOVE` positive is the factor going up |
-| Units | `MOVE` in the unit of the matching sensitivity ([FRTB.md section 3.2.1](../../contracts/FRTB.md#322-units-and-signs)) |
+| Units | `MOVE` in the unit of the matching sensitivity ([FRTB.md section 3.2.1](../../../modules/banking/docs/contracts/FRTB.md#322-units-and-signs)) |
 | Dates | T−1 is the previous USNY business date unless `from=` names another; a multi-day span uses T−1's sensitivities and the summed moves (a coarser explain, labelled) |
 | Clean or dirty | MtM dirty; coupons paid move MtM down and cash up: they cancel in the actual P&L; theta carries the accrual |
 | Rounding | whole USD in answers; float64 sums |
@@ -307,7 +307,7 @@ limits: { timeout: 30s, wait: 50ms, max-inflight-per-user: 4 }
 ```
 
 What-if moves (`POST /what-if`) use the Python engine `drishti_risk.pnl:PnlWhatIfEngine` on the `risk` pool: inputs `net` (the scope's
-T−1 net sensitivities from `sensitivity-net`, [FRTB.md section 9.5](../../contracts/FRTB.md#95-the-reactive-connectors-proposed)) and the moves as an
+T−1 net sensitivities from `sensitivity-net`, [FRTB.md section 9.5](../../../modules/banking/docs/contracts/FRTB.md#95-the-reactive-connectors-proposed)) and the moves as an
 Arrow table (`MOVE_KEY`, `MOVE`); output the explain by class and factor. Nothing else in P&L explain needs Python.
 
 ### 9.4 Official end-of-day captures and the published table

@@ -877,14 +877,16 @@ final class PackagedServer implements AutoCloseable {
                 Files.copy(p, modules.resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING);   // the install's packages, as built
             }
         }
-        if (riskAnswers) {          // the engines of the framework install's lib/engines (app.py install-risk-engines: the pin), as an install has them (links; a JAR a test dropped there stays)
-            Path built = FW.resolve("lib").resolve("engines");
-            if (Files.isDirectory(built)) {
-                Path engines = Files.createDirectories(work.resolve("lib").resolve("engines"));
-                try (Stream<Path> s = Files.list(built)) {
-                    for (Path j : s.filter(x -> x.getFileName().toString().endsWith(".jar")).toList()) {
-                        if (!Files.exists(engines.resolve(j.getFileName()))) {
-                            Files.createSymbolicLink(engines.resolve(j.getFileName()), j.toAbsolutePath());
+        if (riskAnswers) {          // the engines as an install has them (links; a JAR a test dropped there stays): the application's own folder (the Risk engine JARs
+            // app.py install placed in <app-home>/engines) first, then the framework install's lib/engines (its own engines: capacity, indicators, query ...)
+            for (Path built : List.of(Path.of(SideBySide.riskJars()), FW.resolve("lib").resolve("engines"))) {
+                if (Files.isDirectory(built)) {
+                    Path engines = Files.createDirectories(work.resolve("lib").resolve("engines"));
+                    try (Stream<Path> s = Files.list(built)) {
+                        for (Path j : s.filter(x -> x.getFileName().toString().endsWith(".jar")).toList()) {
+                            if (!Files.exists(engines.resolve(j.getFileName()))) {
+                                Files.createSymbolicLink(engines.resolve(j.getFileName()), j.toAbsolutePath());
+                            }
                         }
                     }
                 }

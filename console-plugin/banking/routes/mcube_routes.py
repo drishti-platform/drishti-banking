@@ -83,11 +83,19 @@ def parse(words: list[str]) -> dict:
 PRESET = "/pivot?preset=mr"     # the MR cube is the Pivot's preset mr (config/pivot-presets.yaml)
 
 
+def _hosted() -> list:
+    """The hosted console parts of the modules that are on, as this request's console has them (core/modules.py state, core/module_parts.py):
+    the presets MCUBE and CCUBE are the banking module's own (console/pivot-presets.yaml), found through them."""
+    from core import modules as _modules
+    parts = _modules.state().parts
+    return parts.ordered(_modules.module_on) if parts is not None else []
+
+
 def mcube_command(words: list[str]) -> str | None:
     """Where ``MCUBE ...`` goes (the Pivot's preset ``mr``, core/pivot_presets.py), or None when it is not the command."""
     from core import pivot_presets
     lead = [w for w in words if w.upper() != "<GO>"][:1]
-    return pivot_presets.command(words) if lead and lead[0].upper() == WORD else None
+    return pivot_presets.command(words, _hosted()) if lead and lead[0].upper() == WORD else None
 
 
 def redirect_for(typed: str):
@@ -108,7 +116,7 @@ def _ccube(typed: str):
     if [w.upper() for w in typed.split()[:1]] != ["CCUBE"]:
         return None
     from core import pivot_presets
-    return RedirectResponse(pivot_presets.command(typed.split()) or "/pivot?preset=ccr", status_code=303)
+    return RedirectResponse(pivot_presets.command(typed.split(), _hosted()) or "/pivot?preset=ccr", status_code=303)
 
 
 _plugins.command(redirect_for, needs=("VAR", "PIVOT", "MCUBE"))               # MCUBE [scope BY ...]: the pivot screen with the MR lens

@@ -49,7 +49,9 @@ def slug(heading: str) -> str:
 
 
 def anchors(p: Path) -> set[str]:
-    return {slug(m.group(1)) for m in re.finditer(r"(?m)^#{1,6}\s+(.+?)\s*#*\s*$", p.read_text(encoding="utf-8", errors="ignore"))}
+    text = p.read_text(encoding="utf-8", errors="ignore")
+    named = {m.group(1) for m in re.finditer(r"<a\s+(?:id|name)=\"([^\"]+)\"", text)}      # an explicit anchor (the contract pages' example-<pack>-<kind>)
+    return {slug(m.group(1)) for m in re.finditer(r"(?m)^#{1,6}\s+(.+?)\s*#*\s*$", text)} | {slug(n) for n in named}
 
 
 def markdown(files: list[Path]) -> list[Path]:

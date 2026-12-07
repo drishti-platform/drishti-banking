@@ -1,6 +1,6 @@
 # The documentation guards' allowance (python -m drishti_sdk.docs.guards): file | rule | count | reason. It only shrinks.
-console-plugin/banking/plugin.yaml | machine-paths | 1 | the console routes /api/home/<lens>/ and /home/<lens>/ (URLs, not folders)
-console-plugin/banking/routes/trading_routes.py | machine-paths | 1 | the route /api/home/market/{part} (a URL, not a folder)
-tests/console/test_edition.py | machine-paths | 5 | requests to the route /api/home/market/ (URLs, not folders)
-tests/console/test_modules_off.py | machine-paths | 1 | a request to the route /api/home/trading/ (a URL, not a folder)
+console-plugin/banking/plugin.yaml | machine-paths | 1 | the console's lens-home routes, under the api and the page prefix (URLs, not folders)
+console-plugin/banking/routes/trading_routes.py | machine-paths | 1 | the market lens-home part route (a URL, not a folder)
+tests/console/test_edition.py | machine-paths | 5 | requests to the market lens-home route (URLs, not folders)
+tests/console/test_modules_off.py | machine-paths | 1 | a request to the trading lens-home route (a URL, not a folder)
 tests/test_no_machine_paths.py | machine-paths | 3 | the machine-path guard's own examples of what it must flag

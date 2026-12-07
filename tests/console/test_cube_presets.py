@@ -70,11 +70,17 @@ def test_the_cubes_own_page_is_gone_and_its_address_leads_to_the_preset(backend,
     assert "{{ cube.title }}" in tpl and ">MR cube<" not in tpl and ">MCUBE<" not in tpl                    # the screen's name is the preset's
 
 
-def test_the_presets_are_defined_in_configuration():
-    mr, ccr = pivot_presets.get("mr"), pivot_presets.get("ccr")
+def _hosted():
+    """The hosted console parts of this application's modules (the presets are the banking module's own: console/pivot-presets.yaml)."""
+    from core import modules
+    return modules.state().parts.ordered()
+
+
+def test_the_presets_are_defined_in_configuration(client):
+    mr, ccr = pivot_presets.get("mr", _hosted()), pivot_presets.get("ccr", _hosted())
     assert (mr.title, mr.word, mr.source, mr.lens, mr.help, mr.engine) == ("MR cube", "MCUBE", "var", "mr", "mcube", "mr-cube")
     assert (ccr.title, ccr.under_construction, ccr.source) == ("CCR cube", "ccr-cube-preset", "")
-    assert pivot_presets.get("nothing") is None
+    assert pivot_presets.get("nothing", _hosted()) is None
 
 
 def test_the_ccr_preset_is_under_construction_behind_its_counterparties_door(backend, monkeypatch):
@@ -86,7 +92,7 @@ def test_the_ccr_preset_is_under_construction_behind_its_counterparties_door(bac
     assert "id: ccr-cube-preset" in reg and "menus: [ccr-cube]" in reg
     menus = (FW / "modules" / "banking" / "module.yaml").read_text(encoding="utf-8")
     assert "id: ccr-cube\n        cmd: CCUBE\n        href: /pivot?preset=ccr" in menus
-    assert pivot_presets.command("CCUBE <GO>".split()) == "/pivot?preset=ccr"
+    assert pivot_presets.command("CCUBE <GO>".split(), _hosted()) == "/pivot?preset=ccr"
     r = c.get("/go", params={"q": "CCUBE <GO>"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/pivot?preset=ccr" and "id: mcube\n        cmd: MCUBE\n        href: /pivot?preset=mr" in menus
 

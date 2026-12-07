@@ -213,7 +213,7 @@ haircuts), MC (the call), EXP (collateral on each path) and CVA (via EXP). Today
 | `MPOR_DAYS` | integer | DOUBLE | required | R | business days | | margin period of risk the bank assumes, **excluding the remargining period** (SA-CCR adds F − 1 after the floor; product owner, 2026-11-02) (today text) | `10` |
 | `DISPUTES_LAST_2Q` | integer | DOUBLE | optional | R | | | margin disputes longer than the MPOR in the last two quarters (SA-CCR doubles the MPOR above 2) | `0` |
 | `ILLIQUID_COLLATERAL` | boolean | STRING | optional | R | | | illiquid collateral or hard-to-replace trades in the set (MPOR floor 20 days) | `false` |
-| `IM_MODEL` | text | STRING | optional | R | | | `SIMM`, `SCHEDULE`, `NONE` (IM is [SIMM.md](../../contracts/SIMM.md)'s) | `NONE` |
+| `IM_MODEL` | text | STRING | optional | R | | | `SIMM`, `SCHEDULE`, `NONE` (IM is [SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)'s) | `NONE` |
 | `IM_THRESHOLD` | amount | doc | optional | R | CSA ccy | | IM threshold under the uncleared-margin rules | `50000000` |
 | `SEGREGATED_IM` | boolean | doc | optional | R | | | IM held in a bankruptcy-remote account (excluded from NICA in SA-CCR) | `true` |
 | `ELIGIBLE[]` | record list | doc | required | R | | | the eligibility schedule, below | |

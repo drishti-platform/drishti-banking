@@ -13,6 +13,7 @@ from module_api_fake import WEB, host
 
 APP = Path(__file__).resolve().parents[2]
 BANKING = APP / "modules" / "banking"
+TRADING = APP / "modules" / "trading-systems"
 
 
 def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleParts:
@@ -22,6 +23,20 @@ def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleP
     parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)
     found, refused = {}, {}
     parts._read("banking", BANKING, "server", found, refused)
+    assert not refused, refused
+    parts.snapshot = Snapshot(found, {}, {}, "test")
+    parts._checked = time.monotonic()
+    app.state._state["module_parts"] = parts
+    app.state.editions.modules.parts = parts
+    return parts
+
+
+def host_both(app) -> ModuleParts:
+    """The console hosting both of this application's console parts (banking and trading-systems), for a console of a test's own that owns its app."""
+    parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)
+    found, refused = {}, {}
+    for folder in (BANKING, TRADING):
+        parts._read(folder.name, folder, "server", found, refused)
     assert not refused, refused
     parts.snapshot = Snapshot(found, {}, {}, "test")
     parts._checked = time.monotonic()

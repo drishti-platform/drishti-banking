@@ -15,7 +15,7 @@ may change before the release, and each change will be recorded in [section 16](
 This is the contract of **margin calls**: Drishti keeps the **actual calls** and their events (a workflow the collateral system owns)
 and computes the **expected call** of each CSA from the netting set's MtM, the collateral balance and the CSA's terms, shown beside the
 actual call with the difference explained. Variation margin is computed here; initial margin comes from ISDA SIMM, whose contract is
-[SIMM.md](../../contracts/SIMM.md) (written beside this one).
+[SIMM.md](../../../modules/banking/docs/contracts/SIMM.md) (written beside this one).
 
 ## Contents
 
@@ -49,7 +49,7 @@ removed from it; it moves to the risk lake and its text values become enums (§3
 |---|---|
 | `margin-call` moved to the risk lake, enums, amounts signed by direction | PLANNED |
 | Expected VM call per CSA (credit support amount, delivery and return amounts, thresholds, MTA, IA, rounding) | PLANNED |
-| Expected IM call from SIMM ([SIMM.md](../../contracts/SIMM.md)) with the IM threshold | PLANNED |
+| Expected IM call from SIMM ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)) with the IM threshold | PLANNED |
 | Actual against expected: match, difference, not called, unexpected, direction mismatch; dispute analysis | PLANNED |
 | Computed kind `margin-expected`, reactive connector `mc-engine` (Python) | PLANNED |
 
@@ -110,7 +110,7 @@ Load signal reloads the date (product owner, 2026-10-25); kept 7 years.
 | `csa` (NSET.md) | `THRESHOLD_US`, `THRESHOLD_THEM`, `MTA_US`, `MTA_THEM`, `INDEPENDENT_AMOUNT`, `ROUNDING`, `ROUNDING_METHOD`, `MARGIN_FREQUENCY_DAYS`, `IM_THRESHOLD`, `CSA_CURRENCY` |
 | `valuation` ([TVAL.md](TVAL.md)) | the netting set's MtM at the valuation date |
 | `coll-valuation` (COLL.md) | VM and IM balances (contractual values) at the valuation date, plus pending transfers |
-| `simm-margin` ([SIMM.md](../../contracts/SIMM.md)) | `IM_COLLECT` and `IM_POST` per netting set |
+| `simm-margin` ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)) | `IM_COLLECT` and `IM_POST` per netting set |
 | `fx-spot` | the CSA currency |
 
 ## 5. Conventions specific to margin calls
@@ -132,7 +132,7 @@ Load signal reloads the date (product owner, 2026-10-25); kept 7 years.
 | `valuation-lag-days` | `1` | §5 |
 | `tolerance-rel`, `tolerance-rounding-units` | `0.005`, `1` | §5 |
 | `combined-mta` | `false` | under the uncleared-margin rules VM and IM share one MTA (true: the MTA applies to VM + IM together) |
-| `im-source` | `simm` | `simm` ([SIMM.md](../../contracts/SIMM.md)), `none` |
+| `im-source` | `simm` | `simm` ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)), `none` |
 
 ### 6.2 Expected VM call
 
