@@ -102,25 +102,49 @@ def prepare(fw: Path, modules_home: Path | None = None) -> tuple[str, Path, Path
         td = merge(fw, base / "testdata")
     # the lake build resolves every dataset's pack through the framework's resolver: it must see this application's modules, so it boots the
     # packages of the run's modules folder (the framework's stock packages and this repository's, written by tests/it's pre-integration step)
-    home = modules_home or Path(os.environ.get("DRISHTI_ITLAKE_MODULES") or ROOT / "tests" / "it" / "target" / "modules-home")
-    if not (home / "banking-1.0.0.dmod").is_file():
-        raise SystemExit(f"itlake: {home} holds no banking package: pack first (tools/app.py pack, then tests/it's pre-integration step), "
-                         "or name the folder with DRISHTI_ITLAKE_MODULES")
+    homes = module_homes(fw, modules_home)
+    if not any((h / "banking-1.0.0.dmod").is_file() for h in homes):
+        raise SystemExit(f"itlake: {', '.join(str(h) for h in homes)} hold no banking package: pack and install first (tools/app.py pack, then install into "
+                         "APP_TEST_APP_HOME), or name the folder with DRISHTI_ITLAKE_MODULES")
     # a folder outside the framework's checkout is taken only from a settings file named on purpose (the framework's trust rule): one beside
-    # the merged test data, naming the framework's home and this run's modules folder, handed to the lake build with --settings
+    # the merged test data, naming the framework's home and this run's module folders, handed to the lake build with --settings
     ini = base / "lake-settings.ini"
-    ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={home.resolve().as_posix()}\n", encoding="utf-8")
-    server_ini(base)
+    ini.write_text(f"drishti.home={fw.as_posix()}\ndrishti.modules.home={','.join(h.resolve().as_posix() for h in homes)}\n", encoding="utf-8")
+    server_ini(base, fw, modules_home)
     return key, td, ini
 
 
-def server_ini(base: Path) -> Path:
+def app_home() -> Path | None:
+    """The folder the application was installed into (``tools/app.py install``: APP_TEST_APP_HOME, a name the framework conftest does not scrub), when the run names one."""
+    given = (os.environ.get("APP_TEST_APP_HOME") or "").strip()
+    return Path(given).expanduser().resolve() if given else None
+
+
+def module_homes(fw: Path, modules_home: Path | None = None) -> list[Path]:
+    """The module folders of the servers the tests start: the framework's own and the application's installed ones (as the installer's settings file
+    names them), else the one folder a run names (DRISHTI_ITLAKE_MODULES: tests/it's modules-home)."""
+    app = app_home()
+    if app is not None:
+        return [fw / "modules", app / "modules"]
+    return [modules_home or Path(os.environ.get("DRISHTI_ITLAKE_MODULES") or ROOT / "tests" / "it" / "target" / "modules-home")]
+
+
+def server_ini(base: Path, fw: Path | None = None, modules_home: Path | None = None) -> Path:
     """``banking.ini``, this application's own settings file for the servers its tests start (the framework's launch helper gives every JVM
-    ``-Ddrishti.settings.file``): the distribution named by path (this repository's ``distribution/drishti.banking.yaml``) and the switches of the
-    application's two modules. Nothing is written into the framework's folders (no ``config/distributions``, no ``config/modules``)."""
-    ini = base / "banking.ini"
+    ``-Ddrishti.settings.file``): the distribution named by path (this repository's ``distribution/drishti.banking.yaml``), the switches of the
+    application's two modules, and where the installed modules and Risk engines are (the same two keys ``tools/app.py install`` writes to
+    ``banking.ini`` of the settings folder: the framework's folders first, then the application's). Nothing is written into the framework's folders."""
+    import framework
+
+    fw = fw or framework.root()
+    homes = module_homes(fw, modules_home)
     text = (f"drishti.distribution={(ROOT / 'distribution' / 'drishti.banking.yaml').as_posix()}\n"
-            "drishti.modules.banking.enabled=true\ndrishti.modules.trading-systems.enabled=true\n")
+            "drishti.modules.banking.enabled=true\ndrishti.modules.trading-systems.enabled=true\n"
+            f"drishti.modules.home={','.join(h.resolve().as_posix() for h in homes)}\n")
+    app = app_home()
+    if app is not None:
+        text += f"drishti.engine-lib.path={(fw / 'lib' / 'engines').resolve().as_posix()},{(app / 'engines').as_posix()}\n"
+    ini = base / "banking.ini"
     if not ini.is_file() or ini.read_text(encoding="utf-8") != text:
         ini.write_text(text, encoding="utf-8")
     return ini

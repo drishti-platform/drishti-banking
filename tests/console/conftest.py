@@ -33,7 +33,10 @@ _ns["__file__"] = str(APP / "tests" / "console" / "conftest.py")
 # the bridge: after the framework's scrub (which drops the caller's DRISHTI_*), before any console starts (children inherit it)
 # the install's folder (tools/app.py install places the console part there, with the domain Elements library under its static/elements) when it
 # has the part, else this repository's source folder (which has no Elements library: its pages that load it do not draw)
-_INSTALLED = FW / "console" / "plugins"
+# the install's folder: <application folder>/console-plugins (tools/app.py install; the run names it with APP_TEST_APP_HOME, a name the framework's
+# scrub of DRISHTI_* leaves alone), else the framework's own console/plugins (an older install)
+_APP_HOME = os.environ.get("APP_TEST_APP_HOME", "").strip()
+_INSTALLED = Path(_APP_HOME).expanduser() / "console-plugins" if _APP_HOME else FW / "console" / "plugins"
 PLUGIN_ROOT = os.environ.get("DRISHTI_CONSOLE__PLUGINS__DIRS") or str(_INSTALLED if (_INSTALLED / "banking" / "plugin.yaml").is_file() else APP / "console-plugin")
 os.environ["DRISHTI_CONSOLE__PLUGINS__DIRS"] = PLUGIN_ROOT
 from core import modules as _modules  # noqa: E402
@@ -55,7 +58,9 @@ var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--se
 # JVM through the framework's launch helper (-Ddrishti.settings.file), so the framework's folders are written nowhere
 import java_launch  # noqa: E402
 
-java_launch._mod.set_settings(str(itlake.server_ini(_ini.parent)))
+_server_ini = itlake.server_ini(_ini.parent)
+# the keys the file sets go with it: a launch root it names (drishti.modules.home) is then not added again as a -D that would beat it
+java_launch._mod.set_settings(str(_server_ini), dict(line.split("=", 1) for line in _server_ini.read_text(encoding="utf-8").splitlines() if "=" in line))
 
 # the application whose lane servers the framework's profiles start: banking (its system baskets seed, the VaR window of the var-all profile)
 import lane_profile  # noqa: E402

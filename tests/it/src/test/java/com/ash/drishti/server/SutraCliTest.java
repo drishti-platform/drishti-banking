@@ -287,11 +287,11 @@ class SutraCliTest {
     void launcherRunsWithoutAWebServerAndExitsWithTheCode() throws IOException {
         Path good = pack(SUTRA, null);
         ByteArrayOutputStream o = new ByteArrayOutputStream();
-        int code = CliLauncher.launch(new String[] {"sutra", "lint", good.toString()}, new PrintStream(o, true), new PrintStream(o, true));
+        int code = CliLauncher.launch(com.ash.drishti.server.DrishtiApplication.class, new String[] {"sutra", "lint", good.toString()}, new PrintStream(o, true), new PrintStream(o, true));
         assertThat(code).isZero();
         assertThat(CliLauncher.isCli(new String[] {"sutra", "lint"})).isTrue();
         assertThat(CliLauncher.isCli(new String[] {"--server.port=1"})).isFalse();
-        assertThat(CliLauncher.launch(new String[] {"sutra", "bogus"}, new PrintStream(o, true), new PrintStream(o, true))).isEqualTo(2);
+        assertThat(CliLauncher.launch(com.ash.drishti.server.DrishtiApplication.class, new String[] {"sutra", "bogus"}, new PrintStream(o, true), new PrintStream(o, true))).isEqualTo(2);
     }
 
     /** The CLI reads the packs' connector templates in memory: the site's connector folder gets no file from a pack (trading has templates). */
@@ -305,7 +305,7 @@ class SutraCliTest {
         System.setProperty("drishti.packs.enabled", "trading");
         try {
             ByteArrayOutputStream o = new ByteArrayOutputStream();
-            assertThat(CliLauncher.launch(new String[] {"sutra", "lint", good.toString()}, new PrintStream(o, true), new PrintStream(o, true)))
+            assertThat(CliLauncher.launch(com.ash.drishti.server.DrishtiApplication.class, new String[] {"sutra", "lint", good.toString()}, new PrintStream(o, true), new PrintStream(o, true)))
                     .as(o.toString()).isZero();
         } finally {
             restore("drishti.sources.connectors-dir", dirWas);

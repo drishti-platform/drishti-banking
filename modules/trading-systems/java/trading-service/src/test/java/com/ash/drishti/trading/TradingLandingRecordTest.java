@@ -271,11 +271,19 @@ class TradingLandingRecordTest {
             people.add(TradingStandIn.m("user", p.user(), "roles", p.roles(), "lens", p.lens(), "settings", p.settings(), "answers", answers,
                     "checks", checks));
         }
-        RecordedAnswers rec = RecordedAnswers.under(REPO, "landings");
+        // a throw-away folder: the recording is the framework's file and this test never writes into any repository
+        Path scratch = java.nio.file.Files.createTempDirectory("drishti-landings-");
+        RecordedAnswers rec = RecordedAnswers.under(scratch, "landings");
         rec.keep("trading.json", json.writeValueAsString(TradingStandIn.m("schema", 1, "module", "trading",
                 "about", "Drishti Trading's landings as the trading module answers them over TradingStandIn's data: written by "
                         + "TradingLandingRecordTest (-Ddrishti.record=true), replayed by the console's stand-in (tests/landing_answers.py)",
                 "people", people)));
-        rec.assertCurrent();
+        try {
+            rec.assertCurrent();
+        } finally {
+            try (java.util.stream.Stream<Path> all = java.nio.file.Files.walk(scratch)) {
+                all.sorted(java.util.Comparator.reverseOrder()).forEach(f -> f.toFile().delete());
+            }
+        }
     }
 }
