@@ -35,10 +35,18 @@ final class SideBySide {
     int compared;
     int sameBits;
 
-    /** The folder of Drishti Risk's engine JARs a test drops into its server: {@code -Ddrishti.risk.jars}, else the framework install's {@code lib/engines} (app.py install-risk-engines). */
+    /** The folder of Drishti Risk's engine JARs a test drops into its server: {@code -Ddrishti.risk.jars}, else {@code $DRISHTI_APP_HOME/engines} (app.py install), else the framework install's {@code lib/engines}. */
     static String riskJars() {
         String given = System.getProperty("drishti.risk.jars", "");
-        return given.isBlank() ? PackagedServer.FW.resolve("lib").resolve("engines").toString() : given;
+        if (!given.isBlank()) {
+            return given;
+        }
+        // the application's own folder (tools/app.py install writes the Risk engine JARs to <app-home>/engines; the framework folder is read only)
+        String app = System.getenv("DRISHTI_APP_HOME");
+        if (app != null && !app.isBlank() && Files.isDirectory(Path.of(app, "engines"))) {
+            return Path.of(app, "engines").toString();
+        }
+        return PackagedServer.FW.resolve("lib").resolve("engines").toString();
     }
 
     /**
