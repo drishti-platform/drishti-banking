@@ -104,7 +104,7 @@ def test_without_an_edition_the_console_is_the_full_product(backend, monkeypatch
     assert "/var" in links and "/exposure" in links and "data-engines-menu" not in t   # VaR and Exposure under Risk (the Engines menu removed)
     views = t[t.index('<span class="tbar-menu-l">Views</span>'):t.index('<span class="tbar-menu-l">Domains</span>')]
     assert 'href="/var"' not in views and 'href="/exposure"' not in views             # not in Views: one place each
-    assert 'placeholder="TRD MX-20000001, CPTY north, TRD PRODUCT_TYPE=FX_QUANTO …  then &lt;GO&gt;"' in t
+    assert 'placeholder="CRV CRV-USD-OIS, CPTY north, USEQ AAPL, ECON CAN …  then &lt;GO&gt;"' in t
     assert c.get("/admin/compute").status_code == 200
     home = c.get("/?home=none").text                                                   # the product's Home (signed in, / opens /home)
     assert 'id="grammar"' in home and 'id="pipeline"' in home and "data-risk-landing" not in home

@@ -104,7 +104,7 @@ def test_the_command_lines_examples_are_only_what_the_person_may_type(backend, m
     t = _client(_console(backend, monkeypatch, BANKING_OFF, off)).get("/t").text
     assert "TRD MX-" not in t.split('id="cmdInput"')[1].split(">")[0] and "CPTY north" not in t.split('id="cmdInput"')[1].split(">")[0]
     t = _client(_console(backend, monkeypatch, ALL_ON, _answer())).get("/t").text
-    assert 'placeholder="TRD MX-20000001, CPTY north' in t
+    assert 'placeholder="CRV CRV-USD-OIS, CPTY north' in t
     from core.menus import shown_examples
     assert shown_examples("ECON CAN, USEQ AAPL, LEIC US …  then <GO>", lambda x: not x.startswith("USEQ")) == "ECON CAN, LEIC US …  then <GO>"
     assert shown_examples("TRD 1, CPTY a …  then <GO>", lambda x: False) == ""
