@@ -194,6 +194,6 @@ class ExposureOfficialBiTest {
     static java.nio.file.Path shippedBanking(String legacy) {
         String name = legacy.substring(legacy.lastIndexOf('/') + 1);
         String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));
-        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.module()).resolve("../../bi").resolve(kind).resolve(name).normalize();
+        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.module()).resolve("../../bi").resolve(kind).resolve(kind.equals("tables") ? "banking" : "").resolve(name).normalize();
     }
 }

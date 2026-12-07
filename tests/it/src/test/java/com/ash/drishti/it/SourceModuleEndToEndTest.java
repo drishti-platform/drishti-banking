@@ -15,7 +15,6 @@
  */
 package com.ash.drishti.it;
 
-import com.ash.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishti.api.AsOf;
@@ -62,12 +61,7 @@ class SourceModuleEndToEndTest {
     Path tmp;
 
     private static Path repo() {
-        Path p = Path.of(TestRoots.module());
-        while (p != null && !Files.isDirectory(p.resolve("modules/trading-systems/packs/swapone"))) {
-            p = p.getParent();
-        }
-        assertThat(p).as("the repository root").isNotNull();
-        return p;
+        return Roots.app();                      // this repository
     }
 
     @Test

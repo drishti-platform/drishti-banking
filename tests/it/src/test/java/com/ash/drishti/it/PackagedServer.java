@@ -80,6 +80,9 @@ final class PackagedServer implements AutoCloseable {
             }
             Map<String, Path> files = new java.util.TreeMap<>();
             for (Path root : List.of(FW.resolve("config"), REPO.resolve("config"))) {
+                if (!Files.isDirectory(root)) {
+                    continue;                                    // the application keeps no site config of its own (its files are in the module packages)
+                }
                 try (Stream<Path> s = Files.walk(root)) {
                     for (Path f : s.filter(Files::isRegularFile).sorted().toList()) {
                         String rel = root.relativize(f).toString().replace('\\', '/');

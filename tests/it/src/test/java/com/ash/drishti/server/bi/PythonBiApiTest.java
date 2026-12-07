@@ -193,6 +193,6 @@ class PythonBiApiTest {
     static java.nio.file.Path shippedBanking(String legacy) {
         String name = legacy.substring(legacy.lastIndexOf('/') + 1);
         String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));
-        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.repo(), "modules", "banking", "bi", kind, name);
+        return java.nio.file.Path.of(com.ash.lake.tck.TestRoots.repo(), "modules", "banking", "bi", kind, kind.equals("tables") ? "banking" : "", name);
     }
 }

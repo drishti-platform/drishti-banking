@@ -99,7 +99,7 @@ final class TradingStandIn implements Kernel {
     }
 
     TradingStandIn(Path repo) {
-        this.lenses = repo.resolve("config/lenses");
+        this.lenses = repo.resolve("modules/banking/lenses");   // the lens files ship in the banking module
     }
 
     /** Runs {@code work} as {@code person} (the request in hand), on this thread. */
