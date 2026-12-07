@@ -36,7 +36,6 @@ directly to print every finding at once.
 """
 from __future__ import annotations
 
-from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import functools
 import importlib.util
 import re
@@ -46,6 +45,8 @@ from pathlib import Path
 
 import yaml
 
+from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
+
 ROOT = FW
 sys.path.insert(0, str(ROOT / "drishti-console"))
 from core.guides import GithubSlugger  # noqa: E402
@@ -54,7 +55,7 @@ from core.guides import GithubSlugger  # noqa: E402
 
 # Markdown that is not documentation a reader opens: vendored libraries' notes, test resources, the generator's
 # README fragments (they are pasted into the packs' READMEs, which are checked) and the parallel gleif build.
-NOT_DOCS = ("drishti-console/web/static/vendor/", "plugins/drishti-connectors/src/test/",
+NOT_DOCS = ("drishti-console/web/static/vendor/", "vendor/drishti-elements/", "plugins/drishti-connectors/src/test/",
             "tools/packgen/", "tools/elements-demo/", "data/", "modules/reference_data/packs/gleif/",
             "docs/products/")
 # History: names that were true when written. Links in these must still resolve; the names in them need not exist.
@@ -380,7 +381,7 @@ def code_text() -> str:
     parts = []
     for p in tracked():
         name = p.rsplit("/", 1)[-1]
-        if p.startswith(("drishti-console/web/static/vendor/", "data/")) or "/src/test/" in p or "/tests/" in p or p.startswith("tools/test_"):
+        if p.startswith(("drishti-console/web/static/vendor/", "vendor/drishti-elements/", "data/")) or "/src/test/" in p or "/tests/" in p or p.startswith("tools/test_"):
             continue
         if p.endswith(CODE_SUFFIXES) or name in ("Dockerfile", "mvnw", "drill.sh") or "." not in name:
             try:
@@ -410,17 +411,24 @@ def _camel(s: str) -> str:
     return re.sub(r"-([a-z0-9])", lambda m: m.group(1).upper(), s)
 
 
+def _module_settings(doc: dict) -> list:
+    """A manifest's settings: ``settings: {items: [...]}`` (a bare list is the older shape)."""
+    st = doc.get("settings") or []
+    return list(st.get("items") or []) if isinstance(st, dict) else list(st)
+
+
 @functools.lru_cache(maxsize=None)
 def server_keys() -> frozenset[str]:
     rels = [p for p in tracked() if p.startswith("kernel/drishti-server/src/main/resources/application") and p.endswith(".yaml")]
     # the engines' own files (a site's config/engines/*.yaml and the ones a module ships) hold settings the server binds too, and a module's
     # module.yaml ``settings:`` lists the keys it owns, read as drishti.module.<id>.<key>
-    rels += [p for p in tracked() if p.endswith(".yaml") and (p.startswith("config/engines/") or "/src/main/resources/engines/" in p)]
+    rels += [p for p in tracked() if p.endswith(".yaml") and (p.startswith("config/engines/") or "/src/main/resources/engines/" in p
+                                           or re.fullmatch(r"modules/[^/]+/engines/[^/]+\.yaml", p))]
     keys = set(yaml_keys(*rels))
     for p in tracked():
         if p.startswith("modules/") and p.endswith("/module.yaml"):
             doc = yaml.safe_load(read(p)) or {}
-            keys |= {f"drishti.module.{doc.get('id', p.split('/')[1])}.{s['key']}" for s in doc.get("settings") or [] if isinstance(s, dict) and s.get("key")}
+            keys |= {f"drishti.module.{doc.get('id', p.split('/')[1])}.{s['key']}" for s in _module_settings(doc) if isinstance(s, dict) and s.get("key")}
     return frozenset(keys)
 
 
@@ -540,7 +548,7 @@ def codes_in_code() -> frozenset[str]:
     found = set()
     for p in tracked():
         # a packgen makes up drug ids that look like codes (DRS-4471); generators raise no codes
-        if "/src/test/" in p or "/tests/" in p or p.startswith(("tools/test_", "tools/packgen/", "docs/", "drishti-console/web/static/vendor/")) or p.endswith(".md"):
+        if "/src/test/" in p or "/tests/" in p or p.startswith(("tools/test_", "tools/packgen/", "docs/", "drishti-console/web/static/vendor/", "vendor/drishti-elements/")) or p.endswith(".md"):
             continue
         if p.endswith((".java", ".py", ".js", ".html", ".yaml")):
             found |= set(_CODE.findall(read(p)))
