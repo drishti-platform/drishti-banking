@@ -18,7 +18,7 @@ A, B and C drawn by plugins/banking/static/js/drishti_mr-lens.js). This module i
 landing (the source's defaultView: desks by risk class, VaR); ``MCUBE <scope> [BY rows[,columns]] [MEASURE m,...] [DATE d] [SORT desc] <GO>``
 lays what was typed over it (the preset form of the PIVOT grammar); ``MCUBE @owner/name <GO>`` opens a saved pivot view; ``/mcube`` is the older
 address of the preset. The lens's own answers are the server's ``/api/v1/risk/mr/...``,
-asked as the person through the same-origin proxy ``/api/pivot/mr/...``; the grid is the pivot engine's (pivot_routes.py)."""
+asked as the person through the console's module proxy ``/m/banking/api/mr/...``; the grid is the pivot engine's (pivot_routes.py)."""
 from __future__ import annotations
 
 from urllib.parse import urlencode

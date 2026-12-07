@@ -46,3 +46,36 @@ sections:
         guides:
           - { slug: docs-guides-frtb-sa-guide, domain: banking, engine: frtb-sa, pair: docs-tutorials-04-frtb-sa, doc: guides/FRTB_SA_GUIDE.md, title: "FRTB-SA guide", icon: bank2, summary: "Market-risk capital by the FRTB standardised approach for any scope, computed from the positions' sensitivities: the sensitivities-based method (delta, vega and curvature per risk class, the three correlation scenarios, the binding one, the alternative specification), the default risk charge and the residual risk add-on with worked numbers; the capital screen (FRSA), the playground (PLAY FRTB) with every method choice a switch, comparisons explained by step, recipes replayed to the cent and the workbook of live formulas; the API, the CLI, the settings, the refusal codes and the data contract in short." }
           - { slug: docs-tutorials-04-frtb-sa, domain: banking, engine: frtb-sa, doc: guides/FRTB_SA_GUIDE.md, title: "FRTB-SA tutorial: from the hand-built cases to a desk", icon: mortarboard, kind: tutorial, summary: "Six hands-on steps, each in the UI, on the command line and in YAML: the hand-built cases' capital and a bucket checked by hand, the three scenarios, a switch flipped and explained by step, the workbook recomputed with a switch flipped in Config, a recipe saved and replayed to the cent, the rates desk of the demo data with its contributions." }
+
+# "What does this mean?" beside the module's pages (the explorers' ?, a view's About): the screen or the kind of the record -> the module's Knowledge page or
+# glossary entry (slug knowledge-banking-risk, anchors of docs/knowledge/risk.md). The console reads it while the module is on (core/modules.py help_map).
+knowledge:
+  var: knowledge-banking-risk#1-market-risk                       # the VaR explorer
+  var-result: knowledge-banking-risk#term-var                     # VRES
+  smat: knowledge-banking-risk#term-scenario-matrix               # the scenario matrix, SMAT
+  play: knowledge-banking-risk#term-var-playground                # the VaR Playground, PLAY VAR
+  desk: knowledge-banking-risk#term-hierarchy                     # DESK (a node of the risk hierarchies: its VaR and limits)
+  exposure: knowledge-banking-risk#2-counterparty-credit-risk     # the exposure explorer
+  exposure-result: knowledge-banking-risk#term-exposure-profile   # EXP as a kind
+  counterparty: knowledge-banking-risk#term-counterparty          # CPTY
+  netting-set: knowledge-banking-risk#term-netting-set            # NSET
+  csa: knowledge-banking-risk#term-csa                            # CSA
+
+# F1 opens the guide for the current screen of the module.
+contextual:
+  mcube: bi-pivot-cubes#7-the-mr-cube-preset                      # the MR cube, MCUBE, the Pivot's preset mr
+  ccr-cube: bi-pivot-cubes#6-presets-the-risk-cubes               # the CCR cube, the Pivot's preset ccr
+  var: docs-guides-var-guide                                      # the VaR explorer: the VaR guide
+  smat: docs-guides-var-guide-start#39-the-scenario-matrix-smat   # SMAT
+  var-backtesting: docs-guides-regulatory-var-reporting#46-backtesting                       # VAR <scope> BACKTEST
+  var-statistics: docs-guides-regulatory-var-reporting#44-period-statistics                  # VAR <scope> STATS <period>
+  var-reports: docs-guides-regulatory-var-reporting#6-controls-definitions-checks-frozen-runs-and-sign-off   # VAR REPORT <report> <period>
+  play: docs-guides-var-guide-start#310-the-var-playground-play-var   # PLAY VAR
+  var-stress-window: docs-guides-var-guide-computation#189-choosing-the-stress-window         # SWIN
+  stress-window: docs-guides-var-guide-computation#189-choosing-the-stress-window
+  exposure: docs-guides-exposure-guide                            # the exposure explorer
+  frtb-sa: docs-guides-frtb-sa-guide                              # FRSA
+  frtb: docs-guides-frtb-sa-guide#7-scopes-and-the-capital-screen-frsa
+  play-frtb: docs-guides-frtb-sa-guide#8-the-frtb-sa-playground-play-frtb
+  simm: docs-guides-simm-guide
+  play-simm: docs-guides-simm-guide#8-the-simm-playground-play-simm

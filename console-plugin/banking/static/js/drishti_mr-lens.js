@@ -40,7 +40,19 @@
   function money(v) { return isNum(v) ? F.formatNumber(v) : "—"; }
   function compact(v) { return isNum(v) ? F.formatCompact(v, { decimals: 1, smallDecimals: 0 }) : "—"; }
   function pct(v, d) { return isNum(v) ? (v * 100).toFixed(d == null ? 1 : d) + "%" : "—"; }
-  function mr(method, path, body) { return S.call(method, "/mr" + path, body); }
+  // the MR cube's extras are the module's API (/m/banking/api/mr/..., the console's module proxy), not the pivot's /api/pivot/...
+  function mr(method, path, body) {
+    var o = {method: method, headers: {"Accept": "application/json"}, credentials: "same-origin"};
+    if (body !== undefined) { o.headers["Content-Type"] = "application/json"; o.body = JSON.stringify(body); }
+    return fetch(drishti_url("/m/banking/api/mr" + path), o).then(function (r) {
+      return r.text().then(function (t) {
+        var j = {};
+        try { j = t ? JSON.parse(t) : {}; } catch (e) { j = {detail: t}; }
+        if (!r.ok) { throw new Error((j.code ? j.code + ": " : "") + (j.detail || j.message || r.statusText)); }
+        return j;
+      });
+    });
+  }
   function opts() { var v = S.view(); return (v && v.options) || {}; }
 
   // ---- drawing (Drishti Elements in the theme's colours) ----------------------------------------------------------------------------

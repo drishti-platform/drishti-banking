@@ -35,9 +35,9 @@ def test_the_reserved_word_what_goes_to_knowledge(client, typed, where):
 
 
 @pytest.mark.parametrize("words,target", [
-    ("PFE", "/help/knowledge-banking-risk#term-exposure-profile"),
-    ("pfe", "/help/knowledge-banking-risk#term-exposure-profile"),
-    ("potential future exposure", "/help/knowledge-banking-risk#term-exposure-profile"),
+    ("PFE", "/help/knowledge-banking-risk#term-pfe"),
+    ("pfe", "/help/knowledge-banking-risk#term-pfe"),
+    ("potential future exposure", "/help/knowledge-banking-risk#term-pfe"),
     ("netting set", "/help/knowledge-banking-risk#term-netting-set"),
     ("Netting   Sets?", "/help/knowledge-banking-risk#term-netting-set"),
     ("value at risk", "/help/knowledge-banking-risk#term-var"),
@@ -61,7 +61,7 @@ def test_what_alone_opens_the_knowledge_home_and_it_lists_the_pages(client):
     home = client.get("/help/knowledge").text
     for slug in ("knowledge-banking-risk", "knowledge-data", "knowledge-world"):
         assert f'href="/help/{slug}"' in home
-    assert 'href="/help/knowledge-banking-risk#term-exposure-profile"' in home      # the glossary A to Z links each entry
+    assert 'id="term-exposure-profile"' in client.get("/help/knowledge-banking-risk").text      # the module's page holds its glossary, each entry anchored
 
 
 def test_what_other_words_search_only_the_knowledge_pages(client):
@@ -83,8 +83,8 @@ def test_what_in_the_type_ahead_offers_the_home_then_the_terms(client):
                   "complete": "WHAT zzz qqq", "href": "/what?q=zzz%20qqq", "type": "what", "group": "command"}]
 
 
-def test_the_glossary_matches_terms_names_and_synonyms_and_no_word_twice():
-    g = Glossary(DOCS)
+def test_the_glossary_matches_terms_names_and_synonyms_and_no_word_twice(client):
+    g = client.app.state.glossary                  # the kernel's terms and the banking module's (it is on)
     assert g.find("EEPE").term == "EEPE" and g.find("effective expected positive exposure").term == "EEPE"
     assert g.find("CSAs").term == "CSA" and g.find("es").term == "ES"
     assert g.find("") is None and g.find("no such thing at all") is None
@@ -110,7 +110,7 @@ def test_knowledge_is_a_section_of_the_help_centre_with_every_knowledge_page(cli
 
 
 def test_every_what_does_this_mean_target_opens_its_section(client):
-    targets = yaml.safe_load((CONSOLE / "config" / "help.yaml").read_text())["knowledge"]
+    targets = dict(client.app.state.templates.env.globals["KNOWLEDGE"])      # the console's and the banking module's (its help file's knowledge:)
     assert {"var", "exposure", "var-result", "desk", "counterparty", "netting-set", "csa"} <= set(targets)
     for key, target in targets.items():
         page, _, frag = target.partition("#")

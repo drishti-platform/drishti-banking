@@ -152,10 +152,19 @@ class Server:
         return subprocess.run([sys.executable, str(self.install / "tools" / "drishti.py"), *command.split(), *args], cwd=self.other, capture_output=True, text=True,
                               timeout=timeout, env=env or self.env())
 
+    def app_env(self) -> dict[str, str]:
+        """The application's install (APP_TEST_APP_HOME, tools/app.py install): the release runs the banking module, its distribution and the Risk engines beside its own."""
+        app = os.environ.get("APP_TEST_APP_HOME", "").strip()
+        if not app:
+            return {}
+        home = Path(app).expanduser()
+        return {"DRISHTI_MODULES_HOME": f"{self.install / 'modules'},{home / 'modules'}", "DRISHTI_DISTRIBUTION": str(home / "distribution" / "drishti.banking.yaml"),
+                "DRISHTI_ENGINE_LIB_PATH": f"{self.install / 'lib' / 'engines'},{home / 'engines'}"}
+
     def env(self, **more: str) -> dict[str, str]:
-        return _env(DRISHTI_DEMO_ENABLED="false", DRISHTI_OFFLINE="true", DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED="true",
+        return _env(**{**self.app_env(), **more}, DRISHTI_DEMO_ENABLED="false", DRISHTI_OFFLINE="true", DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED="true",
                     DRISHTI_VAR_HOT_DIR=str(self.data / "var" / "hot"), DRISHTI_VAR_OFFICIAL_ROOT=str(self.data / "var" / "official"),
-                    DRISHTI_CCR_EXPOSURE_OFFICIAL_ROOT=str(self.data / "ccr" / "official"), **more)
+                    DRISHTI_CCR_EXPOSURE_OFFICIAL_ROOT=str(self.data / "ccr" / "official"))
 
     def start(self) -> subprocess.CompletedProcess:
         return self.script("start server", "--background", "--port", str(self.port), "--data-dir", str(self.data), "--lake-root", str(self.lake),

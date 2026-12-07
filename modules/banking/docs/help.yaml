@@ -40,3 +40,31 @@ sections:
     file: contracts/SIMM.md
   - title: 'FRTB standardised approach contract'
     file: contracts/FRTB.md
+
+# "What does this mean?" and F1 of the module's pages (core/modules.py help_map): the module's Knowledge page and its Help pages (module-banking-<n> in the order above).
+knowledge:
+  var: knowledge-banking-risk#1-market-risk
+  var-result: knowledge-banking-risk#term-var
+  smat: knowledge-banking-risk#term-scenario-matrix
+  play: knowledge-banking-risk#term-var-playground
+  desk: knowledge-banking-risk#term-hierarchy
+  exposure: knowledge-banking-risk#2-counterparty-credit-risk
+  exposure-result: knowledge-banking-risk#term-exposure-profile
+  counterparty: knowledge-banking-risk#term-counterparty
+  netting-set: knowledge-banking-risk#term-netting-set
+  csa: knowledge-banking-risk#term-csa
+contextual:
+  var: module-banking-2
+  smat: module-banking-2
+  play: module-banking-2
+  var-stress-window: module-banking-2
+  stress-window: module-banking-2
+  var-backtesting: module-banking-4
+  var-statistics: module-banking-4
+  var-reports: module-banking-4
+  exposure: module-banking-3
+  frtb-sa: module-banking-5
+  frtb: module-banking-5
+  play-frtb: module-banking-5
+  simm: module-banking-6
+  play-simm: module-banking-6

@@ -24,6 +24,8 @@ if not (_FWT / "conftest.py").is_file():
 sys.path.append(str(_FWT))
 sys.path.append(str(FW / "drishti-console"))
 framework.reach()
+os.environ.setdefault("APP_TEST_LANE_AS_OF", "2026-09-30")    # the lane's business date: the last test trade date (the VaR golden test's day), before the framework's lane profile is read
+os.environ.setdefault("APP_TEST_LANE_OWN_TRADES", "1")        # the lane serves the lake's banking trades (kind trade), not the framework fixture's neutral ones
 
 _ns = globals()
 _ns["__file__"] = str(_FWT / "conftest.py")                  # the framework's own paths (CONSOLE, FIXTURES, the tools folder) follow from it
