@@ -197,26 +197,30 @@ repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `b
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> check
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> build
 python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> pack
-python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> install --console-plugins <app>/target/console-plugins
+python3 tools/app.py --framework <install> --risk-home <risk-folder> --maven-repo <maven-repo> --app-home <app-home> --envs <settings-folder> install
 ```
+
+`<app-home>` is the application's own folder (an absolute folder of your choice; not `<app>` and not inside `<install>`), `<settings-folder>` the folder
+`DRISHTI_ENVS` names. It holds `base.ini`: copy the example `<install>/config/settings.examples/base.ini` and fill the folders in (or copy the folder lines of
+your `dev.ini` into it).
 
 | Command | What it does |
 |---|---|
 | `check` | the tools, the framework folder, the exec jar and the revision |
 | `build` | the Java of both modules against the framework SDK |
 | `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks |
-| `install` | runs `install-risk-engines`, then the two `.dmod` files into `<install>/modules`, then `install-console` |
-| `install-risk-engines` | only the two Drishti Risk engine JARs of the pin into `<install>/lib/engines` (an older `drishti-risk-*.jar` is replaced); a missing JAR stops the command and names it |
-| `install-console` | only the console part: `console-plugin/banking` and its Elements library into the plugin folder (`--console-plugins <folder>`, default `<app>/target/console-plugins`) |
+| `install` | into `<app-home>`: the two `.dmod` files and `first-party.yaml` (`modules/`), `distribution/`, `install-risk-engines`, `install-console`; then `<settings-folder>/banking.ini` |
+| `install-risk-engines` | only the two Drishti Risk engine JARs of the pin into `<app-home>/engines` (an older `drishti-risk-*.jar` is replaced); a missing JAR stops the command and names it |
+| `install-console` | only the console part: `console-plugin/banking` and its Elements library into the plugin folder (`--console-plugins <folder>`, default `<app-home>/console-plugins`) |
 
-> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
-> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
-> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
-> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
-> own folders and never touches the framework install.
+> **What the install touches.** It writes **only the application's own folder** (`<app-home>`: `modules/`, `distribution/`, `engines/`, `console-plugins/`)
+> and **one file of the settings folder, `banking.ini`**. The framework install (`<install>`), `base.ini` and `secrets.ini` are never written, and the
+> tool refuses an `--app-home` that is the framework folder or inside it. `banking.ini` names the whole folder lists (`drishti.modules.home` =
+> `<install>/modules,<app-home>/modules`, `drishti.engine-lib.path` = `<install>/lib/engines,<app-home>/engines`) and `drishti.distribution`. The old
+> packages in `<install>/modules` are removed once (step 3.5); nothing of the application is placed there again.
 
 Run `pack` again after any change of the framework jar: a `.dmod` packed against another jar is refused at the start. After `install`,
-`ls <install>/modules` lists the four stock packages and `banking-*.dmod` and `trading-systems-*.dmod`.
+`ls <install>/modules` lists the stock packages only and `ls <app-home>/modules` lists `banking-*.dmod` and `trading-systems-*.dmod`.
 
 ## 5. Tell the console where its plugin folder is
 
@@ -227,7 +231,7 @@ variable. For the cluster file `deploy/stack/stack.yaml`:
 ```yaml
 console:
   settings:
-    DRISHTI_CONSOLE__PLUGINS__DIRS: "<app>/target/console-plugins"
+    DRISHTI_CONSOLE__PLUGINS__DIRS: "<app-home>/console-plugins"
 ```
 
 A root named here comes before the console's own `plugins/` folder, so the application's plugin wins on a name. A relative folder is refused with
@@ -236,7 +240,8 @@ a message that says so.
 ## 6. Start, and read the upgrade report
 
 ```
-python tools/drishti.py start cluster
+export DRISHTI_ENVS=<settings-folder>
+python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; a cluster passes the same --app
 ```
 
 At every start the server compares your site's files with the module files it now loads. Where you had edited a module's file in place (every file of
@@ -256,7 +261,7 @@ and the file left unread. The other nodes of the cluster follow the same files, 
 ```
 python tools/drishti.py status all                   # the three servers and the console are up, in one cluster
 python tools/drishti.py doctor --acceptance          # the acceptance run through the console
-ls <install>/modules                                 # four stock packages, banking and trading-systems: no other .dmod
+ls <app-home>/modules                                # banking and trading-systems; <install>/modules holds the stock packages only
 ```
 
 The banking module declares the acceptance check (`modules/banking/tests/banking.acceptance.yaml`), so the run asks the module's own question and
@@ -276,7 +281,7 @@ server jar, the old packages, the old engines and your edits.
 ```
 python tools/drishti.py stop cluster
 git -C <install> checkout -f $(cat <backup>/old-revision.txt)          # -f: the files of the release and the restored site copies give way
-rm -rf <install>/modules <app>/target/console-plugins/banking <install>/lib/drishti-server-*-exec.jar <install>/lib/engines
+rm -rf <install>/modules <app-home> <settings-folder>/banking.ini <install>/lib/drishti-server-*-exec.jar <install>/lib/engines
 tar -C <install> -xzf <backup>/drishti-before-split.tgz modules lib     # the old packages, the old server jar, the old engines
 cp -a <backup>/site-edits/. <install>/                                   # your edits of tracked files, at their old paths
 ```
