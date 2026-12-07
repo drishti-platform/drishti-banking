@@ -188,7 +188,10 @@ def stack(request, tmp_path_factory):
                     testenv.missing("needs the built server: ./mvnw -o -q package -DskipTests -pl :drishti-app -am")
                 work = tmp / "server"
                 work.mkdir()
-                env = clean_env(DRISHTI_PACKS=with_source_packs("trading,counterparty-risk,market-risk"), DRISHTI_SECURITY_ENABLED="true",
+                app = Path(os.environ.get("APP_TEST_APP_HOME", "")).expanduser() if os.environ.get("APP_TEST_APP_HOME") else None
+                installed = ({"DRISHTI_MODULES_HOME": f"{ROOT / 'modules'},{app / 'modules'}", "DRISHTI_DISTRIBUTION": str(app / "distribution" / "drishti.banking.yaml"),
+                              "DRISHTI_ENGINE_LIB_PATH": f"{ROOT / 'lib' / 'engines'},{app / 'engines'}"} if app else {})      # the application's install: its modules, distribution and Risk engines
+                env = clean_env(**installed, DRISHTI_PACKS=with_source_packs("trading,counterparty-risk,market-risk"), DRISHTI_SECURITY_ENABLED="true",
                            DRISHTI_TOKEN_SECRET=SECRET, DRISHTI_EMBED_ENABLED="true", DRISHTI_PUBLIC_URL=SERVER, DRISHTI_CONSOLE_URL=CONSOLE_URL,
                            DRISHTI_LINKS_BASE=f"http://192.0.2.10:{CONSOLE_PORT}")      # the published link map needs a real address (never loopback): a documentation address, so an element's links resolve from it
                 s.procs["server"] = subprocess.Popen(java_cmd(java, ["-jar", jars[0], f"--server.port={SERVER_PORT}", "--drishti.security.registered-users-only=false"], tmp=tmp / "jvm-tmp", cwd=work, env=env),
