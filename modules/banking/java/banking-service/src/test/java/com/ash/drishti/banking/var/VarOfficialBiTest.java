@@ -49,7 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
  */
 @Tag("module")
 @Tag("module-banking")
-@SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.packs.enabled=core,market-data,trading,market-risk",
+@SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.packs.enabled=core,market_data,trading,market-risk",
         "drishti.sources.plugins.demo.enabled=false", "drishti.var.official.enabled=false", "drishti.var.official.on-start=false",
         "drishti.bi.dir=${drishti.test.dir}/var-bi-folder", "drishti.tables.root=${drishti.test.dir}/var-bi-folder/tables", "drishti.bi.folder-refresh=1s",
         "drishti.bi.query.store-dir=${drishti.test.dir}/var-bi-store/${random.uuid}",

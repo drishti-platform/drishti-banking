@@ -28,7 +28,7 @@ kpis:
   - { label: Late loads, engine: platform, measure: LOADS_LATE, fmt: count, open: "LOADS" }
   - { label: Open alerts, engine: platform, measure: ALERTS, fmt: count, open: "ALERTS" }
 follow:
-  - { measure: VAR,     engine: var, subjects: book,       min-abs: 50000, min-rel: 0.05, open: "VAR BOOK {subject}", drivers: [new-trades, amended-trades, market-data, rolled-window] }
+  - { measure: VAR,     engine: var, subjects: book,       min-abs: 50000, min-rel: 0.05, open: "VAR BOOK {subject}", drivers: [new-trades, amended-trades, market_data, rolled-window] }
   - { measure: ES,      engine: var, subjects: book,       min-abs: 50000, min-rel: 0.05, open: "VAR BOOK {subject}" }
   - { measure: LIM_USE, engine: var, subjects: book,       min-abs: 0,     min-rel: 0.05, open: "VAR BOOK {subject}", fmt: pct0 }
 events: [ new-trade, amended-trade, limit-state ]

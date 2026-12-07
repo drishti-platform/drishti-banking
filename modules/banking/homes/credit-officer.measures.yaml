@@ -25,7 +25,7 @@ kpis:
   - { label: Sources up, engine: platform, measure: SOURCES_UP, of: SOURCES, fmt: count, open: "HEALTH" }
   - { label: Late loads, engine: platform, measure: LOADS_LATE, fmt: count, open: "LOADS" }
 follow:
-  - { measure: EXPOSURE, engine: exposure, subjects: counterparty, min-abs: 500000, min-rel: 0.05, open: "EXP CPTY:{subject}", drivers: [new-trades, amended-trades, market-data] }
+  - { measure: EXPOSURE, engine: exposure, subjects: counterparty, min-abs: 500000, min-rel: 0.05, open: "EXP CPTY:{subject}", drivers: [new-trades, amended-trades, market_data] }
 events: [ new-trade, amended-trade, load ]
 exceptions:
   - { when: "EXPOSURE >= 1000000000", severity: high, text: "{subject} {measure} at {value}", open: "EXP CPTY:{subject}" }

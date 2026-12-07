@@ -166,7 +166,7 @@ trades; the day-over-day change shows it under *gone*).
 | `trade` (TRD; connectors `trade-endur`, `trade-calypso`, `trade-murex`) | `TRADE_ID` | live status, book (`TT_BOOK`, else `PORTFOLIO`: open question 5), counterparty, legal entity, product, currency, maturity, trader, version; the derived columns of §3.2 |
 | `netting-set` (NSET) | `TRADE_IDS` | the trade's netting set (the trade master has none; the retired record carried `NETTING_SET`) |
 | the VaR hierarchies (built from the trades' columns) | `NODE_ID` | the nodes and their trades, as VaR ([VAR_GUIDE.md section 15.14](../../../modules/banking/guides/VAR_GUIDE.md#1514-hierarchies-from-promoted-columns)) |
-| `fx-rate` (market-data pack) | currency pair, date | USD → reporting currency at the close of the date (§6.2) |
+| `fx-rate` (market_data pack) | currency pair, date | USD → reporting currency at the close of the date (§6.2) |
 | `counterparty` (CPTY), `lei-entity` (LEI), `legal-entity` (LE), `book`, `desk` | ids | labels and the `CPTY:`, `GROUP:`, `LE:` scopes |
 
 ## 5. Conventions specific to TVAL

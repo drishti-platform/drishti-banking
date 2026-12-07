@@ -73,7 +73,7 @@ lane_profile.BASKETS_ENV = "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED"
 lane_profile.SAME_AS_PROFILE = {*lane_profile.SAME_AS_PROFILE, lane_profile.BASKETS_ENV}
 
 # the stand-in server's answers (the framework's server_answers): this application's recorded installation answer first (tests/console/answers/
-# bootstrap-<name>.json: the framework's stock modules with banking and trading-systems installed, the answer a server with this application gives
+# bootstrap-<name>.json: the framework's stock modules with banking and trading_systems installed, the answer a server with this application gives
 # for GET /api/v1/console/bootstrap), then the framework's own; and the console parts the stand-in lists as shipped include this application's two
 # modules (their folders: module.yaml, console/, elements/, docs/), as the server's module list gives them
 import functools  # noqa: E402
@@ -99,7 +99,7 @@ def _shipped() -> dict:
     import yaml
 
     out = dict(_framework_shipped())
-    for mid in ("banking", "trading-systems"):
+    for mid in ("banking", "trading_systems"):
         folder = APP / "modules" / mid
         manifest = yaml.safe_load((folder / "module.yaml").read_text(encoding="utf-8")) or {}
         if (folder / "console" / "plugin.yaml").is_file():
@@ -121,7 +121,7 @@ def _resolve_root() -> Path:
     modules = root / "modules"
     modules.mkdir(parents=True, exist_ok=True)
     links = {p.name: p for p in (FW / "modules").iterdir() if p.is_dir()}
-    links.update({mid: APP / "modules" / mid for mid in ("banking", "trading-systems")})
+    links.update({mid: APP / "modules" / mid for mid in ("banking", "trading_systems")})
     for name, target in links.items():
         link = modules / name
         if not (link.is_symlink() and link.resolve() == target.resolve()):
@@ -159,7 +159,7 @@ _pack_views.ROOT = _resolve_root()
 
 
 # ---- the Banking console: every console a test of this application starts hosts this application's two console parts (banking and
-# trading-systems), as the console of a server with both modules installed does. ``create_app`` is wrapped here (the framework's own ``client``
+# trading_systems), as the console of a server with both modules installed does. ``create_app`` is wrapped here (the framework's own ``client``
 # fixture, and the tests that make an app of their own, call it); a module that the server's answer does not list is still hidden by the console
 # (core/menus.py hosted_shown), so a test of a distribution without banking sees none of it.
 import core.app as _core_app  # noqa: E402

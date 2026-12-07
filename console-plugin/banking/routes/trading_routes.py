@@ -12,8 +12,8 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Drishti Market's landings (docs/guides/ADMIN_GUIDE.md › The design): the console draws, the market-data module computes
-(THIN_CONSOLE_DESIGN.md step S8a): ``/api/v1/market-data/landing``, as the person; this route passes the person's call on and gives back the
+"""Drishti Market's landings (docs/guides/ADMIN_GUIDE.md › The design): the console draws, the market_data module computes
+(THIN_CONSOLE_DESIGN.md step S8a): ``/api/v1/market_data/landing``, as the person; this route passes the person's call on and gives back the
 answer. Drishti Trading's landings are retired (2026-12-01, one Home machinery): a trader opens the role Home ``trader``
 (docs/architecture/ROLE_HOME_SUTRAS.md); the Market landing follows in the second phase of the Home rework."""
 from __future__ import annotations
@@ -27,13 +27,13 @@ from routes.edition_routes import edition_of
 
 router = APIRouter(include_in_schema=False)
 
-MARKET = "/market-data/landing"
+MARKET = "/market_data/landing"
 NO_STORE = {"Cache-Control": "no-store"}
 
 
 @router.get("/api/home/market/{part}")
 async def market_figures(request: Request, part: str):
-    """Drishti Market's landings: ``desk``, ``moves`` and ``quality``, the market-data module's answers as the person. For a signed-in
+    """Drishti Market's landings: ``desk``, ``moves`` and ``quality``, the market_data module's answers as the person. For a signed-in
     person whose edition (or lens) shows the curves (CRV); else 404 DRS-4023."""
     ed = edition_of(request)
     if getattr(request.state, "identity", None) is None:

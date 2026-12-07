@@ -40,10 +40,10 @@ import framework  # noqa: E402
 MODULES = {  # module id -> (folder, the jars its .dmod carries, built by `build`)
     "banking": ("modules/banking", ["modules/banking/java/banking-service/target/drishti-banking-{v}.jar",
                                     "modules/banking/java/banking-compute/target/drishti-compute-banking-{v}.jar"]),
-    "trading-systems": ("modules/trading-systems", ["modules/trading-systems/java/trading-service/target/drishti-trading-{v}.jar"]),
+    "trading_systems": ("modules/trading_systems", ["modules/trading_systems/java/trading-service/target/drishti-trading-{v}.jar"]),
 }
 #: what the modules require from the framework's stock modules (packed beside the framework install: <framework>/modules)
-STOCK = ("market-data", "reference-data")
+STOCK = ("market_data", "reference_data")
 DMODS = ROOT / "target" / "dmod"
 JARS = ROOT / "target" / "module-jars"      # the module jars by the plain names module.yaml gives them (java.jars: drishti-banking.jar), not the versioned ones Maven writes
 STAGE = ROOT / "target" / "dmod-verify"

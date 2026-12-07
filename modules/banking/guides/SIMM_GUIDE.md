@@ -417,8 +417,8 @@ A netting set's initial margin as a source stored it: shown labelled *stored, no
 
 Today's rates: sensitivities in other currencies and the parameter file's thresholds are converted to the calculation currency.
 
-- **Data contract:** the `fx-spot` contract is the market-data module's
-- **Example:** the sample is the market-data module's (`data/testdata/market-data/fx-spot/`).
+- **Data contract:** the `fx-spot` contract is the market_data module's
+- **Example:** the sample is the market_data module's (`data/testdata/market_data/fx-spot/`).
 <!-- guide-data:end -->
 
 ## Tutorial: SIMM from the hand-built examples to a netting set

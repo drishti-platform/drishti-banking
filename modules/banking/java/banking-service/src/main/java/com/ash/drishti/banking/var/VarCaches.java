@@ -89,7 +89,7 @@ public final class VarCaches implements com.ash.drishti.server.caches.CacheGroup
                 true, Map.of("open", t.get("open"), "built", t.get("built"), "reopened", t.get("reopened"), "pinned", svc.pins().all().size())));
         out.add(CacheReport.of(VIEWS, "var", "Viewers' views per date, version, currency and role set", "heap", svc.access().cache(),
                 (long) svc.props().viewCacheMb() << 20, null, 3600L, "data-version", true));
-        out.add(CacheReport.of(NAMES, "var", "Node display names per date, hierarchies and reference-data version (the engine path's labels)",
+        out.add(CacheReport.of(NAMES, "var", "Node display names per date, hierarchies and reference_data version (the engine path's labels)",
                 "heap", svc.loader().namesCache(), VarLoader.NAMES_BYTES, null, null, "data-version (the naming kinds' versions)", true));
         out.add(CacheReport.of(STANDALONES, "var", "Each open book's whole positions' standalone VaRs, per lens (the totals over every part)",
                 "heap", svc.partTotals().cache(), VarPartTotals.OWN_LIMIT, null, 3600L, "the book (released with it)", true));

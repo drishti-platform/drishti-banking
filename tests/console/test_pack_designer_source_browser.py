@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 """Build -> New pack, the second mode ("a source for an existing kind"), in a browser against a REAL scratch server: a mocked SwapOne file
 (tools/packgen/swapone_synth.py) is dropped and read; the person chooses "a source for an existing kind" (trade), the server proposes the field
-map and the page shows it as a grid; a cell is edited (a native field dropped); the shared table is chosen; the module source-swapone is made
+map and the page shows it as a grid; a cell is edited (a native field dropped); the shared table is chosen; the module source_swapone is made
 with its checks and its section of the trade page. Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
 import re
 import shutil
@@ -89,7 +89,7 @@ def test_a_source_for_the_trade_kind_is_mapped_edited_placed_and_made(browser, d
         page.click("[data-finalize]")
         page.locator("[data-download]:not([hidden])").wait_for(timeout=LONG * 2)
         assert "checks passed" in page.locator("[data-sum=finalize]").inner_text()
-        assert "source-swapone" in page.locator("[data-pane=finalize]").inner_text()
+        assert "source_swapone" in page.locator("[data-pane=finalize]").inner_text()
         ctx.close()
     finally:
         shutil.rmtree(folder, ignore_errors=True)

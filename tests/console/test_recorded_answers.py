@@ -21,7 +21,7 @@ def _doc(name: str) -> dict:
     return json.loads((ANSWERS / f"bootstrap-{name}.json").read_text(encoding="utf-8"))
 
 
-@pytest.mark.parametrize("module", ["banking", "trading-systems"])
+@pytest.mark.parametrize("module", ["banking", "trading_systems"])
 def test_every_recording_lists_the_module_as_its_manifest_says(module):
     manifest = yaml.safe_load((APP / "modules" / module / "module.yaml").read_text(encoding="utf-8"))
     for name in NAMES:

@@ -89,7 +89,7 @@ class CommonSchemaTest(unittest.TestCase):
         self.assertGreater(changed, 20)
 
     def test_the_packs_trade_samples_have_the_common_schema(self):
-        samples = ROOT / "modules" / "trading-systems" / "packs" / "trading" / "samples"
+        samples = ROOT / "modules" / "trading_systems" / "packs" / "trading" / "samples"
         systems = set()
         docs = [(f.name, json.loads(f.read_text(encoding="utf-8"))) for f in (samples / "trade").glob("*.json")]        # one file per deal (before 2.3)
         docs += [(f"trade.jsonl:{n}", json.loads(line)) for f in samples.glob("trade*.jsonl")                          # samples/<kind>.jsonl (2.3)
@@ -104,7 +104,7 @@ class CommonSchemaTest(unittest.TestCase):
         """Each (source system, product type) the generators book is matched by one Sutra file of the pack, and each Endur sub type
         shows its own panel (when:) inside its product's one Sutra: no inferred trade, no catch-all, no two Sutras for one."""
         import re
-        packs = ROOT / "modules" / "trading-systems" / "packs"         # each source system's own pack holds its trade pages (packs/<system>/sutras)
+        packs = ROOT / "modules" / "trading_systems" / "packs"         # each source system's own pack holds its trade pages (packs/<system>/sutras)
         matches: dict[tuple[str, str], list[str]] = {}
         whens: dict[str, set[str]] = {}
         for f in sorted(packs.glob("*/sutras/**/*.sutra.yaml")):
@@ -129,9 +129,9 @@ class CommonSchemaTest(unittest.TestCase):
     def test_every_trade_connector_carries_its_own_layout(self):
         """A layout shared as a YAML anchor reached only the first connector (the others read no columns, so drop-downs and pivots
         saw one system): each source system's pack spells out its own. The trade connector and its layout live in the system's pack
-        (modules/trading-systems/packs/<system>/pack.yaml: connectors: trade-<system>, lake: tables:), one table a system."""
+        (modules/trading_systems/packs/<system>/pack.yaml: connectors: trade-<system>, lake: tables:), one table a system."""
         import yaml
-        packs = ROOT / "modules" / "trading-systems" / "packs"
+        packs = ROOT / "modules" / "trading_systems" / "packs"
         found = 0
         for d in sorted(packs.iterdir()):
             f = d / "pack.yaml"

@@ -63,7 +63,7 @@ class DistributionFinanceServerTest {
         assertThat(getJson("/public/about").path("lenses").toString()).contains("markets", "world");   // the Markets lens: capital-markets
         List<String> packs = new ArrayList<>();
         getJson("/api/v1/packs").forEach(p -> packs.add(p.path("name").asText()));
-        assertThat(packs).contains("market-data", "world-economy").doesNotContain("market-risk", "counterparty-risk", "trading");
+        assertThat(packs).contains("market_data", "world-economy").doesNotContain("market-risk", "counterparty-risk", "trading");
     }
 
     @Test
@@ -88,10 +88,10 @@ class DistributionFinanceServerTest {
         assertThat(engines.state("exposure")).isEqualTo(com.ash.drishti.server.engines.EngineRegistry.State.NOT_INSTALLED);
         JsonNode d = getJson("/api/v1/admin/health").path("distribution");
         assertThat(d.path("id").asText()).isEqualTo("drishti.finance");
-        assertThat(d.path("modules").path("external-data").asText()).isEqualTo("loaded");
-        assertThat(d.path("modules").path("news-and-events").asText()).isEqualTo("loaded");
-        assertThat(d.path("modules").path("reference-data").asText()).isEqualTo("loaded");
-        assertThat(d.path("modules").path("market-data").asText()).isEqualTo("loaded");
-        assertThat(d.path("asked").toString()).contains("external-data", "news-and-events", "reference-data", "market-data");
+        assertThat(d.path("modules").path("external_data").asText()).isEqualTo("loaded");
+        assertThat(d.path("modules").path("news_and_events").asText()).isEqualTo("loaded");
+        assertThat(d.path("modules").path("reference_data").asText()).isEqualTo("loaded");
+        assertThat(d.path("modules").path("market_data").asText()).isEqualTo("loaded");
+        assertThat(d.path("asked").toString()).contains("external_data", "news_and_events", "reference_data", "market_data");
     }
 }

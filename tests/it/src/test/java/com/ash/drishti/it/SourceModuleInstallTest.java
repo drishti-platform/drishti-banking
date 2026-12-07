@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A site's own source module as a real package (the shipped systems are packs of trading-systems; a site adds a system as a module, as
+ * A site's own source module as a real package (the shipped systems are packs of trading_systems; a site adds a system as a module, as
  * {@code pack new --source-for} writes it): here a module made of the files of the pack {@code swapone}, packed by the one packer
  * (ModulePack), dropped into a modules folder, booted by {@link ModuleBoot} (its inbox rules and its connector templates), then taken out
  * again and gone.
@@ -94,8 +94,8 @@ class SourceModuleInstallTest {
 
     @Test
     void aPackedSourceModuleIsDroppedInSeenAndTakenOutAgain() throws Exception {
-        Path folder = tmp.resolve("source-swapone");
-        Path pack = repo().resolve("modules/trading-systems/packs/swapone");
+        Path folder = tmp.resolve("source_swapone");
+        Path pack = repo().resolve("modules/trading_systems/packs/swapone");
         copy(pack.resolve("connectors"), folder.resolve("connectors"));
         // the pack carries its connectors inline (pack.yaml connectors:); a module's own template is one file per connector, the same entries
         YAMLMapper packYaml = new YAMLMapper();
@@ -108,16 +108,16 @@ class SourceModuleInstallTest {
         Files.createDirectories(folder.resolve("data"));
         Files.createDirectories(folder.resolve("docs"));
         Files.writeString(folder.resolve("data/needs.yaml"), "needs:\n- kind: trade\n  contract: '>=1.0 <2'\n  required: false\n");
-        Files.writeString(folder.resolve("docs/README.md"), "---\nmodule: source-swapone\ntitle: Source SwapOne\ndomain: trading\nsummary: SwapOne trades\nkinds: [trade]\n---\n# Source SwapOne\n");
-        Files.writeString(folder.resolve("module.yaml"), String.join("\n", "format: 1", "id: source-swapone", "version: 1.0.0", "title: Source SwapOne",
+        Files.writeString(folder.resolve("docs/README.md"), "---\nmodule: source_swapone\ntitle: Source SwapOne\ndomain: trading\nsummary: SwapOne trades\nkinds: [trade]\n---\n# Source SwapOne\n");
+        Files.writeString(folder.resolve("module.yaml"), String.join("\n", "format: 1", "id: source_swapone", "version: 1.0.0", "title: Source SwapOne",
                 "about: 'SwapOne OTC swaps (a site module made of the swapone pack files)'", "domain: trading", "origin: first-party",
                 "publisher:", "  id: drishti", "  name: Ashutosh Sinha", "licence:", "  feature: trading", "kernel: '>=0.2 <1.0'", "rachana: '>=1.0'",
-                "contracts: '>=1.0'", "plugin-api: '>=2.0'", "elements: '>=3.5 <4'", "requires:", "  trading-systems: '>=1.0 <2'", "data:",
+                "contracts: '>=1.0'", "plugin-api: '>=2.0'", "elements: '>=3.5 <4'", "requires:", "  trading_systems: '>=1.0 <2'", "data:",
                 "  needs: data/needs.yaml", "dataload: dataload.yaml", "connectors:", "  folder: connectors", "mappings:",
                 "  trade: mappings/swapone-trade.yaml", "docs:", "  readme: docs/README.md", "resources:", "  memory-mb: 16", ""));
         Path out = tmp.resolve("dmod");
         Path dmod = ModuleFixtures.pack(folder, List.of(), out);
-        assertThat(dmod.getFileName().toString()).isEqualTo(Dmod.fileName("source-swapone", "1.0.0"));
+        assertThat(dmod.getFileName().toString()).isEqualTo(Dmod.fileName("source_swapone", "1.0.0"));
         assertThat(dmod).isRegularFile();
 
         Path modules = tmp.resolve("modules");
@@ -129,7 +129,7 @@ class SourceModuleInstallTest {
         List<Path> booted = dirs(modules);
         assertThat(booted).hasSize(1);
         Path installed = booted.get(0);
-        assertThat(ModuleHomes.development(installed).id()).isEqualTo("source-swapone");
+        assertThat(ModuleHomes.development(installed).id()).isEqualTo("source_swapone");
         List<Routes.ModuleRules> rules = rulesOf(modules);
         assertThat(rules).hasSize(1);
         JsonNode rule = rules.get(0).document().path("dataload").path("rules").get(0);

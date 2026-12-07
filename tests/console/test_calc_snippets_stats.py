@@ -35,7 +35,7 @@ PACKS = {
     "collateral_haircuts.py": (SNIPS / "counterparty-risk", APP / "modules/banking/packs/counterparty-risk/python"),
     "concentration_hhi.py": (SNIPS / "counterparty-risk", APP / "modules/banking/packs/counterparty-risk/python"),
     "frtb_girr_delta.py": (SNIPS / "market-risk", APP / "modules/banking/packs/market-risk/python"),
-    "price_drawdown.py": (SNIPS / "market-data", ROOT / "modules/market-data/packs/market-data/python"),
+    "price_drawdown.py": (SNIPS / "market_data", ROOT / "modules/market_data/packs/market_data/python"),
 }
 FIXED = {"hhi": {"value": 0.4321}, "max-drawdown": {"drawdown": -25.0, "peak": 1, "trough": 2, "series": [0.0, 0.0, -25.0, -20.0]},
          "frtb-bucket-charge": {"value": 7.0}, "frtb-across-buckets": {"value": 11.0}}

@@ -26,7 +26,7 @@ description: 'Every risk factor the bank''s sensitivities use, named by the fact
   bucket and labels), its liquidity horizon (MAR33.12) and the names the source systems give it. A sensitivity whose factor is not
   here, or whose source name maps to no factor, is refused. Read by the server''s FRTB-SA engine with the sensitivities
   (modules/banking/guides/FRTB_SA_GUIDE.md).'
-source: The bank's risk-factor master (often kept in the market-data system or the FRTB engine)
+source: The bank's risk-factor master (often kept in the market_data system or the FRTB engine)
 grain: One row per risk factor and business date (a slowly changing table; a date without a delivery keeps the last), keyed by RISK_FACTOR.
 key:
 - RISK_FACTOR

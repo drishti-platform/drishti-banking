@@ -5,7 +5,7 @@
 
 # Install Drishti Banking
 
-Drishti Banking is an application on the Drishti framework: two modules (`banking` and `trading-systems`), a console part and the Drishti Risk
+Drishti Banking is an application on the Drishti framework: two modules (`banking` and `trading_systems`), a console part and the Drishti Risk
 engines. It is installed into a framework folder; the framework never names it. Genomics and banking are separate applications: one install
 runs one of them.
 
@@ -13,7 +13,7 @@ runs one of them.
 
 | Need | Detail |
 |---|---|
-| A framework folder | a built install or checkout of the framework release named in `.mvn/maven.config` (`-Drevision=`): the exec jar `lib/drishti-server-<revision>-exec.jar`, the module SDK (`sdk/settings.xml`) and the stock modules `market-data` and `reference-data` packed in `modules/` |
+| A framework folder | a built install or checkout of the framework release named in `.mvn/maven.config` (`-Drevision=`): the exec jar `lib/drishti-server-<revision>-exec.jar`, the module SDK (`sdk/settings.xml`) and the stock modules `market_data` and `reference_data` packed in `modules/` |
 | Java and Maven | the JDK the framework names, and Maven on the path (or the framework's `mvnw`) |
 | Python 3 | to run `tools/app.py`; the packages it needs are checked and the command to install them is printed, never run for you |
 | Drishti Risk | the two engine JARs of the pin (`drishti.risk.version` in `pom.xml`), built in a checkout beside this one or given with `--risk-home` |
@@ -58,7 +58,7 @@ distribution file `distribution/drishti.banking.yaml`, which brings the brand, t
 ## Check the install
 
 `python3 tools/app.py --framework <framework-folder> test` runs the start test: the framework install plus the two `.dmod` files must start
-and every module must load. On a running install, **Admin -> Modules** shows `banking` and `trading-systems` on, **Admin -> Engines** the engines on, and
+and every module must load. On a running install, **Admin -> Modules** shows `banking` and `trading_systems` on, **Admin -> Engines** the engines on, and
 `python tools/drishti.py doctor --acceptance` asks the acceptance check the banking module declares
 (`modules/banking/tests/banking.acceptance.yaml`) and compares the stack's VaR and expected shortfall with the golden figures of
 the same file.

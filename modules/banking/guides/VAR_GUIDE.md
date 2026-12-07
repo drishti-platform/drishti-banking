@@ -2623,7 +2623,7 @@ promotes, and every field's type, is its data contract (each section below links
 | [`pnl-vector`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `vector` (`pnl-vector`) | `VECTOR_ID` | 23 ([section 15.2](#152-pnl-vector-one-pl-vector-per-trade)) | `PNL` |
 | [`scenario-pv`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv` (`scenario-pv`) | `SCENARIO_PV_ID` | 24 ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | `SCENARIO_PV` |
 | [`fx-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario` (`fx-scenario`) | `FX_SCENARIO_ID` | `CURRENCY`, `RATE`, `SCENARIO_SET_ID` | none (`RATES` stays in the document) |
-| `fx-spot` (contract) (market-data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
+| `fx-spot` (contract) (market_data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
 | [`scenario-set`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set` (`scenario-set`) | `SCENARIO_SET_ID` | none | none |
 | [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `limit` (`var-limit`) | `LIMIT_ID` | `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY` | none |
 | `position` (served, not stored) | `position` (`position`) | `POSITION_ID` | (the `var-positions` connector) | none |
@@ -5550,8 +5550,8 @@ Market data: each currency pair's quote today and its recent history (`HISTORY`)
 Reporting currency picker), for today's conversion, and to derive scenario FX when `fx-scenario` is not supplied. It is read, never
 watched: a change during the day does not recompute VaR.
 
-- **Data contract:** the `fx-spot` contract is the market-data module's
-- **Example:** the sample is the market-data module's (`data/testdata/market-data/fx-spot/`).
+- **Data contract:** the `fx-spot` contract is the market_data module's
+- **Example:** the sample is the market_data module's (`data/testdata/market_data/fx-spot/`).
 
 ### 36.7 `var-limit`: VaR limits
 
@@ -5593,8 +5593,8 @@ The trades themselves (one kind per source system: `trade_murex`, `trade_endur`,
 columns), but every position links to its trade, and hierarchies may be built from the trades' columns. The record below shows the main
 fields; a real trade also carries its `LEGS` and `EVENTS` (cash flows, fixings).
 
-- **Data contract:** the trade contract is the trading-systems module's
-- **Example:** the samples are the trading-systems module's (`data/testdata/trades/<system>/`).
+- **Data contract:** the trade contract is the trading_systems module's
+- **Example:** the samples are the trading_systems module's (`data/testdata/trades/<system>/`).
 <!-- guide-data:end -->
 
 ### 36.14 From an input row to a position
@@ -7139,7 +7139,7 @@ connector's `lake` must then name `data/iceberg`); `drishti.py var intraday --lo
 
 Value at risk, stress testing, FRTB sensitivities and P&L explain.
 
-**Extends:** `market-data`, `trading` · **Extended by:** none · **Kinds:** 5
+**Extends:** `market_data`, `trading` · **Extended by:** none · **Kinds:** 5
 
 Enable it with `DRISHTI_PACKS=market-risk` (the packs it extends come with it; where they differ, the more specific wins).
 

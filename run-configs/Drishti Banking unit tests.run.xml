@@ -24,7 +24,7 @@
               <option value="clean" />
               <option value="test" />
               <option value="-pl" />
-              <option value="modules/banking,modules/trading-systems" />
+              <option value="modules/banking,modules/trading_systems" />
             </list>
           </option>
           <option name="pomFileName" />

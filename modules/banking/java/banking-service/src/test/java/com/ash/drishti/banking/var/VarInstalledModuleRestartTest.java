@@ -58,9 +58,9 @@ class VarInstalledModuleRestartTest {
     @Test
     void varAnswersFromTheInstalledModuleAfterEachRestart() throws Exception {
         Path repo = TestDataBook.root();
-        install(framework().resolve("modules/market-data"), work, "drishti-market-data.jar");              // banking requires it
-        install(framework().resolve("modules/reference-data"), work);                                     // and these two (reference-data: packs only, no jar)
-        install(repo.resolve("modules/trading-systems"), work, "drishti-trading.jar");
+        install(framework().resolve("modules/market_data"), work, "drishti-market-data.jar");              // banking requires it
+        install(framework().resolve("modules/reference_data"), work);                                     // and these two (reference_data: packs only, no jar)
+        install(repo.resolve("modules/trading_systems"), work, "drishti-trading.jar");
         Path modules = install(repo.resolve("modules/banking"), work, "drishti-banking.jar", "drishti-compute-banking.jar");
         assertThat(modules.resolve("banking-1.0.0.dmod")).isRegularFile();
         Path data = Files.createDirectories(work.resolve("data"));
@@ -72,7 +72,7 @@ class VarInstalledModuleRestartTest {
         props.put("lake.lakes.dir", repo.resolve("config/lakes").toString());
         props.put("drishti.modules.home", modules.toString());             // where the installer put the package; the runtime finds no class in its stand-in jars: banking's are here
         props.put("drishti.modules.sources", "false");
-        props.put("drishti.packs.enabled", "market-data,trading,market-risk");
+        props.put("drishti.packs.enabled", "market_data,trading,market-risk");
         props.put("drishti.sources.plugins.demo.enabled", "false");      // the demo off, as the owner's stack runs
         props.put("drishti.sources.connectors-dir", Files.createDirectories(work.resolve("connectors")).toString());
         props.put("drishti.rachana.hot-reload", "false");
@@ -104,7 +104,7 @@ class VarInstalledModuleRestartTest {
         return props.entrySet().stream().map(e -> "--" + e.getKey() + "=" + e.getValue()).toArray(String[]::new);
     }
 
-    /** The framework install the application builds against (its stock modules: market-data, reference-data), named by -Ddrishti.framework. */
+    /** The framework install the application builds against (its stock modules: market_data, reference_data), named by -Ddrishti.framework. */
     static Path framework() {
         return Path.of(System.getProperty("drishti.framework")).toAbsolutePath().normalize();
     }

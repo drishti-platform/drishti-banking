@@ -21,7 +21,7 @@ code: MRSK
 title: Market risk
 description: Value at risk, stress testing, FRTB sensitivities and P&L explain.
 extends:
-- market-data
+- market_data
 - trading
 kinds:
 - stress-scenario

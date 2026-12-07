@@ -22,7 +22,7 @@ HARNESS = HOME / "sdk" / "harness" / "sdk_harness.py" if HOME else None
 DMODS = sorted((ROOT / "target" / "dmod").glob("*.dmod"))
 DISTRIBUTION = ROOT / "distribution" / "drishti.banking.yaml"
 FIRST_PARTY = ROOT / "target" / "dmod-verify" / "first-party.yaml"      # what `module install` writes: banking claims the kernel-internals allowance, which only a listed module may
-EXPECTED = ("banking", "trading-systems", "market-data", "reference-data")      # the distribution's modules: what must be listed, and all that may be
+EXPECTED = ("banking", "trading_systems", "market_data", "reference_data")      # the distribution's modules: what must be listed, and all that may be
 
 pytestmark = [pytest.mark.module_banking,
               pytest.mark.skipif(HARNESS is None or not HARNESS.is_file(), reason="needs DRISHTI_HOME: a framework install whose `build sdk` shipped sdk/harness"),
@@ -30,7 +30,7 @@ pytestmark = [pytest.mark.module_banking,
 
 
 def stock() -> list[Path]:
-    return [p for s in ("market-data", "reference-data") for p in sorted((HOME / "modules").glob(f"{s}-*.dmod"))]
+    return [p for s in ("market_data", "reference_data") for p in sorted((HOME / "modules").glob(f"{s}-*.dmod"))]
 
 
 def start(work: Path, *args: str) -> subprocess.CompletedProcess:
@@ -39,7 +39,7 @@ def start(work: Path, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_banking_is_loaded_and_not_refused_with_exactly_the_expected_modules(tmp_path):
-    assert len(stock()) == 2, f"the framework install has no packed market-data and reference-data in {HOME / 'modules'}"
+    assert len(stock()) == 2, f"the framework install has no packed market_data and reference_data in {HOME / 'modules'}"
     mods = [a for p in [*DMODS, *stock()] for a in ("--module", str(p))]
     r = start(tmp_path, *mods, "--distribution", str(DISTRIBUTION), "--first-party", str(FIRST_PARTY), "--only-modules", *[a for m in EXPECTED for a in ("--expect-module", m)])
     log = (tmp_path / "server.log").read_text(errors="replace") if (tmp_path / "server.log").is_file() else ""

@@ -153,9 +153,9 @@
       {
         "label": "Drishti Banking: build modules",
         "type": "shell",
-        "command": "mvn -s ${env:DRISHTI_FRAMEWORK}/sdk/settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean package -DskipTests -pl modules/banking,modules/trading-systems",
+        "command": "mvn -s ${env:DRISHTI_FRAMEWORK}/sdk/settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean package -DskipTests -pl modules/banking,modules/trading_systems",
         "windows": {
-          "command": "mvn -s ${env:DRISHTI_FRAMEWORK}\\sdk\\settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean package -DskipTests -pl modules/banking,modules/trading-systems"
+          "command": "mvn -s ${env:DRISHTI_FRAMEWORK}\\sdk\\settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean package -DskipTests -pl modules/banking,modules/trading_systems"
         },
         "options": {
           "cwd": "${workspaceFolder}"
@@ -165,9 +165,9 @@
       {
         "label": "Drishti Banking: unit tests",
         "type": "shell",
-        "command": "mvn -s ${env:DRISHTI_FRAMEWORK}/sdk/settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean test -pl modules/banking,modules/trading-systems",
+        "command": "mvn -s ${env:DRISHTI_FRAMEWORK}/sdk/settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean test -pl modules/banking,modules/trading_systems",
         "windows": {
-          "command": "mvn -s ${env:DRISHTI_FRAMEWORK}\\sdk\\settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean test -pl modules/banking,modules/trading-systems"
+          "command": "mvn -s ${env:DRISHTI_FRAMEWORK}\\sdk\\settings.xml -Dmaven.repo.local=${env:DRISHTI_LOCAL_MAVEN_REPO} clean test -pl modules/banking,modules/trading_systems"
         },
         "options": {
           "cwd": "${workspaceFolder}"

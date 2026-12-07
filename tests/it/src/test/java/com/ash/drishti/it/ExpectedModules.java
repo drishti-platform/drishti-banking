@@ -30,7 +30,7 @@ import java.util.stream.Stream;
  * The loud check of a packaged-server run (the framework's ExpectedModules of i9d, the packaged-server half): a module of the test install's
  * packages that the server refused (a {@code .dmod} stamped for another exec jar, a broken package) fails the run with the refusal's reason, never
  * a run that carries on without the module. Expected: {@code -Ddrishti.test.expect-modules} (comma list), else every {@code .dmod} of
- * {@code drishti.modules.home} (banking and trading-systems among them).
+ * {@code drishti.modules.home} (banking and trading_systems among them).
  */
 final class ExpectedModules {
 

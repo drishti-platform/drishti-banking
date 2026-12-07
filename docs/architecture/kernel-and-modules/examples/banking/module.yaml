@@ -39,7 +39,7 @@ elements: ">=2.0 <3.0"                    # Elements core libraries
 
 requires: []                              # nothing hard
 optional:
-  - { id: market-data, version: ">=1.2 <2" }   # market data's functions and the market lens when present
+  - { id: market_data, version: ">=1.2 <2" }   # market data's functions and the market lens when present
 conflicts: []
 
 java:

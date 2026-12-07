@@ -9,7 +9,7 @@ Step by step, on **Linux, Windows and macOS**: prepare the machine, build Drisht
 that install, configure it, start it with the framework, verify it with the banking figures, upgrade and roll back. A PDF copy is
 [DEPLOYMENT_GUIDE.pdf](DEPLOYMENT_GUIDE.pdf). The testers' companion is [QA_GUIDE.md](QA_GUIDE.md); the IDE setup is [IDE_GUIDE.md](IDE_GUIDE.md).
 
-Drishti Banking is an application on the Drishti framework: two modules (`banking`, `trading-systems`), a console part and the Drishti Risk engines,
+Drishti Banking is an application on the Drishti framework: two modules (`banking`, `trading_systems`), a console part and the Drishti Risk engines,
 installed **into** a framework folder. The framework never names it. Everything that is the framework's job (installing Java and Python, the data folder,
 the settings file `<your folder>/dev.ini`, clusters, services, PostgreSQL, TLS, the Lake wheel) is in the framework's
 [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/main/docs/DEPLOYMENT_AND_QA_GUIDE.md) and its
@@ -76,7 +76,7 @@ python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <ma
 |---|---|---|
 | `check` | the tools, the pin in `.mvn/maven.config`, the framework's SDK and exec jar | no failure line; a revision other than the pin is refused with both names |
 | `build` | `mvn package` of both modules against `<framework>/sdk` (`--offline` passes Maven's offline switch; `--tail <folder>` names a read-only second repository) | `BUILD SUCCESS` for both modules |
-| `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks | two files, `banking-*.dmod` and `trading-systems-*.dmod`; a failed check fails the step |
+| `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks | two files, `banking-*.dmod` and `trading_systems-*.dmod`; a failed check fails the step |
 
 `build --tests` also runs the modules' unit tests (the drill's `build` part does this). Run `pack` again after any change of the framework jar: a `.dmod`
 packed against another jar is refused at start. Stop the framework before a build or install on Windows, which locks the jars it runs.
@@ -97,7 +97,7 @@ older `drishti-risk-*.jar` is replaced, a missing JAR stops the command and name
 > (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
 > own folders and never touches the framework install.
 
-Check: `ls <framework>/modules` lists the framework's stock packages plus `banking-*.dmod` and `trading-systems-*.dmod`, and `ls <framework>/lib/engines` the Risk JARs.
+Check: `ls <framework>/modules` lists the framework's stock packages plus `banking-*.dmod` and `trading_systems-*.dmod`, and `ls <framework>/lib/engines` the Risk JARs.
 
 ## 5. Configure
 
@@ -113,7 +113,7 @@ The application brings its settings with it; you choose three things.
    ```
 
 2. **The distribution.** Select `distribution/drishti.banking.yaml` of this repository (`DRISHTI_DISTRIBUTION=<app>/distribution/drishti.banking.yaml`): the brand,
-   the modules `banking, market-data, reference-data, trading-systems` and the Risk, Trading and Market lenses.
+   the modules `banking, market_data, reference_data, trading_systems` and the Risk, Trading and Market lenses.
 3. **The module switch.** `config/modules/banking.yaml` holds the site default (`enabled: true`); **Admin -> Modules** records a switch that wins over the file;
    the setting `drishti.modules.banking.enabled` given at launch wins over both. A change takes effect at the next start; off, nothing of the module loads
    and its API answers `404 DRS-1025`.
@@ -158,7 +158,7 @@ stack's data figures, the same ones the application's goldens hold:
 | VaR 99% | **167,372,692** |
 | Expected shortfall 97.5% | **210,131,972** |
 
-By hand: open the console, enter `VAR BANK`, read the same two numbers. **Admin -> Modules** shows `banking` and `trading-systems` on beside the framework's stock
+By hand: open the console, enter `VAR BANK`, read the same two numbers. **Admin -> Modules** shows `banking` and `trading_systems` on beside the framework's stock
 modules; **Admin -> Engines** shows the Risk engines on. A failure `fix:` line printed by the check (`lake demo --engine java`) builds the demo lake the check
 reads. If a figure differs, edit nothing: roll back (section 9) and follow [QA_GUIDE.md](QA_GUIDE.md#6-reporting-a-failure).
 
@@ -180,7 +180,7 @@ The data folder is never touched by the application, so only the program is retu
 
 ```
 python3 tools/drishti.py stop cluster
-rm <framework>/modules/banking-*.dmod <framework>/modules/trading-systems-*.dmod          # Windows: del
+rm <framework>/modules/banking-*.dmod <framework>/modules/trading_systems-*.dmod          # Windows: del
 rm -r <app>/target/console-plugins/banking                                                  # Windows: rmdir /s
 ```
 

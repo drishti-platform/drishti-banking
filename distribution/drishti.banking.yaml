@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 # Drishti Banking, the application's primary distribution (the framework's section 20.2 'Drishti Risk' moved here): traders, risk analysts, risk managers, middle office, model validation.
-# "What is my risk, why did it move, am I within limits?" Banking plus the shared market data; no external-data or news-and-events command,
+# "What is my risk, why did it move, am I within limits?" Banking plus the shared market data; no external_data or news_and_events command,
 # menu, Help page or AI tool exists here.
 format: 1
 distribution: drishti.banking
@@ -36,12 +36,12 @@ theme: { tokens: terminal-blue, mode: dark, density: compact }   # navy, dark, t
 
 modules:
   - { id: banking,     required: true }
-  - { id: market-data, required: true }
+  - { id: market_data, required: true }
   # the parties and organisation (counterparties, books, desks, traders, calendars) the risk module reads
-  - { id: reference-data, required: true }
+  - { id: reference_data, required: true }
   # the trade kind, the live blotter (the Trades menu: /live/trade) and the six source-system packs (endur, calypso, murex, wss, swapone, ici),
   # each pack on by default (a site switches one off: Admin -> Artifacts)
-  - { id: trading-systems, required: true }
+  - { id: trading_systems, required: true }
 
 lenses:
   offered: [risk, trading, market]

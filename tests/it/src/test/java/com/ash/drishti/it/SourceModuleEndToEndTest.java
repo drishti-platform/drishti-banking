@@ -46,7 +46,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * A source system end to end, on the real files of the module {@code modules/trading-systems/packs/swapone} and the trading pack: a mocked
+ * A source system end to end, on the real files of the module {@code modules/trading_systems/packs/swapone} and the trading pack: a mocked
  * {@code swapone-<date>.jsonl.gz} with its {@code .ready} in the inbox is matched by the module's inbox rule, loaded through the module's
  * connector into its own table {@code trading.trade_swapone} (one table a trading system) with {@code SOURCE_SYSTEM = SWAPONE} stamped, and the trade kind (what TRD lists) shows it
  * through the module's field map; switching the system off removes it, on brings it back, without a restart.
@@ -67,11 +67,11 @@ class SourceModuleEndToEndTest {
     @Test
     void aSwapOneFileInTheInboxIsListedAndTheSwitchTakesItAwayAndBack() throws Exception {
         Path root = repo();
-        Path pack = Files.createDirectories(tmp.resolve("modules/trading-systems/packs/trading"));
-        Files.copy(root.resolve("modules/trading-systems/packs/trading/pack.yaml"), pack.resolve("pack.yaml"));
+        Path pack = Files.createDirectories(tmp.resolve("modules/trading_systems/packs/trading"));
+        Files.copy(root.resolve("modules/trading_systems/packs/trading/pack.yaml"), pack.resolve("pack.yaml"));
         // the module's package, booted as the launch boots it (the loader below resolves through it)
-        java.util.Map<String, String> booted = BootedPackages.boot(tmp.resolve("site"), "reference-data", "market-data", "trading-systems");
-        Path module = BootedPackages.dir(booted, "trading-systems").resolve("packs/swapone");   // the source system's pack folder
+        java.util.Map<String, String> booted = BootedPackages.boot(tmp.resolve("site"), "reference_data", "market_data", "trading_systems");
+        Path module = BootedPackages.dir(booted, "trading_systems").resolve("packs/swapone");   // the source system's pack folder
         YAMLMapper yaml = new YAMLMapper();
         // the inbox: the file and its .ready
         Path inbox = Files.createDirectories(tmp.resolve("data/inbox"));
@@ -133,7 +133,7 @@ class SourceModuleEndToEndTest {
         cfgs.put(connector, new SourcesProperties.ConnectorSettings("delta", true, List.of("trade"), settings));
         var props = new SourcesProperties(Map.of(), null, Map.of(), Duration.ofSeconds(5), null, cfgs, tmp.toString(), null, null, null);
         SourceRegistry registry = new SourceRegistry(List.of(new DeltaSourcePlugin()), props, new JsonCodec());
-        registry.systems().installed(List.of(new SourceSystems.System("SWAPONE", "trading-systems", java.util.Set.of("trade"), true)));
+        registry.systems().installed(List.of(new SourceSystems.System("SWAPONE", "trading_systems", java.util.Set.of("trade"), true)));
         SourceRouter router = new SourceRouter(registry, props, Executors.newVirtualThreadPerTaskExecutor());
         router.bind(Map.of("trade", List.of(connector)));
 
@@ -145,9 +145,9 @@ class SourceModuleEndToEndTest {
 
         // the module off: gone, with no restart; on: back
         assertThat(registry.systems().switchTo("SWAPONE", false)).isTrue();
-        assertThat(list(router)).as("source-swapone switched off").isEmpty();
+        assertThat(list(router)).as("source_swapone switched off").isEmpty();
         assertThat(registry.systems().switchTo("SWAPONE", true)).isTrue();
-        assertThat(list(router).keySet()).as("source-swapone switched on again").containsExactly("SW1", "SW2");
+        assertThat(list(router).keySet()).as("source_swapone switched on again").containsExactly("SW1", "SW2");
     }
 
     private static Map<String, Map<String, Object>> list(SourceRouter router) {

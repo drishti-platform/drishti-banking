@@ -47,7 +47,7 @@ SNAPSHOT_DATE = "2026-11-06"
 #: limits, counterparties), the funds and the US equities, so the Trades, EXP, FUND and USEQ pages and the Markets lens show their data
 WALK_DATA = VAR_TRADES + tuple("counterparty-risk/" + k for k in ("simulation-run", "exposure-path", "netting-set", "csa", "collateral-balance",
                                                                   "credit-limit", "agreement")) + ("core/counterparty", "core/counterparty-group", "us-equities", "funds")
-WALK_PACKS = "core,market-data,trading,counterparty-risk,market-risk,world-economy,news-and-markets,us-equities,funds"
+WALK_PACKS = "core,market_data,trading,counterparty-risk,market-risk,world-economy,news-and-markets,us-equities,funds"
 #: in-context pages opened from a link on the page that lists them (they need its parameters)
 FROM = {"/admin/lakes/table": "/admin/lakes"}
 #: the sitemap walk's shards (one test each, spread over the lane's workers: 714 s on one worker was the lane's floor)
@@ -116,7 +116,7 @@ def _packs_ready(server: str, names: list[str], seconds: float = 300, token_secr
 
     started = time.monotonic()
     deadline, got = started + seconds, set()
-    shipped_elsewhere = {"funds", "news-and-markets", "us-equities", "world-economy"}       # the public-data packs of the framework's external-data module: this install does not ship them
+    shipped_elsewhere = {"funds", "news-and-markets", "us-equities", "world-economy"}       # the public-data packs of the framework's external_data module: this install does not ship them
     while time.monotonic() < deadline:
         headers = {"Authorization": "Bearer " + mint_token("drishti-dev-admin", ["admin"], token_secret, 300)} if token_secret else {}
         try:
@@ -128,7 +128,7 @@ def _packs_ready(server: str, names: list[str], seconds: float = 300, token_secr
             pass
         missing = sorted(set(names) - got)
         if got and set(missing) <= shipped_elsewhere and time.monotonic() > started + 90:      # the rest is listed: these packs are not coming
-            pytest.skip(f"packs this install does not ship (the framework's external-data public-data packs): {missing}")
+            pytest.skip(f"packs this install does not ship (the framework's external_data public-data packs): {missing}")
         time.sleep(1)   # wait-ok: polling a server whose modules are still coming up
     missing = sorted(set(names) - got)
     pytest.fail(f"the server did not list every pack within {seconds:.0f} s: missing {missing}")

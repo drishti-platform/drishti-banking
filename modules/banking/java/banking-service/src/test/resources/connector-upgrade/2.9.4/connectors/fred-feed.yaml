@@ -1,4 +1,4 @@
-# Generated at first start from the connector template of pack 'market-data'. Edit it freely: it is never overwritten.
+# Generated at first start from the connector template of pack 'market_data'. Edit it freely: it is never overwritten.
 plugin: feed
 enabled: ${DRISHTI_FEED_FRED:false}
 kinds:

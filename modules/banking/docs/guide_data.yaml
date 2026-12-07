@@ -79,8 +79,8 @@ guides:
       - kind: fx-spot
         title: FX history
         contract: null
-        contract_note: the `fx-spot` contract is the market-data module's
-        sample_note: the sample is the market-data module's (`data/testdata/market-data/fx-spot/`).
+        contract_note: the `fx-spot` contract is the market_data module's
+        sample_note: the sample is the market_data module's (`data/testdata/market_data/fx-spot/`).
         required: for other currencies
         for: "FX history: today's rates, reporting currencies, scenario FX when not supplied"
         guide: "[15.10](#1510-reporting-currency)"
@@ -127,8 +127,8 @@ guides:
         label: The trades
         title: "`trade_murex`, `trade_endur`, `trade_calypso`"
         contract: null
-        contract_note: the trade contract is the trading-systems module's
-        sample_note: the samples are the trading-systems module's (`data/testdata/trades/<system>/`).
+        contract_note: the trade contract is the trading_systems module's
+        sample_note: the samples are the trading_systems module's (`data/testdata/trades/<system>/`).
         required: optional for the number, used by the screens
         for: the trades themselves, linked from every position
         about: |
@@ -193,8 +193,8 @@ guides:
       - kind: counterparty
         title: the counterparties
         contract: null
-        contract_note: the `counterparty` contract is the reference-data module's
-        sample_note: the sample is the reference-data module's (`data/testdata/core/counterparty/`).
+        contract_note: the `counterparty` contract is the reference_data module's
+        sample_note: the sample is the reference_data module's (`data/testdata/core/counterparty/`).
         required: for `CPTY:` scopes
         for: names, ratings and groups of the counterparties
         about: |
@@ -203,8 +203,8 @@ guides:
       - kind: counterparty-group
         title: connected groups
         contract: null
-        contract_note: the `counterparty-group` contract is the reference-data module's
-        sample_note: the sample is the reference-data module's (`data/testdata/core/counterparty-group/`).
+        contract_note: the `counterparty-group` contract is the reference_data module's
+        sample_note: the sample is the reference_data module's (`data/testdata/core/counterparty-group/`).
         required: for `GROUP:` scopes
         for: the connected groups of counterparties
         about: |
@@ -332,8 +332,8 @@ guides:
       - kind: fx-spot
         title: the date's FX
         contract: null
-        contract_note: the `fx-spot` contract is the market-data module's
-        sample_note: the sample is the market-data module's (`data/testdata/market-data/fx-spot/`).
+        contract_note: the `fx-spot` contract is the market_data module's
+        sample_note: the sample is the market_data module's (`data/testdata/market_data/fx-spot/`).
         required: for other currencies
         for: converting sensitivities and thresholds to the calculation currency
         about: |

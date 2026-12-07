@@ -73,7 +73,7 @@ class ModuleSettingsTest {
         env.getPropertySources().addFirst(new MapPropertySource("Config resource 'file [application.local.yaml]' via location 'x'",
                 Map.of("drishti.module.banking.var.window", "500", "drishti.var.hot-dates", "3", "drishti.var.scenario-window", "400")));
         // the banking package booted as the launch boots it, and its result put first as the launch puts it (LaunchRoots runs before this post-processor)
-        env.getPropertySources().addFirst(new MapPropertySource("launch roots", new java.util.LinkedHashMap<>(com.ash.drishti.it.BootedPackages.boot(work, "market-data", "banking"))));
+        env.getPropertySources().addFirst(new MapPropertySource("launch roots", new java.util.LinkedHashMap<>(com.ash.drishti.it.BootedPackages.boot(work, "market_data", "banking"))));
         assertThatThrownBy(() -> new ModuleSettingsEnvironmentPostProcessor().postProcessEnvironment(env, null))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessageContaining("drishti.var.hot-dates (set in Config resource 'file [application.local.yaml]' via location 'x') is retired: use drishti.module.banking.var.hot-dates")
@@ -89,7 +89,7 @@ class ModuleSettingsTest {
     /** A real start over a site whose config/engines/var.yaml holds {@code varYaml}, with the banking package booted as a launch boots it. */
     private static org.springframework.context.ConfigurableApplicationContext start(Path work, String varYaml) throws Exception {
         Path modules = java.nio.file.Files.createDirectories(work.resolve("modules"));
-        for (String id : java.util.List.of("market-data", "reference-data", "trading-systems", "banking")) {   // banking and the modules it requires: a module whose requirement is missing is not on, and its engine files are not read
+        for (String id : java.util.List.of("market_data", "reference_data", "trading_systems", "banking")) {   // banking and the modules it requires: a module whose requirement is missing is not on, and its engine files are not read
             try (var s = java.nio.file.Files.list(com.ash.drishti.it.BootedPackages.packages())) {
                 Path dmod = s.filter(f -> f.getFileName().toString().startsWith(id + "-") && f.getFileName().toString().endsWith(".dmod")).findFirst().orElseThrow();
                 java.nio.file.Files.copy(dmod, modules.resolve(dmod.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -128,7 +128,7 @@ class ModuleSettingsTest {
         StandardEnvironment env = new StandardEnvironment();
         env.getPropertySources().addFirst(new MapPropertySource("Config resource 'file [application.local.yaml]' via location 'x'",
                 Map.of("drishti.module.banking.var.window", "500", "drishti.module.banking.var.hot-dates", "3")));
-        env.getPropertySources().addFirst(new MapPropertySource("launch roots", new java.util.LinkedHashMap<>(com.ash.drishti.it.BootedPackages.boot(work, "market-data", "banking"))));
+        env.getPropertySources().addFirst(new MapPropertySource("launch roots", new java.util.LinkedHashMap<>(com.ash.drishti.it.BootedPackages.boot(work, "market_data", "banking"))));
         new ModuleSettingsEnvironmentPostProcessor().postProcessEnvironment(env, null);
         assertThat(env.getProperty("drishti.var.scenario-window")).as("nothing gives the module's key to an old name").isNull();
         assertThat(env.getProperty(ModuleSettingsEnvironmentPostProcessor.INFO + ".modules")).contains("banking");

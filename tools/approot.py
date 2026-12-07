@@ -10,7 +10,7 @@ from pathlib import Path
 import framework
 
 APP = Path(__file__).resolve().parents[1]
-MODULES = ("banking", "trading-systems")
+MODULES = ("banking", "trading_systems")
 
 
 def resolve_root() -> Path:

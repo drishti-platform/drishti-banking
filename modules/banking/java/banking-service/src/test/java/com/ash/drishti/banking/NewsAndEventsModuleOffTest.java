@@ -38,14 +38,14 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The news-and-events module off (a content module: the news-and-markets, official-news and gdelt-events packs, their functions): every
- * one of its packs and their connectors is gone and its functions are off, while the external-data module (the world, development, central
+ * The news_and_events module off (a content module: the news-and-markets, official-news and gdelt-events packs, their functions): every
+ * one of its packs and their connectors is gone and its functions are off, while the external_data module (the world, development, central
  * bank, statistics and OECD packs and both lenses), the banking module (its beans, engines and API) and the reference data are unaffected.
  */
 @Tag("module")
 @Tag("module-banking")
-@SpringBootTest(properties = {"drishti.modules.news-and-events.enabled=false", "drishti.rachana.hot-reload=false",
-        "drishti.packs.enabled=core,market-data,gleif,us-equities,world-economy,news-and-markets,world-development,central-banks,"
+@SpringBootTest(properties = {"drishti.modules.news_and_events.enabled=false", "drishti.rachana.hot-reload=false",
+        "drishti.packs.enabled=core,market_data,gleif,us-equities,world-economy,news-and-markets,world-development,central-banks,"
                 + "national-statistics,oecd,official-news,gdelt-events",
         "drishti.sources.plugins.demo.enabled=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
@@ -64,14 +64,14 @@ class NewsAndEventsModuleOffTest {
 
     @Test
     void everyPackOfItAndItsConnectorsAreGone() throws Exception {
-        assertThat(registry.moduleOn("news-and-events")).isFalse();
+        assertThat(registry.moduleOn("news_and_events")).isFalse();
         List<String> loaded = packs.packs().stream().map(Pack::name).toList();
-        assertThat(loaded).contains("core", "market-data", "gleif", "us-equities", "world-economy", "central-banks").doesNotContainAnyElementsOf(PACKS);
+        assertThat(loaded).contains("core", "market_data", "gleif", "us-equities", "world-economy", "central-banks").doesNotContainAnyElementsOf(PACKS);
         List<String> theirs = new ArrayList<>();
         ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
         for (String p : PACKS) {
             JsonNode pack = yaml.readTree(com.ash.drishti.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir", "../../../../config/packs")).toAbsolutePath().normalize().getParent().getParent()).packDir(p).resolve("pack.yaml").toFile());
-            assertThat(pack.path("domain").asText()).as(p).isEqualTo("news-and-events");
+            assertThat(pack.path("domain").asText()).as(p).isEqualTo("news_and_events");
             pack.path("connectors").fieldNames().forEachRemaining(theirs::add);
         }
         assertThat(theirs).hasSize(5);

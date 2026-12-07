@@ -2,7 +2,7 @@
   "rev": "0bcfb7322",
   "packs": [
     "core",
-    "market-data",
+    "market_data",
     "trading",
     "counterparty-risk",
     "market-risk"

@@ -18,7 +18,7 @@ else a run left in your temp folder.
 
 | Suite | Where | What it proves | Run alone |
 |---|---|---|---|
-| Unit | `modules/banking/java`, `modules/trading-systems/java` (`src/test`) | the Java of both modules, no server | `python3 tools/app.py ... build --tests` |
+| Unit | `modules/banking/java`, `modules/trading_systems/java` (`src/test`) | the Java of both modules, no server | `python3 tools/app.py ... build --tests` |
 | Start | `tests/test_start.py`, `tests/test_pin.py` | the framework install plus the two `.dmod` files start in one JVM, every module loads, the catalogue does not leak the other application; the pin names one revision | `python3 tools/app.py --framework <framework> test` |
 | Goldens | `tests/it` (Maven): `PackagedVarGoldenTest` | the packaged VaR and ES figures on the stack's data | `python3 tools/drill.py --framework <framework> --parts goldens` |
 | Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the September 29 and 30 goldens, the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
@@ -89,7 +89,7 @@ changes a model changes the file, the tests and the deck of figures together, wi
 * `drill.py` ends with `summary: preflight passed ..., build passed ..., ... browser passed ..., total N min of 109 budgeted` and exit code 0; every journal line says `passed`.
 * `python3 tools/drishti.py doctor --acceptance` on the running install prints `VAR BANK`: VaR 99% 167,372,692 and ES 97.5% 210,131,972, both ok.
 * `python3 tools/check_docs.py` prints no line; `python3 tools/settings_reference.py --check` exits 0.
-* **Admin -> Modules** lists `banking` and `trading-systems` on; **Admin -> Engines** the Risk engines on; **Admin -> Health** has no `module resources, upgrade` line left.
+* **Admin -> Modules** lists `banking` and `trading_systems` on; **Admin -> Engines** the Risk engines on; **Admin -> Health** has no `module resources, upgrade` line left.
 * A skipped test is not green when it is a test of this list: the Risk engine tests must run (`DRILL_REQUIRE_ENGINES`), and a test that reports a missing framework
   install (`DRISHTI_HOME` not set; `tests/test_start.py` skips without it) has not run at all.
 

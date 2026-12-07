@@ -177,7 +177,7 @@ class VarByAttributeApiTest {
     void aSwitchedOffTradeSourceLeavesVarUnchangedAndSaysSoAtTradeGrainOnly() throws Exception {
         var systems = router.registry().systems();
         java.util.List<com.ash.drishti.engine.source.SourceSystems.System> before = new ArrayList<>(systems.installed().values());
-        systems.installed(List.of(new com.ash.drishti.engine.source.SourceSystems.System("ENDUR", "source-endur", java.util.Set.of("trade"), true)));
+        systems.installed(List.of(new com.ash.drishti.engine.source.SourceSystems.System("ENDUR", "source_endur", java.util.Set.of("trade"), true)));
         String rita = as("rita", "risk");
         try {
             JsonNode bankOn = json.readTree(mvc.perform(get("/api/v1/risk/var/scope").param("scope", "BANK").header("Authorization", rita))

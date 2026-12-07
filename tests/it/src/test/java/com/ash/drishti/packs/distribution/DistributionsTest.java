@@ -95,7 +95,7 @@ class DistributionsTest {
         assertThat(e.commandShown("ECON")).isTrue();
         assertThat(e.wordOn("PIVOT")).isTrue();
         assertThat(env.getProperty("drishti.engines.var.enabled")).as("the VaR engine is the banking module's: Finance has no such module, so the kernel has no such switch").isNull();
-        assertThat(PackPaths.enabled(env)).doesNotContain("market-risk").contains("market-data", "us-equities", "world-economy");
+        assertThat(PackPaths.enabled(env)).doesNotContain("market-risk").contains("market_data", "us-equities", "world-economy");
         assertThat(read("finance").featuresOff()).contains("var", "exposure", "frtb-sa", "simm", "sensitivities", "mr-cube");
         assertThat(env.getProperty("drishti.lenses")).isEqualTo("markets,world");          // the Markets lens: capital-markets' own
         assertThat(Editions.lensNames(env)).containsExactly("markets", "world");
@@ -104,17 +104,17 @@ class DistributionsTest {
     @Test
     void theModulesManifestsDriveTheFilterAndARequiredModuleComesAlong() {
         java.util.Map<String, ModuleManifests.Entry> known = ModuleManifests.read(SOURCE);
-        assertThat(known).containsKeys("banking", "market-data", "reference-data", "external-data", "news-and-events", "trading-systems");
+        assertThat(known).containsKeys("banking", "market_data", "reference_data", "external_data", "news_and_events", "trading_systems");
         List<String> order = List.copyOf(known.keySet());
-        assertThat(order.indexOf("market-data")).isLessThan(order.indexOf("banking"));
-        assertThat(known.get("banking").requires()).containsExactlyInAnyOrder("market-data", "reference-data", "trading-systems");
-        assertThat(known.get("banking").packs()).doesNotContain("market-data");
-        assertThat(known.get("market-data").packs()).containsExactly("market-data");
-        assertThat(known.get("external-data").packs()).contains("world-economy", "central-banks");
-        assertThat(known.get("news-and-events").packs()).contains("gdelt-events");
+        assertThat(order.indexOf("market_data")).isLessThan(order.indexOf("banking"));
+        assertThat(known.get("banking").requires()).containsExactlyInAnyOrder("market_data", "reference_data", "trading_systems");
+        assertThat(known.get("banking").packs()).doesNotContain("market_data");
+        assertThat(known.get("market_data").packs()).containsExactly("market_data");
+        assertThat(known.get("external_data").packs()).contains("world-economy", "central-banks");
+        assertThat(known.get("news_and_events").packs()).contains("gdelt-events");
         assertThat(DIR.resolve("modules.yaml")).doesNotExist();                       // the hand mapping is gone: one source of truth
-        assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market-data", "reference-data", "trading-systems");
-        assertThat(read("risk").packs()).contains("market-data", "trading").doesNotContain("world-economy", "us-equities");
+        assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market_data", "reference_data", "trading_systems");
+        assertThat(read("risk").packs()).contains("market_data", "trading").doesNotContain("world-economy", "us-equities");
         assertThatThrownBy(() -> Distributions.read(Distributions.file(DIR, "risk"), DIR.resolve(Distributions.KERNEL),
                 com.ash.drishti.api.resolution.ModuleHomes.none(), Path.of(com.ash.drishti.it.Roots.viewString(), "config", "packs")))
                 .hasMessageContaining("is not among the modules this server booted");
@@ -124,12 +124,12 @@ class DistributionsTest {
     @Test
     void riskCarriesTheTradeBlotterAndTheSixSources() throws Exception {
         List<String> mods = read("risk").modules();
-        assertThat(mods).contains("trading-systems").doesNotContain("trading", "source-endur", "source-calypso", "source-murex", "source-wss", "source-swapone", "source-ici");
-        assertThat(read("risk").spec().path("modules").toString()).contains("\"trading-systems\"");
+        assertThat(mods).contains("trading_systems").doesNotContain("trading", "source_endur", "source_calypso", "source_murex", "source_wss", "source_swapone", "source_ici");
+        assertThat(read("risk").spec().path("modules").toString()).contains("\"trading_systems\"");
         assertThat(java.util.stream.StreamSupport.stream(read("risk").spec().path("modules").spliterator(), false).anyMatch(
-                m -> "trading-systems".equals(m.path("id").asText()) && m.path("required").asBoolean())).isTrue();
-        assertThat(java.nio.file.Files.readString(MODULES.resolve("trading-systems/console/plugin.yaml"))).as("the Risk menu's Trade blotter, from the trading module").contains("Trade blotter", "/live/trade");
-        assertThat(read("finance").modules()).doesNotContain("banking", "trading-systems");
+                m -> "trading_systems".equals(m.path("id").asText()) && m.path("required").asBoolean())).isTrue();
+        assertThat(java.nio.file.Files.readString(MODULES.resolve("trading_systems/console/plugin.yaml"))).as("the Risk menu's Trade blotter, from the trading module").contains("Trade blotter", "/live/trade");
+        assertThat(read("finance").modules()).doesNotContain("banking", "trading_systems");
     }
 
     /**

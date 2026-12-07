@@ -63,7 +63,7 @@ class OneTablePerSystemTest {
 
     private static Path repo() {
         Path p = Roots.view();   // the repository view: this application's modules and test data in the framework's layout
-        assertThat(p.resolve("modules/trading-systems/packs/swapone")).as("the repository root").isDirectory();
+        assertThat(p.resolve("modules/trading_systems/packs/swapone")).as("the repository root").isDirectory();
         return p;
     }
 
@@ -71,8 +71,8 @@ class OneTablePerSystemTest {
     void everySystemLoadsIntoItsOwnTableAndTheTradeKindListsAllSixExactly() throws Exception {
         Path root = repo();
         YAMLMapper yaml = new YAMLMapper();
-        Path pack = Files.createDirectories(tmp.resolve("modules/trading-systems/packs/trading"));
-        Files.copy(root.resolve("modules/trading-systems/packs/trading/pack.yaml"), pack.resolve("pack.yaml"));
+        Path pack = Files.createDirectories(tmp.resolve("modules/trading_systems/packs/trading"));
+        Files.copy(root.resolve("modules/trading_systems/packs/trading/pack.yaml"), pack.resolve("pack.yaml"));
         // what the committed test data says each system holds on the day
         Map<String, Long> expected = new TreeMap<>();
         for (JsonNode d : yaml.readTree(root.resolve("data/testdata/testdata.yaml").toFile()).path("datasets")) {
@@ -89,14 +89,14 @@ class OneTablePerSystemTest {
 
         Path lake = tmp.resolve("lake");
         // every source module on, as a site runs them: their packages, booted as the launch boots them
-        Map<String, String> booted = BootedPackages.boot(tmp.resolve("site"), "reference-data", "market-data", "trading-systems");
+        Map<String, String> booted = BootedPackages.boot(tmp.resolve("site"), "reference_data", "market_data", "trading_systems");
         com.ash.drishti.api.resolution.ConfigResolution.install(com.ash.drishti.api.resolution.ConfigResolution.offline(
                 k -> booted.containsKey(k) ? booted.get(k) : k.equals("drishti.packs.site-dir")
                         ? tmp.resolve("config/packs").toString() : k.equals("drishti.data.dir") ? tmp.resolve("data").toString() : null));
         var cfgs = new LinkedHashMap<String, SourcesProperties.ConnectorSettings>();
         List<SourceSystems.System> installed = new ArrayList<>();
         for (String s : SYSTEMS) {
-            Path module = BootedPackages.dir(booted, "trading-systems").resolve("packs/" + s);   // the source system's pack folder
+            Path module = BootedPackages.dir(booted, "trading_systems").resolve("packs/" + s);   // the source system's pack folder
             JsonNode rule = yaml.readTree(Files.readString(module.resolve("dataload.yaml"))).path("dataload").path("rules").get(0);
             String connector = rule.path("connector").asText();
             assertThat(connector).isEqualTo("trade-" + s);
@@ -135,7 +135,7 @@ class OneTablePerSystemTest {
             settings.put("id-map-disk.dir", tmp.resolve("cache/idmaps").toString());
             settings.put("doc-disk-cache.dir", tmp.resolve("cache/docs").toString());
             cfgs.put(connector, new SourcesProperties.ConnectorSettings("delta", true, List.of("trade"), settings));
-            installed.add(new SourceSystems.System(s.toUpperCase(java.util.Locale.ROOT), "trading-systems", java.util.Set.of("trade"), true));
+            installed.add(new SourceSystems.System(s.toUpperCase(java.util.Locale.ROOT), "trading_systems", java.util.Set.of("trade"), true));
         }
         try (Stream<Path> tables = Files.list(lake.resolve("trading"))) {
             assertThat(tables.map(p -> p.getFileName().toString()).sorted().toList()).as("six tables, no shared one")

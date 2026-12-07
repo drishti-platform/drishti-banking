@@ -43,7 +43,7 @@ class BankingPacksTest {
     @Test
     void requiredPacksConnectorsAndSutrasAreLoaded() throws Exception {
         mvc.perform(get("/api/v1/packs")).andExpect(status().isOk())
-                .andExpect(jsonPath("$[*].name").value(containsInAnyOrder("core", "market-data", "trading", "market-risk", "counterparty-risk", "endur", "calypso", "murex", "ici", "swapone", "wss")));
+                .andExpect(jsonPath("$[*].name").value(containsInAnyOrder("core", "market_data", "trading", "market-risk", "counterparty-risk", "endur", "calypso", "murex", "ici", "swapone", "wss")));
         mvc.perform(get("/api/v1/sources"))
                 .andExpect(jsonPath("$.sources[*].name").value(hasItems("reference-store", "market-store", "trade-pages", "risk-store",
                         "legal-store", "credit-store", "collateral-store")));

@@ -139,7 +139,7 @@ def server_ini(base: Path, fw: Path | None = None, modules_home: Path | None = N
     fw = fw or framework.root()
     homes = module_homes(fw, modules_home)
     text = (f"drishti.distribution={(ROOT / 'distribution' / 'drishti.banking.yaml').as_posix()}\n"
-            "drishti.modules.banking.enabled=true\ndrishti.modules.trading-systems.enabled=true\n"
+            "drishti.modules.banking.enabled=true\ndrishti.modules.trading_systems.enabled=true\n"
             f"drishti.modules.home={','.join(h.resolve().as_posix() for h in homes)}\n")
     app = app_home()
     if app is not None:

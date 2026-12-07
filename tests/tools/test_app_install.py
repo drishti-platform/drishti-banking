@@ -37,7 +37,7 @@ def setup(tmp_path, monkeypatch):
         shutil.copy2(REAL / n, fw / n)
     (fw / "modules").mkdir()
     (fw / "lib" / "engines").mkdir(parents=True)
-    (fw / "modules" / "market-data-1.dmod").write_bytes(b"x")
+    (fw / "modules" / "market_data-1.dmod").write_bytes(b"x")
     envs = tmp_path / "envs"
     envs.mkdir()
     (envs / "base.ini").write_text("drishti.data.dir=/d\n", encoding="utf-8")

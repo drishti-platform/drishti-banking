@@ -106,7 +106,7 @@ def test_an_item_for_a_page_this_build_lacks_is_not_drawn(backend, monkeypatch):
 def test_a_lens_puts_its_columns_first_for_that_person_only_and_keeps_the_rest(backend, monkeypatch):
     """A lens arranges Domains' columns (the menus its menus.top names, in its order, then the rest); it never takes one out. The
     companies' packs (US equities, funds, GLEIF) are enabled here: by default they do not load, and their entries are not drawn."""
-    monkeypatch.setenv("DRISHTI_PACKS", "core,market-data,trading,counterparty-risk,market-risk,world-economy,news-and-markets,"
+    monkeypatch.setenv("DRISHTI_PACKS", "core,market_data,trading,counterparty-risk,market-risk,world-economy,news-and-markets,"
                                         "us-equities,funds,gleif")
     app = _app(backend, monkeypatch)
     server_answers.follow(app, {"product": "Drishti", "edition": None, "lenses": ["risk", "world", "market", "trading"]})
@@ -135,7 +135,7 @@ def test_a_lens_puts_its_columns_first_for_that_person_only_and_keeps_the_rest(b
 
 
 def test_the_trading_lens_has_one_markets_menu_and_hides_nothing(backend, monkeypatch):
-    """Product panel A19 (2026-11-06): the Trading lens is configuration. Markets gathers the market-data screens (Curves, Volatility, FX
+    """Product panel A19 (2026-11-06): the Trading lens is configuration. Markets gathers the market_data screens (Curves, Volatility, FX
     and Credit's columns, then equities and commodities) as columns of Domains; Admin stays (a lens never hides)."""
     app = _app(backend, monkeypatch)
     server_answers.follow(app, {"product": "Drishti", "edition": None, "lenses": ["trading"]})

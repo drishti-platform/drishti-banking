@@ -325,7 +325,7 @@ class SutraCliTest {
 
     /**
      * Sutra Next phase 1: `sutra lint --docs` on a pack finds the Drishti UI kit, counts the Sutras without a doc: as one warning
-     * (DRS-2055), and still passes (news-and-markets: quote and news have none); a pack whose generator writes every doc: (market-data)
+     * (DRS-2055), and still passes (news-and-markets: quote and news have none); a pack whose generator writes every doc: (market_data)
      * gets no such warning; without --docs nothing about docstrings is printed.
      */
     @Test
@@ -334,7 +334,7 @@ class SutraCliTest {
         Run r = run("lint", undocumented.toString(), "--docs");
         assertThat(r.code()).as(r.err()).isZero();
         assertThat(r.err()).contains("warning DRS-2055 1 of 1 Sutras have no doc: block");
-        for (String documented : List.of("market-data", "news-and-markets", "trading")) {     // every pack Sutra carries one now
+        for (String documented : List.of("market_data", "news-and-markets", "trading")) {     // every pack Sutra carries one now
             Run d = run("lint", com.ash.drishti.api.resolution.ConfigResolution.repository(ROOT.resolve("config/packs").toAbsolutePath().normalize().getParent().getParent()).packDir(documented).toString(), "--docs");
             assertThat(d.code()).as(d.err()).isZero();
             assertThat(d.err()).as(documented).doesNotContain("have no doc: block");
@@ -344,7 +344,7 @@ class SutraCliTest {
         assertThat(quiet.err()).doesNotContain("DRS-2055");
     }
 
-    /** {@code sutra lint <packs root>}: a folder of packs (the trading-systems module's), each pack's fragments under its own namespace (trading/deal-ticket@1). */
+    /** {@code sutra lint <packs root>}: a folder of packs (the trading_systems module's), each pack's fragments under its own namespace (trading/deal-ticket@1). */
     @Test
     void lintOverThePacksRootResolvesPackQualifiedFragments() throws IOException {
         Run all = run("lint", com.ash.drishti.api.resolution.ConfigResolution.repository(ROOT).packDir("trading").getParent().toString());

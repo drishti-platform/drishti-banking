@@ -44,13 +44,13 @@ import org.springframework.test.web.servlet.MvcResult;
 @Tag("module")
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.modules.banking.enabled=false", "drishti.rachana.hot-reload=false",
-        "drishti.packs.enabled=core,market-data,trading,market-risk,counterparty-risk,world-economy", "drishti.sources.plugins.demo.enabled=false",
+        "drishti.packs.enabled=core,market_data,trading,market-risk,counterparty-risk,world-economy", "drishti.sources.plugins.demo.enabled=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
 class BankingModuleOffTest {
 
-    static final List<String> BANKING_PACKS = List.of("market-risk", "counterparty-risk");   // market-data and trading: modules of their own
+    static final List<String> BANKING_PACKS = List.of("market-risk", "counterparty-risk");   // market_data and trading: modules of their own
 
     @Autowired ApplicationContext ctx;
     @Autowired AccessRegistry registry;
@@ -64,7 +64,7 @@ class BankingModuleOffTest {
     void theRegistrySaysOffAndWhy() {
         assertThat(registry.moduleOn("banking")).isFalse();
         assertThat(registry.module("banking").orElseThrow().reason()).contains("switched off").contains("drishti.modules.banking.enabled");
-        assertThat(registry.moduleOn("external-data")).isTrue();
+        assertThat(registry.moduleOn("external_data")).isTrue();
         assertThat(registry.lensOffered("risk")).isFalse();
         assertThat(registry.lensOffered("world")).isTrue();
     }
@@ -117,7 +117,7 @@ class BankingModuleOffTest {
     @Test
     void noPackOfItsDomainAndNoConnectorOfItsOwn() {
         List<String> loaded = packs.packs().stream().map(Pack::name).toList();
-        assertThat(loaded).contains("core", "world-economy", "market-data").doesNotContainAnyElementsOf(BANKING_PACKS);
+        assertThat(loaded).contains("core", "world-economy", "market_data").doesNotContainAnyElementsOf(BANKING_PACKS);
         for (String c : List.of("var-engine", "var-positions", "var-pv-stream", "exposure-engine")) {
             assertThat(sources.connectorStatuses()).as(c).doesNotContainKey(c);
         }
@@ -144,6 +144,6 @@ class BankingModuleOffTest {
         assertThat(me).contains("\"word\":\"VAR\",\"module\":\"banking\"").contains("VAR is not available to you: ask your administrator");
         assertThat(me).doesNotContain("\"id\":\"risk\"").contains("\"id\":\"world\"").doesNotContain("\"word\":\"ECON\"");
         String about = mvc.perform(get("/public/about").header("Authorization", auth)).andReturn().getResponse().getContentAsString();
-        assertThat(about).contains("\"modules\":[").doesNotContain("\"banking\"").contains("\"external-data\"");
+        assertThat(about).contains("\"modules\":[").doesNotContain("\"banking\"").contains("\"external_data\"");
     }
 }

@@ -420,7 +420,7 @@ final class VarLoader {
     }
 
     /**
-     * A date's display names as {@link #names} reads them, kept once per date, hierarchies and reference-data version (each naming kind's
+     * A date's display names as {@link #names} reads them, kept once per date, hierarchies and reference_data version (each naming kind's
      * data version, as a hot file's digest names them): a new load of a desk or book kind is a new key, never a stale name. For the readers
      * outside a load (the engine path's tree and labels, the pivot's labels); listed and purged with {@code var.views} (Admin, Caches).
      */

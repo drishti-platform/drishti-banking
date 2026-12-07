@@ -66,7 +66,7 @@ commands:
   MRSK: pack overview
 depends-on:
   packs:
-  - market-data
+  - market_data
   - trading
   connectors:
   - mr-derived
@@ -696,7 +696,7 @@ Every kind's links to its data contract and its example and where its data comes
 
 ## Enabling and dependencies
 
-Builds on the packs `market-data`, `trading`.
+Builds on the packs `market_data`, `trading`.
 
 The connectors it brings (written once to `config/connectors/<name>.yaml`, then the site's own):
 

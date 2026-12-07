@@ -889,7 +889,7 @@ python3 tools/loaders/mrloader/pvf_fx_scenario.py  --date 2026-11-18 --fx tools/
 
 ## Trading pack
 
-The pack's commands, connectors, kinds, roles and data contracts are generated into [its README](../../trading-systems/packs/trading/README.md) and its [contract page](../../trading-systems/docs/contracts/packs/trading.md); nothing is copied here: [data contracts](../../trading-systems/packs/trading/README.md#data-contracts), [data retrieval](../../trading-systems/packs/trading/README.md#data-retrieval). The next section lists its products.
+The pack's commands, connectors, kinds, roles and data contracts are generated into [its README](../../trading_systems/packs/trading/README.md) and its [contract page](../../trading_systems/docs/contracts/packs/trading.md); nothing is copied here: [data contracts](../../trading_systems/packs/trading/README.md#data-contracts), [data retrieval](../../trading_systems/packs/trading/README.md#data-retrieval). The next section lists its products.
 
 ## Trading products
 
@@ -1412,7 +1412,7 @@ The same guard runs again when the change is applied at the source (the *Live re
 ### 8.4 Source systems
 
 The `trade` kind is one canonical kind (the trading pack's `trade` contract; every row carries `SOURCE_SYSTEM`). Each trading system that
-feeds it is a **pack of its own** in the module `trading-systems` (`modules/trading-systems/packs/<system>/`), which extends the `trading` pack
+feeds it is a **pack of its own** in the module `trading_systems` (`modules/trading_systems/packs/<system>/`), which extends the `trading` pack
 and is switched on and off alone (Admin → Artifacts, the pack is the switch; off, the system's trades leave the kind and nothing else changes).
 Six ship, all off until the site switches one on (the demo profile has the first three on): `endur`, `calypso`, `murex` (their data is already in
 the canonical schema) and `wss` (treasury, FX and money markets), `swapone` (OTC swaps) and `ici` (a generic cross-asset booking system; its
@@ -1424,7 +1424,7 @@ A module's manifest names its parts with one set of keys: `connectors` (the fold
 `dataload` (the inbox rules file) and `sections` (what it adds to the kind's page). These templates are the one home of the system's
 connectors: the trading pack declares none of them. A file dropped in the inbox (`swapone-2026-11-03.jsonl.gz`; no `.ready` is needed, the
 rule's `date-pattern` reads the date from the name) goes by the module's rule to its own table `trading.trade_swapone`, its connector's `set:` stamps `SOURCE_SYSTEM = SWAPONE` into each stored row, and `TRD` lists
-it; switch `source-swapone` off and it is gone, on and it is back.
+it; switch `source_swapone` off and it is gone, on and it is back.
 
 A module ships: `connectors/` (read from Delta, Iceberg and files; a Kafka live stream whose `writes:` is the write-back of
 the *Live results and blotters* guide, section 8), `mappings/<system>-trade.yaml` (the native fields to the canonical ones), `dataload.yaml` (the inbox routing rules, in the
@@ -1512,69 +1512,69 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | Field | Label | Opens kind | Pack | Data domain |
 |---|---|---|---|---|
 | `AGREEMENT` | Agreement | `agreement` | `counterparty-risk` | `legal` |
-| `BASIS_CURVE` | Basis curve | `ir-curve` (contract) | `market-data` | `market` |
-| `BENCHMARK_CURVE` | Benchmark curve | `ir-curve` | `market-data` | `market` |
+| `BASIS_CURVE` | Basis curve | `ir-curve` (contract) | `market_data` | `market` |
+| `BENCHMARK_CURVE` | Benchmark curve | `ir-curve` | `market_data` | `market` |
 | `BOOK` | Book | `book` | `core` | `reference` |
 | `CALENDAR` | Calendar | `calendar` | `core` | `reference` |
-| `CAP_VOL_SURFACE` | Cap vol surface | `cap-vol-surface` (contract) | `market-data` | `market` |
+| `CAP_VOL_SURFACE` | Cap vol surface | `cap-vol-surface` (contract) | `market_data` | `market` |
 | `CCP` | CCP | `ccp` | `core` | `reference` |
 | `CLEARING_ACCOUNT` | Clearing account | `clearing-account` (contract) | `core` | `reference` |
 | `COLLATERAL_BALANCE` | Collateral | [`collateral-balance`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance)) | `counterparty-risk` | `collateral` |
 | `COLLATERAL_BALANCES` | Collateral | `collateral-balance` | `counterparty-risk` | `collateral` |
-| `COMMODITY_CURVE` | Commodity curve | `commodity-curve` (contract) | `market-data` | `market` |
-| `COMMODITY_REF` | Commodity | `commodity` | `market-data` | `market` |
-| `COMMODITY_VOL_SURFACE` | Commodity vol surface | `commodity-vol-surface` (contract) | `market-data` | `market` |
-| `CORRELATION` | Correlation | `correlation-matrix` (contract) | `market-data` | `market` |
+| `COMMODITY_CURVE` | Commodity curve | `commodity-curve` (contract) | `market_data` | `market` |
+| `COMMODITY_REF` | Commodity | `commodity` | `market_data` | `market` |
+| `COMMODITY_VOL_SURFACE` | Commodity vol surface | `commodity-vol-surface` (contract) | `market_data` | `market` |
+| `CORRELATION` | Correlation | `correlation-matrix` (contract) | `market_data` | `market` |
 | `COUNTERPARTY` | Counterparty | `counterparty` | `core` | `reference` |
-| `CREDIT_CURVE` | Credit curve | `credit-curve` (contract) | `market-data` | `market` |
+| `CREDIT_CURVE` | Credit curve | `credit-curve` (contract) | `market_data` | `market` |
 | `CREDIT_LIMIT` | Credit limit | [`credit-limit`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) | `counterparty-risk` | `credit` |
 | `CSA` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CSAS` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CVA_RESULT` | CVA | `cva` | `counterparty-risk` | `credit` |
 | `DESK` | Desk | `desk` | `core` | `reference` |
-| `DISCOUNT_CURVE` | Discount curve | `ir-curve` | `market-data` | `market` |
-| `DIVIDEND_CURVE` | Dividend curve | `dividend-curve` (contract) | `market-data` | `market` |
-| `EQUITY` | Equity | `equity` | `market-data` | `market` |
-| `EQUITY_IDS` | Equity | `equity` | `market-data` | `market` |
-| `EQUITY_INDEX` | Index | `equity-index` (contract) | `market-data` | `market` |
-| `EQUITY_VOL_SURFACE` | Equity vol surface | `equity-vol-surface` (contract) | `market-data` | `market` |
-| `FIXING_INDEX` | Fixing index | `rate-fixing` (contract) | `market-data` | `market` |
-| `FORWARD_CURVE` | Forward curve | `ir-curve` | `market-data` | `market` |
-| `FX_FORWARD_CURVE` | Fx forward curve | `fx-forward-curve` (contract) | `market-data` | `market` |
-| `FX_IDS` | FX spot | `fx-spot` (contract) | `market-data` | `market` |
-| `FX_SPOT` | Fx spot | `fx-spot` | `market-data` | `market` |
-| `FX_VOL_SURFACE` | Fx vol surface | `fx-vol-surface` (contract) | `market-data` | `market` |
+| `DISCOUNT_CURVE` | Discount curve | `ir-curve` | `market_data` | `market` |
+| `DIVIDEND_CURVE` | Dividend curve | `dividend-curve` (contract) | `market_data` | `market` |
+| `EQUITY` | Equity | `equity` | `market_data` | `market` |
+| `EQUITY_IDS` | Equity | `equity` | `market_data` | `market` |
+| `EQUITY_INDEX` | Index | `equity-index` (contract) | `market_data` | `market` |
+| `EQUITY_VOL_SURFACE` | Equity vol surface | `equity-vol-surface` (contract) | `market_data` | `market` |
+| `FIXING_INDEX` | Fixing index | `rate-fixing` (contract) | `market_data` | `market` |
+| `FORWARD_CURVE` | Forward curve | `ir-curve` | `market_data` | `market` |
+| `FX_FORWARD_CURVE` | Fx forward curve | `fx-forward-curve` (contract) | `market_data` | `market` |
+| `FX_IDS` | FX spot | `fx-spot` (contract) | `market_data` | `market` |
+| `FX_SPOT` | Fx spot | `fx-spot` | `market_data` | `market` |
+| `FX_VOL_SURFACE` | Fx vol surface | `fx-vol-surface` (contract) | `market_data` | `market` |
 | `GROUP` | Group | `counterparty-group` (contract) | `core` | `reference` |
-| `INFLATION_CURVE` | Inflation curve | `inflation-curve` (contract) | `market-data` | `market` |
-| `INFLATION_INDEX` | Inflation index | `inflation-index` (contract) | `market-data` | `market` |
+| `INFLATION_CURVE` | Inflation curve | `inflation-curve` (contract) | `market_data` | `market` |
+| `INFLATION_INDEX` | Inflation index | `inflation-index` (contract) | `market_data` | `market` |
 | `ISSUER` | Reference entity | `issuer` | `core` | `reference` |
 | `LEGAL_ENTITY` | Legal entity | `legal-entity` (contract) | `core` | `reference` |
 | `NETTING_SET` | Netting set | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) | `counterparty-risk` | `credit` |
 | `NETTING_SETS` | Netting set | `netting-set` | `counterparty-risk` | `credit` |
 | `ORIGINAL_COUNTERPARTY` | Original counterparty | `counterparty` | `core` | `reference` |
 | `PORTFOLIO` | Portfolio | `book` | `core` | `reference` |
-| `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market-data` | `market` |
+| `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market_data` | `market` |
 | `SACCR` | SA-CCR | [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) | `counterparty-risk` | `credit` |
 | `SCENARIO` | Scenario | [`stress-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
 | `SIMM` | SIMM | `simm` | `counterparty-risk` | `collateral` |
-| `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market-data` | `market` |
+| `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market_data` | `market` |
 | `TRADER` | Trader | `trader` | `core` | `reference` |
 | `TRADER_ID` | Trader | `trader` | `core` | `reference` |
 | `TRADE_ID` | Trade | `trade` | `trading` | `trading` |
 | `TT_BOOK` | Book | `book` | `core` | `reference` |
 | `TT_GROUP` | Desk | `desk` | `core` | `reference` |
-| `UNDERLYING_BOND` | Underlying bond | `bond` | `market-data` | `market` |
-| `UNDERLYING_EQUITY` | Underlying equity | `equity` | `market-data` | `market` |
-| `UNDERLYING_INDEX` | Underlying index | `equity-index` | `market-data` | `market` |
+| `UNDERLYING_BOND` | Underlying bond | `bond` | `market_data` | `market` |
+| `UNDERLYING_EQUITY` | Underlying equity | `equity` | `market_data` | `market` |
+| `UNDERLYING_INDEX` | Underlying index | `equity-index` | `market_data` | `market` |
 
 ### Packs and data domains
 
 | Pack | Extends | Reads domains |
 |---|---|---|
 | `core` | — | `reference` |
-| `market-data` | `core` | `market` |
-| `trading` | `core`, `market-data` | `trading` |
-| `market-risk` | `market-data`, `trading` | `risk` |
+| `market_data` | `core` | `market` |
+| `trading` | `core`, `market_data` | `trading` |
+| `market-risk` | `market_data`, `trading` | `risk` |
 | `counterparty-risk` | `trading` | `legal`, `credit`, `collateral` |
 
 ## Source systems
@@ -1623,31 +1623,31 @@ The file is JSON Lines in Endur's own native style; the connector's `set:` stamp
 
 Calypso is the capital markets trading and risk system. Its trades arrive in the common UPPER_SNAKE trade schema, so the mapping is the identity.
 
-The module `source-calypso` binds as Endur does (`config/connectors/trade-calypso.yaml`, `set: { SOURCE_SYSTEM: CALYPSO }`, mapping `mappings/calypso-trade.yaml`) and takes `calypso-<date>.jsonl.gz` in the inbox.
+The module `source_calypso` binds as Endur does (`config/connectors/trade-calypso.yaml`, `set: { SOURCE_SYSTEM: CALYPSO }`, mapping `mappings/calypso-trade.yaml`) and takes `calypso-<date>.jsonl.gz` in the inbox.
 
 ### Source ICI
 
 ICI is a generic cross-asset booking system. What it trades was not stated, so it is MOCKED as a generic cross-asset booking system (rates, FX, equity, credit and commodity tickets; PascalCase sections Header, Instrument, Parties, Dates; YYYYMMDD dates).
 
-The module `source-ici` binds as Endur does (`config/connectors/trade-ici.yaml`, `set: { SOURCE_SYSTEM: ICI }`, mapping `mappings/ici-trade.yaml`) and takes `ici-<date>.jsonl.gz` in the inbox.
+The module `source_ici` binds as Endur does (`config/connectors/trade-ici.yaml`, `set: { SOURCE_SYSTEM: ICI }`, mapping `mappings/ici-trade.yaml`) and takes `ici-<date>.jsonl.gz` in the inbox.
 
 ### Source Murex
 
 Murex is the cross-asset trading and risk platform. Its trades arrive in the common UPPER_SNAKE trade schema, so the mapping is the identity.
 
-The module `source-murex` binds as Endur does (`config/connectors/trade-murex.yaml`, `set: { SOURCE_SYSTEM: MUREX }`, mapping `mappings/murex-trade.yaml`) and takes `murex-<date>.jsonl.gz` in the inbox.
+The module `source_murex` binds as Endur does (`config/connectors/trade-murex.yaml`, `set: { SOURCE_SYSTEM: MUREX }`, mapping `mappings/murex-trade.yaml`) and takes `murex-<date>.jsonl.gz` in the inbox.
 
 ### Source SwapOne
 
 SwapOne is an OTC swaps system (mocked here: a synthetic look-alike, snake_case, a swap as a pay leg and a receive leg, epoch-millisecond update times).
 
-The module `source-swapone` binds as Endur does (`config/connectors/trade-swapone.yaml`, `set: { SOURCE_SYSTEM: SWAPONE }`, mapping `mappings/swapone-trade.yaml`) and takes `swapone-<date>.jsonl.gz` in the inbox.
+The module `source_swapone` binds as Endur does (`config/connectors/trade-swapone.yaml`, `set: { SOURCE_SYSTEM: SWAPONE }`, mapping `mappings/swapone-trade.yaml`) and takes `swapone-<date>.jsonl.gz` in the inbox.
 
 ### Source WSS
 
 WSS is a treasury, FX and money-markets dealing system (mocked here: a synthetic look-alike, camelCase, one deal a document, buy and sell legs).
 
-The module `source-wss` binds as Endur does (`config/connectors/trade-wss.yaml`, `set: { SOURCE_SYSTEM: WSS }`, mapping `mappings/wss-trade.yaml`) and takes `wss-<date>.jsonl.gz` in the inbox.
+The module `source_wss` binds as Endur does (`config/connectors/trade-wss.yaml`, `set: { SOURCE_SYSTEM: WSS }`, mapping `mappings/wss-trade.yaml`) and takes `wss-<date>.jsonl.gz` in the inbox.
 
 ## 9. The demo data
 
@@ -1945,7 +1945,7 @@ each value that **starts with** an old name followed by a comma (a branch keeps 
 |---|---|---|
 | `core/legal-entity` (test data, lake `reference/legal-entity`) | `NAME` | the four legal entities |
 | `market-risk/pnl-history` (test data, lake `risk/pnl-history`) | `NAME` | the bank, at the top of both trees' histories |
-| `modules/reference-data/packs/core/samples` | `legal-entity.jsonl` `NAME`, `catalog.jsonl` subtitles | the four legal entities |
+| `modules/reference_data/packs/core/samples` | `legal-entity.jsonl` `NAME`, `catalog.jsonl` subtitles | the four legal entities |
 | the retired example packs (`examples/packs/climate-risk`, `liquidity-risk`, `operational-risk`; `finance`) | `legalEntityName`, `legalEntity.name` | the legal entities |
 
 So after an edit rebuild those two datasets (`--only core/legal-entity,market-risk/pnl-history`, or a full `lake demo`); the VaR trees
@@ -1979,7 +1979,7 @@ feeds: …/data/feeds/fixing.jsonl
 | Pack | Samples | Kinds | Live | On disk |
 |---|---|---|---|---|
 | `core` | 129 | 10 | 30 (books) | 247 KB |
-| `market-data` | 220 | 20 | 119 (curves, FX, equities, indices, commodities, bonds, credit curves) | 409 KB |
+| `market_data` | 220 | 20 | 119 (curves, FX, equities, indices, commodities, bonds, credit curves) | 409 KB |
 | `trading` | 765 | 1 | 0 (trades do not tick; their valuations do) | 8.0 MB |
 | `counterparty-risk` | 534 | 10 | 66 (netting sets) | 643 KB |
 | `market-risk` | 923 | 6 | 765 (one trade valuation per trade) | 736 KB |
@@ -1995,7 +1995,7 @@ every kind below 40 times and checks the identities in the second column. The ki
 
 | Kind (pack) | Moves together, and the identity that holds after any tick | Stays still, and why |
 |---|---|---|
-| `ir-curve` (contract) (market-data) | one shift for the curve (a small tilt and per-tenor blur): every `ZERO_RATE` (%), every `QUOTE`, every `FORWARDS[].RATE` (%); each `DF = exp(-ZERO_RATE/100 × tenor)`; `TEN_Y` is the 10Y zero rate; `SLOPE_2S_10S` is 10Y less 2Y in bp | `MATURITY`, instruments, conventions |
+| `ir-curve` (contract) (market_data) | one shift for the curve (a small tilt and per-tenor blur): every `ZERO_RATE` (%), every `QUOTE`, every `FORWARDS[].RATE` (%); each `DF = exp(-ZERO_RATE/100 × tenor)`; `TEN_Y` is the 10Y zero rate; `SLOPE_2S_10S` is 10Y less 2Y in bp | `MATURITY`, instruments, conventions |
 | `fx-spot` (contract) | `MID` with `BID` and `ASK` by the same amount (the spread is constant); `CHANGE_1D = MID / previous close - 1`; today's `HISTORY` point is `MID` | the earlier history |
 | `equity` | `PRICE`; `MARKET_CAP`; `CHANGE_1D`; today's history point and today's bar (`OHLC`: close is the price, high and low stretch, volume builds) | the bars before today, identifiers, beta |
 | `equity-index` (contract) | `LEVEL`; `CHANGE_1D`; today's history point | constituents and weights (a rebalance, not a tick) |
@@ -2023,7 +2023,7 @@ Every loader except Delta Lake's reads the same JSON lines, one per entity per b
  "columns": {"TRADE_ID": "MX-20000001", …}}
 ```
 
-`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields are its [contract](../../trading-systems/docs/contracts/packs/trading.md#trd-trade-trade) and a whole record, every field explained, is its [example](../../trading-systems/docs/contracts/packs/trading.md). Two
+`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields are its [contract](../../trading_systems/docs/contracts/packs/trading.md#trd-trade-trade) and a whole record, every field explained, is its [example](../../trading_systems/docs/contracts/packs/trading.md). Two
 generators write it, by the load rules (DATA_LAKE_GUIDE.md): rows of several kinds or days go
 in a tar of `<kind>/<YYYY-MM-DD>/rows.jsonl` folders, each row in its own date's folder, and the loaders file each row under its
 folder's date (never the row's `date`, which stays in the row as data):

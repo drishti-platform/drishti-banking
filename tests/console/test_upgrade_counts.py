@@ -37,7 +37,7 @@ from wb_live import _stack
 
 ROOT = FW
 FROM = "v2.9.11.i_2_3"
-ONLY = "trading,core,market-data,counterparty-risk,market-risk"   # the demo packs whose connectors the tag generated: trades per system, VaR inputs
+ONLY = "trading,core,market_data,counterparty-risk,market-risk"   # the demo packs whose connectors the tag generated: trades per system, VaR inputs
 #: every trade of three systems and the VaR inputs on one server: past the default heap (OutOfMemoryError reading the trades)
 HEAP = "3072m"
 #: the VaR inputs a module computes (positions from the trades, the seeded system baskets): counted although no lake table holds them

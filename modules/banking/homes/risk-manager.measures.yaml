@@ -27,10 +27,10 @@ kpis:
   - { label: Sources up,      engine: platform, measure: SOURCES_UP, of: SOURCES,                                 fmt: count,  open: "HEALTH" }
   - { label: Late loads,      engine: platform, measure: LOADS_LATE,                                             fmt: count,  open: "LOADS" }
 follow:                                   # what the change detection compares, by subject kind; open: the command a change opens
-  - { measure: VAR,      engine: var,      subjects: desk,         min-abs: 100000, min-rel: 0.05, open: "VAR DESK {subject}", drivers: [new-trades, amended-trades, market-data, rolled-window] }
+  - { measure: VAR,      engine: var,      subjects: desk,         min-abs: 100000, min-rel: 0.05, open: "VAR DESK {subject}", drivers: [new-trades, amended-trades, market_data, rolled-window] }
   - { measure: ES,       engine: var,      subjects: desk,         min-abs: 100000, min-rel: 0.05, open: "VAR DESK {subject}" }
   - { measure: LIM_USE,  engine: var,      subjects: desk,         min-abs: 0,      min-rel: 0.05, open: "VAR DESK {subject}", fmt: pct0 }
-  - { measure: EXPOSURE, engine: exposure, subjects: counterparty, min-abs: 500000, min-rel: 0.05, open: "EXP CPTY:{subject}", drivers: [new-trades, amended-trades, market-data] }
+  - { measure: EXPOSURE, engine: exposure, subjects: counterparty, min-abs: 500000, min-rel: 0.05, open: "EXP CPTY:{subject}", drivers: [new-trades, amended-trades, market_data] }
 events: [ new-trade, amended-trade, load, limit-state ]
 exceptions:                                # what puts a row in "Exceptions": rule, severity, words, command
   - { when: "LIM_USE >= 0.95", severity: high,   text: "{subject} {measure} at {value} of limit", open: "VAR DESK {subject}" }

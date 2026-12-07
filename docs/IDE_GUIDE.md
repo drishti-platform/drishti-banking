@@ -28,7 +28,7 @@ The platform has one launcher standard, the same in every repository: launchers 
 |---|---|---|
 | `Drishti Banking: check` | `tools/app.py check` | PyCharm, VS Code |
 | `Drishti Banking: build` | `tools/app.py build --tests` | PyCharm, VS Code |
-| `Drishti Banking: build modules` | Maven `clean package -DskipTests` on `modules/banking` and `modules/trading-systems` | IntelliJ, VS Code |
+| `Drishti Banking: build modules` | Maven `clean package -DskipTests` on `modules/banking` and `modules/trading_systems` | IntelliJ, VS Code |
 | `Drishti Banking: unit tests` | Maven `clean test` on the same two modules | IntelliJ, VS Code |
 | `Drishti Banking: pack` | `tools/app.py pack` | PyCharm, VS Code |
 | `Drishti Banking: install` | `tools/app.py install` | PyCharm, VS Code |
@@ -54,7 +54,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 
 ## 2. IntelliJ IDEA (Java)
 
-1. **Open** the root `pom.xml` (**File, Open**, choose the file, **Open as Project**). The modules are `modules/banking`, `modules/trading-systems` and `tests/it`; the JDK is Java 21
+1. **Open** the root `pom.xml` (**File, Open**, choose the file, **Open as Project**). The modules are `modules/banking`, `modules/trading_systems` and `tests/it`; the JDK is Java 21
    (**Project Structure, SDK**).
 2. **Maven settings, once.** The modules compile against the framework's SDK, which is a Maven repository inside the framework. **Settings, Build Tools, Maven**: *User settings file*
    `<framework>/sdk/settings.xml` (override ticked), *Local repository* your `<maven-repo>`. The version is the line `-Drevision=` of `.mvn/maven.config`, which Maven reads by itself.

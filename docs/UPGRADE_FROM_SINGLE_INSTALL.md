@@ -6,7 +6,7 @@
 # From one install to the framework and Drishti Banking
 
 Until this release a Drishti install was one folder with the banking module inside it. From now on the install is two things: the **Drishti
-framework** (the kernel, the stock modules, the console) and the **Drishti Banking application** (the banking and trading-systems modules,
+framework** (the kernel, the stock modules, the console) and the **Drishti Banking application** (the banking and trading_systems modules,
 the console part, the Drishti Risk engines), which this repository builds and places into the framework folder. This page moves one running
 install, its data and its site configuration, from the first shape to the second. Nothing is converted: the data folder, the lakes and the
 identity database stay where they are.
@@ -24,7 +24,7 @@ and `build all`, `start cluster` and `doctor` stop in words when run with it. Na
 
 | Stays as it is | Changes |
 |---|---|
-| `data/` (lakes, content store, identity database, secrets file), the node folders under `data/stack/` | the install folder's `modules/` holds the framework's four stock `.dmod` files plus the application's two, `banking` and `trading-systems`; every older package is removed first (step 3) |
+| `data/` (lakes, content store, identity database, secrets file), the node folders under `data/stack/` | the install folder's `modules/` holds the framework's four stock `.dmod` files plus the application's two, `banking` and `trading_systems`; every older package is removed first (step 3) |
 | your edits under `config/` and `deploy/stack/` (connectors, lenses, settings, the cluster file `deploy/stack/stack.yaml`): step 3 keeps each one | the Drishti Risk engine JARs in `lib/engines` come from the application's pin, not from the framework |
 | every URL, port, user and token | the console reads one more plugin folder, named by the setting `plugins.dirs` |
 | the figures: VaR 167,372,692 and expected shortfall 210,131,972 on the stack's data | the framework release deletes the tracked files of the old banking module under `config/` (its engine files, lenses, homes, tables, lake and module switch): the application brings them; a site's edit of one is moved to the override folder (step 6) |
@@ -181,7 +181,7 @@ anyway so the console and the tools agree.
 ```
 python tools/drishti.py build all                                    # the server jar into <install>/lib, the stock packages into <install>/modules
 python tools/drishti.py build sdk --framework                        # the module SDK the application is built against
-ls <install>/modules                                                 # exactly external-data, market-data, news-and-events, reference-data (.dmod) and first-party.yaml
+ls <install>/modules                                                 # exactly external_data, market_data, news_and_events, reference_data (.dmod) and first-party.yaml
 ```
 
 **3.7 Check the edits again.** `git -C <install> status --porcelain -- config deploy` lists your edits as modified or untracked files: each of the files of
@@ -220,7 +220,7 @@ your `dev.ini` into it).
 > packages in `<install>/modules` are removed once (step 3.5); nothing of the application is placed there again.
 
 Run `pack` again after any change of the framework jar: a `.dmod` packed against another jar is refused at the start. After `install`,
-`ls <install>/modules` lists the stock packages only and `ls <app-home>/modules` lists `banking-*.dmod` and `trading-systems-*.dmod`.
+`ls <install>/modules` lists the stock packages only and `ls <app-home>/modules` lists `banking-*.dmod` and `trading_systems-*.dmod`.
 
 ## 5. Tell the console where its plugin folder is
 
@@ -261,13 +261,13 @@ and the file left unread. The other nodes of the cluster follow the same files, 
 ```
 python tools/drishti.py status all                   # the three servers and the console are up, in one cluster
 python tools/drishti.py doctor --acceptance          # the acceptance run through the console
-ls <app-home>/modules                                # banking and trading-systems; <install>/modules holds the stock packages only
+ls <app-home>/modules                                # banking and trading_systems; <install>/modules holds the stock packages only
 ```
 
 The banking module declares the acceptance check (`modules/banking/tests/banking.acceptance.yaml`), so the run asks the module's own question and
 passes when it prints the two figures of the stack's data, **VaR 99% 167,372,692** and **expected shortfall 97.5% 210,131,972**, the figures the
 application's own goldens hold (the same file). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
-**Admin -> Modules** and read exactly `external-data`, `market-data`, `news-and-events`, `reference-data`, `banking` and `trading-systems`, all on (`/public/about` names the same six; Genomics is no longer among them: it runs as its own install); open
+**Admin -> Modules** and read exactly `external_data`, `market_data`, `news_and_events`, `reference_data`, `banking` and `trading_systems`, all on (`/public/about` names the same six; Genomics is no longer among them: it runs as its own install); open
 **Admin -> Engines** and read the two Drishti Risk engines on. A site edit of step 3 is still in place (for example an edited engine file) or reported by step 6.
 If a figure differs, do not edit anything: go back (next section), then look at Health's lines for the module and the engine files.
 

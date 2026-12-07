@@ -36,7 +36,7 @@ import org.junit.jupiter.api.Test;
  * section 4.2.2) that the console's Admin → Modules page (mock-up C) is built and tested against: {@code
  * drishti-console/tests/answers/admin-modules.json}, made by the server's own code ({@link ModuleClusterView}, the switch rows of
  * {@link ModuleAdminController}) over the mock-up's example: three nodes, ten modules; trading booted with other content on drishti-c,
- * capitalmarkets stale, source-swapone refused, library copies in market-data and economy. {@code -Ddrishti.record=true} writes it again.
+ * capitalmarkets stale, source_swapone refused, library copies in market_data and economy. {@code -Ddrishti.record=true} writes it again.
  */
 @Tag("module")
 @Tag("module-trading-systems")
@@ -87,11 +87,11 @@ class AdminModulesRecordTest {
         rows.add(ModuleAdminController.switchRow(on("capitalmarkets", "Capital markets", "risk"), false));
         rows.add(ModuleAdminController.switchRow(on("economy", "Economy", "public-sector"), true));
         rows.add(ModuleAdminController.switchRow(off("sample-domain", "Sample domain", "sample-domain"), false));
-        rows.add(ModuleAdminController.switchRow(on("market-data", "Market data", "risk"), true));
-        rows.add(ModuleAdminController.switchRow(off("source-calypso", "Calypso", "sources"), false));
-        rows.add(ModuleAdminController.switchRow(on("source-endur", "Endur", "sources"), true));
-        rows.add(ModuleAdminController.switchRow(on("source-murex", "Murex", "sources"), true));
-        rows.add(ModuleAdminController.switchRow(off("source-swapone", "SwapOne", "sources"), false));
+        rows.add(ModuleAdminController.switchRow(on("market_data", "Market data", "risk"), true));
+        rows.add(ModuleAdminController.switchRow(off("source_calypso", "Calypso", "sources"), false));
+        rows.add(ModuleAdminController.switchRow(on("source_endur", "Endur", "sources"), true));
+        rows.add(ModuleAdminController.switchRow(on("source_murex", "Murex", "sources"), true));
+        rows.add(ModuleAdminController.switchRow(off("source_swapone", "SwapOne", "sources"), false));
         rows.add(ModuleAdminController.switchRow(on("trading", "Trading", "risk"), true));
         Map<String, Object> switches = new LinkedHashMap<>();
         switches.put("modules", rows);
@@ -123,14 +123,14 @@ class AdminModulesRecordTest {
                 + " carries jackson-databind 2.17.2 (lib/jackson-databind-2.17.2.jar); the kernel's jackson-databind 2.18.2 is used instead. "
                 + "Remove the jar from the module and compile against the kernel's (scope provided).")));
         out.add(new Digest.ModuleEntry("sample-domain", "0.3.0", sha("sample-domain"), "third-party", "off", List.of(), List.of()));
-        out.add(withProblem(loaded("market-data", List.of("api", "console")), new Digest.Problem("library", "warning", "market-data " + KERNEL
+        out.add(withProblem(loaded("market_data", List.of("api", "console")), new Digest.Problem("library", "warning", "market_data " + KERNEL
                 + " carries guava 32.1.3-jre (lib/guava-32.1.3-jre.jar); the kernel's guava 33.4.0-jre is used instead. "
                 + "Remove the jar from the module and compile against the kernel's (scope provided).")));
-        out.add(new Digest.ModuleEntry("source-calypso", KERNEL, sha("source-calypso"), "first-party", "off", List.of(), List.of()));
-        out.add(loaded("source-endur", List.of("api")));
-        out.add(loaded("source-murex", List.of("api")));
-        out.add(new Digest.ModuleEntry("source-swapone", null, null, null, "refused", List.of(), List.of(new Digest.Problem("refused", "problem",
-                "source-swapone-1.2.0.dmod: V2: the hash list does not match the files (lib/swapone-client.jar changed): build the package again"))));
+        out.add(new Digest.ModuleEntry("source_calypso", KERNEL, sha("source_calypso"), "first-party", "off", List.of(), List.of()));
+        out.add(loaded("source_endur", List.of("api")));
+        out.add(loaded("source_murex", List.of("api")));
+        out.add(new Digest.ModuleEntry("source_swapone", null, null, null, "refused", List.of(), List.of(new Digest.Problem("refused", "problem",
+                "source_swapone-1.2.0.dmod: V2: the hash list does not match the files (lib/swapone-client.jar changed): build the package again"))));
         out.add(new Digest.ModuleEntry("trading", KERNEL, sha(trading), "first-party", "loaded",
                 node.equals("drishti-c") ? List.of("api") : List.of("api", "console"), List.of()));
         return out;

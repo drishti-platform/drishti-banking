@@ -76,12 +76,12 @@
                   <condition><not><available file="${drishti.exec.jar}"/></not></condition>
                 </fail>
                 <fail message="no banking package in ${drishti.app.root}/target/dmod: python3 tools/app.py build and pack first">
-                  <condition><not><resourcecount count="2"><fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading-systems-*.dmod" erroronmissingdir="false"/></resourcecount></not></condition>
+                  <condition><not><resourcecount count="2"><fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading_systems-*.dmod" erroronmissingdir="false"/></resourcecount></not></condition>
                 </fail>
                 <delete dir="${drishti.modules.home}"/>
                 <copy todir="${drishti.modules.home}">
-                  <fileset dir="${drishti.framework}/modules" includes="*.dmod" excludes="banking-*.dmod,trading-systems-*.dmod"/>
-                  <fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading-systems-*.dmod"/>
+                  <fileset dir="${drishti.framework}/modules" includes="*.dmod" excludes="banking-*.dmod,trading_systems-*.dmod"/>
+                  <fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading_systems-*.dmod"/>
                 </copy>
                 <!-- the kernel of the in-process tests: the install's own drishti-server jar, from inside its exec jar (the stamp the packages were
                      packed for; the SDK repository's drishti-server jar is a later build of the same revision, which refuses them) -->

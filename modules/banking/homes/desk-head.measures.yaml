@@ -26,7 +26,7 @@ kpis:
   - { label: Amended today, engine: trading, measure: AMENDED_TODAY, args: { desk: true }, fmt: count, open: "TRD" }
   - { label: Late loads, engine: platform, measure: LOADS_LATE, fmt: count, open: "LOADS" }
 follow:
-  - { measure: VAR,     engine: var, subjects: book, min-abs: 50000, min-rel: 0.05, open: "VAR BOOK {subject}", drivers: [new-trades, amended-trades, market-data, rolled-window] }
+  - { measure: VAR,     engine: var, subjects: book, min-abs: 50000, min-rel: 0.05, open: "VAR BOOK {subject}", drivers: [new-trades, amended-trades, market_data, rolled-window] }
   - { measure: LIM_USE, engine: var, subjects: book, min-abs: 0,     min-rel: 0.05, open: "VAR BOOK {subject}", fmt: pct0 }
 events: [ new-trade, amended-trade, limit-state ]
 exceptions:

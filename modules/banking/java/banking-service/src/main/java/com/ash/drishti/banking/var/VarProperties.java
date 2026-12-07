@@ -261,7 +261,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
      * The kinds the engine reads, as the market-risk pack names them; {@code position} is the kind its derived positions are served as.
      * A bank sends its trades' scenario P&amp;L as P&amp;L vectors ({@code vector}, USD) or as scenario PVs in each trade's currency
      * ({@code scenarioPv}, 2.9.4), or both for different trades; the FX of the scenarios is {@code fxScenario} when the batch supplies
-     * it, else derived from the FX history of {@code fxSpot} (the market-data pack's). The nodes' VaR limits by hierarchy and node id
+     * it, else derived from the FX history of {@code fxSpot} (the market_data pack's). The nodes' VaR limits by hierarchy and node id
      * are {@code limit} (2.9.5, {@code var-limit}), read for the hierarchies whose {@code limits} names it. VaR by a trade column the
      * vectors do not carry ({@code by=attribute:TRADER_ID}) joins the trade valuations, {@code valuation}, by trade id (2.9.11). The
      * system baskets (VAR_GUIDE.md section 5.7) are kept in the basket store, never read from data: {@code systemBasket} is the kind they
@@ -287,7 +287,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
 
         /**
          * The kinds whose load changes a date's answers (the data-load signal reloads the date): the inputs. The FX history
-         * ({@code fxSpot}) is not one: a market-data load does not reload VaR; a date reads the history it finds when it loads.
+         * ({@code fxSpot}) is not one: a market_data load does not reload VaR; a date reads the history it finds when it loads.
          */
         public List<String> inputs() {
             return List.of(vector, scenarioSet, scenarioPv, fxScenario, limit);

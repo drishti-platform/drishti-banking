@@ -13,7 +13,7 @@ from module_api_fake import WEB, host
 
 APP = Path(__file__).resolve().parents[2]
 BANKING = APP / "modules" / "banking"
-TRADING = APP / "modules" / "trading-systems"
+TRADING = APP / "modules" / "trading_systems"
 
 
 def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleParts:
@@ -49,7 +49,7 @@ def host_shipped(app) -> ModuleParts:
 
 
 def host_both(app) -> ModuleParts:
-    """The console hosting both of this application's console parts (banking and trading-systems), for a console of a test's own that owns its app."""
+    """The console hosting both of this application's console parts (banking and trading_systems), for a console of a test's own that owns its app."""
     parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)
     found, refused = {}, {}
     for folder in (BANKING, TRADING):

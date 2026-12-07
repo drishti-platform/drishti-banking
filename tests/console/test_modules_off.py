@@ -28,8 +28,8 @@ from core import modules, plugins
 from test_edition import _app, _client
 
 FULL = {"product": "Drishti", "tagline": "Any data. Any domain. One grammar.", "edition": None, "lenses": []}
-BANKING_OFF = {**FULL, "modules": ["core", "reference-data", "trading-systems", "external-data", "market-data"]}
-ALL_ON = {**FULL, "modules": ["core", "reference-data", "trading-systems", "banking", "external-data", "market-data"]}
+BANKING_OFF = {**FULL, "modules": ["core", "reference_data", "trading_systems", "external_data", "market_data"]}
+ALL_ON = {**FULL, "modules": ["core", "reference_data", "trading_systems", "banking", "external_data", "market_data"]}
 CORE_ASSET = "/static/js/drishti_keys.js"
 BANKING_ASSETS = ["/static/js/drishti_var-explorer.js", "/static/css/drishti_var.css", "/static/js/drishti_exposure-explorer.js",
                   "/static/js/drishti_exposure-predeal.js",
@@ -38,10 +38,10 @@ BANKING_ASSETS = ["/static/js/drishti_var-explorer.js", "/static/css/drishti_var
 
 def _answer(off_modules=(), functions=(), lenses=None):
     """The person's answer as the server writes it (ModuleAdminController.mine)."""
-    loaded = [m for m in ("core", "reference-data", "trading-systems", "banking", "external-data", "market-data") if m not in off_modules]
+    loaded = [m for m in ("core", "reference_data", "trading_systems", "banking", "external_data", "market_data") if m not in off_modules]
     return {"modules": [{"id": m, "title": m, "domain": m} for m in loaded],
             "off": [{"id": m, "title": m, "domain": m, "reason": "switched off (setting drishti.modules.%s.enabled)" % m} for m in off_modules],
-            "lenses": lenses if lenses is not None else [{"id": "world", "title": "World", "modules": ["external-data"], "functions": []}],
+            "lenses": lenses if lenses is not None else [{"id": "world", "title": "World", "modules": ["external_data"], "functions": []}],
             "functions": {"off": [{"word": w, "module": mod, "reason": "an administrator switched it off (Admin -> Functions)",
                                    "text": f"{w} is not available to you: ask your administrator"} for w, mod in functions]}}
 
@@ -73,7 +73,7 @@ def test_banking_off_is_gone_from_every_door(backend, monkeypatch):
     links = _menu_links(t)
     assert "/var" not in links and "/exposure" not in links      # Risk (the engines' pages): banking's menu gone
     assert "/admin/scopes" not in t                                                                   # the Admin strip's Saved VaR baskets
-    assert '<meta name="drishti-modules" content="external-data news-and-events trading-systems">' in t                                                                # only the hosted module that is on (external-data: its console part): the Elements loader refuses drishti-risk
+    assert '<meta name="drishti-modules" content="external_data news_and_events trading_systems">' in t                                                                # only the hosted module that is on (external_data: its console part): the Elements loader refuses drishti-risk
     for page in ("/var", "/var/reports", "/exposure", "/predeal", "/frtb", "/simm", "/smat", "/play", "/mcube", "/admin/scopes"):
         assert c.get(page, follow_redirects=False).status_code == 404, page
     for api in ("/m/banking/api/var/scope?scope=BANK", "/m/banking/api/exposure/scope?scope=BANK", "/m/banking/api/frtb/sa/explain",
@@ -99,8 +99,8 @@ def test_banking_off_is_gone_from_every_door(backend, monkeypatch):
 
 
 def test_the_command_lines_examples_are_only_what_the_person_may_type(backend, monkeypatch):
-    """The placeholder keeps the examples whose function is on: the server lists the functions that are off (TRD of trading-systems, CPTY of reference-data)."""
-    off = _answer(off_modules=("banking",), functions=(("TRD", "trading-systems"), ("CPTY", "reference-data")))
+    """The placeholder keeps the examples whose function is on: the server lists the functions that are off (TRD of trading_systems, CPTY of reference_data)."""
+    off = _answer(off_modules=("banking",), functions=(("TRD", "trading_systems"), ("CPTY", "reference_data")))
     t = _client(_console(backend, monkeypatch, BANKING_OFF, off)).get("/t").text
     assert "TRD MX-" not in t.split('id="cmdInput"')[1].split(">")[0] and "CPTY north" not in t.split('id="cmdInput"')[1].split(">")[0]
     t = _client(_console(backend, monkeypatch, ALL_ON, _answer())).get("/t").text
@@ -115,7 +115,7 @@ def test_banking_on_draws_every_door_again(backend, monkeypatch):
     c = _client(app)
     t = c.get("/t").text
     assert "/var" in _menu_links(t)
-    assert 'content="banking external-data news-and-events trading-systems"' in t
+    assert 'content="banking external_data news_and_events trading_systems"' in t
     assert c.get("/help/module-banking-2").status_code == 200
     assert 'data-kind="var-baskets"' in c.get("/build").text
     for asset in BANKING_ASSETS:
@@ -133,8 +133,8 @@ def test_an_older_server_that_says_nothing_hides_nothing(backend, monkeypatch):
 
 def test_capital_markets_off_its_functions_are_gone(backend, monkeypatch):
     words = ("USEQ", "IDX", "EDGAR", "FUND", "CRV")
-    app = _console(backend, monkeypatch, {**FULL, "modules": ["core", "reference-data", "trading-systems", "banking", "market-data"]},
-                   _answer(off_modules=("external-data",), functions=[(w, "external-data") for w in words]))
+    app = _console(backend, monkeypatch, {**FULL, "modules": ["core", "reference_data", "trading_systems", "banking", "market_data"]},
+                   _answer(off_modules=("external_data",), functions=[(w, "external_data") for w in words]))
 
     async def suggest(q, user, limit=10):
         return [{"mnemonic": "USEQ", "complete": "USEQ ", "title": "US equities"}, {"mnemonic": "FUND", "complete": "FUND ", "title": "Funds"},
@@ -148,7 +148,7 @@ def test_capital_markets_off_its_functions_are_gone(backend, monkeypatch):
         [s.get("mnemonic") for s in items]
     assert "USEQ" not in shown and "FUND" not in shown and "TRD" in shown
     assert "/var" in _menu_links(c.get("/t").text)                                                    # banking stays
-    assert c.get("/help/docs-guides-funds-guide").status_code == 404                                 # its Help pages (domain: external-data)
+    assert c.get("/help/docs-guides-funds-guide").status_code == 404                                 # its Help pages (domain: external_data)
     assert c.get("/help/module-banking-2").status_code == 200                                   # another module's stay
 
 
@@ -189,7 +189,7 @@ def test_a_function_waiting_for_data_explains_itself(backend, monkeypatch):
 
 def test_a_lens_never_hides_a_modules_assets(backend, monkeypatch):
     app = _console(backend, monkeypatch, {**ALL_ON, "lenses": ["world"]},
-                   _answer(lenses=[{"id": "world", "modules": ["external-data"]}, {"id": "risk", "modules": ["banking"]}]))
+                   _answer(lenses=[{"id": "world", "modules": ["external_data"]}, {"id": "risk", "modules": ["banking"]}]))
 
     async def settings(ident=None):
         return {"lens": "world"} if ident is not None and ident.user == "wendy" else {}

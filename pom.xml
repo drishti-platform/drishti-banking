@@ -14,7 +14,7 @@
 
   See the LICENSE file in the root of this repository for the full terms.
 -->
-<!-- The Drishti Banking application: the banking and trading-systems modules on ONE exact revision of the Drishti framework. The parent is the
+<!-- The Drishti Banking application: the banking and trading_systems modules on ONE exact revision of the Drishti framework. The parent is the
      framework's own (drishti-parent) taken from the framework's SDK repository (build sdk, framework tier, in the framework): the
      one version, the framework's, is pinned here and in .mvn/maven.config (${revision} of the module poms). The framework names nothing here. Build with tools/app.py. -->
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -39,7 +39,7 @@
   </properties>
   <modules>
     <module>modules/banking</module>
-    <module>modules/trading-systems</module>
+    <module>modules/trading_systems</module>
     <!-- the packaged-server tests (the goldens, the side by sides, the route shapes): compiled by `package`, run by `verify` after tools/app.py pack -->
     <module>tests/it</module>
   </modules>

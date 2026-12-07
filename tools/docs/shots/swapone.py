@@ -14,7 +14,7 @@
 """Pictures of the source system tutorial, add a source system (docs/guides/BUILD_GUIDE.md), written to docs/tutorials/img/swapone/, in the light
 theme. The pictures follow the tutorial's steps, which this module runs itself, in order, on the scratch stack of tutorial 16's pictures
 (t45's server and console, started here: its own copy of config/, no demo lake, sign-in off, the data inbox on) with the shipped
-sample module source-swapone left out (DRISHTI_MODULES_SHIPPED=false), so the reader's own module is the only one (the designer's Install step is the .dmod download; the script puts
+sample module source_swapone left out (DRISHTI_MODULES_SHIPPED=false), so the reader's own module is the only one (the designer's Install step is the .dmod download; the script puts
 the file in the scratch server's modules folder and restarts it). Nothing is written to the
 repository's config/ or data/:
 
@@ -165,7 +165,7 @@ def made(c: Ctx):
 @shot("05-module.jpg")
 def module(c: Ctx):
     """Step 3: Admin, Modules, the module that is running."""
-    page(c, "/admin/modules?module=source-swapone", 3000)
+    page(c, "/admin/modules?module=source_swapone", 3000)
     save(c, "05-module.jpg")
 
 
@@ -215,5 +215,5 @@ def rowrule(c: Ctx):
 @shot("11-off.jpg")
 def off(c: Ctx):
     """Step 8: switched off in Admin."""
-    page(c, "/admin/modules?module=source-swapone", 3000)
+    page(c, "/admin/modules?module=source_swapone", 3000)
     save(c, "11-off.jpg")

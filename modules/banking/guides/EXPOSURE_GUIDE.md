@@ -792,7 +792,7 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 | `valuation` ([TVAL.md](../../../docs/plans/contracts/TVAL.md)) | `TRADE_ID` | t₀ exposure (today's MtM) and the check that path means start near it |
 | `trade` | `TRADE_ID` | maturity (sparse rows), status |
 | `counterparty`, `counterparty-group` | | `CPTY:` and `GROUP:` scopes (section 4) |
-| `ir-curve` (contract) (market-data) | `CRV-USD-…` | discount factors when `VALUE_BASIS` is `FUTURE` and a discounted figure is asked (CVA.md) |
+| `ir-curve` (contract) (market_data) | `CRV-USD-…` | discount factors when `VALUE_BASIS` is `FUTURE` and a discounted figure is asked (CVA.md) |
 
 ## 17. Conventions specific to exposure
 
@@ -1749,15 +1749,15 @@ amounts and initial margin held.
 The core pack's counterparties: the `CPTY:` scope adds the exposures of a counterparty's netting sets per path; the name and rating
 label the explorer.
 
-- **Data contract:** the `counterparty` contract is the reference-data module's
-- **Example:** the sample is the reference-data module's (`data/testdata/core/counterparty/`).
+- **Data contract:** the `counterparty` contract is the reference_data module's
+- **Example:** the sample is the reference_data module's (`data/testdata/core/counterparty/`).
 
 ### 29.8 `counterparty-group`: connected groups
 
 A group of connected counterparties (a parent and its subsidiaries): the `GROUP:` scope.
 
-- **Data contract:** the `counterparty-group` contract is the reference-data module's
-- **Example:** the sample is the reference-data module's (`data/testdata/core/counterparty-group/`).
+- **Data contract:** the `counterparty-group` contract is the reference_data module's
+- **Example:** the sample is the reference_data module's (`data/testdata/core/counterparty-group/`).
 <!-- guide-data:end -->
 
 ---

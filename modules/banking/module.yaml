@@ -32,9 +32,9 @@ contracts: '>=1.0'
 plugin-api: '>=2.0'
 elements: '>=3.6 <4'
 requires:
-  market-data: '>=1.0 <2'
-  reference-data: '>=1.0 <2'
-  trading-systems: '>=1.0 <2'
+  market_data: '>=1.0 <2'
+  reference_data: '>=1.0 <2'
+  trading_systems: '>=1.0 <2'
 provides:
   kinds:
     market-risk:

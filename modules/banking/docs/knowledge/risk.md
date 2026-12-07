@@ -337,7 +337,7 @@ counterparty-group  GRP GRP-<name>            the economic group: members, one g
    │  GROUP
 counterparty        CPTY CP-<name>            rating, sector, country of risk, LEI, ECONOMY ─► economy (world-economy pack)
    │  CREDIT_LIMIT ─► credit-limit  LIM LIM-<name>          peak-PFE limit by tenor bucket and its use
-   │  CREDIT_CURVE ─► credit-curve  CDS CDS-<name>           spreads, default probabilities (market-data pack)
+   │  CREDIT_CURVE ─► credit-curve  CDS CDS-<name>           spreads, default probabilities (market_data pack)
    │  COUNTERPARTY ◄─ agreement     AGR AGR-<name>-ISDA      the master agreement: governing law, close-out netting
    │                     │ CSA
    │                     ▼
@@ -362,7 +362,7 @@ any scope text  (BANK, LE:LE-LDN, GROUP:GRP-ALDERSHOT, CPTY:CP-ALDERSHOT, NSET:N
    └─► exposure-official-cpty  XOFC            the official figures of every netting set and counterparty, published once a day
 ```
 
-The links are the contract link columns of `modules/banking/packs/counterparty-risk/contracts/` and `modules/reference-data/packs/core/contracts/`:
+The links are the contract link columns of `modules/banking/packs/counterparty-risk/contracts/` and `modules/reference_data/packs/core/contracts/`:
 `netting-set.COUNTERPARTY → counterparty`, `AGREEMENT → agreement`, `CSA → csa`, `CREDIT_LIMIT → credit-limit`,
 `CVA_RESULT → cva`, `SACCR → sa-ccr`, `SIMM → simm`, `COLLATERAL_BALANCE → collateral-balance`, `LEGAL_ENTITY → legal-entity`,
 `TRADE_IDS → trade`; `counterparty.NETTING_SETS → netting-set`, `GROUP → counterparty-group`, `CREDIT_LIMIT → credit-limit`,
@@ -530,7 +530,7 @@ grouped when asked (computed, never stored):
    index-trades         ITRD <index name>     every trade on one floating index
 ```
 
-The links are the trading pack's contract link columns (`modules/trading-systems/packs/trading/contracts/trade.contract.yaml`): `COUNTERPARTY` and
+The links are the trading pack's contract link columns (`modules/trading_systems/packs/trading/contracts/trade.contract.yaml`): `COUNTERPARTY` and
 `ORIGINAL_COUNTERPARTY → counterparty`, `LEGAL_ENTITY → legal-entity`, `PORTFOLIO` and `TT_BOOK → book`, `TRADER_ID → trader`,
 `TT_GROUP → desk`. The arrows marked `◄` are other kinds that point at the trade (`TRADE_ID`, `TRADE_IDS`).
 

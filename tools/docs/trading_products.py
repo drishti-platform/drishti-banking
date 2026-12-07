@@ -18,7 +18,7 @@
     python3 tools/docs/trading_products.py --check    fail if the guide differs from what would be written
 
 The block between ``<!-- trading-products:begin -->`` and ``<!-- trading-products:end -->`` (the asset-class counts, one table per class and one
-line per product) comes from ``tools/packgen/banking/products_*.py``. A market-data kind is linked to its example and its contract the first
+line per product) comes from ``tools/packgen/banking/products_*.py``. A market_data kind is linked to its example and its contract the first
 time the block names it, as the guide's other generated sections do. Text outside the markers is never touched.
 """
 from __future__ import annotations

@@ -75,7 +75,7 @@
       </plugin>
       <plugin>
         <!-- the modules the tests serve (drishti.modules.home, source mode): this application's own two and the framework's stock modules they require
-             (banking requires market-data and reference-data; the packs the tests turn on come from external-data and news-and-events), linked, never copied -->
+             (banking requires market_data and reference_data; the packs the tests turn on come from external_data and news_and_events), linked, never copied -->
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-antrun-plugin</artifactId>
         <executions>
@@ -94,11 +94,11 @@
                 <mkdir dir="${test.root}/config/packs"/>   <!-- the site's folders of a checkout (no pack of its own: the packs are the modules'), empty -->
                 <mkdir dir="${test.root}/config/engines"/>
                 <symlink link="${test.modules.home}/banking" resource="${maven.multiModuleProjectDirectory}/modules/banking"/>
-                <symlink link="${test.modules.home}/trading-systems" resource="${maven.multiModuleProjectDirectory}/modules/trading-systems"/>
-                <symlink link="${test.modules.home}/market-data" resource="${drishti.framework}/modules/market-data"/>
-                <symlink link="${test.modules.home}/reference-data" resource="${drishti.framework}/modules/reference-data"/>
-                <symlink link="${test.modules.home}/external-data" resource="${drishti.framework}/modules/external-data"/>
-                <symlink link="${test.modules.home}/news-and-events" resource="${drishti.framework}/modules/news-and-events"/>
+                <symlink link="${test.modules.home}/trading_systems" resource="${maven.multiModuleProjectDirectory}/modules/trading_systems"/>
+                <symlink link="${test.modules.home}/market_data" resource="${drishti.framework}/modules/market_data"/>
+                <symlink link="${test.modules.home}/reference_data" resource="${drishti.framework}/modules/reference_data"/>
+                <symlink link="${test.modules.home}/external_data" resource="${drishti.framework}/modules/external_data"/>
+                <symlink link="${test.modules.home}/news_and_events" resource="${drishti.framework}/modules/news_and_events"/>
               </target>
             </configuration>
           </execution>

@@ -38,15 +38,15 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * The external-data module off (a content module: the world-economy, world-development, national-statistics, oecd, central-banks, funds
- * and us-equities packs): its packs and their connectors do not load and its functions and lenses are off, while the news-and-events and
- * market-data modules (NEWS, CRV, FX, EQV stay on), the banking module (its beans, engines and API) and the reference data (GLEIF) are
+ * The external_data module off (a content module: the world-economy, world-development, national-statistics, oecd, central-banks, funds
+ * and us-equities packs): its packs and their connectors do not load and its functions and lenses are off, while the news_and_events and
+ * market_data modules (NEWS, CRV, FX, EQV stay on), the banking module (its beans, engines and API) and the reference data (GLEIF) are
  * unaffected.
  */
 @Tag("module")
 @Tag("module-banking")
-@SpringBootTest(properties = {"drishti.modules.external-data.enabled=false", "drishti.rachana.hot-reload=false",
-        "drishti.packs.enabled=core,market-data,gleif,us-equities,funds,world-economy,world-development,central-banks,national-statistics,oecd,news-and-markets,official-news,gdelt-events", "drishti.sources.plugins.demo.enabled=false",
+@SpringBootTest(properties = {"drishti.modules.external_data.enabled=false", "drishti.rachana.hot-reload=false",
+        "drishti.packs.enabled=core,market_data,gleif,us-equities,funds,world-economy,world-development,central-banks,national-statistics,oecd,news-and-markets,official-news,gdelt-events", "drishti.sources.plugins.demo.enabled=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
@@ -64,9 +64,9 @@ class ExternalDataModuleOffTest {
 
     @Test
     void itsPacksAndConnectorsAreGone() throws Exception {
-        assertThat(registry.moduleOn("external-data")).isFalse();
+        assertThat(registry.moduleOn("external_data")).isFalse();
         List<String> loaded = packs.packs().stream().map(Pack::name).toList();
-        assertThat(loaded).contains("core", "market-data", "gleif", "news-and-markets", "official-news", "gdelt-events").doesNotContainAnyElementsOf(PACKS);
+        assertThat(loaded).contains("core", "market_data", "gleif", "news-and-markets", "official-news", "gdelt-events").doesNotContainAnyElementsOf(PACKS);
         List<String> theirs = new ArrayList<>();
         ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
         for (String p : PACKS) {
