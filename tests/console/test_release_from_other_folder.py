@@ -296,6 +296,7 @@ def _resolved(log: str) -> dict[str, str]:
     return out
 
 
+@pytest.mark.slow_test(seconds=900, reason="three starts of the release server, each with a VaR answer, from another folder")
 def test_the_release_runs_from_another_folder_and_restarts(install, other, lake, tmp_path_factory):
     data = tmp_path_factory.mktemp("data")
     s = Server(install, other, data, lake, _free_port())
@@ -314,7 +315,8 @@ def test_the_release_runs_from_another_folder_and_restarts(install, other, lake,
                 if p == "(none)":
                     continue
                 assert os.path.isabs(p), f"resolved root {name} is not absolute: {p}"
-                inside = [str(base) + os.sep for base in (install.resolve(), data.resolve(), lake.parent.resolve())]   # the shared lake's folder too
+                app = os.environ.get("APP_TEST_APP_HOME", "").strip()
+                inside = [str(base) + os.sep for base in (install.resolve(), data.resolve(), lake.parent.resolve(), *([Path(app).expanduser().resolve()] if app else []))]   # the shared lake's folder too, and the application's install
                 real = os.path.realpath(p) + os.sep
                 assert any(real.startswith(os.path.realpath(b)) or real.startswith(b) for b in inside), \
                     f"resolved root {name} = {p} is under none of the install {install}, the data folder {data} and the shared lake {lake.parent}"
