@@ -88,9 +88,9 @@ def test_the_ccr_preset_is_under_construction_behind_its_counterparties_door(bac
     page = c.get("/pivot", params={"preset": "ccr"}).text
     assert "<title>CCR cube" in page and "data-cube-building" in page and 'data-uc="ccr-cube-preset"' in page and 'href="/exposure"' in page
     assert 'data-preset-name="ccr"' in page and 'data-source=""' in page
-    reg = (FW / "config" / "under-construction.yaml").read_text(encoding="utf-8")
+    reg = (APP / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8")        # banking registers it in its console part
     assert "id: ccr-cube-preset" in reg and "menus: [ccr-cube]" in reg
-    menus = (FW / "modules" / "banking" / "module.yaml").read_text(encoding="utf-8")
+    menus = (APP / "modules" / "banking" / "module.yaml").read_text(encoding="utf-8")
     assert "id: ccr-cube\n        cmd: CCUBE\n        href: /pivot?preset=ccr" in menus
     assert pivot_presets.command("CCUBE <GO>".split(), _hosted()) == "/pivot?preset=ccr"
     r = c.get("/go", params={"q": "CCUBE <GO>"}, follow_redirects=False)

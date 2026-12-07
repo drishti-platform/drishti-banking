@@ -73,7 +73,7 @@ def test_banking_off_is_gone_from_every_door(backend, monkeypatch):
     links = _menu_links(t)
     assert "/var" not in links and "/exposure" not in links      # Risk (the engines' pages): banking's menu gone
     assert "/admin/scopes" not in t                                                                   # the Admin strip's Saved VaR baskets
-    assert '<meta name="drishti-modules" content="external-data">' in t                                                                # only the hosted module that is on (external-data: its console part): the Elements loader refuses drishti-risk
+    assert '<meta name="drishti-modules" content="external-data news-and-events trading-systems">' in t                                                                # only the hosted module that is on (external-data: its console part): the Elements loader refuses drishti-risk
     for page in ("/var", "/var/reports", "/exposure", "/predeal", "/frtb", "/simm", "/smat", "/play", "/mcube", "/admin/scopes"):
         assert c.get(page, follow_redirects=False).status_code == 404, page
     for api in ("/m/banking/api/var/scope?scope=BANK", "/m/banking/api/exposure/scope?scope=BANK", "/m/banking/api/frtb/sa/explain",
@@ -86,7 +86,7 @@ def test_banking_off_is_gone_from_every_door(backend, monkeypatch):
     assert not any(s.get("mnemonic") in ("SMAT", "VAR", "PLAY") for g in ahead.get("groups", [ahead]) for s in (g.get("items") or []))
     found = c.get("/api/search", params={"q": "VaR explorer", "in": "all"}).text
     assert 'href": "/var"' not in found and '"/var"' not in found                                    # search: no screen of the module
-    assert c.get("/help/docs-guides-var-guide").status_code == 404                                    # Help: its guides and tutorials
+    assert c.get("/help/module-banking-2").status_code == 404                                    # Help: its guides and tutorials
     assert c.get("/help/docs-tutorials-02-var-from-the-bank-to-a-trade").status_code == 404
     assert "Risk measures" not in c.get("/help").text                                                 # and its Help section
     for slug in ("knowledge-risk", "bank-data-guide"):                                              # and its pages in core sections (domain:)
@@ -115,8 +115,8 @@ def test_banking_on_draws_every_door_again(backend, monkeypatch):
     c = _client(app)
     t = c.get("/t").text
     assert "/var" in _menu_links(t)
-    assert 'content="banking external-data"' in t
-    assert c.get("/help/docs-guides-var-guide").status_code == 200
+    assert 'content="banking external-data news-and-events trading-systems"' in t
+    assert c.get("/help/module-banking-2").status_code == 200
     assert 'data-kind="var-baskets"' in c.get("/build").text
     for asset in BANKING_ASSETS:
         assert c.get(asset).status_code == 200, asset
@@ -149,7 +149,7 @@ def test_capital_markets_off_its_functions_are_gone(backend, monkeypatch):
     assert "USEQ" not in shown and "FUND" not in shown and "TRD" in shown
     assert "/var" in _menu_links(c.get("/t").text)                                                    # banking stays
     assert c.get("/help/docs-guides-funds-guide").status_code == 404                                 # its Help pages (domain: external-data)
-    assert c.get("/help/docs-guides-var-guide").status_code == 200                                   # another module's stay
+    assert c.get("/help/module-banking-2").status_code == 200                                   # another module's stay
 
 
 def test_a_single_function_off_is_gone_and_the_rest_stays(backend, monkeypatch):

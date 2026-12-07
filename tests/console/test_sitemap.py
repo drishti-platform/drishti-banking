@@ -107,10 +107,17 @@ def test_every_reference_resolves():
     assert not any(k in s for s in HELP["sections"] for k in ("name", "icon", "blurb", "roles")), "a section's head lives in the sitemap only"
 
 
+def _banking_in_context() -> dict:
+    import yaml
+    from conftest import APP
+    plugin = yaml.safe_load((APP / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8"))
+    return {**(plugin.get("in-context") or {}), **{p["href"]: "" for p in plugin.get("admin-pages") or [] if p.get("href")}}
+
+
 def test_every_page_is_reachable_from_the_sitemap(pages):
     listed = {urlsplit(str(it["href"])).path for _m, _c, it in _items() if it.get("href")}
     listed |= {str(it["match"]) for _m, _c, it in _items() if it.get("match") and (it.get("cmd") or it.get("fill"))}   # a command's page
-    context = {str(k) for k in SPEC["in-context"]}
+    context = {str(k) for k in SPEC["in-context"]} | set(_banking_in_context())       # banking's own pages: console/plugin.yaml (in-context:)
     not_pages = {str(p) for p in SPEC["not-pages"]}
     unreached = sorted(pages - listed - context - not_pages)
     assert not unreached, f"pages no menu reaches: {unreached} (list them in config/sitemap.yaml, or under in-context: with the page they open from)"

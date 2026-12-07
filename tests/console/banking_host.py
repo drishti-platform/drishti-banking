@@ -31,6 +31,23 @@ def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleP
     return parts
 
 
+def host_shipped(app) -> ModuleParts:
+    """The console hosting every console part the stand-in server lists as shipped (``server_answers._shipped``: the framework's folder modules and
+    this application's two), as a console of a server with them all loaded does."""
+    import server_answers
+
+    parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)
+    found, refused = {}, {}
+    for mid, (folder, _version, _title) in server_answers._shipped().items():
+        parts._read(mid, folder, "server", found, refused)
+    assert not refused, refused
+    parts.snapshot = Snapshot(found, {}, {}, "test")
+    parts._checked = time.monotonic()
+    app.state._state["module_parts"] = parts
+    app.state.editions.modules.parts = parts
+    return parts
+
+
 def host_both(app) -> ModuleParts:
     """The console hosting both of this application's console parts (banking and trading-systems), for a console of a test's own that owns its app."""
     parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)

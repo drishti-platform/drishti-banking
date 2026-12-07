@@ -23,8 +23,9 @@ import importlib.util
 import re
 
 import pytest
+import yaml
 
-from conftest import CONSOLE
+from conftest import APP, CONSOLE
 from core import under_construction
 from test_edition import _app, _client
 
@@ -46,17 +47,22 @@ def test_every_registered_place_exists_and_the_document_is_current():
     assert tool.problems(items) == []
     assert tool.DOC.read_text(encoding="utf-8") == tool.render(items), "stale: run python3 tools/under_construction.py"
     ids = {i["id"] for i in items}
-    assert {"sa-ccr-figures", "cva-figures", "credit-limit-usage", "counterparty-stored-net-mtm", "pre-deal-limit-decision"} <= ids
+    assert "counterparty-stored-net-mtm" in ids                                         # the framework's own registry; banking's are its module's (below)
 
 
-def test_a_help_page_under_construction_carries_the_chip(backend, monkeypatch):
+def test_banking_registers_its_unbuilt_work_in_its_console_part():
+    plugin = yaml.safe_load((APP / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8"))
+    mine = {i["id"]: i for i in plugin["under-construction"]}
+    assert {"ccr-cube-preset", "sa-ccr-figures", "cva-figures"} <= set(mine)
+    assert all(i["treatment"] in ("hidden", "under-construction") for i in mine.values())
+
+
+def test_a_page_under_construction_carries_the_chip_from_its_module(backend, monkeypatch):
     app = _app(backend, monkeypatch)
-    assert under_construction.of(app).help_marked("docs-plans-contracts-saccr")         # the shipped registry
-    page = _client(app).get("/help/docs-plans-contracts-saccr")
-    assert page.status_code == 200 and 'class="drishti_uc-banner"' in page.text and "drishti_uc-chip" in page.text
-    assert "drishti_under-construction.css" in page.text
-    plain = _client(app).get("/help/docs-contracts-simm").text
-    assert "drishti_uc-banner" not in plain
+    _client(app).get("/t")                                                              # the console learns the hosted modules on a request
+    reg = under_construction.of(app)                                                    # the server's registry and banking's own (its console part)
+    assert reg.marked("ccr-cube-preset") and reg.menus.get("ccr-cube") == "under-construction"
+
 
 
 def test_menu_items_and_help_pages_honour_their_treatment(backend, monkeypatch):

@@ -116,10 +116,10 @@ def test_a_role_that_opens_no_engine_has_no_engine_page_but_reads_every_running_
     page = c.get("/t").text
     assert _linked(page) == set() and "Admin" not in _top(page)
     hub = c.get("/help").text
-    assert 'href="/help/section/risk"' in hub and 'href="/help/section/internal"' not in hub
-    assert 'href="/help/docs-guides-var-guide"' in hub                                  # the most used row keeps the VaR guide
-    risk = c.get("/help/section/risk").text
-    for slug in ("docs-guides-var-guide", "docs-guides-exposure-guide", "docs-guides-frtb-sa-guide", "docs-guides-simm-guide"):
+    assert 'href="/help/section/module-banking"' in hub and 'href="/help/section/internal"' not in hub
+    assert 'href="/help/module-banking-2"' in hub                                  # the most used row keeps the VaR guide
+    risk = c.get("/help/section/module-banking").text
+    for slug in ("module-banking-2", "module-banking-3", "module-banking-5", "module-banking-6"):
         assert f'href="/help/{slug}"' in risk and c.get(f"/help/{slug}").status_code == 200, slug
     assert "data-help-off" not in risk
 
@@ -132,8 +132,8 @@ def test_a_signed_out_visitor_reads_the_running_engines_help(backend, monkeypatc
         return None
     monkeypatch.setattr(app.state.auth, "current", nobody)
     c = _client(app)
-    assert c.get("/help/docs-guides-var-guide").status_code == 200
-    assert 'href="/help/docs-guides-exposure-guide"' in c.get("/help/section/risk").text
+    assert c.get("/help/module-banking-2").status_code == 200
+    assert 'href="/help/module-banking-3"' in c.get("/help/section/module-banking").text
 
 
 def test_an_engines_commands_follow_the_same_rule_as_its_pages_in_the_menus(backend, monkeypatch):
@@ -179,10 +179,10 @@ def test_an_engine_running_nowhere_leaves_the_menus_and_an_administrator_sees_it
     try:
         page = _client(app).get("/t").text
         assert _linked(page) == {"var", "exposure", "frtb-sa"} and 'href="/go?q=SIMM' not in page
-        risk = _client(app).get("/help/section/risk").text
-        assert "data-help-off" in risk and 'href="/help/docs-guides-simm-guide"' not in risk and "SIMM is off" in risk
+        risk = _client(app).get("/help/section/module-banking").text
+        assert "data-help-off" in risk and 'href="/help/module-banking-6"' not in risk and "SIMM is off" in risk
         _people(app, monkeypatch)
-        assert "data-help-off" not in _client(app, "mira").get("/help/section/risk").text  # not an administrator: left out, not greyed
+        assert "data-help-off" not in _client(app, "mira").get("/help/section/module-banking").text  # not an administrator: left out, not greyed
     finally:
         engines.reset()
 

@@ -81,11 +81,11 @@ def test_a_signed_out_visitor_reads_every_running_engines_help(browser, public_c
         page.goto(public_console + "/help", wait_until="load")
         tiles = [t.strip() for t in page.locator("[data-help-tiles] .hub-tile-t").all_text_contents()]
         assert "Risk measures" in tiles and "Internal" not in tiles, tiles
-        page.goto(public_console + "/help/section/risk", wait_until="load")
-        for slug in ("docs-guides-var-guide", "docs-guides-exposure-guide", "docs-guides-frtb-sa-guide", "docs-guides-simm-guide"):
+        page.goto(public_console + "/help/section/module-banking", wait_until="load")
+        for slug in ("module-banking-2", "module-banking-3", "module-banking-5", "module-banking-6"):
             assert page.locator(f"a[href='/help/{slug}']").count() == 1, slug
-        page.locator("a[href='/help/docs-guides-exposure-guide']").click()
-        page.wait_for_url("**/help/docs-guides-exposure-guide")
+        page.locator("a[href='/help/module-banking-3']").click()
+        page.wait_for_url("**/help/module-banking-3")
         assert page.locator(".help-article").is_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
     finally:
@@ -123,7 +123,7 @@ def test_the_front_door_and_a_section(browser, console_url, theme):
         assert len(set(tops)) < len(tops)                                       # several tiles to a row on a desktop
         _shot(page, f"01-help-front-door-{theme}")
         page.locator("[data-help-tiles] a[data-section='risk']").click()
-        page.wait_for_url("**/help/section/risk")
+        page.wait_for_url("**/help/section/module-banking")
         assert page.locator("[data-help-group]").count() == 3
         assert page.locator("[data-help-pair]").count() >= 4                    # each guide beside its tutorial
         _shot(page, f"02-help-section-{theme}")
@@ -151,10 +151,10 @@ def test_a_section_address_opens_its_section(browser, console_url):
     try:
         page.goto(console_url + "/help#cat-knowledge", wait_until="load")
         page.wait_for_url("**/help/section/knowledge", timeout=10000)
-        page.goto(console_url + "/help/docs-guides-var-guide", wait_until="load")   # an old page address: still the page
+        page.goto(console_url + "/help/module-banking-2", wait_until="load")   # an old page address: still the page
         assert page.locator(".help-article").is_visible()
-        page.locator(".help-crumbs a[href='/help/section/risk']").click()
-        page.wait_for_url("**/help/section/risk")
+        page.locator(".help-crumbs a[href='/help/section/module-banking']").click()
+        page.wait_for_url("**/help/section/module-banking")
     finally:
         ctx.close()
 
@@ -165,7 +165,7 @@ def test_f1_opens_the_screens_guide(browser, console_url):
     try:
         # each screen's own guide, as help.yaml's contextual: says (a pack may name its own: the stand-in's finance pack names
         # getting-started for the help pages and the terminal); the help hub and a section's page are the "help" screen
-        for start, screen in (("/help", "help"), ("/help/section/risk", "help"), ("/t", "terminal")):
+        for start, screen in (("/help", "help"), ("/help/section/module-banking", "help"), ("/t", "terminal")):
             target = page.request.get(console_url + f"/help/context/{screen}", max_redirects=0).headers["location"].split("#")[0]
             assert target.startswith("/help/") and target != "/help/", target
             page.goto(console_url + start, wait_until="load")

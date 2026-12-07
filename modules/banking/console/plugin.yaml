@@ -238,6 +238,19 @@ routes:
   sutra: counterparty-risk/cpty-mtm
   function: CPMTM
   title: Counterparty MtM totals (derived from the trade valuations)
+# what depends on work not built yet, as the console draws it (menu items, help pages, the CCR cube's chip): the framework adds these to the server's
+# registry while the module is on (docs/admin/UNDER_CONSTRUCTION.md). treatment: under-construction (shown with the chip) | hidden
+under-construction:
+  - id: ccr-cube-preset
+    treatment: under-construction
+    menus: [ccr-cube]
+    about: "The CCR cube, the Pivot's preset ccr (Counterparties -> CCR cube): the preset, its door and its landing are defined; its source, the CCR provider, comes with the counterparty engines"
+  - id: sa-ccr-figures
+    treatment: under-construction
+    about: "SA-CCR exposure at default, replacement cost, add-ons, multiplier and RWA: stored figures of the sa-ccr kind, not computed by an SA-CCR engine"
+  - id: cva-figures
+    treatment: under-construction
+    about: "CVA, DVA, FVA, KVA and CS01: stored figures of the cva kind, not computed by an xVA engine"
 # the pages no menu of their own reaches, and the module's Admin tab (read by the framework while the module is on: console/plugin.yaml format 2)
 in-context:
   /mcube: the market-risk cube (the word MCUBE and the Pivot's presets)
