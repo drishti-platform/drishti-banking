@@ -1423,24 +1423,6 @@
     },
     {
       "api": [
-        "/api/v1/engines/ccr"
-      ],
-      "cluster": true,
-      "console": [],
-      "help": [],
-      "here": true,
-      "id": "ccr",
-      "landings": [],
-      "lenses": [],
-      "menus": [],
-      "opens": [],
-      "playgrounds": [],
-      "tiles": [],
-      "title": "Counterparty credit exposure 0.2.3",
-      "words": []
-    },
-    {
-      "api": [
         "/api/v1/engines/indicators"
       ],
       "cluster": true,
@@ -1459,20 +1441,20 @@
     },
     {
       "api": [
-        "/api/v1/engines/market-risk"
+        "/api/v1/engines/python"
       ],
-      "cluster": true,
+      "cluster": false,
       "console": [],
       "help": [],
-      "here": true,
-      "id": "market-risk",
+      "here": false,
+      "id": "python",
       "landings": [],
       "lenses": [],
       "menus": [],
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Market risk 0.2.3",
+      "title": "People's Python 0.1.0",
       "words": []
     },
     {
@@ -1491,6 +1473,42 @@
       "playgrounds": [],
       "tiles": [],
       "title": "Query 0.1.0",
+      "words": []
+    },
+    {
+      "api": [
+        "/api/v1/engines/ccr"
+      ],
+      "cluster": true,
+      "console": [],
+      "help": [],
+      "here": true,
+      "id": "ccr",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "Counterparty credit exposure 0.2.3",
+      "words": []
+    },
+    {
+      "api": [
+        "/api/v1/engines/market-risk"
+      ],
+      "cluster": true,
+      "console": [],
+      "help": [],
+      "here": true,
+      "id": "market-risk",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "Market risk 0.2.3",
       "words": []
     },
     {

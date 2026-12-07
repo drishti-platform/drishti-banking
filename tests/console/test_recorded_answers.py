@@ -42,3 +42,23 @@ def test_the_recordings_are_not_copies_of_one_another():
 def test_the_admin_pages_are_recorded():
     pages = json.loads((ANSWERS / "admin-pages.json").read_text(encoding="utf-8"))["admin-pages"]
     assert "users" in pages and "scopes" in pages
+
+
+def _pack_words(pack: str) -> set[str]:
+    """The command words a pack's manifest declares: its code and its mnemonics (what the server lists as the pack's commands)."""
+    doc = yaml.safe_load((APP / "modules" / "banking" / "packs" / pack / "pack.yaml").read_text(encoding="utf-8")) or {}
+    return {str(doc["code"]).upper()} | {str(k).upper() for k in (doc.get("mnemonics") or {})}
+
+
+@pytest.mark.parametrize("name", NAMES)
+def test_every_recording_carries_the_banking_packs_commands_and_engines_as_the_manifests_say(name):
+    """Stale answers (copies of a framework-only server's) carry none of the application's words: each recording lists every command word of banking's
+    two packs as loaded, and the engines the module declares."""
+    doc = _doc(name)
+    commands = doc["commands"]
+    for pack in ("market-risk", "counterparty-risk"):
+        missing = sorted(w for w in _pack_words(pack) if w not in commands or commands[w].get("pack") != pack)
+        assert not missing, f"bootstrap-{name}.json lacks the {pack} words {missing}: record it again from a server with banking installed (tools/record_answers.py)"
+    manifest = yaml.safe_load((APP / "modules" / "banking" / "module.yaml").read_text(encoding="utf-8"))
+    declared = {e["id"] for e in manifest["compute"]["engines"]}
+    assert declared <= {e["id"] for e in doc["engines"]}, f"bootstrap-{name}.json lists no engine {sorted(declared - {e['id'] for e in doc['engines']})}"

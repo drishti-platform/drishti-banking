@@ -107,6 +107,19 @@ def _shipped() -> dict:
 
 server_answers._shipped = _shipped
 
+# the console's module parts ask the server's public answers as the service identity (module_parts._who: ``ident=``, MM10); the framework's stand-in
+# server (FakeBackend.public) does not take it yet, so every module part failed to load and the console drew none of banking's. Taken here, not
+# changed in the framework (reported to it: add ``**who`` to FakeBackend.public)
+import inspect  # noqa: E402
+
+if "who" not in inspect.signature(FakeBackend.public).parameters and not any(p.kind is inspect.Parameter.VAR_KEYWORD for p in inspect.signature(FakeBackend.public).parameters.values()):
+    _fb_public = FakeBackend.public
+
+    async def _public(self, path, raw=False, timeout=30.0, **who):
+        return await _fb_public(self, path, raw, timeout)
+
+    FakeBackend.public = _public
+
 # where the packs, kinds and modules are, for the framework's Python tools (tools/resolved.py asks the Java resolver for a checkout: a folder with
 # modules/<id>/ and config/). The framework's installed folder holds the application's modules as packages only, so the resolver is given a
 # checkout made of both: the framework's own module folders and this application's, and the framework's config (the install placed the

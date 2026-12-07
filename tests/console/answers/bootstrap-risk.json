@@ -1423,24 +1423,6 @@
     },
     {
       "api": [
-        "/api/v1/engines/ccr"
-      ],
-      "cluster": true,
-      "console": [],
-      "help": [],
-      "here": true,
-      "id": "ccr",
-      "landings": [],
-      "lenses": [],
-      "menus": [],
-      "opens": [],
-      "playgrounds": [],
-      "tiles": [],
-      "title": "Counterparty credit exposure 0.2.3",
-      "words": []
-    },
-    {
-      "api": [
         "/api/v1/engines/indicators"
       ],
       "cluster": true,
@@ -1455,6 +1437,60 @@
       "playgrounds": [],
       "tiles": [],
       "title": "Economic indicators 0.1.0",
+      "words": []
+    },
+    {
+      "api": [
+        "/api/v1/engines/python"
+      ],
+      "cluster": false,
+      "console": [],
+      "help": [],
+      "here": false,
+      "id": "python",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "People's Python 0.1.0",
+      "words": []
+    },
+    {
+      "api": [
+        "/api/v1/engines/query"
+      ],
+      "cluster": false,
+      "console": [],
+      "help": [],
+      "here": false,
+      "id": "query",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "Query 0.1.0",
+      "words": []
+    },
+    {
+      "api": [
+        "/api/v1/engines/ccr"
+      ],
+      "cluster": true,
+      "console": [],
+      "help": [],
+      "here": true,
+      "id": "ccr",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "Counterparty credit exposure 0.2.3",
       "words": []
     },
     {
@@ -1477,21 +1513,212 @@
     },
     {
       "api": [
-        "/api/v1/engines/query"
+        "/api/v1/risk/exposure"
       ],
-      "cluster": false,
+      "cluster": true,
+      "console": [
+        "/exposure",
+        "/predeal"
+      ],
+      "help": [
+        "docs-guides-exposure-guide"
+      ],
+      "here": true,
+      "id": "exposure",
+      "landings": [],
+      "lenses": [],
+      "menus": [
+        "exp-explorer",
+        "exp-cpty",
+        "exp-nset",
+        "predeal"
+      ],
+      "opens": [
+        "role:credit-risk",
+        "pack:counterparty-risk"
+      ],
+      "playgrounds": [
+        "exposure"
+      ],
+      "tiles": [],
+      "title": "Exposure",
+      "words": [
+        "EXP",
+        "PLAY EXP",
+        "PREDEAL"
+      ]
+    },
+    {
+      "api": [
+        "/api/v1/risk/sensitivities",
+        "/api/v1/risk/risk-factors"
+      ],
+      "cluster": true,
       "console": [],
       "help": [],
-      "here": false,
-      "id": "query",
+      "here": true,
+      "id": "sensitivities",
       "landings": [],
       "lenses": [],
       "menus": [],
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Query 0.1.0",
+      "title": "Sensitivities",
       "words": []
+    },
+    {
+      "api": [
+        "/api/v1/risk/frtb"
+      ],
+      "cluster": true,
+      "console": [
+        "/frtb",
+        "/play/frtb"
+      ],
+      "help": [
+        "docs-guides-frtb-sa-guide",
+        "docs-tutorials-04-frtb-sa"
+      ],
+      "here": true,
+      "id": "frtb-sa",
+      "landings": [],
+      "lenses": [],
+      "menus": [
+        "frsa",
+        "play-frtb"
+      ],
+      "opens": [
+        "role:market-risk",
+        "pack:market-risk"
+      ],
+      "playgrounds": [
+        "frtb"
+      ],
+      "tiles": [],
+      "title": "FRTB-SA",
+      "words": [
+        "FRSA",
+        "PLAY FRTB"
+      ]
+    },
+    {
+      "api": [
+        "/api/v1/risk/simm"
+      ],
+      "cluster": true,
+      "console": [
+        "/simm",
+        "/play/simm"
+      ],
+      "help": [
+        "docs-guides-simm-guide",
+        "docs-tutorials-05-simm"
+      ],
+      "here": true,
+      "id": "simm",
+      "landings": [],
+      "lenses": [],
+      "menus": [
+        "simm",
+        "play-simm"
+      ],
+      "opens": [
+        "role:credit-risk",
+        "role:market-risk",
+        "pack:counterparty-risk",
+        "pack:market-risk"
+      ],
+      "playgrounds": [
+        "simm"
+      ],
+      "tiles": [],
+      "title": "SIMM",
+      "words": [
+        "SIMM",
+        "PLAY SIMM"
+      ]
+    },
+    {
+      "api": [
+        "/api/v1/risk/mr"
+      ],
+      "cluster": true,
+      "console": [
+        "/mcube"
+      ],
+      "help": [],
+      "here": true,
+      "id": "mr-cube",
+      "landings": [
+        "mr-cube"
+      ],
+      "lenses": [
+        "mr-cube"
+      ],
+      "menus": [
+        "mcube"
+      ],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "MR cube",
+      "words": [
+        "MCUBE"
+      ]
+    },
+    {
+      "api": [
+        "/api/v1/risk/var"
+      ],
+      "cluster": true,
+      "console": [
+        "/var",
+        "/smat",
+        "/api/smat/",
+        "=/play",
+        "/api/play/",
+        "/admin/scopes"
+      ],
+      "help": [
+        "docs-guides-var-guide",
+        "docs-tutorials-02-var-from-the-bank-to-a-trade",
+        "docs-guides-regulatory-var-reporting"
+      ],
+      "here": true,
+      "id": "var",
+      "landings": [],
+      "lenses": [],
+      "menus": [
+        "var-explorer",
+        "var-parametric",
+        "smat",
+        "play-var",
+        "play-pvar",
+        "backtesting",
+        "stress-window"
+      ],
+      "opens": [
+        "role:market-risk",
+        "pack:market-risk"
+      ],
+      "playgrounds": [
+        "var",
+        "pvar"
+      ],
+      "tiles": [
+        "VaR of the bank",
+        "VaR of the rates desk"
+      ],
+      "title": "VaR",
+      "words": [
+        "VAR",
+        "VAR EXPLAIN",
+        "PVAR",
+        "SMAT",
+        "PLAY VAR",
+        "SWIN"
+      ]
     }
   ],
   "limits": {

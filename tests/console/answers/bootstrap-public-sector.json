@@ -1255,6 +1255,24 @@
     },
     {
       "api": [
+        "/api/v1/engines/python"
+      ],
+      "cluster": false,
+      "console": [],
+      "help": [],
+      "here": false,
+      "id": "python",
+      "landings": [],
+      "lenses": [],
+      "menus": [],
+      "opens": [],
+      "playgrounds": [],
+      "tiles": [],
+      "title": "People's Python 0.1.0",
+      "words": []
+    },
+    {
+      "api": [
         "/api/v1/engines/query"
       ],
       "cluster": false,

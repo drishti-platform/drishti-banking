@@ -146,6 +146,8 @@
             <DRISHTI_CACHE_ROOT>${project.build.directory}/test-run/fork${surefire.forkNumber}/cache</DRISHTI_CACHE_ROOT>
             <drishti.sources.connectors-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/connectors</drishti.sources.connectors-dir>
             <drishti.bi.governance.imports-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/bi-imports</drishti.bi.governance.imports-dir>
+            <!-- the cluster tests' three scratch ports (NetNodes): this application's own, not the framework's 18783-18785 that another lane may hold; -Dbanking.net.ports=a,b,c moves them -->
+            <drishti.net.it.ports>${banking.net.ports}</drishti.net.it.ports>
           </systemPropertyVariables>
         </configuration>
       </plugin>
@@ -154,6 +156,7 @@
   <properties>
     <!-- the framework install the application builds against (tools/app.py passes -Ddrishti.framework: not -Ddrishti.home, which Maven hands to every test JVM as the anchor of its relative paths): its stock module sources are served to the tests beside this application's -->
     <drishti.framework>${env.DRISHTI_FRAMEWORK}</drishti.framework>
+    <banking.net.ports>19883,19884,19885</banking.net.ports>
     <test.root>${project.build.directory}/test-root</test.root>
     <test.modules.home>${test.root}/modules</test.modules.home>
     <!-- Arrow's memory module (the official IPC writers, Arrow Flight) reads java.nio.Buffer.address -->
