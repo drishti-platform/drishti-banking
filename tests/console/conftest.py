@@ -91,6 +91,21 @@ def _recorded(name: str) -> str:
 
 
 server_answers._recorded = _recorded
+
+
+def _follow(app, about: dict) -> bool:
+    """The framework's ``server_answers.follow``, asking THIS repository's recordings too: the framework keeps no recording of the risk or banking
+    distribution (they are this application's), so its own is_file() check on the framework's folder fell back to the full product."""
+    eds = app.state.editions
+    name = str(((about or {}).get("edition") or {}).get("name") or "")
+    short = name[len("drishti."):] if name.startswith("drishti.") else "all"
+    changed = eds.learn(about)
+    have = (_APP_ANSWERS / f"bootstrap-{short}.json").is_file() or (server_answers.ANSWERS / f"bootstrap-{short}.json").is_file()
+    doc = server_answers.bootstrap(short if have else "all", (about or {}).get("lenses") or [])
+    return eds.follow(doc) or changed
+
+
+server_answers.follow = _follow
 _framework_shipped = server_answers._shipped
 
 
@@ -155,6 +170,62 @@ resolved.repository = _repository_of_both
 import pack_views as _pack_views  # noqa: E402
 
 _pack_views.ROOT = _resolve_root()
+
+# The server these tests start runs this application's distribution (the modules below), so only the packs of those modules can be bound by
+# its preview (the packs of external_data and news_and_events need blocks of modules that server does not load), and a source-system pack
+# (calypso, murex, endur, ...) draws on the trade samples of the trading pack of its module, the row of its own system and product.
+_SERVED_MODULES = {"banking", "trading_systems", "market_data", "reference_data"}
+_framework_pack_sutras = _pack_views.pack_sutras
+_framework_sample = _pack_views.sample
+
+
+def _module_of(sutra):
+    parts = sutra.parts
+    return parts[parts.index("packs") - 1] if "packs" in parts else ""
+
+
+def _served_pack_sutras():
+    return [(n, f) for n, f in _framework_pack_sutras() if n == "examples" or _module_of(f) in _SERVED_MODULES]
+
+
+def _sample_with_trading_rows(pack, sutra, kind, text):
+    import json
+    import re
+    got = _framework_sample(pack, sutra, kind, text)
+    if got is not None or pack == "examples":
+        return got
+    rows = _pack_views.pack_dir("trading") / "samples" / f"{kind}.jsonl"
+    if not rows.is_file():
+        return None
+    system = re.search(r"SOURCE_SYSTEM == '([^']+)'", text)
+    product = re.search(r"PRODUCT_TYPE == '([^']+)'", text)
+    if not system:
+        return None
+    for line in rows.read_text(encoding="utf-8").splitlines():
+        if line.strip():
+            row = json.loads(line)
+            if row.get("SOURCE_SYSTEM") == system.group(1) and (not product or row.get("PRODUCT_TYPE") == product.group(1)):
+                return str(row.get("TRADE_ID") or "SAMPLE"), row
+    return None
+
+
+@functools.lru_cache(maxsize=1)
+def _drawable():
+    out = []
+    for pack, f in _served_pack_sutras():
+        text = f.read_text(encoding="utf-8")
+        if pack == "examples":
+            ok = f.with_name(f.name.replace(".sutra.yaml", ".json")).exists()
+        else:
+            ok = _sample_with_trading_rows(pack, f, _pack_views._kind(text), text) is not None
+        if ok:
+            out.append(str(f.relative_to(_pack_views.ROOT)))
+    return tuple(out)
+
+
+_pack_views.pack_sutras = _served_pack_sutras
+_pack_views.sample = _sample_with_trading_rows
+_pack_views.drawable = _drawable
 
 
 
