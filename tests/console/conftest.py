@@ -54,37 +54,6 @@ os.environ["APP_TEST_MODULES"] = str(_modules_home)
 _key, _td, _ini = itlake.prepare(FW, _modules_home)
 var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--settings", str(_ini))
 
-# the readiness of the derived trade pages: the server builds the trade-pages connector (derived, 60 s refresh) by itself after its start, and a page
-# asked before it is built answers DRS-1001 "no source holds portfolio-trades/..". A stack is ready for these tests when a portfolio's trade page
-# answers (a deadline, never a pause: polling the server's own answer), so no test meets the half-built connector under load
-_framework_lake_ready = var_stack.lake_ready
-
-
-def _lake_and_trade_pages_ready(server: str, mnemonic: str = "CRV", seconds: float = 180) -> None:
-    import time
-    import urllib.error
-    import urllib.parse
-    import urllib.request
-
-    _framework_lake_ready(server, mnemonic, seconds)
-    deadline = time.monotonic() + 600
-    while True:
-        try:
-            with urllib.request.urlopen(server + "/api/v1/search?q=" + urllib.parse.quote("TRD BOOK-RATES-2"), timeout=120) as r:
-                if r.status == 200:
-                    return
-        except urllib.error.HTTPError as e:
-            if e.code in (401, 403):
-                return                                   # sign-in on: the server answers, which is all an anonymous caller can see
-        except (urllib.error.URLError, OSError):
-            pass
-        if time.monotonic() > deadline:
-            __import__("pytest").fail("the server did not build the trade pages (trade-pages connector) within 600 s")
-        time.sleep(1)   # wait-ok: polling the server's own answer (the derived connector's first build), a deadline not a pause
-
-
-var_stack.lake_ready = _lake_and_trade_pages_ready
-
 # the servers the tests start: this application's own settings file (the distribution named by path, its two modules switched on) goes to every
 # JVM through the framework's launch helper (-Ddrishti.settings.file), so the framework's folders are written nowhere
 import java_launch  # noqa: E402
