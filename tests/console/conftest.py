@@ -224,6 +224,14 @@ def _drawable():
 
 
 _pack_views.pack_sutras = _served_pack_sutras
+
+# the lane's cast (rita, hana, ...) is seeded with the packs of tools/lane_profile.PACKS, which the framework keeps to its own two (core, market_data):
+# the trade, trade-valuation, market-risk and counterparty-risk kinds this application's models read are the packs of its modules, so give the cast those too
+import lane_profile as _lane_profile  # noqa: E402
+
+for _name in sorted({n for n, _f in _served_pack_sutras() if n != "examples"} | {"trading", "market-risk", "counterparty-risk", "gleif"}):
+    if _name not in _lane_profile.PACKS:
+        _lane_profile.PACKS.append(_name)
 _pack_views.sample = _sample_with_trading_rows
 _pack_views.drawable = _drawable
 
