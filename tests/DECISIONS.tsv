@@ -160,14 +160,6 @@ a-py	drishti-console/tests/test_var_parts_shown_browser.py	tests/console/test_va
 a-py	drishti-console/tests/test_var_regulatory_browser.py	tests/console/test_var_regulatory_browser.py
 a-py	drishti-console/tests/test_var_regulatory_routes.py	tests/console/test_var_regulatory_routes.py
 a-py	drishti-console/tests/test_var_routes.py	tests/console/test_var_routes.py
-a-py	tools/bench/test_net_soak.py	tests/tools/bench/test_net_soak.py
-a-py	tools/lake/test_retention.py	tests/tools/lake/test_retention.py
-a-py	tools/test_contracts.py	tests/tools/test_contracts.py
-a-py	tools/test_guide_contract_links.py	tests/tools/test_guide_contract_links.py
-a-py	tools/test_module_rationalisation.py	tests/tools/test_module_rationalisation.py
-a-py	tools/test_sutragen_quality.py	tests/tools/test_sutragen_quality.py
-a-py	tools/testdata/test_deterministic.py	tests/tools/testdata/test_deterministic.py
-a-py	tools/testdata/test_testdata.py	tests/tools/testdata/test_testdata.py
 b-py	drishti-console/tests/test_about_hints_browser.py	tests/console/test_about_hints_browser.py
 b-py	drishti-console/tests/test_admin.py	tests/console/test_admin.py
 b-py	drishti-console/tests/test_admin_bindings.py	tests/console/test_admin_bindings.py

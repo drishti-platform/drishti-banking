@@ -21,9 +21,9 @@ def test_the_parts_are_budgeted_inside_the_target():
     assert list(D.PARTS)[:4] == ["preflight", "build", "pack", "install"]
 
 
-def test_the_console_and_browser_lists_are_the_55_application_tests_split_by_name():
+def test_the_console_and_browser_lists_are_the_47_application_tests_split_by_name():
     t = D.banking_tests()
-    assert len(t["console"]) + len(t["browser"]) == 55
+    assert len(t["console"]) + len(t["browser"]) == 47
     assert t["browser"] and all(x.endswith("_browser.py") for x in t["browser"]) and not any(x.endswith("_browser.py") for x in t["console"])
     assert all((ROOT / x).is_file() for x in t["console"] + t["browser"])
 
