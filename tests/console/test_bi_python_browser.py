@@ -35,29 +35,24 @@ from playwright.sync_api import sync_playwright  # noqa: E402
 
 import bi_report_stack  # noqa: E402
 from bi_report_helpers import clean, open_report, sign_in  # noqa: E402
-from bi_report_stack import ROOT, trade  # noqa: E402
 
-DAY = "2026-10-08"
+DAY = os.environ.get("APP_TEST_LANE_AS_OF") or "2026-09-30"          # the lane's business date (conftest.py): a report cannot be pinned to a day after it
+TRADES = APP / "testdata/market-risk/trade-valuation" / f"trade-valuation.{DAY}.jsonl.gz"   # the kind trade-valuation of the business date: the rows the shipped trades-basic model reads (this application's lake is loaded from them)
 SAMPLE = APP / "modules/banking/bi/reports/python-desk-risk.report.yaml"
 
 
 def variant(run: str) -> str:
     """The shipped sample report, pinned to one business day and to one place to run."""
     text = SAMPLE.read_text(encoding="utf-8").replace("report: python-desk-risk", f"report: py-{run}").replace("sample: true", "sample: false")
-    text = text.replace("model: trades-basic@1", f"model: {bi_report_stack.MODEL}@1\ndates: {{ from: {DAY}, to: {DAY} }}")
+    text = text.replace("model: trades-basic@1", f"model: trades-basic@1\ndates: {{ from: {DAY}, to: {DAY} }}")
     return text.replace("format: { run: auto }", f"format: {{ run: {run} }}").replace("params: { bins: 24 }, run: auto", f"params: {{ bins: 24 }}, run: {run}")
 
 
 class Stack(bi_report_stack.ReportStack):
     def prepare(self, work):
-        # the shipped Python items and python-desk-risk are the lane's; this file's own: the sample pinned to a day and a place to run, over
-        # the fixture model (the figures are the fixture's trades)
-        shutil.copytree(APP / "modules/banking/bi/python", work / "config/bi/python", dirs_exist_ok=True)   # the shipped Python items moved to the module with the split
-        # the framework's fixture model has no Python measure (it names no application): the shipped trades-basic model's line is added to it
-        measure = next(l for l in (APP / "modules/banking/bi/tables/banking/trades-basic.model.yaml").read_text(encoding="utf-8").splitlines() if l.startswith("  Desk P&L volatility:"))
-        for model in (work / "config").rglob("test-trades-basic.model.yaml"):
-            text = model.read_text(encoding="utf-8")
-            model.write_text(text.replace("hierarchies:\n", measure + "\nhierarchies:\n", 1), encoding="utf-8")
+        # the shipped Python items and the shipped model trades-basic (with its Python measure) are this module's; this file's own: the sample pinned
+        # to the lane's business date and to a place to run, over the application's own lake (the figures are the lake's rows)
+        shutil.copytree(APP / "modules/banking/bi/python", work / "config/bi/python", dirs_exist_ok=True)
         reports = work / "config/bi/reports"
         for run in ("server", "browser"):
             reports.joinpath(f"py-{run}.report.yaml").write_text(variant(run))
@@ -87,13 +82,24 @@ HIST = """() => { const el = document.querySelector('[data-visual="histogram"] .
   const o = echarts.getInstanceByDom(el).getOption(); return { title: o.title[0].text, counts: o.series[0].data, labels: o.xAxis[0].data }; }"""
 
 
+ROW_LIMIT = 10_000      # the row limit of a Python visual's inputs: the first 10,000 rows of the day (docs/guides/bi/LIVE_REPORTS_AND_BOARDS.md: 10,000 of the 15,000)
+
+
 def expected():
-    """The standard deviation of one-day P&L per desk, and every trade's P&L, for the day: from the same generator the lake was written with."""
-    trades = [trade(DAY, i) for i in range(60)]
+    """The standard deviation of one-day P&L per desk, and every trade's P&L, for the business date: from the application's own rows of that day,
+    the first ROW_LIMIT of them in the server's order (by desk): the desks before the cut are whole, the one the cut falls in is partial (``cut``), so only
+    its presence and a finite figure are checked."""
+    import gzip
+    import json
+
+    with gzip.open(TRADES, "rt", encoding="utf-8") as f:
+        rows = sorted((json.loads(line) for line in f if line.strip()), key=lambda r: r.get("DESK") or "")[:ROW_LIMIT]   # a stable sort: the file's order inside a desk
+    assert rows and all(r.get("PNL_1D") is not None and r.get("DESK") for r in rows), "the lane's trade valuations hold a desk and a one-day P&L"
     per_desk = {}
-    for t in trades:
-        per_desk.setdefault(t["desk"], []).append(t["pnl1d"])
-    return {d: statistics.stdev(v) for d, v in per_desk.items()}, [t["pnl1d"] for t in trades]
+    for r in rows:
+        per_desk.setdefault(r["DESK"], []).append(float(r["PNL_1D"]))
+    cut = rows[-1]["DESK"]
+    return {d: statistics.stdev(v) for d, v in per_desk.items() if len(v) > 1}, [float(r["PNL_1D"]) for r in rows], cut
 
 
 def settled(page, timeout=90000):
@@ -102,11 +108,14 @@ def settled(page, timeout=90000):
 
 
 def check_figures(page, target):
-    std, pnl = expected()
+    std, pnl, cut = expected()
     bars = page.evaluate(BARS)
-    assert bars["names"] == sorted(std)
+    assert bars["names"] == sorted(std), (bars["names"], sorted(std))
     for name, value in zip(bars["names"], bars["values"]):
-        assert value == pytest.approx(std[name], rel=1e-9)
+        if name == cut:            # the desk the row limit cuts: which of its rows come first is the server's order, so the figure is only checked to exist
+            assert value is not None and value > 0
+        else:
+            assert value == pytest.approx(std[name], rel=1e-9)
     hist = page.evaluate(HIST)
     assert hist["title"] == f"One-day P&L of {len(pnl):,} trades" and sum(hist["counts"]) == len(pnl) and len(hist["counts"]) == 24
     feet = page.eval_on_selector_all(".bi-py-foot", "els => els.map(e => e.dataset.target)")
