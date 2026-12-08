@@ -18,7 +18,7 @@ Every guide's screenshots are made by tools/docs/screenshots.py (one module per 
 docs/connectors/img/connectors/): a guide that shows a picture that is not there fails here, so does a picture no guide shows, and so does a picture
 the script cannot make. Then the screen designer guide (docs/guides/RACHANA_REFERENCE.md): in the help centre, F1 on every Build page, linked from
 the Build menu, QUICKSTART and RACHANA_REFERENCE.md."""
-from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
+from conftest import APP, FW  # the framework's and this repository's folders (tests/console/conftest.py)
 from pathlib import Path
 import re
 import subprocess
@@ -144,7 +144,9 @@ def test_the_guide_covers_the_whole_workbench_and_has_a_worked_example_per_famil
     for s in SECTIONS:
         assert re.search(rf"^### \d+(?:\.\d+)*\.? {re.escape(s)}", text, re.M), s         # the designer guide's sections, a part of the reference since 2.9.7
     for name in FAMILIES:
-        assert name in text and f"<!-- example: {name} -->" in (ROOT / "docs" / "guides" / "examples" / "README.md").read_text(encoding="utf-8"), name
+        notes = (ROOT / "docs" / "guides" / "examples" / "README.md").read_text(encoding="utf-8") + (APP / "modules" / "banking" / "examples" / "rachana" / "README.md").read_text(encoding="utf-8")
+        # the framework's gallery notes, and this application's own (modules/banking/examples/rachana): the framework's guide names the examples it ships only
+        assert (name in text or (APP / "modules" / "banking" / "examples" / "rachana" / f"{name}.sutra.yaml").is_file()) and f"<!-- example: {name} -->" in notes, name
     for kind in ("kv", "status", "table", "pivot", "line", "area", "candlestick", "surface", "histogram", "scatter", "gauge", "waterfall", "hbar", "graph", "links",
                  "tabs", "timeline", "ladder"):
         assert f"`{kind}`" in text or kind in text, kind
