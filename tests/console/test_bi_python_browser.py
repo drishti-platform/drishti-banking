@@ -22,6 +22,7 @@ Never run with pytest -n (the ports are fixed)."""
 from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import os
+import shutil
 import statistics
 import sys
 
@@ -51,6 +52,12 @@ class Stack(bi_report_stack.ReportStack):
     def prepare(self, work):
         # the shipped Python items and python-desk-risk are the lane's; this file's own: the sample pinned to a day and a place to run, over
         # the fixture model (the figures are the fixture's trades)
+        shutil.copytree(APP / "modules/banking/bi/python", work / "config/bi/python", dirs_exist_ok=True)   # the shipped Python items moved to the module with the split
+        # the framework's fixture model has no Python measure (it names no application): the shipped trades-basic model's line is added to it
+        measure = next(l for l in (APP / "modules/banking/bi/tables/banking/trades-basic.model.yaml").read_text(encoding="utf-8").splitlines() if l.startswith("  Desk P&L volatility:"))
+        for model in (work / "config").rglob("test-trades-basic.model.yaml"):
+            text = model.read_text(encoding="utf-8")
+            model.write_text(text.replace("hierarchies:\n", measure + "\nhierarchies:\n", 1), encoding="utf-8")
         reports = work / "config/bi/reports"
         for run in ("server", "browser"):
             reports.joinpath(f"py-{run}.report.yaml").write_text(variant(run))
