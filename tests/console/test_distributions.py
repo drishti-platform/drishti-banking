@@ -91,7 +91,8 @@ def test_finance_has_no_var_commands_menus_help_or_ai_tools(backend, monkeypatch
     assert "/var" not in links and "/exposure" not in links and "/frtb" not in links
     assert "Drishti Finance" in t
     r = c.get("/go", params={"q": "VRES DESK:RATES <GO>"}, follow_redirects=False)
-    assert r.status_code == 303 and "DRS-4023" in r.headers["location"]
+    # the risk words are the application plugin's: a Finance server owns none of them (commands: plugin-words "off"), so VRES is no word here and the go bar searches it
+    assert r.status_code == 303 and r.headers["location"].startswith("/s?words=VRES")
     assert not {"VRES", "PNLV", "VLIM"} & set(_commands(c, "V"))   # the type-ahead (and the AI, which reads the same catalogue)
     centre = help_pages(c)
     assert "Drishti Finance Help" in c.get("/help").text
@@ -112,8 +113,9 @@ def test_finance_has_the_markets_lens_and_market_data_and_no_risk_number(backend
         assert not markets.typed_shown(typed) and not eds.instance.typed_shown(typed), typed
     d = eds.distribution
     assert {"external_data", "news_and_events", "market_data"} <= set(d.modules) and "banking" not in d.modules
-    off = {k for k, v in (d.filter or {}).get("features", {}).items() if str(v) == "off"}
-    assert {"var", "exposure", "frtb-sa", "simm", "sensitivities", "mr-cube"} <= off
+    # no risk engine is switched by name any more: the risk words are the plugin's, off through commands: plugin-words "off"
+    assert str((d.filter or {}).get("commands", {}).get("plugin-words")) == "off"
+    assert (d.filter or {}).get("features", {}).get("internal-only-data") in (False, "false", "off")
     assert "market_data" in d.packs and "market-risk" not in d.packs
 
 

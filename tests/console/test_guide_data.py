@@ -91,7 +91,8 @@ def test_a_dataset_links_its_contract_and_its_example_and_copies_neither():
          "sample": "market-risk/scenario-pv/scenario-pv-*.tar"}]}
     block, problems = tool.build(guide, tool.contracts())
     assert not problems
-    assert "(../../../docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv)" in block
+    # the pack pages are merged from both repositories under the resolver root: the path up to docs/ depends on that layout
+    assert "docs/contracts/packs/market-risk.md#example-market-risk-scenario-pv)" in block
     assert "(../packs/market-risk/contracts/scenario-pv.contract.yaml)" in block
     assert "```" not in block and "SCENARIO_PV_ID\":" not in block
 
