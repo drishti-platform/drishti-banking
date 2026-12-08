@@ -20,7 +20,7 @@ Two analytics computed instead of stored, supplied by the Banking application: *
 (an equity's beta against its index). Neither is kept as a figure: each is worked out when asked, from the factors' and the equity's daily closes, so
 it always describes the prices on the page. Their kinds (`correlation-result`, `equity-beta`), their Java engines (`CorrelationEngine`,
 `BetaEngine`) and their pages live in this application's `market-risk` pack; the stock `market_data` module keeps the set definitions
-(`correlation-matrix`) and the prices. The framework's [groupings and analytics guide](../../../docs/guides/bi/GROUPINGS_AND_ANALYTICS.md) covers
+(`correlation-matrix`) and the prices. The framework's groupings and analytics guide (`docs/guides/bi/GROUPINGS_AND_ANALYTICS.md` of the framework) covers
 the groupings, the USEQ ratios and PXH.
 
 | Command | What it answers | Computed from | Computed by |
