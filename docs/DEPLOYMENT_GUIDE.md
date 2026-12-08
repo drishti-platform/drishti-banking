@@ -24,7 +24,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 
 | Need | Detail | Linux | Windows | macOS |
 |---|---|---|---|---|
-| The framework install it pins | the release named by the line `-Drevision=` of `.mvn/maven.config` (today `2.9.11.i9e`): its exec jar `lib/drishti-server-<revision>-exec.jar`, `sdk/settings.xml` and the stock modules in `modules/`. `check` refuses any other revision | built with the framework's `python3 tools/drishti.py build jar` and `build sdk --framework` | `py -3.13 tools\drishti.py build jar`, `build sdk --framework` | as Linux |
+| The framework install it pins | the release named by the line `-Drevision=` of `.mvn/maven.config` (today `2.9.11.i9f`): its exec jar `lib/drishti-server-<revision>-exec.jar`, `sdk/settings.xml` and the stock modules in `modules/`. `check` refuses any other revision | built with the framework's `python3 tools/drishti.py build jar` and `build sdk --framework` | `py -3.13 tools\drishti.py build jar`, `build sdk --framework` | as Linux |
 | Java 21 | the JDK the framework names; `JAVA_HOME` points at it | distribution package, e.g. `/usr/lib/jvm/java-21-openjdk-amd64` | `C:\jdk-21` | `/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home` |
 | Maven | on the path (the application has no wrapper; the framework's `mvnw` also works for the framework itself) | package manager | unzip, add `bin` to `PATH` | as Linux |
 | Python 3.11 or newer (tested on 3.13) | runs `tools/app.py`, `tools/drill.py` and the framework's `tools/drishti.py`. The libraries the console needs are **checked, never installed**: the tool prints the command for you to run. Drishti makes no virtual environment | `python3` | `py -3.13` | `python3` |

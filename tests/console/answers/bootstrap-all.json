@@ -97,8 +97,8 @@
     },
     "CORRC": {
       "loaded": true,
-      "module": "market_data",
-      "pack": "market_data"
+      "module": "banking",
+      "pack": "market-risk"
     },
     "CPMTM": {
       "loaded": true,
@@ -182,8 +182,8 @@
     },
     "EQB": {
       "loaded": true,
-      "module": "market_data",
-      "pack": "market_data"
+      "module": "banking",
+      "pack": "market-risk"
     },
     "EQV": {
       "loaded": true,
@@ -1864,9 +1864,7 @@
         "CMDV",
         "FIX",
         "BND",
-        "CORR",
-        "CORRC",
-        "EQB"
+        "CORR"
       ]
     },
     {
@@ -2474,6 +2472,8 @@
         "VOFF",
         "VOFS",
         "SSPNL",
+        "CORRC",
+        "EQB",
         "AGR",
         "CSA",
         "NSET",

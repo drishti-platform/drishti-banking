@@ -48,7 +48,7 @@ def test_the_model_links_each_kind_to_its_command_contract_guide_and_what(client
     labels = {l["label"]: l["href"] for l in trade["links"]}
     # the contract page link is the framework's datamap reading its own docs/contracts/packs only: the banking pages are in the module package (README, Known gaps)
     assert "Data contract" not in labels or labels["Data contract"].startswith("/help/")
-    assert any(h.startswith("/help/bank-data-guide") for h in labels.values()), "the pack's guide (merged into the bank data guide; help.yaml moved: names it)"
+    assert any(h.startswith("/help/module-banking-1") for h in labels.values()), "the pack's guide (the module's Trading and bank data page, help.yaml pack: trading)"
     assert any(l.get("what") for l in trade["links"]), "a WHAT link: the glossary knows trade"
     cp = next(j for j in m["joins"] if j["field"] == "COUNTERPARTY")
     assert cp["text"] == "15,000 of 15,000 ids match (100%)" and not cp["low"] and cp["cross"]

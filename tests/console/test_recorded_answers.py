@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 """The recorded answers are a real server's (tools/record_answers.py), not copies of one another, and they are current: each distribution's
 recording lists this repository's two modules at their manifest's version, with the packs and menus their manifests name, and the five
-distributions' recordings differ where their distributions differ (the same rows under another distribution name would be a copy)."""
+distributions' recordings differ where their distributions differ (the same rows under another distribution name would be a copy). A server lists the modules, commands and engines of the distribution it runs: Finance and Public sector hold none of this application's."""
 from __future__ import annotations
 
 import json
@@ -14,6 +14,8 @@ import yaml
 APP = Path(__file__).resolve().parents[2]
 ANSWERS = APP / "tests" / "console" / "answers"
 NAMES = ("all", "risk", "banking", "finance", "public-sector")
+#: the distributions that hold none of this application's modules: their servers list neither its modules, its commands nor its engines
+NO_BANKING = ("finance", "public-sector")
 pytestmark = [pytest.mark.static]
 
 
@@ -26,6 +28,9 @@ def test_every_recording_lists_the_module_as_its_manifest_says(module):
     manifest = yaml.safe_load((APP / "modules" / module / "module.yaml").read_text(encoding="utf-8"))
     for name in NAMES:
         rows = {m["id"]: m for m in _doc(name)["modules"]}
+        if name in NO_BANKING:                 # the server lists the modules of the distribution it runs
+            assert module not in rows, f"bootstrap-{name}.json lists {module}, which the distribution does not hold"
+            continue
         assert module in rows, f"bootstrap-{name}.json lists no {module}: record it again (tools/record_answers.py)"
         row = rows[module]
         if row.get("version") is not None:       # the server's answer for the "all" distribution carries no version
@@ -56,6 +61,9 @@ def test_every_recording_carries_the_banking_packs_commands_and_engines_as_the_m
     two packs as loaded, and the engines the module declares."""
     doc = _doc(name)
     commands = doc["commands"]
+    if name in NO_BANKING:
+        assert not any(c.get("pack") in ("market-risk", "counterparty-risk") for c in commands.values()) and not doc["engines"], name
+        return
     for pack in ("market-risk", "counterparty-risk"):
         missing = sorted(w for w in _pack_words(pack) if w not in commands or commands[w].get("pack") != pack)
         assert not missing, f"bootstrap-{name}.json lacks the {pack} words {missing}: record it again from a server with banking installed (tools/record_answers.py)"

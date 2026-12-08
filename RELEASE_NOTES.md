@@ -6,7 +6,7 @@
 # Drishti Banking 1.0.0: release notes
 
 Drishti Banking is the banking application of Drishti: market risk (VaR, expected shortfall, FRTB SA, SIMM), counterparty exposure, the trading-system
-source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console part and the Drishti Risk engines. It runs on Drishti framework i9e
+source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console part and the Drishti Risk engines. It runs on Drishti framework i9f
 (`v2.9.11.i_9e`) with Drishti Risk 0.2.3.
 
 ## What changes for users

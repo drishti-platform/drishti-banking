@@ -27,6 +27,7 @@ com.ash.drishti.server.bi.engine
 com.ash.drishti.server.caches
 com.ash.drishti.server.collab
 com.ash.drishti.server.compute
+com.ash.drishti.server.data
 com.ash.drishti.server.disk
 com.ash.drishti.server.dist
 com.ash.drishti.server.engines

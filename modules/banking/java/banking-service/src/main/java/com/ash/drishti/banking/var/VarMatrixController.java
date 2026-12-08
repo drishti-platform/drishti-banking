@@ -16,7 +16,7 @@
 package com.ash.drishti.banking.var;
 
 import com.ash.drishti.api.AsOf;
-import com.ash.drishti.server.bi.engine.ArrowAnswers;
+import com.ash.drishti.server.data.ArrowAnswers;
 import com.ash.drishti.server.security.Entitlements;
 import com.ash.drishti.kernel.api.security.Principal;
 import java.util.Map;

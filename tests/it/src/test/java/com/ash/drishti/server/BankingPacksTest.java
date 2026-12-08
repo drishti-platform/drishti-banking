@@ -85,14 +85,13 @@ class BankingPacksTest {
     }
 
     /**
-     * Each chart and aggregate kind on a sample the generators wrote for it: drawn, with the numbers expected. The P&L explain's waterfall
-     * is registered under construction ({@code pnl-explain-waterfall}, config/under-construction.yaml): its panel is the chip.
+     * Each chart and aggregate kind on a sample the generators wrote for it: drawn, with the numbers expected. The P&L explain panel is a
+     * waterfall (risk factors to the actual).
      */
     @Test
     void theChartAndAggregatePanelsHaveTheirSampleData() throws Exception {
         mvc.perform(get("/api/v1/views/pnl-explain/PNL-COMM-1")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.panels[?(@.id == 'explain')].kind").value(hasItem("kv")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Under construction")));
+                .andExpect(jsonPath("$.panels[?(@.id == 'explain')].kind").value(hasItem("waterfall")));
         String[][] cases = {
             {"desk/DESK-RATES", "mtmGrid", "pivot"}, {"desk/DESK-RATES", "tradeCount", "pivot"},
             {"counterparty/CP-ALDERSHOT", "hierarchy", "graph"}, {"equity/EQ-CSCA", "ohlc", "candlestick"}, {"commodity/CMD-BRENT", "ohlc", "candlestick"},

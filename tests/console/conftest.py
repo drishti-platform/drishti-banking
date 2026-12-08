@@ -25,6 +25,9 @@ sys.path.append(str(_FWT))
 sys.path.append(str(FW / "drishti-console"))
 framework.reach()
 os.environ.setdefault("APP_TEST_LANE_AS_OF", "2026-09-30")    # the lane's business date: the last test trade date (the VaR golden test's day), before the framework's lane profile is read
+os.environ.setdefault("APP_TEST_SERVED_MODULES", "banking,trading_systems,market_data,reference_data")   # the modules of this application's distribution: the framework's pack views bind only their packs
+# the lane's cast (rita, hana, ...) is seeded with the packs of the modules the models read: the trade, trade-valuation, market-risk and counterparty-risk kinds, the source systems' packs and GLEIF
+os.environ.setdefault("APP_TEST_LANE_PACKS", "trading,market-risk,counterparty-risk,gleif,calypso,endur,ici,murex,swapone,wss")
 os.environ.setdefault("APP_TEST_LANE_OWN_TRADES", "1")        # the lane serves the lake's banking trades (kind trade), not the framework fixture's neutral ones
 
 _ns = globals()
@@ -171,21 +174,10 @@ import pack_views as _pack_views  # noqa: E402
 
 _pack_views.ROOT = _resolve_root()
 
-# The server these tests start runs this application's distribution (the modules below), so only the packs of those modules can be bound by
-# its preview (the packs of external_data and news_and_events need blocks of modules that server does not load), and a source-system pack
+# The server these tests start runs this application's distribution (APP_TEST_SERVED_MODULES above), so only the packs of those modules are bound
+# by its preview (the packs of external_data and news_and_events need blocks of modules that server does not load), and a source-system pack
 # (calypso, murex, endur, ...) draws on the trade samples of the trading pack of its module, the row of its own system and product.
-_SERVED_MODULES = {"banking", "trading_systems", "market_data", "reference_data"}
-_framework_pack_sutras = _pack_views.pack_sutras
 _framework_sample = _pack_views.sample
-
-
-def _module_of(sutra):
-    parts = sutra.parts
-    return parts[parts.index("packs") - 1] if "packs" in parts else ""
-
-
-def _served_pack_sutras():
-    return [(n, f) for n, f in _framework_pack_sutras() if n == "examples" or _module_of(f) in _SERVED_MODULES]
 
 
 def _sample_with_trading_rows(pack, sutra, kind, text):
@@ -212,7 +204,7 @@ def _sample_with_trading_rows(pack, sutra, kind, text):
 @functools.lru_cache(maxsize=1)
 def _drawable():
     out = []
-    for pack, f in _served_pack_sutras():
+    for pack, f in _pack_views.pack_sutras():
         text = f.read_text(encoding="utf-8")
         if pack == "examples":
             ok = f.with_name(f.name.replace(".sutra.yaml", ".json")).exists()
@@ -223,15 +215,6 @@ def _drawable():
     return tuple(out)
 
 
-_pack_views.pack_sutras = _served_pack_sutras
-
-# the lane's cast (rita, hana, ...) is seeded with the packs of tools/lane_profile.PACKS, which the framework keeps to its own two (core, market_data):
-# the trade, trade-valuation, market-risk and counterparty-risk kinds this application's models read are the packs of its modules, so give the cast those too
-import lane_profile as _lane_profile  # noqa: E402
-
-for _name in sorted({n for n, _f in _served_pack_sutras() if n != "examples"} | {"trading", "market-risk", "counterparty-risk", "gleif"}):
-    if _name not in _lane_profile.PACKS:
-        _lane_profile.PACKS.append(_name)
 _pack_views.sample = _sample_with_trading_rows
 _pack_views.drawable = _drawable
 

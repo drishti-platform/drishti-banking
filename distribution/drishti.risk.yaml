@@ -49,6 +49,7 @@ lenses:
 
 menus:
   top: [views, domains, create, admin, help]
+  domain: Risk      # the one name of the Domains menu: the four modules' domains (risk, trading, market data, reference data) draw ONE "Risk" menu
   placeholder: "VAR BANK, VRES DESK:RATES, EXP CPTY:CP-ALDERSHOT, CRV USD-SOFR …  then <GO>"
 
 home:

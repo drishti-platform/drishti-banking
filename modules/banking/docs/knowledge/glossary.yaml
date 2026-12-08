@@ -486,3 +486,13 @@ terms:
     command: TRD 1000001
 
   # ---- entities and ownership ----------------------------------------------------------------------------------------------------
+  - term: Correlation
+    synonyms: [corr, correlation matrix, rho, corrc]
+    domain: risk
+    meaning: "How closely two factors' daily returns move together, from -1 to 1. Drishti computes a set's correlations from price history when asked."
+    command: CORR CORR-EU-EQ
+  - term: Beta
+    synonyms: [eqb, equity beta]
+    domain: risk
+    meaning: "How much an equity moves for a 1% move in its index, from the regression of daily returns. Computed from the closes when asked."
+    command: EQB EQ-NVTK

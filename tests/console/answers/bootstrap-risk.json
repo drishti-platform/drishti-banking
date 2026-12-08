@@ -20,21 +20,6 @@
       "module": "reference_data",
       "pack": "core"
     },
-    "CBANK": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "central-banks"
-    },
-    "CBNK": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "central-banks"
-    },
-    "CBSER": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "central-banks"
-    },
     "CCP": {
       "loaded": true,
       "module": "reference_data",
@@ -75,11 +60,6 @@
       "module": "market_data",
       "pack": "market_data"
     },
-    "CO": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "news-and-markets"
-    },
     "COLL": {
       "loaded": true,
       "module": "banking",
@@ -97,8 +77,8 @@
     },
     "CORRC": {
       "loaded": true,
-      "module": "market_data",
-      "pack": "market_data"
+      "module": "banking",
+      "pack": "market-risk"
     },
     "CPMTM": {
       "loaded": true,
@@ -150,26 +130,6 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "ECG": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "ECON": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "EDGAR": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
-    "ELEC": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
     "ENDR": {
       "loaded": true,
       "module": "trading_systems",
@@ -182,8 +142,8 @@
     },
     "EQB": {
       "loaded": true,
-      "module": "market_data",
-      "pack": "market_data"
+      "module": "banking",
+      "pack": "market-risk"
     },
     "EQV": {
       "loaded": true,
@@ -200,26 +160,6 @@
       "module": "banking",
       "pack": "counterparty-risk"
     },
-    "FACT": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
-    "FCST": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "FILING": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
-    "FISC": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
     "FIX": {
       "loaded": true,
       "module": "market_data",
@@ -229,16 +169,6 @@
       "loaded": true,
       "module": "banking",
       "pack": "market-risk"
-    },
-    "FUND": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "funds"
-    },
-    "FUNDS": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "funds"
     },
     "FX": {
       "loaded": true,
@@ -260,16 +190,6 @@
       "module": "market_data",
       "pack": "market_data"
     },
-    "GDELT": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "gdelt-events"
-    },
-    "GDLT": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "gdelt-events"
-    },
     "GLEIF": {
       "loaded": true,
       "module": "reference_data",
@@ -280,20 +200,10 @@
       "module": "reference_data",
       "pack": "core"
     },
-    "HELD": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "funds"
-    },
     "ICIX": {
       "loaded": true,
       "module": "trading_systems",
       "pack": "ici"
-    },
-    "IDX": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
     },
     "INF": {
       "loaded": true,
@@ -319,16 +229,6 @@
       "loaded": true,
       "module": "trading_systems",
       "pack": "trading"
-    },
-    "JUR": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "LABR": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
     },
     "LE": {
       "loaded": true,
@@ -370,11 +270,6 @@
       "module": "trading_systems",
       "pack": "trading"
     },
-    "MACRO": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
     "MC": {
       "loaded": true,
       "module": "banking",
@@ -395,11 +290,6 @@
       "module": "trading_systems",
       "pack": "murex"
     },
-    "NEWS": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "news-and-markets"
-    },
     "NSET": {
       "loaded": true,
       "module": "banking",
@@ -409,46 +299,6 @@
       "loaded": true,
       "module": "banking",
       "pack": "counterparty-risk"
-    },
-    "NSTAT": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "national-statistics"
-    },
-    "NWMK": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "news-and-markets"
-    },
-    "OECD": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "oecd"
-    },
-    "OECDP": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "oecd"
-    },
-    "OECDS": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "oecd"
-    },
-    "OFFC": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "ONEWS": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "official-news"
-    },
-    "PARTY": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
     },
     "PNL": {
       "loaded": true,
@@ -475,40 +325,10 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "PREL": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "official-news"
-    },
-    "PRESS": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "official-news"
-    },
     "PTRD": {
       "loaded": true,
       "module": "trading_systems",
       "pack": "trading"
-    },
-    "PXH": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
-    "QUOTE": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "news-and-markets"
-    },
-    "REGE": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
-    },
-    "REGN": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
     },
     "REPO": {
       "loaded": true,
@@ -535,11 +355,6 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "SIC": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
     "SIMM": {
       "loaded": true,
       "module": "banking",
@@ -549,11 +364,6 @@
       "loaded": true,
       "module": "banking",
       "pack": "counterparty-risk"
-    },
-    "SOCI": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
     },
     "SPV": {
       "loaded": true,
@@ -570,11 +380,6 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "STCAN": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "national-statistics"
-    },
     "STR": {
       "loaded": true,
       "module": "banking",
@@ -584,16 +389,6 @@
       "loaded": true,
       "module": "trading_systems",
       "pack": "swapone"
-    },
-    "TOPIC": {
-      "loaded": false,
-      "module": "news_and_events",
-      "pack": "news-and-markets"
-    },
-    "TRACK": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "funds"
     },
     "TRD": {
       "loaded": true,
@@ -615,16 +410,6 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "USEQ": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
-    "USEQS": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "us-equities"
-    },
     "VLIM": {
       "loaded": true,
       "module": "banking",
@@ -644,26 +429,6 @@
       "loaded": true,
       "module": "banking",
       "pack": "market-risk"
-    },
-    "WDEV": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-development"
-    },
-    "WDI": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-development"
-    },
-    "WDIS": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-development"
-    },
-    "WRLD": {
-      "loaded": false,
-      "module": "external_data",
-      "pack": "world-economy"
     },
     "WSSX": {
       "loaded": true,
@@ -815,6 +580,8 @@
           "VOFF",
           "VOFS",
           "SSPNL",
+          "CORRC",
+          "EQB",
           "AGR",
           "CSA",
           "NSET",
@@ -849,8 +616,6 @@
           "FIX",
           "BND",
           "CORR",
-          "CORRC",
-          "EQB",
           "CORE",
           "CPTY",
           "GRP",
@@ -874,55 +639,7 @@
           "LTRD",
           "ITRD"
         ],
-        "words": {
-          "CBANK": "off",
-          "CBNK": "off",
-          "CBSER": "off",
-          "CO": "off",
-          "ECG": "off",
-          "ECON": "off",
-          "EDGAR": "off",
-          "ELEC": "off",
-          "FACT": "off",
-          "FCST": "off",
-          "FILING": "off",
-          "FISC": "off",
-          "FUND": "off",
-          "FUNDS": "off",
-          "GDELT": "off",
-          "GDLT": "off",
-          "HELD": "off",
-          "IDX": "off",
-          "JUR": "off",
-          "LABR": "off",
-          "MACRO": "off",
-          "NEWS": "off",
-          "NSTAT": "off",
-          "NWMK": "off",
-          "OECD": "off",
-          "OECDP": "off",
-          "OECDS": "off",
-          "OFFC": "off",
-          "ONEWS": "off",
-          "PARTY": "off",
-          "PREL": "off",
-          "PRESS": "off",
-          "PXH": "off",
-          "QUOTE": "off",
-          "REGE": "off",
-          "REGN": "off",
-          "SIC": "off",
-          "SOCI": "off",
-          "STCAN": "off",
-          "TOPIC": "off",
-          "TRACK": "off",
-          "USEQ": "off",
-          "USEQS": "off",
-          "WDEV": "off",
-          "WDI": "off",
-          "WDIS": "off",
-          "WRLD": "off"
-        }
+        "words": {}
       },
       "distribution": true,
       "edition": "drishti.risk",
@@ -957,6 +674,7 @@
         ]
       },
       "menus": {
+        "domain": "Risk",
         "placeholder": "VAR BANK, VRES DESK:RATES, EXP CPTY:CP-ALDERSHOT, CRV USD-SOFR …  then <GO>",
         "top": [
           "views",
@@ -2068,9 +1786,7 @@
         "CMDV",
         "FIX",
         "BND",
-        "CORR",
-        "CORRC",
-        "EQB"
+        "CORR"
       ]
     },
     {
@@ -2678,6 +2394,8 @@
         "VOFF",
         "VOFS",
         "SSPNL",
+        "CORRC",
+        "EQB",
         "AGR",
         "CSA",
         "NSET",
@@ -2691,269 +2409,6 @@
         "XOFC",
         "NSMTM",
         "CPMTM"
-      ]
-    },
-    {
-      "console-menus": [
-        {
-          "columns": [
-            {
-              "items": [
-                {
-                  "cmd": "IDX",
-                  "desc": "Index membership",
-                  "icon": "list-ol",
-                  "id": "idx",
-                  "label": "Indices",
-                  "requires": [
-                    "cmd:IDX"
-                  ]
-                }
-              ],
-              "title": "News and quotes"
-            }
-          ],
-          "id": "markets"
-        },
-        {
-          "columns": [
-            {
-              "items": [
-                {
-                  "desc": "Type the country's code after the word (ECON CAN)",
-                  "fill": "ECON",
-                  "icon": "flag",
-                  "id": "econ",
-                  "label": "A country",
-                  "requires": [
-                    "cmd:ECON"
-                  ]
-                },
-                {
-                  "cmd": "MACRO",
-                  "desc": "Every indicator of every economy",
-                  "icon": "graph-up",
-                  "id": "macro",
-                  "label": "Indicators",
-                  "requires": [
-                    "cmd:MACRO"
-                  ]
-                },
-                {
-                  "cmd": "FCST",
-                  "desc": "The IMF's forecasts by economy",
-                  "icon": "binoculars",
-                  "id": "fcst",
-                  "label": "IMF forecasts",
-                  "requires": [
-                    "cmd:FCST"
-                  ]
-                },
-                {
-                  "cmd": "REGE",
-                  "desc": "Sub-national regions and their figures",
-                  "icon": "map",
-                  "id": "rege",
-                  "label": "Regions",
-                  "requires": [
-                    "cmd:REGE"
-                  ]
-                }
-              ],
-              "title": "Economies"
-            }
-          ],
-          "domain": "external_data",
-          "icon": "globe2",
-          "id": "economies",
-          "label": "Economies",
-          "subject": true
-        },
-        {
-          "columns": [
-            {
-              "items": [
-                {
-                  "cmd": "USEQ",
-                  "desc": "US listed companies, their sector and figures",
-                  "icon": "building",
-                  "id": "useq",
-                  "label": "US equities",
-                  "requires": [
-                    "cmd:USEQ"
-                  ]
-                },
-                {
-                  "cmd": "EDGAR",
-                  "desc": "The filings feed of US companies",
-                  "icon": "file-earmark-text",
-                  "id": "edgar",
-                  "label": "Filings",
-                  "requires": [
-                    "cmd:EDGAR"
-                  ]
-                },
-                {
-                  "cmd": "LEIC",
-                  "desc": "Legal entities by country (LEI)",
-                  "icon": "globe",
-                  "id": "leic",
-                  "label": "Legal entities",
-                  "requires": [
-                    "cmd:LEIC"
-                  ]
-                },
-                {
-                  "cmd": "FUND",
-                  "desc": "Funds and ETFs and what they hold",
-                  "icon": "pie-chart",
-                  "id": "fund",
-                  "label": "Funds and ETFs",
-                  "requires": [
-                    "cmd:FUND"
-                  ]
-                }
-              ],
-              "title": "Companies"
-            }
-          ],
-          "domain": "external_data",
-          "icon": "building",
-          "id": "companies",
-          "label": "Companies",
-          "subject": true
-        }
-      ],
-      "docs": [
-        "external_data"
-      ],
-      "domain": "external_data",
-      "domain-label": "",
-      "features": [],
-      "id": "external_data",
-      "loaded": false,
-      "menus": [
-        "markets",
-        "economies",
-        "companies"
-      ],
-      "packs": [
-        "world-economy",
-        "world-development",
-        "national-statistics",
-        "oecd",
-        "central-banks",
-        "funds",
-        "us-equities"
-      ],
-      "requires": [],
-      "state": "off",
-      "title": "External data",
-      "version": "1.0.0",
-      "words": [
-        "WRLD",
-        "ECON",
-        "MACRO",
-        "FCST",
-        "LABR",
-        "FISC",
-        "ECG",
-        "REGE",
-        "JUR",
-        "PARTY",
-        "OFFC",
-        "ELEC",
-        "REGN",
-        "SOCI",
-        "WDEV",
-        "WDI",
-        "WDIS",
-        "CBNK",
-        "CBANK",
-        "CBSER",
-        "STCAN",
-        "NSTAT",
-        "OECDP",
-        "OECD",
-        "OECDS",
-        "USEQS",
-        "USEQ",
-        "IDX",
-        "SIC",
-        "EDGAR",
-        "FILING",
-        "FACT",
-        "PXH",
-        "FUNDS",
-        "FUND",
-        "HELD",
-        "TRACK"
-      ]
-    },
-    {
-      "console-menus": [
-        {
-          "columns": [
-            {
-              "items": [
-                {
-                  "cmd": "NEWS",
-                  "desc": "The news by topic",
-                  "icon": "newspaper",
-                  "id": "news",
-                  "label": "News",
-                  "requires": [
-                    "cmd:NEWS"
-                  ]
-                },
-                {
-                  "cmd": "QUOTE",
-                  "desc": "Quotes of listed companies and indices",
-                  "icon": "currency-dollar",
-                  "id": "quote",
-                  "label": "Quotes",
-                  "requires": [
-                    "cmd:QUOTE"
-                  ]
-                }
-              ],
-              "title": "News and quotes"
-            }
-          ],
-          "id": "markets"
-        }
-      ],
-      "docs": [
-        "news_and_events"
-      ],
-      "domain": "news_and_events",
-      "domain-label": "",
-      "features": [],
-      "id": "news_and_events",
-      "loaded": false,
-      "menus": [
-        "markets"
-      ],
-      "packs": [
-        "news-and-markets",
-        "official-news",
-        "gdelt-events"
-      ],
-      "requires": [],
-      "state": "off",
-      "title": "News and events",
-      "version": "1.0.0",
-      "words": [
-        "NWMK",
-        "TOPIC",
-        "NEWS",
-        "CO",
-        "QUOTE",
-        "ONEWS",
-        "PRESS",
-        "PREL",
-        "GDLT",
-        "GDELT"
       ]
     },
     {
