@@ -313,7 +313,7 @@ def test_every_theme_draws_the_heat_and_the_outline(browser, smat_console):
             ring = cell.evaluate("e => getComputedStyle(e).boxShadow")
             assert bg and bg != "rgba(0, 0, 0, 0)", (theme, bg)
             assert ring and ring != "none", (theme, ring)
-            page.wait_for_function(chart_ready("[data-sm-chart]"))                              # the chart draws again in the theme
+            page.wait_for_function("() => " + chart_ready("[data-sm-chart]"))                              # the chart draws again in the theme
             seen.add(bg)
             assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1"), theme
         assert len(seen) > 1                                                           # the heat follows the theme
@@ -431,7 +431,7 @@ def test_each_chart_type_draws_in_both_views_and_is_remembered(browser, smat_con
                 assert "sm-key-" + kind in page.locator("[data-sm-key-row]").get_attribute("class")
                 _shot(page, f"{view}-{kind}")
         page.reload(wait_until="load")
-        page.wait_for_function(chart_ready("[data-sm-chart]"))
+        page.wait_for_function("() => " + chart_ready("[data-sm-chart]"))
         assert page.locator("[data-sm-chart-type='bars']").get_attribute("aria-pressed") == "true"   # remembered in this browser
         assert page.locator("[data-sm-chart-view='dates']").get_attribute("aria-pressed") == "true"
         c = chart(page, "[data-sm-chart]")
@@ -457,7 +457,7 @@ def test_one_date_open_shows_the_value_and_says_so(browser, smat_console):
     try:
         page.goto(smat_console + "/smat?id=POS-ONE&days=20", wait_until="load")
         page.wait_for_function("() => (" + ROWS_JS + ")().sel >= 0")
-        page.wait_for_function(chart_ready("[data-sm-chart]"))
+        page.wait_for_function("() => " + chart_ready("[data-sm-chart]"))
         assert chart(page, "[data-sm-chart]")["series"][0]["n"] == N and page.locator("[data-sm-one]").count() == 0   # its scenarios: a full chart
         page.locator("[data-sm-chart-view='dates']").click()
         assert page.locator("[data-sm-one]").inner_text() == "Only 1 date is open; the chart needs two or more (20 asked)."
