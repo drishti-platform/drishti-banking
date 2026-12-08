@@ -18,4 +18,8 @@
 - `config/acceptance.yaml` holds the golden figures: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972, unchanged by the move.
 - `docs/UPGRADE_FROM_SINGLE_INSTALL.md`: moving a running single install (backup, framework upgrade, application install, `plugins.dirs`, the upgrade
   report, verification, roll back).
+- Following framework i9f: the revision is `2.9.11.i9f`; the Risk distribution names its Domains menu `Risk` (`menus: domain:`); the P&L explain panel is a
+  waterfall; Help pages name their packs (`pack:`), the Help tile is `Risk measures`; the four Rachana examples carry their notes
+  (`modules/banking/examples/rachana/README.md`); the guide `CORRELATION_AND_BETA_GUIDE.md` holds CORRC and EQB (moved from the framework's groupings guide);
+  the recorded answers are re-made from real servers (a server lists the modules and commands of the distribution it runs).
 - The VaR settings take the module's keys (`DRISHTI_MODULE_BANKING_VAR_*`); the `DRISHTI_VAR_*` variables are retired.
