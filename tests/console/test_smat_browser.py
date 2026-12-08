@@ -102,6 +102,10 @@ class SmatBackend(FakeBackend):
 
     async def var(self, method, path, ident, body=None, raw=False, accept="", **params):
         import json
+        if path in ("/matrix.csv", "/matrix.jsonl"):           # the files the server makes (VarMatrixExport.java); the console passes them on
+            ext = path.rsplit(".", 1)[1]
+            media = "text/csv; charset=utf-8" if ext == "csv" else "application/x-ndjson; charset=utf-8"
+            return f"made by the server,{ext}\n".encode(), {"content-type": media, "content-disposition": f'attachment; filename="scenario-matrix-POS-X-2026-09-30.{ext}"'}
         if path != "/matrix":
             return {}
         if params.get("by") == "trade":
