@@ -440,6 +440,29 @@ kinds:
       ES: { use: "es975" }
       RESULT_VERSION: { term: "Result version", means: "1, then 2, 3 ... when the date is restated; the latest version is the date's figure." }
       SYNTHETIC: { term: "Synthetic", means: "True on every row of this kind: the figure is generated demo history, not a captured official result." }
+  correlation-result:
+    title: Correlations of a factor set
+    about: >-
+      ${$.NAME} (${$.MATRIX_ID}): the ${$.ESTIMATOR} correlations of ${size($.FACTORS)} factors over ${$.WINDOW} daily returns, average
+      ${fmt($.AVERAGE, '0.00')}, lowest ${fmt($.MIN_RHO, '0.00')}, highest ${fmt($.MAX_RHO, '0.00')}: computed when asked from the factors' closes,
+      never stored.
+    guide: module-banking-7
+    glossary:
+      ESTIMATOR: { term: "Estimator", means: "How the correlations are estimated: Pearson (the sample correlations) or Ledoit-Wolf (shrunk toward none by the intensity that minimises the expected error)." }
+      WINDOW: { term: "Window", means: "The number of daily returns used: every return the history holds, or the last N." }
+      AVERAGE: { term: "Average correlation", means: "The mean of the pairwise correlations of the set, from -1 to 1." }
+      SHRINKAGE: { term: "Shrinkage", means: "Ledoit-Wolf only: how far the sample correlations were pulled toward none, from 0 (not at all) to 1 (all the way)." }
+  equity-beta:
+    title: An equity's beta
+    about: >-
+      ${$.EQUITY} against ${$.INDEX}: beta ${fmt($.BETA, '0.00')}, correlation ${fmt($.CORRELATION, '0.00')} over ${$.WINDOW} daily returns:
+      computed when asked from the two price histories, never stored.
+    guide: module-banking-7
+    glossary:
+      BETA: { term: "Beta", means: "How much the equity moves for a 1% move in its index, from the regression of daily log returns on the dates both have." }
+      ALPHA: { term: "Alpha", means: "The equity's mean daily log return not explained by its beta times the index's." }
+      CORRELATION: { term: "Correlation", means: "How closely the equity's and the index's daily returns move together, from -1 to 1." }
+      R_SQUARED: { term: "R squared", means: "The share of the equity's variance the index explains: the square of the correlation." }
 intro:
   generator: tools/packgen/banking/make_docs.py
   sources:
