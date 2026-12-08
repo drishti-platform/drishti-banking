@@ -611,6 +611,7 @@
           "LEIC",
           "LEIM"
         ],
+        "plugin-words": "off",
         "words": {}
       },
       "distribution": true,
