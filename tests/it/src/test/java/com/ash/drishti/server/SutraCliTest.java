@@ -49,6 +49,7 @@ import org.springframework.boot.test.context.SpringBootTest;
         "drishti.packs.enabled=market-risk,counterparty-risk",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/sutra-cli-${random.uuid}/identity.db",
         "drishti.builder.designs.dir=${drishti.test.dir}/sutra-cli-files-${random.uuid}"})
+@org.junit.jupiter.api.TestMethodOrder(org.junit.jupiter.api.MethodOrderer.OrderAnnotation.class)
 class SutraCliTest {
 
     private static final Path ROOT = com.ash.drishti.it.Roots.view();
@@ -283,7 +284,10 @@ class SutraCliTest {
         assertThat(r.out() + r.err()).doesNotContain("leak.json");
     }
 
+    // the launcher tests boot a second server context in this JVM, which replaces the process's module snapshot under this class's own context (its packs are then
+    // unloaded and its reloads rebuild the one block library without them): they run last, after every test that reads packs' fragments through the CLI
     @Test
+    @org.junit.jupiter.api.Order(Integer.MAX_VALUE)
     void launcherRunsWithoutAWebServerAndExitsWithTheCode() throws IOException {
         Path good = pack(SUTRA, null);
         ByteArrayOutputStream o = new ByteArrayOutputStream();
@@ -296,6 +300,7 @@ class SutraCliTest {
 
     /** The CLI reads the packs' connector templates in memory: the site's connector folder gets no file from a pack (trading has templates). */
     @Test
+    @org.junit.jupiter.api.Order(Integer.MAX_VALUE)
     void launcherWritesNoConnectorFile() throws IOException {
         Path good = pack(SUTRA, null);
         Path site = tmp.resolve("site-connectors");

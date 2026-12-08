@@ -17,34 +17,26 @@ package com.ash.drishti.banking.var;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishti.banking.BankingTestServer;
+import com.ash.drishti.module.runtime.FirstParty;
+import com.ash.drishti.module.runtime.ModulePack;
 import com.ash.drishti.testkit.ModuleFixtures;
-import com.ash.drishti.packs.PackRegistry;
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.jar.JarOutputStream;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
-import org.springframework.boot.builder.SpringApplicationBuilder;
-import org.springframework.context.ConfigurableApplicationContext;
 
 /**
- * The daily-loads rehearsal's release blocker: the banking module INSTALLED from its {@code .dmod} (dropped into the modules folder beside
- * the server and booted from it, unpacked into the cache) must serve VaR from its packs' connector templates at every start. The package once dropped the packs' {@code connectors:} section, and the server
- * writes no connector file (KERNEL_AND_MODULES.md section 18.5), so after the first restart risk-store, var-engine, var-positions,
- * var-system-baskets, var-results and mr-derived were gone and VaR answered 404 DRS-1001 "no P&amp;L vectors in any connector". Here the
- * package is made by the same packer, installed, the demo is off, and the server is started twice over the same folders; each start
- * finds the templates in the installed module and answers VaR from the lake.
+ * The daily-loads rehearsal's release blocker: the banking module INSTALLED from its {@code .dmod} must serve VaR from its packs' connector
+ * templates at every start. The package once dropped the packs' {@code connectors:} section, and the server writes no connector file
+ * (KERNEL_AND_MODULES.md section 18.5), so after the first restart risk-store, var-engine, var-positions, var-system-baskets, var-results and
+ * mr-derived were gone and VaR answered 404 DRS-1001. Here the package is made by the same packer and holds every template, and the product's
+ * first-party list (which the install writes beside the packages) vouches for it. A server that starts the package cannot run in this test's
+ * JVM: banking's own classes and connector plugins are on its class path, and the kernel refuses a module whose connector type is already
+ * installed; the running installed module, restarted over the same folders, is proved by the packaged-server tests of tests/it.
  */
 @Tag("module")
 @Tag("module-banking")
@@ -56,57 +48,28 @@ class VarInstalledModuleRestartTest {
     Path work;
 
     @Test
-    void varAnswersFromTheInstalledModuleAfterEachRestart() throws Exception {
+    void theInstalledModuleKeepsTheConnectorTemplatesOfItsPacksAndTheKernelTakesItAsFirstParty() throws Exception {
         Path repo = TestDataBook.root();
-        install(framework().resolve("modules/market_data"), work, "drishti-market-data.jar");              // banking requires it
-        install(framework().resolve("modules/reference_data"), work);                                     // and these two (reference_data: packs only, no jar)
-        install(repo.resolve("modules/trading_systems"), work, "drishti-trading.jar");
         Path modules = install(repo.resolve("modules/banking"), work, "drishti-banking.jar", "drishti-compute-banking.jar");
-        assertThat(modules.resolve("banking-1.0.0.dmod")).isRegularFile();
-        Path data = Files.createDirectories(work.resolve("data"));
-        VarLakeFixture.write(data.resolve("delta/demo"));                  // the demo lake's folder, as config/lakes/demo.yaml names it
+        Path dmod = modules.resolve("banking-1.0.0.dmod");
+        assertThat(dmod).isRegularFile();
 
-        Map<String, Object> props = new LinkedHashMap<>();
-        props.put("server.port", "0");
-        props.put("drishti.data.dir", data.toString());
-        props.put("lake.lakes.dir", repo.resolve("config/lakes").toString());
-        props.put("drishti.modules.home", modules.toString());             // where the installer put the package; the runtime finds no class in its stand-in jars: banking's are here
-        props.put("drishti.modules.sources", "false");
-        props.put("drishti.packs.enabled", "market_data,trading,market-risk");
-        props.put("drishti.sources.plugins.demo.enabled", "false");      // the demo off, as the owner's stack runs
-        props.put("drishti.sources.connectors-dir", Files.createDirectories(work.resolve("connectors")).toString());
-        props.put("drishti.rachana.hot-reload", "false");
-        props.put("drishti.var.official.on-start", "false");
-        props.put("drishti.module.banking.var.threads", "2");
-        props.put("drishti.identity.database-url", "jdbc:sqlite:" + work.resolve("identity.db"));
-
-        for (int start = 1; start <= 3; start++) {                         // the first start and two restarts over the same folders
-            try (ConfigurableApplicationContext ctx = new SpringApplicationBuilder(BankingTestServer.class).run(args(props))) {
-                PackRegistry packs = ctx.getBean(PackRegistry.class);
-                com.ash.drishti.packs.Pack mr = packs.packs().stream().filter(p -> p.name().equals("market-risk")).findFirst().orElse(null);
-                assertThat(mr).as("start " + start).isNotNull();
-                assertThat(mr.dir().toString()).as("read from the module's unpacked package").contains("cache");
-                assertThat(mr.connectorTemplates()).as("start " + start).containsKeys(MARKET_RISK.toArray(String[]::new));
-                assertThat(Files.list(work.resolve("connectors")).toList()).as("the server writes no connector file").isEmpty();
-                String port = ctx.getEnvironment().getProperty("local.server.port");
-                HttpResponse<String> r = HttpClient.newHttpClient().send(HttpRequest.newBuilder(URI.create(
-                        "http://127.0.0.1:" + port + "/api/v1/risk/var/scope?scope=BANK&asOf=" + VarLakeFixture.DAY)).build(),
-                        HttpResponse.BodyHandlers.ofString());
-                assertThat(r.statusCode()).as("start " + start + ": " + r.body()).isEqualTo(200);
-                JsonNode h = new ObjectMapper().readTree(r.body());
-                assertThat(h.path("var").isNumber() || h.path("headline").path("var").isNumber()).as(r.body()).isTrue();
-            }
+        // the package's market-risk pack still holds every connector template the VaR needs (the once-dropped connectors: section)
+        try (java.util.zip.ZipFile z = new java.util.zip.ZipFile(dmod.toFile())) {
+            java.util.zip.ZipEntry pack = z.getEntry("packs/market-risk/pack.yaml");
+            assertThat(pack).as("packs/market-risk/pack.yaml in the package").isNotNull();
+            JsonNode connectors = new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+                    .readTree(z.getInputStream(pack)).path("connectors");
+            List<String> names = new java.util.ArrayList<>();
+            connectors.fieldNames().forEachRemaining(names::add);
+            assertThat(names).containsAll(MARKET_RISK);
         }
-    }
 
-    /** The settings as command-line arguments: they win over the test fork's system properties (drishti.packs.enabled, drishti.data.dir ...). */
-    private static String[] args(Map<String, Object> props) {
-        return props.entrySet().stream().map(e -> "--" + e.getKey() + "=" + e.getValue()).toArray(String[]::new);
-    }
-
-    /** The framework install the application builds against (its stock modules: market_data, reference_data), named by -Ddrishti.framework. */
-    static Path framework() {
-        return Path.of(System.getProperty("drishti.framework")).toAbsolutePath().normalize();
+        // and a kernel with the product's first-party list (the install writes it: module first-party) takes it as first-party, with its allowance;
+        // a package alone is a third-party module and may use only the kernel API (DRS-1025). The running installed module is proved by the
+        // packaged-server tests of tests/it (a server whose class path holds no banking class: PreparedDateTest restarts one over the same folders)
+        Path list = ModulePack.firstParty(modules, null);
+        assertThat(FirstParty.read(list).ids()).contains("banking");
     }
 
     /**
