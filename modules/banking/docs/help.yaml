@@ -68,3 +68,11 @@ contextual:
   play-frtb: module-banking-5
   simm: module-banking-6
   play-simm: module-banking-6
+# The module on the Help hub (framework: hub: of the module Help file): its tile after the console's own, and the VaR guide under "Most used".
+hub:
+  position:
+    after: internal
+  most-used:
+  - slug: module-banking-2
+    label: VaR guide
+    position: 1

@@ -173,6 +173,16 @@ routes:
   sutra: market-risk/stress-scenario-pnl
   function: SSPNL
   title: Stress P&L of a scenario across desks (derived from the stress results)
+- id: corrc
+  path: /market-risk/correlation-result/{id}
+  sutra: market-risk/correlation-result
+  function: CORRC
+  title: Correlations of a factor set (computed from price history)
+- id: eqb
+  path: /market-risk/equity-beta/{id}
+  sutra: market-risk/equity-beta
+  function: EQB
+  title: An equity's beta against its index (computed from price history)
 - id: agr
   path: /counterparty-risk/agreement/{id}
   sutra: counterparty-risk/agreement

@@ -39,7 +39,10 @@ import org.springframework.test.web.servlet.MvcResult;
  */
 @Tag("module")
 @Tag("module-banking")
-@SpringBootTest(properties = {"drishti.distribution=finance", "drishti.distributions-dir=${drishti.framework.distributions}", "drishti.packs.dir=../../../../config/packs",
+// banking is not in Drishti Finance's set, so it is off here: this test's class path carries banking's classes and its manifest (META-INF/drishti/module.yaml,
+// the harness the module's own tests run in), which a server never has unless the module is installed; the switch says what the set says, and banking's
+// beans (FRTB's folder is banking's own, which the boot gives only a module in the set) are then not built, as BankingModuleOffTest proves
+@SpringBootTest(properties = {"drishti.distribution=finance", "drishti.modules.banking.enabled=false", "drishti.distributions-dir=${drishti.framework.distributions}", "drishti.packs.dir=../../../../config/packs",
         "drishti.packs.enabled=default", "drishti.rachana.hot-reload=false", "drishti.sources.plugins.demo.enabled=false",
         "drishti.bi.dir=../../../../config/bi", "drishti.tables.root=../../../../config/tables", "drishti.bi.query.store-dir=${drishti.test.dir}/finance-bi-store/${random.uuid}",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/finance-${random.uuid}/identity.db"})
