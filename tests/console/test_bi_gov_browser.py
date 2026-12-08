@@ -187,7 +187,7 @@ def test_lineage_shows_where_a_dataset_comes_from_and_who_reads_it(stack, browse
     lin = page.locator("[data-sec-lineage]")
     expect(lin).to_be_visible()
     expect(lin.locator("[data-upstream]")).to_contain_text("trade")
-    expect(lin.locator("[data-upstream]")).to_contain_text("risk-store")                          # the valuations (2.3.0): market-risk's kind trade-valuation
+    expect(lin.locator("[data-upstream]")).to_contain_text("connector")                           # the valuations (2.3.0): market-risk's kind trade-valuation, read through the connector the site binds to it (the lane binds none by name: "whichever serves the kind")
     expect(lin.locator("[data-upstream]")).to_contain_text("market-risk")
     expect(lin.locator("[data-downstream] a")).to_have_text("Trades report")
     lin.locator("[data-downstream] a").click()
