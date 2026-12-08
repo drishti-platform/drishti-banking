@@ -187,6 +187,7 @@ def site(tmp_path_factory) -> Path:
     return out / "fixture"
 
 
+@pytest.mark.slow_test(seconds=180, reason="measured 108 s: the server of the upgraded site starts (about 40 s) and its first requests wait for the official VaR and exposure capture")
 def test_every_demo_kind_keeps_its_record_count_after_the_upgrade(tmp_path_factory, lake, site):
     env = {"DRISHTI_DELTA_ROOT": str(lake), "DRISHTI_DEMO_ENABLED": "false", "DRISHTI_OFFLINE": "true", "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED": "true"}
     gen = _stack(tmp_path_factory, env, heap=HEAP)

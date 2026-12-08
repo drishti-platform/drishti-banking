@@ -248,7 +248,7 @@ def test_on_a_phone_no_sideways_scroll_and_f1_opens_the_guide(stack, browser):
     pg.locator("body").click(position={"x": 5, "y": 5})
     pg.keyboard.press("F1")
     pg.wait_for_url("**/help/**", timeout=PAINT_S * 1000)
-    assert "exposure" in pg.url.lower()
+    assert "module-banking-3" in pg.url           # the module's Help page of the exposure guide (help.yaml contextual: exposure)
     assert "Exposure" in pg.title() or "Exposure in Drishti" in pg.content()
     pg.close()
 

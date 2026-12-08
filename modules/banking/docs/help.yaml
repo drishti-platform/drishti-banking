@@ -15,7 +15,7 @@
 # The module's Help section.
 sections:
 - id: banking
-  title: Risk
+  title: Risk measures
   pages:
   - title: Trading and bank data
     file: ../guides/BANK_DATA_GUIDE.md
@@ -75,8 +75,7 @@ contextual:
   play-simm: module-banking-6
 # The module on the Help hub (framework: hub: of the module Help file): its tile after the console's own, and the VaR guide under "Most used".
 hub:
-  position:
-    after: internal
+  position: 1            # the second tile, after Get started
   most-used:
   - slug: module-banking-2
     label: VaR guide

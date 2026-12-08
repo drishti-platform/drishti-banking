@@ -35,7 +35,7 @@ from test_live_tabs_browser import browser, console_url  # noqa: E402,F401 - the
 pytestmark = pytest.mark.browser
 THEMES = ("terminal", "light")
 SHOTS = os.environ.get("DRISHTI_HELP_SHOTS")
-TILES = ["Get started", "Risk measures", "Analytics and BI", "Data", "Build", "Operate", "Reference", "Knowledge", "Internal"]
+TILES = ["Get started", "Risk measures", "Data contracts", "Analytics and BI", "Data", "Build", "Operate", "Reference", "Knowledge", "Internal"]
 MODULE_TILES = {"Capital markets", "Economy and public sector", "Market data", "Trading"}   # modules/*/console/plugin.yaml
 
 
@@ -122,16 +122,16 @@ def test_the_front_door_and_a_section(browser, console_url, theme):
         tops = page.evaluate("[...document.querySelectorAll('[data-help-tiles] .hub-tile')].map(t => Math.round(t.getBoundingClientRect().top))")
         assert len(set(tops)) < len(tops)                                       # several tiles to a row on a desktop
         _shot(page, f"01-help-front-door-{theme}")
-        page.locator("[data-help-tiles] a[data-section='risk']").click()
+        page.locator("[data-help-tiles] a[data-section='module-banking']").click()
         page.wait_for_url("**/help/section/module-banking")
-        assert page.locator("[data-help-group]").count() == 3
-        assert page.locator("[data-help-pair]").count() >= 4                    # each guide beside its tutorial
+        assert page.locator("[data-help-group]").count() == 1                   # the module's one group (its Help file's section)
+        assert page.locator("[data-help-row]").count() >= 6                     # its guides, tutorials and the correlations guide
         _shot(page, f"02-help-section-{theme}")
         box = page.locator("[data-help-filter]")
         box.fill("simm")
         page.wait_for_timeout(100)
         rows = page.locator("[data-help-row]:visible")
-        assert rows.count() == 1 and "SIMM guide" in rows.first.inner_text()
+        assert rows.count() == 1 and "simm" in rows.first.inner_text().lower()
         assert page.locator("[data-help-group]:visible").count() == 1            # the other groups fold away
         box.fill("nothing matches this at all")
         page.wait_for_timeout(100)
@@ -139,7 +139,7 @@ def test_the_front_door_and_a_section(browser, console_url, theme):
         box.fill("backtesting")
         box.press("Enter")
         page.wait_for_url("**/help/search?**")
-        assert "section=risk" in page.url and page.locator("[data-section-search]").is_visible()
+        assert "section=module-banking" in page.url and page.locator("[data-section-search]").is_visible()
         assert not errors, errors
     finally:
         ctx.close()
