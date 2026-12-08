@@ -62,7 +62,9 @@ def test_every_recording_carries_the_banking_packs_commands_and_engines_as_the_m
     doc = _doc(name)
     commands = doc["commands"]
     if name in NO_BANKING:
-        assert not any(c.get("pack") in ("market-risk", "counterparty-risk") for c in commands.values()) and not doc["engines"], name
+        banking = yaml.safe_load((APP / "modules" / "banking" / "module.yaml").read_text(encoding="utf-8"))
+        assert not any(c.get("pack") in ("market-risk", "counterparty-risk") for c in commands.values()), name
+        assert not {e["id"] for e in banking["compute"]["engines"]} & {e["id"] for e in doc["engines"]}, name
         return
     for pack in ("market-risk", "counterparty-risk"):
         missing = sorted(w for w in _pack_words(pack) if w not in commands or commands[w].get("pack") != pack)

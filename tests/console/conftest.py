@@ -34,6 +34,8 @@ _ns = globals()
 _ns["__file__"] = str(_FWT / "conftest.py")                  # the framework's own paths (CONSOLE, FIXTURES, the tools folder) follow from it
 exec(compile((_FWT / "conftest.py").read_text(encoding="utf-8"), str(_FWT / "conftest.py"), "exec"), _ns)
 _ns["__file__"] = str(APP / "tests" / "console" / "conftest.py")
+#: the version of the Elements library the framework console serves (vendor/drishti-elements/<version>/ of the framework, served at /static/vendor/drishti-elements/<version>/): the tests that name its files follow it
+ELEMENTS = sorted(p.name for p in (FW / "vendor" / "drishti-elements").iterdir() if p.is_dir())[-1]
 
 # the bridge: after the framework's scrub (which drops the caller's DRISHTI_*), before any console starts (children inherit it)
 # the install's folder (tools/app.py install places the console part there, with the domain Elements library under its static/elements) when it
@@ -239,6 +241,42 @@ def _create_app_with_modules(*args, **kwargs):
 
 _core_app.create_app = _create_app_with_modules
 create_app = _create_app_with_modules                       # the name the framework's conftest (this namespace) calls
+
+
+# The stand-in server lists the packs of the framework's examples as the ones switched on; a real server lists every pack that is on, and a Help page
+# that names its pack (module help file ``pack:``) follows that switch. This application's packs are on in the server of these tests.
+import core.packs as _core_packs  # noqa: E402
+
+_framework_decisions = _core_packs.Packs.decisions
+APP_PACKS = ("trading", "market-risk", "counterparty-risk", "calypso", "endur", "ici", "murex", "swapone", "wss")
+
+
+async def _decisions_with_app_packs(self, backend, ident=None):
+    out = await _framework_decisions(self, backend, ident)
+    if isinstance(out.get("enabled-packs"), list):
+        out["enabled-packs"] = out["enabled-packs"] + [p for p in APP_PACKS if p not in out["enabled-packs"]]
+    return out
+
+
+_core_packs.Packs.decisions = _decisions_with_app_packs
+
+
+# The stand-in server answers GET /distributions (Admin -> White label) with the framework's three distributions; the server lists the distribution files beside the one
+# its start names too (an application's own: drishti.risk, drishti.banking), so the answer here is the five recordings' distributions.
+_framework_admin = FakeBackend.admin  # noqa: F821 - defined by the framework's conftest, executed into this namespace above
+
+
+async def _admin_with_app_distributions(self, method, path, ident, body=None, **params):
+    if path == "/distributions" and method == "GET":
+        rows = []
+        for name in ("all", "risk", "banking", "finance", "public-sector"):
+            d = dict(server_answers.bootstrap(name)["distribution"])
+            rows.append({**d, "start": name, "running": d["id"] == "drishti.all"})
+        return {"distributions": rows, "problems": []}
+    return await _framework_admin(self, method, path, ident, body, **params)
+
+
+FakeBackend.admin = _admin_with_app_distributions  # noqa: F821
 
 
 @pytest.fixture

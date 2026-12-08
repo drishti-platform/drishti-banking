@@ -126,10 +126,10 @@ def test_drishti_risk_starts_everyone_in_the_risk_workspace_which_hides_nothing_
         assert c.get(path).status_code == 200, path                                     # the lens hides nothing
     r = c.get("/go", params={"q": "SMAT DESK RATES 30 <GO>"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/smat?id=DESK%3ARATES&days=30"
-    r = c.get("/go", params={"q": "ECON CAN <GO>"}, follow_redirects=False)            # what Drishti Risk leaves out does not exist
-    assert r.status_code == 303 and "DRS-4023" in r.headers["location"]
+    r = c.get("/go", params={"q": "ECON CAN <GO>"}, follow_redirects=False)            # what Drishti Risk leaves out does not exist: no such command (the server lists none), so a search
+    assert r.status_code == 303 and r.headers["location"].startswith("/s?")
     centre = help_pages(c)
-    assert 'href="/help/knowledge-risk"' in centre and 'href="/help/bi-guide"' in centre
+    assert 'href="/help/knowledge-banking-risk"' in centre and 'href="/help/bi-guide"' in centre
     assert 'href="/help/knowledge-world"' in centre      # its gleif pack is on by default in Drishti Risk's reference_data (owner 2026-11-28: every pack on)
     assert "competitive" not in t[t.index('class="site-footer"'):]
 
