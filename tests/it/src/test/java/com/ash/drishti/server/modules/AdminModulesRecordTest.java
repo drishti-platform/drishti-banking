@@ -24,6 +24,7 @@ import com.ash.drishti.testroots.RecordedAnswers;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.nio.file.Path;
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,7 +36,7 @@ import org.junit.jupiter.api.Test;
  * The recorded Admin → Modules answer ({@code GET /api/v1/admin/modules}, contract {@value ModuleClusterView#CONTRACT}, KERNEL_AND_MODULES.md
  * section 4.2.2) that the console's Admin → Modules page (mock-up C) is built and tested against: {@code
  * drishti-console/tests/answers/admin-modules.json}, made by the server's own code ({@link ModuleClusterView}, the switch rows of
- * {@link ModuleAdminController}) over the mock-up's example: three nodes, ten modules; trading booted with other content on drishti-c,
+ * {@link ModuleAdminController}, then {@link ModuleSetView#extend} as the endpoint does) over the mock-up's example: three nodes, ten modules; trading booted with other content on drishti-c,
  * capitalmarkets stale, source_swapone refused, library copies in market_data and economy. {@code -Ddrishti.record=true} writes it again.
  */
 @Tag("module")
@@ -82,17 +83,28 @@ class AdminModulesRecordTest {
 
     /** The mock-up's cluster as Admin → Modules on drishti-main answers it. */
     static Map<String, Object> example() {
+        List<ModuleState> states = List.of(
+                on("banking", "Banking", "risk"),
+                on("capitalmarkets", "Capital markets", "risk"),
+                on("economy", "Economy", "public-sector"),
+                off("sample-domain", "Sample domain", "sample-domain"),
+                on("market_data", "Market data", "risk"),
+                off("source_calypso", "Calypso", "sources"),
+                on("source_endur", "Endur", "sources"),
+                on("source_murex", "Murex", "sources"),
+                off("source_swapone", "SwapOne", "sources"),
+                on("trading", "Trading", "risk"));
         List<Map<String, Object>> rows = new ArrayList<>();
-        rows.add(ModuleAdminController.switchRow(on("banking", "Banking", "risk"), true));
-        rows.add(ModuleAdminController.switchRow(on("capitalmarkets", "Capital markets", "risk"), false));
-        rows.add(ModuleAdminController.switchRow(on("economy", "Economy", "public-sector"), true));
-        rows.add(ModuleAdminController.switchRow(off("sample-domain", "Sample domain", "sample-domain"), false));
-        rows.add(ModuleAdminController.switchRow(on("market_data", "Market data", "risk"), true));
-        rows.add(ModuleAdminController.switchRow(off("source_calypso", "Calypso", "sources"), false));
-        rows.add(ModuleAdminController.switchRow(on("source_endur", "Endur", "sources"), true));
-        rows.add(ModuleAdminController.switchRow(on("source_murex", "Murex", "sources"), true));
-        rows.add(ModuleAdminController.switchRow(off("source_swapone", "SwapOne", "sources"), false));
-        rows.add(ModuleAdminController.switchRow(on("trading", "Trading", "risk"), true));
+        rows.add(ModuleAdminController.switchRow(states.get(0), true));
+        rows.add(ModuleAdminController.switchRow(states.get(1), false));
+        rows.add(ModuleAdminController.switchRow(states.get(2), true));
+        rows.add(ModuleAdminController.switchRow(states.get(3), false));
+        rows.add(ModuleAdminController.switchRow(states.get(4), true));
+        rows.add(ModuleAdminController.switchRow(states.get(5), false));
+        rows.add(ModuleAdminController.switchRow(states.get(6), true));
+        rows.add(ModuleAdminController.switchRow(states.get(7), true));
+        rows.add(ModuleAdminController.switchRow(states.get(8), false));
+        rows.add(ModuleAdminController.switchRow(states.get(9), true));
         Map<String, Object> switches = new LinkedHashMap<>();
         switches.put("modules", rows);
         Map<String, Object> licence = new LinkedHashMap<>();             // ordered: the recording is compared byte for byte
@@ -110,7 +122,20 @@ class AdminModulesRecordTest {
                 new ModuleClusterView.NodeModules("drishti-main", true, true, sha("fingerprint main"), node("drishti-main", "trading")),
                 new ModuleClusterView.NodeModules("drishti-b", false, true, sha("fingerprint main"), node("drishti-b", "trading")),
                 new ModuleClusterView.NodeModules("drishti-c", false, true, sha("fingerprint c"), node("drishti-c", "trading on c")));
-        return ModuleClusterView.fill(switches, "drishti-main", KERNEL, "/opt/drishti/modules", nodes);
+        Map<String, Object> answer = ModuleClusterView.fill(switches, "drishti-main", KERNEL, "/opt/drishti/modules", nodes);
+        return ModuleSetView.extend(answer, coordinator(states), true);          // what the endpoint does (ModuleAdminController.modules)
+    }
+
+    /**
+     * The coordinator the endpoint asks, as the mock-up's server has it: the ten modules installed, none requiring another, no runtime behind
+     * add and remove (the module set service is not there), no four eyes, nothing in the modules folder, a cluster of three.
+     */
+    static ModuleSetCoordinator coordinator(List<ModuleState> states) {
+        Map<String, ModuleState> installed = new LinkedHashMap<>();
+        states.forEach(s -> installed.put(s.id(), s));
+        Path folder = Path.of("/opt/drishti/modules");
+        return new ModuleSetCoordinator(() -> installed, id -> List.of(), () -> List.of(folder), () -> ModuleSetService.UNAVAILABLE, () -> false,
+                (user, action, target, detail) -> { }, new ModuleSetProposals(Path.of("/opt/drishti/data/modules/proposals.json")), Clock.systemUTC(), () -> 3);
     }
 
     /** What one node booted: every module of the example, trading of the given content. */
