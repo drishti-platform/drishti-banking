@@ -13,11 +13,13 @@
 # See the LICENSE file in the root of this repository for the full terms.
 """Build -> New pack, the second mode ("a source for an existing kind"), in a browser against a REAL scratch server: a mocked SwapOne file
 (tools/packgen/swapone_synth.py) is dropped and read; the person chooses "a source for an existing kind" (trade), the server proposes the field
-map and the page shows it as a grid; a cell is edited (a native field dropped); the shared table is chosen; the module source_swapone is made
-with its checks and its section of the trade page. Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
+map and the page shows it as a grid; a cell is edited (a native field dropped); the shared table is chosen; the pack source-swapone is made
+with its checks and its section of the trade page (a source pack, source-swapone). Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
+import os
 import re
 import shutil
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -36,12 +38,26 @@ LONG = max(BROWSER_WAIT_MS, 240_000)
 sys.path.insert(0, str(ROOT / "tools" / "packgen"))
 
 
+@pytest.fixture(autouse=True)
+def banking_modules_for_the_jobs(monkeypatch):
+    """The designer's jobs (tools/packgen/designer_job.py, run by the console as processes) read the kind trade's contract through the framework's
+    resolver for this process's own settings, which finds a module's packs where the modules folders and the distribution are named: the settings file
+    the servers get through the launch helper does not reach a Python job, so the job's environment names them (DRISHTI_MODULES_HOME: the framework's
+    stock modules, then this application's installed ones; DRISHTI_DISTRIBUTION: this application's)."""
+    import itlake
+    import framework
+    homes = itlake.module_homes(framework.root(), Path(os.environ["APP_TEST_MODULES"]))
+    monkeypatch.setenv("DRISHTI_MODULES_HOME", ",".join(h.resolve().as_posix() for h in homes))
+    monkeypatch.setenv("DRISHTI_DISTRIBUTION", (itlake.ROOT / "distribution" / "drishti.banking.yaml").as_posix())
+
+
 def pick(page, host, label):
     """Chooses an option of a Drishti Select."""
     page.click(f"{host} .di-select-control")
     page.locator(".di-option", has_text=label).first.click()
 
 
+@pytest.mark.slow_test(seconds=400, reason="measured 124 s: the job reads every record twice (the map, then the pack) and resolves the installed packs (a Java start) each time")
 def test_a_source_for_the_trade_kind_is_mapped_edited_placed_and_made(browser, designer, tmp_path):
     import swapone_synth
     base = str(designer)
@@ -89,7 +105,7 @@ def test_a_source_for_the_trade_kind_is_mapped_edited_placed_and_made(browser, d
         page.click("[data-finalize]")
         page.locator("[data-download]:not([hidden])").wait_for(timeout=LONG * 2)
         assert "checks passed" in page.locator("[data-sum=finalize]").inner_text()
-        assert "source_swapone" in page.locator("[data-pane=finalize]").inner_text()
+        assert "source-swapone" in page.locator("[data-pane=finalize]").inner_text()      # the source pack (named source-<system>, hyphened ids since the rename), bundled
         ctx.close()
     finally:
         shutil.rmtree(folder, ignore_errors=True)
