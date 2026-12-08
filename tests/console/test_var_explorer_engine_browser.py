@@ -19,6 +19,8 @@ opens (the path, the contributions, the history, the tree within a basket, the l
 
 Skipped when Playwright, Chromium, the built server jar or a JDK is missing."""
 import json
+import time
+import urllib.error
 import urllib.request
 
 import pytest
@@ -76,7 +78,17 @@ def test_the_lens_picker_redraws_the_page(stack, browser):
 
 def test_the_tree_within_a_basket_and_the_contributions_by_position(stack):
     base = str(stack)
-    assert _api(base, "/m/banking/api/var/tree?within=PORT:PF-USD-RATES")["within"] == "PORT:PF-USD-RATES"
+    warm(base, "/m/banking/api/var/scope?scope=BANK")
+    deadline = time.monotonic() + 100
+    while True:                                  # the system baskets connector starts after the module (it waits for the modules to load): 404 until the basket is defined
+        try:
+            answer = _api(base, "/m/banking/api/var/tree?within=PORT:PF-USD-RATES")
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 404 or time.monotonic() > deadline:
+                raise
+            time.sleep(3)
+    assert answer["within"] == "PORT:PF-USD-RATES"
     assert _api(base, "/m/banking/api/var/scope/contributions?scope=DESK:RATES&by=position")["rows"]
 
 
