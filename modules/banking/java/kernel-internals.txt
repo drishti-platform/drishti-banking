@@ -23,7 +23,6 @@ com.ash.drishti.packs
 com.ash.drishti.plugin.kafka
 com.ash.drishti.server.admission
 com.ash.drishti.server.approvals
-com.ash.drishti.server.bi.engine
 com.ash.drishti.server.caches
 com.ash.drishti.server.collab
 com.ash.drishti.server.compute
