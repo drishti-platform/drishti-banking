@@ -5,6 +5,8 @@
 
 # Drishti Banking 1.0.0: release notes
 
+Release date: 2026-12-09, on Drishti framework `v2.9.11.i_9f`.
+
 Drishti Banking is the banking application of Drishti: market risk (VaR, expected shortfall, FRTB SA, SIMM), counterparty exposure, the trading-system
 source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console part and the Drishti Risk engines. It runs on Drishti framework i9f
 (`v2.9.11.i_9f`) with Drishti Risk 0.2.4.
@@ -32,4 +34,6 @@ source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console part and 
 
 ## Known issues
 
-- [Rows of `docs/plans/I9F_CARRY_IN.md` at the freeze: test id, cause, decision.]
+- **Two currencies at once on the VaR and market-risk pages:** when two requests for different currencies need a book at the same moment and the 256 MB market-risk budget is full, the second is refused with HTTP 503 (`DRS-1022`, "held by running calls"). Retry it; it succeeds once the first finishes.
+- **The first VaR backtest of the whole bank can take over 20 s** on a busy server.
+- **Guide addresses in the about text:** the about text of the market-risk and counterparty-risk kinds names the six guides by their earlier Help addresses (`docs-guides-var-guide`, `docs-guides-exposure-guide`, ...). The guides are in the Help centre through the Banking plugin; no figure and no page is affected. The list is in `docs/plans/I9F_CARRY_IN.md` (row C1).

@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.0.0 (for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.3)
+## 1.0.0 (2026-12-09; for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.4)
 
 - First release as its own repository. The banking and trading-systems modules, the console plugin, the Drishti Risk pin, the Banking distribution
   (`drishti.banking.yaml`, with `drishti.risk.yaml`), the banking guides, lenses, mock-ups and test data moved out of the Drishti framework, which is
