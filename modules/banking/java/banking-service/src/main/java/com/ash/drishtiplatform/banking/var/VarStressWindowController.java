@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.var;
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.framework.identity.AuditLog;
 import com.ash.drishtiplatform.framework.identity.content.ContentStore;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;

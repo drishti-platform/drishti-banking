@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;

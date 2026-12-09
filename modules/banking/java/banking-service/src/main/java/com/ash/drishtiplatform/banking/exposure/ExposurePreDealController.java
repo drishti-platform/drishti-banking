@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking.exposure;
 
 import com.ash.drishtiplatform.api.AsOf;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

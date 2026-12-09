@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.exposure;
 
 import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
 import com.ash.drishtiplatform.framework.identity.content.ContentStore;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

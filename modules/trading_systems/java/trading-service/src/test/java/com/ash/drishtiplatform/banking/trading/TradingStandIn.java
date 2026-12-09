@@ -17,11 +17,11 @@ package com.ash.drishtiplatform.banking.trading;
 
 import com.ash.drishtiplatform.framework.bicompute.rows.InlinePivot;
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.api.kernel.api.module.InlineFigures;
-import com.ash.drishtiplatform.api.kernel.api.services.Kernel;
-import com.ash.drishtiplatform.api.kernel.api.services.Kernel.Refused;
-import com.ash.drishtiplatform.api.kernel.api.module.PersonCache;
-import com.ash.drishtiplatform.api.kernel.api.pivot.Viewer;
+import com.ash.drishtiplatform.api.kernel.module.InlineFigures;
+import com.ash.drishtiplatform.api.kernel.services.Kernel;
+import com.ash.drishtiplatform.api.kernel.services.Kernel.Refused;
+import com.ash.drishtiplatform.api.kernel.module.PersonCache;
+import com.ash.drishtiplatform.api.kernel.pivot.Viewer;
 import com.ash.drishtiplatform.framework.module.runtime.InlinePivotFigures;
 import com.ash.drishtiplatform.framework.module.runtime.KernelPersonCache;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -113,7 +113,7 @@ final class TradingStandIn implements Kernel {
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Person person() {
+    public com.ash.drishtiplatform.api.kernel.services.Person person() {
         Person p = current.get();
         if (p == null) {
             throw new IllegalStateException("a person is the person of a request: there is no request on this thread");
@@ -127,7 +127,7 @@ final class TradingStandIn implements Kernel {
     }
 
     /** One person of the stand-in on one date box (null: live), as the kernel's typed {@code Person}. */
-    private record Held(Person p, LocalDate day) implements com.ash.drishtiplatform.api.kernel.api.services.Person {
+    private record Held(Person p, LocalDate day) implements com.ash.drishtiplatform.api.kernel.services.Person {
         @Override
         public String user() {
             return p.user();
@@ -164,7 +164,7 @@ final class TradingStandIn implements Kernel {
         }
 
         @Override
-        public com.ash.drishtiplatform.api.kernel.api.services.Person onDate(LocalDate d) {
+        public com.ash.drishtiplatform.api.kernel.services.Person onDate(LocalDate d) {
             return new Held(p, d);
         }
 
@@ -173,23 +173,23 @@ final class TradingStandIn implements Kernel {
         }
     }
 
-    private Held held(com.ash.drishtiplatform.api.kernel.api.services.Person p, String what) {
+    private Held held(com.ash.drishtiplatform.api.kernel.services.Person p, String what) {
         Held h = (Held) p;
         asked.add(h.user() + " " + what + " " + h.dayText());
         return h;
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Records records() {
-        return new com.ash.drishtiplatform.api.kernel.api.services.Records() {
+    public com.ash.drishtiplatform.api.kernel.services.Records records() {
+        return new com.ash.drishtiplatform.api.kernel.services.Records() {
             @Override
-            public com.ash.drishtiplatform.api.kernel.api.services.SearchAnswer search(com.ash.drishtiplatform.api.kernel.api.services.Person p, String query) {
+            public com.ash.drishtiplatform.api.kernel.services.SearchAnswer search(com.ash.drishtiplatform.api.kernel.services.Person p, String query) {
                 Held h = held(p, "GET /search");
                 return Typed.search(wire(TradingStandIn.this.search(h.p(), h.dayText(), query)));
             }
 
             @Override
-            public java.util.Optional<com.ash.drishtiplatform.api.kernel.api.services.RawRecord> raw(com.ash.drishtiplatform.api.kernel.api.services.Person p,
+            public java.util.Optional<com.ash.drishtiplatform.api.kernel.services.RawRecord> raw(com.ash.drishtiplatform.api.kernel.services.Person p,
                     com.ash.drishtiplatform.api.EntityRef ref) {
                 Held h = held(p, "GET /entities/" + ref.kind() + "/raw");
                 try {
@@ -205,8 +205,8 @@ final class TradingStandIn implements Kernel {
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.BusinessDates dates() {
-        return new com.ash.drishtiplatform.api.kernel.api.services.BusinessDates() {
+    public com.ash.drishtiplatform.api.kernel.services.BusinessDates dates() {
+        return new com.ash.drishtiplatform.api.kernel.services.BusinessDates() {
             @Override
             public LocalDate current() {
                 return LocalDate.of(2026, 9, 30);
@@ -218,25 +218,25 @@ final class TradingStandIn implements Kernel {
             }
 
             @Override
-            public LocalDate selected(com.ash.drishtiplatform.api.kernel.api.services.Person p) {
+            public LocalDate selected(com.ash.drishtiplatform.api.kernel.services.Person p) {
                 Held h = held(p, "GET /business-date");
                 return h.day() == null ? current() : h.day();
             }
 
             @Override
-            public boolean live(com.ash.drishtiplatform.api.kernel.api.services.Person p) {
+            public boolean live(com.ash.drishtiplatform.api.kernel.services.Person p) {
                 return ((Held) p).day() == null;
             }
         };
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.PersonSettings settings() {
+    public com.ash.drishtiplatform.api.kernel.services.PersonSettings settings() {
         return p -> wire(held(p, "GET /me/settings").p().settings());
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.LiveQueries live() {
+    public com.ash.drishtiplatform.api.kernel.services.LiveQueries live() {
         return (p, query, limit) -> {
             Held h = held(p, "GET /live/query");
             return Typed.live(wire(liveQuery(h.p(), h.dayText(), query)));
@@ -244,16 +244,16 @@ final class TradingStandIn implements Kernel {
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Pivots pivots() {
-        return new com.ash.drishtiplatform.api.kernel.api.services.Pivots() {
+    public com.ash.drishtiplatform.api.kernel.services.Pivots pivots() {
+        return new com.ash.drishtiplatform.api.kernel.services.Pivots() {
             @Override
-            public com.ash.drishtiplatform.api.kernel.api.services.CellSet inline(com.ash.drishtiplatform.api.kernel.api.services.Person p,
-                    com.ash.drishtiplatform.api.kernel.api.services.InlineRequest request) {
+            public com.ash.drishtiplatform.api.kernel.services.CellSet inline(com.ash.drishtiplatform.api.kernel.services.Person p,
+                    com.ash.drishtiplatform.api.kernel.services.InlineRequest request) {
                 throw new UnsupportedOperationException("the stand-in answers figures only");
             }
 
             @Override
-            public InlineFigures.Figures figures(com.ash.drishtiplatform.api.kernel.api.services.Person p, List<InlineFigures.Field> fields, List<List<Object>> rows,
+            public InlineFigures.Figures figures(com.ash.drishtiplatform.api.kernel.services.Person p, List<InlineFigures.Field> fields, List<List<Object>> rows,
                     List<Map<String, Object>> values, String by, String across, Map<String, Object> top) {
                 Held h = held(p, "POST /pivot/inline");
                 return InlinePivotFigures.ask(b -> {          // the kernel's asking, over this stand-in's pivot engine
@@ -268,23 +268,23 @@ final class TradingStandIn implements Kernel {
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Lenses lenses() {
+    public com.ash.drishtiplatform.api.kernel.services.Lenses lenses() {
         return (lens, block) -> lensFile(lens).get(block) instanceof Map<?, ?> m ? wire(m) : Map.of();
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.History history() {
+    public com.ash.drishtiplatform.api.kernel.services.History history() {
         throw new UnsupportedOperationException("the trading landings read no history");
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Access access() {
+    public com.ash.drishtiplatform.api.kernel.services.Access access() {
         throw new UnsupportedOperationException("the stand-in holds no access doors");
     }
 
     @Override
-    public com.ash.drishtiplatform.api.kernel.api.services.Operations operations() {
-        return new com.ash.drishtiplatform.api.kernel.api.services.Operations() {
+    public com.ash.drishtiplatform.api.kernel.services.Operations operations() {
+        return new com.ash.drishtiplatform.api.kernel.services.Operations() {
             @Override
             public boolean available(String module) {
                 return "banking".equals(module);
@@ -301,37 +301,37 @@ final class TradingStandIn implements Kernel {
     /** The banking module's operations as this stand-in answers them (the engines' figures, shaped as the REST paths answer). */
     private final RiskFigures risk = new RiskFigures() {
         @Override
-        public Figures varScope(com.ash.drishtiplatform.api.kernel.api.services.Person p, Scope r) {
+        public Figures varScope(com.ash.drishtiplatform.api.kernel.services.Person p, Scope r) {
             Held h = held(p, "GET /risk/var/scope");
             return new Figures(wire(var(h.p(), "GET", "/scope", Map.of("scope", r.scope()), null)));
         }
 
         @Override
-        public Figures varContributions(com.ash.drishtiplatform.api.kernel.api.services.Person p, Contributions r) {
+        public Figures varContributions(com.ash.drishtiplatform.api.kernel.services.Person p, Contributions r) {
             Held h = held(p, "GET /risk/var/scope/contributions");
             return new Figures(wire(var(h.p(), "GET", "/scope/contributions", Map.of("scope", r.scope(), "by", r.by()), null)));
         }
 
         @Override
-        public Figures varOfficial(com.ash.drishtiplatform.api.kernel.api.services.Person p, Official r) {
+        public Figures varOfficial(com.ash.drishtiplatform.api.kernel.services.Person p, Official r) {
             Held h = held(p, "GET /risk/var/official");
             return new Figures(wire(var(h.p(), "GET", "/official", Map.of("asOf", h.dayText()), null)));
         }
 
         @Override
-        public Figures varHistory(com.ash.drishtiplatform.api.kernel.api.services.Person p, Scope r) {
+        public Figures varHistory(com.ash.drishtiplatform.api.kernel.services.Person p, Scope r) {
             Held h = held(p, "GET /risk/var/scope/history");
             return new Figures(wire(var(h.p(), "GET", "/scope/history", Map.of("scope", r.scope()), null)));
         }
 
         @Override
-        public Figures varWhatIf(com.ash.drishtiplatform.api.kernel.api.services.Person p, Body r) {
+        public Figures varWhatIf(com.ash.drishtiplatform.api.kernel.services.Person p, Body r) {
             Held h = held(p, "POST /risk/var/what-if");
             return new Figures(wire(var(h.p(), "POST", "/what-if", Map.of(), wire(r.body()))));
         }
 
         @Override
-        public Figures exposurePreDeal(com.ash.drishtiplatform.api.kernel.api.services.Person p, Body r) {
+        public Figures exposurePreDeal(com.ash.drishtiplatform.api.kernel.services.Person p, Body r) {
             held(p, "POST /risk/exposure/predeal");
             return new Figures(wire(exposure("POST", "/predeal", Map.of(), wire(r.body()))));
         }
@@ -653,36 +653,36 @@ final class TradingStandIn implements Kernel {
             return o instanceof Number n ? n.longValue() : 0;
         }
 
-        static com.ash.drishtiplatform.api.kernel.api.services.SearchAnswer search(Map<String, Object> a) {
-            List<com.ash.drishtiplatform.api.kernel.api.services.SearchAnswer.Row> rows = new ArrayList<>();
+        static com.ash.drishtiplatform.api.kernel.services.SearchAnswer search(Map<String, Object> a) {
+            List<com.ash.drishtiplatform.api.kernel.services.SearchAnswer.Row> rows = new ArrayList<>();
             for (Map<String, Object> r : list(a.get("rows"))) {
-                rows.add(new com.ash.drishtiplatform.api.kernel.api.services.SearchAnswer.Row(ref(r.get("ref")), (String) r.get("title"), map(r.get("values"))));
+                rows.add(new com.ash.drishtiplatform.api.kernel.services.SearchAnswer.Row(ref(r.get("ref")), (String) r.get("title"), map(r.get("values"))));
             }
-            return new com.ash.drishtiplatform.api.kernel.api.services.SearchAnswer("", String.valueOf(a.get("kind")), "", "", "", false, 0, List.of(), Map.of(),
+            return new com.ash.drishtiplatform.api.kernel.services.SearchAnswer("", String.valueOf(a.get("kind")), "", "", "", false, 0, List.of(), Map.of(),
                     num(a.get("scanned")), num(a.get("matched")), Boolean.TRUE.equals(a.get("partial")), List.of(), 0,
                     null, a.get("noData") instanceof Map<?, ?> ? map(a.get("noData")) : null, rows, null);
         }
 
-        static com.ash.drishtiplatform.api.kernel.api.services.RawRecord raw(Map<String, Object> a) {
+        static com.ash.drishtiplatform.api.kernel.services.RawRecord raw(Map<String, Object> a) {
             Object day = map(a.get("provenance")).get("businessDate");
             com.ash.drishtiplatform.api.Provenance prov = new com.ash.drishtiplatform.api.Provenance("stand-in", 0, java.time.Instant.EPOCH, false,
                     day == null ? null : LocalDate.parse(String.valueOf(day)));
-            return new com.ash.drishtiplatform.api.kernel.api.services.RawRecord(ref(a.get("ref")), prov, com.ash.drishtiplatform.api.DataNode.of(a.get("data")));
+            return new com.ash.drishtiplatform.api.kernel.services.RawRecord(ref(a.get("ref")), prov, com.ash.drishtiplatform.api.DataNode.of(a.get("data")));
         }
 
-        static com.ash.drishtiplatform.api.kernel.api.services.LivePage live(Map<String, Object> a) {
-            return new com.ash.drishtiplatform.api.kernel.api.services.LivePage(map(a.get("set")), Boolean.TRUE.equals(a.get("live")), (int) num(a.get("total")),
+        static com.ash.drishtiplatform.api.kernel.services.LivePage live(Map<String, Object> a) {
+            return new com.ash.drishtiplatform.api.kernel.services.LivePage(map(a.get("set")), Boolean.TRUE.equals(a.get("live")), (int) num(a.get("total")),
                     num(a.get("seq")), (int) num(a.get("offset")), list(a.get("rows")), map(a.get("search")), null);
         }
 
-        static com.ash.drishtiplatform.api.kernel.api.services.Series series(String kind, String id, Map<String, Object> a) {
-            List<com.ash.drishtiplatform.api.kernel.api.services.Series.Point> pts = new ArrayList<>();
+        static com.ash.drishtiplatform.api.kernel.services.Series series(String kind, String id, Map<String, Object> a) {
+            List<com.ash.drishtiplatform.api.kernel.services.Series.Point> pts = new ArrayList<>();
             for (Map<String, Object> p : list(a.get("points"))) {
-                pts.add(new com.ash.drishtiplatform.api.kernel.api.services.Series.Point(LocalDate.parse(String.valueOf(p.get("date"))), p.get("value"),
+                pts.add(new com.ash.drishtiplatform.api.kernel.services.Series.Point(LocalDate.parse(String.valueOf(p.get("date"))), p.get("value"),
                         p.get("dataDate") == null ? null : LocalDate.parse(String.valueOf(p.get("dataDate"))), (String) p.get("source"),
                         p.get("generation") == null ? null : num(p.get("generation"))));
             }
-            return new com.ash.drishtiplatform.api.kernel.api.services.Series(com.ash.drishtiplatform.api.EntityRef.of(kind, id), String.valueOf(a.get("path")),
+            return new com.ash.drishtiplatform.api.kernel.services.Series(com.ash.drishtiplatform.api.EntityRef.of(kind, id), String.valueOf(a.get("path")),
                     (String) a.get("label"), pts, !Boolean.FALSE.equals(a.get("dated")));
         }
     }

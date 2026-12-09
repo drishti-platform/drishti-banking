@@ -57,7 +57,7 @@ class BankingReachTest {
                         while (m.find()) {
                             String pkg = "com.ash.drishtiplatform.framework." + m.group(1);
                             // the kernel API (drishti-kernel-api and drishti-api: ModuleClassLoader.KERNEL_API) is every module's to use
-                            if (!pkg.startsWith("com.ash.drishtiplatform.api.kernel.api") && !pkg.equals("com.ash.drishtiplatform.api") && !pkg.startsWith("com.ash.drishtiplatform.api.")
+                            if (!pkg.startsWith("com.ash.drishtiplatform.api.kernel") && !pkg.equals("com.ash.drishtiplatform.api") && !pkg.startsWith("com.ash.drishtiplatform.api.")
                                     && !pkg.startsWith("com.ash.drishtiplatform.banking")) {
                                 reached.add(pkg);
                             }

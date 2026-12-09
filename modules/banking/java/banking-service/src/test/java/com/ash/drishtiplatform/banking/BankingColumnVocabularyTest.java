@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.api.kernel.api.vocabulary.DomainVocabulary;
+import com.ash.drishtiplatform.api.kernel.vocabulary.DomainVocabulary;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 

@@ -23,7 +23,7 @@ import com.ash.drishtiplatform.framework.flight.FlightRequest;
 import com.ash.drishtiplatform.framework.server.flight.FlightBackends;
 import com.ash.drishtiplatform.framework.server.flight.FlightForm;
 import com.ash.drishtiplatform.framework.server.flight.FlightNodes;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;

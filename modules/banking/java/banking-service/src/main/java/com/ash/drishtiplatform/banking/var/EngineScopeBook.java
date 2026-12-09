@@ -17,9 +17,9 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineAnswer;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineColumn;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineTable;
+import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import com.ash.drishtiplatform.api.kernel.services.EngineColumn;
+import com.ash.drishtiplatform.api.kernel.services.EngineTable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;

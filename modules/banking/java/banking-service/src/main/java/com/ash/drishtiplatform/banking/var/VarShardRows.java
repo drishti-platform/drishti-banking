@@ -25,7 +25,7 @@ import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.compute.vector.ShardedVectors;
 import com.ash.drishtiplatform.framework.net.transport.PeerHttp;
 import com.ash.drishtiplatform.framework.server.net.NetCaller;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -88,7 +88,7 @@ final class VarShardRows {
     private final ExecutorService ask;
     private final VarShards shards;
 
-    VarShardRows(VarShards shards, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    VarShardRows(VarShards shards, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.ask = executors.perTask("var-shard");
         this.shards = shards;
     }

@@ -76,7 +76,7 @@ final class VarShardBooks {
     /** Shard books load on a pool of their own ({@code drishti.var.load-threads} workers, 2.9.7): never the common pool. */
     private final java.util.concurrent.ForkJoinPool loads;
 
-    VarShardBooks(VarLoader loader, VarProperties props, ParallelSums sums, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    VarShardBooks(VarLoader loader, VarProperties props, ParallelSums sums, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.loader = loader;
         this.props = props;
         this.sums = sums;

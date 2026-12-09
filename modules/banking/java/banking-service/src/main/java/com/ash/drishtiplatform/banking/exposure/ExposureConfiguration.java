@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.exposure;
 
-import com.ash.drishtiplatform.api.kernel.api.view.ViewAugmenter;
+import com.ash.drishtiplatform.api.kernel.view.ViewAugmenter;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
 import com.ash.drishtiplatform.framework.identity.AuditLog;
 import com.ash.drishtiplatform.framework.identity.content.ContentStore;
@@ -45,7 +45,7 @@ public class ExposureConfiguration {
     ExposureService exposureService(ExposureProperties props, SourceRouter router, Entitlements entitlements, ContentStore store,
             ObjectProvider<AuditLog> audit, ObjectProvider<com.ash.drishtiplatform.banking.var.VarProperties> varProps,
             ObjectProvider<com.ash.drishtiplatform.framework.packs.PackRegistry> packs, ObjectProvider<com.ash.drishtiplatform.framework.server.disk.DiskBudget> disk,
-            ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, executors).start().budget(disk.getIfAvailable()));
         com.ash.drishtiplatform.banking.var.VarProperties vp = varProps.getIfAvailable();
         if (vp != null) {                                               // the hierarchies VaR builds (2.9.5): the same nodes here
@@ -96,13 +96,13 @@ public class ExposureConfiguration {
 
     /** Explain an exposure figure (kind exposure, the one Explain of THIN_CONSOLE_DESIGN.md section 8.3). */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.explain.Explainer exposureNumberExplainer(ExposureViews views) {
+    com.ash.drishtiplatform.api.kernel.explain.Explainer exposureNumberExplainer(ExposureViews views) {
         return new ExposureNumberExplainer(views);
     }
 
     /** Explain a pre-deal check (kind predeal: the decision, the limit's use, headroom and buckets; EXPOSURE_GUIDE.md section 18.9). */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.explain.Explainer exposurePreDealExplainer(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits) {
+    com.ash.drishtiplatform.api.kernel.explain.Explainer exposurePreDealExplainer(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits) {
         return new ExposurePreDealExplainer(new ExposurePreDeal(svc, new ExposureWhatIf(svc), limits));
     }
 
@@ -116,7 +116,7 @@ public class ExposureConfiguration {
     @Bean(destroyMethod = "close")
     ExposureOfficial exposureOfficial(ExposureService svc, ExposureProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.source.SourceRegistry> sources, ObjectProvider<ExposureEnginePath> enginePath,
-            ObjectProvider<com.ash.drishtiplatform.api.kernel.api.services.Engines> engines, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         var off = props.official();                                      // a folder or s3://, Delta (the default) or Iceberg (2.9.5)
         ExposureOfficial o = new ExposureOfficial(svc, new ExposurePublisher(com.ash.drishtiplatform.banking.official.OfficialSink.of(off.format(),
                 off.root(), off.storage(), off.retentionYears(),

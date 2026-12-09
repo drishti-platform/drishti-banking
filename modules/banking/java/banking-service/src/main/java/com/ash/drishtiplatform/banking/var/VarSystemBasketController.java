@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.List;

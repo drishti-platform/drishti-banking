@@ -15,10 +15,10 @@
  */
 package com.ash.drishtiplatform.banking.exposure;
 
-import com.ash.drishtiplatform.api.kernel.api.explain.ExplainRequest;
-import com.ash.drishtiplatform.api.kernel.api.explain.Explainer;
-import com.ash.drishtiplatform.api.kernel.api.explain.Explanation;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.explain.ExplainRequest;
+import com.ash.drishtiplatform.api.kernel.explain.Explainer;
+import com.ash.drishtiplatform.api.kernel.explain.Explanation;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;

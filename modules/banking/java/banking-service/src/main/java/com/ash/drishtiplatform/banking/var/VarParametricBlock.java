@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.Map;

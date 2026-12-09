@@ -19,11 +19,11 @@ import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
-import com.ash.drishtiplatform.api.kernel.api.pivot.PivotView;
-import com.ash.drishtiplatform.api.kernel.api.pivot.Viewer;
+import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
+import com.ash.drishtiplatform.api.kernel.pivot.Viewer;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;

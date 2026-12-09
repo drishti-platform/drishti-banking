@@ -15,9 +15,9 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
-import com.ash.drishtiplatform.api.kernel.api.home.HomeData;
-import com.ash.drishtiplatform.api.kernel.api.home.MeasureSource;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
+import com.ash.drishtiplatform.api.kernel.home.HomeData;
+import com.ash.drishtiplatform.api.kernel.home.MeasureSource;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -231,7 +231,7 @@ final class VarHomeMeasures implements MeasureSource {
         if (rows.isEmpty()) {
             return OptionalDouble.empty();
         }
-        double near = com.ash.drishtiplatform.api.kernel.api.home.HomeFigures.USE_WARN, at = com.ash.drishtiplatform.api.kernel.api.home.HomeFigures.USE_BAD;
+        double near = com.ash.drishtiplatform.api.kernel.home.HomeFigures.USE_WARN, at = com.ash.drishtiplatform.api.kernel.home.HomeFigures.USE_BAD;
         return switch (measure.endsWith("_NEAR") ? "near" : measure.endsWith("_AT") ? "at" : "all") {
             case "near" -> OptionalDouble.of(rows.stream().filter(r -> r.limit() != null && r.limit() > 0 && r.value() / r.limit() >= near).count());
             case "at" -> OptionalDouble.of(rows.stream().filter(r -> r.limit() != null && r.limit() > 0 && r.value() / r.limit() >= at).count());

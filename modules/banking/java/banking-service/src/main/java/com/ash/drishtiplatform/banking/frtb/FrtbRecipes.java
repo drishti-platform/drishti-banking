@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
 import com.ash.drishtiplatform.banking.compute.frtb.Sbm;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import java.io.IOException;

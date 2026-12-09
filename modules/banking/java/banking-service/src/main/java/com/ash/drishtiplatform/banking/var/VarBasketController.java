@@ -23,7 +23,7 @@ import com.ash.drishtiplatform.banking.compute.var.ScopeExpr;
 import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
 import com.ash.drishtiplatform.framework.server.dist.ExportDoc;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

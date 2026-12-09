@@ -15,8 +15,8 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.shard.ShardGather;
-import com.ash.drishtiplatform.api.kernel.api.shard.ShardedMeasure;
+import com.ash.drishtiplatform.api.kernel.shard.ShardGather;
+import com.ash.drishtiplatform.api.kernel.shard.ShardedMeasure;
 import java.util.List;
 
 /**

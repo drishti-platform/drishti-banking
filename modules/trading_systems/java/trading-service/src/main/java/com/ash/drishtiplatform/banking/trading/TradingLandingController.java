@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.trading;
 
-import com.ash.drishtiplatform.api.kernel.api.services.Kernel.Refused;
+import com.ash.drishtiplatform.api.kernel.services.Kernel.Refused;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;

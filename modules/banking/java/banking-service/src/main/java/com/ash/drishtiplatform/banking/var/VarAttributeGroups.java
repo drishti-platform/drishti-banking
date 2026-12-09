@@ -23,7 +23,7 @@ import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;

@@ -20,7 +20,7 @@ import static com.ash.drishtiplatform.framework.server.explain.ExplainPanels.ris
 import static com.ash.drishtiplatform.framework.server.explain.ExplainPanels.row;
 
 import com.ash.drishtiplatform.framework.server.explain.ExplainPanels;
-import com.ash.drishtiplatform.api.kernel.api.explain.Explanation;
+import com.ash.drishtiplatform.api.kernel.explain.Explanation;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;

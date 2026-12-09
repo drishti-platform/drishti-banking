@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.banking.compute.var.VarCalc;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -74,9 +74,9 @@ final class VarMatrix {
     private final VarViews views;
     private final VarMatrixLake lake;
     private final int maxDays;
-    private final com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors;
+    private final com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors;
 
-    VarMatrix(VarService svc, VarViews views, VarMatrixLake lake, int maxDays, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    VarMatrix(VarService svc, VarViews views, VarMatrixLake lake, int maxDays, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.executors = executors;
         this.svc = svc;
         this.views = views;

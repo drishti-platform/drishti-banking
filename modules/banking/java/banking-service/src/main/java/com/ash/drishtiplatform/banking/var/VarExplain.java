@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.banking.compute.var.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.banking.var.VarExplainMath.Op;
 import com.ash.drishtiplatform.banking.var.VarExplainMath.State;
 import com.ash.drishtiplatform.banking.var.VarExplainMath.Step;

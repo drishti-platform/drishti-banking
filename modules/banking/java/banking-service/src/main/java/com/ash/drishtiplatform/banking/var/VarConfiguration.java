@@ -63,7 +63,7 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.server.disk.DiskBudget> disk, VarReadProperties reads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
-            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
@@ -141,8 +141,8 @@ public class VarConfiguration {
      * promote (its rows sit under (Blank) at that level), "var LL LIMIT_LETTER scenario-pv" to the words and the fix (DRS-5211, a warning).
      */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.health.HealthFigures hierarchyWarningsHealth() {
-        return new com.ash.drishtiplatform.api.kernel.api.health.HealthFigures() {
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures hierarchyWarningsHealth() {
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
             @Override
             public String key() {
                 return "hierarchyWarnings";
@@ -157,8 +157,8 @@ public class VarConfiguration {
 
     /** {@code /api/v1/health}'s {@code varMaturedWarnings}: per open date, the matured records excluded and the matured trades inside live positions. */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.health.HealthFigures varMaturedHealth(VarService svc) {
-        return new com.ash.drishtiplatform.api.kernel.api.health.HealthFigures() {
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures varMaturedHealth(VarService svc) {
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
             @Override
             public String key() {
                 return "varMaturedWarnings";
@@ -233,7 +233,7 @@ public class VarConfiguration {
 
     /** Explain a VaR figure (kind var, the one Explain of THIN_CONSOLE_DESIGN.md section 8.3): formula, inputs and lineage, why it moved, workbook. */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.explain.Explainer varNumberExplainer(VarService svc, VarViews views, VarExplain explain,
+    com.ash.drishtiplatform.api.kernel.explain.Explainer varNumberExplainer(VarService svc, VarViews views, VarExplain explain,
             ObjectProvider<VarEnginePath> engine) {
         return new VarNumberExplainer(svc, views, explain).engine(engine.getIfAvailable());   // i9a step 10: the engine's on var.route=engine
     }
@@ -254,8 +254,8 @@ public class VarConfiguration {
     @Bean(destroyMethod = "close")
     VarOfficial varOfficial(VarService svc, VarViews views, VarProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.source.SourceRegistry> sources,
-            ObjectProvider<com.ash.drishtiplatform.api.kernel.api.services.Engines> engines, ObjectProvider<VarEnginePath> enginePath,
-            com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines, ObjectProvider<VarEnginePath> enginePath,
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         var off = props.official();                                      // a folder or s3://, Delta (the default) or Iceberg (2.9.5)
         VarOfficial o = new VarOfficial(svc, views, new VarPublisher(com.ash.drishtiplatform.banking.official.OfficialSink.of(off.format(), off.root(),
                 off.storage(), off.retentionYears(),
@@ -298,7 +298,7 @@ public class VarConfiguration {
     @Bean
     Object varPvStreamSinks(VarService svc, VarOfficial official, VarProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<PackRegistry> packs, com.ash.drishtiplatform.framework.engine.source.SourceRegistry registry, com.ash.drishtiplatform.framework.common.Scope scope,
-            com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         VarPvStreamPlugin.executors(executors);
         java.util.function.Function<Map<String, String>, VarPvStream> sink = settings -> {
             String root = pvLake(settings.get("lake"));
@@ -364,7 +364,7 @@ public class VarConfiguration {
 
     /** A trade page's Risk links: its P&L vector and its VaR. */
     @Bean
-    com.ash.drishtiplatform.api.kernel.api.view.ViewAugmenter varTradeLinks(VarFigures f) {
+    com.ash.drishtiplatform.api.kernel.view.ViewAugmenter varTradeLinks(VarFigures f) {
         return new VarTradeLinks(f.service());
     }
 
@@ -399,7 +399,7 @@ public class VarConfiguration {
                 official.then(() -> openPrevious(svc));
             }
         } else if (previous) {
-            e.getApplicationContext().getBean(com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors.class).perTask("var-previous").execute(() -> openPrevious(svc));
+            e.getApplicationContext().getBean(com.ash.drishtiplatform.api.kernel.services.ModuleExecutors.class).perTask("var-previous").execute(() -> openPrevious(svc));
         }
     }
 

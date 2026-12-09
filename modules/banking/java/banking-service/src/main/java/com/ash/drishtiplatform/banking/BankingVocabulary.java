@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking;
 
-import com.ash.drishtiplatform.api.kernel.api.vocabulary.DomainVocabulary;
+import com.ash.drishtiplatform.api.kernel.vocabulary.DomainVocabulary;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;

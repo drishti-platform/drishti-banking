@@ -23,9 +23,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineAnswer;
-import com.ash.drishtiplatform.api.kernel.api.services.Engines;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
+import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import com.ash.drishtiplatform.api.kernel.services.Engines;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
@@ -124,7 +124,7 @@ class ExposureEngineDateTest {
         Engines engines = mock(Engines.class);
         when(engines.running("ccr")).thenReturn(true);
         when(engines.ask(org.mockito.ArgumentMatchers.<Principal>any(), eq("ccr"), any(), any(), any(), any()))
-                .thenThrow(new com.ash.drishtiplatform.api.kernel.api.services.Kernel.Refused(503, "RSK-3101", "the scope names nothing the date holds"));
+                .thenThrow(new com.ash.drishtiplatform.api.kernel.services.Kernel.Refused(503, "RSK-3101", "the scope names nothing the date holds"));
         ExposureEnginePath path = new ExposureEnginePath(provider(engines), new org.springframework.mock.env.MockEnvironment(), provider(es),
                 provider(mock(ExposureViews.class)));
         assertThatThrownBy(() -> path.figures(null, "CPTY:ZZ-NOWHERE", null))

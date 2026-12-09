@@ -407,7 +407,7 @@ class ExposureApiTest {
                 new com.ash.drishtiplatform.api.Provenance("ccr-lake", 1, java.time.Instant.now(), false, ExposureLakeFixture.DAY));
         com.ash.drishtiplatform.api.EntityDocument[] seen = new com.ash.drishtiplatform.api.EntityDocument[1];
         com.ash.drishtiplatform.framework.server.net.NetCaller.with(new com.ash.drishtiplatform.framework.server.net.NetCaller.Caller(
-                new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk")), null, "t"),
+                new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk")), null, "t"),
                 () -> seen[0] = figures.augment(stored, com.ash.drishtiplatform.api.AsOf.of(ExposureLakeFixture.DAY)));
         JsonNode f = json.readTree(json.writeValueAsString(seen[0].data().unwrap())).get(ExposureFigures.FIELD);
         assertThat(f.get("STATUS").asText()).isEqualTo("no-paths");
@@ -415,7 +415,7 @@ class ExposureApiTest {
         com.ash.drishtiplatform.api.EntityDocument x = new com.ash.drishtiplatform.api.EntityDocument(com.ash.drishtiplatform.api.EntityRef.of("netting-set", "NS-X"),
                 com.ash.drishtiplatform.api.DataNode.of(java.util.Map.of("NETTING_SET_ID", "NS-X")), stored.provenance());
         com.ash.drishtiplatform.framework.server.net.NetCaller.with(new com.ash.drishtiplatform.framework.server.net.NetCaller.Caller(
-                new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk")), null, "t"),
+                new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk")), null, "t"),
                 () -> seen[0] = figures.augment(x, com.ash.drishtiplatform.api.AsOf.of(ExposureLakeFixture.DAY)));
         JsonNode fx = json.readTree(json.writeValueAsString(seen[0].data().unwrap())).get(ExposureFigures.FIELD);
         assertThat(fx.get("STATUS").asText()).isEqualTo("ok");

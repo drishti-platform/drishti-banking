@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.banking.compute.var.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

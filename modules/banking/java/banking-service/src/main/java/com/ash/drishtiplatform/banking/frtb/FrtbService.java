@@ -26,7 +26,7 @@ import com.ash.drishtiplatform.banking.compute.frtb.FrtbExamples;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbInput;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbParams;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.banking.var.VarService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

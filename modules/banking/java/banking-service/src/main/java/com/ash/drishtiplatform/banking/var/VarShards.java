@@ -25,7 +25,7 @@ import com.ash.drishtiplatform.framework.compute.shard.ShardMap;
 import com.ash.drishtiplatform.framework.compute.shard.ShardOwners;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.compute.vector.ParallelSums;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.framework.server.shard.ShardMembership;
 import com.ash.drishtiplatform.framework.server.shard.ShardPeers;
 import java.time.Instant;
@@ -94,11 +94,11 @@ final class VarShards implements AutoCloseable {
     /** When each date was last seen open on any member (epoch ms): a date stays in use for {@code release-after} after that. */
     private final Map<LocalDate, Long> lastOpen = new java.util.concurrent.ConcurrentHashMap<>();
     private volatile java.util.concurrent.Future<?> loop;
-    private final com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors;
+    private final com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors;
     private final java.util.concurrent.locks.ReentrantLock tickLock = new java.util.concurrent.locks.ReentrantLock();
 
     VarShards(VarProperties props, VarShardingProperties own, Supplier<VarSharding> settings, VarLoader loader, ShardPeers peers,
-            VarAccess access, ParallelSums sums, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            VarAccess access, ParallelSums sums, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.executors = executors;
         this.own = own;
         this.hotDates = props.hotDates();

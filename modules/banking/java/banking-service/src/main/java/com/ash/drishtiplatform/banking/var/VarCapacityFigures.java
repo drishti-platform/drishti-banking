@@ -15,8 +15,8 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.capacity.CapacityFigures;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.capacity.CapacityFigures;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.util.List;
 import java.util.Map;
 import java.util.LinkedHashMap;

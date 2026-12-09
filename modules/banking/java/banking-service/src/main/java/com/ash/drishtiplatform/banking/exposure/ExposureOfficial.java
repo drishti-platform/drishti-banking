@@ -68,7 +68,7 @@ final class ExposureOfficial implements AutoCloseable {
         this.published = r == null ? () -> { } : r;
     }
 
-    ExposureOfficial(ExposureService svc, ExposurePublisher publisher, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    ExposureOfficial(ExposureService svc, ExposurePublisher publisher, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.runner = executors.pool("exposure-official", 1);
         this.svc = svc;
         this.publisher = publisher;

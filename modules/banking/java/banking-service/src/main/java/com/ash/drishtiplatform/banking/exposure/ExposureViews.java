@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;

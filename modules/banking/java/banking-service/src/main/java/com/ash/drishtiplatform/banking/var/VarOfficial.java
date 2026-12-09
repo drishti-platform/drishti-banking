@@ -77,7 +77,7 @@ final class VarOfficial implements AutoCloseable {
         this.published = r == null ? kind -> { } : r;
     }
 
-    VarOfficial(VarService svc, VarViews views, VarPublisher publisher, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    VarOfficial(VarService svc, VarViews views, VarPublisher publisher, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.runner = executors.pool("var-official", 1);
         this.svc = svc;
         this.views = views;

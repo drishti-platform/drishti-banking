@@ -24,7 +24,7 @@ import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureScopes;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.identity.AuditLog;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -115,10 +115,10 @@ final class ExposureService implements AutoCloseable {
     private final com.ash.drishtiplatform.tools.concurrent.SingleFlight<String> pathLoads = new com.ash.drishtiplatform.tools.concurrent.SingleFlight<>();
     /** The dates' loads (2.9.7): {@code drishti.ccr.exposure.load-threads} workers of their own, never the common pool. */
     private final java.util.concurrent.ForkJoinPool loads;
-    private final com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors;
+    private final com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors;
 
     ExposureService(ExposureProperties props, ExposureLoader loader, ExposureAccess access, ExposureOfficialStore official, AuditLog audit,
-            com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.executors = executors;
         this.props = props;
         this.loader = loader;

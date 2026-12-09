@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.pivot.CellKey;
+import com.ash.drishtiplatform.api.kernel.pivot.CellKey;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;

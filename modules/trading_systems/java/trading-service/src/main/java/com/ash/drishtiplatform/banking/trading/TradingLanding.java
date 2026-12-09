@@ -15,22 +15,22 @@
  */
 package com.ash.drishtiplatform.banking.trading;
 
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.day;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.get;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.list;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.map;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.masked;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.num;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.round;
-import static com.ash.drishtiplatform.api.kernel.api.module.Answers.str;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.day;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.get;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.list;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.map;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.masked;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.num;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.round;
+import static com.ash.drishtiplatform.api.kernel.module.Answers.str;
 
-import com.ash.drishtiplatform.api.kernel.api.module.InlineFigures;
-import com.ash.drishtiplatform.api.kernel.api.module.InlineFigures.Field;
-import com.ash.drishtiplatform.api.kernel.api.module.InlineFigures.Figures;
-import com.ash.drishtiplatform.api.kernel.api.services.Kernel;
-import com.ash.drishtiplatform.api.kernel.api.services.Kernel.Refused;
-import com.ash.drishtiplatform.api.kernel.api.services.Person;
-import com.ash.drishtiplatform.api.kernel.api.module.PersonCache;
+import com.ash.drishtiplatform.api.kernel.module.InlineFigures;
+import com.ash.drishtiplatform.api.kernel.module.InlineFigures.Field;
+import com.ash.drishtiplatform.api.kernel.module.InlineFigures.Figures;
+import com.ash.drishtiplatform.api.kernel.services.Kernel;
+import com.ash.drishtiplatform.api.kernel.services.Kernel.Refused;
+import com.ash.drishtiplatform.api.kernel.services.Person;
+import com.ash.drishtiplatform.api.kernel.module.PersonCache;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -95,7 +95,7 @@ public class TradingLanding {
     private final PersonCache<Object> cache;
     private final ExecutorService pool;
 
-    public TradingLanding(Kernel kernel, Environment env, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    public TradingLanding(Kernel kernel, Environment env, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.kernel = kernel;
         this.pool = executors.perTask("trading-landing");
         this.risk = kernel.operations().of("banking", RiskFigures.class);

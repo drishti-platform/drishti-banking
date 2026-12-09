@@ -23,7 +23,7 @@ import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbCompare;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundTemplate;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.time.LocalDate;

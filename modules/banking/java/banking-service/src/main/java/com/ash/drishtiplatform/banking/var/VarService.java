@@ -26,7 +26,7 @@ import com.ash.drishtiplatform.banking.compute.var.VarCalc;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.compute.vector.ParallelSums;
 import com.ash.drishtiplatform.framework.identity.AuditLog;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -103,7 +103,7 @@ public final class VarService implements AutoCloseable {
      * thread, so a USD answer never waits for them; a request in a currency not built yet builds it on first ask, as before.
      */
     private final java.util.concurrent.ExecutorService ahead;
-    private final com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors;
+    private final com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors;
     /** The dates (and versions) whose listed currencies were queued, and what building each did ({@code <date>|<CCY>}: a sentence). */
     private final java.util.Set<String> aheadQueued = ConcurrentHashMap.newKeySet();
     private final Map<String, String> aheadState = new java.util.concurrent.ConcurrentSkipListMap<>();
@@ -137,7 +137,7 @@ public final class VarService implements AutoCloseable {
     private final java.util.concurrent.ForkJoinPool loads;
 
     VarService(VarProperties props, VarLoader loader, VarAccess access, VarSaved saved, VarOfficialStore official, AuditLog audit, ParallelSums sums,
-            com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.executors = executors;
         this.ahead = executors.pool("var-currencies", 1);
         this.props = props;

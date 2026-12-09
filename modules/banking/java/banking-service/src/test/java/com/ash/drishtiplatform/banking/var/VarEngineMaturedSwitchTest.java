@@ -17,9 +17,9 @@ package com.ash.drishtiplatform.banking.var;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.api.kernel.api.services.EngineAnswer;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineColumn;
-import com.ash.drishtiplatform.api.kernel.api.services.EngineTable;
+import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import com.ash.drishtiplatform.api.kernel.services.EngineColumn;
+import com.ash.drishtiplatform.api.kernel.services.EngineTable;
 import java.lang.reflect.Proxy;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;

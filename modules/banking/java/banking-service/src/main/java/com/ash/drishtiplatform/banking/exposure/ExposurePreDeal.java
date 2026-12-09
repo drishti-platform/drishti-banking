@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc;
 import com.ash.drishtiplatform.framework.common.Branding;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

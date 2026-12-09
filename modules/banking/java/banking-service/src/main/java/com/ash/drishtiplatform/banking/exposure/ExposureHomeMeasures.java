@@ -15,9 +15,9 @@
  */
 package com.ash.drishtiplatform.banking.exposure;
 
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
-import com.ash.drishtiplatform.api.kernel.api.home.HomeData;
-import com.ash.drishtiplatform.api.kernel.api.home.MeasureSource;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
+import com.ash.drishtiplatform.api.kernel.home.HomeData;
+import com.ash.drishtiplatform.api.kernel.home.MeasureSource;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;

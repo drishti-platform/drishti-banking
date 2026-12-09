@@ -27,7 +27,7 @@ import com.ash.drishtiplatform.banking.compute.simm.SimmInput;
 import com.ash.drishtiplatform.banking.compute.simm.SimmParams;
 import com.ash.drishtiplatform.banking.frtb.FrtbData;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.banking.var.VarService;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;

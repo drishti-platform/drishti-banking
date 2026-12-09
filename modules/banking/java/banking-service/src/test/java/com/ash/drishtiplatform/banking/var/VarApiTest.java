@@ -165,7 +165,7 @@ class VarApiTest {
     @Test
     @Order(2)
     void theHomeFactsSourceAnswersWhatTheApiAnswers() throws Exception {
-        com.ash.drishtiplatform.api.kernel.api.security.Principal rita = new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk"));
+        com.ash.drishtiplatform.api.kernel.security.Principal rita = new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk"));
         java.time.LocalDate day = VarLakeFixture.DAY;
         assertThat(facts.engine()).isEqualTo("var");
         JsonNode tree = plain(getJson("/api/v1/risk/var/tree", "", as("rita", "risk")));
@@ -187,7 +187,7 @@ class VarApiTest {
     @Test
     @Order(2)
     void theOperationsAnswerWhatTheRestPathsAnswer() throws Exception {
-        com.ash.drishtiplatform.api.kernel.api.services.Person rita = new com.ash.drishtiplatform.api.kernel.api.services.Person() {
+        com.ash.drishtiplatform.api.kernel.services.Person rita = new com.ash.drishtiplatform.api.kernel.services.Person() {
             public String user() { return "rita"; }
             public String display() { return ""; }
             public boolean admin() { return false; }
@@ -195,7 +195,7 @@ class VarApiTest {
             public String lens() { return ""; }
             public com.ash.drishtiplatform.api.AsOf asOf() { return com.ash.drishtiplatform.api.AsOf.of(VarLakeFixture.DAY); }
             public String key() { return "rita"; }
-            public com.ash.drishtiplatform.api.kernel.api.services.Person onDate(java.time.LocalDate day) { return this; }
+            public com.ash.drishtiplatform.api.kernel.services.Person onDate(java.time.LocalDate day) { return this; }
         };
         String auth = as("rita", "risk");
         String day = VarLakeFixture.DAY.toString();
@@ -553,7 +553,7 @@ class VarApiTest {
                 new com.ash.drishtiplatform.api.Provenance("var-positions", 1, java.time.Instant.now(), false, VarLakeFixture.DAY));
         com.ash.drishtiplatform.api.EntityDocument[] seen = new com.ash.drishtiplatform.api.EntityDocument[1];
         com.ash.drishtiplatform.framework.server.net.NetCaller.with(new com.ash.drishtiplatform.framework.server.net.NetCaller.Caller(
-                new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk")), null, "t"),
+                new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk")), null, "t"),
                 () -> seen[0] = figures.augment(stored, com.ash.drishtiplatform.api.AsOf.of(VarLakeFixture.DAY)));
         JsonNode f = json.readTree(json.writeValueAsString(seen[0].data().unwrap())).get(VarFigures.FIELD);
         assertThat(f.get("VAR").asDouble()).isEqualTo(1200);
@@ -563,7 +563,7 @@ class VarApiTest {
         assertThat(figures.augment(stored, com.ash.drishtiplatform.api.AsOf.of(VarLakeFixture.DAY)).data().get(VarFigures.FIELD).get("STATUS").asText())
                 .isEqualTo("unavailable");                                                  // outside a request: no viewer, no figures
         com.ash.drishtiplatform.framework.server.net.NetCaller.with(new com.ash.drishtiplatform.framework.server.net.NetCaller.Caller(
-                new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk")), null, "t"),
+                new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk")), null, "t"),
                 () -> seen[0] = figures.augment(new com.ash.drishtiplatform.api.EntityDocument(com.ash.drishtiplatform.api.EntityRef.of("system-basket", "PF-MIX"),
                         com.ash.drishtiplatform.api.DataNode.of(java.util.Map.of("PORTFOLIO_ID", "PF-MIX")), stored.provenance()), null));
         JsonNode pf = json.readTree(json.writeValueAsString(seen[0].data().unwrap())).get(VarFigures.FIELD);
@@ -576,7 +576,7 @@ class VarApiTest {
                         java.util.Map.of("BOOK", "BOOK-1", "PNL", 7, "TRADES", 3), java.util.Map.of("BOOK", "BOOK-2", "PNL", -2, "TRADES", 4)))),
                 stored.provenance());
         com.ash.drishtiplatform.framework.server.net.NetCaller.with(new com.ash.drishtiplatform.framework.server.net.NetCaller.Caller(
-                new com.ash.drishtiplatform.api.kernel.api.security.Principal("rita", List.of("risk")), null, "t"),
+                new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk")), null, "t"),
                 () -> seen[0] = figures.augment(le, com.ash.drishtiplatform.api.AsOf.of(VarLakeFixture.DAY)));
         JsonNode lf = json.readTree(json.writeValueAsString(seen[0].data().unwrap())).get(VarFigures.FIELD);
         assertThat(figures.augments("legal-entity")).isTrue();

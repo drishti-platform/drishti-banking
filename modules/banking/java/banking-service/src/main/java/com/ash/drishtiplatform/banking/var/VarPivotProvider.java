@@ -15,16 +15,16 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.pivot.AggregationPlan;
-import com.ash.drishtiplatform.api.kernel.api.pivot.CellKey;
-import com.ash.drishtiplatform.api.kernel.api.pivot.CellSet;
-import com.ash.drishtiplatform.api.kernel.api.pivot.Partials;
-import com.ash.drishtiplatform.api.kernel.api.pivot.PivotView;
+import com.ash.drishtiplatform.api.kernel.pivot.AggregationPlan;
+import com.ash.drishtiplatform.api.kernel.pivot.CellKey;
+import com.ash.drishtiplatform.api.kernel.pivot.CellSet;
+import com.ash.drishtiplatform.api.kernel.pivot.Partials;
+import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
 import com.ash.drishtiplatform.framework.bicompute.functions.Final;
-import com.ash.drishtiplatform.api.kernel.api.pivot.AggFunction;
-import com.ash.drishtiplatform.api.kernel.api.pivot.Kind;
-import com.ash.drishtiplatform.api.kernel.api.pivot.PivotProvider;
-import com.ash.drishtiplatform.api.kernel.api.pivot.Viewer;
+import com.ash.drishtiplatform.api.kernel.pivot.AggFunction;
+import com.ash.drishtiplatform.api.kernel.pivot.Kind;
+import com.ash.drishtiplatform.api.kernel.pivot.PivotProvider;
+import com.ash.drishtiplatform.api.kernel.pivot.Viewer;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
@@ -33,7 +33,7 @@ import com.ash.drishtiplatform.banking.compute.var.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -815,9 +815,9 @@ public final class VarPivotProvider implements PivotProvider {
         return new Rows(cols, rows, members.size(), "the cell's trades as the VaR engine holds them; open the cell's scope with VAR <scope>");
     }
 
-    private static Map<String, com.ash.drishtiplatform.api.kernel.api.pivot.Dim> dimsOf(CellKey key) {
-        Map<String, com.ash.drishtiplatform.api.kernel.api.pivot.Dim> m = new LinkedHashMap<>();
-        key.coords().keySet().forEach(d -> m.put(d, new com.ash.drishtiplatform.api.kernel.api.pivot.Dim(d, null)));
+    private static Map<String, com.ash.drishtiplatform.api.kernel.pivot.Dim> dimsOf(CellKey key) {
+        Map<String, com.ash.drishtiplatform.api.kernel.pivot.Dim> m = new LinkedHashMap<>();
+        key.coords().keySet().forEach(d -> m.put(d, new com.ash.drishtiplatform.api.kernel.pivot.Dim(d, null)));
         return m;
     }
 

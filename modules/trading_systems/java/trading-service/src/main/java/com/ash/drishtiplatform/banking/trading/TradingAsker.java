@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.trading;
 
-import com.ash.drishtiplatform.api.kernel.api.module.Asker;
+import com.ash.drishtiplatform.api.kernel.module.Asker;
 import java.util.Map;
 
 /** The trading landings' questions: the typed kernel services ({@link Asker}) and the banking module's six operations ({@link RiskFigures}). */
@@ -50,7 +50,7 @@ interface TradingAsker extends Asker {
     }
 
     @Override
-    TradingAsker as(com.ash.drishtiplatform.api.kernel.api.services.Person p);
+    TradingAsker as(com.ash.drishtiplatform.api.kernel.services.Person p);
 
     @Override
     default TradingAsker onDate(java.time.LocalDate day) {

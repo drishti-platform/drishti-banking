@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.api.kernel.api.home.HomeTable;
+import com.ash.drishtiplatform.api.kernel.home.HomeTable;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

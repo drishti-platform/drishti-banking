@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.trading;
 
-import com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors;
+import com.ash.drishtiplatform.api.kernel.services.ModuleExecutors;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ForkJoinPool;

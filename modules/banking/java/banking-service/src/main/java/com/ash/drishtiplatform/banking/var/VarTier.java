@@ -63,7 +63,7 @@ final class VarTier implements AutoCloseable {
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
     private final ScheduledExecutorService later;
 
-    VarTier(VarProperties.Tier settings, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    VarTier(VarProperties.Tier settings, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.settings = settings;
         this.later = executors.scheduler("var-tier");
         this.root = Path.of(settings.dir()).toAbsolutePath().normalize();

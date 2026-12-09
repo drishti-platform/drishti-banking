@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.api.pivot.PivotView;
+import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
@@ -24,7 +24,7 @@ import com.ash.drishtiplatform.banking.compute.var.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;

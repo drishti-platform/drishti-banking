@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.EntityHit;
 import com.ash.drishtiplatform.api.EntityRef;
 import com.ash.drishtiplatform.api.Provenance;
-import com.ash.drishtiplatform.api.kernel.api.data.KindProvider;
+import com.ash.drishtiplatform.api.kernel.data.KindProvider;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;

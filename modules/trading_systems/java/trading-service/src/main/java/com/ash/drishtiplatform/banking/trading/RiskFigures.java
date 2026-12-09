@@ -15,8 +15,8 @@
  */
 package com.ash.drishtiplatform.banking.trading;
 
-import com.ash.drishtiplatform.api.kernel.api.services.Operation;
-import com.ash.drishtiplatform.api.kernel.api.services.Person;
+import com.ash.drishtiplatform.api.kernel.services.Operation;
+import com.ash.drishtiplatform.api.kernel.services.Person;
 import java.util.Map;
 
 /**

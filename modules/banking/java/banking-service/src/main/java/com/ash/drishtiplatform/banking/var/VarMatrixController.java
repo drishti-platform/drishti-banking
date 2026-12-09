@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.var;
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.framework.server.data.ArrowAnswers;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.util.Map;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -45,7 +45,7 @@ public class VarMatrixController {
     private final VarMatrix matrix;
 
     VarMatrixController(VarService svc, VarViews views, Entitlements entitlements, @Value("${drishti.var.smat.max-days:60}") int maxDays,
-            com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.matrix = new VarMatrix(svc, views, new VarMatrixLake(svc.loader(), entitlements), maxDays, executors);
     }
 

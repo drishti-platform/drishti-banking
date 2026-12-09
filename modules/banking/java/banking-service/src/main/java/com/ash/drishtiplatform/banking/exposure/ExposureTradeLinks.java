@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.api.kernel.api.view.ViewAugmenter;
+import com.ash.drishtiplatform.api.kernel.view.ViewAugmenter;
 import java.util.LinkedHashMap;
 import java.util.Map;
 

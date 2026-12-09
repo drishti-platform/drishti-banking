@@ -50,7 +50,7 @@ modules:
 | | Lines main / test | Names the host? | Fate |
 |---|---|---|---|
 | `banking-compute` (the arithmetic: `VarBook`, `VarMath`, `ParametricVar`, `ExposureMath`, FRTB, SIMM, scope grammar, hierarchies) | 15,341 / 7,429 | 0 Spring files; 20 host types, all from `compute.vector`, `compute.linalg`, `api.compute`, `DataNode` | **moves whole** |
-| `banking-service` (sessions, loaders, tiers, captures, official record, explain, playgrounds, reports, screens, controllers) | 46,012 / 21,696 | 36 Spring files (5,765 lines: controllers, properties, configuration); 132 imports of `api.error`, 63 of `kernel.api.security` | **about 31,500 move, about 14,500 stay as adapters** |
+| `banking-service` (sessions, loaders, tiers, captures, official record, explain, playgrounds, reports, screens, controllers) | 46,012 / 21,696 | 36 Spring files (5,765 lines: controllers, properties, configuration); 132 imports of `api.error`, 63 of `kernel.security` | **about 31,500 move, about 14,500 stay as adapters** |
 | `compute.vector`, `compute.linalg` in `drishti-compute`; the playground workbook framework in `drishti-server` | 4,024 + 989 / 1,485 + its tests | used by banking only (39 + 2 files), the server's native-library start-up and benchmarks | **moves** (the risk kernel) |
 
 **About 52,000 main and 24,000 test lines of Java leave Drishti; about 14,500 stay in the banking module as adapters, and about
@@ -133,7 +133,7 @@ for embedding; the kit that proves a build, a new input source or a new engine m
 | Hierarchies | any number of hierarchies from promoted columns only; `(Blank)` nodes; path ids; limit letters | `HierarchySpec`, `Hierarchies`, `MembershipLines`, `PositionRule(s)` (about 1,120) |
 | Limits | one rule for use, `within`, `near`, `breach`, for every measure | `RiskLimits` and the limit reads of VaR and exposure |
 | Method choices | every method decision a named switch with its alternative computed beside it | `MethodChoices` |
-| Explain | a figure's derivation as data: inputs, steps, formula, the scope's own numbers | `VarExplainMath`, the model half of `VarExplain`, `kernel.api.explain` shapes |
+| Explain | a figure's derivation as data: inputs, steps, formula, the scope's own numbers | `VarExplainMath`, the model half of `VarExplain`, `kernel.explain` shapes |
 | Workbook | the playground workbook framework: templates as text OOXML parts, values-only data sheets, formula sheets | `server.playground` (989), `PlaygroundSheets` |
 | Records | captures, the official record (freeze, sign-off state), result rows | the model half of `VarCaptures`, `VarOfficial`, `ExposureOfficial` |
 | Partitions | split a date by a shard unit, partial aggregates, assembly | `ShardAssembly`, `ShardSkeleton`, `ShardedVectors`, the pure half of `VarShards` |

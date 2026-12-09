@@ -58,7 +58,7 @@ final class ExposureTier implements AutoCloseable {
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
     private final ScheduledExecutorService later;
 
-    ExposureTier(ExposureProperties props, com.ash.drishtiplatform.api.kernel.api.services.ModuleExecutors executors) {
+    ExposureTier(ExposureProperties props, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.props = props;
         this.later = executors.scheduler("exposure-tier");
         this.root = Path.of(props.hotFolder()).toAbsolutePath().normalize();

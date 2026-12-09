@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.api.kernel.api.data.BindingState;
+import com.ash.drishtiplatform.api.kernel.data.BindingState;
 import com.ash.drishtiplatform.framework.packs.bindings.BindingResolver;
 import com.ash.drishtiplatform.framework.registry.AccessRegistry;
 import com.ash.drishtiplatform.framework.server.bindings.BindingService;

@@ -22,7 +22,7 @@ import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
 import com.ash.drishtiplatform.framework.server.collab.InboxHub;
 import com.ash.drishtiplatform.framework.server.collab.InboxService;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
-import com.ash.drishtiplatform.api.kernel.api.security.Principal;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;
 import java.util.Map;
 import java.util.function.Supplier;
