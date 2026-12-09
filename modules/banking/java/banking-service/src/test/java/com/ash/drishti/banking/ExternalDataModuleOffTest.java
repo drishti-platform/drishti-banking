@@ -80,13 +80,22 @@ class ExternalDataModuleOffTest {
 
     @Test
     void itsFunctionsAreOffAndTheOthersOn() {
-        // the data gate is worked out at start-up while the connectors are still starting (a loaded drill machine: the trade kind not yet served,
-        // TRD off); the server applies it again every refresh period, so the test asks for that refresh instead of reading a half-started gate
-        bindings.refresh();
+        // the data gate follows the sources that serve each kind; a connector still starting (the server starts them in the
+        // background) leaves its kind unserved for a moment (TRD off on a loaded machine; one refresh was not enough), so refresh until the
+        // gate sees the on-functions' data, up to 60 s
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(60);
+        List<String> on = List.of("VAR", "EXP", "TRD", "LEI", "NEWS", "PRESS", "GDELT", "BI", "EQV", "CRV", "FX");
+        do {
+            bindings.refresh();
+            if (on.stream().allMatch(registry::functionOn)) {
+                break;
+            }
+            java.util.concurrent.locks.LockSupport.parkNanos(java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(250));
+        } while (System.nanoTime() < deadline);
         for (String w : List.of("USEQ", "EDGAR", "FUND", "HELD", "ECON", "WDI", "WDIS", "CBANK", "CBSER", "NSTAT", "OECD", "OECDS")) {
             assertThat(registry.functionOn(w)).as(w).isFalse();
         }
-        for (String w : List.of("VAR", "EXP", "TRD", "LEI", "NEWS", "PRESS", "GDELT", "BI", "EQV", "CRV", "FX")) {
+        for (String w : on) {
             assertThat(registry.functionOn(w)).as(w).isTrue();
         }
         assertThat(registry.lensOffered("markets")).isFalse();
