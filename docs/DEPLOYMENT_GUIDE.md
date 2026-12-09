@@ -137,7 +137,8 @@ The framework starts and stops everything; the application has no process of its
 
 ```
 export DRISHTI_ENVS=<settings>                # holds base.ini, banking.ini, secrets.ini (the framework's tools read them in that order, the later wins)
-python3 tools/drishti.py --app banking start cluster        # three servers (18480, 18791, 18792) and the console (17480)
+export DRISHTI_CONSOLE__PLUGINS__DIRS=<app folder>/console-plugins     # the console reads the application's plugin folder
+python3 tools/drishti.py --settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster   # three servers (18480, 18791, 18792) and the console (17480)
 python3 tools/drishti.py status all
 python3 tools/drishti.py stop cluster
 ```

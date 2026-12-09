@@ -49,7 +49,7 @@ or one starting with `${drishti.home}`; the environment form is `DRISHTI_CONSOLE
 
 ```
 export DRISHTI_ENVS=<settings-folder>
-python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; the console and a cluster take the same --app
+python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; a cluster takes the same files through `--settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster` (with `DRISHTI_CONSOLE__PLUGINS__DIRS` naming `<app folder>/console-plugins`)
 ```
 
 A missing `base.ini` or `banking.ini`, or `DRISHTI_ENVS` unset, stops the start with a line that names the file and the fix. `banking.ini` names the
