@@ -796,7 +796,7 @@ dcd3b5ccc5c7940e4f9c0c90f8a99e3e679c8982eb26bc51bf227628265ab1d0  modules/bankin
 5e24bd846de204b316114a00dd76efaed99b3f4843095e94570c03855ab6814e  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/edition/EditionTradingServerTest.java
 de809b321f8cb2212fbc7d94786793c254f82db4c533eabcddcabf33d41c7136  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/engines/EngineApiTest.java
 589c9ae3ddadbf43ae76f24363138e2635ac791331b57802dbc1fe2fa512a90d  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/engines/EngineFilesTest.java
-75d888cb9faefee3003f566ec0fa9fc3b2d7341592e4a0968b2d6cf6655ec10c  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/engines/EngineRegistryTest.java
+b1f1b82e1b33413d187873aa64357f9037e28515121161e32f9074f95a41f5a5  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/banking/engines/EngineRegistryTest.java
 3d8425ac38f45945a301f60ac96fe13224f50b2574c4778146a0394b1914403b  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/metrics/PlatformMetricsApiTest.java
 9c4c8f047444578a658395a30915624a3845a0162a26d06db82d8b9d079a0db2  modules/banking/java/banking-service/src/test/java/com/ash/drishtiplatform/framework/server/net/EngineClusterTest.java
 1934a5c9408957f7538248705a918bb8a87f9c2ac5038f70eccec84ddc801356  modules/banking/java/banking-service/src/test/resources/META-INF/drishti/module.yaml
@@ -1815,14 +1815,13 @@ eabe54aa34dfc7cb7fb908e42a7888fc6d0710ee40057cd0588ff7cf88727841  tests/it/src/t
 a317efa5cc783b7db6ba3e10a5656a02fe7234b8142fca6e74c531e76b7da97f  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/SutraCliTest.java
 205b9cbf1c5c335ad2eb62072e6ae8f6d3553cf0a296ea10133921ec3d3b9d23  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/SutraNextEventsTest.java
 241416e34bb76a3eb251f39c54a7396095cf6328efe738436031727c1d7190fb  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/connectors/IcebergMovedConnectorFileTest.java
-5be54aa1980a6a2a8ca1f14b7e97726efe573a15f68919c2abbda7e1f3a0a0a5  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/edit/FormCheckControllerTest.java
+1ca391021f41330154f299530b3b4a4027ccbb7bd291dfc5a1ff89770798e18a  tests/it/src/test/java/com/ash/drishtiplatform/banking/it/edit/FormCheckControllerTest.java
 2522e2d5816ac90efb87515ed7ee63cf187788b6e0fd9ff12451cb41c56c1ebb  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/edit/KafkaTradeEditTest.java
 8fbd550318406590e584eb9d47e63ee23047abfda2b7cc2e9a3764111de9dd1e  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/edit/WriteBackFlowTest.java
 2d09d4745562ea70e855a623f9a932ebcd31a2553f09f41e0d8f1747feb19685  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/edition/EditionTwoLensesServerTest.java
-40b0d9defe9d11f87704f834c78446f630e591ba8ee5bd4bf2df823bf374e1e6  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/engines/ModuleEngineFilesTest.java
+123a9ea95eb9cd28a47e0d0f77a3b9c57e859dda5de782652bc6c2abf525878f  tests/it/src/test/java/com/ash/drishtiplatform/banking/it/engines/ModuleEngineFilesTest.java
 4a338de870ca282d96988c9556f08e591d1220cfada4296b6b4f1c48854c37ab  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/explain/AskOffByDefaultTest.java
-2939d93f6f2c88b0414ee295ca8c3f02da08583a30e7d63a2813c8aa248f64ab  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/modules/AdminModulesRecordTest.java
-df643ef7cfe579da19685db87ce5c20af86652182878441bf18dff9cf6684fed  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/net/NetPeerWritesApiTest.java
+89188b4f1e3f742fc7318033904aae09dc2aa4c40a43097e3011b8a000feb161  tests/it/src/test/java/com/ash/drishtiplatform/banking/it/net/NetPeerWritesApiTest.java
 0a15797a9946fe183beacb38ba13bd1263bdfb09fd132e0c5e24ca31c296cfc7  tests/it/src/test/java/com/ash/drishtiplatform/framework/server/net/NetSelectionTest.java
 8354c3eed9b5dcf5bcb4ef28e242c743bb9d415848374f6a5def194601466bd2  tests/it/src/test/resources/META-INF/services/org.junit.jupiter.api.extension.Extension
 3cc07866c56bdcca5cb369fd7d109b4d41d03261a6af15b61df9ad22eff47d9a  tests/it/src/test/resources/junit-platform.properties

@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository for the full terms.
  */
-package com.ash.drishtiplatform.framework.server.engines;
+package com.ash.drishtiplatform.banking.engines;
 
 import com.ash.drishtiplatform.framework.server.engines.EngineAdminController;
 import com.ash.drishtiplatform.framework.server.engines.EngineCatalogue;

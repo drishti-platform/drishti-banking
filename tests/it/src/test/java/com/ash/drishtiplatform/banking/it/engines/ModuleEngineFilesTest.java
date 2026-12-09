@@ -13,10 +13,9 @@
  *
  * See the LICENSE file in the root of this repository for the full terms.
  */
-package com.ash.drishtiplatform.framework.server.engines;
+package com.ash.drishtiplatform.banking.it.engines;
 
 import com.ash.drishtiplatform.framework.server.engines.EngineCatalogue;
-import com.ash.drishtiplatform.framework.server.engines.EngineCatalogueTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
