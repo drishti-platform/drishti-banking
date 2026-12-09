@@ -37,8 +37,8 @@ its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstal
 > `DRISHTI_ENVS`), `banking.ini`**. The framework install, `base.ini` and `secrets.ini` are never written. Removing the application is deleting its folder and `banking.ini`.
 
 Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line; the folder is `<app folder>/console-plugins`) and start the
-framework with the layered settings files: `python tools/drishti.py --settings <settings>/base.ini,<settings>/banking.ini start cluster` (the framework's tools read `base.ini`, `banking.ini`, `secrets.ini` of
-`DRISHTI_ENVS`; `banking.ini` names `distribution/drishti.banking.yaml`). To check it:
+framework's cluster with the application's layered settings: `python tools/drishti.py --settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster` (absolute paths, the later file wins;
+`banking.ini` names `distribution/drishti.banking.yaml`; a cluster takes `--settings`, not `--app`). To check it:
 `python tools/drishti.py --app banking doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
 
 ```

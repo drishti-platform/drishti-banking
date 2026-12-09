@@ -241,7 +241,7 @@ a message that says so.
 
 ```
 export DRISHTI_ENVS=<settings-folder>
-python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; a cluster uses --settings instead (see the deployment guide)
+python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; a cluster takes the same files through `--settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster`
 ```
 
 At every start the server compares your site's files with the module files it now loads. Where you had edited a module's file in place (every file of
