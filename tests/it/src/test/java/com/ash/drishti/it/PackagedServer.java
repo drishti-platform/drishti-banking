@@ -990,6 +990,18 @@ final class PackagedServer implements AutoCloseable {
         return auth == null ? b : b.header("Authorization", auth);
     }
 
+    /** How many times (one second apart) a request refused for memory held by running calls is asked again: the calls in flight end (the budget is never raised). */
+    private static final int MEMORY_WAIT_TRIES = 300;
+
+    /**
+     * The engine's memory budget refused a book (DRS-1022) because the rest of its ceiling is pinned by calls still running (the prepare asks of the
+     * start, another class's request on the same shared server): it clears when they end, so the request is asked again. A refusal that names no
+     * running call (nothing held by a call) is a real shortage and is an error.
+     */
+    private static boolean memoryHeldByRunningCalls(int status, String body) {
+        return status == 503 && body.contains("DRS-1022") && body.contains("held by running calls");
+    }
+
     /**
      * One answer as JSON asked as another person ({@code auth}: their bearer token); a date that cannot be opened just yet or an engine
      * preparing it is asked again as a page does; not 200 is an error naming the request.
@@ -1002,6 +1014,10 @@ final class PackagedServer implements AutoCloseable {
         }
         for (int i = 0; i < 600 && r.statusCode() == 503 && r.body().contains("DRS-1024"); i++) {   // an engine preparing the date: as a page does, after Retry-After
             Thread.sleep(1_000L * r.headers().firstValue("Retry-After").map(Long::parseLong).orElse(2L));
+            r = http.send(request(pathAndQuery, auth).timeout(Duration.ofMinutes(5)).build(), HttpResponse.BodyHandlers.ofString());
+        }
+        for (int i = 0; i < MEMORY_WAIT_TRIES && memoryHeldByRunningCalls(r.statusCode(), r.body()); i++) {   // the engine's budget is held by calls in flight (the start's prepare asks, another class's book): as a page does, ask again
+            Thread.sleep(1_000L);
             r = http.send(request(pathAndQuery, auth).timeout(Duration.ofMinutes(5)).build(), HttpResponse.BodyHandlers.ofString());
         }
         if (r.statusCode() != 200) {
@@ -1071,6 +1087,10 @@ final class PackagedServer implements AutoCloseable {
         }
         for (int i = 0; i < 600 && a.status() == 503 && a.text().contains("DRS-1024"); i++) {
             Thread.sleep(2_000);
+            a = once(method, pathAndQuery, json);
+        }
+        for (int i = 0; i < MEMORY_WAIT_TRIES && memoryHeldByRunningCalls(a.status(), a.text()); i++) {   // the budget held by calls in flight: ask again
+            Thread.sleep(1_000L);
             a = once(method, pathAndQuery, json);
         }
         return a;
