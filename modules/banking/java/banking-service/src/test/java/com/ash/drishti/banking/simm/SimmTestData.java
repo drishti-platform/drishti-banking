@@ -47,6 +47,11 @@ final class SimmTestData {
 
     private SimmTestData() {}
 
+    /** Drops the parsed demo files (hundreds of MB of DataNode trees): a static cache lives as long as the test JVM, and the forks run many Spring contexts after this class. */
+    static void release() {
+        CACHE.clear();
+    }
+
     static Path root() {
         Path p = Path.of(TestRoots.repo());
         return Files.isDirectory(p.resolve("testdata")) ? p : Path.of(TestRoots.module(), ".");

@@ -32,6 +32,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -55,6 +56,12 @@ class SimmPlaygroundWorkbookTest {
 
     @TempDir
     Path work;
+
+    @AfterAll
+    static void releaseData() {
+        svc = null;
+        SimmTestData.release();
+    }
 
     @BeforeAll
     static void setUp() {

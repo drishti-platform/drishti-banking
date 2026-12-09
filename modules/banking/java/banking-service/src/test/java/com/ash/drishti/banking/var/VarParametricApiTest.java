@@ -55,7 +55,7 @@ import org.springframework.test.web.servlet.MockMvc;
         "drishti.var.hierarchies.LEGAL.limits=var-limit",
         "drishti.var.positions.rules[0].name=securities", "drishti.var.positions.rules[0].groups[0]=Fixed income",
         "drishti.var.positions.rules[0].key[0]=SECURITY_ID",
-        "drishti.var.official.on-start=false", "drishti.admission.enabled=false",   // not under test: a cached-context JVM near its heap ceiling must not 503 the call (DRS-9502)
+        "drishti.var.official.on-start=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.module.banking.var.threads=2", "drishti.var.tier.close-grace-seconds=0",

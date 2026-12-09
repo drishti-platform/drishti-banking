@@ -27,6 +27,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -44,6 +45,12 @@ class SimmServiceTest {
     static final LocalDate COB = LocalDate.of(2026, 9, 30);
     static final String NS = "NS-ALDERSHOT-LDN";
     static SimmService svc;
+
+    @AfterAll
+    static void releaseData() {
+        svc = null;
+        SimmTestData.release();
+    }
 
     @BeforeAll
     static void setUp() {

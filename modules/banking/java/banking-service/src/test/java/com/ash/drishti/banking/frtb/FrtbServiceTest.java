@@ -28,6 +28,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -44,6 +45,11 @@ class FrtbServiceTest {
 
     @TempDir
     Path dir;
+
+    @AfterAll
+    static void releaseData() {
+        FrtbTestData.release();
+    }
 
     @Test
     void theDemoLoadsWithEveryElementPlacedAndNothingRefused() {
