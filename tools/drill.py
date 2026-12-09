@@ -187,7 +187,9 @@ def maven_cmd(a, home: Path, part: str) -> list[str]:
         base.insert(6, f"-Ddrishti.risk.recorded={recorded}")   # ExposureSideBySideTest's raw-bit reference (drishti-risk tck/recorded/ccr/recorder-<date>.yaml)
     if part == "goldens":
         return [*base, f"-Dtest={','.join(GOLDENS)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
-    return [*base, f"-Dtest=!{',!'.join(GOLDENS)}"]
+    # the timing group (PreparedDateTest, RiskSpeedCheckTest, ExposureSpeedCheckTest) fails rather than skips in a drill without its sizes
+    speed = [f"-Dspeed.positions={os.environ.get('DRILL_SPEED_POSITIONS', '10000')}", "-Dspeed.exposure=true"]
+    return [*base, *speed, f"-Dtest=!{',!'.join(GOLDENS)}"]
 
 
 def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
