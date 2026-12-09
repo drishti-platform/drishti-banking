@@ -33,8 +33,8 @@ else a run left in your temp folder.
 ## 2. Prepare
 
 Install as the deployment guide says (section 4 there), with the Lake wheel 0.9.4 in the Python you test with. The browser tests need Playwright's Chromium
-installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository and the Risk
-home once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
+installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository, the Risk
+home, the application folder and the settings folder once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
 (`tck/recorded/ccr/recorder-<date>.yaml`) are named with `--risk-recorded` (or `DRISHTI_RISK_RECORDED`).
 
 ## 3. The drill
@@ -54,7 +54,7 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | `preflight` | 1 | `app.py check` | the pin, Java, the machine's load; fails fast on a wrong framework revision |
 | `build` | 8 | `app.py build --tests` | both modules compile and their unit tests pass |
 | `pack` | 3 | `app.py pack` | the two `.dmod` files and the conformance checks (a failed check fails the part) |
-| `install` | 1 | `app.py install` | the `.dmod` files, the two Risk engine JARs and the console part land in the framework install |
+| `install` | 1 | `app.py install` | the `.dmod` files, the distribution, the two Risk engine JARs and the console part land in the application's own folder (`--app-home`) and `banking.ini` in the settings folder |
 | `start` | 4 | `tests/test_start.py`, `tests/test_pin.py` | the install starts in one JVM, every module loads, the pin holds |
 | `goldens` | 30 | Maven, `tests/it`: `PackagedVarGoldenTest`, `RiskSideBySideTest` | the packaged figures and the engine side by side, on the framework's exec jar over a lake of its stock test data plus `testdata/` |
 | `it` | 40 | Maven, the rest of `tests/it` | every other integration and side-by-side test |
@@ -62,7 +62,7 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | `browser` | 14 | pytest, the `a-py` files named `*_browser` | the banking pages in a browser |
 
 About 110 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
-`tests/it`, default the install's `lib/engines`), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
+`tests/it`, default the framework install's `lib/engines`), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
 
 How it behaves:
 

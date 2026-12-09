@@ -14,7 +14,7 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-Version 1.0.0, for Drishti framework i9f (`v2.9.11.i_9f`) and Drishti Risk 0.2.3.
+Version 1.0.0, for Drishti framework i9f (`v2.9.11.i_9f`) and Drishti Risk 0.2.4.
 
 ## Install, build, run, test
 
@@ -25,22 +25,21 @@ engine JARs of the pin (`drishti.risk.version` in `pom.xml`). Nothing is install
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> check      # the pin, the framework's SDK and exec jar
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> build      # both modules against the framework's SDK
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> pack       # the two .dmod files, stamped with that exec jar
-python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> install    # modules, Risk engine JARs, console part
+python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> --app-home <app-folder> --envs <settings-folder> install    # the application's own folder and banking.ini
 ```
 
 `--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
 `DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
 its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
 
-> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
-> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
-> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
-> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
-> own folders and never touches the framework install.
+> **What the install touches.** The application's own folder (`--app-home`, else `DRISHTI_APP_HOME`: the `.dmod` files in `modules/`, the distribution in
+> `distribution/`, the Drishti Risk engine JARs in `engines/`, the console part in `console-plugins/`) and **one file of the settings folder (`--envs`, else
+> `DRISHTI_ENVS`), `banking.ini`**. The framework install, `base.ini` and `secrets.ini` are never written. Removing the application is deleting its folder and `banking.ini`.
 
-Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line; the folder is `<app folder>/target/console-plugins`, `--console-plugins <folder>` changes it), select
-`distribution/drishti.banking.yaml` (`DRISHTI_DISTRIBUTION=<path>`), and start the framework as usual (`python tools/drishti.py start cluster`). To check it:
-`python tools/drishti.py doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
+Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line; the folder is `<app folder>/console-plugins`) and start the
+framework with the application's name: `python tools/drishti.py --app banking start cluster` (the framework's tools read `base.ini`, `banking.ini`, `secrets.ini` of
+`DRISHTI_ENVS`; `banking.ini` names `distribution/drishti.banking.yaml`). To check it:
+`python tools/drishti.py --app banking doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
 
 ```
 python3 tools/app.py --framework <framework-folder> test           # the start test: the framework install plus the two .dmod files
@@ -58,7 +57,7 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
 | `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
 | `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge; deleted by the i9f second cut); loaded from an install folder |
-| `distribution/` | `drishti.risk.yaml` (moved as it is); `drishti.banking.yaml` is the primary distribution |
+| `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
 | `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples (and `modules/banking/tests/banking.acceptance.yaml`, the one home of the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
