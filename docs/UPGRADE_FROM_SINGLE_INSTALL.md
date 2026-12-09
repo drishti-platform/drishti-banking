@@ -48,7 +48,7 @@ for p in lake:lake-bom:drishti.lake.version rachana:rachana-api:drishti.rachana.
   IFS=: read -r g a k <<<"$p"; v=$(git -C <install> show <framework-revision>:pom.xml | sed -n "s|.*<$k>\(.*\)</$k>.*|\1|p" | head -1)
   ls $DRISHTI_LOCAL_MAVEN_REPO/com/ash/$g/$a/$v/$a-$v.pom || echo "MISSING $g/$a $v"       # each pinned product of the new revision, in the Maven repository
 done
-ls <drishti-engines>/java/engine-*/target/*.jar                                              # the four platform engine jars, built
+ls <drishti-platform-engines>/java/engine-*/target/*.jar                                              # the four platform engine jars, built
 ls <wheel-folder>/drishti_lake-0.9.4-py3-none-any.whl                                        # the pinned Lake wheel, built or taken from the release (3.6b)
 <console-python> -c "import fastapi, uvicorn, drishti_lake"                                  # the console's libraries (drishti_lake may still be 0.9.3 here)
 ls <risk-folder>/java/risk-engine-*/target/drishti-risk-*.jar                                # the Drishti Risk engines of the pin (step 4)
@@ -147,16 +147,16 @@ git -C <drishti-lake> checkout v0.9.4 && (cd <drishti-lake>/java && ./mvnw -q in
 git -C <drishti-tools> checkout <tools tag> && (cd <drishti-tools>/java && ./mvnw -q install -DskipTests)    # a tag in COMPATIBILITY.md
 git -C <drishti-rachana> checkout <rachana tag> && (cd <drishti-rachana>/java && ./mvnw -q install -DskipTests)
 git -C <drishti-engine> checkout <engine tag> && (cd <drishti-engine>/java && ./mvnw -q install -DskipTests)
-git -C <drishti-engines> checkout <engines tag> && (cd <drishti-engines>/java && ./mvnw -q package -DskipTests)    # the four platform engine JARs: copied, never a dependency
+git -C <drishti-platform-engines> checkout <engines tag> && (cd <drishti-platform-engines>/java && ./mvnw -q package -DskipTests)    # the four platform engine JARs: copied, never a dependency
 ```
 
 Each checkout is a clone of the product's repository at its tag (`https://github.com/drishti-platform/<product>.git`) or the source bundle of the release. `build all`
-copies the four platform engine JARs from the built `drishti-engines` checkout that sits **beside `<install>`** (the sibling folder of `<install>`, `<drishti-engines>`); a checkout elsewhere
+copies the four platform engine JARs from the built `drishti-platform-engines` checkout that sits **beside `<install>`** (the sibling folder of `<install>`, `<drishti-platform-engines>`); a checkout elsewhere
 is named with `-Ddrishti.engines.home=<folder>`, and without one the build stops and says where it looked. The checks of step 0 prove each one (Lake 0.9.4, Rachana, the engine API, Tools in the repository; the engine jars built). A repository that holds only older products
 fails there, not in the middle of the build.
 
 `build all` is told another engines folder through Maven's own argument variable, in the same shell (a value without spaces):
-`export MAVEN_ARGS=-Ddrishti.engines.home=<drishti-engines>`. It is not needed when `<drishti-engines>` is the sibling of `<install>`.
+`export MAVEN_ARGS=-Ddrishti.engines.home=<drishti-platform-engines>`. It is not needed when `<drishti-platform-engines>` is the sibling of `<install>`.
 
 **3.6b Put the Lake Python wheel 0.9.4 in place (offline; you install it yourself), before the build.** The server runs Lake 0.9.4 (Java); the console, the tools and
 `build all` import Lake's Python, which must be the same release (`lib/lake-wheel.pin`): `build all` stops with `drishti_lake is not installed in this Python` otherwise.
