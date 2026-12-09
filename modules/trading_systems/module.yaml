@@ -69,7 +69,7 @@ java:                                  # the server part (java/trading-service):
   - drishti-trading.jar
   lib: []
   spring:
-  - com.ash.drishtiplatform.framework.trading.TradingAutoConfiguration
+  - com.ash.drishtiplatform.banking.trading.TradingAutoConfiguration
 api:
   prefix: trading
 console:

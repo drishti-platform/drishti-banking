@@ -15,6 +15,13 @@
  */
 package com.ash.drishtiplatform.framework.server.modules;
 
+import com.ash.drishtiplatform.framework.server.modules.ModuleAdminController;
+import com.ash.drishtiplatform.framework.server.modules.ModuleClusterView;
+import com.ash.drishtiplatform.framework.server.modules.ModuleSetCoordinator;
+import com.ash.drishtiplatform.framework.server.modules.ModuleSetProposals;
+import com.ash.drishtiplatform.framework.server.modules.ModuleSetService;
+import com.ash.drishtiplatform.framework.server.modules.ModuleSetView;
+
 import com.ash.drishtiplatform.tools.codec.Hashes;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -53,7 +60,7 @@ class AdminModulesRecordTest {
         try {
             Path root = Path.of(System.getProperty("drishti.g14.dir")).resolve("recorded").toAbsolutePath().normalize();
             Path answers = java.nio.file.Files.createDirectories(root.resolve("drishti-console/tests/answers"));
-            java.nio.file.Files.copy(com.ash.drishtiplatform.framework.it.Roots.framework().resolve("drishti-console/tests/answers/admin-modules.json"), answers.resolve("admin-modules.json"),
+            java.nio.file.Files.copy(com.ash.drishtiplatform.banking.it.Roots.framework().resolve("drishti-console/tests/answers/admin-modules.json"), answers.resolve("admin-modules.json"),
                     java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             return root;
         } catch (java.io.IOException e) {
