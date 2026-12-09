@@ -61,6 +61,7 @@ class ExternalDataModuleOffTest {
     @Autowired EngineRegistry engines;
     @Autowired MockMvc mvc;
     @Autowired TokenVerifier tokens;
+    @Autowired com.ash.drishti.server.bindings.BindingService bindings;
 
     @Test
     void itsPacksAndConnectorsAreGone() throws Exception {
@@ -79,6 +80,9 @@ class ExternalDataModuleOffTest {
 
     @Test
     void itsFunctionsAreOffAndTheOthersOn() {
+        // the data gate is worked out at start-up while the connectors are still starting (a loaded drill machine: the trade kind not yet served,
+        // TRD off); the server applies it again every refresh period, so the test asks for that refresh instead of reading a half-started gate
+        bindings.refresh();
         for (String w : List.of("USEQ", "EDGAR", "FUND", "HELD", "ECON", "WDI", "WDIS", "CBANK", "CBSER", "NSTAT", "OECD", "OECDS")) {
             assertThat(registry.functionOn(w)).as(w).isFalse();
         }
