@@ -5,18 +5,18 @@
 
 # Drishti Banking: deployment guide
 
-Step by step, on **Linux, Windows and macOS**: prepare the machine, build Drishti Banking against a Drishti framework install, install it into
-that install, configure it, start it with the framework, verify it with the banking figures, upgrade and roll back. A PDF copy is
+Step by step, on **Linux, Windows and macOS**: prepare the machine, build Drishti Banking against a Drishti framework install, install it into its own
+folder beside that install, configure it, start it with the framework, verify it with the banking figures, upgrade and roll back. A PDF copy is
 [DEPLOYMENT_GUIDE.pdf](DEPLOYMENT_GUIDE.pdf). The testers' companion is [QA_GUIDE.md](QA_GUIDE.md); the IDE setup is [IDE_GUIDE.md](IDE_GUIDE.md).
 
 Drishti Banking is an application on the Drishti framework: two modules (`banking`, `trading_systems`), a console part and the Drishti Risk engines,
-installed **into** a framework folder. The framework never names it. Everything that is the framework's job (installing Java and Python, the data folder,
-the settings file `<your folder>/dev.ini`, clusters, services, PostgreSQL, TLS, the Lake wheel) is in the framework's
+installed into **its own folder** beside a framework install (the framework folder is only read). The framework never names it. Everything that is the framework's job (installing Java and Python, the data folder,
+the settings folder with `base.ini`, clusters, services, PostgreSQL, TLS, the Lake wheel) is in the framework's
 [Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/main/docs/DEPLOYMENT_AND_QA_GUIDE.md) and its
 [Operations guide](https://github.com/drishti-platform/drishti/blob/main/docs/guides/OPERATIONS_GUIDE.md); this guide covers what the application adds.
 
 **Conventions.** `<framework>` is the framework folder (a built checkout or an unpacked release, the framework's `DRISHTI_HOME`); `<app>` is this
-repository's checkout; `<risk>` the built Drishti Risk of the pin; `<maven-repo>` a Maven local repository folder you choose. Every command is a Python command.
+repository's checkout; `<risk>` the built Drishti Risk of the pin; `<app-home>` the application's own install folder (an absolute folder of your choice); `<settings>` the settings folder (`DRISHTI_ENVS`); `<maven-repo>` a Maven local repository folder you choose. Every command is a Python command.
 Linux and macOS write `python3 tools/app.py ...` with `/` paths; Windows writes `py -3.13 tools\app.py ...` (or `python`) with `\` paths. Where only the
 slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python and Maven only.
 
@@ -60,9 +60,11 @@ Name the three locations once, as environment variables, so the commands below s
 | `DRISHTI_FRAMEWORK` (else `DRISHTI_HOME`; one is required) | `--framework` | the framework folder |
 | `DRISHTI_LOCAL_MAVEN_REPO` | `--maven-repo` | Maven's local repository |
 | `DRISHTI_RISK_HOME` (required by `install-risk-engines`) | `--risk-home` | the built Drishti Risk |
+| `DRISHTI_APP_HOME` (required by `install`) | `--app-home` | the application's own folder: not this repository, not the framework folder or inside it |
+| `DRISHTI_ENVS` | `--envs` | the settings folder: holds `base.ini`; `install` writes `banking.ini` there |
 
-Linux and macOS: `export DRISHTI_FRAMEWORK=<framework> DRISHTI_LOCAL_MAVEN_REPO=<maven-repo> DRISHTI_RISK_HOME=<risk>`. Windows (PowerShell):
-`$env:DRISHTI_FRAMEWORK="<framework>"` and the same for the other two. The examples below spell the flags out, which also works.
+Linux and macOS: `export DRISHTI_FRAMEWORK=<framework> DRISHTI_LOCAL_MAVEN_REPO=<maven-repo> DRISHTI_RISK_HOME=<risk> DRISHTI_APP_HOME=<app-home> DRISHTI_ENVS=<settings>`. Windows (PowerShell):
+`$env:DRISHTI_FRAMEWORK="<framework>"` and the same for the others. The examples below spell the flags out, which also works.
 
 ## 3. Build against the framework SDK
 
@@ -81,38 +83,37 @@ python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <ma
 `build --tests` also runs the modules' unit tests (the drill's `build` part does this). Run `pack` again after any change of the framework jar: a `.dmod`
 packed against another jar is refused at start. Stop the framework before a build or install on Windows, which locks the jars it runs.
 
-## 4. Install into a framework install
+## 4. Install the application
 
 ```
-python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <maven-repo> install --console-plugins <app>/target/console-plugins
+python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <maven-repo> --app-home <app-home> --envs <settings> install
 ```
 
-`install` runs three things you can also run alone: `install-risk-engines` (the two Drishti Risk engine JARs of the pin into `<framework>/lib/engines`; an
-older `drishti-risk-*.jar` is replaced, a missing JAR stops the command and names it), the two `.dmod` files into `<framework>/modules`, and
-`install-console` (`console-plugin/banking` with its Elements library into the plugin folder, `--console-plugins <folder>`, else `<app>/target/console-plugins`, the application's own folder).
+`install` runs three things you can also run alone: `install-risk-engines` (the two Drishti Risk engine JARs of the pin into `<app-home>/engines`; an
+older `drishti-risk-*.jar` there is replaced, a missing JAR stops the command and names it), the two `.dmod` files and `first-party.yaml` into `<app-home>/modules`
+with `distribution/drishti.banking.yaml` into `<app-home>/distribution`, and `install-console` (`console-plugin/banking` with its Elements library into
+`<app-home>/console-plugins`, or `--console-plugins <folder>`). It then writes `<settings>/banking.ini`.
 
-> **What the install touches.** It places **only packaged artefacts** into the framework install's plug-in slots: the `.dmod` files into `modules/`
-> and the Drishti Risk engine jars into `lib/engines/` (it replaces any older `drishti-risk-*.jar` there), and it updates `modules/first-party.yaml`.
-> Nothing else of the framework install is changed. The console part goes to the application's own folder, `<app folder>/target/console-plugins`
-> (`--console-plugins <app folder>/target/console-plugins`, also the default), which the console reads through `plugins.dirs`. In i9f the application gets its
-> own folders and never touches the framework install.
+> **What the install touches.** The application's own folder, `<app-home>`, and **one file of the settings folder, `banking.ini`**: `drishti.distribution` and the whole lists
+> `drishti.modules.home` and `drishti.engine-lib.path` (the framework's folder first, then the application's), all absolute. The framework folder, `base.ini`
+> and `secrets.ini` are never written, and an `--app-home` that is the framework folder, inside it, or this repository is refused.
 
-Check: `ls <framework>/modules` lists the framework's stock packages plus `banking-*.dmod` and `trading_systems-*.dmod`, and `ls <framework>/lib/engines` the Risk JARs.
+Check: `ls <app-home>/modules` lists `banking-*.dmod` and `trading_systems-*.dmod`, and `ls <app-home>/engines` the Risk JARs.
 
 ## 5. Configure
 
 The application brings its settings with it; you choose three things.
 
-1. **The console plugin folder.** `install-console` prints the line. The setting is `plugins.dirs` (absolute folders, or starting with `${drishti.home}`,
+1. **The console plugin folder.** `install-console` prints the line (the folder is `<app-home>/console-plugins` unless you named another). The setting is `plugins.dirs` (absolute folders, or starting with `${drishti.home}`,
    comma separated; the environment form is `DRISHTI_CONSOLE__PLUGINS__DIRS`). In a cluster file `deploy/stack/stack.yaml`:
 
    ```yaml
    console:
      settings:
-       DRISHTI_CONSOLE__PLUGINS__DIRS: "<app>/target/console-plugins"
+       DRISHTI_CONSOLE__PLUGINS__DIRS: "<app-home>/console-plugins"
    ```
 
-2. **The distribution.** Select `distribution/drishti.banking.yaml` of this repository (`DRISHTI_DISTRIBUTION=<app>/distribution/drishti.banking.yaml`): the brand,
+2. **The distribution.** `banking.ini` already names `<app-home>/distribution/drishti.banking.yaml`: the brand,
    the modules `banking, market_data, reference_data, trading_systems` and the Risk, Trading and Market lenses.
 3. **The module switch.** `config/modules/banking.yaml` holds the site default (`enabled: true`); **Admin -> Modules** records a switch that wins over the file;
    the setting `drishti.modules.banking.enabled` given at launch wins over both. A change takes effect at the next start; off, nothing of the module loads
@@ -135,19 +136,20 @@ see [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md#6-start-and-
 The framework starts and stops everything; the application has no process of its own.
 
 ```
-python3 tools/drishti.py start cluster        # three servers (18480, 18791, 18792) and the console (17480)
+export DRISHTI_ENVS=<settings>                # holds base.ini, banking.ini, secrets.ini (the framework's tools read them in that order, the later wins)
+python3 tools/drishti.py --app banking start cluster        # three servers (18480, 18791, 18792) and the console (17480)
 python3 tools/drishti.py status all
 python3 tools/drishti.py stop cluster
 ```
 
-Run them from `<framework>`. A single server: `start server` and `start console` (and `stop server`, `stop console`). On Windows write
+Run them from `<framework>`. A missing `base.ini` or `banking.ini`, or `DRISHTI_ENVS` unset, stops the start naming the file. A single server: `--app banking start server` and `--app banking start console` (and `stop server`, `stop console`). On Windows write
 `py -3.13 tools\drishti.py ...`. Give people the machine's real address (`http://<host>:17480`), never `localhost`. Sign in as the framework's guide says.
 Stop before every build or install; a running JVM keeps the old `.dmod` until the next start.
 
 ## 7. Verify
 
 ```
-python3 tools/drishti.py doctor --acceptance
+python3 tools/drishti.py --app banking doctor --acceptance
 ```
 
 The banking module declares the check (`modules/banking/tests/banking.acceptance.yaml`: open `VAR BANK`, read the two figures). It passes when it prints the
@@ -168,9 +170,9 @@ the two `.dmod` files must start and every module must load).
 ## 8. Upgrade
 
 * **From a single install** (the banking module inside one Drishti folder): [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md): back up, stop, upgrade the
-  framework, install the application, name `plugins.dirs`, start, read the report, verify, roll back. Nothing is converted; data stays where it is.
-* **To a new application release** on the same framework: stop the stack, `git checkout <new tag>` in `<app>`, run `check`, `build`, `pack`, `install` again,
-  start, verify.
+  framework, install the application, name `plugins.dirs`, start with `--app banking`, read the report, verify, roll back. Nothing is converted; data stays where it is.
+* **To a new application release** on the same framework: stop the stack, `git checkout <new tag>` in `<app>`, run `check`, `build`, `pack`, `install` again
+  (it rewrites `banking.ini` whole), start, verify.
 * **To a new framework revision:** the application is rebuilt for it: change the revision only with the application release that names it
   (`.mvn/maven.config`); `check` refuses a mismatch. Install the new framework, then `build`, `pack` and `install` again (the `.dmod` stamp follows the new exec jar).
 
@@ -180,12 +182,12 @@ The data folder is never touched by the application, so only the program is retu
 
 ```
 python3 tools/drishti.py stop cluster
-rm <framework>/modules/banking-*.dmod <framework>/modules/trading_systems-*.dmod          # Windows: del
-rm -r <app>/target/console-plugins/banking                                                  # Windows: rmdir /s
+rm -r <app-home>.previous && cp -r <app-home> <app-home>.previous          # before an upgrade: keeps the old modules, engines, distribution, console part
 ```
 
-Restore the previous `.dmod` files, the previous Risk JARs in `<framework>/lib/engines` and the previous `plugins.dirs` from your backup (or `git checkout` the
-previous application tag in `<app>` and run `pack` and `install` again), start, and run the checks of section 7. Rolling back to the single install is the last section of
+To go back, stop the stack, put `<app-home>.previous` back as `<app-home>` (or `git checkout` the previous application tag in `<app>` and run `pack` and `install` again,
+which rewrites `banking.ini`), start, and run the checks of section 7. To remove the application altogether: stop, delete `<app-home>` and `<settings>/banking.ini`, start the
+framework without `--app banking`. Rolling back to the single install is the last section of
 [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md#8-roll-back).
 
 ## 10. Check list
@@ -194,8 +196,8 @@ previous application tag in `<app>` and run `pack` and `install` again), start, 
 |---|---|
 | [ ] | Java 21, Python 3.11+, Maven answer; the Lake wheel prints `0.9.4` |
 | [ ] | `app.py check` clean; `build` and `pack` finish; two `.dmod` files in `target/dmod` |
-| [ ] | `install` finished; `modules/` and `lib/engines` hold the application's files |
-| [ ] | `plugins.dirs` and the distribution are set; no `DRISHTI_VAR_*` variable remains |
+| [ ] | `install` finished; `<app-home>/modules` and `<app-home>/engines` hold the application's files and `<settings>/banking.ini` exists |
+| [ ] | `plugins.dirs` is set; no `DRISHTI_VAR_*` variable remains |
 | [ ] | `start cluster` and `status all` show every node and the console up |
 | [ ] | `doctor --acceptance` prints VaR 167,372,692 and ES 210,131,972 |
 | [ ] | `app.py test` passes |
