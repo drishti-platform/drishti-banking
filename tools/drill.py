@@ -12,7 +12,7 @@ in order, with the minutes each is budgeted (about 110 minutes in all; the golde
   preflight   1  the pin (app.py check), java, the machine's load
   build       8  app.py build --tests: the modules and their unit tests
   pack        3  app.py pack: the .dmod files and the conformance checks (a failed check fails the part)
-  install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the framework install
+  install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the application's own folder (--app-home, else DRISHTI_APP_HOME), never into the framework
   start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
   goldens    30  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework (measured 29 min, 2 forks)
   it         40  the rest of tests/it
@@ -20,7 +20,7 @@ in order, with the minutes each is budgeted (about 110 minutes in all; the golde
   browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB ... (a-py files named *_browser)
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
-jar and stock packages, this application's packages (pack) and the Risk engine JARs (install, or --risk-jars), over a lake of the framework's stock test
+jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test
 data plus testdata/ (tools/itlake.py). DRILL_REQUIRE_ENGINES is set, so a missing engine JAR fails a test instead of skipping it. A part is BLOCKED
 (reported by name, failing the drill unless --allow-blocked) when tests/it is not a module of the root pom or the SDK lacks the test kit.
 
@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--maven-repo")
     p.add_argument("--tail")
     p.add_argument("--risk-recorded", help="Drishti Risk's CCR recorder file (tck/recorded/ccr/recorder-<date>.yaml) for ExposureSideBySideTest; else DRISHTI_RISK_RECORDED")
-    p.add_argument("--risk-jars", help="the folder of Drishti Risk's engine JARs for tests/it (default: the framework install's lib/engines)")
+    p.add_argument("--risk-jars", help="the folder of Drishti Risk's engine JARs for tests/it (default: <app-home>/engines, where install put them)")
     p.add_argument("--offline", action="store_true")
     p.add_argument("--out", default=str(ROOT / "target" / "drill"))
     p.add_argument("--parts", help="comma list (default: all, in order)")
