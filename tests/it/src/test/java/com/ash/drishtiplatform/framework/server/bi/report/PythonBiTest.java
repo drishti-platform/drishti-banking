@@ -30,7 +30,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.server.bi.dataset.Dataset;
 import com.ash.drishtiplatform.framework.server.bi.dataset.DatasetParser;
-import com.ash.drishtiplatform.framework.server.bi.engine.QueryRequest;
+import com.ash.drishtiplatform.api.analytics.ModelQuery;
 import com.ash.drishtiplatform.framework.server.bi.python.PythonManifest;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -172,11 +172,11 @@ class PythonBiTest {
         assertThat(ReportValidator.validate(parsed.report(), ds)).noneMatch(ReportParser.Problem::error);
         Report r = parsed.report();
         Report.Page page = r.page("risk");
-        QueryRequest hist = VisualQueries.build(r, page, page.visual("histogram"), ReportState.of(null), ds, BiReportProperties.defaults(), (f, n, by, d, c, from, to) -> List.of()).query();
+        ModelQuery hist = VisualQueries.build(r, page, page.visual("histogram"), ReportState.of(null), ds, BiReportProperties.defaults(), (f, n, by, d, c, from, to) -> List.of()).query();
         assertThat(hist.fields()).containsExactly("trade.DESK", "trade.PNL_1D", "trade.id");
         assertThat(hist.measures()).isEmpty();
         assertThat(hist.limit()).isEqualTo(10_000);
-        QueryRequest vol = VisualQueries.build(r, page, page.visual("volatility"), ReportState.of(null), ds, BiReportProperties.defaults(), (f, n, by, d, c, from, to) -> List.of()).query();
+        ModelQuery vol = VisualQueries.build(r, page, page.visual("volatility"), ReportState.of(null), ds, BiReportProperties.defaults(), (f, n, by, d, c, from, to) -> List.of()).query();
         assertThat(vol.fields()).as("the measure's groups, its inputs, then the row id").containsExactly("trade.DESK", "trade.PNL_1D", "trade.id");
         assertThat(vol.measures()).isEmpty();
     }

@@ -19,8 +19,8 @@ import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
-import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
-import com.ash.drishtiplatform.api.kernel.pivot.Viewer;
+import com.ash.drishtiplatform.api.analytics.preview.PivotView;
+import com.ash.drishtiplatform.api.analytics.preview.Viewer;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import com.ash.drishtiplatform.api.kernel.security.Principal;

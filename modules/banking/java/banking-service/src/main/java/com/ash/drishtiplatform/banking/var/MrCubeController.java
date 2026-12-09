@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.AsOf;
-import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
+import com.ash.drishtiplatform.api.analytics.preview.PivotView;
 import com.ash.drishtiplatform.framework.identity.AuditLog;
 import com.ash.drishtiplatform.framework.server.pivot.PivotViews;
 import com.ash.drishtiplatform.api.kernel.security.Principal;

@@ -44,10 +44,10 @@ public class MrCubeConfiguration {
 
     /**
      * The VaR source of the pivot engine, with the MR cube's lens (KERNEL_AND_MODULES.md J1: the pivot engine asks every
-     * {@link com.ash.drishtiplatform.api.kernel.pivot.PivotSourceProvider}; it names no module's source).
+     * {@link com.ash.drishtiplatform.api.analytics.preview.PivotSourceProvider}; it names no module's source).
      */
     /** The VaR source, made once when first asked (the pivot engine asks at its start, or the module host when banking loads as a module). */
-    public static final class VarPivotSource implements com.ash.drishtiplatform.api.kernel.pivot.PivotSourceProvider {
+    public static final class VarPivotSource implements com.ash.drishtiplatform.api.analytics.preview.PivotSourceProvider {
         private final java.util.function.Supplier<VarPivotProvider> make;
         private volatile VarPivotProvider made;
 

@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.kernel.pivot.PivotView;
+import com.ash.drishtiplatform.api.analytics.preview.PivotView;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
