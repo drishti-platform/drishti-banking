@@ -73,6 +73,25 @@ java_launch._mod.set_settings(str(_server_ini), dict(line.split("=", 1) for line
 import lane_profile  # noqa: E402
 
 lane_profile.LANE_MODULE = "banking"
+
+# the lane's masked reader (role risk-reader, user ana): the banking trading-risk tables' row rules name risk, analyst and admin; the analyst
+# has the raw power and cannot be redefined, so the lane's server reads a copy of those rules that names risk-reader too, from the override
+# folder at the module's own path (the framework's lane profile no longer carries banking rules; it prepares the server's folder, this adds to it)
+_MASKED_READER_RULES = ("role: [risk, analyst, admin", "role: [risk, analyst, risk-reader, admin")
+_prepare_lane = lane_profile.prepare
+
+
+def _prepare_lane_with_masked_reader(work, lake=None):
+    _prepare_lane(work, lake)
+    over = Path(work) / "overrides" / "banking" / "bi" / "tables" / "banking"
+    over.mkdir(parents=True, exist_ok=True)
+    for f in sorted((APP / "modules" / "banking" / "bi" / "tables" / "banking").glob("trading_risk_*.table.yaml")):
+        text = f.read_text(encoding="utf-8")
+        assert _MASKED_READER_RULES[0] in text, f"the shipped row rules of {f.name} changed: update tests/console/conftest.py"
+        (over / f.name).write_text(text.replace(*_MASKED_READER_RULES), encoding="utf-8")
+
+
+lane_profile.prepare = _prepare_lane_with_masked_reader
 lane_profile.WINDOW_ENV = "DRISHTI_MODULE_BANKING_VAR_WINDOW"
 lane_profile.BASKETS_ENV = "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED"
 lane_profile.SAME_AS_PROFILE = {*lane_profile.SAME_AS_PROFILE, lane_profile.BASKETS_ENV}
