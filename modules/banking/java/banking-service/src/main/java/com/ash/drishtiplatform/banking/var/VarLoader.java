@@ -65,11 +65,11 @@ final class VarLoader {
     }
 
     /** How the vector files of a load decode: several at once, delivered in file order ({@code drishti.var.read}, VAR_GUIDE.md 27a.6). */
-    private volatile com.ash.drishtiplatform.api.VectorReads.Options reads = VarReadProperties.defaults().options();
+    private volatile com.ash.drishtiplatform.framework.common.support.VectorReads.Options reads = VarReadProperties.defaults().options();
 
-    /** Sets how a load's vector files decode ({@link com.ash.drishtiplatform.api.VectorReads.Options#serial()}: one after the other). */
-    VarLoader reads(com.ash.drishtiplatform.api.VectorReads.Options options) {
-        this.reads = options == null ? com.ash.drishtiplatform.api.VectorReads.Options.serial() : options;
+    /** Sets how a load's vector files decode ({@link com.ash.drishtiplatform.framework.common.support.VectorReads.Options#serial()}: one after the other). */
+    VarLoader reads(com.ash.drishtiplatform.framework.common.support.VectorReads.Options options) {
+        this.reads = options == null ? com.ash.drishtiplatform.framework.common.support.VectorReads.Options.serial() : options;
         return this;
     }
 
@@ -571,10 +571,10 @@ final class VarLoader {
         boolean readPv;
         try {
             com.ash.drishtiplatform.api.KeyRange range = shard == null ? null : shard.range();
-            read = router.vectors(k.vector(), "PNL", columns, asOf, range, com.ash.drishtiplatform.api.VectorReads.parallel(
+            read = router.vectors(k.vector(), "PNL", columns, asOf, range, com.ash.drishtiplatform.framework.common.support.VectorReads.parallel(
                     ofSet(columns, keep, shardRows(shard, columns, intake::row)), reads));
             intake.scenarioPvs(pvColumns.subList(1, pvColumns.size()), () -> fx(date, scenarioDates, fxSet), scenarioDates);
-            readPv = router.vectors(k.scenarioPv(), SCENARIO_PV, pvColumns, asOf, range, com.ash.drishtiplatform.api.VectorReads.parallel(
+            readPv = router.vectors(k.scenarioPv(), SCENARIO_PV, pvColumns, asOf, range, com.ash.drishtiplatform.framework.common.support.VectorReads.parallel(
                     ofSet(pvColumns, keep, shardRows(shard, pvColumns, intake::row)), reads));
         } catch (com.ash.drishtiplatform.framework.compute.vector.VectorStore.BudgetExceeded e) {
             throw new DrishtiException(ErrorCode.VAR_CAPACITY, e.getMessage() + ": the engine has no room for this date now; raise "
@@ -1245,10 +1245,10 @@ final class VarLoader {
                 .pnlFx(() -> fx(date, days));
         java.util.function.Predicate<String> normal = keepNormal(stressIds(date));     // the stress set's rows are never the normal set's
         try {
-            router.vectors(k.vector(), "PNL", columns, asOf, com.ash.drishtiplatform.api.VectorReads.parallel(ofSet(columns, normal, intake::row),
+            router.vectors(k.vector(), "PNL", columns, asOf, com.ash.drishtiplatform.framework.common.support.VectorReads.parallel(ofSet(columns, normal, intake::row),
                     reads));
             intake.scenarioPvs(pvColumns.subList(1, pvColumns.size()), () -> fx(date, days), days);
-            router.vectors(k.scenarioPv(), SCENARIO_PV, pvColumns, asOf, com.ash.drishtiplatform.api.VectorReads.parallel(ofSet(pvColumns, normal,
+            router.vectors(k.scenarioPv(), SCENARIO_PV, pvColumns, asOf, com.ash.drishtiplatform.framework.common.support.VectorReads.parallel(ofSet(pvColumns, normal,
                     intake::row), reads));
         } catch (DrishtiException e) {
             throw e;

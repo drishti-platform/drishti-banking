@@ -93,7 +93,7 @@ class ControlsApiTest {
     }
 
     private JsonNode schedule() throws Exception {
-        return json.readTree(com.ash.drishtiplatform.framework.common.PackSamples.document(com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(Path.of(TestRoots.repo())).packDir("trading").resolve("samples"), "trade", "MX-20000001").orElseThrow()).path("EVENTS");
+        return json.readTree(com.ash.drishtiplatform.framework.common.PackSamples.document(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(Path.of(TestRoots.repo())).packDir("trading").resolve("samples"), "trade", "MX-20000001").orElseThrow()).path("EVENTS");
     }
 
     @Test

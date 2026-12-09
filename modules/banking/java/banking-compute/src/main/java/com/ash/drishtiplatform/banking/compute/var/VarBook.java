@@ -171,7 +171,7 @@ public final class VarBook {
     private final Map<Integer, double[]> positionCache = new ConcurrentHashMap<>();
     private final java.util.concurrent.atomic.AtomicLong positionCached = new java.util.concurrent.atomic.AtomicLong();
     @com.ash.drishtiplatform.api.kernel.module.EngineWide("one memory limit for the heap-tier position vectors on this server, set by the server")
-    private static volatile long positionCacheLimit = com.ash.drishtiplatform.api.KernelMemory.heapBytes() / 16;
+    private static volatile long positionCacheLimit = com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes() / 16;
 
     /** The most bytes one date's heap-tier position vectors may keep (the server sets a quarter of the date's memory budget). */
     public static void positionCacheBytes(long bytes) {

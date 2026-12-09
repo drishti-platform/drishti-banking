@@ -154,8 +154,8 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
         alpha = alpha == null || alpha <= 0 ? 1.4 : alpha;
         contributionWindow = contributionWindow == null || contributionWindow < 1 ? 21 : contributionWindow;
         hotDates = hotDates == null || hotDates <= 0 ? 10 : hotDates;
-        memoryBudgetGb = memoryBudgetGb == null || memoryBudgetGb <= 0 ? com.ash.drishtiplatform.api.KernelMemory.heapBytes() / 4.0 / (1L << 30) : memoryBudgetGb;
-        hotFolder = hotFolder == null || hotFolder.isBlank() ? com.ash.drishtiplatform.api.DataDir.under("ccr/hot") : hotFolder;
+        memoryBudgetGb = memoryBudgetGb == null || memoryBudgetGb <= 0 ? com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes() / 4.0 / (1L << 30) : memoryBudgetGb;
+        hotFolder = hotFolder == null || hotFolder.isBlank() ? com.ash.drishtiplatform.framework.common.support.DataDir.under("ccr/hot") : hotFolder;
         tier = tier == null || tier.isBlank() ? "mapped" : tier.trim().toLowerCase(Locale.ROOT).equals("heap") ? "heap" : "mapped";
         diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
         keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
@@ -182,7 +182,7 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
     /** The heap the open dates may take before the safety net closes some (bytes): {@code open-heap-mb}, or the automatic net. */
     public long openHeapBytes() {
         return openHeapMb > 0 ? openHeapMb << 20
-                : com.ash.drishtiplatform.framework.server.caches.OpenDates.automaticNet(com.ash.drishtiplatform.api.KernelMemory.heapBytes(), loadThreads, 1600L << 20);
+                : com.ash.drishtiplatform.framework.server.caches.OpenDates.automaticNet(com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes(), loadThreads, 1600L << 20);
     }
 
     public ExposureMath.Rule rule() {

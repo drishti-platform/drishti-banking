@@ -90,7 +90,7 @@ class OneTablePerSystemTest {
         Path lake = tmp.resolve("lake");
         // every source module on, as a site runs them: their packages, booted as the launch boots them
         Map<String, String> booted = BootedPackages.boot(tmp.resolve("site"), "reference_data", "market_data", "trading_systems");
-        com.ash.drishtiplatform.api.resolution.ConfigResolution.install(com.ash.drishtiplatform.api.resolution.ConfigResolution.offline(
+        com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.install(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.offline(
                 k -> booted.containsKey(k) ? booted.get(k) : k.equals("drishti.packs.site-dir")
                         ? tmp.resolve("config/packs").toString() : k.equals("drishti.data.dir") ? tmp.resolve("data").toString() : null));
         var cfgs = new LinkedHashMap<String, SourcesProperties.ConnectorSettings>();

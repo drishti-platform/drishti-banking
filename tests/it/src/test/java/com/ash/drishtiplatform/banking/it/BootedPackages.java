@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.it;
 
-import com.ash.drishtiplatform.api.resolution.ModuleHomes;
+import com.ash.drishtiplatform.framework.common.resolution.ModuleHomes;
 import com.ash.drishtiplatform.framework.packs.LaunchRoots;
 import java.io.IOException;
 import java.io.UncheckedIOException;

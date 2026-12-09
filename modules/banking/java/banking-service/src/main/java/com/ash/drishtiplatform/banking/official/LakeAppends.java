@@ -31,7 +31,7 @@ public final class LakeAppends {
 
     /** Whether the table is an Iceberg table (its metadata folder, no Delta log). */
     public static boolean iceberg(Path lake, String domain, String kind) {
-        Path t = Path.of(com.ash.drishtiplatform.api.resolution.TableCatalogue.join(lake.toString(), domain, kind));
+        Path t = Path.of(com.ash.drishtiplatform.framework.common.resolution.TableCatalogue.join(lake.toString(), domain, kind));
         return Files.isDirectory(t.resolve("metadata")) && !Files.isDirectory(t.resolve("_delta_log"));
     }
 }

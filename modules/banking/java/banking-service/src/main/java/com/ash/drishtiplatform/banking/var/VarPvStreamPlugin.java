@@ -87,7 +87,7 @@ public final class VarPvStreamPlugin implements SourcePlugin {
     /** The stream's verdict, set with {@link #state}: DOWN while it starts, live updates paused while its broker is away, UP while it reads. */
     private volatile com.ash.drishtiplatform.api.engine.Health health = com.ash.drishtiplatform.api.engine.Health.down(Instant.now(), "starting");
     private volatile String bootstrap = "";
-    private volatile com.ash.drishtiplatform.api.BrokerWaiting.Watch watch;
+    private volatile com.ash.drishtiplatform.framework.common.support.BrokerWaiting.Watch watch;
     private volatile Instant lastMessage;
     private final Map<Integer, Long> offsets = new ConcurrentHashMap<>();
     private volatile java.util.function.Function<Properties, KafkaConsumer<String, String>> consumers =
@@ -150,8 +150,8 @@ public final class VarPvStreamPlugin implements SourcePlugin {
         long pollMs = Long.parseLong(ctx.setting("poll-ms", "200"));
         RUNNING.put(source, this);
         bootstrap = String.valueOf(p.get(org.apache.kafka.clients.consumer.ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG));
-        watch = new com.ash.drishtiplatform.api.BrokerWaiting.Watch(source, LOG::info);
-        health = com.ash.drishtiplatform.api.BrokerWaiting.waiting(Instant.now(), bootstrap);   // until the first look
+        watch = new com.ash.drishtiplatform.framework.common.support.BrokerWaiting.Watch(source, LOG::info);
+        health = com.ash.drishtiplatform.framework.common.support.BrokerWaiting.waiting(Instant.now(), bootstrap);   // until the first look
         state = HealthView.line(health);
         loop = run.perTask("var-pv").submit(() -> run(p, pollMs));
     }
@@ -164,11 +164,11 @@ public final class VarPvStreamPlugin implements SourcePlugin {
 
     /** Reads the topic from the beginning, every partition, and applies each window when it is due; reconnects after a failure. */
     private void run(Properties p, long pollMs) {
-        List<String> endpoints = com.ash.drishtiplatform.api.BrokerWaiting.endpoints(bootstrap);
+        List<String> endpoints = com.ash.drishtiplatform.framework.common.support.BrokerWaiting.endpoints(bootstrap);
         long backoff = 1_000;
         while (!stop.get()) {
-            if (!com.ash.drishtiplatform.api.BrokerWaiting.reachable(endpoints, 1_000)) {
-                health = com.ash.drishtiplatform.api.BrokerWaiting.waiting(Instant.now(), bootstrap);   // calm: the lake is served, the live windows wait
+            if (!com.ash.drishtiplatform.framework.common.support.BrokerWaiting.reachable(endpoints, 1_000)) {
+                health = com.ash.drishtiplatform.framework.common.support.BrokerWaiting.waiting(Instant.now(), bootstrap);   // calm: the lake is served, the live windows wait
                 state = HealthView.line(health);
                 watch.waiting(bootstrap);
                 try {
@@ -177,7 +177,7 @@ public final class VarPvStreamPlugin implements SourcePlugin {
                     Thread.currentThread().interrupt();
                     return;
                 }
-                backoff = com.ash.drishtiplatform.api.BrokerWaiting.next(backoff);
+                backoff = com.ash.drishtiplatform.framework.common.support.BrokerWaiting.next(backoff);
                 continue;
             }
             backoff = 1_000;
@@ -345,7 +345,7 @@ public final class VarPvStreamPlugin implements SourcePlugin {
 
     @Override
     public Optional<String> livePaused() {
-        return com.ash.drishtiplatform.api.BrokerWaiting.paused(health);
+        return com.ash.drishtiplatform.framework.common.support.BrokerWaiting.paused(health);
     }
 
     @Override

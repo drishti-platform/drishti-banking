@@ -216,7 +216,7 @@ public final class VarService implements AutoCloseable {
      */
     private String roomStamp(LocalDate d) {
         return loader.version(d) + "|" + props.hotDates() + "|" + props.openHeapBytes() + "|" + props.memoryBudgetMb() + "|"
-                + props.tier().maxDiskGb() + "|" + com.ash.drishtiplatform.api.KernelMemory.heapBytes();
+                + props.tier().maxDiskGb() + "|" + com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes();
     }
 
     /** The version watch (O9, 2.9.7): an open date notices a lake change without a signal ({@code drishti.var.version-check}). */
@@ -1091,7 +1091,7 @@ public final class VarService implements AutoCloseable {
             }
         }
         long ram = physicalMemory();
-        long beside = ram <= 0 ? -1 : Math.max(0, ram - com.ash.drishtiplatform.api.KernelMemory.heapBytes());
+        long beside = ram <= 0 ? -1 : Math.max(0, ram - com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes());
         m.put("mappedBytes", mapped);
         m.put("physicalMemoryBytes", ram);
         m.put("pageCacheRoomBytes", beside);
@@ -1310,7 +1310,7 @@ public final class VarService implements AutoCloseable {
         return r == null ? props.enabled() : r.getAsBoolean();
     }
 
-    /** The business dates open or opening now (the connectors' id-map TTL never drops them: {@link com.ash.drishtiplatform.api.DatesInUse}). */
+    /** The business dates open or opening now (the connectors' id-map TTL never drops them: {@link com.ash.drishtiplatform.framework.common.support.DatesInUse}). */
     java.util.Set<LocalDate> openDates() {
         return java.util.Set.copyOf(dates.keySet());
     }

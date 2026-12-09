@@ -186,7 +186,7 @@ final class ExposureService implements AutoCloseable {
 
     private String roomStamp(LocalDate d) {
         return loader.version(d) + "|" + props.hotDates() + "|" + props.openHeapBytes() + "|" + props.memoryBudgetGb() + "|"
-                + props.maxDiskGb() + "|" + com.ash.drishtiplatform.api.KernelMemory.heapBytes();
+                + props.maxDiskGb() + "|" + com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes();
     }
 
     /** The dates that never leave for room: the date just used, the newest business date, the dates pinned in memory. */

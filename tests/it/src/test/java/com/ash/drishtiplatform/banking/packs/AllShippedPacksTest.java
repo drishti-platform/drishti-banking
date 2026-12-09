@@ -39,16 +39,16 @@ class AllShippedPacksTest {
     static final Path SHIPPED = Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "packs").toAbsolutePath().normalize();
 
     /** The repository's resolution with every module on, and the examples' folder as the site's deployed packs (or none). */
-    static com.ash.drishtiplatform.api.resolution.ConfigResolution repo(Path deployed) {
+    static com.ash.drishtiplatform.framework.common.resolution.ConfigResolution repo(Path deployed) {
         Path modules = Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "modules").toAbsolutePath().normalize();
-        return com.ash.drishtiplatform.api.resolution.ConfigResolution.build(new com.ash.drishtiplatform.api.resolution.ResolutionSettings(SHIPPED,
+        return com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.build(new com.ash.drishtiplatform.framework.common.resolution.ResolutionSettings(SHIPPED,
                 deployed == null ? SHIPPED.resolve("no-deployed-packs") : deployed, SHIPPED.resolve("core"), modules, java.util.List.of(),
-                com.ash.drishtiplatform.api.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view())), id -> true);
+                com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view())), id -> true);
     }
 
-    static final com.ash.drishtiplatform.api.resolution.ConfigResolution REPO = repo(null);
+    static final com.ash.drishtiplatform.framework.common.resolution.ConfigResolution REPO = repo(null);
     /** The packs on with no setting: the kernel's and every module's (Distributions.defaultPacks; no module ships a pack off by default). */
-    static final List<String> DEFAULTS = com.ash.drishtiplatform.framework.packs.distribution.Distributions.defaultPacks(Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "distributions", "kernel.yaml"), com.ash.drishtiplatform.api.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view()));
+    static final List<String> DEFAULTS = com.ash.drishtiplatform.framework.packs.distribution.Distributions.defaultPacks(Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "distributions", "kernel.yaml"), com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view()));
     static final Path EXAMPLES = Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "examples", "packs").toAbsolutePath().normalize();
 
     /** Not on by default: only the example compute pack (no module ships a pack off by default: owner 2026-11-28, every pack on as in i7n). */
@@ -73,7 +73,7 @@ class AllShippedPacksTest {
 
     @Test
     void everyExamplePackLoadsOnTopOfTheShippedOnes() {
-        com.ash.drishtiplatform.api.resolution.ConfigResolution dirs = repo(EXAMPLES);
+        com.ash.drishtiplatform.framework.common.resolution.ConfigResolution dirs = repo(EXAMPLES);
         List<String> examples = PackLoader.folders(List.of(EXAMPLES));
         assertThat(examples).contains("finance", "logistics", "retail-banking", "climate-risk", "operational-risk", "liquidity-risk")
                 .doesNotContainAnyElementsOf(REPO.packs().names());

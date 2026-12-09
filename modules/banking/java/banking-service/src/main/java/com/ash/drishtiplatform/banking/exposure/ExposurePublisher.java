@@ -113,7 +113,7 @@ final class ExposurePublisher {
 
     /** Where a commit's JSON Lines go on a local root: {@code <root>/risk-results/jsonl/<table>/<date>/<table>-v<version>.jsonl}. */
     Path jsonlFile(String table, LocalDate date, long version) {
-        return com.ash.drishtiplatform.banking.official.OfficialSink.folder(com.ash.drishtiplatform.api.resolution.TableCatalogue.join(sink.root(),
+        return com.ash.drishtiplatform.banking.official.OfficialSink.folder(com.ash.drishtiplatform.framework.common.resolution.TableCatalogue.join(sink.root(),
                 FOLDER + "/jsonl", table)).resolve(date.toString()).resolve(table + "-v" + version + ".jsonl");
     }
 

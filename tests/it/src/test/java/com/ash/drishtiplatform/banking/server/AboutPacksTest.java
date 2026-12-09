@@ -66,7 +66,7 @@ class AboutPacksTest {
 
     private List<String> kindsOf(String pack) throws IOException {
         List<String> out = new ArrayList<>();
-        yaml.readTree(Files.readString(com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml"))).path("kinds").forEach(k -> out.add(k.asText()));
+        yaml.readTree(Files.readString(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml"))).path("kinds").forEach(k -> out.add(k.asText()));
         return out;
     }
 
@@ -95,7 +95,7 @@ class AboutPacksTest {
         List<String> failures = new ArrayList<>();
         int rendered = 0;
         for (String pack : PACKS) {
-            Path samples = com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples");
+            Path samples = com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples");
             for (String kind : kindsOf(pack)) {
                 AboutText t = catalog.forKind(kind).orElseThrow();
                 {
@@ -135,7 +135,7 @@ class AboutPacksTest {
     void everyGuideTheTextPointsToExistsInTheHelpCentre() throws IOException {
         Set<String> slugs = new HashSet<>();
         List<Path> helpFiles = new ArrayList<>(List.of(Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "drishti-console", "config", "help.yaml")));
-        try (Stream<Path> packs = com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDirs().stream()) {
+        try (Stream<Path> packs = com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(PACKS_DIR.toAbsolutePath().normalize().getParent().getParent()).packDirs().stream()) {
             packs.map(p -> p.resolve("config").resolve("help.yaml")).filter(Files::isRegularFile).forEach(helpFiles::add);
         }
         for (Path f : helpFiles) {

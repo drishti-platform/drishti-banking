@@ -49,15 +49,15 @@ public record FrtbProperties(Boolean enabled, String parametersDir, String sensi
         residualRiskKind = blank(residualRiskKind) ? "residual-risk" : residualRiskKind.strip();
         rraoFromPositions = rraoFromPositions == null || rraoFromPositions;
         maxFactors = maxFactors == null || maxFactors < 10 ? 2000 : maxFactors;
-        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.api.Roots.data("frtb/recipes") : recipesDir.strip();
+        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.framework.common.support.Roots.data("frtb/recipes") : recipesDir.strip();
         cacheMinutes = cacheMinutes == null || cacheMinutes < 1 ? 10 : cacheMinutes;
         playgroundTemplate = playgroundTemplate == null ? "" : playgroundTemplate.strip();
     }
 
     /** Banking's folder as the module boot gave this process ({@code ModuleHomes}: published, else read from the process's settings). */
     private static java.nio.file.Path bankingDir() {
-        return com.ash.drishtiplatform.api.resolution.ModuleHomes.current().flatMap(h -> h.dir("banking"))
-                .or(() -> com.ash.drishtiplatform.api.resolution.ModuleHomes.resolve(System::getProperty).dir("banking"))
+        return com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.current().flatMap(h -> h.dir("banking"))
+                .or(() -> com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.resolve(System::getProperty).dir("banking"))
                 .orElseThrow(() -> new IllegalStateException("the FRTB parameters' folder: banking is not among the modules the boot gave this"
                         + " process; set drishti.module.banking.frtb.parameters-dir (DRISHTI_FRTB_PARAMETERS)"));
     }

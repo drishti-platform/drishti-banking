@@ -271,7 +271,7 @@ public final class ExposureHotFile {
     }
 
     private static long writeAt(FileChannel ch, ByteBuffer b, long pos) throws IOException {
-        return com.ash.drishtiplatform.api.ChannelIo.write(ch, b, pos);          // chunked: no direct buffer as large as the section
+        return com.ash.drishtiplatform.framework.common.support.ChannelIo.write(ch, b, pos);          // chunked: no direct buffer as large as the section
     }
 
     private static ByteBuffer read(FileChannel ch, long pos, long length) throws IOException {
@@ -280,7 +280,7 @@ public final class ExposureHotFile {
         }
         ByteBuffer b = ByteBuffer.allocate((int) length).order(ByteOrder.LITTLE_ENDIAN);
         try {
-            com.ash.drishtiplatform.api.ChannelIo.readFully(ch, b, pos);      // chunked: no direct buffer as large as the section
+            com.ash.drishtiplatform.framework.common.support.ChannelIo.readFully(ch, b, pos);      // chunked: no direct buffer as large as the section
         } catch (java.io.EOFException e) {
             throw new IOException("the exposure hot file ends early", e);
         }

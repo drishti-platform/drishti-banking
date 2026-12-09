@@ -36,7 +36,7 @@ public class VarRegulatoryConfiguration {
         VarPeriodStats stats = new VarPeriodStats(svc.official(), props, svc.props().stress().averageWeeks(), pnl);
         VarReports reports = new VarReports(svc.official(), stats, bt, props, engine.getIfAvailable(),
                 svc.props().stress().averageWeeks(),   // R2: var.consumers.route
-                () -> com.ash.drishtiplatform.framework.packs.PackPaths.scan(env, "reports").stream().map(com.ash.drishtiplatform.api.resolution.ModuleResources.Located::path).toList());
+                () -> com.ash.drishtiplatform.framework.packs.PackPaths.scan(env, "reports").stream().map(com.ash.drishtiplatform.framework.common.resolution.ModuleResources.Located::path).toList());
         LoadService l = loads.getIfAvailable();
         if (l != null) {
             l.onReady(r -> {

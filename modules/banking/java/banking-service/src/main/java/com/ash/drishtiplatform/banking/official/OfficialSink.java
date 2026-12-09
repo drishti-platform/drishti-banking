@@ -52,7 +52,7 @@ public interface OfficialSink {
     /** The table's location: its lake file entry's {@code uri:} when it has one, else {@code <root>/risk-results/<table>}. */
     default String where(String table) {
         String own = uris().get(table);
-        return own != null && !own.isBlank() ? own : com.ash.drishtiplatform.api.resolution.TableCatalogue.join(root(), FOLDER, table);
+        return own != null && !own.isBlank() ? own : com.ash.drishtiplatform.framework.common.resolution.TableCatalogue.join(root(), FOLDER, table);
     }
 
     /**
@@ -143,7 +143,7 @@ public interface OfficialSink {
 
     /** The JSON Lines of one commit beside the table: written whole, on the sink's storage. */
     default void writeJsonl(String table, LocalDate date, long version, List<? extends Map<String, ?>> docs) throws IOException {
-        String path = com.ash.drishtiplatform.api.resolution.TableCatalogue.join(root(), FOLDER + "/jsonl", table) + "/" + date + "/" + table + "-v" + version + ".jsonl";
+        String path = com.ash.drishtiplatform.framework.common.resolution.TableCatalogue.join(root(), FOLDER + "/jsonl", table) + "/" + date + "/" + table + "-v" + version + ".jsonl";
         if (LakeStorage.isLocal(path)) {
             JsonlWriter.writeFile(LakeStorage.localPath(path), docs);
             return;

@@ -43,7 +43,7 @@ public final class VarCaches implements com.ash.drishtiplatform.framework.server
     public VarCaches(VarService svc) {
         this.svc = svc;
         // the dates open here are never dropped from the connectors' id-map folders by their TTL (2.9.7); held weakly, no cycle
-        com.ash.drishtiplatform.api.DatesInUse.register(svc, VarService::openDates);
+        com.ash.drishtiplatform.framework.common.support.DatesInUse.register(svc, VarService::openDates);
     }
 
     /**

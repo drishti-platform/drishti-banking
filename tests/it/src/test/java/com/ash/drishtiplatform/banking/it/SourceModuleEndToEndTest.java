@@ -101,7 +101,7 @@ class SourceModuleEndToEndTest {
         Files.writeString(cfg, "source:\n  files: '" + file + "'\n  as-of: " + DAY + "\n  id: " + rule.path("key").asText() + "\n  pack: '" + module + "'\n  connector: "
                 + connector + "\ntarget:\n  format: delta\n  path: '" + lake + "/trading/trade_swapone'\n  domain: trading\n  kind: trade\n");
         // the loader's resolution: this site's modules folder (drishti.modules.home), every module on (KERNEL_AND_MODULES.md section 18)
-        com.ash.drishtiplatform.api.resolution.ConfigResolution.install(com.ash.drishtiplatform.api.resolution.ConfigResolution.offline(
+        com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.install(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.offline(
                 k -> booted.containsKey(k) ? booted.get(k) : k.equals("drishti.packs.site-dir")
                         ? tmp.resolve("config/packs").toString() : k.equals("drishti.data.dir") ? tmp.resolve("data").toString() : null));
         ByteArrayOutputStream said = new ByteArrayOutputStream();

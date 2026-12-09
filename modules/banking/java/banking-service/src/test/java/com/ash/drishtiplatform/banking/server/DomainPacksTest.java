@@ -60,7 +60,7 @@ class DomainPacksTest {
         int opened = 0;
         for (String pack : com.ash.drishtiplatform.framework.packs.PackPaths.enabled(environment).split(",")) {
             JsonNode manifest = new ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory()).readTree(
-                    Files.readString(com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml")));
+                    Files.readString(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("pack.yaml")));
             for (JsonNode ex : manifest.path("console").path("examples")) {
                 String typed = ex.get(0).asText();
                 if (typed.startsWith("VAR ") || typed.startsWith("EXP ")) {
@@ -129,7 +129,7 @@ class DomainPacksTest {
 
     /** The pack's samples catalogue lists the kind, so this test's demo connector serves it (the VaR kinds keep reference samples only). */
     private static boolean demoServes(String pack, String kind) throws java.io.IOException {
-        for (JsonNode e : com.ash.drishtiplatform.framework.common.PackSamples.catalogEntries(com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples"))) {   // catalog.jsonl
+        for (JsonNode e : com.ash.drishtiplatform.framework.common.PackSamples.catalogEntries(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir")).toAbsolutePath().normalize().getParent().getParent()).packDir(pack).resolve("samples"))) {   // catalog.jsonl
             if (kind.equals(e.path("kind").asText())) {
                 return true;
             }

@@ -126,7 +126,7 @@ final class VarPublisher {
 
     /** Where a commit's JSON Lines go on a local root: {@code <root>/risk-results/jsonl/var-official/<date>/var-official-v<version>.jsonl}. */
     Path jsonlFile(LocalDate date, long version) {
-        return com.ash.drishtiplatform.banking.official.OfficialSink.folder(com.ash.drishtiplatform.api.resolution.TableCatalogue.join(sink.root(),
+        return com.ash.drishtiplatform.banking.official.OfficialSink.folder(com.ash.drishtiplatform.framework.common.resolution.TableCatalogue.join(sink.root(),
                 FOLDER + "/jsonl", TABLE)).resolve(date.toString()).resolve(TABLE + "-v" + version + ".jsonl");
     }
 

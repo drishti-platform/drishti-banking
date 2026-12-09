@@ -48,7 +48,7 @@ public final class ExposureCaches implements com.ash.drishtiplatform.framework.s
         this.svc = svc;
         this.onEngine = onEngine == null ? () -> false : onEngine;
         // the dates open here are never dropped from the connectors' id-map folders by their TTL (2.9.7); held weakly, no cycle
-        com.ash.drishtiplatform.api.DatesInUse.register(svc, ExposureService::openDates);
+        com.ash.drishtiplatform.framework.common.support.DatesInUse.register(svc, ExposureService::openDates);
     }
 
     /**

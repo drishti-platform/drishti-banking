@@ -342,7 +342,7 @@ class SutraCliTest {
         assertThat(r.code()).as(r.err()).isZero();
         assertThat(r.err()).contains("warning DRS-2055 1 of 1 Sutras have no doc: block");
         for (String documented : List.of("market_data", "news-and-markets", "trading")) {     // every pack Sutra carries one now
-            Run d = run("lint", com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(ROOT.resolve("config/packs").toAbsolutePath().normalize().getParent().getParent()).packDir(documented).toString(), "--docs");
+            Run d = run("lint", com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(ROOT.resolve("config/packs").toAbsolutePath().normalize().getParent().getParent()).packDir(documented).toString(), "--docs");
             assertThat(d.code()).as(d.err()).isZero();
             assertThat(d.err()).as(documented).doesNotContain("have no doc: block");
         }
@@ -354,7 +354,7 @@ class SutraCliTest {
     /** {@code sutra lint <packs root>}: a folder of packs (the trading_systems module's), each pack's fragments under its own namespace (trading/deal-ticket@1). */
     @Test
     void lintOverThePacksRootResolvesPackQualifiedFragments() throws IOException {
-        Run all = run("lint", com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(ROOT).packDir("trading").getParent().toString());
+        Run all = run("lint", com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(ROOT).packDir("trading").getParent().toString());
         assertThat(all.code()).as(all.err()).isZero();
         assertThat(all.out()).contains("murex/sutras/infl-linked-bond.v1.sutra.yaml").doesNotContain("PROBLEM ");
         assertThat(all.out()).doesNotContain("/tests/");
@@ -402,7 +402,7 @@ class SutraCliTest {
     @Test
     void sutraTestPassesOverEveryShippedPacksTestsAndTheExamples() throws IOException {
         List<String> targets = new ArrayList<>();
-        try (Stream<Path> packs = com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(ROOT.resolve("config/packs").toAbsolutePath().normalize().getParent().getParent()).packDirs().stream()) {
+        try (Stream<Path> packs = com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(ROOT.resolve("config/packs").toAbsolutePath().normalize().getParent().getParent()).packDirs().stream()) {
             packs.filter(p -> Files.isDirectory(p.resolve("tests"))).sorted().forEach(p -> targets.add(p.toString()));
         }
         assertThat(targets).as("packs with a tests/ folder").hasSizeGreaterThanOrEqualTo(3);

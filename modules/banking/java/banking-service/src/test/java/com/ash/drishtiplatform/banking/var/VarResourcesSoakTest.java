@@ -146,7 +146,7 @@ class VarResourcesSoakTest {
             heaps.add(heapAfterGc());
         }
         assertThat(maxFiles).as("hot files within disk-dates").isLessThanOrEqualTo(6);
-        assertThat(com.ash.drishtiplatform.api.MappedIdFile.mapped(lake.resolve("idmaps"))[0]).as("mapped id maps").isLessThanOrEqualTo(4L * DATES);
+        assertThat(com.ash.drishtiplatform.framework.common.support.MappedIdFile.mapped(lake.resolve("idmaps"))[0]).as("mapped id maps").isLessThanOrEqualTo(4L * DATES);
         Path maps = Path.of("/proc/self/maps");
         if (Files.isReadable(maps)) {
             String self = lake.toRealPath().toString();

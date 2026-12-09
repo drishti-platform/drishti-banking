@@ -45,13 +45,13 @@ class DistributionsTest {
     static final Path DIR = Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "distributions");
     static final Path MODULES = Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "modules");
     /** The checkout's modules in source mode (KERNEL_AND_MODULES.md section 4.2.1). */
-    static final com.ash.drishtiplatform.api.resolution.ModuleHomes SOURCE = com.ash.drishtiplatform.api.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view());
+    static final com.ash.drishtiplatform.framework.common.resolution.ModuleHomes SOURCE = com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.source(com.ash.drishtiplatform.banking.it.Roots.view());
     static final String PRODUCT_DEFAULTS = "Config resource 'class path resource [application.yaml]' via location 'optional:classpath:/'";
 
     static StandardEnvironment boot(Object... site) {
         Map<String, Object> s = new LinkedHashMap<>();
         s.put(Distributions.DIR, DIR.toString());
-        s.put(com.ash.drishtiplatform.api.resolution.ModuleHomes.PROPERTY, SOURCE.toProperty());   // the checkout's modules, as a boot gives them
+        s.put(com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.PROPERTY, SOURCE.toProperty());   // the checkout's modules, as a boot gives them
         s.put("drishti.packs.dir", "../../config/packs");
         for (int i = 0; i < site.length; i += 2) {
             s.put((String) site[i], site[i + 1]);
@@ -120,7 +120,7 @@ class DistributionsTest {
         assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market_data", "reference_data", "trading_systems");
         assertThat(read("risk").packs()).contains("market_data", "trading").doesNotContain("world-economy", "us-equities");
         assertThatThrownBy(() -> Distributions.read(Distributions.file(DIR, "risk"), DIR.resolve(Distributions.KERNEL),
-                com.ash.drishtiplatform.api.resolution.ModuleHomes.none(), Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "packs")))
+                com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.none(), Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "packs")))
                 .hasMessageContaining("is not among the modules this server booted");
     }
 
@@ -148,16 +148,16 @@ class DistributionsTest {
         Path file = tmp.resolve("drishti.freight.yaml");
         java.nio.file.Files.writeString(file, "format: 1\ndistribution: drishti.freight\nbrand: {product: Drishti Freight}\n"
                 + "modules:\n  - { id: freight }\nkernel-packs: []\nlenses: {offered: [research], default: research}\n");
-        var homes = com.ash.drishtiplatform.api.resolution.ModuleHomes.of(List.of(new com.ash.drishtiplatform.api.resolution.ModuleHomes.Home("freight", "0.1.0",
-                version, null, com.ash.drishtiplatform.api.resolution.ModuleHomes.Origin.DEVELOPMENT)));
-        StandardEnvironment env = boot("drishti.distribution", file.toString(), com.ash.drishtiplatform.api.resolution.ModuleHomes.PROPERTY, homes.toProperty(),
+        var homes = com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.of(List.of(new com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.Home("freight", "0.1.0",
+                version, null, com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.Origin.DEVELOPMENT)));
+        StandardEnvironment env = boot("drishti.distribution", file.toString(), com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.PROPERTY, homes.toProperty(),
                 "drishti.data.dir", tmp.resolve("data").toString());
         Distribution d = Distributions.of(env);
         assertThat(d.modules()).containsExactly("freight");
         assertThat(d.commands()).contains("SHIP");
         assertThat(d.domains()).containsEntry("freight", "logistics");
-        assertThatThrownBy(() -> boot("drishti.distribution", file.toString(), com.ash.drishtiplatform.api.resolution.ModuleHomes.PROPERTY,
-                com.ash.drishtiplatform.api.resolution.ModuleHomes.none().toProperty(), "drishti.data.dir", tmp.resolve("data").toString()))
+        assertThatThrownBy(() -> boot("drishti.distribution", file.toString(), com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.PROPERTY,
+                com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.none().toProperty(), "drishti.data.dir", tmp.resolve("data").toString()))
                 .hasMessageContaining("is not among the modules this server booted");
     }
 

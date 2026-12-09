@@ -106,12 +106,12 @@ class CacheAdminTest {
     void theIdMapDatesWarnAboutAMapOverTheCapAndSayWhyMapsWereDropped(@org.junit.jupiter.api.io.TempDir java.nio.file.Path tmp) throws Exception {
         String admin = "Bearer " + tokens.mint("ada", List.of("admin"), 300);
         java.nio.file.Path dir = tmp.resolve("idmaps");
-        try (com.ash.drishtiplatform.api.IdMapFolder f = new com.ash.drishtiplatform.api.IdMapFolder("big-lake", dir, 1024, null, java.time.Clock.systemUTC())) {
+        try (com.ash.drishtiplatform.framework.common.support.IdMapFolder f = new com.ash.drishtiplatform.framework.common.support.IdMapFolder("big-lake", dir, 1024, null, java.time.Clock.systemUTC())) {
             java.nio.file.Path large = dir.resolve("trade/9@1/2026-09-30.idmap");
-            com.ash.drishtiplatform.api.MappedIdFile.write(2_000, i -> "TRADE-" + i, id -> 0, large);
+            com.ash.drishtiplatform.framework.common.support.MappedIdFile.write(2_000, i -> "TRADE-" + i, id -> 0, large);
             java.nio.file.Path old = dir.resolve("trade/8@1/2026-09-29.idmap");
-            com.ash.drishtiplatform.api.MappedIdFile.write(10, i -> "T-" + i, id -> 0, old);
-            f.drop(old, com.ash.drishtiplatform.api.IdMapFolder.Drop.REPLACED);
+            com.ash.drishtiplatform.framework.common.support.MappedIdFile.write(10, i -> "T-" + i, id -> 0, old);
+            f.drop(old, com.ash.drishtiplatform.framework.common.support.IdMapFolder.Drop.REPLACED);
             f.trim(null);
             mvc.perform(get("/api/v1/admin/caches/connectors.id-maps/dates").header("Authorization", admin)).andExpect(status().isOk())
                     .andExpect(jsonPath("$[?(@.connector == 'big-lake' && @.date == '2026-09-30')].warning").value(hasItem(true)))
@@ -122,8 +122,8 @@ class CacheAdminTest {
             mvc.perform(get("/api/v1/admin/caches").header("Authorization", admin))
                     .andExpect(jsonPath("$.caches[?(@.name == 'connectors.id-maps')].stats.warning")
                             .value(hasItem(org.hamcrest.Matchers.containsString("big-lake"))));
-            org.assertj.core.api.Assertions.assertThat(com.ash.drishtiplatform.api.DatesInUse.known()).as("the engines say which dates they have open").isTrue();
-            com.ash.drishtiplatform.api.MappedIdFile.release(large, true);
+            org.assertj.core.api.Assertions.assertThat(com.ash.drishtiplatform.framework.common.support.DatesInUse.known()).as("the engines say which dates they have open").isTrue();
+            com.ash.drishtiplatform.framework.common.support.MappedIdFile.release(large, true);
         }
     }
 

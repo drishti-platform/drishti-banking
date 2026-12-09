@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.api.VectorReads;
+import com.ash.drishtiplatform.framework.common.support.VectorReads;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 
 /**
@@ -45,7 +45,7 @@ public record VarReadProperties(Integer threads, Integer bufferMb) {
 
     /** The read's options: the buffer held to a thirty-second of the heap, so the decoded rows never crowd the dates out of it. */
     VectorReads.Options options() {
-        long bytes = Math.min((long) bufferMb << 20, com.ash.drishtiplatform.api.KernelMemory.heapBytes() / 32);
+        long bytes = Math.min((long) bufferMb << 20, com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes() / 32);
         return new VectorReads.Options(threads, bytes);
     }
 }

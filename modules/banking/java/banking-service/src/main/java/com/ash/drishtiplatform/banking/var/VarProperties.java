@@ -373,7 +373,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         public Tier {
             mode = mode == null || mode.isBlank() ? "mapped" : mode.trim().toLowerCase(Locale.ROOT);
             mode = mode.equals("heap") ? "heap" : "mapped";
-            dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.api.DataDir.under("var/hot") : dir;
+            dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.framework.common.support.DataDir.under("var/hot") : dir;
             diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
             keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
             closeGraceSeconds = closeGraceSeconds == null || closeGraceSeconds < 0 ? 60 : closeGraceSeconds;
@@ -396,7 +396,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         componentScaleToVar = componentScaleToVar == null || componentScaleToVar;
         threads = threads == null || threads <= 0 ? Runtime.getRuntime().availableProcessors() : threads;
         parallelRows = parallelRows == null || parallelRows <= 0 ? 4096 : parallelRows;
-        memoryBudgetMb = memoryBudgetMb == null || memoryBudgetMb <= 0 ? com.ash.drishtiplatform.api.KernelMemory.heapBytes() / 4 / (1024 * 1024) : memoryBudgetMb;
+        memoryBudgetMb = memoryBudgetMb == null || memoryBudgetMb <= 0 ? com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes() / 4 / (1024 * 1024) : memoryBudgetMb;
         rowsPerChunk = rowsPerChunk == null || rowsPerChunk <= 0 ? 65_536 : rowsPerChunk;
         hotDates = hotDates == null || hotDates <= 0 ? 10 : hotDates;
         historyDays = historyDays == null || historyDays <= 1 ? 250 : historyDays;
@@ -446,7 +446,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
     /** The heap the open books may take before the safety net closes some (bytes): {@code open-heap-mb}, or the automatic net. */
     public long openHeapBytes() {
         return openHeapMb > 0 ? openHeapMb << 20
-                : com.ash.drishtiplatform.framework.server.caches.OpenDates.automaticNet(com.ash.drishtiplatform.api.KernelMemory.heapBytes(), loadThreads, PER_LOAD_BYTES);
+                : com.ash.drishtiplatform.framework.server.caches.OpenDates.automaticNet(com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes(), loadThreads, PER_LOAD_BYTES);
     }
 
     /** The heap one load holds while it builds a date (its aggregates and currency totals before they are written): 1.6 GB at 1M. */

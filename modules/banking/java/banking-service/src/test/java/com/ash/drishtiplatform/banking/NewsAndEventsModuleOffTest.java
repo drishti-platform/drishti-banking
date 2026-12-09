@@ -70,7 +70,7 @@ class NewsAndEventsModuleOffTest {
         List<String> theirs = new ArrayList<>();
         ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
         for (String p : PACKS) {
-            JsonNode pack = yaml.readTree(com.ash.drishtiplatform.api.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir", "../../../../config/packs")).toAbsolutePath().normalize().getParent().getParent()).packDir(p).resolve("pack.yaml").toFile());
+            JsonNode pack = yaml.readTree(com.ash.drishtiplatform.framework.common.resolution.ConfigResolution.repository(Path.of(System.getProperty("drishti.packs.dir", "../../../../config/packs")).toAbsolutePath().normalize().getParent().getParent()).packDir(p).resolve("pack.yaml").toFile());
             assertThat(pack.path("domain").asText()).as(p).isEqualTo("news_and_events");
             pack.path("connectors").fieldNames().forEachRemaining(theirs::add);
         }
