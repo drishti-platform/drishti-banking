@@ -136,11 +136,13 @@ see [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md#6-start-and-
 The framework starts and stops everything; the application has no process of its own.
 
 ```
-export DRISHTI_ENVS=<settings>                # holds base.ini, banking.ini, secrets.ini (the framework's tools read them in that order, the later wins)
-python3 tools/drishti.py --app banking start cluster        # three servers (18480, 18791, 18792) and the console (17480)
+export DRISHTI_ENVS=<settings> DRISHTI_CONSOLE__PLUGINS__DIRS=<app-home>/console-plugins   # <settings> holds base.ini, banking.ini, secrets.ini (the later file wins)
+python3 tools/drishti.py --settings <settings>/base.ini,<settings>/banking.ini start cluster        # three servers (18480, 18791, 18792) and the console (17480)
 python3 tools/drishti.py status all
-python3 tools/drishti.py stop cluster
+python3 tools/drishti.py --settings <settings>/base.ini,<settings>/banking.ini stop cluster
 ```
+
+A cluster takes the application through layered settings files; `--app` is for a single server.
 
 Run them from `<framework>`. A missing `base.ini` or `banking.ini`, or `DRISHTI_ENVS` unset, stops the start naming the file. A single server: `--app banking start server` and `--app banking start console` (and `stop server`, `stop console`). On Windows write
 `py -3.13 tools\drishti.py ...`. Give people the machine's real address (`http://<host>:17480`), never `localhost`. Sign in as the framework's guide says.
@@ -170,7 +172,7 @@ the two `.dmod` files must start and every module must load).
 ## 8. Upgrade
 
 * **From a single install** (the banking module inside one Drishti folder): [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md): back up, stop, upgrade the
-  framework, install the application, name `plugins.dirs`, start with `--app banking`, read the report, verify, roll back. Nothing is converted; data stays where it is.
+  framework, install the application, name `plugins.dirs`, start the cluster with the layered settings files, read the report, verify, roll back. Nothing is converted; data stays where it is.
 * **To a new application release** on the same framework: stop the stack, `git checkout <new tag>` in `<app>`, run `check`, `build`, `pack`, `install` again
   (it rewrites `banking.ini` whole), start, verify.
 * **To a new framework revision:** the application is rebuilt for it: change the revision only with the application release that names it
@@ -187,7 +189,7 @@ rm -r <app-home>.previous && cp -r <app-home> <app-home>.previous          # bef
 
 To go back, stop the stack, put `<app-home>.previous` back as `<app-home>` (or `git checkout` the previous application tag in `<app>` and run `pack` and `install` again,
 which rewrites `banking.ini`), start, and run the checks of section 7. To remove the application altogether: stop, delete `<app-home>` and `<settings>/banking.ini`, start the
-framework without `--app banking`. Rolling back to the single install is the last section of
+framework with `--settings <settings>/base.ini` alone. Rolling back to the single install is the last section of
 [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md#8-roll-back).
 
 ## 10. Check list
