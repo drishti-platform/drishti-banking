@@ -340,7 +340,7 @@ kinds:
       by:        { type: enum, options: [child, book, desk], default: child }
 engine:
   type: java
-  entry: com.ash.drishti.compute.measure.stress.StressEngine         # proposed: full sums, defined-scenario sensitivity vectors, limits
+  entry: com.ash.drishtiplatform.framework.compute.measure.stress.StressEngine         # proposed: full sums, defined-scenario sensitivity vectors, limits
   version: "1.0"
 triggers:
   - { on: data-version, kinds: [scenario-pnl, sensitivity, stress-scenario, risk-limit], affects: all }

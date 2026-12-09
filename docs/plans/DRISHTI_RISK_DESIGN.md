@@ -96,7 +96,7 @@ ENGINE_INTEGRATION_DESIGN sections 0 and 9; the normative text is [ENGINE_SPEC](
 | How it is built and proven | in the `drishti-risk` repository, with no Drishti application: unit tests on the kit's harness, `risk-tck` (the engine kit plus Risk's cases and the recorder comparison), the kit's delivery group on the merged JAR |
 | How Drishti gets it | a distribution lists the JAR's version and SHA-384; packaging copies the file into `<home>/lib/engines`; `config/engines/market-risk.yaml` and `ccr.yaml` bind it |
 | How it is upgraded | the file is replaced and the node restarted (a cluster, node by node). No Drishti build |
-| What Drishti compiles against | nothing of `com.ash.risk`. The banking module's remaining code uses the engine API's values and output names (ENGINE_INTEGRATION_DESIGN 9.3) |
+| What Drishti compiles against | nothing of `com.ash.drishtiplatform.risk`. The banking module's remaining code uses the engine API's values and output names (ENGINE_INTEGRATION_DESIGN 9.3) |
 | The other build outputs | the product's own Maven modules, `risk-cli` and the facade of 4.1, for a second customer who embeds the library. They are not what a Drishti server loads |
 
 What this changes below: 4.1 (how a host finds the engines), 4.3 (the ports), 5.2 to 5.4 (what stays in Drishti), 7 (how the
@@ -190,7 +190,7 @@ Rules:
 
 ## 4. Public API and module SPI
 
-### 4.1 The facade (`com.ash.risk`)
+### 4.1 The facade (`com.ash.drishtiplatform.risk`)
 
 ```java
 RiskRuntime rt = RiskRuntime.builder()
@@ -209,15 +209,15 @@ Partial p = day.partial("var", shardUnit); Answer whole = rt.assemble(partials);
 ```
 
 This facade, with its explicit module list, is for an embedder and for `risk-cli`. A host (Drishti) does not call it: it finds
-the two `com.ash.engine.Engine` classes of the engine JAR by `ServiceLoader` and drives them through the engine API (0a).
+the two `com.ash.drishtiplatform.api.engine.Engine` classes of the engine JAR by `ServiceLoader` and drives them through the engine API (0a).
 
-Rules of the surface: packages `com.ash.risk`, `.spi`, `.contract`, `.table`, `.explain`, `.workbook` are public, the rest
+Rules of the surface: packages `com.ash.drishtiplatform.risk`, `.spi`, `.contract`, `.table`, `.explain`, `.workbook` are public, the rest
 `internal` and closed by the module boundary from the first tag. Requests and answers are immutable values that serialise
 (Arrow for tables and vectors, JSON for the rest): this is the process seam of section 6. Errors are `RiskException` with
 `RSK-` codes, mapped once by the host (Drishti: to `DRS-`). Paths are absolute. The engine reads options and never writes a
 configuration file. No `Principal`, no Spring, no host exception.
 
-### 4.2 The module SPI (`com.ash.risk.spi`)
+### 4.2 The module SPI (`com.ash.drishtiplatform.risk.spi`)
 
 | SPI | Shape | The kit checks |
 |---|---|---|
@@ -379,11 +379,11 @@ drishti-risk/                        private, proprietary; main + integration br
 | | Recommended | Note |
 |---|---|---|
 | Name, repository | **Drishti Risk**, `drishti-risk` | the 2.9.6 "Drishti Risk" edition becomes the Drishti distribution that bundles the product (RK-2) |
-| groupId, artifactIds | **`com.ash.risk`**; `risk-kernel`, `risk-market`, … | beside `com.ash.rachana` and `com.ash.lake` |
-| Java package | `com.ash.risk` (+ `.spi`, `.contract`, `.table`, `.explain`, `.workbook`, `.market`, `.ccr`, `.internal..`) | renamed in one commit |
+| groupId, artifactIds | **`com.ash.drishtiplatform.risk`**; `risk-kernel`, `risk-market`, … | beside `com.ash.drishtiplatform.rachana` and `com.ash.drishtiplatform.lake` |
+| Java package | `com.ash.drishtiplatform.risk` (+ `.spi`, `.contract`, `.table`, `.explain`, `.workbook`, `.market`, `.ccr`, `.internal..`) | renamed in one commit |
 | Java level | 21 | Drishti's production level |
 | Version | `0.9.0` at the move, `0.10.x` while untangling, **`1.0.0`** when the kit and section 7 hold | semantic versioning on the public packages |
-| Dependency allow-list | `risk-api`: JDK. `risk-kernel`: Arrow, the OpenBLAS binding, a YAML reader. Engine modules: the kernel only. `risk-lake`: `com.ash.lake:lake-api`. No Spring, no host, no Jackson in a public signature | a guard |
+| Dependency allow-list | `risk-api`: JDK. `risk-kernel`: Arrow, the OpenBLAS binding, a YAML reader. Engine modules: the kernel only. `risk-lake`: `com.ash.drishtiplatform.lake:lake-api`. No Spring, no host, no Jackson in a public signature | a guard |
 | The pin | **DELETED** (2026-11-22): the `drishti.risk.version` property and `risk-bom` import in Drishti. Drishti has no Maven dependency on Risk: a distribution lists the engine JAR's version and SHA-384, packaging copies the file into `lib/engines`, and under trust `pinned` the engine files carry the same hash. Released from the tag only, never a branch or a snapshot | 0a |
 
 ## 9. The move, step by step
@@ -396,7 +396,7 @@ step ends green on its check and can be paused after it. Grades: F Fable, O Opus
 | K0 | Decisions RK-1 to RK-20; the path allow-list reviewed file by file (the "about" groups of section 5 become exact); the freeze commit named | the list; a scan for private data and files over 1 MB (no real Endur value) | F | 1 |
 | K1 | Repository bootstrap: reactor, headers, licence, the guards in report mode, release script skeleton | an empty build; guards run | S | 2 |
 | K2 | **Reference recorder and first cases** (section 7) | results stable over two runs and three thread counts | O 3, S 3 | 6 |
-| K3 | **Move with history**: `git filter-repo` on a fresh clone at the freeze commit, the allow-list only (it follows the earlier `drishti-compute/.../var` paths); merged with `--allow-unrelated-histories`, no force push; package rename in one commit; host types parked in `com.ash.risk.hostcompat`, each listed in `SPLIT_EXEMPTIONS.md` with the step that removes it; tag `v0.9.0` | moved unit tests green; results equal the recorder's | S, O reviews | 2 |
+| K3 | **Move with history**: `git filter-repo` on a fresh clone at the freeze commit, the allow-list only (it follows the earlier `drishti-compute/.../var` paths); merged with `--allow-unrelated-histories`, no force push; package rename in one commit; host types parked in `com.ash.drishtiplatform.risk.hostcompat`, each listed in `SPLIT_EXEMPTIONS.md` with the step that removes it; tag `v0.9.0` | moved unit tests green; results equal the recorder's | S, O reviews | 2 |
 | K4 | **Own errors, options, visibility**: `RiskException` and `RSK-` codes (132 import sites); `RiskOptions` in place of the 12 properties classes' reach; `Principal` out (63 sites) for visibility and actor | results equal | S 4, O 2 | 6 |
 | K5 | **Input ports**: the loaders and intakes off `DataNode`, `EntityDocument`, `SourceRouter` onto `RiskInputs` column batches; `risk-files`; the "not found" answers | results equal **bit for bit through the intake**; a date's first open not slower | **O 7**, S 3 | 10 |
 | K6 | **Kernel cut and runtime**: `risk-kernel` against `risk-market` and `risk-ccr`; `RiskModule` and `Measure` SPI over what exists; `RiskRuntime` per instance, the two statics removed; two runtimes in one JVM proven apart | results equal; `TwoRuntimesTest`; the few-core start-up test | **O** | 8 |
@@ -415,7 +415,7 @@ step ends green on its check and can be paused after it. Grades: F Fable, O Opus
 
 | In `drishti-risk` | Fails when |
 |---|---|
-| Names no host | a file contains `com.ash.drishti`, `DRS-`, a `drishti.` setting, or a host word (pack, mnemonic, Sutra); "Drishti Risk" and "Drishti Lake" allowed by exact phrase |
+| Names no host | a file contains `com.ash.drishtiplatform.framework`, `DRS-`, a `drishti.` setting, or a host word (pack, mnemonic, Sutra); "Drishti Risk" and "Drishti Lake" allowed by exact phrase |
 | Never prices | a class named or documented as a pricer, a curve, a model calibration; a dependency on a pricing library |
 | Java computes | a number in a product path produced outside Java (the kit's reference script lives under `tck/` only) |
 | Public surface | a public type outside the exported packages; a Spring, Jackson or Arrow-internal type in a public signature; the API dump changed without a recorded approval |
@@ -425,7 +425,7 @@ step ends green on its check and can be paused after it. Grades: F Fable, O Opus
 
 | In Drishti (from the migration) | Fails when |
 |---|---|
-| No Risk type in Drishti | a source imports `com.ash.risk`, or a pom depends on a Risk artifact (replaces "public API only", 2026-11-22) |
+| No Risk type in Drishti | a source imports `com.ash.drishtiplatform.risk`, or a pom depends on a Risk artifact (replaces "public API only", 2026-11-22) |
 | No second copy | a class named like a moved one; a VaR, ES or exposure formula outside the product (extends today's "server computes risk" checks to "the product computes risk") |
 | The JAR is one fact | the distribution's listed version and SHA-384, the file packaging copied, and (under trust `pinned`) the engine files' hash disagree |
 | The host only adapts | the kit fails when run inside Drishti against the engines as configured |
@@ -438,7 +438,7 @@ One sitting on the i9 integration branch, other builders off the banking module;
 |---|---|---|---|---|
 | D1 | The JAR: the distribution lists `drishti-risk-<version>.jar` with its SHA-384; packaging copies it into `lib/engines`; `config/engines/market-risk.yaml`, `ccr.yaml`. DELETED: the `drishti.risk.version` property and `risk-bom` | the drop-in test: the server jar as built runs the engines from the copied file | S | 0.5 |
 | D2 | Delete: `banking-compute`, the moved classes of `banking-service`, `compute.vector`, `compute.linalg`, `server.playground`, the moved tests, `tools/pvgen` | the build fails only where an import must change | S | 1 |
-| D3 | **DELETED** (2026-11-22): the scripted import rewrite to `com.ash.risk..`. Nothing in Drishti imports Risk; what stays is rewritten onto engine API values in D4 | | | 0 |
+| D3 | **DELETED** (2026-11-22): the scripted import rewrite to `com.ash.drishtiplatform.risk..`. Nothing in Drishti imports Risk; what stays is rewritten onto engine API values in D4 | | | 0 |
 | D4 | **What stays, on the engine API only** (ENGINE_INTEGRATION_DESIGN 9.3, lane E15): access rules as visibility rules; plain-ask routes as aliases of the generic endpoints; pivot, Flight form, intraday stream, sign-off and explain panels through the generic host by output name; engine switches are the engine files. DELETED: `drishti-risk-host`, one `RiskRuntime` per server | module tests; the banking browser files; start on few cores | **O** | 6.5 (E15) |
 | D5 | Commands: `var`, `exp`, `frtb`, `simm` of `tools/drishti.py`; callers of `pvgen` | the affected Python tests | S | 1.5 |
 | D6 | Guards of 9.1 on, failing; the two reactor guards of ENGINE_INTEGRATION_DESIGN 0.11 | the guards | S | 1 |
@@ -504,7 +504,7 @@ one large one.
 | # | Decision | Recommendation |
 |---|---|---|
 | RK-1 | Timing | **i9, after i7b and i8 are tagged**; one drill at the end |
-| RK-2 | Name and coordinates | **Drishti Risk**; repository `drishti-risk`; groupId and package `com.ash.risk`; error codes `RSK-`. The 2.9.6 `risk` edition keeps its file and means "the Drishti distribution with the product's modules on" |
+| RK-2 | Name and coordinates | **Drishti Risk**; repository `drishti-risk`; groupId and package `com.ash.drishtiplatform.risk`; error codes `RSK-`. The 2.9.6 `risk` edition keeps its file and means "the Drishti distribution with the product's modules on" |
 | RK-3 | One product | **One repository, one version, one kit**: `risk-kernel` plus engine modules. To a host they are one engine JAR registering `market-risk` and `ccr` (0a); a site turns each on or off in its engine file |
 | RK-4 | Order of work | **Move first, untangle in the new repository** (`hostcompat`, exemptions that only shrink); Drishti read-only until D1 |
 | RK-5 | Where the line runs | **`banking-compute` whole and the Spring-free core of `banking-service` move; controllers, properties, access, pivot, Flight, streams, sign-off, sinks stay** as adapters on the public API |
@@ -518,7 +518,7 @@ one large one.
 | RK-13 | Contracts | **The engine's roughly 30 input and output contracts move to the product** in the Lake contract schema; packs keep a profile; other banking contracts stay. Exact list at K0 |
 | RK-14 | Screens | **None in the product.** Answer tables carry the columns the Rachana `finance` library declares; fragments stay in that library; the two lists are compared as files |
 | RK-15 | Playground rule | **In the SPI**: no `Measure` without `Explainer` and `Playground`; the kit refuses it |
-| RK-16 | The workbook writer | The playground framework moves to the kernel and writes through drishti-tools `tools-xlsx` (TL-2), a provided family library of the engine JAR. DELETED: `XlsxWriter` as a public kernel type and the `com.ash.common:xlsx` alternative |
+| RK-16 | The workbook writer | The playground framework moves to the kernel and writes through drishti-tools `tools-xlsx` (TL-2), a provided family library of the engine JAR. DELETED: `XlsxWriter` as a public kernel type and the `com.ash.drishtiplatform.common:xlsx` alternative |
 | RK-17 | Liquidity, climate, non-financial risk | **Designs and mock-ups in i9 (K15); built in i14 and i15; non-financial risk only after the check** |
 | RK-18 | Accuracy gate | **Raw-bit equality to the recorder at every step; Drishti's goldens unedited; the kit is the release gate; nothing but the move in the move** |
 | RK-19 | Delivery | **One engine JAR copied into `<home>/lib/engines`, released from the tag only; no Maven dependency in Drishti** (0a). DELETED: jars in `$DRISHTI_LOCAL_MAVEN_REPO` pinned by one property and `risk-bom` |
@@ -528,6 +528,6 @@ one large one.
 
 Liquidity and climate are part of the Drishti Risk product, each isolated exactly like market risk and CCR: its own Maven modules in
 the one `drishti-risk` Maven project (`risk-liquidity` and `risk-engine-liquidity`; `risk-climate` and `risk-engine-climate`), its own
-package (`com.ash.risk.liquidity`, `com.ash.risk.climate`), its own engine JAR with its own product id (separately licensable). Each
+package (`com.ash.drishtiplatform.risk.liquidity`, `com.ash.drishtiplatform.risk.climate`), its own engine JAR with its own product id (separately licensable). Each
 depends only on `risk-api` and `risk-kernel`, never on another line of business; a guard enforces it. They are built in their releases
 (liquidity i13, climate i14); the modules may be created empty earlier.

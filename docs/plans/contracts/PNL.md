@@ -297,7 +297,7 @@ kinds:
     result: { required: [SCOPE, BUSINESS_DATE, ACTUAL, UNEXPLAINED], types: { ACTUAL: number, UNEXPLAINED: number } }
 engine:
   type: java
-  entry: com.ash.drishti.compute.measure.pnl.PnlExplainEngine    # proposed: per-trade components at load, sums per scope
+  entry: com.ash.drishtiplatform.framework.compute.measure.pnl.PnlExplainEngine    # proposed: per-trade components at load, sums per scope
   version: "1.0"
 triggers:
   - { on: data-version, kinds: [valuation, sensitivity, market-move, pnl-event, trade], affects: all }

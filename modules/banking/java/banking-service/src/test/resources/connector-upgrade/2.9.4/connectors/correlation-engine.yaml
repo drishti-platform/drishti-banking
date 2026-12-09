@@ -41,7 +41,7 @@ reads:
   limit: 200
 engine:
   type: java
-  class: com.ash.drishti.compute.reactive.analytics.CorrelationEngine
+  class: com.ash.drishtiplatform.framework.compute.reactive.analytics.CorrelationEngine
   version: '1.0'
 triggers:
 - 'on': data-version

@@ -100,9 +100,9 @@ drishti-console/tests/test_var_regulatory_browser.py
 drishti-console/tests/test_var_regulatory_routes.py
 drishti-console/tests/test_var_routes.py
 drishti-console/tests/trading_fake.py
-kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/PythonBiApiTest.java
-kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/report/PythonBiTest.java
-testing/drishti-it/src/test/java/com/ash/drishti/it/ShippedRoutesTest.java
+kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/PythonBiApiTest.java
+kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/report/PythonBiTest.java
+testing/drishti-it/src/test/java/com/ash/drishtiplatform/framework/it/ShippedRoutesTest.java
 tools/bench/test_net_soak.py
 tools/lake/test_retention.py
 tools/test_contracts.py

@@ -20,7 +20,7 @@ kinds:
         ES: number
 engine:
   type: java
-  class: com.ash.drishti.server.var.VarResultEngine
+  class: com.ash.drishtiplatform.framework.server.var.VarResultEngine
   version: '1.0'
 triggers:
 - 'on': data-version

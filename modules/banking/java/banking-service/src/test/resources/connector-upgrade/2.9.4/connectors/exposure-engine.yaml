@@ -42,7 +42,7 @@ kinds:
         PEAK_PFE: number
 engine:
   type: java
-  class: com.ash.drishti.server.exposure.ExposureResultEngine
+  class: com.ash.drishtiplatform.framework.server.exposure.ExposureResultEngine
   version: '1.0'
 triggers:
 - 'on': data-version

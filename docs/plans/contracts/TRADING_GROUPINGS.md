@@ -270,7 +270,7 @@ kinds:
     result: { required: [SCOPE, BUSINESS_DATE, TRADE_COUNT], types: { TRADE_COUNT: number } }
 engine:
   type: java
-  entry: com.ash.drishti.compute.measure.trades.TradeScopeEngine     # proposed
+  entry: com.ash.drishtiplatform.framework.compute.measure.trades.TradeScopeEngine     # proposed
   version: "1.0"
 triggers:
   - { on: data-version, kinds: [trade], affects: all }

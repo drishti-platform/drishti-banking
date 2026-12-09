@@ -1737,7 +1737,7 @@ not a link.
 
 ### 8.1 `var-result`: the Java engine
 
-`VRES <scope> <GO>`: connector `var-engine`, Java engine `com.ash.drishti.banking.var.VarResultEngine` (in the server, over `VarService`);
+`VRES <scope> <GO>`: connector `var-engine`, Java engine `com.ash.drishtiplatform.banking.var.VarResultEngine` (in the server, over `VarService`);
 triggers: the data versions of the four inputs (`affects: all`); answers wait up to 5 s.
 
 ```text
@@ -2536,7 +2536,7 @@ guide's sections.
 **Sources of truth checked:** `tools/packgen/var/make_var_data.py`, `positions.py`, `portfolios.py`, `factors.py`, `varmath.py`, `rules.py`;
 `modules/banking/packs/market-risk/pack.yaml`, `modules/banking/packs/market-risk/config/about.yaml`, the pack's `samples/`; the test data in
 `data/testdata/market-risk/` and its entries in `data/testdata/testdata.yaml`; `drishti-compute` (packages
-`com.ash.drishti.compute.vector` and `com.ash.drishti.banking.compute.var`); `drishti-server` (package `com.ash.drishti.banking.var`); the Delta
+`com.ash.drishtiplatform.framework.compute.vector` and `com.ash.drishtiplatform.banking.compute.var`); `drishti-server` (package `com.ash.drishtiplatform.banking.var`); the Delta
 plugin's vector reader (`DeltaTable.vectors`, `DeltaSourcePlugin.vectorColumns`); `tools/lake/stage.py` and `tools/lake/writers.py`;
 `drishti.var` in `config/engines/var.yaml` (and its jar copy); the market-risk pack's `positions:` section.
 
@@ -4579,7 +4579,7 @@ as the viewer; packs stay declarative.
 |---|---|
 | the pack | the **market-risk** pack: the kinds `position`, `system-basket`, `pnl-vector`, `scenario-pv`, `scenario-set`, `var-limit` (`tools/packgen/banking/var_kinds.py`, written into `pack.yaml` by `make_packs.py`), routed to `risk-store`, `position` to the `var-positions` connector (the engine's derived positions) and `system-basket` to `var-system-baskets` (the basket store's system scope); its seed of system baskets (`seeds/system-baskets.yaml`); the computed kind `var-result` on the reactive connector `var-engine`; mnemonics `POS`, `PORT`, `PNLV`, `SPV`, `SSET`, `VLIM`, `VRES`; the hierarchies in its `hierarchies:` block; Sutras for `system-basket` and `position` |
 | the stored data | `risk-store` (Delta), the vectors in a `list<double>` column (`layout.<kind>.vectors: [PNL]`); demo data from `tools/packgen/var/make_var_data.py` |
-| the engine | **in the server, in Java**: the generic vector store, ordinal sets, parallel sums and the VaR maths in the module `drishti-compute` beside the compute workers (`com.ash.drishti.compute.vector`, `com.ash.drishti.banking.compute.var`); loading, entitlements, baskets, captures, official records and the API in `drishti-banking` (`com.ash.drishti.banking.var`). Base VaR is additions and sorts, which Java does next to the data without moving vectors to a worker |
+| the engine | **in the server, in Java**: the generic vector store, ordinal sets, parallel sums and the VaR maths in the module `drishti-compute` beside the compute workers (`com.ash.drishtiplatform.framework.compute.vector`, `com.ash.drishtiplatform.banking.compute.var`); loading, entitlements, baskets, captures, official records and the API in `drishti-banking` (`com.ash.drishtiplatform.banking.var`). Base VaR is additions and sorts, which Java does next to the data without moving vectors to a worker |
 | the what-if | `VarWhatIf` (`drishti-server`) over `VarWhatIfMath` (`drishti-compute`): copies of booked trades or scopes and vectors priced elsewhere added to a scope, before and after ([section 8.2](#82-the-what-if-the-java-engine)) |
 | the explorer | a console page (`/var`, `drishti-console/plugins/banking/routes/var_routes.py`, `drishti-console/plugins/banking/static/js/drishti_var-explorer.js` on drishti-risk's grid and chart presets, `drishti-console/plugins/banking/static/css/drishti_var.css`) over `/api/v1/risk/var`, not a Sutra: a Sutra's `source:` reads a kind, and the parametrised sources a VaR panel needs came with reactive connectors. The portfolio and position pages are Sutras, with the UI kit fragment `pnl-distribution@1` |
 
@@ -6311,7 +6311,7 @@ var-engine:
     var-result:
       compute: var-result
       result: { required: [VAR, ES, PNL], types: { VAR: number, ES: number } }
-  engine: { type: java, class: com.ash.drishti.banking.var.VarResultEngine, version: "1.0" }
+  engine: { type: java, class: com.ash.drishtiplatform.banking.var.VarResultEngine, version: "1.0" }
   triggers:
     - { on: data-version, kinds: [pnl-vector, scenario-pv, fx-scenario, scenario-set, var-limit], affects: all }
 ```

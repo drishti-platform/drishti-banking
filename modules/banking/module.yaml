@@ -82,9 +82,9 @@ java:
   - drishti-compute-banking.jar
   lib: []
   spring:
-  - com.ash.drishti.banking.BankingAutoConfiguration
+  - com.ash.drishtiplatform.banking.BankingAutoConfiguration
   packages:
-  - com.ash.drishti.banking
+  - com.ash.drishtiplatform.banking
 compute:
   engines:
   - {id: var, required: true, version: '>=1.0'}

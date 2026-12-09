@@ -24,7 +24,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
   <modelVersion>4.0.0</modelVersion>
   <parent>
-    <groupId>com.ash.drishti</groupId>
+    <groupId>com.ash.drishtiplatform.framework</groupId>
     <artifactId>drishti-banking-app</artifactId>
     <version>${revision}</version>
     <relativePath>../../pom.xml</relativePath>
@@ -33,12 +33,12 @@
   <name>drishti-banking-it</name>
   <description>The banking application's tests on a packaged server: the VaR golden, the risk side by sides and the route shapes, on the pinned framework</description>
   <dependencies>
-    <dependency><groupId>com.ash.tools</groupId><artifactId>tools-codec</artifactId><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-engine</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-testkit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
-    <dependency><groupId>com.ash.drishti</groupId><artifactId>drishti-testroots</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-codec</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-engine</artifactId><version>${project.version}</version><type>test-jar</type><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-testkit</artifactId><version>${project.version}</version><scope>test</scope></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-testroots</artifactId><version>${project.version}</version><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>com.tngtech.archunit</groupId><artifactId>archunit-junit5</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka-test</artifactId><scope>test</scope></dependency>
@@ -121,11 +121,11 @@
           <!-- the in-process kernel is the install's (see modules-home above): the SDK's drishti-server jars leave the class path, the install's jar and
                the SDK's test jar (helpers, no stamp) take their place -->
           <classpathDependencyExcludes>
-            <classpathDependencyExclude>com.ash.drishti:drishti-server</classpathDependencyExclude>
+            <classpathDependencyExclude>com.ash.drishtiplatform.framework:drishti-server</classpathDependencyExclude>
           </classpathDependencyExcludes>
           <additionalClasspathElements>
             <additionalClasspathElement>${project.build.directory}/install-kernel/drishti-server-${project.version}.jar</additionalClasspathElement>
-            <additionalClasspathElement>${settings.localRepository}/com/ash/drishti/drishti-server/${project.version}/drishti-server-${project.version}-tests.jar</additionalClasspathElement>
+            <additionalClasspathElement>${settings.localRepository}/com/ash/drishtiplatform/framework/drishti-server/${project.version}/drishti-server-${project.version}-tests.jar</additionalClasspathElement>
           </additionalClasspathElements>
           <systemPropertyVariables>
             <drishti.framework>${drishti.framework}</drishti.framework>

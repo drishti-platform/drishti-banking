@@ -31,7 +31,7 @@ reads:
   limit: 1
 engine:
   type: java
-  class: com.ash.drishti.compute.reactive.analytics.BetaEngine
+  class: com.ash.drishtiplatform.framework.compute.reactive.analytics.BetaEngine
   version: '1.0'
 triggers:
 - 'on': data-version

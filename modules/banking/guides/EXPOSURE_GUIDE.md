@@ -641,8 +641,8 @@ any confidence, peaks, contributions, incremental figures before dealing) for an
 and [WWR.md](../../../docs/plans/contracts/WWR.md) read too. Sections marked **Implementation** are checked against the code and the committed test data.
 
 **Sources of truth checked (1.2):** `tools/packgen/ccr/` (`paths.py`, `ccrmath.py`, `make_ccr_data.py`); `drishti-compute`
-(`com.ash.drishti.banking.compute.ccr`: `ExposureGrid`, `CsaTerms`, `ExposureMath`, `ExposureBook`, `ExposureHotFile`, `ExposureScopes`,
-`ExposureCalc`, `ExposureWhatIfMath`); `drishti-banking` (`com.ash.drishti.banking.exposure`, `ExposureWhatIf`, `ExposureWhatIfPaths`);
+(`com.ash.drishtiplatform.banking.compute.ccr`: `ExposureGrid`, `CsaTerms`, `ExposureMath`, `ExposureBook`, `ExposureHotFile`, `ExposureScopes`,
+`ExposureCalc`, `ExposureWhatIfMath`); `drishti-banking` (`com.ash.drishtiplatform.banking.exposure`, `ExposureWhatIf`, `ExposureWhatIfPaths`);
 `drishti.ccr.exposure` in `config/engines/exposure.yaml`; the counterparty-risk pack's `pack.yaml` (`exposure-store`, `exposure-engine`);
 `data/testdata/counterparty-risk/{simulation-run,exposure-path}`.
 
@@ -967,13 +967,13 @@ uncollateralised; a `nettingSet` the scope does not cover whole is `400 DRS-5440
 
 | Work | Where | Why |
 |---|---|---|
-| Building V and E matrices per netting set at date load | Java (`drishti-compute`, planned `com.ash.drishti.banking.compute.ccr.ExposureStore`), streaming the sorted `exposure-path` table, fanned out across the cluster's nodes by netting-set ranges | billions of float additions; SIMD loops; no copy to Python |
+| Building V and E matrices per netting set at date load | Java (`drishti-compute`, planned `com.ash.drishtiplatform.banking.compute.ccr.ExposureStore`), streaming the sorted `exposure-path` table, fanned out across the cluster's nodes by netting-set ranges | billions of float additions; SIMD loops; no copy to Python |
 | Statistics of a scope (sum of matrices, means, quantiles) | Java | per request: sum of the scope's set matrices (P × G), then a sort of P values per date |
 | What-if with candidate paths, other collateral models | Java, the same engine | the scope's and the joined sets' matrices are in memory already; one implementation of the maths |
 | Stressed runs, custom quantile methods, path analytics | PLANNED | not built |
 
-**Implementation:** everything in Java on one node: the maths in `drishti-compute-banking` (`com.ash.drishti.banking.compute.ccr`: `ExposureMath`,
-`ExposureBook`, `ExposureCalc`, `ExposureScopes`, `ExposureHotFile`), the service in `drishti-banking` (`com.ash.drishti.banking.exposure`).
+**Implementation:** everything in Java on one node: the maths in `drishti-compute-banking` (`com.ash.drishtiplatform.banking.compute.ccr`: `ExposureMath`,
+`ExposureBook`, `ExposureCalc`, `ExposureScopes`, `ExposureHotFile`), the service in `drishti-banking` (`com.ash.drishtiplatform.banking.exposure`).
 Other collateral models (`collateral=current|none`) are computed in Java from the value matrices. The exact what-if runs in the same
 engine (`ExposureWhatIfMath`, §19.5). Fan-out across nodes is PLANNED.
 
@@ -982,7 +982,7 @@ engine (`ExposureWhatIfMath`, §19.5). Fan-out across nodes is PLANNED.
 *Does this new trade fit the counterparty's credit limit?* The pre-deal check is the exposure engine's answer to that question: one
 request, the what-if of section 18.7 computed with the trade added, the counterparty's stored credit limit applied, and a decision.
 It is a service of the counterparty-risk domain (`ExposurePreDeal`, `ExposurePreDealCommand` and `ExposurePreDealController` in
-`com.ash.drishti.banking.exposure`); every number in it is the server's.
+`com.ash.drishtiplatform.banking.exposure`); every number in it is the server's.
 
 **The command** (Drishti's grammar: upper-case words, any order after the counterparty):
 
@@ -1138,7 +1138,7 @@ reads:
   - { kind: collateral-holding, as: holdings, all: true }
 engine:
   type: java
-  entry: com.ash.drishti.banking.compute.ccr.ExposureEngine
+  entry: com.ash.drishtiplatform.banking.compute.ccr.ExposureEngine
   version: "1.0"
 triggers:
   - { on: data-version, kinds: [simulation-run, exposure-path, netting-set-member, csa, collateral-holding], affects: all }
@@ -1149,7 +1149,7 @@ limits: { timeout: 60s, wait: 50ms, max-inflight-per-user: 4, max-scope-netting-
 
 **Implementation:** the connector `exposure-engine` is in the counterparty-risk pack's `pack.yaml` (written by
 `tools/packgen/banking/ccr_kinds.py`), as VaR's `var-engine` is in the market-risk pack's: `engine: { type: java, class:
-com.ash.drishti.banking.exposure.ExposureResultEngine }`, `params` `q`, `collateral`, `run` as above, `result: { required: [SCOPE, STATUS,
+com.ash.drishtiplatform.banking.exposure.ExposureResultEngine }`, `params` `q`, `collateral`, `run` as above, `result: { required: [SCOPE, STATUS,
 PROFILE], types: { EPE: number, PEAK_PFE: number } }`, `triggers` on the data versions of `simulation-run`, `exposure-path`,
 `netting-set`, `csa`, `collateral-balance`, `coalesce` 1 s / 10 s, `cache` 1,000 for 1 h, `limits` 60 s / 5 s / 4 per user; enabled by
 `DRISHTI_EXPOSURE_ENABLED`. The scope limit is the engine's setting `max-scope-netting-sets`. No `reads:`: the engine reads its store.
@@ -1160,7 +1160,7 @@ The pre-deal what-if is not a kind: it is the engine's `POST /api/v1/risk/exposu
 exposure engine, the exact one (`paths`) by the same maths as every exposure figure:
 
 ```java
-// drishti-compute: com.ash.drishti.banking.compute.ccr.ExposureWhatIfMath
+// drishti-compute: com.ash.drishtiplatform.banking.compute.ccr.ExposureWhatIfMath
 ExposureWhatIfMath.Result r = ExposureWhatIfMath.of(
         new Scope(e, n, ce, lifeYears),        // the scope as booked: E and N (G_primary x P), CE, the longest remaining life
         sets,                                  // each netting set a candidate joins: V (G x P), its E and N in the scope, CSA, MtM today, CE
@@ -1177,7 +1177,7 @@ set's MtM today plus the candidates'. A candidate without a netting set adds `ma
 `ExposureMath.statistics` before and after; incremental = after − before for every figure and every primary date. Each candidate alone:
 its peak PFE uncollateralised (`peakPfeAlone`) and the scope's peak PFE change with only it added (`incrementalPeakPfe`).
 
-**Implementation:** `ExposureWhatIfPaths` (`drishti-banking`, `com.ash.drishti.banking.exposure`) turns the request's candidates into
+**Implementation:** `ExposureWhatIfPaths` (`drishti-banking`, `com.ash.drishtiplatform.banking.exposure`) turns the request's candidates into
 paths (`copyOf` reads the booked trade's paths on the run from the lake; `mtm` or `arrow` as sent; another run or length `400
 DRS-5442`), reads the scope and each joined netting set as the person (`NSET:<id>`: their entitlements apply; a set the scope does not
 cover whole `400 DRS-5440`; at most 50 sets), computes with `ExposureWhatIfMath` and audits the ask (`ccr-whatif`). Deterministic, nothing
@@ -1520,8 +1520,8 @@ largest value). `lake demo` moves the run id, the rows' ids and the grid dates w
 
 | Piece | Where | What |
 |---|---|---|
-| the maths | `drishti-compute-banking`, `com.ash.drishti.banking.compute.ccr` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (drishti-server tests, §27.4) |
-| the service | `drishti-banking`, `com.ash.drishti.banking.exposure` | `ExposureLoader` and `ExposureIntake` (a date from the lake, checks), `ExposureTier` (the hot files, eviction), `ExposureService` (scopes as the viewer, answers, cache), `ExposureViews` and `ExposureExplorer` (profile, distribution and fan, contributions, tree, ancestors, collateral), `ExposureCaptures`, `ExposureWhatIf` (addon) and `ExposureWhatIfPaths` + `ExposureWhatIfInputs` (the exact method through the Python engine), `ExposureOfficial`, `ExposureOfficialStore`, `ExposurePublisher`, `ExposureRetention`, `ExposureAccess`, `ExposureResultEngine` (the kind), `ExposureFigures` (the netting-set and counterparty pages), `ExposureController` |
+| the maths | `drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (drishti-server tests, §27.4) |
+| the service | `drishti-banking`, `com.ash.drishtiplatform.banking.exposure` | `ExposureLoader` and `ExposureIntake` (a date from the lake, checks), `ExposureTier` (the hot files, eviction), `ExposureService` (scopes as the viewer, answers, cache), `ExposureViews` and `ExposureExplorer` (profile, distribution and fan, contributions, tree, ancestors, collateral), `ExposureCaptures`, `ExposureWhatIf` (addon) and `ExposureWhatIfPaths` + `ExposureWhatIfInputs` (the exact method through the Python engine), `ExposureOfficial`, `ExposureOfficialStore`, `ExposurePublisher`, `ExposureRetention`, `ExposureAccess`, `ExposureResultEngine` (the kind), `ExposureFigures` (the netting-set and counterparty pages), `ExposureController` |
 | the console | `drishti-console` | `drishti-console/plugins/banking/routes/exposure_routes.py` (`EXP` and `/exposure`, stored-profile ids), `drishti-console/plugins/banking/templates/terminal/exposure.html`, `drishti-console/plugins/banking/static/js/drishti_exposure-explorer.js`, drishti-risk's grid and chart presets (Drishti Elements, `static/elements/drishti-risk/`), `drishti-console/plugins/banking/static/css/drishti_exposure.css`; tests `tests/test_exposure_routes.py`, `tests/test_exposure_explorer_browser.py` (the explorer in a browser) |
 | the CLI | `modules/banking/cli/expcli.py` (`drishti.py exposure`) | tests `modules/banking/tools/test_expcli.py` |
 | test data | `tools/packgen/ccr/` | `paths.py`, `ccrmath.py` (the reference maths in Python), `make_ccr_data.py` (`--check`, `--full`, `--reconcile`), `test_ccr_data.py` |

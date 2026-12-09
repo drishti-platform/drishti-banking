@@ -139,7 +139,7 @@ def it_blocker(root: Path = ROOT, sdk_repo: Path | None = None) -> str:
     pom = (root / "pom.xml").read_text(encoding="utf-8")
     if "<module>tests/it</module>" not in pom:
         return "tests/it is not a module of the root pom: the goldens' harness is not re-pointed at the pinned framework yet (package P5, see MIGRATION.md)"
-    if sdk_repo is not None and not all(list(sdk_repo.glob(f"com/ash/drishti/{a}/*/*.jar")) for a in ("drishti-testkit", "drishti-testroots")):
+    if sdk_repo is not None and not all(list(sdk_repo.glob(f"com/ash/drishtiplatform/framework/{a}/*/*.jar")) for a in ("drishti-testkit", "drishti-testroots")):
         return f"the framework's SDK has no drishti-testkit jar in {sdk_repo} (build sdk --framework must ship the test kit and test roots the goldens use)"
     return ""
 

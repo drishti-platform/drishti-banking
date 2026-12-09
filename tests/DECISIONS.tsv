@@ -1,118 +1,118 @@
 class	framework path	app path or note
-a-java	testing/drishti-it/src/test/java/com/ash/drishti/it/ShippedRoutesTest.java	tests/it/src/test/java (moved)
-a-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/PythonBiApiTest.java	tests/it/src/test/java (moved)
-a-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/report/PythonBiTest.java	tests/it/src/test/java (moved)
-b-java	compute/drishti-bicompute/src/test/java/com/ash/drishti/bicompute/lang/DifferentialTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-bicompute/src/test/java/com/ash/drishti/bicompute/rachana/RachanaAggregatesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-compute/src/test/java/com/ash/drishti/compute/ApprovalsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-compute/src/test/java/com/ash/drishti/compute/ComputeSettingsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-inference/src/test/java/com/ash/drishti/inference/InferenceEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-inference/src/test/java/com/ash/drishti/inference/PackSectionsTest.java	stays in the framework with neutral fixtures
-b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/ReferenceSutrasTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/SutraRegistryTest.java	stays in the framework with neutral fixtures
-b-java	compute/drishti-rachana/src/test/java/com/ash/drishti/rachana/UnderConstructionTest.java	stays in the framework with neutral fixtures
-b-java	compute/drishti-tables/src/test/java/com/ash/drishti/tables/check/TableChecksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	compute/drishti-tables/src/test/java/com/ash/drishti/tables/materialize/MaterializationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	examples/connector/src/test/java/com/ash/drishti/examples/dayfolder/DayFolderContractTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/HitIndexTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/ModuleOverridesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/PackCarriesRulesAndMapsTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/resolution/TableCatalogueTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-api/src/test/java/com/ash/drishti/api/SearchScopeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-common/src/test/java/com/ash/drishti/common/NamedResourcesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-engine-host/src/test/java/com/ash/drishti/enginehost/HostPartsTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/design/AutoDesignerTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/history/DocumentDiffTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/search/PhraseParserTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/shape/ShapeExamplesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/derived/DerivedStoreParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/SourceRegistryRetryTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-engine/src/test/java/com/ash/drishti/engine/source/SourceShapeTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-identity/src/test/java/com/ash/drishti/identity/SwitchLedgerReaderTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/bindings/BindingResolverTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/bindings/BindingsTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/ConnectorFilesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/edition/EditionsTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/LaunchRootsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/module/RetiredModulesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/OfficialReadersTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackAnchorsTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackHealthTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLakeBindingTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLifecyclesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-packs/src/test/java/com/ash/drishti/packs/PackLoaderTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-registry/src/test/java/com/ash/drishti/registry/AccessRegistryTest.java	stays in the framework with neutral fixtures
-b-java	net/drishti-net/src/test/java/com/ash/drishti/net/CapabilityTableTest.java	stays in the framework with neutral fixtures
-b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoLazyLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoPackWalksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-connectors/src/test/java/com/ash/drishti/plugin/demo/DemoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-aerospike/src/test/java/com/ash/drishti/plugin/aerospike/AerospikeSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraDeltaEqualityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishti/plugin/cassandra/CassandraPartitionKeyTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaColumnMappingTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaNewestLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaParallelVectorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishti/plugin/delta/DeltaVectorColumnTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-duckdb/src/test/java/com/ash/drishti/plugin/duckdb/DuckDbSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/ExternalLakeTest.java	stays in the framework with neutral fixtures
-b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/IcebergParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/OfficialS3Test.java	stays in the framework with neutral fixtures
-b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishti/plugin/iceberg/WherePushdownTest.java	stays in the framework with neutral fixtures
-b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishti/plugin/jdbc/PostgresLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishti/plugin/jdbc/QueryModeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-kafka/src/test/java/com/ash/drishti/plugin/kafka/KafkaSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-mongodb/src/test/java/com/ash/drishti/plugin/mongodb/MongoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	plugins/drishti-plugin-redis/src/test/java/com/ash/drishti/plugin/redis/RedisSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	testing/drishti-it/src/test/java/com/ash/drishti/it/KernelNamesNoEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	testing/drishti-it/src/test/java/com/ash/drishti/it/SourceShapeParityTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/admission/AdmissionGateTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/AlertsAndMonitorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/BiApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/engine/LatestHeldDateTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/engine/LiveTablesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/model/PackModelsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/mq/BiFoundationRecorder.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bindings/BindingServiceTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/runs/RunGaugesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/bi/runs/StatementReplayTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/BuilderDesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/BuilderOpsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/CalcApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/calc/RiskStatsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/collab/ThreadApiContract.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/CommandHistoryTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/connectors/ConnectorBadgeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/connectors/TemplateMergeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/data/DataSelectionTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/dataload/PackSwitchRulesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/datamap/DataMapApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DesignOpenAccessTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/DrishtiApplicationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/edit/EditTriggersTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/edit/SourceRoutingTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/enginehost/PrincipalAccessModuleRowsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/engines/EngineCatalogueTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/explain/PackGuidesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/IdentityApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ImpactTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/modules/ModuleGateFilterTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/net/NetForwardTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/PacksServedWithoutDemoTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/pivot/RachanaFiguresTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/profile/ProductionProfileTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/security/RowRulesTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/SecurityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/sources/SourcePackSwitchTest.java	stays in the framework with neutral fixtures
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/switches/CommandSwitchesApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/switches/FunctionsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewJsonBytesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewModelSchemaTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/ViewPipelineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-b-java	kernel/drishti-server/src/test/java/com/ash/drishti/server/WorkspaceApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+a-java	testing/drishti-it/src/test/java/com/ash/drishtiplatform/framework/it/ShippedRoutesTest.java	tests/it/src/test/java (moved)
+a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/PythonBiApiTest.java	tests/it/src/test/java (moved)
+a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/report/PythonBiTest.java	tests/it/src/test/java (moved)
+b-java	compute/drishti-bicompute/src/test/java/com/ash/drishtiplatform/framework/bicompute/lang/DifferentialTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-bicompute/src/test/java/com/ash/drishtiplatform/framework/bicompute/rachana/RachanaAggregatesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-compute/src/test/java/com/ash/drishtiplatform/framework/compute/ApprovalsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-compute/src/test/java/com/ash/drishtiplatform/framework/compute/ComputeSettingsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-inference/src/test/java/com/ash/drishtiplatform/framework/inference/InferenceEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-inference/src/test/java/com/ash/drishtiplatform/framework/inference/PackSectionsTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishtiplatform/framework/rachana/ReferenceSutrasTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishtiplatform/framework/rachana/SutraRegistryTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-rachana/src/test/java/com/ash/drishtiplatform/framework/rachana/UnderConstructionTest.java	stays in the framework with neutral fixtures
+b-java	compute/drishti-tables/src/test/java/com/ash/drishtiplatform/framework/tables/check/TableChecksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	compute/drishti-tables/src/test/java/com/ash/drishtiplatform/framework/tables/materialize/MaterializationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	examples/connector/src/test/java/com/ash/drishtiplatform/framework/examples/dayfolder/DayFolderContractTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-api/src/test/java/com/ash/drishtiplatform/api/HitIndexTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-api/src/test/java/com/ash/drishtiplatform/api/resolution/ModuleOverridesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishtiplatform/api/resolution/PackCarriesRulesAndMapsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishtiplatform/api/resolution/TableCatalogueTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-api/src/test/java/com/ash/drishtiplatform/api/SearchScopeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-common/src/test/java/com/ash/drishtiplatform/framework/common/NamedResourcesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine-host/src/test/java/com/ash/drishtiplatform/framework/enginehost/HostPartsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/design/AutoDesignerTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/history/DocumentDiffTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/search/PhraseParserTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/shape/ShapeExamplesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/source/derived/DerivedStoreParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/source/SourceRegistryRetryTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-engine/src/test/java/com/ash/drishtiplatform/framework/engine/source/SourceShapeTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-identity/src/test/java/com/ash/drishtiplatform/framework/identity/SwitchLedgerReaderTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/bindings/BindingResolverTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/bindings/BindingsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/ConnectorFilesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/edition/EditionsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/LaunchRootsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/module/RetiredModulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/OfficialReadersTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/PackAnchorsTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/PackHealthTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/PackLakeBindingTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/PackLifecyclesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-packs/src/test/java/com/ash/drishtiplatform/framework/packs/PackLoaderTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-registry/src/test/java/com/ash/drishtiplatform/framework/registry/AccessRegistryTest.java	stays in the framework with neutral fixtures
+b-java	net/drishti-net/src/test/java/com/ash/drishtiplatform/framework/net/CapabilityTableTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishtiplatform/framework/plugin/demo/DemoLazyLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishtiplatform/framework/plugin/demo/DemoPackWalksTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-connectors/src/test/java/com/ash/drishtiplatform/framework/plugin/demo/DemoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-aerospike/src/test/java/com/ash/drishtiplatform/framework/plugin/aerospike/AerospikeSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishtiplatform/framework/plugin/cassandra/CassandraDeltaEqualityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishtiplatform/framework/plugin/cassandra/CassandraLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-cassandra/src/test/java/com/ash/drishtiplatform/framework/plugin/cassandra/CassandraPartitionKeyTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishtiplatform/framework/plugin/delta/DeltaColumnMappingTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishtiplatform/framework/plugin/delta/DeltaLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishtiplatform/framework/plugin/delta/DeltaNewestLoadTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishtiplatform/framework/plugin/delta/DeltaParallelVectorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-delta/src/test/java/com/ash/drishtiplatform/framework/plugin/delta/DeltaVectorColumnTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-duckdb/src/test/java/com/ash/drishtiplatform/framework/plugin/duckdb/DuckDbSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishtiplatform/framework/plugin/iceberg/ExternalLakeTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishtiplatform/framework/plugin/iceberg/IcebergParityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishtiplatform/framework/plugin/iceberg/OfficialS3Test.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-iceberg/src/test/java/com/ash/drishtiplatform/framework/plugin/iceberg/WherePushdownTest.java	stays in the framework with neutral fixtures
+b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishtiplatform/framework/plugin/jdbc/PostgresLayoutTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-jdbc/src/test/java/com/ash/drishtiplatform/framework/plugin/jdbc/QueryModeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-kafka/src/test/java/com/ash/drishtiplatform/framework/plugin/kafka/KafkaSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-mongodb/src/test/java/com/ash/drishtiplatform/framework/plugin/mongodb/MongoSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	plugins/drishti-plugin-redis/src/test/java/com/ash/drishtiplatform/framework/plugin/redis/RedisSourcePluginTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	testing/drishti-it/src/test/java/com/ash/drishtiplatform/framework/it/KernelNamesNoEngineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	testing/drishti-it/src/test/java/com/ash/drishtiplatform/framework/it/SourceShapeParityTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/admission/AdmissionGateTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/AlertsAndMonitorsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/BiApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/engine/LatestHeldDateTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/engine/LiveTablesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/model/PackModelsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/mq/BiFoundationRecorder.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bindings/BindingServiceTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/runs/RunGaugesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/bi/runs/StatementReplayTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/BuilderDesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/BuilderOpsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/CalcApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/calc/RiskStatsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/collab/ThreadApiContract.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/CommandHistoryTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/connectors/ConnectorBadgeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/connectors/TemplateMergeTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/data/DataSelectionTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/dataload/PackSwitchRulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/datamap/DataMapApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/DesignApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/DesignOpenAccessTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/DrishtiApplicationTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/edit/EditTriggersTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/edit/SourceRoutingTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/enginehost/PrincipalAccessModuleRowsTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/engines/EngineCatalogueTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/explain/PackGuidesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/IdentityApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ImpactTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/modules/ModuleGateFilterTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/net/NetForwardTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/PacksServedWithoutDemoTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/pivot/RachanaFiguresTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/profile/ProductionProfileTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/security/RowRulesTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/SecurityTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/sources/SourcePackSwitchTest.java	stays in the framework with neutral fixtures
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/switches/CommandSwitchesApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/switches/FunctionsApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ViewJsonBytesTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ViewModelSchemaTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ViewPipelineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
+b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/WorkspaceApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
 a-py	drishti-console/tests/test_bi_python_browser.py	tests/console/test_bi_python_browser.py
 a-py	drishti-console/tests/test_bi_wave_c_browser.py	tests/console/test_bi_wave_c_browser.py
 a-py	drishti-console/tests/test_calc_snippets_stats.py	tests/console/test_calc_snippets_stats.py

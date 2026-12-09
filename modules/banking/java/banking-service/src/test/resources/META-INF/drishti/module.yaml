@@ -26,7 +26,7 @@ module:
   enabled: true
   requires: [market_data]                 # the market_data module (modules/market_data): the engines read its curves and surfaces
   contributes:
-    packages: [com.ash.drishti.banking]
+    packages: [com.ash.drishtiplatform.banking]
     engines: [var, exposure, sensitivities, frtb-sa, simm, mr-cube]
     packs: [trading, market-risk, counterparty-risk]
     # what a distribution's visibility filter reads besides the packs and functions (KERNEL_AND_MODULES.md): the top menus and Help it owns

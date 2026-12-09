@@ -232,7 +232,7 @@ never shown as a decomposition.
 
 | Work | Where |
 |---|---|
-| per trade: S, E, M, T, SD, δ, both MFs, both D; per set and (asset class, hedging set, sub-key): Σ D margined and unmargined | Java at date load (`com.ash.drishti.banking.compute.ccr.SaccrAggregates`, planned): additive sums, 64 bytes an aggregate row |
+| per trade: S, E, M, T, SD, δ, both MFs, both D; per set and (asset class, hedging set, sub-key): Σ D margined and unmargined | Java at date load (`com.ash.drishtiplatform.banking.compute.ccr.SaccrAggregates`, planned): additive sums, 64 bytes an aggregate row |
 | RC, EN, add-ons, multiplier, PFE, EAD, the cap; what-if; standalone | Python `drishti_ccr.saccr:SaccrEngine` on the `risk` pool, Arrow in and out, split by netting set (sums reduce) |
 | the reference implementation for tests | `tools/packgen/ccr/ccrmath.py` (the exposure maths already there; SA-CCR added), parity-tested against both |
 
@@ -402,7 +402,7 @@ C1's **Incremental EAD (SA-CCR)** tile is answered by SA-CCR's what-if.
 
 **As built: the exposure what-if in Java**. The `addon` and `paths` what-if that CCP4 overlays are
 both the server's exposure engine's: `POST /api/v1/risk/exposure/what-if` computes the exact method with `ExposureWhatIfMath`
-(`drishti-compute-banking`, `com.ash.drishti.banking.compute.ccr`) over `ExposureMath`'s collateral and statistics, the scope and each joined netting set
+(`drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr`) over `ExposureMath`'s collateral and statistics, the scope and each joined netting set
 read as the asker, no sandbox, no compute pool, no Python ([EXPOSURE_GUIDE.md section 19.5](../../modules/banking/guides/EXPOSURE_GUIDE.md#195-the-exact-what-if-in-the-java-engine)).
 The request and the answer are unchanged; reference answers on four netting sets under the three collateral models and both rank rules
 are given to the cent (`ExposureWhatIfMathTest`). The pre-deal check is the word `EXP`'s (the explorer's Pre-deal tab, the Trading

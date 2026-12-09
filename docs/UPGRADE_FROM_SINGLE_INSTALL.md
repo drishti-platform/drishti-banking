@@ -46,7 +46,7 @@ Downtime begins at step 2. Before it, check that the build of step 3 can finish.
 git -C <install> fetch --tags
 for p in lake:lake-bom:drishti.lake.version rachana:rachana-api:drishti.rachana.version engine:engine-api:drishti.engine.version tools:tools-bom:drishti.tools.version; do
   IFS=: read -r g a k <<<"$p"; v=$(git -C <install> show <framework-revision>:pom.xml | sed -n "s|.*<$k>\(.*\)</$k>.*|\1|p" | head -1)
-  ls $DRISHTI_LOCAL_MAVEN_REPO/com/ash/$g/$a/$v/$a-$v.pom || echo "MISSING $g/$a $v"       # each pinned product of the new revision, in the Maven repository
+  ls $DRISHTI_LOCAL_MAVEN_REPO/com/ash/drishtiplatform/$g/$a/$v/$a-$v.pom || echo "MISSING $g/$a $v"       # each pinned product of the new revision, in the Maven repository
 done
 ls <drishti-platform-engines>/java/engine-*/target/*.jar                                              # the four platform engine jars, built
 ls <wheel-folder>/drishti_lake-0.9.4-py3-none-any.whl                                        # the pinned Lake wheel, built or taken from the release (3.6b)
@@ -138,7 +138,7 @@ rm -f <install>/lib/drishti-server-*-exec.jar                        # one serve
 **3.6a Have the pinned products in the Maven repository, and the platform engines built.** The framework build is offline: it takes Drishti Tools, Rachana,
 Drishti Lake and the engine API from the Maven local repository the build uses (`$DRISHTI_LOCAL_MAVEN_REPO`; without it, the one the running user's `settings.xml` names), at the versions
 `<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.engine.version`). An install that moved from an
-older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
+older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.drishtiplatform.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
 release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.4**), in this order, from a checkout of the tag; every command writes the
 Maven repository of the user running it:
 

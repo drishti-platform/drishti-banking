@@ -123,7 +123,7 @@ estimator other than the two.
 
 `EQB` (and the equity page's Beta panel): the regression of the equity's daily log returns on its index's (`EQUITY_INDEX`), on the
 dates both histories have, over the last `window` returns (parameter `window`, default 0: every return). Engine
-`com.ash.drishti.banking.compute.analytics.BetaEngine` (`optional: true`, so the page is off without it), connector `equity-analytics` (reads `equity` `{id}` and `equity-index`
+`com.ash.drishtiplatform.banking.compute.analytics.BetaEngine` (`optional: true`, so the page is off without it), connector `equity-analytics` (reads `equity` `{id}` and `equity-index`
 `{inputs.equity.EQUITY_INDEX}`).
 
 | Field | Type | Formula |
@@ -156,7 +156,7 @@ correlation-engine:
     - { kind: correlation-matrix, as: set, id: "{id}" }
     - { kind: equity, as: equities, ids: "{inputs.set.EQUITY_IDS}", limit: 200 }
     - { kind: fx-spot, as: fx, ids: "{inputs.set.FX_IDS}", limit: 200 }
-  engine: { type: java, class: com.ash.drishti.banking.compute.analytics.CorrelationEngine, optional: true }
+  engine: { type: java, class: com.ash.drishtiplatform.banking.compute.analytics.CorrelationEngine, optional: true }
   triggers: [{ on: data-version, kinds: [correlation-matrix, equity, fx-spot], affects: all }]
 ```
 
@@ -277,7 +277,7 @@ equity-analytics EQ-CSCA  FAILED  (req-mvpm72j5-a7a17e82f69a)
     reads:
     - { kind: equity, as: equity, id: "{id}" }
     - { kind: equity-index, as: index, ids: "{inputs.equity.EQUITY_INDEX}", limit: 1 }
-    engine: { type: java, class: com.ash.drishti.banking.compute.analytics.BetaEngine, optional: true }
+    engine: { type: java, class: com.ash.drishtiplatform.banking.compute.analytics.BetaEngine, optional: true }
 ```
 
 You should see a beta of **−0.07** against EQX-NDX over 29 daily returns, with a correlation of −0.03. The

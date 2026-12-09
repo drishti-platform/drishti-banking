@@ -43,8 +43,8 @@ optional:
 conflicts: []
 
 java:
-  entry: com.ash.drishti.banking.BankingModule     # implements DrishtiModule
-  spring: com.ash.drishti.banking.BankingAutoConfiguration
+  entry: com.ash.drishtiplatform.banking.BankingModule     # implements DrishtiModule
+  spring: com.ash.drishtiplatform.banking.BankingAutoConfiguration
   jars:
     - java/drishti-banking-3.0.0.jar
     - java/drishti-compute-banking-3.0.0.jar
@@ -80,9 +80,9 @@ provides:
     counterparty-risk: [agreement, csa, netting-set, credit-limit, cva, sa-ccr, collateral-balance, margin-call, simm, simulation-run,
                         exposure-path, exposure-official-cpty, nset-mtm, cpty-mtm]
   computed:                               # KindProviders: never bindable, always the module's
-    - { kind: position,        by: com.ash.drishti.banking.var.PositionKind }       # was the var-positions connector plugin
-    - { kind: var-result,      by: com.ash.drishti.banking.var.VarResultKind }      # was the var-engine reactive connector
-    - { kind: exposure-result, by: com.ash.drishti.banking.exposure.ExposureKind }  # was the exposure-engine reactive connector
+    - { kind: position,        by: com.ash.drishtiplatform.banking.var.PositionKind }       # was the var-positions connector plugin
+    - { kind: var-result,      by: com.ash.drishtiplatform.banking.var.VarResultKind }      # was the var-engine reactive connector
+    - { kind: exposure-result, by: com.ash.drishtiplatform.banking.exposure.ExposureKind }  # was the exposure-engine reactive connector
 
 packs:
   folder: packs

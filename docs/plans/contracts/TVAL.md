@@ -342,7 +342,7 @@ kinds:
     result: { required: [SCOPE, BUSINESS_DATE, MTM, TRADES], types: { MTM: number, TRADES: number } }
 engine:
   type: java
-  entry: com.ash.drishti.compute.measure.tval.TvalEngine      # proposed: the measure framework's TVAL engine
+  entry: com.ash.drishtiplatform.framework.compute.measure.tval.TvalEngine      # proposed: the measure framework's TVAL engine
   version: "1.0"
 triggers:
   - { on: data-version, kinds: [valuation, trade], affects: all }
