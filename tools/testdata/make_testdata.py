@@ -44,6 +44,8 @@ ROOT = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402  (the framework's shared tool folders: resolved.py, the launch helpers)
+framework.reach()
 from resolved import pack_dir as _resolved_pack_dir, pack_dirs  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
 
 

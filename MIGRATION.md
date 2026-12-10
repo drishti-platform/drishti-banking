@@ -16,7 +16,7 @@ SHA-256 of every moved file, taken from the framework tree before the copy and c
 | List | Files | SHA-256 of the list |
 |---|---|---|
 | `testdata/CHECKSUMS.sha256` (market-risk, trades, counterparty-risk) | 1,215 | `0c537408c366653c696c9445c91cf846e7c0dd97567a42893ca7838cbb300730` |
-| `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,408 | `e46feba0d774393266084ab360b64a7c32bb011f5f433f5ebc6650945664ecc7` |
+| `checksums/moved-files.sha256` (every other moved file: module data, packs, golden shapes, snapshots, answers, edited trade files, code) | 2,414 | `964edbe2f975107ef08c60e9f642586818b230f869265e966a5b4db920ca4c0e` |
 
 Check: `sha256sum -c testdata/CHECKSUMS.sha256 && sha256sum -c checksums/moved-files.sha256` from the repository root, and against the framework tree
 with each path mapped by the table below (the framework paths of the test data are `data/testdata/<folder>/...`). The golden inputs among them: every

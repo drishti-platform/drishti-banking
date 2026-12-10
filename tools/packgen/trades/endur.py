@@ -23,10 +23,13 @@ receives them."""
 from __future__ import annotations
 
 import random
+import sys
 
 import refdata as R
 import schema as S
-from comswap_synth import Generator  # tools/packgen on the path (refdata puts it there)
+import framework  # noqa: E402  (tools/framework.py: where the framework is)
+sys.path.append(str(framework.root() / "tools" / "packgen"))   # the framework's synthetic source-system extract (comswap_synth.py); this repository's folders stay first
+from comswap_synth import Generator  # noqa: E402
 
 FIRST_ID = 1_000_001
 PRODUCTS = ("ComSwap", "ComFut", "Cash", "CallNot", "Commodity")

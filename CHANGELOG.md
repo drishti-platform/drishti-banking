@@ -7,6 +7,8 @@
 
 ## i10 (unreleased)
 
+- **C1 rest: the retired example packs' generators are Banking's.** `tools/packgen/{climate,liquidity,oprisk,retail}` (the climate-risk, liquidity-risk, operational-risk and retail-banking packs in `examples/packs`, which this repository already held) come from the framework, and `tools/packgen/example_packs.py` puts this repository's generator folders first and the framework's `packgen/common` (the pack builder `packbuild.py`) after them; the builder writes here through `DRISHTI_GENERATORS_ROOT`. The four `--check` runs are green (retail-banking's eight Sutras are regenerated at the newest Rachana level, 1.5). `make_sutras.py`, `trades/tests.py` read the licence header from the framework; `trades/endur.py` reaches the framework's `comswap_synth.py`; `make_testdata.py` reaches the framework's tool folders; `tools/framework.py` shares `tools/testdata`. `checksums/moved-files.sha256` lists the moved generators.
+
 - **W7 (C1 and carry-in 20): the generators and the trade-grain stack are Banking's.** `tests/console/trade_grain_stack.py` (was in the framework's console tests, where `tools/pvgen/morning.py` does not exist: 8 tests skipped) reads `tools/pvgen/morning.py` of this repository, and the pvgen tools reach the framework's helpers through `framework.reach()`. The test-data universe (`tools/testdata/universe.py`, `make_testdata.py`, `history.py`, `marketdays.py`, `test_testdata.py`, `test_market_quotes.py`) comes from the framework, which no longer holds it.
 
 ## 1.0.0 (2026-12-09; for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.4)

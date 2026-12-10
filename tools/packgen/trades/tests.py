@@ -23,10 +23,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 import sys  # noqa: E402
 sys.path.insert(0, str(ROOT / "tools" / "packgen" / "common"))
+sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402  (the framework's config/license-header.txt: this repository holds none)
 import sutracases as SC  # noqa: E402  (tests/<sutra>/cases.jsonl)
 TESTS = ROOT / "modules" / "trading_systems" / "packs" / "trading" / "tests"
 SUTRAS = ROOT / "modules" / "trading_systems" / "packs"
-HEADER = "".join(f"# {line}".rstrip() + "\n" for line in (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines())
+HEADER = "".join(f"# {line}".rstrip() + "\n" for line in (framework.root() / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines())
 COVERAGE_NOTE = "# Lowest share of shown fields with a glossary entry, per Sutra (a ratchet: raise it when about.yaml grows, never lower it).\n"
 EXPECT = "\nnoErrors: true\nnonEmpty: [legs, ticket]\nhelp: { about: true }\n"
 MATCH = re.compile(r"\$\.PRODUCT_TYPE == '([^']+)'")

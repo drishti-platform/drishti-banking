@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 #: the framework folders that hold what the moved tools import, relative to the framework root
-SHARED = ("tools", "tools/launch", "tools/packgen/common", "tools/loaders/common", "tools/lake")
+SHARED = ("tools", "tools/launch", "tools/packgen/common", "tools/loaders/common", "tools/lake", "tools/testdata")
 
 
 def named() -> Path | None:
