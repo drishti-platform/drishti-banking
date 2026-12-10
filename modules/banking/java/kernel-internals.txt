@@ -4,8 +4,8 @@
 # Recorded 2026-11-10: 42 packages (19 of drishti-server, 23 of the kernel's libraries) reached in the sources; then the packages only
 # the compiled classes reach (a line with "# bytecode"), which the package's allowance needs too. No third-party library is listed:
 # every library the kernel ships reaches every module through its class loader, kernel first (section 4.4).
-com.ash.drishtiplatform.framework.bicompute.core
-com.ash.drishtiplatform.framework.bicompute.functions
+com.ash.drishtiplatform.engines.analytics.core
+com.ash.drishtiplatform.engines.analytics.functions
 com.ash.drishtiplatform.framework.common
 com.ash.drishtiplatform.framework.compute.arrow
 com.ash.drishtiplatform.framework.compute.linalg

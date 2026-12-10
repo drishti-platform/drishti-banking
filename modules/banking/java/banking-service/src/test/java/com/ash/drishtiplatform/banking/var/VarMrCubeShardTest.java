@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.var;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
+import com.ash.drishtiplatform.engines.analytics.core.PivotCore;
 import com.ash.drishtiplatform.api.analytics.preview.PivotView;
 import com.ash.drishtiplatform.api.analytics.preview.Viewer;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;

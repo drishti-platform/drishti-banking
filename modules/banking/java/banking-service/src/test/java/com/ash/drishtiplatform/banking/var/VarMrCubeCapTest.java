@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
+import com.ash.drishtiplatform.engines.analytics.core.PivotCore;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.framework.server.security.TokenVerifier;

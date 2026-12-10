@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.analytics.preview.AggregationPlan;
 import com.ash.drishtiplatform.api.analytics.preview.Dim;
-import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
+import com.ash.drishtiplatform.engines.analytics.core.PivotCore;
 import com.ash.drishtiplatform.api.analytics.preview.PivotView;
 import com.ash.drishtiplatform.api.analytics.preview.Viewer;
 import com.ash.drishtiplatform.api.error.DrishtiException;

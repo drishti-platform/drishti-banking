@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.framework.bicompute.core.PivotCore;
+import com.ash.drishtiplatform.engines.analytics.core.PivotCore;
 import com.ash.drishtiplatform.framework.server.engines.BasicEngine;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

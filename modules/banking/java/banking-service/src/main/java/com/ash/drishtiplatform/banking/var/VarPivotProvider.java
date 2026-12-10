@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.analytics.preview.CellKey;
 import com.ash.drishtiplatform.api.analytics.preview.CellSet;
 import com.ash.drishtiplatform.api.analytics.preview.Partials;
 import com.ash.drishtiplatform.api.analytics.preview.PivotView;
-import com.ash.drishtiplatform.framework.bicompute.functions.Final;
+import com.ash.drishtiplatform.engines.analytics.functions.Final;
 import com.ash.drishtiplatform.api.analytics.AggFunction;
 import com.ash.drishtiplatform.api.analytics.Kind;
 import com.ash.drishtiplatform.api.analytics.preview.PivotProvider;
