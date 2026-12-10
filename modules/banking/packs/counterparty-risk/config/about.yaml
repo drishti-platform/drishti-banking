@@ -69,6 +69,7 @@ kinds:
       exposure engine's, computed from the simulated paths as the page opens: ${coalesce($.EXPOSURE_ENGINE.NOTE, 'not computed here')}.
     guide: docs-guides-exposure-guide
     glossary:
+      TRADES.STATUS: { term: "Trade status", means: "Whether the trade is live (counted in the netting set) or past its maturity date on the page's business date." }
       TRADE_COUNT: { term: "Trades", means: "The number of trades that are netted together under the agreement." }
       NET_MTM:
         term: "Net mark to market"
@@ -135,6 +136,12 @@ kinds:
       ${fmt($.USED, 'compact')}, which is ${fmt($.UTILISATION, 'pct0')}. Status: ${$.STATUS}.
     guide: docs-guides-exposure-guide
     glossary:
+      STATUS:
+        term: "Status"
+        means: "How far the counterparty has used its credit limit."
+        values:
+          Within limit: "The exposure is below the early-warning level."
+          Early warning: "The exposure has passed the early-warning level but not the limit."
       COUNTERPARTY_NAME: { term: "Counterparty", means: "The legal entity the limit applies to." }
       MEASURE: { term: "Limit measure", means: "The exposure measure the limit is set on, for example the peak of the 95th-percentile potential future exposure." }
       LIMIT: { term: "Limit", means: "The most exposure the bank accepts to the counterparty on this measure.", unit: "USD" }
@@ -242,6 +249,8 @@ kinds:
       ${fmt($.RWA, 'compact')}.
     guide: docs-guides-exposure-guide
     glossary:
+      ALPHA: { term: "Alpha", means: "The supervisory multiplier applied to the replacement cost plus the potential future exposure; 1.4 under SA-CCR." }
+      ADD_ONS: { term: "Add-ons by asset class", means: "The potential future exposure add-on of each asset class, before the multiplier and the aggregation into the netting set add-on." }
       REPLACEMENT_COST:
         term: "Replacement cost"
         means: "The loss if the counterparty defaulted today and the trades were replaced at current market value, less collateral; never below zero."
@@ -270,6 +279,8 @@ kinds:
       for netting set ${$.NETTING_SET}, a net ${fmt($.NET, 'signed0')} as of ${$.AS_OF}.
     guide: docs-guides-exposure-guide
     glossary:
+      AS_OF: { term: "As of", means: "The business date the collateral balance is struck at." }
+      POSITIONS: { term: "Positions", means: "The collateral held or posted under the agreement, one row per asset with its market value, haircut and value after haircut." }
       HELD: { term: "Collateral held", means: "The collateral the bank has received from the counterparty.", unit: "USD" }
       POSTED: { term: "Collateral posted", means: "The collateral the bank has delivered to the counterparty.", unit: "USD" }
       NET: { term: "Net collateral", means: "Held minus posted.", unit: "USD", sign: "Positive means the bank holds more than it has posted." }
@@ -290,6 +301,12 @@ kinds:
       (${lower($.DIRECTION)}); its status is ${$.STATUS}.
     guide: docs-guides-exposure-guide
     glossary:
+      STATUS:
+        term: "Status"
+        means: "Where the margin call stands."
+        values:
+          Agreed: "Both sides accept the amount; it is due for settlement."
+          Settled: "The collateral has moved and the call is closed."
       CALL_DATE: { term: "Call date", means: "The day the margin call was issued." }
       MARGIN_TYPE:
         term: "Margin type"
