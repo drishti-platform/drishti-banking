@@ -210,7 +210,7 @@ def _panels(rate_fmt: str) -> list[str]:
         "    title: Events by leg",
         "    code: EVT",
         "    key: F5",
-        "    rows: \"$.EVENTS[?nonblank(@.EVENT_DATE)]\"",
+        "    rows: \"sort($.EVENTS[?nonblank(@.EVENT_DATE)], @.EVENT_DATE)\"",
         "    date: EVENT_DATE",
         "    label: \"@.EVENT_TYPE + (nonblank(@.LEG_ID) ? ' · leg ' + @.LEG_ID : ' · deal')\"",
         "    detail: \"nonblank(@.PAYMENT_TYPE, '') + (nonblank(@.AMOUNT) ? ' ' + @.CURRENCY + ' ' + fmt(@.AMOUNT, 'signed2') : '')\"",
