@@ -87,7 +87,7 @@ public record RegulatoryProperties(String fiscalYearEnd, String pnlKind, Backtes
         pnlKind = pnlKind == null || pnlKind.isBlank() ? "desk-pnl" : pnlKind.strip();
         backtesting = backtesting == null ? new Backtesting(null, null, null, null, null, null) : backtesting;
         averageDays = averageDays == null || averageDays < 1 ? 60 : averageDays;
-        reportsDir = reportsDir == null || reportsDir.isBlank() ? com.ash.drishtiplatform.framework.common.support.Roots.config("reports/banking") : reportsDir.strip();
+        reportsDir = reportsDir == null || reportsDir.isBlank() ? com.ash.drishtiplatform.api.pluginkit.Roots.config("reports/banking") : reportsDir.strip();
         syntheticHistory = syntheticHistory != null && syntheticHistory;
     }
 

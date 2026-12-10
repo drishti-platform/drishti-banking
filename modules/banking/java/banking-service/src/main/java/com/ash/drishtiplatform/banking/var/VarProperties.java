@@ -373,7 +373,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         public Tier {
             mode = mode == null || mode.isBlank() ? "mapped" : mode.trim().toLowerCase(Locale.ROOT);
             mode = mode.equals("heap") ? "heap" : "mapped";
-            dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.framework.common.support.DataDir.under("var/hot") : dir;
+            dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.api.pluginkit.DataDir.under("var/hot") : dir;
             diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
             keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
             closeGraceSeconds = closeGraceSeconds == null || closeGraceSeconds < 0 ? 60 : closeGraceSeconds;

@@ -49,7 +49,7 @@ public record FrtbProperties(Boolean enabled, String parametersDir, String sensi
         residualRiskKind = blank(residualRiskKind) ? "residual-risk" : residualRiskKind.strip();
         rraoFromPositions = rraoFromPositions == null || rraoFromPositions;
         maxFactors = maxFactors == null || maxFactors < 10 ? 2000 : maxFactors;
-        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.framework.common.support.Roots.data("frtb/recipes") : recipesDir.strip();
+        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.api.pluginkit.Roots.data("frtb/recipes") : recipesDir.strip();
         cacheMinutes = cacheMinutes == null || cacheMinutes < 1 ? 10 : cacheMinutes;
         playgroundTemplate = playgroundTemplate == null ? "" : playgroundTemplate.strip();
     }

@@ -265,7 +265,7 @@ public final class VarHotFile {
     }
 
     private static long writeAt(FileChannel ch, ByteBuffer b, long pos) throws IOException {
-        return com.ash.drishtiplatform.framework.common.support.ChannelIo.write(ch, b, pos);          // chunked: no direct buffer as large as the section
+        return com.ash.drishtiplatform.api.pluginkit.ChannelIo.write(ch, b, pos);          // chunked: no direct buffer as large as the section
     }
 
     static long align(long at, int to) {
@@ -454,7 +454,7 @@ public final class VarHotFile {
         }
         ByteBuffer b = ByteBuffer.allocate((int) length).order(ByteOrder.LITTLE_ENDIAN);
         try {
-            com.ash.drishtiplatform.framework.common.support.ChannelIo.readFully(ch, b, pos);      // chunked: no direct buffer as large as the section
+            com.ash.drishtiplatform.api.pluginkit.ChannelIo.readFully(ch, b, pos);      // chunked: no direct buffer as large as the section
         } catch (java.io.EOFException e) {
             throw new IOException("the hot file ends early", e);
         }
@@ -628,7 +628,7 @@ public final class VarHotFile {
                 while (pos < end) {
                     b.clear();
                     b.limit((int) Math.min(b.capacity(), end - pos));
-                    int got = com.ash.drishtiplatform.framework.common.support.ChannelIo.read(ch, b, pos);
+                    int got = com.ash.drishtiplatform.api.pluginkit.ChannelIo.read(ch, b, pos);
                     if (got < 0) {
                         throw new IOException("the hot file ends early in " + e.getKey());
                     }

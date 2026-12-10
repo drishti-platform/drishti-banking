@@ -46,7 +46,7 @@ public record SimmProperties(Boolean enabled, String parametersDir, String defau
 
     public SimmProperties {
         enabled = enabled == null || enabled;
-        parametersDir = blank(parametersDir) ? com.ash.drishtiplatform.framework.common.support.Roots.config("simm") : parametersDir.strip();
+        parametersDir = blank(parametersDir) ? com.ash.drishtiplatform.api.pluginkit.Roots.config("simm") : parametersDir.strip();
         defaultVersion = defaultVersion == null ? "" : defaultVersion.strip();
         nettingSetKind = blank(nettingSetKind) ? "netting-set" : nettingSetKind.strip();
         csaKind = blank(csaKind) ? "csa" : csaKind.strip();
@@ -59,7 +59,7 @@ public record SimmProperties(Boolean enabled, String parametersDir, String defau
         productClasses = Map.copyOf(pc);
         defaultProductClass = blank(defaultProductClass) ? "RatesFX" : defaultProductClass.strip();
         maxFactors = maxFactors == null || maxFactors < 10 ? 1500 : maxFactors;
-        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.framework.common.support.Roots.data("simm/recipes") : recipesDir.strip();
+        recipesDir = blank(recipesDir) ? com.ash.drishtiplatform.api.pluginkit.Roots.data("simm/recipes") : recipesDir.strip();
         cacheMinutes = cacheMinutes == null || cacheMinutes < 1 ? 10 : cacheMinutes;
         playgroundTemplate = playgroundTemplate == null ? "" : playgroundTemplate.strip();
     }
