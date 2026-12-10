@@ -30,14 +30,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trades"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import framework as _fw  # noqa: E402  (tools/framework.py: the framework's shared packgen helpers, rachana_level among them)
+_fw.reach()
 import kit_sutras as KS  # noqa: E402  (Sutra Next: panels as Drishti UI kit fragment uses, the generated doc: docstring)
 import layout
 import phone_display
+import rachana_level  # noqa: E402  (the newest Rachana language level, read from Rachana: the framework's tools/packgen/common)
 import sutradoc  # noqa: E402  (the structured doc fields of every non-risk Sutra, written in one place)
 import sutras as TS  # noqa: E402  (tools/packgen/trades: the production-shaped deal screens and the derived trade pages)
 import booking as BK  # noqa: E402
 
-LEVEL = "1.3"   # the Rachana language level every generated Sutra and fragment declares: the level of the core and finance libraries, and a Sutra uses fragments of its own level only
+LEVEL = rachana_level.latest()   # the Rachana language level every generated Sutra declares: the newest (owner rule 2026-12-10), the level of the libraries; a Sutra uses fragments of its own level only
 from data_deep import DEEP
 import taxonomy as T
 import trade_shape as S

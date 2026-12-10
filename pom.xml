@@ -36,6 +36,9 @@
          drishti.risk.home is the built drishti-risk checkout (java/risk-engine-*/target holds the JARs); DRISHTI_RISK_HOME or -Ddrishti.risk.home names another. -->
     <drishti.risk.version>0.2.4</drishti.risk.version>
     <drishti.risk.home>${env.DRISHTI_RISK_HOME}</drishti.risk.home>
+    <!-- Rupaka (github.com/drishti-platform/drishti-rupaka): the module both distributions require (BI). drishti.rupaka.home is its checkout (modules/rupaka holds the manifest the
+         tests serve; its jar is the drishti-rupaka artefact of the framework revision in the Maven repository); DRISHTI_RUPAKA_HOME or -Ddrishti.rupaka.home names another. -->
+    <drishti.rupaka.home>${env.DRISHTI_RUPAKA_HOME}</drishti.rupaka.home>
   </properties>
   <modules>
     <module>modules/banking</module>

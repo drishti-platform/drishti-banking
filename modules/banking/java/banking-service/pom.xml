@@ -40,6 +40,8 @@
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-compute-banking</artifactId><version>${project.version}</version></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId><type>test-jar</type><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-testkit</artifactId><scope>test</scope></dependency>
+    <!-- banking requires the rupaka module (BI is rupaka's): the tests serve it beside the two of this application (its code here, its manifest linked below) -->
+    <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-rupaka</artifactId><version>${project.version}</version><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.springframework.kafka</groupId><artifactId>spring-kafka-test</artifactId><scope>test</scope></dependency>
     <dependency><groupId>org.testcontainers</groupId><artifactId>testcontainers-postgresql</artifactId><version>${testcontainers.version}</version><scope>test</scope></dependency>
@@ -96,6 +98,7 @@
                 <mkdir dir="${test.root}/config/engines"/>
                 <symlink link="${test.modules.home}/banking" resource="${maven.multiModuleProjectDirectory}/modules/banking"/>
                 <symlink link="${test.modules.home}/trading_systems" resource="${maven.multiModuleProjectDirectory}/modules/trading_systems"/>
+                <symlink link="${test.modules.home}/rupaka" resource="${drishti.rupaka.home}/modules/rupaka"/>
                 <symlink link="${test.modules.home}/market_data" resource="${drishti.framework}/modules/market_data"/>
                 <symlink link="${test.modules.home}/reference_data" resource="${drishti.framework}/modules/reference_data"/>
                 <symlink link="${test.modules.home}/external_data" resource="${drishti.framework}/modules/external_data"/>

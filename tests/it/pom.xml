@@ -47,6 +47,7 @@
   <properties>
     <!-- the pinned framework: a checkout built with `build jar` and `build sdk` (framework tier), or an install (tools/app.py passes -Ddrishti.framework; not -Ddrishti.home, which Maven would hand to every test JVM as the anchor of its relative paths) -->
     <drishti.framework>${env.DRISHTI_FRAMEWORK}</drishti.framework>
+    <drishti.rupaka.home>${env.DRISHTI_RUPAKA_HOME}</drishti.rupaka.home>
     <drishti.app.root>${project.basedir}/../..</drishti.app.root>
     <drishti.exec.jar>${drishti.framework}/lib/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
     <!-- Drishti Risk's engine JARs copied into each test server's lib/engines; empty: the framework install's lib/engines (tools/app.py install-risk-engines put the pinned ones there) -->
@@ -79,10 +80,14 @@
                 <fail message="no banking package in ${drishti.app.root}/target/dmod: python3 tools/app.py build and pack first">
                   <condition><not><resourcecount count="2"><fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading_systems-*.dmod" erroronmissingdir="false"/></resourcecount></not></condition>
                 </fail>
+                <fail message="no rupaka package in ${drishti.rupaka.home}/target/dmod: banking requires rupaka; in the rupaka checkout run python3 tools/app.py build and pack (DRISHTI_RUPAKA_HOME names it)">
+                  <condition><not><resourcecount count="1"><fileset dir="${drishti.rupaka.home}/target/dmod" includes="rupaka-*.dmod" erroronmissingdir="false"/></resourcecount></not></condition>
+                </fail>
                 <delete dir="${drishti.modules.home}"/>
                 <copy todir="${drishti.modules.home}">
                   <fileset dir="${drishti.framework}/modules" includes="*.dmod" excludes="banking-*.dmod,trading_systems-*.dmod"/>
                   <fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading_systems-*.dmod"/>
+                  <fileset dir="${drishti.rupaka.home}/target/dmod" includes="rupaka-*.dmod"/>
                 </copy>
                 <!-- the kernel of the in-process tests: the install's own drishti-server jar, from inside its exec jar (the stamp the packages were
                      packed for; the SDK repository's drishti-server jar is a later build of the same revision, which refuses them) -->
