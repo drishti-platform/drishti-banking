@@ -40,7 +40,7 @@ import org.junit.jupiter.api.Test;
 class BankingReachTest {
 
     private static final Path BANKING = Path.of(TestRoots.module(), "..").toAbsolutePath().normalize();
-    private static final Pattern REF = Pattern.compile("\\bcom\\.ash\\.drishti\\.((?:[a-z0-9_]+\\.)*[a-z0-9_]+)\\.[A-Z]");
+    private static final Pattern REF = Pattern.compile("\\bcom\\.ash\\.drishtiplatform\\.((?:[a-z0-9_]+\\.)*[a-z0-9_]+)\\.[A-Z]");
 
     @Test
     void theKernelInternalsBankingReachesAreExactlyTheRecordedList() throws IOException {
@@ -55,10 +55,12 @@ class BankingReachTest {
                         }
                         Matcher m = REF.matcher(line);
                         while (m.find()) {
-                            String pkg = "com.ash.drishtiplatform.framework." + m.group(1);
-                            // the kernel API (drishti-kernel-api and drishti-api: ModuleClassLoader.KERNEL_API) is every module's to use
-                            if (!pkg.startsWith("com.ash.drishtiplatform.api.kernel") && !pkg.equals("com.ash.drishtiplatform.api") && !pkg.startsWith("com.ash.drishtiplatform.api.")
-                                    && !pkg.startsWith("com.ash.drishtiplatform.banking")) {
+                            String pkg = "com.ash.drishtiplatform." + m.group(1);
+                            // the kernel API (drishti-kernel-api and drishti-api: ModuleClassLoader.KERNEL_API) is every module's to use, banking's own
+                            // packages are its own, and the libraries of the platform's other repositories (tools, rachana, lake) are not kernel internals
+                            if (!pkg.equals("com.ash.drishtiplatform.api") && !pkg.startsWith("com.ash.drishtiplatform.api.")
+                                    && !pkg.startsWith("com.ash.drishtiplatform.banking") && !pkg.startsWith("com.ash.drishtiplatform.tools.")
+                                    && !pkg.startsWith("com.ash.drishtiplatform.rachana.") && !pkg.startsWith("com.ash.drishtiplatform.lake.")) {
                                 reached.add(pkg);
                             }
                         }
