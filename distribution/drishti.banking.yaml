@@ -42,6 +42,8 @@ modules:
   # the trade kind, the live blotter (the Trades menu: /live/trade) and the six source-system packs (endur, calypso, murex, wss, swapone, ici),
   # each pack on by default (a site switches one off: Admin -> Artifacts)
   - { id: trading_systems, required: true }
+  # reports, boards and Python visuals of the banking module (modules/banking/bi)
+  - { id: rupaka, required: true }
 
 lenses:
   offered: [risk, trading, market]
