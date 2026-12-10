@@ -66,6 +66,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tools" / "lake"))
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402  (the framework's config/license-header.txt: this repository holds none)
+framework.reach()                                       # the framework's tools (resolved, feedfiles ...) on the path
 from resolved import pack_dir  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
 import feedfiles as FF  # noqa: E402  (tools/lake/feedfiles.py: our dated feed files)
 import factors as F  # noqa: E402
@@ -458,12 +460,12 @@ def samples(demo: Demo, docs: dict[str, list[dict]]) -> dict[Path, str]:
     out = {SAMPLES / f"{k}.jsonl": "".join(json.dumps(d, ensure_ascii=False, separators=(",", ":")) + "\n" for d in v) for k, v in picks.items()}
     # the pack's Sutra tests (tests/<kind>/cases.jsonl and expect.yaml: java -jar <server> sutra test modules/banking/packs/market-risk). The VaR
     # figures of these pages are the engine's, added when the page is opened: a test of the stored document checks the rest.
-    head = "".join(f"# {ln}".rstrip() + "\n" for ln in (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines())
+    head = "".join(f"# {ln}".rstrip() + "\n" for ln in (framework.root() / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines())
     expect = {"position": "noErrors: true\nnonEmpty: [trades, where]\n", "system-basket": "noErrors: true\nnonEmpty: [definition]\n"}
     for kind, key in (("position", "POSITION_ID"), ("system-basket", "PORTFOLIO_ID")):
         out[TESTS / kind / SC.FILE] = SC.text(sorted((str(d[key]), d) for d in picks[kind]))
         out[TESTS / kind / "expect.yaml"] = head + "\n" + expect[kind]
-    lic = (ROOT / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines()
+    lic = (framework.root() / "config" / "license-header.txt").read_text(encoding="utf-8").strip().splitlines()
     out[pack_dir(PACK) / SEED] = PF.seed_yaml(baskets, lic)
     return out
 

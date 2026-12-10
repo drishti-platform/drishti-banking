@@ -21,7 +21,7 @@ import app  # noqa: E402
 import framework  # noqa: E402
 
 REAL = framework.root()
-NEEDS = ("tools/settingsfile.py", "tools/settings_layers.py", "drishti-console/core/settings_ini.py")
+NEEDS = ("tools/settingsfile.py", "tools/settings_layers.py", "tools/distmerge.py", "drishti-console/core/settings_ini.py")
 pytestmark = pytest.mark.skipif(not all((REAL / n).is_file() for n in NEEDS), reason="needs a framework revision with tools/settings_layers.py (MM04)")
 
 
@@ -83,6 +83,10 @@ def test_install_writes_only_the_application_folder_and_its_ini(setup):
     assert (home / "modules" / "banking-1.dmod").is_file() and (home / "modules" / "first-party.yaml").is_file()
     assert sorted(p.name for p in (home / "engines").glob("*.jar")) == sorted(f"{n}-{app.risk_pin()}.jar" for _, n in app.RISK_ENGINES)
     assert (home / "distribution" / "drishti.banking.yaml").is_file() and (home / "console-plugins" / "banking").is_dir()
+    import yaml
+    merged = yaml.safe_load((home / "distribution" / "drishti.banking.yaml").read_text(encoding="utf-8"))     # merged, not copied: the application's modules and lenses all stay
+    shipped = yaml.safe_load((ROOT / "distribution" / "drishti.banking.yaml").read_text(encoding="utf-8"))
+    assert [m["id"] for m in merged["modules"]] == [m["id"] for m in shipped["modules"]] and merged["lenses"] == shipped["lenses"]
     keys = app.layers(setup.fw).settingsfile.read(setup.envs / "banking.ini")
     assert keys == {"drishti.distribution": str(home / "distribution" / "drishti.banking.yaml"),
                     "drishti.modules.home": f"{setup.fw / 'modules'},{home / 'modules'}",
