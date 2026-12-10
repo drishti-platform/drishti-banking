@@ -138,6 +138,15 @@ def stock_dmods(home: Path) -> list[Path]:
     return found
 
 
+def rupaka_dmod() -> Path:
+    """The rupaka package both distributions require (BI is rupaka's): packed by the rupaka application (its tools/app.py pack), found in <DRISHTI_RUPAKA_HOME>/target/dmod."""
+    given = os.environ.get("DRISHTI_RUPAKA_HOME")
+    if not given:
+        die("banking requires the rupaka module: name the rupaka checkout, packed (python3 tools/app.py build and pack there), with DRISHTI_RUPAKA_HOME")
+    found = sorted((Path(given).expanduser() / "target" / "dmod").glob("rupaka-*.dmod"))
+    return found[-1] if found else die(f"no rupaka-*.dmod in {given}/target/dmod: python3 tools/app.py build and pack in the rupaka checkout")
+
+
 def pack(a) -> int:
     home, rev = fw_home(a), revision()
     jar = exec_jar(home)
@@ -161,7 +170,7 @@ def pack(a) -> int:
     if STAGE.exists():
         shutil.rmtree(STAGE)
     STAGE.mkdir(parents=True)
-    for p in [*DMODS.glob("*.dmod"), *stock_dmods(home)]:
+    for p in [*DMODS.glob("*.dmod"), *stock_dmods(home), rupaka_dmod()]:
         shutil.copy2(p, STAGE / p.name)
     if module_cli(home, "first-party", str(STAGE), "--out", str(STAGE / "first-party.yaml")):
         return 1
