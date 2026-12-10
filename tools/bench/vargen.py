@@ -36,7 +36,9 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import numpy as np
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lake"))
+sys.path.insert(0, str((Path)(__file__).resolve().parents[1]))
+import framework as _fw  # noqa: E402  (tools/framework.py: the framework's shared folders, tools/lake among them)
+_fw.reach()
 import feedfiles as FF  # noqa: E402  (our dated feed files and tars)
 
 N_SCEN = 509

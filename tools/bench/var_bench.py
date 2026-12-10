@@ -30,7 +30,9 @@ from __future__ import annotations
 import argparse
 import sys as _sys
 from pathlib import Path as _P
-_sys.path.insert(0, str(_P(__file__).resolve().parents[1] / "lake"))
+_sys.path.insert(0, str((_P)(__file__).resolve().parents[1]))
+import framework as _fw  # noqa: E402  (tools/framework.py: the framework's shared folders, tools/lake among them)
+_fw.reach()
 import lakeconfig as LC  # noqa: E402  (the variable that names the demo lake's root)
 import base64
 import hashlib

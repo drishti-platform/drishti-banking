@@ -85,7 +85,7 @@ class RiskSpeedCheckTest {
         PackagedServer.buildLake(lake);
         Path vargen = shared.resolve("vargen");
         if (!Files.exists(vargen.resolve("LOADED"))) {
-            run(folder.resolve("vargen.log"), System.getProperty("speed.python", "python3"), PackagedServer.REPO.resolve("tools/bench/vargen.py").toString(),
+            run(folder.resolve("vargen.log"), System.getProperty("speed.python", PackagedServer.lakePython()), PackagedServer.REPO.resolve("tools/bench/vargen.py").toString(),
                     "--out", vargen.toString(), "--positions", Integer.toString(positions), "--portfolios", "300", "--dates", DATE, "--big-baskets", "0",
                     "--kinds", "pnl-vector,var-limit");
             // the date's scenario sets stay the shared lake's (its HS-509 of 509 days, the vectors' length, and its stress set): a load of
@@ -93,7 +93,7 @@ class RiskSpeedCheckTest {
             // refuses (DRS-5203) and answers from the day before while the engine answered the date (i9c drill: DRS-1022 on a leaf)
             Map<String, String> keys = Map.of("pnl-vector", "VECTOR_ID", "var-limit", "LIMIT_ID");
             for (String kind : List.of("var-limit", "pnl-vector")) {
-                run(folder.resolve("load-" + kind + ".log"), PackagedServer.lakePython(), PackagedServer.REPO.resolve("tools/drishti.py").toString(), "lake",
+                run(folder.resolve("load-" + kind + ".log"), PackagedServer.lakePython(), PackagedServer.FW.resolve("tools/drishti.py").toString(), "lake",
                         "build", "--from", vargen.resolve(kind).toString(), "--pack", PackagedServer.REPO.resolve("modules/banking/packs/market-risk").toString(),
                         "--connector", "risk-store", "--kind", kind, "--key", keys.get(kind), "--mode", "overwrite-dates", "--lake",
                         lake.resolve("delta").toString(), "--engine", "java", "-q");

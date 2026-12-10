@@ -227,7 +227,7 @@ class PreparedDateTest {
     /** The date's var-limit loaded again (a new version: the lake's commit), as the speed check's lake was built. */
     static void reload(Path folder, Path lake) {
         try {
-            ProcessBuilder pb = new ProcessBuilder(PackagedServer.lakePython(), PackagedServer.REPO.resolve("tools/drishti.py").toString(), "lake", "build",
+            ProcessBuilder pb = new ProcessBuilder(PackagedServer.lakePython(), PackagedServer.FW.resolve("tools/drishti.py").toString(), "lake", "build",
                     "--from", folder.resolve("vargen").resolve("var-limit").toString(), "--pack",
                     PackagedServer.REPO.resolve("modules/banking/packs/market-risk").toString(), "--connector", "risk-store", "--kind", "var-limit",
                     "--key", "LIMIT_ID", "--mode", "overwrite-dates", "--lake", lake.resolve("delta").toString(), "--engine", "java", "-q")
