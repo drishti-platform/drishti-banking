@@ -75,11 +75,19 @@ class AllShippedPacksTest {
     void everyExamplePackLoadsOnTopOfTheShippedOnes() {
         com.ash.drishtiplatform.framework.common.resolution.ConfigResolution dirs = repo(EXAMPLES);
         List<String> examples = PackLoader.folders(List.of(EXAMPLES));
-        assertThat(examples).contains("finance", "logistics", "retail-banking", "climate-risk", "operational-risk", "liquidity-risk")
-                .doesNotContainAnyElementsOf(REPO.packs().names());
+        assertThat(examples).contains("finance", "logistics").doesNotContainAnyElementsOf(REPO.packs().names());
         for (String name : examples) {
             PackLoader loader = new PackLoader();
             assertThat(loader.properties(loader.load(dirs, List.of(name)))).as(name).containsKey("drishti.packs.loaded");
+        }
+        // the banking example packs (retail, climate, operational and liquidity risk) are this application's own: they load on top of the shipped ones too
+        Path own = com.ash.drishtiplatform.banking.it.Roots.app().resolve("examples").resolve("packs");
+        com.ash.drishtiplatform.framework.common.resolution.ConfigResolution ownDirs = repo(own);
+        List<String> ownExamples = PackLoader.folders(List.of(own));
+        assertThat(ownExamples).contains("retail-banking", "climate-risk", "operational-risk", "liquidity-risk").doesNotContainAnyElementsOf(REPO.packs().names());
+        for (String name : ownExamples) {
+            PackLoader loader = new PackLoader();
+            assertThat(loader.properties(loader.load(ownDirs, List.of(name)))).as(name).containsKey("drishti.packs.loaded");
         }
     }
 

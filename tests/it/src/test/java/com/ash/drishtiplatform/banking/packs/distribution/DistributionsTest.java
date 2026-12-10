@@ -111,13 +111,13 @@ class DistributionsTest {
         assertThat(known).containsKeys("banking", "market_data", "reference_data", "external_data", "news_and_events", "trading_systems");
         List<String> order = List.copyOf(known.keySet());
         assertThat(order.indexOf("market_data")).isLessThan(order.indexOf("banking"));
-        assertThat(known.get("banking").requires()).containsExactlyInAnyOrder("market_data", "reference_data", "trading_systems");
+        assertThat(known.get("banking").requires()).containsExactlyInAnyOrder("market_data", "reference_data", "trading_systems", "rupaka");
         assertThat(known.get("banking").packs()).doesNotContain("market_data");
         assertThat(known.get("market_data").packs()).containsExactly("market_data");
         assertThat(known.get("external_data").packs()).contains("world-economy", "central-banks");
         assertThat(known.get("news_and_events").packs()).contains("gdelt-events");
         assertThat(DIR.resolve("modules.yaml")).doesNotExist();                       // the hand mapping is gone: one source of truth
-        assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market_data", "reference_data", "trading_systems");
+        assertThat(ModuleManifests.withRequired(List.of("banking"), known)).containsExactlyInAnyOrder("banking", "market_data", "reference_data", "trading_systems", "rupaka");
         assertThat(read("risk").packs()).contains("market_data", "trading").doesNotContain("world-economy", "us-equities");
         assertThatThrownBy(() -> Distributions.read(Distributions.file(DIR, "risk"), DIR.resolve(Distributions.KERNEL),
                 com.ash.drishtiplatform.framework.common.resolution.ModuleHomes.none(), Path.of(com.ash.drishtiplatform.banking.it.Roots.viewString(), "config", "packs")))

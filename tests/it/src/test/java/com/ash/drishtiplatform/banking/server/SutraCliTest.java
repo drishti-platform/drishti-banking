@@ -15,7 +15,6 @@
  */
 package com.ash.drishtiplatform.banking.server;
 
-import com.ash.drishtiplatform.framework.server.DrishtiApplication;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
