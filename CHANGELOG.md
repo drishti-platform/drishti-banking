@@ -5,6 +5,10 @@
 
 # Changelog
 
+## i10 (unreleased)
+
+- **W7 (C1 and carry-in 20): the generators and the trade-grain stack are Banking's.** `tests/console/trade_grain_stack.py` (was in the framework's console tests, where `tools/pvgen/morning.py` does not exist: 8 tests skipped) reads `tools/pvgen/morning.py` of this repository, and the pvgen tools reach the framework's helpers through `framework.reach()`. The test-data universe (`tools/testdata/universe.py`, `make_testdata.py`, `history.py`, `marketdays.py`, `test_testdata.py`, `test_market_quotes.py`) comes from the framework, which no longer holds it.
+
 ## 1.0.0 (2026-12-09; for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.4)
 
 - First release as its own repository. The banking and trading-systems modules, the console plugin, the Drishti Risk pin, the Banking distribution

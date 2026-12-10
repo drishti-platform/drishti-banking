@@ -33,6 +33,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402  (where the framework is: DRISHTI_FRAMEWORK, else DRISHTI_HOME)
+framework.reach()      # the framework folders the generators import (resolved.py, packgen/common): the script runs alone, as the trade-grain test starts it
 sys.path.insert(0, str(ROOT / "tools" / "packgen" / "var"))
 import make_var_data as M  # noqa: E402
 import scenario_fx as SFX  # noqa: E402
