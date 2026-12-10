@@ -92,7 +92,7 @@ class ModuleSettingsTest {
     /** A real start over a site whose config/engines/var.yaml holds {@code varYaml}, with the banking package booted as a launch boots it. */
     private static org.springframework.context.ConfigurableApplicationContext start(Path work, String varYaml) throws Exception {
         Path modules = java.nio.file.Files.createDirectories(work.resolve("modules"));
-        for (String id : java.util.List.of("market_data", "reference_data", "trading_systems", "banking")) {   // banking and the modules it requires: a module whose requirement is missing is not on, and its engine files are not read
+        for (String id : java.util.List.of("market_data", "reference_data", "trading_systems", "rupaka", "banking")) {   // banking and the modules it requires: a module whose requirement is missing is not on, and its engine files are not read
             try (var s = java.nio.file.Files.list(com.ash.drishtiplatform.banking.it.BootedPackages.packages())) {
                 Path dmod = s.filter(f -> f.getFileName().toString().startsWith(id + "-") && f.getFileName().toString().endsWith(".dmod")).findFirst().orElseThrow();
                 java.nio.file.Files.copy(dmod, modules.resolve(dmod.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
