@@ -90,6 +90,10 @@ public final class Roots {
                     Files.createSymbolicLink(modules.resolve(m.getFileName()), m);
                 }
             }
+            String rupaka = System.getenv("DRISHTI_RUPAKA_HOME");     // banking requires rupaka: its checkout's module folder joins the view
+            if (rupaka != null && Files.isDirectory(Path.of(rupaka, "modules", "rupaka")) && mine.add("rupaka")) {
+                Files.createSymbolicLink(modules.resolve("rupaka"), Path.of(rupaka, "modules", "rupaka"));
+            }
             try (Stream<Path> s = Files.list(fw.resolve("modules"))) {
                 for (Path m : s.filter(Files::isDirectory).toList()) {
                     if (!mine.contains(m.getFileName().toString())) {
