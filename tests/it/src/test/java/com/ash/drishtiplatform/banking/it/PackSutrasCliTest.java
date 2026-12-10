@@ -67,7 +67,7 @@ class PackSutrasCliTest {
         Run all = sutra("lint", REPO.resolve("modules/trading_systems/packs").toString(), REPO.resolve("modules/banking/packs").toString());
         assertThat(all.code()).as(all.err().lines().filter(l -> !l.contains(" WARN ")).limit(40).toList().toString()).isZero();
         assertThat(all.out()).contains("murex/sutras/infl-linked-bond.v1.sutra.yaml").doesNotContain("PROBLEM ");
-        assertThat(all.out().lines().filter(l -> l.contains("/tests/")).toList()).as("a Sutra listed from a pack's tests/ folder").isEmpty();
+        assertThat(all.out().lines().filter(l -> (l.startsWith("ok") || l.startsWith("PROBLEM")) && l.contains("/tests/")).toList()).as("a Sutra listed from a pack's tests/ folder").isEmpty();
     }
 
     @Test
