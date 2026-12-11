@@ -24,6 +24,7 @@ Drishti Banking 1.1.0 runs on Drishti framework i10a (`v2.9.11.i_10a`), the stru
 - **Fourteen framework-mechanism tests left Banking in i10a** (list: `tests/DECISIONS.tsv`); two landed in the framework and twelve are covered only through Banking's packaged server.
 - **Two currencies at once on the VaR and market-risk pages:** the second request is refused with HTTP 503 (`DRS-1022`) while the 256 MB market-risk budget is full; retry.
 - **The first VaR backtest of the whole bank can take over 20 s** on a busy server.
+- **The stored counterparty copy still counts matured trades:** live trades past their maturity count in no derived total, while the stored counterparty copy still counts them, so the two differ (about 0.4% today) and the gap grows as trades mature. This is the pre-existing rule, unchanged since i9f.
 
 The versions that go together:
 
