@@ -32,7 +32,7 @@ else a run left in your temp folder.
 
 ## 2. Prepare
 
-Install as the deployment guide says (section 4 there; Rūpaka built and packed first, `DRISHTI_RUPAKA_HOME`), with the Lake wheel 0.9.4 in the Python you test with. The browser tests need Playwright's Chromium
+Install as the deployment guide says (section 4 there; Rūpaka built and packed first, `DRISHTI_RUPAKA_HOME`), with the Lake wheel 0.9.5 in the Python you test with. The browser tests need Playwright's Chromium
 installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository, the Risk
 home, the Rūpaka checkout, the application folder and the settings folder once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_RUPAKA_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
 (`tck/recorded/ccr/recorder-<date>.yaml`) are named with `--risk-recorded` (or `DRISHTI_RISK_RECORDED`).

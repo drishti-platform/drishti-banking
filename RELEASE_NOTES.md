@@ -3,6 +3,49 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Drishti Banking 1.1.0: release notes
+
+Release date: 2026-12-11.
+
+Drishti Banking 1.1.0 runs on Drishti framework i10a (`v2.9.11.i_10a`), the structure release, with Drishti Risk 0.2.5 and Drishti Rūpaka 0.9.0 (required: `rupaka >=0.9 <2`). The figures are held: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data, on one node and on three.
+
+## What changes for users
+
+- Every page, command, lens and figure is as in 1.0.0. The BI pages (reports, boards, Python visuals) are Rūpaka's: Banking installs its console part beside its own.
+
+## What changes for operators
+
+- `tools/app.py install` installs Rūpaka's console part (from `DRISHTI_RUPAKA_HOME`); `tools/app.py demo-lake` builds the demo lake from Banking's data; `deploy/stack/banking-stack.yaml` is the cluster file (`lake: demo`).
+- The revision is `2.9.11.i10a` (`.mvn/maven.config`); a 1.0.0 package does not load on i10a: rebuild and install it. Upgrade: see [docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md) and, on Windows, [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT_1.1.0.md).
+- The example Sutras of `modules/banking/examples/rachana` are written at language level 1.6 (their ViewModels are identical to the 1.2 files').
+
+## Known issues
+
+- **Fourteen framework-mechanism tests left Banking in i10a** (list: `tests/DECISIONS.tsv`); two landed in the framework and twelve are covered only through Banking's packaged server.
+- **Two currencies at once on the VaR and market-risk pages:** the second request is refused with HTTP 503 (`DRS-1022`) while the 256 MB market-risk budget is full; retry.
+- **The first VaR backtest of the whole bank can take over 20 s** on a busy server.
+
+The versions that go together:
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10a | `v2.9.11.i_10a` |
+| Drishti API | 0.9.0 | `v0.9.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.2.0 | `v0.2.0` |
+| Rachana | 1.7.0 | `v1.7.0` |
+| Drishti Elements | 3.8.1 | `v3.8.1` |
+| Drishti Lake | 0.9.5 | `v0.9.5` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.2.2 | `v1.2.2` |
+| Drishti Rūpaka | 0.9.0 | `v0.9.0` |
+| Drishti Banking | 1.1.0 | `v1.1.0` |
+| Drishti Risk | 0.2.5 | `v0.2.5` |
+| Drishti Genomics | 0.1.2 | `v0.1.2` |
+
+Known items of i10a (all products): some Python tools tests that start a JVM are load-sensitive (they pass alone); the Rūpaka standalone host is not in i10a (Rūpaka 0.9.0 is the `rupaka` module);
+twelve framework mechanisms are covered only through Banking's tests; the Analytics engine is off by default until measured; the cluster Net tests are parked for Drill B (the final i10).
+
 # Drishti Banking 1.0.0: release notes
 
 Release date: 2026-12-09, on Drishti framework `v2.9.11.i_9f`.

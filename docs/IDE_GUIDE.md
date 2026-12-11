@@ -51,7 +51,7 @@ Nothing here writes a machine path, creates an environment or installs a library
 
 In IntelliJ and PyCharm set them under **Run, Edit Configurations, Edit configuration templates** (Python, Maven), or in the environment you start the IDE from; in VS Code in
 the environment you start it from (Windows: user environment variables, then restart VS Code). The Python the launchers use is the interpreter you choose: Python 3.11
-or newer with the libraries of the framework's console environment and the Lake wheel 0.9.4 ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#1-what-you-need)).
+or newer with the libraries of the framework's console environment and the Lake wheel 0.9.5 ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#1-what-you-need)).
 Drishti makes no virtual environment; if you made your own, choose it.
 
 ## 2. IntelliJ IDEA (Java)

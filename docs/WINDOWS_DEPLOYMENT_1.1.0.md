@@ -89,7 +89,7 @@ py -3.13 tools\app.py build
 py -3.13 tools\app.py pack
 ```
 
-*You should see* `[app] framework …; revision …; Risk engines 0.2.4` (no `FAIL`: a revision other than the pin is refused with both names), `BUILD SUCCESS` for both modules, `all 18 conformance checks passed` for each package and
+*You should see* `[app] framework …; revision …; Risk engines 0.2.5` (no `FAIL`: a revision other than the pin is refused with both names), `BUILD SUCCESS` for both modules, `all 18 conformance checks passed` for each package and
 `[app] packed: banking-1.1.0.dmod, trading_systems-1.1.0.dmod`, `[app] verified: the conformance checks passed`. If `pack` says banking requires the rupaka module, step 4 or `DRISHTI_RUPAKA_HOME` is missing.
 
 ## 6. The settings folder, then install

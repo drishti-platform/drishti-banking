@@ -14,7 +14,7 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-Version 1.1.0, for Drishti framework i10a (`v2.9.11.i_10a`; the revision is the line `-Drevision=` of `.mvn/maven.config`, where the framework revision is stated once), Rūpaka 0.9.0 and Drishti Risk 0.2.4.
+Version 1.1.0, for Drishti framework i10a (`v2.9.11.i_10a`; the revision is the line `-Drevision=` of `.mvn/maven.config`, where the framework revision is stated once), Rūpaka 0.9.0 and Drishti Risk 0.2.5.
 
 ## Install, build, run, test
 
@@ -29,8 +29,8 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 ```
 
 `--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.4 is installed by you, offline, from
-its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl`).
+`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.5 is installed by you, offline, from
+its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.5-py3-none-any.whl`).
 
 > **What the install touches.** The application's own folder (`--app-home`, else `DRISHTI_APP_HOME`: the `.dmod` files in `modules/`, the distribution in
 > `distribution/`, the Drishti Risk engine JARs in `engines/`, the console part in `console-plugins/`) and **one file of the settings folder (`--envs`, else

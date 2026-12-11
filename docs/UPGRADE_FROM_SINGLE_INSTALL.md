@@ -49,7 +49,7 @@ for p in lake:lake-bom:drishti.lake.version rachana:rachana-api:drishti.rachana.
   ls $DRISHTI_LOCAL_MAVEN_REPO/com/ash/drishtiplatform/$g/$a/$v/$a-$v.pom || echo "MISSING $g/$a $v"       # each pinned product of the new revision, in the Maven repository
 done
 ls <drishti-platform-engines>/java/engine-*/target/*.jar                                              # the four platform engine jars, built
-ls <wheel-folder>/drishti_lake-0.9.4-py3-none-any.whl                                        # the pinned Lake wheel, built or taken from the release (3.6b)
+ls <wheel-folder>/drishti_lake-0.9.5-py3-none-any.whl                                        # the pinned Lake wheel, built or taken from the release (3.6b)
 <console-python> -c "import fastapi, uvicorn, drishti_lake"                                  # the console's libraries (drishti_lake may still be 0.9.3 here)
 ls <risk-folder>/java/risk-engine-*/target/drishti-risk-*.jar                                # the Drishti Risk engines of the pin (step 4)
 ```
@@ -138,12 +138,12 @@ rm -f <install>/lib/drishti-server-*-exec.jar                        # one serve
 **3.6a Have the pinned products in the Maven repository, and the platform engines built.** The framework build is offline: it takes Drishti Tools, Rachana,
 Drishti Lake, the extension API and Drishti AI from the Maven local repository the build uses (`$DRISHTI_LOCAL_MAVEN_REPO`; without it, the one the running user's `settings.xml` names), at the versions
 `<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.api.version`, `drishti.ai.version`). An install that moved from an
-older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.drishtiplatform.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
-release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.4**), in this order, from a checkout of the tag; every command writes the
+older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.drishtiplatform.lake:lake-bom:pom:0.9.5 (absent)`. Install each from its
+release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.5**), in this order, from a checkout of the tag; every command writes the
 Maven repository of the user running it:
 
 ```
-git -C <drishti-lake> checkout v0.9.4 && (cd <drishti-lake>/java && ./mvnw -q install -DskipTests)        # lake-bom, lake-api, ...: 0.9.4
+git -C <drishti-lake> checkout v0.9.5 && (cd <drishti-lake>/java && ./mvnw -q install -DskipTests)        # lake-bom, lake-api, ...: 0.9.5
 git -C <drishti-tools> checkout <tools tag> && (cd <drishti-tools>/java && ./mvnw -q install -DskipTests)    # a tag in COMPATIBILITY.md
 git -C <drishti-rachana> checkout <rachana tag> && (cd <drishti-rachana>/java && ./mvnw -q install -DskipTests)
 git -C <drishti-api> checkout <api tag> && (cd <drishti-api>/java && ./mvnw -q install -DskipTests)           # the extension API (it replaced drishti-engine)
@@ -153,23 +153,23 @@ git -C <drishti-platform-engines> checkout <engines tag> && (cd <drishti-platfor
 
 Each checkout is a clone of the product's repository at its tag (`https://github.com/drishti-platform/<product>.git`) or the source bundle of the release. `build all`
 copies the four platform engine JARs from the built `drishti-platform-engines` checkout that sits **beside `<install>`** (the sibling folder of `<install>`, `<drishti-platform-engines>`); a checkout elsewhere
-is named with `-Ddrishti.engines.home=<folder>`, and without one the build stops and says where it looked. The checks of step 0 prove each one (Lake 0.9.4, Rachana, the engine API, Tools in the repository; the engine jars built). A repository that holds only older products
+is named with `-Ddrishti.engines.home=<folder>`, and without one the build stops and says where it looked. The checks of step 0 prove each one (Lake 0.9.5, Rachana, the engine API, Tools in the repository; the engine jars built). A repository that holds only older products
 fails there, not in the middle of the build.
 
 `build all` is told another engines folder through Maven's own argument variable, in the same shell (a value without spaces):
 `export MAVEN_ARGS=-Ddrishti.engines.home=<drishti-platform-engines>`. It is not needed when `<drishti-platform-engines>` is the sibling of `<install>`.
 
-**3.6b Put the Lake Python wheel 0.9.4 in place (offline; you install it yourself), before the build.** The server runs Lake 0.9.4 (Java); the console, the tools and
+**3.6b Put the Lake Python wheel 0.9.5 in place (offline; you install it yourself), before the build.** The server runs Lake 0.9.5 (Java); the console, the tools and
 `build all` import Lake's Python, which must be the same release (`lib/lake-wheel.pin`): `build all` stops with `drishti_lake is not installed in this Python` otherwise.
-`<install>/lib/wheels` is not tracked by git, so a checkout does not bring the wheel: take `drishti_lake-0.9.4-py3-none-any.whl` from the release bundle into
+`<install>/lib/wheels` is not tracked by git, so a checkout does not bring the wheel: take `drishti_lake-0.9.5-py3-none-any.whl` from the release bundle into
 `<install>/lib/wheels`, or build it from the tag the pin names (needs `uv`), then check it. Nothing is fetched for you and nothing is installed for you:
 
 ```
-git clone --branch v0.9.4 https://github.com/drishti-platform/drishti-lake.git <drishti-lake-tag>      # or the release's source bundle
+git clone --branch v0.9.5 https://github.com/drishti-platform/drishti-lake.git <drishti-lake-tag>      # or the release's source bundle
 uv build --wheel <drishti-lake-tag>/python --out-dir <install>/lib/wheels
 python3 <install>/tools/lake/lakewheel.py                            # prints the pin and "(ok)": the wheel is the pinned file (sha256)
-<console-python> -m pip install --no-index --no-deps --force-reinstall <install>/lib/wheels/drishti_lake-0.9.4-py3-none-any.whl
-<console-python> -c "import drishti_lake; print(drishti_lake.__version__)"    # 0.9.4
+<console-python> -m pip install --no-index --no-deps --force-reinstall <install>/lib/wheels/drishti_lake-0.9.5-py3-none-any.whl
+<console-python> -c "import drishti_lake; print(drishti_lake.__version__)"    # 0.9.5
 ```
 
 (`<console-python>` is the interpreter of the console's environment, for example `<install>/drishti-console/.venv/bin/python`, Windows

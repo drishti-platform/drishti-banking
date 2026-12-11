@@ -38,7 +38,9 @@ def test_every_banking_example_has_its_sutra_and_json_and_parses():
     sutras = _sutras()
     assert set(sutras) == NAMES
     for name, sutra in sutras.items():
-        assert sutra["rachana"] == 1.2 and sutra["sutra"] == name, name
+        # the examples are written at the newest language level (1.6, owner rule 2026-12-10); raised from 1.2 and proven by compiling the 1.2 and the 1.6 file over the example's JSON with the
+        # Rachana 1.7.0 tools bundle (profiles core,drishti): the four ViewModels are byte for byte identical
+        assert sutra["rachana"] == 1.6 and sutra["sutra"] == name, name
         assert isinstance(json.loads((EXAMPLES / f"{name}.json").read_text(encoding="utf-8")), dict), name
         assert (EXAMPLES / f"{name}.json").stat().st_size < 60_000, name
 

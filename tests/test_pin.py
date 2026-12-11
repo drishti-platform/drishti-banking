@@ -29,7 +29,7 @@ def test_the_parent_version_is_the_revision_of_maven_config():
 
 
 def test_the_risk_engine_pin_is_exact():
-    assert "<drishti.risk.version>0.2.4</drishti.risk.version>" in (ROOT / "pom.xml").read_text(encoding="utf-8")
+    assert "<drishti.risk.version>0.2.5</drishti.risk.version>" in (ROOT / "pom.xml").read_text(encoding="utf-8")
 
 
 def test_no_pom_reaches_into_a_framework_checkout():

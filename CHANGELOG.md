@@ -5,7 +5,7 @@
 
 # Changelog
 
-## i10 (unreleased)
+## 1.1.0 (2026-12-11; for Drishti framework i10a, `v2.9.11.i_10a`; Drishti Risk 0.2.5, Rūpaka 0.9.0)
 
 - **Version 1.1.0 (i10a).** The version of each module is the `version:` of its `module.yaml` (the one place; `distribution/*.yaml` repeat it for the distribution file). Banking requires `rupaka >=0.9 <2` (Rūpaka 0.9.0 is the pre-1.0 release).
 - **`app.py install` installs Rūpaka's console part** (from `DRISHTI_RUPAKA_HOME`) beside Banking's: without it the BI pages answered 404. **`app.py demo-lake`** builds the demo lake with Banking's data (the framework's test data and `testdata/` as one folder, junctions on Windows), so the acceptance figures need no test tooling.
@@ -14,6 +14,29 @@
 - **C1 rest: the retired example packs' generators are Banking's.** `tools/packgen/{climate,liquidity,oprisk,retail}` (the climate-risk, liquidity-risk, operational-risk and retail-banking packs in `examples/packs`, which this repository already held) come from the framework, and `tools/packgen/example_packs.py` puts this repository's generator folders first and the framework's `packgen/common` (the pack builder `packbuild.py`) after them; the builder writes here through `DRISHTI_GENERATORS_ROOT`. The four `--check` runs are green (retail-banking's eight Sutras are regenerated at the newest Rachana level, 1.5). `make_sutras.py`, `trades/tests.py` read the licence header from the framework; `trades/endur.py` reaches the framework's `comswap_synth.py`; `make_testdata.py` reaches the framework's tool folders; `tools/framework.py` shares `tools/testdata`. `checksums/moved-files.sha256` lists the moved generators.
 
 - **W7 (C1 and carry-in 20): the generators and the trade-grain stack are Banking's.** `tests/console/trade_grain_stack.py` (was in the framework's console tests, where `tools/pvgen/morning.py` does not exist: 8 tests skipped) reads `tools/pvgen/morning.py` of this repository, and the pvgen tools reach the framework's helpers through `framework.reach()`. The test-data universe (`tools/testdata/universe.py`, `make_testdata.py`, `history.py`, `marketdays.py`, `test_testdata.py`, `test_market_quotes.py`) comes from the framework, which no longer holds it.
+
+**Part of Drishti i10a, the structure release (2026-12-11).** The extension API, Drishti AI, the platform engines and Rūpaka are products of their own, the server is carved into capability jars, and every Maven coordinate is `com.ash.drishtiplatform.<product>`. The versions that go together (the index repository's `COMPATIBILITY.md`, row `i10a`):
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10a | `v2.9.11.i_10a` |
+| Drishti API | 0.9.0 | `v0.9.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.2.0 | `v0.2.0` |
+| Rachana | 1.7.0 | `v1.7.0` |
+| Drishti Elements | 3.8.1 | `v3.8.1` |
+| Drishti Lake | 0.9.5 | `v0.9.5` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.2.2 | `v1.2.2` |
+| Drishti Rūpaka | 0.9.0 | `v0.9.0` |
+| Drishti Banking | 1.1.0 | `v1.1.0` |
+| Drishti Risk | 0.2.5 | `v0.2.5` |
+| Drishti Genomics | 0.1.2 | `v0.1.2` |
+
+Known items of i10a (all products): some Python tools tests that start a JVM are load-sensitive (they pass alone); the Rūpaka standalone host is not in i10a (Rūpaka 0.9.0 is the `rupaka` module);
+twelve framework mechanisms are covered only through Banking's tests; the Analytics engine is off by default until measured; the cluster Net tests are parked for Drill B (the final i10).
+
+Upgrade from 1.0.0: build the i10a framework first ([Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md), section 4.1), build and install Drishti Rūpaka 0.9.0 and Drishti Risk 0.2.5, then `tools/app.py check | build | pack | install` here ([docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md)); on Windows [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT_1.1.0.md). A Banking 1.0.0 package does not load on i10a: rebuild it.
 
 ## 1.0.0 (2026-12-09; for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.4)
 
