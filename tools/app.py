@@ -47,6 +47,7 @@ STOCK = ("market_data", "reference_data")
 DMODS = ROOT / "target" / "dmod"
 JARS = ROOT / "target" / "module-jars"      # the module jars by the plain names module.yaml gives them (java.jars: drishti-banking.jar), not the versioned ones Maven writes
 STAGE = ROOT / "target" / "dmod-verify"
+INSTALL_STAGE = ROOT / "target" / "dmod-install"          # what install hands the framework: our packages and rupaka's
 RISK_ENGINES = (("risk-engine-market", "drishti-risk-market"), ("risk-engine-ccr", "drishti-risk-ccr"))
 
 
@@ -286,7 +287,13 @@ def install(a) -> int:
     envs = Path(a.envs).expanduser() if getattr(a, "envs", None) else lay.envs_dir()
     if not sorted(DMODS.glob("*.dmod")):
         die("no packages in target/dmod: python3 tools/app.py pack")
-    if module_cli(home, "install", str(DMODS), "--into", str(folder / "modules"), "--only", ",".join(MODULES)):
+    # banking requires rupaka (distribution/drishti.banking.yaml), which the framework no longer carries: its package (the rupaka checkout's, DRISHTI_RUPAKA_HOME) is installed beside ours
+    if INSTALL_STAGE.exists():
+        shutil.rmtree(INSTALL_STAGE)
+    INSTALL_STAGE.mkdir(parents=True)
+    for p in [*DMODS.glob("*.dmod"), rupaka_dmod()]:
+        shutil.copy2(p, INSTALL_STAGE / p.name)
+    if module_cli(home, "install", str(INSTALL_STAGE), "--into", str(folder / "modules"), "--only", ",".join([*MODULES, "rupaka"])):
         return 1
     framework.reach()
     try:

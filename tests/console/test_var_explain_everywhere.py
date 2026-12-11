@@ -19,10 +19,21 @@ the VaR reports (a cell's lineage, the period-end tile), Home's VaR tile, the Su
 basket, a position, a desk, a book, a legal entity), a BI visual of one VaR or ES, and the MR cube's figures. A new screen that shows
 VaR or ES is added here with its control; none draws an Explain link of its own."""
 from conftest import APP, FW  # the application and the framework folders (tests/console/conftest.py)
+from rupaka_assets import asset as rupaka_asset  # the BI frame script is the rupaka console part's (the framework tests' helper)
 import re
 from pathlib import Path
 
 CONSOLE = FW / "drishti-console"
+
+
+def _bi_frame() -> Path:
+    """The BI frame script: the rupaka console part's (APP_TEST_RUPAKA), else where the console had it."""
+    try:
+        return rupaka_asset("drishti_bi-frame.js")
+    except BaseException:                                    # pytest's Skipped (no rupaka part found) or a missing file: the old place, and the test says it is not there
+        return CONSOLE / "web" / "static" / "js" / "drishti_bi-frame.js"
+
+
 JS = APP / "console-plugin" / "banking" / "static" / "js"
 
 #: (file, what it shows, the text that proves the one control is used there)
@@ -31,7 +42,7 @@ SITES = [
     (JS / "drishti_var-explorer.js", "the VaR and ES tiles", 'E.link(explainReq(x[1])'),
     (JS / "drishti_var-reports.js", "a report cell's lineage", 'E.link({ kind: "var", measure: "var", scope: "NODE:" + l.node'),
     (JS / "drishti_var-reports.js", "the period-end tile", "E.link({ kind: \"var\", measure: \"var\", scope: String(st.node)"),
-    (CONSOLE / "web" / "static" / "js" / "drishti_bi-frame.js", "a BI visual of one VaR or ES", "E.link(req, { cls: 'bi-vis-explain' })"),
+    (_bi_frame(), "a BI visual of one VaR or ES", "E.link(req, { cls: 'bi-vis-explain' })"),
     (CONSOLE / "web" / "templates" / "_macros" / "view.html", "a Sutra page's VaR and ES", "figure_explain(vm, c)"),
     (APP / "console-plugin" / "banking" / "console_hooks.py", "the rule naming the VaR and ES figures", 'plugins.figure_explainer({"kind": "var"'),
     (JS / "drishti_mr-lens.js", "the MR cube's figures", 'setAttribute("data-explain"'),

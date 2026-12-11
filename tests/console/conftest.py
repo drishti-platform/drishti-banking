@@ -44,7 +44,17 @@ ELEMENTS = sorted(p.name for p in (FW / "vendor" / "drishti-elements").iterdir()
 # scrub of DRISHTI_* leaves alone), else the framework's own console/plugins (an older install)
 _APP_HOME = os.environ.get("APP_TEST_APP_HOME", "").strip()
 _INSTALLED = Path(_APP_HOME).expanduser() / "console-plugins" if _APP_HOME else FW / "console" / "plugins"
-PLUGIN_ROOT = os.environ.get("DRISHTI_CONSOLE__PLUGINS__DIRS") or str(_INSTALLED if (_INSTALLED / "banking" / "plugin.yaml").is_file() else APP / "console-plugin")
+_BANKING_PLUGINS = _INSTALLED if (_INSTALLED / "banking" / "plugin.yaml").is_file() else APP / "console-plugin"
+PLUGIN_ROOT = os.environ.get("DRISHTI_CONSOLE__PLUGINS__DIRS") or str(_BANKING_PLUGINS)
+_RUPAKA_PLUGINS = Path(PLUGIN_ROOT)
+if os.environ.get("APP_TEST_RUPAKA") and (_RUPAKA_PLUGINS / "rupaka" / "plugin.yaml").is_file() and not (_RUPAKA_PLUGINS / "banking").exists():
+    # the framework's conftest named a folder holding only the rupaka console part (APP_TEST_RUPAKA: BI is rupaka's, banking's BI pages need it): banking's part joins it, in one folder of links
+    _BOTH = _RUPAKA_PLUGINS.parent / "plugins-banking-rupaka"
+    _BOTH.mkdir(exist_ok=True)
+    for _name, _target in (("banking", _BANKING_PLUGINS / "banking"), ("rupaka", (_RUPAKA_PLUGINS / "rupaka").resolve())):
+        if not (_BOTH / _name).exists():
+            (_BOTH / _name).symlink_to(_target, target_is_directory=True)
+    PLUGIN_ROOT = str(_BOTH)
 os.environ["DRISHTI_CONSOLE__PLUGINS__DIRS"] = PLUGIN_ROOT
 from core import modules as _modules  # noqa: E402
 

@@ -127,7 +127,7 @@ def people(browser, stack):
 
 
 def get(pg, base, path):
-    r = pg.request.get(base + path)
+    r = pg.request.get(base + path, timeout=120_000)   # the first backtest or statistics of a scope computes the whole history: over 20 s while four workers load the machine
     assert r.ok, f"{path}: {r.status} {r.text()[:300]}"
     return r.json()
 
