@@ -39,7 +39,7 @@ from test_page_widths_browser import AUDIT  # noqa: E402
 import engine_fakes  # noqa: E402
 from banking_host import host_banking
 
-THEMES = ["terminal", "light", "wallstreet", "blue", "green", "crimson", "crimson-dark", "terminal-green", "terminal-crimson", "terminal-blue"]
+from core.themes import IDS as THEMES  # noqa: E402  (the one list of themes: Elements' drishti_themes.json, read by the console)
 N, DAYS = 509, 20
 
 

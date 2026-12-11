@@ -27,7 +27,7 @@ expect = sync_api.expect
 
 from bi_runs_backend import REPORT_ID, RunsBackend, serve  # noqa: E402
 
-THEMES = ("terminal", "light", "wallstreet", "blue", "green", "crimson", "crimson-dark", "terminal-green", "terminal-crimson", "terminal-blue")
+from core.themes import IDS as THEMES  # noqa: E402  (the one list of themes: Elements' drishti_themes.json, read by the console)
 REPORT = f"/bi/r/{REPORT_ID}"
 HEAVY = '[data-visual="mtm-by-desk-month"]'
 
