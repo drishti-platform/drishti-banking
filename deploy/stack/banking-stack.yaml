@@ -1,0 +1,67 @@
+# Project Drishti · Any data. Any domain. One grammar.
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY AND CONFIDENTIAL.
+#
+# This file is the confidential and proprietary property of Ashutosh Sinha.
+# Unauthorised copying, use, modification, distribution or disclosure of this
+# file, via any medium, is strictly prohibited except with the express prior
+# written permission of the copyright holder.
+#
+# See the LICENSE file in the root of this repository for the full terms.
+
+# Drishti Banking's local Drishti*net cluster: the framework's deploy/stack/stack.yaml plus what a banking cluster needs: every member reads the data folder's demo lake (lake: demo), built with Banking's data by tools/app.py demo-lake. A member with no lake: would read a folder of its own that does not exist, and its connectors would go DOWN. Every node, its port and heap, and
+# the console. drishti.py start cluster reads this file; adding a node is one entry under nodes (its net folder is made from it on the first start).
+# No secret here: the keys are in secrets.env (git-ignored), made by drishti.py start cluster on the first start.
+# What every node and the console run is a profile (config/profiles/<profile>.ini, the same file the IDE launchers and start --demo read),
+# then this cluster's own settings file (a node's off: list becomes an 'enabled: false' override file in that node's own connectors folder, data/stack/nodes/<node>/connectors/; a home: repo node takes no off:, switch its connectors off in config/connectors/); this file holds only what makes it a cluster: the nodes, their ports and heaps.
+
+# host: 192.168.1.20              # the address every node advertises and the console is given; empty: this machine's primary IPv4
+                                   # (the default route's interface, never a docker bridge). Members never advertise 127.0.0.1.
+seed: drishti-main                 # the node every other node knows first (its peers/<seed>.yaml); it learns the rest by gossip
+profile: demo                      # config/profiles/demo.ini for every node and the console (the IDE's Drishti: run server (demo) reads it too)
+settings-file: stack.ini           # beside this file: the cluster's own settings, after the profile (live news, the designer)
+admin: drishti-dev-admin           # the administrator drishti.py status asks /api/v1/net/members as (a token signed with DRISHTI_TOKEN_SECRET)
+
+gossip:                            # nodes/<node>/net/gossip.yaml of a new node
+  interval: 1s
+  suspect-after: 3s
+  dead-after: 10s
+
+# The business day: the newest business date of the demo lake (data/delta/demo), found by drishti.py start cluster; set
+# DRISHTI_BUSINESS_TODAY in the environment to pin another. The JDK: the one lookup of every tool (drishti.java.home of --settings,
+# DRISHTI_JAVA_HOME, JAVA_HOME, the PATH).
+
+nodes:
+  # your own stack: home: repo, so its data is the repository's data/ (the demo lake), exactly as when you start the server from
+  # the IDE; its connectors are the modules' templates (with any override of yours in config/connectors/)
+  - name: drishti-main
+    port: 18480
+    home: repo
+    heap: 3g
+    jvm: [-XX:G1PeriodicGCInterval=60000]
+    env: { DRISHTI_COMPUTE_ENABLED: "true" }   # the Python compute workers (the exact what-ifs); its packs and the data inbox are the profile's
+
+  # a member of the cluster: its data and connectors under data/stack/nodes/drishti-b; it reads the demo lake, as drishti-main does
+  - name: drishti-b
+    port: 18791
+    heap: 1536m
+    lake: demo                      # the data folder's own demo lake (python3 tools/app.py demo-lake builds it): every node reads the same data
+    settings: member.ini            # after the profile: no data inbox on this node (drishti-main runs it)
+    args: [--drishti.security.registered-users-only=false]
+
+  - name: drishti-c
+    port: 18792
+    heap: 1536m
+    lake: demo
+    settings: member.ini
+    args: [--drishti.security.registered-users-only=false]
+
+console:
+  port: 17480
+  servers: [drishti-main]          # the console is given these alone and learns the other servers from the cluster
+  settings:
+    DRISHTI_CONSOLE_HOST: 0.0.0.0
+    DRISHTI_UI_DESIGNER: "true"           # the Sutra designer (Customize, Describe, Outline, Grid; docs/guides/RACHANA_REFERENCE.md 3.31)

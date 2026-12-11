@@ -39,13 +39,15 @@ The platform has one launcher standard, the same in every repository: launchers 
 | `Drishti Banking: check settings` | `tools/settings_reference.py --check` | PyCharm, VS Code |
 | `Drishti Banking: attach to server (port 5005)` | a remote JVM debug session on port 5005 | IntelliJ, VS Code |
 
-Nothing here writes a machine path, creates an environment or installs a library. The launchers read three environment variables, set once for the IDE:
+Nothing here writes a machine path, creates an environment or installs a library. The launchers read these environment variables, set once for the IDE:
 
 | Variable | Value |
 |---|---|
 | `DRISHTI_FRAMEWORK` | the framework folder (the install the application is built for) |
-| `DRISHTI_LOCAL_MAVEN_REPO` | Maven's local repository folder (never `$DRISHTI_LOCAL_MAVEN_REPO`) |
+| `DRISHTI_LOCAL_MAVEN_REPO` | Maven's local repository folder (the tool never uses Maven's default one unless you name it) |
 | `DRISHTI_RISK_HOME` | the built Drishti Risk of the pin |
+| `DRISHTI_RUPAKA_HOME` | the Rūpaka checkout, built and packed (`target/dmod/rupaka-*.dmod`): Banking requires the `rupaka` module, so `pack` (its conformance checks) and `install` need it |
+| `DRISHTI_APP_HOME`, `DRISHTI_ENVS` | `install` only: the application's own folder and the settings folder (it writes `banking.ini` there) |
 
 In IntelliJ and PyCharm set them under **Run, Edit Configurations, Edit configuration templates** (Python, Maven), or in the environment you start the IDE from; in VS Code in
 the environment you start it from (Windows: user environment variables, then restart VS Code). The Python the launchers use is the interpreter you choose: Python 3.11
@@ -97,7 +99,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 
 ## 5. Running the application against a framework install
 
-From any IDE, the loop is the same: stop the framework, `check`, `build`, `pack`, `install`, start the framework (the framework's own launchers or
+From any IDE, the loop is the same: stop the framework, build and pack Rūpaka once in its own checkout ([its IDE guide](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/IDE_GUIDE.md)), then `check`, `build`, `pack`, `install` here, start the framework (the framework's own launchers or
 `python3 tools/drishti.py start cluster` from `<framework>`), then verify with `python3 tools/drishti.py doctor --acceptance`: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972
 ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#7-verify)). The console's pages are on `http://<host>:17480`, as the framework's guide says. The framework's launchers
 (`Drishti: run server (demo)` and its console) belong to the framework's project; open it in its own window, beside this one, and use its launcher folders there. Do not touch a stack someone else is testing.
@@ -107,6 +109,7 @@ From any IDE, the loop is the same: stop the framework, `check`, `build`, `pack`
 | Symptom | Cause and fix |
 |---|---|
 | `app.py` stops at `check` naming two revisions | the framework folder is another revision than `.mvn/maven.config`; point `DRISHTI_FRAMEWORK` at the right one |
+| `pack` or `install` says banking requires the rupaka module and names `DRISHTI_RUPAKA_HOME` | build and pack the Rūpaka checkout first (`python3 tools/app.py build`, then `pack`, there) and name it |
 | `build` says to name the Maven repository | `DRISHTI_LOCAL_MAVEN_REPO` is not in the launcher's environment (templates, section 1) |
 | IntelliJ cannot resolve the framework's artifacts | the Maven *User settings file* is not `<framework>/sdk/settings.xml`, or the framework's `build sdk` was not run |
 | the server refuses a `.dmod` | packed against another exec jar: run `pack` and `install` again after any framework change |

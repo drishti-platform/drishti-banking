@@ -12,6 +12,7 @@
     python3 tools/app.py install-console                only the console part: console-plugin/banking (with its Elements library) into the plugin folder
                                                         (--console-plugins <folder>, else <this repo>/target/console-plugins); prints the one setting that names it
     python3 tools/app.py install-risk-engines           only the Risk engine JARs (the pin: drishti.risk.version of pom.xml, built at DRISHTI_RISK_HOME)
+    python3 tools/app.py demo-lake                      the demo lake with banking's data (the framework's test data plus testdata/, one folder in <app-home>), after install
     python3 tools/app.py test                           tests/ (the start test: the framework install plus the banking .dmod files)
 
 The application's folder (--app-home, else DRISHTI_APP_HOME; absolute; never this repository's own folder and never inside the framework) is where
@@ -262,6 +263,21 @@ def install_console(a) -> int:
     return 0
 
 
+def install_rupaka_console(a, home: Path) -> int:
+    """Rupaka's console part (its BI pages, ``/bi/...``) beside ours in the plugin folder: banking requires the module, and the module's pages are drawn by that part, which lives
+    in the rupaka checkout (``DRISHTI_RUPAKA_HOME``/console-plugin/rupaka). Without it the console answers 404 on /bi/catalogue and /bi/designer."""
+    given = os.environ.get("DRISHTI_RUPAKA_HOME")
+    src = Path(given).expanduser() / "console-plugin" / "rupaka" if given else None
+    if src is None or not (src / "plugin.yaml").is_file():
+        die(f"no console part in {src}: name the rupaka checkout with DRISHTI_RUPAKA_HOME")
+    target = console_plugins_dir(a, home) / "rupaka"
+    if target.exists():
+        shutil.rmtree(target)
+    shutil.copytree(src, target, ignore=shutil.ignore_patterns("__pycache__", "*.pyc", "tests"))
+    say(f"rupaka console part placed in {target}")
+    return 0
+
+
 def layers(home: Path):
     """The framework's settings layering (tools/settings_layers.py, the one implementation of ``--app`` and the layered files), imported from the framework."""
     framework.reach()
@@ -304,11 +320,29 @@ def install(a) -> int:
         say(f"distribution merged: {f}")
     if install_risk_engines(a):
         return 1
-    if install_console(a):
+    if install_console(a) or install_rupaka_console(a, home):
         return 1
     ini = lay.write_app(PLUGIN_ID, app_settings(a, home, folder), envs=envs, modules=[PLUGIN_ID, *MODULES])
     say(f"settings written: {ini}   (start with: python tools/drishti.py --app {PLUGIN_ID} start server; DRISHTI_ENVS={envs})")
     return 0
+
+
+def demo_lake(a) -> int:
+    """The demo lake with Banking's data. The framework's own test data no longer holds the banking datasets (trades, market-risk, counterparty-risk): this
+    repository's ``testdata/`` and the framework's ``data/testdata`` are made ONE folder, ``<app-home>/testdata`` (links, or junctions on Windows), and the
+    framework's ``lake demo`` runs over it through ``--app banking`` (the framework's folders and the installed modules, as ``banking.ini`` names them). Run it after
+    ``install`` and with the framework stopped; it takes a few minutes. The figures of ``doctor --acceptance`` are those of this lake."""
+    home = fw_home(a)
+    folder = app_home(a, home)
+    if not sorted((folder / "modules").glob("banking-*.dmod")):
+        die(f"no banking package in {folder / 'modules'}: python3 tools/app.py install first")
+    framework.reach()
+    import itlake
+    td = itlake.merge(home, folder / "testdata")
+    envs = Path(a.envs).expanduser() if getattr(a, "envs", None) else layers(home).envs_dir()
+    cmd = [sys.executable, str(home / "tools" / "drishti.py"), "--app", PLUGIN_ID, "lake", "demo", "--engine", "java", "--testdata", str(td), "--exposure", "committed"]
+    say(" ".join(cmd[1:]))
+    return subprocess.run(cmd, cwd=home, env={**os.environ, "DRISHTI_ENVS": str(envs), "DRISHTI_HOME": str(home)}).returncode
 
 
 def test(a) -> int:
@@ -334,9 +368,9 @@ def parser() -> argparse.ArgumentParser:
     b.add_argument("--tests", action="store_true", help="run the modules' tests too (some need a framework checkout's config/: package P5)")
     pk = sub.add_parser("pack")
     pk.add_argument("--allow-failed-conformance", action="store_true", help="exit 0 although a conformance check failed (the packages are made either way)")
-    for n in ("install", "install-console", "install-risk-engines"):
+    for n in ("install", "install-console", "install-risk-engines", "demo-lake"):
         sp = sub.add_parser(n)
-        if n != "install-risk-engines":
+        if n in ("install", "install-console"):
             sp.add_argument("--console-plugins", help="the console plugin folder (its setting plugins.dirs); else this application's target/console-plugins")
     t = sub.add_parser("test")
     t.add_argument("pytest_args", nargs="*")
@@ -345,7 +379,7 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
-    return {"check": check, "build": build, "pack": pack, "install": install, "install-console": install_console, "install-risk-engines": install_risk_engines, "test": test}[a.cmd](a)
+    return {"check": check, "build": build, "pack": pack, "install": install, "install-console": install_console, "install-risk-engines": install_risk_engines, "demo-lake": demo_lake, "test": test}[a.cmd](a)
 
 
 if __name__ == "__main__":

@@ -19,7 +19,7 @@
 # allow it, written back through the binding's write path. Not an order or execution system: no venue orders, no FIX.
 format: 1
 id: trading_systems
-version: 1.0.0
+version: 1.1.0
 title: Trading systems
 about: 'The trade kind and the systems that feed it (Endur, Calypso, Murex, WSS, SwapOne, ICI), one pack each, and the live trade blotter: trades ticking in milliseconds from the bank''s messaging, edits written back
   through the bindings (a version per trade, an outbox, four eyes where the site asks, full audit)'

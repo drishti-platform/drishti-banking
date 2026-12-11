@@ -15,7 +15,6 @@ of both repositories' sources (the framework's lake_cache hash, or DRISHTI_LAKE_
 from __future__ import annotations
 
 import argparse
-import fcntl
 import hashlib
 import os
 import subprocess
@@ -61,6 +60,17 @@ def merged_doc(fw_doc: dict, app_doc: dict, mine: list[str]) -> dict:
     return {**fw_doc, "datasets": theirs + ours, "local-extras": LOCAL_EXTRAS}
 
 
+def link_dir(target: Path, link: Path) -> None:
+    """A folder link: a symbolic link, or on Windows (where a link needs a privilege) a directory junction, which needs none."""
+    try:
+        link.symlink_to(target)
+    except OSError:
+        if os.name != "nt":
+            raise
+        import _winapi
+        _winapi.CreateJunction(str(target), str(link))
+
+
 def merge(fw: Path, into: Path, root: Path = ROOT) -> Path:
     """Writes the merged test-data folder ``into`` (once: a stamp file says it is whole)."""
     import yaml
@@ -71,13 +81,16 @@ def merge(fw: Path, into: Path, root: Path = ROOT) -> Path:
     src = fw / "data" / "testdata"
     if into.exists():
         for p in sorted(into.iterdir()):
-            p.unlink() if p.is_symlink() or p.is_file() else None
+            if p.is_junction():
+                os.rmdir(p)
+            elif p.is_symlink() or p.is_file():
+                p.unlink()
     into.mkdir(parents=True, exist_ok=True)
     for p in sorted(src.iterdir()):
         if p.is_dir() and p.name not in mine:
-            (into / p.name).symlink_to(p.resolve())
+            link_dir(p.resolve(), into / p.name)
     for name in mine:
-        (into / name).symlink_to((root / "testdata" / name).resolve())
+        link_dir((root / "testdata" / name).resolve(), into / name)
     doc = merged_doc(yaml.safe_load((src / "testdata.yaml").read_text(encoding="utf-8")),
                      yaml.safe_load((root / "testdata" / "testdata.yaml").read_text(encoding="utf-8")), mine)
     (into / "testdata.yaml").write_text("# Written by drishti-banking tools/itlake.py: the framework's stock datasets, then the application's. Do not edit.\n"
@@ -97,13 +110,14 @@ def prepare(fw: Path, modules_home: Path | None = None) -> tuple[str, Path, Path
     os.environ[lake_cache.HASH_ENV] = key                       # the cache folder of both roots' sources (lake_cache reads it)
     base = lake_cache.cache_root(fw) / key
     base.mkdir(parents=True, exist_ok=True)
+    import fcntl                                     # the test runs are Linux and macOS: the operator path (tools/app.py demo-lake) calls merge() alone
     with open(base / "testdata.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         td = merge(fw, base / "testdata")
     # the lake build resolves every dataset's pack through the framework's resolver: it must see this application's modules, so it boots the
     # packages of the run's modules folder (the framework's stock packages and this repository's, written by tests/it's pre-integration step)
     homes = module_homes(fw, modules_home)
-    if not any((h / "banking-1.0.0.dmod").is_file() for h in homes):
+    if not any(next(h.glob("banking-*.dmod"), None) is not None for h in homes):
         raise SystemExit(f"itlake: {', '.join(str(h) for h in homes)} hold no banking package: pack and install first (tools/app.py pack, then install into "
                          "APP_TEST_APP_HOME), or name the folder with DRISHTI_ITLAKE_MODULES")
     # a folder outside the framework's checkout is taken only from a settings file named on purpose (the framework's trust rule): one beside

@@ -32,9 +32,9 @@ else a run left in your temp folder.
 
 ## 2. Prepare
 
-Install as the deployment guide says (section 4 there), with the Lake wheel 0.9.4 in the Python you test with. The browser tests need Playwright's Chromium
+Install as the deployment guide says (section 4 there; Rūpaka built and packed first, `DRISHTI_RUPAKA_HOME`), with the Lake wheel 0.9.4 in the Python you test with. The browser tests need Playwright's Chromium
 installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository, the Risk
-home, the application folder and the settings folder once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
+home, the Rūpaka checkout, the application folder and the settings folder once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_RUPAKA_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
 (`tck/recorded/ccr/recorder-<date>.yaml`) are named with `--risk-recorded` (or `DRISHTI_RISK_RECORDED`).
 
 ## 3. The drill
@@ -87,9 +87,9 @@ changes a model changes the file, the tests and the deck of figures together, wi
 ## 5. What green looks like
 
 * `drill.py` ends with `summary: preflight passed ..., build passed ..., ... browser passed ..., total N min of 109 budgeted` and exit code 0; every journal line says `passed`.
-* `python3 tools/drishti.py doctor --acceptance` on the running install prints `VAR BANK`: VaR 99% 167,372,692 and ES 97.5% 210,131,972, both ok.
+* `python3 tools/drishti.py --app banking doctor --acceptance` on the running install, with `DRISHTI_TOKEN_SECRET` set (without it the line says `PASS (kernel only; application check skipped)`: not a pass of Banking), prints `VAR BANK`: VaR 99% 167,372,692 and ES 97.5% 210,131,972, both ok.
 * `python3 tools/check_docs.py` prints no line; `python3 tools/settings_reference.py --check` exits 0.
-* **Admin -> Modules** lists `banking` and `trading_systems` on; **Admin -> Engines** the Risk engines on; **Admin -> Health** has no `module resources, upgrade` line left.
+* **Admin -> Modules** lists `banking`, `trading_systems` and `rupaka` on; **BI -> Catalogue** opens; **Admin -> Engines** the Risk engines on; **Admin -> Health** has no `module resources, upgrade` line left.
 * A skipped test is not green when it is a test of this list: the Risk engine tests must run (`DRILL_REQUIRE_ENGINES`), and a test that reports a missing framework
   install (`DRISHTI_HOME` not set; `tests/test_start.py` skips without it) has not run at all.
 

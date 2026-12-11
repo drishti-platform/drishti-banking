@@ -23,7 +23,7 @@ import org.springframework.context.annotation.FilterType;
 
 /**
  * The banking module's configuration (docs/architecture/KERNEL_AND_MODULES.md section 3.3): the manifest's {@code java.spring}, made by the
- * module host in banking's own child context when the server loads {@code banking-1.0.0.dmod}. Not loaded (removed, or off by the site's
+ * module host in banking's own child context when the server loads {@code banking-<version>.dmod}. Not loaded (removed, or off by the site's
  * switch), nothing below exists: no bean, engine, job or API of VaR, exposure, FRTB-SA, SIMM, sensitivities, the MR cube or the official
  * results.
  *

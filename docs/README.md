@@ -15,6 +15,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 |---|---|
 | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) ([PDF](DEPLOYMENT_GUIDE.pdf)) | prerequisites, build against the framework SDK, install, configure, start with the framework, verify with `doctor --acceptance`, upgrade, roll back; Linux, Windows, macOS |
 | [QA_GUIDE.md](QA_GUIDE.md) ([PDF](QA_GUIDE.pdf)) | the test suites, the drill's parts, the golden figures, what green looks like, reporting a failure |
+| [WINDOWS_DEPLOYMENT_1.1.0.md](WINDOWS_DEPLOYMENT_1.1.0.md) ([PDF](WINDOWS_DEPLOYMENT_1.1.0.pdf)) | the numbered Windows walkthrough, PowerShell only, no `.exe`: Rūpaka, Risk, Banking, install, the demo lake, one node and the cluster, the acceptance figures, the QA list |
 | [IDE_GUIDE.md](IDE_GUIDE.md) | IntelliJ IDEA, PyCharm and VS Code: the checked-in launchers, build, run and debug against a framework install |
 | [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
 | [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |

@@ -22,7 +22,7 @@ import org.springframework.context.annotation.Import;
 /**
  * Banking's own tests' harness, and only that: the module's configuration in the test server's context, as the module host loads it in a
  * server (docs/architecture/KERNEL_AND_MODULES.md section 3.3), and only while the site's switch says the module is on, as the host does.
- * A server never loads banking this way: the full distribution installs {@code banking-1.0.0.dmod}.
+ * A server never loads banking this way: the full distribution installs {@code banking-<version>.dmod}.
  */
 @AutoConfiguration
 @ConditionalOnModule("banking")

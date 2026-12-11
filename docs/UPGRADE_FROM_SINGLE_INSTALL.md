@@ -7,12 +7,12 @@
 
 Until this release a Drishti install was one folder with the banking module inside it. From now on the install is two things: the **Drishti
 framework** (the kernel, the stock modules, the console) and the **Drishti Banking application** (the banking and trading_systems modules,
-the console part, the Drishti Risk engines), which this repository builds and places into the framework folder. This page moves one running
+the console part, the Drishti Risk engines, and **Rūpaka** (the `rupaka` module, which Banking requires: BI left the framework), which this repository builds and places into the framework folder. This page moves one running
 install, its data and its site configuration, from the first shape to the second. Nothing is converted: the data folder, the lakes and the
 identity database stay where they are.
 
 The worked example is a three-node cluster (server nodes on ports 18480, 18791 and 18792, console on 17480) started with
-`python tools/drishti.py start cluster`, whose node `home: repo` keeps its data in the install folder's `data/`. A single server node follows
+`python tools/drishti.py start cluster --cluster <cluster file>` (step 6), whose node `home: repo` keeps its data in the install folder's `data/`. A single server node follows
 the same steps with `start server` and `start console`. `<install>` below is the install folder, `<app>` this repository's checkout.
 
 **The interpreter.** Every `python tools/drishti.py ...` below runs with the Python of the console's environment (`<console-python>`, step 3.6b: for example
@@ -32,7 +32,7 @@ and `build all`, `start cluster` and `doctor` stop in words when run with it. Na
 **Genomics moves out.** If the install also runs the Genomics module (a `modules/genomics-*.dmod`, as the worked example's does), the upgrade removes it from this install:
 step 3.5 deletes every older package and the framework no longer carries it. Genomics runs as its **own separate install** (`drishti-genomics`, its own
 ports: server 19480, console 19470), set up with the Genomics deployment guide (`docs/DEPLOYMENT_GUIDE.md` of the `drishti-genomics` repository); its data is not converted
-here. After this upgrade `/public/about` lists six modules; before it, seven (the roll-back brings Genomics back).
+here. After this upgrade `/public/about` lists seven modules (Rūpaka among them); before it, seven (Genomics among them) (the roll-back brings Genomics back).
 
 **Anything else on the console's Python environment.** An application that shares that environment (the GenUI sample on port 8765 is one) must be stopped before
 step 3.6b installs the wheel into it and started again after it; check it answers (its port) before step 4.
@@ -136,8 +136,8 @@ rm -f <install>/lib/drishti-server-*-exec.jar                        # one serve
 ```
 
 **3.6a Have the pinned products in the Maven repository, and the platform engines built.** The framework build is offline: it takes Drishti Tools, Rachana,
-Drishti Lake and the engine API from the Maven local repository the build uses (`$DRISHTI_LOCAL_MAVEN_REPO`; without it, the one the running user's `settings.xml` names), at the versions
-`<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.engine.version`). An install that moved from an
+Drishti Lake, the extension API and Drishti AI from the Maven local repository the build uses (`$DRISHTI_LOCAL_MAVEN_REPO`; without it, the one the running user's `settings.xml` names), at the versions
+`<install>/pom.xml` pins (`drishti.tools.version`, `drishti.rachana.version`, `drishti.lake.version`, `drishti.api.version`, `drishti.ai.version`). An install that moved from an
 older release lacks the newer ones: the build stops at once with `Non-resolvable import POM ... com.ash.drishtiplatform.lake:lake-bom:pom:0.9.4 (absent)`. Install each from its
 release tag (the tags are in `<install>/COMPATIBILITY.md`; the pin for this release is Lake **v0.9.4**), in this order, from a checkout of the tag; every command writes the
 Maven repository of the user running it:
@@ -146,7 +146,8 @@ Maven repository of the user running it:
 git -C <drishti-lake> checkout v0.9.4 && (cd <drishti-lake>/java && ./mvnw -q install -DskipTests)        # lake-bom, lake-api, ...: 0.9.4
 git -C <drishti-tools> checkout <tools tag> && (cd <drishti-tools>/java && ./mvnw -q install -DskipTests)    # a tag in COMPATIBILITY.md
 git -C <drishti-rachana> checkout <rachana tag> && (cd <drishti-rachana>/java && ./mvnw -q install -DskipTests)
-git -C <drishti-engine> checkout <engine tag> && (cd <drishti-engine>/java && ./mvnw -q install -DskipTests)
+git -C <drishti-api> checkout <api tag> && (cd <drishti-api>/java && ./mvnw -q install -DskipTests)           # the extension API (it replaced drishti-engine)
+git -C <drishti-ai> checkout <ai tag> && (cd <drishti-ai>/java && ./mvnw -q install -DskipTests)
 git -C <drishti-platform-engines> checkout <engines tag> && (cd <drishti-platform-engines>/java && ./mvnw -q package -DskipTests)    # the four platform engine JARs: copied, never a dependency
 ```
 
@@ -190,7 +191,7 @@ ls <install>/modules                                                 # exactly e
 ## 4. Install the application
 
 From `<app>`, with the framework folder named once (`--framework <install>`, or the variable `DRISHTI_FRAMEWORK`), the Drishti Risk of the pin named
-with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`; one is required) and the Maven local
+with `--risk-home <folder>` (a built checkout of `drishti.risk.version` in `pom.xml`; else `DRISHTI_RISK_HOME`; one is required), the **packed Rūpaka** named with `DRISHTI_RUPAKA_HOME` (a Rūpaka checkout in which `python3 tools/app.py build` and `pack` have run: `pack` and `install` read its `target/dmod/rupaka-*.dmod`, and stop naming the variable without it) and the Maven local
 repository named with `--maven-repo <folder>` (or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it, and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO`):
 
 ```
@@ -209,7 +210,7 @@ your `dev.ini` into it).
 | `check` | the tools, the framework folder, the exec jar and the revision |
 | `build` | the Java of both modules against the framework SDK |
 | `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks |
-| `install` | into `<app-home>`: the two `.dmod` files and `first-party.yaml` (`modules/`), `distribution/`, `install-risk-engines`, `install-console`; then `<settings-folder>/banking.ini` |
+| `install` | into `<app-home>`: the two `.dmod` files, the `rupaka` package and `first-party.yaml` (`modules/`), `distribution/`, `install-risk-engines`, `install-console`; then `<settings-folder>/banking.ini` |
 | `install-risk-engines` | only the two Drishti Risk engine JARs of the pin into `<app-home>/engines` (an older `drishti-risk-*.jar` is replaced); a missing JAR stops the command and names it |
 | `install-console` | only the console part: `console-plugin/banking` and its Elements library into the plugin folder (`--console-plugins <folder>`, default `<app-home>/console-plugins`) |
 
@@ -220,7 +221,7 @@ your `dev.ini` into it).
 > packages in `<install>/modules` are removed once (step 3.5); nothing of the application is placed there again.
 
 Run `pack` again after any change of the framework jar: a `.dmod` packed against another jar is refused at the start. After `install`,
-`ls <install>/modules` lists the stock packages only and `ls <app-home>/modules` lists `banking-*.dmod` and `trading_systems-*.dmod`.
+`ls <install>/modules` lists the stock packages only and `ls <app-home>/modules` lists `banking-*.dmod`, `trading_systems-*.dmod` and `rupaka-*.dmod`.
 
 ## 5. Tell the console where its plugin folder is
 
@@ -241,8 +242,13 @@ a message that says so.
 
 ```
 export DRISHTI_ENVS=<settings-folder>
-python tools/drishti.py --app banking start server      # reads base.ini, banking.ini, secrets.ini; a cluster takes the same files through `--settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster`
+python tools/drishti.py --app banking start server      # one server: reads base.ini, banking.ini, secrets.ini
+# the cluster: the layered settings files and Banking's own cluster file (its lakes and each node's lake, packs and off list), copied from <app>/deploy/stack/ into <settings-folder>/stack/
+python tools/drishti.py --settings <settings>/base.ini,<settings>/banking.ini start cluster --cluster <settings>/stack/banking-stack.yaml     # here <settings-folder> is <settings>
 ```
+
+A `~` is not expanded inside `--settings`: give a full path (Windows `$env:USERPROFILE\drishti-envs`), or let the shell expand `$HOME` for you. The shipped framework cluster file `deploy/stack/stack.yaml` is stock-only (no lakes), so a Banking cluster started with it
+has nodes that point at a lake that does not exist; the deployment guide's [section 6](DEPLOYMENT_GUIDE.md#6-start-and-stop-with-the-framework) has the details.
 
 At every start the server compares your site's files with the module files it now loads. Where you had edited a module's file in place (every file of
 `<backup>/edited-and-removed.txt` is one), the start writes one line per file to the log (`module resources, upgrade: ...`) and **Admin -> Health** lists
@@ -267,7 +273,7 @@ ls <app-home>/modules                                # banking and trading_syste
 The banking module declares the acceptance check (`modules/banking/tests/banking.acceptance.yaml`), so the run asks the module's own question and
 passes when it prints the two figures of the stack's data, **VaR 99% 167,372,692** and **expected shortfall 97.5% 210,131,972**, the figures the
 application's own goldens hold (the same file). By hand: open the console, enter `VAR BANK` and read the same two numbers; open
-**Admin -> Modules** and read exactly `external_data`, `market_data`, `news_and_events`, `reference_data`, `banking` and `trading_systems`, all on (`/public/about` names the same six; Genomics is no longer among them: it runs as its own install); open
+**Admin -> Modules** and read exactly `external_data`, `market_data`, `news_and_events`, `reference_data`, `banking`, `trading_systems` and `rupaka`, all on (`/public/about` names the same seven; Genomics is no longer among them: it runs as its own install); open
 **Admin -> Engines** and read the two Drishti Risk engines on. A site edit of step 3 is still in place (for example an edited engine file) or reported by step 6.
 If a figure differs, do not edit anything: go back (next section), then look at Health's lines for the module and the engine files.
 
