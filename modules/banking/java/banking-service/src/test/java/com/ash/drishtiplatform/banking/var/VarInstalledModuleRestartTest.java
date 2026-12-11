@@ -51,7 +51,10 @@ class VarInstalledModuleRestartTest {
     void theInstalledModuleKeepsTheConnectorTemplatesOfItsPacksAndTheKernelTakesItAsFirstParty() throws Exception {
         Path repo = TestDataBook.root();
         Path modules = install(repo.resolve("modules/banking"), work, "drishti-banking.jar", "drishti-compute-banking.jar");
-        Path dmod = modules.resolve("banking-1.0.0.dmod");
+        Path dmod;   // the package carries the module's version (module.yaml), not a literal here
+        try (java.util.stream.Stream<Path> s = java.nio.file.Files.list(modules)) {
+            dmod = s.filter(x -> x.getFileName().toString().matches("banking-[0-9][^/]*\\.dmod")).findFirst().orElse(modules.resolve("banking.dmod"));
+        }
         assertThat(dmod).isRegularFile();
 
         // the package's market-risk pack still holds every connector template the VaR needs (the once-dropped connectors: section)
