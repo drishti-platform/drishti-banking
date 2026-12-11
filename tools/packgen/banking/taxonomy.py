@@ -15,17 +15,13 @@
 """The whole risk-pack taxonomy in one place, with the consistency checks every generator relies on."""
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
 import market_data
 import products_credit_equity_cmd
 import products_other
 import products_rates_fx
 import risk_data
-from risk_model import Kind
+from kindspec import Kind
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "common"))
 import upper as U  # noqa: E402  (every name a pack writes is UPPER_SNAKE; the specifications keep the generator's short names)
 
 PRODUCTS = products_rates_fx.PRODUCTS + products_credit_equity_cmd.PRODUCTS + products_other.PRODUCTS

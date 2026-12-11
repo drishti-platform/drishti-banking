@@ -13,7 +13,13 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """Market-data kinds for the risk pack taxonomy."""
-from risk_model import Kind, Panel as P
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+import framework  # noqa: E402  (tools/framework.py: reaches the framework's tools/packgen/common, where kindspec, sutrawriter and kit_sutras live)
+framework.reach()
+from kindspec import Kind, Panel as P  # noqa: E402
 
 G = "Market data"
 POINTS = [("Tenor", "@.tenor", None, None, False), ("Date", "@.date", "date", None, False)]
