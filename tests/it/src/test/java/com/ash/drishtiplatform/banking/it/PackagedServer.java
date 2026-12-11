@@ -994,6 +994,9 @@ final class PackagedServer implements AutoCloseable {
     /** How many times (one second apart) a request refused for memory held by running calls is asked again: the calls in flight end (the budget is never raised). */
     private static final int MEMORY_WAIT_TRIES = 300;
 
+    /** How many more times a 503 DRS-1022 (engine blocked) is asked again, 2 s longer each time (test support only). */
+    private static final int ENGINE_BLOCKED_TRIES = 5;
+
     /**
      * The engine's memory budget refused a book (DRS-1022) because the rest of its ceiling is pinned by calls still running (the prepare asks of the
      * start, another class's request on the same shared server): it clears when they end, so the request is asked again. A refusal that names no
@@ -1019,6 +1022,10 @@ final class PackagedServer implements AutoCloseable {
         }
         for (int i = 0; i < MEMORY_WAIT_TRIES && memoryHeldByRunningCalls(r.statusCode(), r.body()); i++) {   // the engine's budget is held by calls in flight (the start's prepare asks, another class's book): as a page does, ask again
             Thread.sleep(1_000L);
+            r = http.send(request(pathAndQuery, auth).timeout(Duration.ofMinutes(5)).build(), HttpResponse.BodyHandlers.ofString());
+        }
+        for (int i = 1; i <= ENGINE_BLOCKED_TRIES && r.statusCode() == 503 && r.body().contains("DRS-1022"); i++) {   // test support only: an engine blocked while a neighbour class loads it ("engine blocked: cancelled"): ask again, a little later each time
+            Thread.sleep(2_000L * i);
             r = http.send(request(pathAndQuery, auth).timeout(Duration.ofMinutes(5)).build(), HttpResponse.BodyHandlers.ofString());
         }
         if (r.statusCode() != 200) {
