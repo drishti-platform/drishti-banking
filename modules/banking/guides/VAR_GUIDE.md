@@ -3448,6 +3448,10 @@ in words (400) and never clamped; `tailDecay` without `rankRule=smoothed` is ref
 standard and a smoothed answer never share a cache entry. The VaR Playground shows the weights (`TailWeight0` … `TailWeight5`, the sum `TailWeightSum`) and the smoothed VaR (`SmoothedVaROneDay`) beside the standard VaR,
 with `TailDecay` an input cell.
 
+![The MR cube with the Tail point selector on Smoothed: the VaR 99% figure of the Rates desk is 86.51m against 74.63m on Standard](../../../docs/guides/img/var/18-smoothed-tail-point.jpg)
+
+*The MR lens: **Tail point** is Standard or Smoothed beside the confidence and the horizon; with Smoothed the VaR of the Rates desk reads 86.51m where Standard reads 74.63m.*
+
 ### 18.2 ES
 
 ```
