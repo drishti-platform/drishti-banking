@@ -167,7 +167,8 @@ abstract class VarEngineAsk {
                 "scope-limits"), params(dateWindow(), currency), Map.of("date", date.toString()));
         EngineTable idx = a.table("scope-index");
         if ((idx == null || idx.rows() == 0) && !a.missing().isEmpty()) {
-            throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "the engine " + ENGINE + " has no rows on " + date + missing(a));
+            throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "the engine " + ENGINE + " has no rows on " + date + missing(a)
+                    + heldWords());
         }
         return a.shaped("var.scope-book", EngineScopeBook::new);
     }
@@ -268,6 +269,18 @@ abstract class VarEngineAsk {
             rm.put(c, t.value(c, r));
         }
         return rm;
+    }
+
+    /** In words, the dates the lake does hold P&amp;L for (an empty string when it cannot say): a date with no data names the ones that have. */
+    String heldWords() {
+        VarService svc = service.get();
+        java.time.LocalDate newest = svc == null ? null : svc.loader().latest();
+        if (newest == null) {
+            return ". The lake holds no VaR data yet";
+        }
+        java.util.NavigableSet<java.time.LocalDate> held = svc.loader().router().heldDates(svc.loader().props().kinds().vector()).orElse(null);
+        return held == null || held.isEmpty() ? ". The newest date the lake holds is " + newest
+                : ". The lake holds VaR data for " + held.size() + " date(s), from " + held.first() + " to " + held.last() + "; ask one of them, or leave the date out for " + newest;
     }
 
     static String missing(EngineAnswer a) {
