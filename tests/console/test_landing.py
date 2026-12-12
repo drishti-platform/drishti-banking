@@ -23,7 +23,8 @@ def test_landing_renders(client):
     assert "One grammar." in html                                  # the tagline, under the headline
     assert "See what your data" in html and 'class="lp-grad">hasn&#39;t told you yet.</span>' in html
     assert "Copyright © 2026 Ashutosh Sinha" in html
-    for theme in ("terminal", "light", "wallstreet", "blue", "green", "crimson", "crimson-dark", "terminal-green", "terminal-crimson", "terminal-blue"):
+    from core.themes import IDS as THEMES
+    for theme in THEMES:
         assert f'data-theme-choice="{theme}"' in html
     for shot in ("irs", "fx-swap", "commodity-future", "netting-set"):
         assert f"drishti_shot-{shot}.png" in html

@@ -35,7 +35,7 @@ from test_workbench_browser import browser, wait  # noqa: F401 - fixtures and he
 from var_stack import shared_lake, var_server
 from select_helpers import choose, labels, value  # <drishti-select>: drishti-inputs' Select
 
-THEMES = ["terminal", "light", "wallstreet", "blue", "green", "crimson", "crimson-dark", "terminal-green", "terminal-crimson", "terminal-blue"]
+from core.themes import IDS as THEMES  # noqa: E402  (the one list of themes: Elements' drishti_themes.json, read by the console)
 TILE = "document.querySelector('.vx-tile[data-tile=\"%d\"] %s').innerText"
 
 
