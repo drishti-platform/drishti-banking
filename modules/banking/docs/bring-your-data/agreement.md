@@ -21,7 +21,7 @@ Your own master agreement data, loaded into Drishti from a file: what it is, the
 
 ## 1. What the data is
 
-Your master agreements: the ISDA, GMRA or GMSLA under which a counterparty trades, one line each per business date, with its type, its governing law and its key elections. A netting set and a CSA name their agreement, so load agreements before them, so load agreements before them. If your extract is CSV, the [counterparty CSV load](../../../../docs/loads/load-csv-counterparty.md) converts it to this JSON Lines shape first.
+Your master agreements: the ISDA, GMRA or GMSLA under which a counterparty trades, one line each per business date, with its type, its governing law and its key elections. A netting set and a CSA name their agreement, so load agreements before them, so load agreements before them. If your extract is CSV, the counterparty CSV load (`docs/loads/load-csv-counterparty.md`) converts it to this JSON Lines shape first.
 
 | | |
 |---|---|

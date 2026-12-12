@@ -21,7 +21,7 @@ Your own risk factor dictionary data, loaded into Drishti from a file: what it i
 
 ## 1. What the data is
 
-Your risk-factor dictionary: every risk factor your sensitivities use, named by the factor naming standard, with its parts, its FRTB standardised mapping (risk class and bucket), its ISDA SIMM mapping, its liquidity horizon and its source names. It is a slowly changing table: a change takes effect from its `VALID_FROM`. If your extract is CSV, the [limits and factors CSV load](../../../../docs/loads/load-csv-limits-and-factors.md) converts it to this JSON Lines shape first.
+Your risk-factor dictionary: every risk factor your sensitivities use, named by the factor naming standard, with its parts, its FRTB standardised mapping (risk class and bucket), its ISDA SIMM mapping, its liquidity horizon and its source names. It is a slowly changing table: a change takes effect from its `VALID_FROM`. If your extract is CSV, the limits and factors CSV load (`docs/loads/load-csv-limits-and-factors.md`) converts it to this JSON Lines shape first.
 
 | | |
 |---|---|

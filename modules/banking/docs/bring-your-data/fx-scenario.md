@@ -21,7 +21,7 @@ Your own scenario fx of a currency (one rate per scenario) data, loaded into Dri
 
 ## 1. What the data is
 
-Your scenario FX: a currency's rate against USD today and under each scenario day of the date's scenario set, one line per currency, date and set. The VaR engine converts scenario PVs and reporting currencies with it; a currency you do not send is derived from the FX history. If your extract is CSV, the [scenario PV (PVF) load](../../../../docs/loads/load-scenario-pv.md) converts it to this JSON Lines shape first.
+Your scenario FX: a currency's rate against USD today and under each scenario day of the date's scenario set, one line per currency, date and set. The VaR engine converts scenario PVs and reporting currencies with it; a currency you do not send is derived from the FX history. If your extract is CSV, the scenario PV (PVF) load (`docs/loads/load-scenario-pv.md`) converts it to this JSON Lines shape first.
 
 | | |
 |---|---|
