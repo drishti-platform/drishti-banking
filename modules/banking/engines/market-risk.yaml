@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-# config/engines/market-risk.yaml: Drishti Risk's market-risk engine (docs/architecture/ENGINES_IN_DRISHTI.md; docs/plans/R2_CUT_PLAN.md).
+# config/engines/market-risk.yaml: Drishti Risk's market-risk engine (docs/architecture/ENGINES_IN_DRISHTI.md).
 # The engine comes from drishti-risk-<version>.jar in <home>/lib/engines; without the JAR this file reads "not installed" and nothing
 # else is affected. Inputs are bound to the market-risk pack's kinds; the options carry the pack's hierarchies and position rules
 # (modules/banking/packs/market-risk/pack.yaml, the same values the in-tree VaR engine reads).
@@ -27,7 +27,7 @@ drishti:
         fx-scenario: { kinds: [ fx-scenario ] }   # the kind the FX scenarios are read from
         var-limit: { kinds: [ var-limit ] }   # the kind the VaR limits are read from
         # the kinds the official VaR history is read from: var-official; on a demo server (drishti.regulatory.synthetic-history true) also
-        # var-official-synthetic, the seeded demo history in its own table (i9a D1), the line made from the setting by
+        # var-official-synthetic, the seeded demo history in its own table, the line made from the setting by
         # drishti.regulatory.history-kinds.<true|false> (engines/var.yaml); the production profile refuses the setting
         var-history: { kinds: [ "${drishti.regulatory.history-kinds.${drishti.regulatory.synthetic-history:false}:var-official}" ] }
         desk-pnl: { kinds: [ desk-pnl ] }   # the kind the desk P&L is read from

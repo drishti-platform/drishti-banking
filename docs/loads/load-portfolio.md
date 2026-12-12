@@ -112,4 +112,4 @@ PORT_100002,Fx Options-Zrh book 1,FX OPTIONS-ZRH,Fair value (FVTPL),Trading book
 | *kind refused* | masters refuse on any rejected row | fix the file, run again |
 | *lake demo has no table for reference.book* | the lake file lacks the entry | add `reference.book: {id: BOOK_ID}` to `config/lakes/<lake>.yaml` |
 
-More: CSV_FORMATS.md, BANK_DATA_GUIDE.md section 7 and the mrloader README.
+More: [CSV_FORMATS.md](../contracts/CSV_FORMATS.md), BANK_DATA_GUIDE.md section 7 and the mrloader README.

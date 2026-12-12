@@ -48,7 +48,7 @@ with the breakdown by product class, risk class, measure (delta, vega, curvature
 concentration factors applied, and the add-ons; the margin against the counterparty's call, to explain a dispute; and the same model
 over any other scope as an analytic (a desk's SIMM, labelled *analytic, not a margin*).
 
-**Commands (built in 2.9.11; [SIMM_GUIDE.md section 9](../../guides/SIMM_GUIDE.md#9-api-command-line-and-settings)).**
+**Commands (built; [SIMM_GUIDE.md section 9](../../guides/SIMM_GUIDE.md#9-api-command-line-and-settings)).**
 
 | What | Command | API | CLI |
 |---|---|---|---|
