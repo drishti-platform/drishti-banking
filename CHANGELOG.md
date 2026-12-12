@@ -5,6 +5,10 @@
 
 # Changelog
 
+## Unreleased (i10b)
+
+- **`tools/bench/schemas/trades.schema.json`: the trades of the pivot benchmark are Banking's.** The framework's benchmark generator is neutral now (`tools/bench/schemagen.py`, workplan schema); this schema (`bench_trade`, 40 columns, the views V1 to V5 and the rollup) makes the same rows the framework's `trade_row` made before, byte for byte (`tools/bench/test_trades_schema.py`, needs `DRISHTI_FRAMEWORK`). Use it with `pivot_bench.py --schema trades` and `DRISHTI_APP_HOME` at this folder.
+
 ## 1.1.0 (2026-12-11; for Drishti framework i10a, `v2.9.11.i_10a`; Drishti Risk 0.2.5, Rūpaka 0.9.0)
 
 - **Version 1.1.0 (i10a).** The version of each module is the `version:` of its `module.yaml` (the one place; `distribution/*.yaml` repeat it for the distribution file). Banking requires `rupaka >=0.9 <2` (Rūpaka 0.9.0 is the pre-1.0 release).

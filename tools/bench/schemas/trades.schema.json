@@ -1,0 +1,196 @@
+{
+  "schema_format": 1,
+  "schema": "trades",
+  "copyright": "Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL: see the LICENSE file in the root of this repository.",
+  "description": "Banking's synthetic trades: the flat 40-column bench_trade table of the pivot benchmark (desks, books, legal entities, counterparties, notionals, P&L and sensitivities), the rows the framework's pivot_bench made before the neutral generator.",
+  "params": {
+    "cpties": 250000
+  },
+  "consts": {
+    "DESKS": ["RATES-NY", "RATES-LDN", "FX-NY", "FX-LDN", "FX-TKY", "CREDIT-NY", "CREDIT-LDN", "EQUITY-NY", "EQUITY-HK", "COMMOD-HOU", "EM-SAO", "XVA-LDN"],
+    "REGIONS": {"NY": "AMERICAS", "LDN": "EMEA", "TKY": "APAC", "HK": "APAC", "HOU": "AMERICAS", "SAO": "AMERICAS"},
+    "LES": ["LE-US", "LE-UK", "LE-DE", "LE-JP", "LE-HK"],
+    "PRODUCTS": {"RATES": ["IRS", "OIS", "FRA", "SWAPTION", "CAP"], "FX": ["FX_SPOT", "FX_FWD", "FX_SWAP", "FX_OPTION"], "CREDIT": ["CDS", "BOND", "CDX"], "EQUITY": ["EQ_SWAP", "EQ_OPTION", "STOCK"], "COMMOD": ["COMM_SWAP", "COMM_FUT"], "EM": ["NDF", "LOCAL_BOND"], "XVA": ["CVA_HEDGE"]},
+    "CCYS": ["USD", "EUR", "GBP", "JPY", "CHF", "CAD", "AUD", "HKD", "BRL", "MXN"],
+    "FX": {"USD": 1.0, "EUR": 1.08, "GBP": 1.27, "JPY": 0.0067, "CHF": 1.12, "CAD": 0.73, "AUD": 0.65, "HKD": 0.128, "BRL": 0.19, "MXN": 0.055},
+    "RATINGS": ["AAA", "AA", "A", "BBB", "BB", "B", "CCC"],
+    "COUNTRIES": ["US", "GB", "DE", "FR", "JP", "HK", "BR", "MX", "CA", "AU", "CH", "SG"],
+    "STATUSES": ["NEW", "LIVE", "LIVE", "LIVE", "AMENDED", "MATURED"]
+  },
+  "dates": {
+    "end": "2026-10-30"
+  },
+  "kinds": {
+    "trade": {
+      "table": "bench_trade",
+      "key": "TRADE_ID",
+      "daily": true,
+      "rows_per_day": 1000,
+      "vars": [
+        {"name": "desk", "type": "str", "gen": "DESKS[i % len(DESKS)]"},
+        {"name": "group", "type": "str", "gen": "split(desk, '-')[0]"},
+        {"name": "ccy", "type": "str", "gen": "CCYS[randrange(len(CCYS))] if group != 'FX' else choice(['USD', 'EUR', 'GBP', 'JPY'])"},
+        {"name": "notional", "type": "float", "gen": "round(10 ** uniform(4, 8), 2)"},
+        {"name": "mtm", "type": "float", "gen": "round(gauss(0, notional * 0.02), 2)"},
+        {"name": "trade_date", "type": "date", "gen": "add_days(day, -randrange(0, 720))"},
+        {"name": "tenor", "type": "float", "gen": "round(choice([0.25, 0.5, 1, 2, 3, 5, 7, 10, 15, 20, 30]), 2)"},
+        {"name": "cp", "type": "int", "gen": "randrange(cpties)"}
+      ],
+      "columns": [
+        {"name": "TRADE_ID", "type": "str", "gen": "f'BT-{i:010d}'"},
+        {"name": "BUSINESS_DATE", "type": "date", "gen": "day"},
+        {"name": "TRADE_DATE", "type": "date", "gen": "trade_date"},
+        {"name": "VALUE_DATE", "type": "date", "gen": "add_days(trade_date, 2)"},
+        {"name": "MATURITY_DATE", "type": "date", "gen": "add_days(trade_date, int(tenor * 365))"},
+        {"name": "DESK", "type": "str", "gen": "desk"},
+        {"name": "BOOK", "type": "str", "gen": "f'{desk}-B{i % 7}'"},
+        {"name": "LEGAL_ENTITY", "type": "str", "gen": "LES[i % len(LES)]"},
+        {"name": "REGION", "type": "str", "gen": "REGIONS[split(desk, '-')[1]]"},
+        {"name": "PRODUCT_GROUP", "type": "str", "gen": "group"},
+        {"name": "PRODUCT_TYPE", "type": "str", "gen": "PRODUCTS[group][i % len(PRODUCTS[group])]"},
+        {"name": "INSTRUMENT", "type": "str", "gen": "f'{group}-{ccy}-{tenor}Y'"},
+        {"name": "CURRENCY", "type": "str", "gen": "ccy"},
+        {"name": "COUNTERPARTY", "type": "str", "gen": "f'CP-{cp:06d}'"},
+        {"name": "CPTY_RATING", "type": "str", "gen": "RATINGS[cp % len(RATINGS)]"},
+        {"name": "CPTY_COUNTRY", "type": "str", "gen": "COUNTRIES[cp % len(COUNTRIES)]"},
+        {"name": "TRADER", "type": "str", "gen": "f'T{(i * 7) % 240:03d}'"},
+        {"name": "STRATEGY", "type": "str", "gen": "f'S{i % 31:02d}'"},
+        {"name": "TRADE_STATUS", "type": "str", "gen": "STATUSES[i % len(STATUSES)]"},
+        {"name": "BUY_SELL", "type": "str", "gen": "'BUY' if i % 2 == 0 else 'SELL'"},
+        {"name": "NOTIONAL", "type": "float", "gen": "notional"},
+        {"name": "NOTIONAL_USD", "type": "float", "gen": "round(notional * FX[ccy], 2)"},
+        {"name": "PRICE", "type": "float", "gen": "round(uniform(80, 120), 4)"},
+        {"name": "QUANTITY", "type": "int", "gen": "randrange(1, 10000)"},
+        {"name": "MTM", "type": "float", "gen": "mtm"},
+        {"name": "MTM_USD", "type": "float", "gen": "round(mtm * FX[ccy], 2)"},
+        {"name": "PNL_1D", "type": "float", "gen": "round(gauss(0, notional * 0.001), 2)"},
+        {"name": "PNL_MTD", "type": "float", "gen": "round(gauss(0, notional * 0.004), 2)"},
+        {"name": "PNL_YTD", "type": "float", "gen": "round(gauss(0, notional * 0.015), 2)"},
+        {"name": "DV01", "type": "float", "gen": "round(notional * tenor * 1e-4 * uniform(0.8, 1.2), 2)"},
+        {"name": "CS01", "type": "float", "gen": "round(notional * tenor * 1e-4 * uniform(0, 0.5), 2) if group in ('CREDIT', 'EM') else 0.0"},
+        {"name": "VEGA", "type": "float", "gen": "round(gauss(0, notional * 1e-4), 2)"},
+        {"name": "DELTA", "type": "float", "gen": "round(uniform(-1, 1), 4)"},
+        {"name": "GAMMA", "type": "float", "gen": "round(uniform(0, 0.05), 5)"},
+        {"name": "FX_RATE", "type": "float", "gen": "FX[ccy]"},
+        {"name": "TENOR_YEARS", "type": "float", "gen": "tenor"},
+        {"name": "COUPON", "type": "float", "gen": "round(uniform(0, 0.08), 5)"},
+        {"name": "SPREAD_BP", "type": "float", "gen": "round(uniform(0, 600), 1)"},
+        {"name": "VERSION", "type": "int", "gen": "1 + i % 4"},
+        {"name": "UPDATED_AT", "type": "ts", "gen": "f'{iso(day)}T{i % 24:02d}:{(i * 7) % 60:02d}:00Z'"}
+      ]
+    }
+  },
+  "relations": [],
+  "bench": {
+    "kind": "trade",
+    "domain": "bench",
+    "source": "bench_trade",
+    "key": "TRADE_ID",
+    "date": "BUSINESS_DATE",
+    "views": {
+      "V1": {
+        "rows": [
+          "DESK"
+        ],
+        "columns": [
+          "BUSINESS_DATE:month"
+        ],
+        "values": [
+          {
+            "measure": "sum(NOTIONAL_USD)",
+            "as": "Notional"
+          }
+        ]
+      },
+      "V2": {
+        "rows": [
+          "DESK"
+        ],
+        "columns": [
+          "BUSINESS_DATE:month"
+        ],
+        "values": [
+          {
+            "measure": "sum(NOTIONAL_USD)",
+            "as": "Notional"
+          },
+          {
+            "measure": "distinct(COUNTERPARTY)",
+            "as": "Cptys"
+          }
+        ]
+      },
+      "V3": {
+        "rows": [
+          "DESK"
+        ],
+        "columns": [
+          "BUSINESS_DATE:month"
+        ],
+        "values": [
+          {
+            "measure": "sum(NOTIONAL_USD)",
+            "as": "Notional"
+          },
+          {
+            "measure": "percentile(PNL_1D, 0.99)",
+            "as": "P99"
+          }
+        ]
+      },
+      "V4": {
+        "rows": [
+          "REGION",
+          "LEGAL_ENTITY",
+          "DESK",
+          "PRODUCT_GROUP",
+          "PRODUCT_TYPE",
+          "CURRENCY"
+        ],
+        "columns": [],
+        "values": [
+          {
+            "measure": "sum(NOTIONAL_USD)",
+            "as": "Notional"
+          },
+          {
+            "measure": "count()",
+            "as": "Trades"
+          }
+        ],
+        "expandTo": {
+          "rows": 6
+        }
+      },
+      "V5": {
+        "rows": [
+          "DESK"
+        ],
+        "columns": [
+          "BUSINESS_DATE:month"
+        ],
+        "values": [
+          {
+            "measure": "py.weighted_mean_return(PNL_1D, NOTIONAL_USD)",
+            "as": "WMR"
+          }
+        ],
+        "optional": true
+      }
+    },
+    "rollup": {
+      "id": "bench-desk-month-ccy",
+      "grain": [
+        "DESK",
+        "BUSINESS_DATE:month",
+        "CURRENCY"
+      ],
+      "functions": [
+        "sum(NOTIONAL_USD)",
+        "count()",
+        "distinct(COUNTERPARTY) ≈",
+        "percentile(PNL_1D, 0.99) ≈"
+      ]
+    }
+  }
+}
