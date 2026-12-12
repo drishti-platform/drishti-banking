@@ -33,7 +33,7 @@ example_packs.setup()
 import packbuild as PB  # noqa: E402
 import make_data as BANK  # noqa: E402
 import taxonomy as T  # noqa: E402
-from risk_model import Kind, Panel as P  # noqa: E402
+from kindspec import Kind, Panel as P  # noqa: E402
 
 G = "Climate"
 # sector: (scope 1+2 intensity tCO2e per USD m revenue, transition risk 0-100, physical risk 0-100)

@@ -13,7 +13,8 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """Credit, equity and commodity products for the risk pack taxonomy."""
-from risk_model import MD, Product, fields
+from risk_model import MD, Product
+from kindspec import fields  # noqa: E402  (risk_model has put the framework's packgen/common on the path)
 
 C, E, K = "Credit", "Equity", "Commodity"
 OPT = "optionType:Option type::choice(Call|Put); exerciseStyle:Exercise::choice(European|American); expiryDate:Expiry:date:date(0.1,3); strike:Strike:price2:num(20,5000,2)"

@@ -35,7 +35,7 @@ import packbuild as PB  # noqa: E402
 import walks as WALKS  # noqa: E402
 import make_data as BANK  # noqa: E402
 import taxonomy as T  # noqa: E402
-from risk_model import Kind, Panel as P  # noqa: E402
+from kindspec import Kind, Panel as P  # noqa: E402
 
 G = "Liquidity"
 AS_OF = date(2026, 9, 30)
