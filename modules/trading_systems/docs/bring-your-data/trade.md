@@ -100,7 +100,7 @@ Nested parts (their fields are in the contract): `LEGS[]` (25 fields), `LEGS[].I
 
 ## 3. A sample
 
-The first records of the pack's sample file `modules/trading_systems/packs/trading/samples/trade.jsonl` (765 records), as you would send them: the fields Drishti computes and the `_` fields left out, cut to 14 of their 47 fields (the lists and the empty fields left out). A complete record from the test data is [its example](../contracts/packs/trading.md#example-trading-trade) in the contract.
+The first records of the pack's sample file `modules/trading_systems/packs/trading/samples/trade.jsonl` (765 records), as you would send them: the fields Drishti computes and the `_` fields left out, cut to 14 of their 47 fields (the lists and the empty fields left out).
 
 ```json
 {"SOURCE_SYSTEM": "ENDUR", "TRADE_DATE": "2025-06-20", "TRADE_ID": "1000001", "TRADE_STATUS": "VALIDATED", "TRADE_VERSION": "1", "TRANSACTION_ID": "700000000", "QUANTITY": 72000.0, "PRICE": 2332.9131, "BUY_SELL_CODE": "S", "PRODUCT_TYPE": "ComSwap", "PRODUCT_SUB_TYPE": "ENGY-SWAP", "COUNTERPARTY": "CP-HARBORPT", "COUNTERPARTY_UEN": "UEN0100259", "COUNTERPARTY_COUNTRY_OF_RISK": "US"}

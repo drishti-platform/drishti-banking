@@ -37,7 +37,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 
 | Page | What it covers |
 |---|---|
-| [load-trade.md](loads/load-trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
+| [trade](../modules/trading_systems/docs/bring-your-data/trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
 | [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files |
 | [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV loads |
 | [mrloader.md](loaders/mrloader.md) | the market-risk loader's command line |
