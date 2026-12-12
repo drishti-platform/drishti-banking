@@ -15,8 +15,6 @@
  */
 package com.ash.drishtiplatform.banking.server;
 
-import com.ash.drishtiplatform.framework.server.ConnectorFixtures;
-
 import static org.hamcrest.Matchers.hasItem;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
