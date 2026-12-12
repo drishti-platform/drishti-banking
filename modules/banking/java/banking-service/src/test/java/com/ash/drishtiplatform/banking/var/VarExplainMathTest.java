@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.Assertions.within;
 
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.var.VarExplainMath.Op;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -38,7 +38,7 @@ import org.junit.jupiter.api.Test;
 @Tag("module-banking")
 class VarExplainMathTest {
 
-    static final VarCalc CALC = new VarCalc(0.9, 0.9, com.ash.drishtiplatform.banking.compute.var.VarMath.RankRule.KTH_WORST, 3, true);
+    static final VarCalc CALC = new VarCalc(0.9, 0.9, com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.KTH_WORST, 3, true);
     static final int N = 20;
     static final List<Op> DEFAULT = VarExplainMath.plan(VarExplainMath.causes(VarExplainProperties.DEFAULT_ORDER), false, false);
 

@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;

@@ -349,7 +349,7 @@ final class VarEngineShape {
         OrdinalSet set = view.full() ? res.set() : res.set().and(view.visible());
         int n = f.scenarios() == null ? 0 : f.scenarios();
         VarLens through = f.lens().equals(svc.props().defaultLens()) ? null : f.lens();
-        com.ash.drishtiplatform.banking.compute.var.VarCalc.Measures measures = new com.ash.drishtiplatform.banking.compute.var.VarCalc.Measures(f.var(), Double.NaN,
+        com.ash.drishtiplatform.risk.market.calc.VarCalc.Measures measures = new com.ash.drishtiplatform.risk.market.calc.VarCalc.Measures(f.var(), Double.NaN,
                 null, null, 0, 1, 0, f.k() == null ? 0 : f.k(), f.esCount() == null ? 0 : f.esCount());
         VarService.Scoped s = new VarService.Scoped(d, view, res, set, res.set().size() - set.size(), new double[n], measures, kind, label(f, kind),
                 f.computeMs(), false, null, through, new double[n]);
@@ -423,7 +423,7 @@ final class VarEngineShape {
         m.put("scenarioSet", dates.isEmpty() ? "" : dates.size() + " scenarios · " + dates.get(0) + " .. " + dates.get(dates.size() - 1));
         String unit = l.method() == VarLens.Method.SUM ? " windows" : "";
         m.put("method", "historical, equal weights, " + l.label() + ", " + VarLens.pct(l.confidence())
-                + (svc.props().rule() == com.ash.drishtiplatform.banking.compute.var.VarMath.RankRule.KTH_WORST && f.k() != null && f.scenarios() != null
+                + (svc.props().rule() == com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.KTH_WORST && f.k() != null && f.scenarios() != null
                 ? ", k = " + VarNumberExplainer.ordinal(f.k()) + " worst of " + f.scenarios() + unit : "")
                 + (l.method() == VarLens.Method.SQRT ? ", the 1-day figures × √10" : ""));
         m.put("es", VarLens.pct(l.esConfidence()) + ", mean of worst " + f.esCount() + unit);

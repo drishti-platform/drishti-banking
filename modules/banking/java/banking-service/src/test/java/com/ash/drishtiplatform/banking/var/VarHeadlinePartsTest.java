@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -114,7 +114,7 @@ class VarHeadlinePartsTest {
         for (int p = 0; p < b.positionCount(); p++) {
             double[] v = b.positionVector(p);
             alone += calc.measures(v).var();
-            comp += com.ash.drishtiplatform.banking.compute.var.VarMath.component(v, s.measures().tail(), s.measures().scale());
+            comp += com.ash.drishtiplatform.risk.market.calc.VarMath.component(v, s.measures().tail(), s.measures().scale());
         }
         assertThat(((Number) head.get("sumStandalone")).doubleValue()).isCloseTo(alone, org.assertj.core.api.Assertions.within(1.0));
         assertThat(head.get("sumStandalone")).isEqualTo(contrib.get("sumStandalone"));

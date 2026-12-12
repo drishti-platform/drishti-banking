@@ -17,7 +17,7 @@
 format: 1
 kind: var-limit
 for: |
-  Your VaR limits: the limit of one node of a hierarchy, in USD, one line per node and business date (1-day 99% unless the row's `HORIZON` and `CONFIDENCE` say otherwise). If your extract is CSV, the [limits and factors CSV load](../../../../docs/loads/load-csv-limits-and-factors.md) converts it to this JSON Lines shape first.
+  Your VaR limits: the limit of one node of a hierarchy, in USD, one line per node and business date (1-day 99% unless the row's `HORIZON` and `CONFIDENCE` say otherwise). If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 screens:
   - where: "`MRSK` (the pack's overview)"
     see: "this kind among the pack's kinds, with how many rows each holds and an example of each"

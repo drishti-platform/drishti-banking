@@ -21,9 +21,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ash.drishtiplatform.framework.common.Branding;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
-import com.ash.drishtiplatform.banking.compute.var.VarMath;
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.server.playground.ExportSizing;
 import com.ash.drishtiplatform.framework.server.playground.LibreOfficeRecalc;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundTemplate;

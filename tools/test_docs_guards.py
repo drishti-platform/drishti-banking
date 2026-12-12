@@ -44,3 +44,9 @@ def test_the_slug_matches_a_markdown_heading_anchor():
 def test_the_settings_reference_is_what_the_files_say():
     import settings_reference as sr
     assert sr.OUT.exists() and sr.OUT.read_text(encoding="utf-8") == sr.render(), "run: python3 tools/settings_reference.py"
+
+
+def test_no_tracked_path_mentions_mrloader():
+    """A local, client-specific loader lives outside the repository: no tracked path may carry its name."""
+    bad = [str(f) for f in cd.tracked() if "mrloader" in str(f).lower()]
+    assert not bad, "\n".join(bad)

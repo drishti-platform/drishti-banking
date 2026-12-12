@@ -149,6 +149,13 @@ def rupaka_dmod() -> Path:
     return found[-1] if found else die(f"no rupaka-*.dmod in {given}/target/dmod: python3 tools/app.py build and pack in the rupaka checkout")
 
 
+def risk_market_jar(a) -> Path:
+    """The risk-market jar of the pinned Drishti Risk (drishti.risk.version), from the Maven repository the build resolved it from: the VaR maths Banking compiles against."""
+    repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO")
+    ver = risk_pin()
+    return Path(repo).expanduser() / "com" / "ash" / "drishtiplatform" / "risk" / "risk-market" / ver / f"risk-market-{ver}.jar"
+
+
 def pack(a) -> int:
     home, rev = fw_home(a), revision()
     jar = exec_jar(home)
@@ -159,10 +166,12 @@ def pack(a) -> int:
     JARS.mkdir(parents=True)
     for mid, (folder, jars) in MODULES.items():
         built = [ROOT / j.format(v=rev) for j in jars]
+        if mid == "banking":      # the one VaR maths: Drishti Risk's risk-market jar (the pin), carried as a module jar beside the banking jars
+            built.append(risk_market_jar(a))
         for j in built:
             if not j.is_file():
                 die(f"{j} is not built: python3 tools/app.py build")
-        built = [shutil.copy2(j, JARS / j.name.replace(f"-{rev}", "")) for j in built]
+        built = [shutil.copy2(j, JARS / j.name.replace(f"-{rev}", "").replace(f"-{risk_pin()}", "")) for j in built]
         args = ["pack", str(ROOT / folder), "--out", str(DMODS), "--kernel-jar", str(jar)]
         for j in built:
             args += ["--jar", str(j)]

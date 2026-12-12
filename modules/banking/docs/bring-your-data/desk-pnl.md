@@ -25,7 +25,7 @@ Your own desk p&l: actual and hypothetical (daily) data, loaded into Drishti fro
 
 ## 1. What the data is
 
-Your daily desk P&L for regulatory backtesting: the actual P&L from finance (clean: fees, commissions, reserves, net interest income and intraday trading left out) and the hypothetical P&L from front office (yesterday's positions revalued on today's market), one line per desk and business date. A desk missing on a date is named by the backtest, never read as zero. If your extract is CSV, the sensitivities, valuations and desk P&L CSV load (`docs/loads/load-csv-sensitivities-and-pnl.md`) converts it to this JSON Lines shape first.
+Your daily desk P&L for regulatory backtesting: the actual P&L from finance (clean: fees, commissions, reserves, net interest income and intraday trading left out) and the hypothetical P&L from front office (yesterday's positions revalued on today's market), one line per desk and business date. A desk missing on a date is named by the backtest, never read as zero. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

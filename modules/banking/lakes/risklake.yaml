@@ -21,7 +21,7 @@ lake: risklake
 format: delta
 root: ${lake.data.dir:${drishti.data.dir}}/delta/risklake
 defaults: {load-mode: replace}
-# the tables the bank-data loaders write (tools/loaders/mrloader: the PVF files and the CSV kinds), each with its pack's recommended layout
+# the tables a bank loads its data into (its own loader; none is shipped), each with its pack's recommended layout
 tables:
   reference.legal-entity:
     uri: "${lake.root}/reference/legal-entity"

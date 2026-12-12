@@ -40,6 +40,4 @@ Trades in 125 products across rates, FX, credit, equity, commodities, inflation,
 Written as paths, as a page never links out of its own package:
 
 - the framework: `drishti/docs/bring-your-data/README.md`
-- Banking, module banking: `drishti-banking/modules/banking/docs/bring-your-data/README.md`
-- Genomics: `drishti-genomics/docs/bring-your-data/README.md`
-- the sample modules: `drishti-modules/docs/bring-your-data/README.md`
+- module banking: `drishti-banking/modules/banking/docs/bring-your-data/README.md`

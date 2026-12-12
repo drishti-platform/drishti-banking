@@ -25,7 +25,7 @@ Your own trade valuation data, loaded into Drishti from a file: what it is, the 
 
 ## 1. What the data is
 
-Your trade valuations: each trade's valuation from your risk engine, for every source system (MTM, one-day P&L, DV01), with what it values (source system, portfolio, desk, product), one line per trade and business date. Drishti shows what you supply; it never prices a trade. If your extract is CSV, the sensitivities, valuations and desk P&L CSV load (`docs/loads/load-csv-sensitivities-and-pnl.md`) converts it to this JSON Lines shape first.
+Your trade valuations: each trade's valuation from your risk engine, for every source system (MTM, one-day P&L, DV01), with what it values (source system, portfolio, desk, product), one line per trade and business date. Drishti shows what you supply; it never prices a trade. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

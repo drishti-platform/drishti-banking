@@ -72,6 +72,4 @@ Value at risk, stress testing, FRTB sensitivities and P&L explain.
 Written as paths, as a page never links out of its own package:
 
 - the framework: `drishti/docs/bring-your-data/README.md`
-- Banking, module trading_systems: `drishti-banking/modules/trading_systems/docs/bring-your-data/README.md`
-- Genomics: `drishti-genomics/docs/bring-your-data/README.md`
-- the sample modules: `drishti-modules/docs/bring-your-data/README.md`
+- module trading_systems: `drishti-banking/modules/trading_systems/docs/bring-your-data/README.md`

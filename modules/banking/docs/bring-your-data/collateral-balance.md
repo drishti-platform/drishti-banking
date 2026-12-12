@@ -25,7 +25,7 @@ Your own collateral balance data, loaded into Drishti from a file: what it is, t
 
 ## 1. What the data is
 
-Your collateral balances: what is held and posted under a CSA, by asset, after haircuts, one line each per business date. The balance is named by its CSA and netting set. If your extract is CSV, the counterparty CSV load (`docs/loads/load-csv-counterparty.md`) converts it to this JSON Lines shape first.
+Your collateral balances: what is held and posted under a CSA, by asset, after haircuts, one line each per business date. The balance is named by its CSA and netting set. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

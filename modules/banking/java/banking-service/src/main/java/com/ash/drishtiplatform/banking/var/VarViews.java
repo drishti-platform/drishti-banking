@@ -17,14 +17,14 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.var.Backtest;
+import com.ash.drishtiplatform.risk.market.calc.Backtest;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.CurrencyTotals;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
-import com.ash.drishtiplatform.banking.compute.var.VarMath;
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;
@@ -239,9 +239,9 @@ final class VarViews {
         VarProperties pr = svc.props();
         double c = conf == null ? pr.confidence() : conf;
         double ec = esConf == null ? pr.esConfidence() : esConf;
-        com.ash.drishtiplatform.banking.compute.var.VarCalc calc = new com.ash.drishtiplatform.banking.compute.var.VarCalc(c, ec, svc.calc().rule(), svc.calc().window(),
+        com.ash.drishtiplatform.risk.market.calc.VarCalc calc = new com.ash.drishtiplatform.risk.market.calc.VarCalc(c, ec, svc.calc().rule(), svc.calc().window(),
                 svc.calc().scaleToVar());
-        com.ash.drishtiplatform.banking.compute.var.VarCalc.Measures m = calc.measures(v);
+        com.ash.drishtiplatform.risk.market.calc.VarCalc.Measures m = calc.measures(v);
         List<LocalDate> days = s.date().book().scenarioDates();
         o.put("window", v.length);
         o.put("of", s.vector().length);
