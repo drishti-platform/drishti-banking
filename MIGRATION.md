@@ -101,7 +101,7 @@ The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML
 
 `tests/DECISIONS.tsv` lists every banking-tagged test file with its class; `tests/FRAMEWORK_REMOVALS.txt` lists what the framework drops (staged, not committed: P8 commits it after G-app is green).
 
-- **Java (P6), 114 files:** (a) 3 banking tests, now in `tests/it` (`ShippedRoutesTest`, `PythonBiTest`, `PythonBiApiTest`: they read `modules/banking`); (b) 111 kernel tests that name banking or trading-systems only as fixture words stay in the framework (39 of them already moved to neutral fixtures: `sample`, `sample-pack`, `sample-official`, `alpha`/`beta`/`gamma`/`delta` source systems). `tests/server` is gone from this repository.
+- **Java (P6), 114 files:** (a) the banking test `ShippedRoutesTest`, now in `tests/it` (it reads `modules/banking`); `PythonBiTest` and `PythonBiApiTest` are no longer tests of this repository (the in-process mechanism test `PythonBiApiTest` was deleted in the framework in i9e, `PythonBiTest` is not in `tests/it`); (b) 111 kernel tests that name banking or trading-systems only as fixture words stay in the framework (39 of them already moved to neutral fixtures: `sample`, `sample-pack`, `sample-official`, `alpha`/`beta`/`gamma`/`delta` source systems). `tests/server` is gone from this repository.
 - **Python (P7), 149 files in `tests/console` and `tests/tools`:** all run here against the framework (`DRISHTI_FRAMEWORK`); 55 are banking tests (a), 94 are framework tests tagged by vocabulary (b) that stay in the framework too: the copies here can be dropped when P9 has re-pointed the framework's.
 
 ## Documents edited after the move (P12)
