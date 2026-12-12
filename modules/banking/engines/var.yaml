@@ -28,6 +28,7 @@ drishti:
         consumers:
           route: ${DRISHTI_VAR_CONSUMERS_ROUTE:engine}   # engine as shipped (what reads VaR figures inside Drishti: the role Homes and the regulatory report runs, asked of the market-risk engine through the host by output name; shapes the engine does not hold, such as the demo's synthetic history, answer in-tree), or in-tree (the rollback, DRISHTI_VAR_CONSUMERS_ROUTE=in-tree); no per-request path
         rank-rule: kth-worst             # kth-worst (k = ceil(N (1 - a)): the 6th worst of 509) or interpolated
+        tail-decay: 0.5             # the decay a Smoothed tail point starts with in the VaR views (0.20 to 0.80): the starting value only, the official rank rule stays kth-worst
         threads: 0                  # cores the vector sums use (0: every core)
         hot-dates: 10             # business dates kept open: the least recently used leaves first; the date just used, the newest business date and the dates pinned in memory always stay
         root-name: ""   # the top of the VaR tree (every hierarchy's root node); blank keeps the hierarchy's root.name (else its title)

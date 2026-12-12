@@ -15,6 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.tools.xlsx.Cells;
 import com.ash.drishtiplatform.tools.xlsx.Formulas;
 import com.ash.drishtiplatform.tools.xlsx.Sheet;
@@ -310,6 +311,8 @@ final class VarPlaygroundBook {
         named(r++, "TenDayMethod", "SQRT10 or SUM: the headline's 10-day method", x -> x.text(1, st.method(), "input.text"), st.method());
         String rule = st.interpolated() ? "interpolated" : "kth-worst";
         named(r++, "RankRule", "kth-worst or interpolated", x -> x.text(1, rule, "input.text"), rule);
+        named(r++, "TailDecay", "smoothed tail rule: the decay, 0.20 to 0.80 (each deeper tail day weighs this much of the one before)",
+                x -> x.number(1, VarMath.DECAY_DEFAULT, "input.dec"), VarMath.DECAY_DEFAULT);
         named(r++, "ComponentWindow", "scenarios around rank k the components average", x -> x.number(1, st.window(), "input.int"), st.window());
         named(r++, "ScaleToVar", "1: components scaled to add up to VaR; 0: to the smoothed VaR", x -> x.number(1, st.scaleToVar() ? 1 : 0, "input.int"),
                 st.scaleToVar() ? 1 : 0);
@@ -343,7 +346,7 @@ final class VarPlaygroundBook {
 
     private String lensLabel() {
         String h = "1D".equals(m.set.horizon()) ? "1-day" : "SUM".equals(m.set.method()) ? "10-day sum" : "10-day √10";
-        return h + " " + com.ash.drishtiplatform.banking.compute.var.VarLens.pct(m.set.confidence());
+        return h + " " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(m.set.confidence());
     }
 
     /** The derived named cells: k, the component window, the scale, the interpolation's ranks, the headline 1-day and 10-day figures. */
@@ -375,6 +378,7 @@ final class VarPlaygroundBook {
         d(r++, "ESOneDay", "-SUMPRODUCT(" + we + "," + pf + ")/EsRank", m.es1, "money.bold", "−(the mean of the k_ES worst)");
         d(r++, "Smoothed", "-SUMPRODUCT(" + wv + "," + pf + ")/(VarHi-VarLo+1)", m.smoothed, "money", "S: −(the mean over the window)");
         d(r++, "Scale", "IF(ScaleToVar=1,IF(ABS(Smoothed)>1E-9,VaROneDay/Smoothed,1),1)", m.scale, "rate", "c = VaR / S");
+        r = smoothedTail(r, pf);
         d(r++, "TenCount", "COUNT(" + t10 + ")", n10, "int", "10-day windows: N − 9");
         d(r++, "TenRank", "MAX(1,MIN(TenCount,ROUNDUP(TenCount*(1-Confidence)-1E-9,0)))", m.k10, "int", "k over the windows");
         d(r++, "TenEsRank", "MAX(1,MIN(TenCount,ROUNDUP(TenCount*(1-EsConfidence)-1E-9,0)))", m.kEs10, "int", "k_ES over the windows");
@@ -389,6 +393,38 @@ final class VarPlaygroundBook {
         d(r++, "TenSmoothed", "-SUMPRODUCT((" + r10 + ">=TenLo)*(" + r10 + "<=TenHi)*" + t10 + ")/(TenHi-TenLo+1)", m.smoothed10, "money",
                 "S over the 10-day window");
         d(r++, "TenScale", "IF(ScaleToVar=1,IF(ABS(TenSmoothed)>1E-9,VaRTenSum/TenSmoothed,1),1)", m.scale10, "rate", "c over the 10-day window");
+        return r;
+    }
+
+    /**
+     * The smoothed tail rule (VAR_GUIDE.md section 18): the {@link VarMath#TAIL_WINDOW} days ending at the VaR day, the VaR day weighing most and each
+     * deeper day {@code TailDecay} times the one before. Shows the weights and the VaR of the weighted tail beside the standard VaR; the standard
+     * figure stays the official one.
+     */
+    private int smoothedTail(int r, String pf) {
+        int w = Math.min(m.k, VarMath.TAIL_WINDOW);
+        double[] weights = VarMath.tailWeights(m.n, m.set.confidence(), VarMath.DECAY_DEFAULT);
+        StringBuilder sum = new StringBuilder();
+        for (int j = 0; j < VarMath.TAIL_WINDOW; j++) {
+            sum.append(j == 0 ? "" : "+").append("IF(TailWindow>").append(j).append(",TailDecay^").append(j).append(",0)");
+        }
+        d(r++, "TailWindow", "MIN(VarRank," + VarMath.TAIL_WINDOW + ")", w, "int", "smoothed rule: the tail days averaged, ranks k − " + (VarMath.TAIL_WINDOW - 1) + " .. k (fewer when k is smaller)");
+        double total = 0;
+        double p = 1;
+        for (int j = 0; j < w; j++) {
+            total += p;
+            p *= VarMath.DECAY_DEFAULT;
+        }
+        d(r++, "TailWeightSum", sum.toString(), total, "rate", "smoothed rule: the sum of the decay powers over the window");
+        StringBuilder var = new StringBuilder();
+        for (int j = 0; j < VarMath.TAIL_WINDOW; j++) {
+            double wj = j < weights.length ? weights[j] : 0;
+            d(r++, "TailWeight" + j, "IF(TailWindow>" + j + ",TailDecay^" + j + "/TailWeightSum,0)", wj, "rate",
+                    "smoothed rule: the weight of rank k" + (j == 0 ? "" : " − " + j) + " (the VaR day first)");
+            var.append(j == 0 ? "" : "+").append("TailWeight").append(j).append("*-SMALL(").append(pf).append(",MAX(1,VarRank-").append(j).append("))");
+        }
+        d(r++, "SmoothedVaROneDay", var.toString(), VarMath.var(m.portfolio, m.set.confidence(), VarMath.RankRule.SMOOTHED, VarMath.DECAY_DEFAULT), "money.bold",
+                "smoothed VaR: the weighted average of the tail days' losses; never below VaROneDay, which stays the official figure");
         return r;
     }
 
@@ -420,7 +456,7 @@ final class VarPlaygroundBook {
         double eHeadEs = "1D".equals(m.set.horizon()) ? e.es1() : "SUM".equals(m.set.method()) ? e.es10sum() : e.es1() * VarPlaygroundModel.SQRT10;
         r = result(r, "VaR " + lensLabel() + " (the headline)", "IF(Horizon=\"1D\",VaROneDay,IF(TenDayMethod=\"SUM\",VaRTenSum,VaROneDay*SQRT(10)))",
                 head, eHead, "money.bold");
-        r = result(r, "ES " + com.ash.drishtiplatform.banking.compute.var.VarLens.pct(m.set.esConfidence()) + " (the headline's horizon)",
+        r = result(r, "ES " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(m.set.esConfidence()) + " (the headline's horizon)",
                 "IF(Horizon=\"1D\",ESOneDay,IF(TenDayMethod=\"SUM\",ESTenSum,ESOneDay*SQRT(10)))", headEs, eHeadEs, "money.bold");
         r = result(r, "VaR 1-day", "VaROneDay", m.var1, e.var1(), "money");
         r = result(r, "ES 1-day", "ESOneDay", m.es1, e.es1(), "money");

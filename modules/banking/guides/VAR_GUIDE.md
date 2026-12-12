@@ -3414,6 +3414,38 @@ interpolated  pos = N·(1−α); lo = max(1, floor(pos)); hi = min(N, lo+1); w =
 The **VaR scenario** is `o[k−1]` (reported as `k` and by the path's rank). An empty vector has VaR 0. The rank rule was the design's open
 question 3: the 6th worst of 509 was decided, configurable (`drishti.module.banking.var.rank-rule: interpolated`).
 
+### 18.1a The smoothed tail point
+
+The **Tail point** of a VaR view is **Standard** (the k-th worst day, the official figure) or **Smoothed**. Smoothed is a per-view choice, never stored and
+never official; the setting `rank-rule` does not accept it. Over the W = min(k, 6) tail days ending at the VaR day (ranks k−W+1 … k, rank 1 the worst) with the
+decay λ (0.20 to 0.80, 0.5 as shipped; the page's **Advanced** field, the request parameter `tailDecay`):
+
+```
+VaR_s = Σ_{j=0..W−1} λ^j · L(k−j)  /  Σ_{j=0..W−1} λ^j          L(r) = the loss at rank r
+```
+
+The VaR day weighs most; each deeper day weighs λ times the one before. At λ = 0.5 and k ≥ 6 the weights are 32 : 16 : 8 : 4 : 2 : 1 over 63, so the VaR day weighs
+50.8%. Smoothed VaR is never below the standard VaR. When k = 1 (N up to 100 at 99%) it equals the standard VaR, and the page says so; with fewer than 6 ranks
+the weights are renormalised over the days there are. The window is 6 days at any N: N and the confidence act only through k.
+
+| Case (losses, rank 1 first) | Weights (rank k first) | Smoothed VaR |
+|---|---|---|
+| N = 509, 99%, k = 6, λ = 0.5: 100 90 80 70 60 50 | 32 16 8 4 2 1 over 63 | 3720 / 63 = 59.047619 (standard 50) |
+| the same, all six days 50 | the same | 50 |
+| N = 50, 99%, k = 1: 77 | 1 | 77 |
+| N = 250, 99%, k = 3: 40 30 20 | 4 2 1 over 7 | 180 / 7 = 25.714286 |
+| N = 509, 97.5%, k = 13, ranks 8 to 13: 60 50 40 30 20 10 | 32 … 1 over 63 | 1200 / 63 = 19.047619 (ranks 1 to 7 are not read) |
+| the first case, λ = 0.2 | 1 .2 .04 .008 .0016 .00032 over 1.24992 | 52.496160 |
+| the first case, λ = 0.8 | 1 .8 .64 .512 .4096 .32768 over 3.68928 | 68.683320 |
+
+**Components.** A part's component is minus its weighted P&L on the same tail days, with the same weights; the scale is 1 and `window` and `scaleToVar` are ignored. The
+parts add up to the smoothed VaR (to 10⁻⁹ relative). Standalone and incremental VaR use the same rule and decay; ES, component ES and the parametric figures are unchanged.
+
+**Asking.** `rankRule=smoothed&tailDecay=0.5` on a VaR request (or the view options `rankRule` and `tailDecay` of the pivot). A decay outside 0.20 to 0.80, or not a number, is refused
+in words (400) and never clamped; `tailDecay` without `rankRule=smoothed` is refused too. The method line of every answer computed this way names the rule and its decay, and the lens key carries it, so a
+standard and a smoothed answer never share a cache entry. The VaR Playground shows the weights (`TailWeight0` … `TailWeight5`, the sum `TailWeightSum`) and the smoothed VaR (`SmoothedVaROneDay`) beside the standard VaR,
+with `TailDecay` an input cell.
+
 ### 18.2 ES
 
 ```
