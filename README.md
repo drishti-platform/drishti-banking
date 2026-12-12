@@ -14,7 +14,7 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-Version 1.1.0, for Drishti framework i10a (`v2.9.11.i_10a`; the revision is the line `-Drevision=` of `.mvn/maven.config`, where the framework revision is stated once), Rūpaka 0.9.0 and Drishti Risk 0.2.5.
+For the Drishti framework revision named by the line `-Drevision=` of `.mvn/maven.config` (the one place the framework revision is stated), with the Rūpaka and Drishti Risk of its pin.
 
 ## Install, build, run, test
 

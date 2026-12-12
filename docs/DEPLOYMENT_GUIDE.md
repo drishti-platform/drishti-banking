@@ -7,7 +7,7 @@
 
 Step by step, on **Linux, Windows and macOS**: prepare the machine, build Drishti Banking against a Drishti framework install, install it into its own
 folder beside that install, configure it, start it with the framework, verify it with the banking figures, upgrade and roll back. A PDF copy is
-[DEPLOYMENT_GUIDE.pdf](DEPLOYMENT_GUIDE.pdf). The Windows walkthrough, numbered and copy-pasteable, is [WINDOWS_DEPLOYMENT_1.1.0.md](WINDOWS_DEPLOYMENT_1.1.0.md).
+[DEPLOYMENT_GUIDE.pdf](DEPLOYMENT_GUIDE.pdf). The Windows walkthrough, numbered and copy-pasteable, is [WINDOWS_DEPLOYMENT.md](WINDOWS_DEPLOYMENT.md).
 The testers' companion is [QA_GUIDE.md](QA_GUIDE.md); the IDE setup is [IDE_GUIDE.md](IDE_GUIDE.md).
 
 Drishti Banking is an application on the Drishti framework: two modules (`banking`, `trading_systems`), a console part and the Drishti Risk engines,

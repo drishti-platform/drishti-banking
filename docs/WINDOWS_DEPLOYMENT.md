@@ -4,9 +4,9 @@
 One path, numbered, copy-pasteable PowerShell, from a built Drishti i10a framework to Banking 1.1.0 and the Rūpaka 0.9.0 it requires, running on one node and on a cluster, with the acceptance figures and a short QA list. **No `.exe` is placed
 on the machine**: Java (the Temurin ZIP), Python (`py`) and Maven (its ZIP, unpacked) only; every command is `py -3.13 tools\app.py ...` or `py -3.13 tools\drishti.py ...`. The reference is the [deployment guide](DEPLOYMENT_GUIDE.md); the tests are in the [QA guide](QA_GUIDE.md).
 
-**It starts where the framework walkthrough ends.** Do the steps 1 to 8 of [WINDOWS_DEPLOYMENT_i10a.md](https://github.com/drishti-platform/drishti/blob/main/docs/WINDOWS_DEPLOYMENT_i10a.md) first (Java, Python, the release, the build, the libraries, `setup`) and its step 4a (the module SDK):
+**It starts where the framework walkthrough ends.** Do the steps 1 to 8 of [WINDOWS_DEPLOYMENT.md](https://github.com/drishti-platform/drishti/blob/main/docs/WINDOWS_DEPLOYMENT.md) first (Java, Python, the release, the build, the libraries, `setup`) and its step 4a (the module SDK):
 they are not repeated here. Banking 1.1.0 needs the **i10a** framework (the revision in this repository's `.mvn\maven.config` is checked by `check`, and refused when it differs), Rūpaka 0.9.0
-([its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT_0.9.0.md) is the same steps for Rūpaka alone) and Drishti Risk at the tag the i10a row of
+([its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT.md) is the same steps for Rūpaka alone) and Drishti Risk at the tag the i10a row of
 [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md) names.
 
 **Tags.** **After the release is tagged**: `v1.1.0` (Banking), `v0.9.0` (Rūpaka) and the Risk tag of the i10a row. Before that, the same steps work on the `i10/develop` branch of each repository.
@@ -69,7 +69,7 @@ dir C:\drishti-platform\drishti-risk\java\risk-engine-ccr\target\drishti-risk-cc
 
 ## 4. Build and pack Rūpaka (once)
 
-Banking's conformance checks and its install read Rūpaka's package, so Rūpaka comes first. Its own steps are in [its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT_0.9.0.md); the commands are:
+Banking's conformance checks and its install read Rūpaka's package, so Rūpaka comes first. Its own steps are in [its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT.md); the commands are:
 
 ```powershell
 cd C:\drishti-platform\drishti-rupaka
