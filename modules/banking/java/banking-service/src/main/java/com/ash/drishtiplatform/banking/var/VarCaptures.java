@@ -59,20 +59,20 @@ final class VarCaptures {
      */
     interface Contributions {
         /** The contributions of {@code scope} on {@code date} in {@code ccy} through {@code lens} (null: the offered lens). */
-        Map<String, Object> of(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens);
+        Map<String, Object> of(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens);
     }
 
     /** The headline and the P&amp;L path of a scope through a lens other than the offered one, from the engine (i9a V1). */
     interface Lensed {
         /** The headline of {@code scope} through {@code lens}. */
-        Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens);
+        Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens);
 
         /** The first page (25 scenarios) of the P&amp;L path of {@code scope} through {@code lens}. */
-        Map<String, Object> path(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens);
+        Map<String, Object> path(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens);
     }
 
     /** True when the lens is not the offered one: its figures are the engine's through the lens, not the date's. */
-    private boolean lensed(com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    private boolean lensed(com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         return lens != null && !lens.equals(svc.props().defaultLens());
     }
 
@@ -85,7 +85,7 @@ final class VarCaptures {
      * scenario (or window) dates are the lens's, and it names them ({@code horizon}, {@code method}, {@code confidence}); a compare with
      * now reads now through the same lens.
      */
-    Map<String, Object> capture(Principal p, String scope, LocalDate date, String note, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    Map<String, Object> capture(Principal p, String scope, LocalDate date, String note, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         return capture(p, scope, date, note, ccy, lens, null);
     }
 
@@ -96,7 +96,7 @@ final class VarCaptures {
      * members, data version, provenance, the lens's words) from Drishti as in-tree. A lens other than the offered one is the engine's
      * headline, parts and path through that lens (i9a V1); a leaf node's positions are the host's parts measured by the engine (lane G part 6).
      */
-    Map<String, Object> capture(Principal p, String scope, LocalDate date, String note, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens,
+    Map<String, Object> capture(Principal p, String scope, LocalDate date, String note, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
             Engine engine) {
         boolean through = engine != null && lensed(lens);
         VarService.Scoped s = svc.scoped(p, scope, date, ccy, lens);
@@ -110,7 +110,7 @@ final class VarCaptures {
         Map<String, Object> path = engine == null ? views.path(p, scope, date, 0, 25, c0, lens)
                 : through ? engine.lensed().path(p, scope, day, c0, lens) : engine.path().path(p, scope, day, 0, 25, c0);
         if (engine != null) {                                          // the lens's words and the provenance are the host's, as in-tree
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = views.lens(s);
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = views.lens(s);
             head = new LinkedHashMap<>(head);
             head.put("k", path.get("k"));
             head.put("esCount", path.get("esCount"));
@@ -255,7 +255,7 @@ final class VarCaptures {
         String ccy = currency(ca);
         if (b == null || b.isBlank() || b.equalsIgnoreCase("now")) {
             String scope = String.valueOf(ca.get("scope"));
-            com.ash.drishtiplatform.banking.compute.var.VarLens lens = lensOf(ca);
+            com.ash.drishtiplatform.risk.market.calc.VarLens lens = lensOf(ca);
             boolean through = engine != null && lensed(lens);   // now through the capture's own lens (i9a V1)
             LocalDate newest = engine == null ? null : svc.scoped(p, scope, null, ccy).date().date();
             Map<String, Object> head = engine == null ? views.headline(p, scope, null, ccy, lens)
@@ -312,11 +312,11 @@ final class VarCaptures {
     }
 
     /** A capture's lens (2.9.7), null for the default (one written before 2.9.7: 1-day at its own confidences). */
-    private com.ash.drishtiplatform.banking.compute.var.VarLens lensOf(Map<String, Object> c) {
+    private com.ash.drishtiplatform.risk.market.calc.VarLens lensOf(Map<String, Object> c) {
         Object h = c.get("horizon");
         Object m = c.get("method");
         try {
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = svc.props().lens(h == null ? null : String.valueOf(h), m == null ? null : String.valueOf(m),
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = svc.props().lens(h == null ? null : String.valueOf(h), m == null ? null : String.valueOf(m),
                     c.get("confidence") instanceof Number n ? n.doubleValue() : null,
                     c.get("esConfidence") instanceof Number n ? n.doubleValue() : null, c.get("set") == null ? null : String.valueOf(c.get("set")));
             return l.equals(svc.props().defaultLens()) ? null : l;

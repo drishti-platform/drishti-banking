@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
@@ -47,7 +47,7 @@ import java.util.function.Supplier;
 final class VarPivotLens {
 
     /** The option names a view of the VaR source may carry. */
-    static final Set<String> OPTIONS = Set.of("scope", "horizon", "method", "confidence", "esConfidence", "set", "ccy");
+    static final Set<String> OPTIONS = Set.of("scope", "horizon", "method", "confidence", "esConfidence", "set", "ccy", "rankRule", "tailDecay");
 
     final VarService svc;
     final Principal p;
@@ -95,7 +95,7 @@ final class VarPivotLens {
         for (String k : o.keySet()) {
             if (!OPTIONS.contains(k)) {
                 throw PivotView.bad("'" + k + "' is not an option of the VaR source; its options: scope, horizon (1d, 10d), method (sqrt10, sum), "
-                        + "confidence, esConfidence, set (normal, stressed), ccy");
+                        + "confidence, esConfidence, set (normal, stressed), ccy, rankRule (standard, smoothed), tailDecay (0.20 to 0.80)");
             }
         }
         String scope = o.getOrDefault("scope", "BANK").strip();
@@ -106,6 +106,12 @@ final class VarPivotLens {
             boolean any = List.of("horizon", "method", "confidence", "esConfidence", "set").stream().anyMatch(o::containsKey);
             lens = !any ? null : svc.props().lens(o.get("horizon"), o.get("method"), dbl(o.get("confidence")), dbl(o.get("esConfidence")),
                     set == null ? null : set.toLowerCase(Locale.ROOT));
+            double decay = VarTailRule.parse(o.get("rankRule"), o.get("tailDecay"), com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_DEFAULT);   // the smoothed tail rule: a per-view choice
+            if (!Double.isNaN(decay)) {
+                lens = (lens == null ? svc.props().defaultLens() : lens).withTailDecay(decay);
+            }
+        } catch (DrishtiException e) {
+            throw PivotView.bad(e.getMessage());
         } catch (IllegalArgumentException e) {
             throw PivotView.bad(e.getMessage());
         }

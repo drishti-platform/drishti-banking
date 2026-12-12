@@ -161,7 +161,7 @@
     var o = opts(), v = S.view();
     var hz = o.horizon === "10d" ? (o.method === "sum" ? "10d-sum" : "10d") : "1d";
     var first = v && v.values[0] ? v.values[0].measure.replace(/\(.*$/, "") : "var";
-    var on = { measure: first, horizon: hz, confidence: o.confidence || "0.99", set: o.set || "normal", ccy: (o.ccy || "USD").toUpperCase() };
+    var on = { measure: first, horizon: hz, confidence: o.confidence || "0.99", rule: o.rankRule === "smoothed" ? "smoothed" : "standard", set: o.set || "normal", ccy: (o.ccy || "USD").toUpperCase() };
     var natives = ((S.catalogue() || {}).measures || []).map(function (m) { return m.name; });
     $$("[data-mr-seg] button").forEach(function (b) {
       var seg = b.parentNode.getAttribute("data-mr-seg");
@@ -170,6 +170,8 @@
     });
     $("[data-mr-scope]").value = o.scope || "BANK";
   }
+  /** The decay field's value (0.20 to 0.80, default 0.5); the server refuses anything outside, never clamps it. */
+  function decayInput() { var f = $("[data-mr-decay]"); return f && f.value !== "" ? String(f.value) : "0.5"; }
   function setLens(seg, val) {
     S.run(function (v) {
       var o = v.options = Object.assign({}, v.options || {});
@@ -181,6 +183,8 @@
         if (val !== "1d") { o.horizon = "10d"; if (val === "10d-sum") { o.method = "sum"; } }
       } else if (seg === "confidence") {
         if (val === "0.99") { delete o.confidence; } else { o.confidence = val; }
+      } else if (seg === "rule") {
+        if (val === "standard") { delete o.rankRule; delete o.tailDecay; } else { o.rankRule = "smoothed"; o.tailDecay = decayInput(); }
       } else if (seg === "set") {
         if (val === "normal") { delete o.set; } else { o.set = val; delete o.ccy; }
       } else if (seg === "ccy") {
@@ -405,6 +409,7 @@
     var seg = t.closest("[data-mr-seg]");
     if (seg && !t.disabled) { setLens(seg.getAttribute("data-mr-seg"), t.getAttribute("data-v")); }
   });
+  $("[data-mr-decay]").addEventListener("change", function () { if ((opts() || {}).rankRule === "smoothed") { setLens("rule", "smoothed"); } });
   $("[data-mr-scope-form]").addEventListener("submit", function (ev) { ev.preventDefault(); setLens("scope", $("[data-mr-scope]").value.trim()); });
   $("[data-mr-tray]").addEventListener("submit", function (ev) {
     ev.preventDefault();

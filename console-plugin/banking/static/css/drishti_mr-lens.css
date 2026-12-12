@@ -40,6 +40,8 @@
 .mr-seg { display: inline-flex; border: 1px solid var(--d-border); border-radius: var(--d-radius-6); overflow: hidden; }
 .mr-seg button { background: transparent; color: var(--d-ink); border: 0; border-right: 1px solid var(--d-border); padding: var(--d-sp-4) var(--d-sp-9); font-size: var(--d-fs-12); cursor: pointer; }
 .mr-seg button:last-child { border-right: 0; }
+.mr-seg-label { align-self: center; padding: 0 var(--d-sp-9); font-size: var(--d-fs-12); color: var(--d-ink-muted, var(--d-ink)); }
+.mr-advanced { display: inline-block; font-size: var(--d-fs-12); }
 .mr-seg button[aria-pressed="true"] { background: var(--d-surface-2); font-weight: 700; }
 .mr-seg button:disabled { opacity: .4; cursor: not-allowed; }
 .mr-slider { display: flex; flex-wrap: wrap; gap: var(--d-sp-8); align-items: center; font-size: var(--d-fs-11_5); }

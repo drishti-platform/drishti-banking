@@ -119,12 +119,15 @@ public class VarController {
     /**
      * The lens a request asks for (2.9.7): null when it names none (the default lens); a 400 in words when it is not offered.
      */
-    private com.ash.drishtiplatform.banking.compute.var.VarLens lens(String horizon, String method, Double confidence, Double esConfidence, String set) {
-        if (horizon == null && method == null && confidence == null && esConfidence == null && set == null) {
+    private com.ash.drishtiplatform.risk.market.calc.VarLens lens(String horizon, String method, Double confidence, Double esConfidence, String set) {
+        double decay = VarTailRule.requested(enginePath.tailDecayDefault());
+        if (horizon == null && method == null && confidence == null && esConfidence == null && set == null && Double.isNaN(decay)) {
             return null;
         }
         try {
-            return svc.props().lens(horizon, method, confidence, esConfidence, set);
+            boolean none = horizon == null && method == null && confidence == null && esConfidence == null && set == null;
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = none ? svc.props().defaultLens() : svc.props().lens(horizon, method, confidence, esConfidence, set);
+            return Double.isNaN(decay) ? l : l.withTailDecay(decay);
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
         }
@@ -248,7 +251,7 @@ public class VarController {
                     throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
                 }
             }
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = lens(horizon, method, confidence, esq, set);   // lane G part 6: the offered confidences
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(horizon, method, confidence, esq, set);   // lane G part 6: the offered confidences
             if (l != null && !l.equals(svc.props().defaultLens())) {         // a horizon or the stress set (VAR_GUIDE 18.6, 18.8)
                 if (set != null && VarProperties.stressed(set(set)) && ccy != null && !ccy.isBlank() && !"USD".equalsIgnoreCase(ccy.trim())) {
                     throw new DrishtiException(ErrorCode.BAD_REQUEST, "stressed VaR is answered in USD, the stress set's own currency (asked: "
@@ -367,8 +370,8 @@ public class VarController {
     }
 
     /** What an answer says of its lens ({@code null}: the offered one), for the engine path's parts, path and headline of a scope through it. */
-    private VarEngineParts.Note note(com.ash.drishtiplatform.banking.compute.var.VarLens lens, LocalDate date) {
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = lens == null ? svc.props().defaultLens() : lens;
+    private VarEngineParts.Note note(com.ash.drishtiplatform.risk.market.calc.VarLens lens, LocalDate date) {
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens == null ? svc.props().defaultLens() : lens;
         return (scenarios, windows) -> {
             Map<String, Object> m = views.lensNote(l, scenarios, windows);
             if (l.stressed()) {                                        // the stress set the answer is of (its id, days, words, synthetic mark)
@@ -379,7 +382,7 @@ public class VarController {
     }
 
     private VarEnginePath.Parametric parametricOf(Principal p, String scope, LocalDate date, String currency,
-            com.ash.drishtiplatform.banking.compute.var.VarLens lens, String node) {
+            com.ash.drishtiplatform.risk.market.calc.VarLens lens, String node) {
         return block.of(p, scope, date, currency, lens, node);
     }
 
@@ -400,7 +403,7 @@ public class VarController {
     private Map<String, Object> pathOnce(String scope, int page, int size, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matured, String route, boolean exact, Principal p) {
         if (enginePath.engine(route)) {                                // R2: the market-risk engine's scope-path (VarEnginePath.path)
             if (matured) {                                             // the matured-items switch (i9a V3): the official path, its own request, and the path with them
-                com.ash.drishtiplatform.banking.compute.var.VarLens ml = lens(horizon, method, confidence, esq, set);
+                com.ash.drishtiplatform.risk.market.calc.VarLens ml = lens(horizon, method, confidence, esq, set);
                 Map<String, Object> official = path(scope, page, size, ccy, confidence, horizon, method, esq, set, asOf, Boolean.FALSE, false, route,
                         true, p);
                 Map<String, Object> answer = new LinkedHashMap<>(parts.pathMatured(p, official, scope(scope), date(asOf), page, size, ccy, ml, note(ml, date(asOf))));
@@ -411,7 +414,7 @@ public class VarController {
                 }
                 return parametric(answer, parametric);
             }
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = lens(horizon, method, confidence, esq, set);
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(horizon, method, confidence, esq, set);
             boolean lensed = l != null && !l.equals(svc.props().defaultLens());
             boolean withParametric = !Boolean.FALSE.equals(parametric) && pOn();
             Map<String, Object> answer = lensed ? parts.path(p, scope(scope), date(asOf), page, size, ccy, l, note(l, date(asOf)))   // i9a V1: the lens's vector
@@ -462,8 +465,8 @@ public class VarController {
 
     private Map<String, Object> historyOnce(String scope, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, String route, Principal p) {
         if (enginePath.engine(route)) {                                // R2: the market-risk engine's scope-backtest (VarEnginePath.history)
-            com.ash.drishtiplatform.banking.compute.var.VarLens asked = lens(horizon, method, confidence, esq, set);   // i9a V1: replayed through the lens
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = asked == null ? svc.props().defaultLens() : asked;
+            com.ash.drishtiplatform.risk.market.calc.VarLens asked = lens(horizon, method, confidence, esq, set);   // i9a V1: replayed through the lens
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = asked == null ? svc.props().defaultLens() : asked;
             return enginePath.history(p, scope(scope), date(asOf), ccy, asked, n -> views.lensNote(l, n, null));
         }
         return views.history(p, scope(scope), date(asOf), ccy, lens(horizon, method, confidence, esq, set));
@@ -495,7 +498,7 @@ public class VarController {
             }
             boolean arrow = accept != null && accept.contains("arrow");
             boolean withParametric = (matrix || !Boolean.FALSE.equals(parametric)) && pOn();
-            com.ash.drishtiplatform.banking.compute.var.VarLens l = lens(horizon, method, confidence, esq, set);
+            com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(horizon, method, confidence, esq, set);
             boolean lensed = l != null && !l.equals(svc.props().defaultLens());
             boolean custom = scenario != null && !scenario.isBlank() || by != null && !by.isBlank() && !by.equals("child") && !by.equals("node");
             String node = withParametric ? enginePath.node(p, scope(scope), date(asOf), ccy) : null;
@@ -684,11 +687,11 @@ public class VarController {
 
     private Map<String, Object> treeOnce(String hierarchy, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matured, String within, String route, boolean exact, Principal p) {
         if (enginePath.engine(route)) {                                // R2: the market-risk engine's node-var (VarEnginePath.tree)
-            com.ash.drishtiplatform.banking.compute.var.VarLens tl = lens(horizon, method, confidence, esq, set);   // a lens: node-var-horizon (R2 A2)
+            com.ash.drishtiplatform.risk.market.calc.VarLens tl = lens(horizon, method, confidence, esq, set);   // a lens: node-var-horizon (R2 A2)
             boolean lensed = tl != null && !tl.equals(svc.props().defaultLens());
             String basket = within == null || within.isBlank() ? null : within.trim();                      // a basket's own tree (i9a V4), matured (V3)
             Map<String, Object> answer = enginePath.tree(p, hierarchy, date(asOf), ccy, tl, basket, matured);
-            com.ash.drishtiplatform.banking.compute.var.VarLens cl = lensed ? tl : svc.props().defaultLens();
+            com.ash.drishtiplatform.risk.market.calc.VarLens cl = lensed ? tl : svc.props().defaultLens();
             if (!Boolean.FALSE.equals(parametric) && pOn() && answer.get("nodes") instanceof List<?> rows) {   // each node's cell from node-pvar
                 Map<String, VarEnginePath.Parametric> pv = basket != null
                         ? rows.isEmpty() ? Map.of() : enginePath.parametricWithin(p, date(asOf), (String) answer.get("currency"), tl,
@@ -716,7 +719,7 @@ public class VarController {
             }
             return answer;
         }
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = lens(horizon, method, confidence, esq, set);
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(horizon, method, confidence, esq, set);
         return parametric(within == null || within.isBlank() ? views.tree(p, hierarchy, date(asOf), ccy, l, matured)
                 : views.treeWithin(p, within.trim(), hierarchy, date(asOf), ccy, l, matured), parametric);
     }
@@ -915,7 +918,7 @@ public class VarController {
     public Map<String, Object> capture(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestParam(name = "path", required = false) String route, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         Object c = body.get("ccy") != null ? body.get("ccy") : ccy;
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = lens(str(body.get("horizon")), str(body.get("method")), num(body.get("confidence")),
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(str(body.get("horizon")), str(body.get("method")), num(body.get("confidence")),
                 num(body.get("esConfidence")), str(body.get("set")));
         boolean engine = enginePath.engine(route != null ? route : str(body.get("path")));   // R2 (6.6 (6)): the figures from the engine
         return captures.capture(p, scope((String) body.get("scope")), date(asOf), body.get("note") == null ? null : String.valueOf(body.get("note")),
@@ -987,14 +990,14 @@ public class VarController {
             return node == null ? answer : parametricParts(p, answer, node, date, false, null, ccy);
         }, new VarCaptures.Lensed() {
             @Override
-            public Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+            public Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
                 String c = lens.stressed() ? "USD" : ccy;
                 return enginePath.node(p, scope, date, c) != null ? enginePath.headline(p, scope, date, c, lens)
                         : parts.scopeHeadline(p, scope, date, ccy, lens, note(lens, date));
             }
 
             @Override
-            public Map<String, Object> path(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+            public Map<String, Object> path(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
                 return parts.path(p, scope, date, 0, 25, ccy, lens, note(lens, date));
             }
         });

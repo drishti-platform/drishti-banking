@@ -403,7 +403,7 @@ final class VarExplainMath {
 
     /** A part's component VaR in a state (its share of the state's VaR; the parts of a state add up to its VaR). */
     static double component(State s, double[] part) {
-        return VarMath.component(s.compact(part), s.measures().tail(), s.measures().scale());
+        return s.measures().component(s.compact(part));
     }
 
     private static double[] diff(double[] a, double[] b) {

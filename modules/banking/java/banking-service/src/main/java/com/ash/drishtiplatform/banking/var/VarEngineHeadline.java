@@ -76,7 +76,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
 
     /** The same through a lens (the 10-day horizon or the stress set replay, no backtest); implemented by the history part of the chain. */
     public abstract Map<String, Object> history(Principal p, String scope, LocalDate date, String ccy,
-            com.ash.drishtiplatform.banking.compute.var.VarLens through, java.util.function.IntFunction<Map<String, Object>> lens);
+            com.ash.drishtiplatform.risk.market.calc.VarLens through, java.util.function.IntFunction<Map<String, Object>> lens);
 
     /** The one shaper of the engine path's words (VarEngineShape); null when the VaR service is not configured here. */
     VarEngineShape shaper() {
@@ -120,7 +120,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     }
 
     /** The scope's backtest block through the history route (the replay or the official records), null when the engine cannot answer it. */
-    Map<String, Object> backtestOf(Principal p, String scope, LocalDate date, String currency, com.ash.drishtiplatform.banking.compute.var.VarLens through) {
+    Map<String, Object> backtestOf(Principal p, String scope, LocalDate date, String currency, com.ash.drishtiplatform.risk.market.calc.VarLens through) {
         try {
             return history(p, scope, date, currency, through, n -> Map.of()).get("backtest") instanceof Map<?, ?> m ? castMap(m) : null;
         } catch (DrishtiException e) {
@@ -225,7 +225,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         if (shape != null) {                                            // the one shaper: every other key of the in-tree headline
             EngineScopeBook book = index(p, date, currency);
             ScopeResolver.Resolution res = resolve(p, book, s, date);
-            com.ash.drishtiplatform.banking.compute.var.VarLens lens = service.get().props().defaultLens();
+            com.ash.drishtiplatform.risk.market.calc.VarLens lens = service.get().props().defaultLens();
             Map<String, Object> x = pathRow(p, res, date, currency, w);
             List<String> dates = scenarioDates(p, date, w);
             shape.headline(out, new VarEngineShape.Facts(p, s, res, book, date, currency, lens, x == null ? null : ((Number) x.get("K")).intValue(),
@@ -324,7 +324,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * {@code limit}, and {@code limitUse} only when the limit is set for that lens (a 1-day limit is not compared with a 10-day VaR, a
      * stressed VaR never with a limit), as the in-tree headline. A scope that is not a node whole is answered in-tree for now.
      */
-    public Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    public Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         if (date == null) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "the engine path needs the business date: give asOf");
         }
@@ -340,7 +340,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         Map<String, Object> params = params(dateWindow(), currency);
         params.put("stressed", lens.stressed());
         params.put("horizon", lens.tenDay() ? "10d" : "1d");
-        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.banking.compute.var.VarLens.Method.SUM ? "sum" : "sqrt10");
+        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM ? "sum" : "sqrt10");
         lensConfidences(params, lens);
         EngineAnswer a = ask(p, List.of("node-var-horizon"), params, Map.of("date", date.toString()));
         Map<String, Object> r = row(a, "node-var-horizon", "NODE_ID", res.node());
@@ -380,7 +380,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
                     ((Number) r.get("SCENARIOS")).intValue(), var, limit, dates, backtestOf(p, scope == null ? "" : scope.trim(), date, currency, lens),
                     (System.nanoTime() - t0) / 1_000_000, 0);
             shape.headline(out, facts);
-            out.put("lens", shape.lensThrough(lens, facts.scenarios(), lens.method() == com.ash.drishtiplatform.banking.compute.var.VarLens.Method.SUM
+            out.put("lens", shape.lensThrough(lens, facts.scenarios(), lens.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM
                     ? facts.scenarios() : null, date));
             if (lens.stressed()) {
                 out.put("stressAverage", shape.stressAverage(facts));
@@ -480,7 +480,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * P&amp;L (the lens's vector) and trade currency.
      */
     List<Object[]> pathParts(Principal p, VarService svc, EngineScopeBook book, ScopeResolver.Resolution res, List<String> kids, HostPositions positions,
-            LocalDate date, String currency, int window, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+            LocalDate date, String currency, int window, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         List<Object[]> parts = new ArrayList<>();
         com.ash.drishtiplatform.banking.compute.var.Cells.Names names = svc.loader().names(date, svc.hierarchies());
         for (String c : kids) {
@@ -646,7 +646,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * level, parent and limit from {@code node-var}; limit use only where the node's limit is set for that lens, as in-tree. A null lens
      * or the offered one is the tree above.
      */
-    public Map<String, Object> tree(Principal p, String hierarchy, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    public Map<String, Object> tree(Principal p, String hierarchy, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         return tree(p, hierarchy, date, ccy, lens, null, false);
     }
 
@@ -657,7 +657,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * no limits. {@code matured}: each row carries its {@code matured} cell, the figures with the node's matured records added (the
      * engine's {@code scope-var} with {@code matured}; limit use stays official), and the tree its {@code maturedSwitch}.
      */
-    public Map<String, Object> tree(Principal p, String hierarchy, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens,
+    public Map<String, Object> tree(Principal p, String hierarchy, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
             String within, boolean matured) {
         if (date == null) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "the engine path needs the business date: give asOf");
@@ -676,8 +676,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             throw new DrishtiException(ErrorCode.VAR_HIERARCHY_UNKNOWN, "no hierarchy " + h + " on " + date + " (it has "
                     + (present.isEmpty() ? "none: configure hierarchies: in the pack or drishti.var.hierarchies" : String.join(", ", present)) + ")");
         }
-        com.ash.drishtiplatform.banking.compute.var.VarLens dl = svc.props().defaultLens();
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = lens == null ? dl : lens;
+        com.ash.drishtiplatform.risk.market.calc.VarLens dl = svc.props().defaultLens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens == null ? dl : lens;
         ScopeResolver.Resolution basket = within == null ? null : resolve(p, book, within, date);   // refused or unknown: said, as the headline says it
         List<Integer> basketRows = basket == null ? null : ordinals(basket.set());
         boolean none = basketRows != null && basketRows.isEmpty();       // an empty basket has no rows at all
@@ -696,7 +696,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             lv = ask(p, List.of("node-var-horizon"), params, Map.of("date", date.toString())).table("node-var-horizon");
         }
         VarEngineMatured mat = matured ? new VarEngineMatured(svc, this) : null;
-        com.ash.drishtiplatform.banking.compute.var.VarLens through = l.equals(dl) ? null : l;
+        com.ash.drishtiplatform.risk.market.calc.VarLens through = l.equals(dl) ? null : l;
         com.ash.drishtiplatform.banking.compute.var.Cells.Names names = svc.loader().names(date, svc.hierarchies());
         Hierarchies hs = svc.hierarchies();                             // read once for the tree, never per row
         com.ash.drishtiplatform.banking.RiskLimits rl = limits.get();

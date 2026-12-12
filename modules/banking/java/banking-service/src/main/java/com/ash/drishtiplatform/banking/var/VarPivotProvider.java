@@ -746,7 +746,7 @@ public final class VarPivotProvider implements PivotProvider {
                 double x = o.pv(c.members());
                 yield Double.isNaN(x) ? "the date's trades have no PV column" : (Object) x;
             }
-            case "comp_var" -> VarMath.component(v, totalM.tail(), totalM.scale());
+            case "comp_var" -> totalM.component(v);
             case "comp_es" -> VarMath.componentEs(v, totalM.order(), o.calc.esConfidence());
             case "incr_var" -> totalM.var() - o.calc.var(VarMath.minus(totalLensed, v));
             case "limit", "limit_use" -> {

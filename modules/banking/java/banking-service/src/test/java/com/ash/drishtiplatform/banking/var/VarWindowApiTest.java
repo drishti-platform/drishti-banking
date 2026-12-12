@@ -217,4 +217,30 @@ class VarWindowApiTest {
         LocalDate d = LONG;
         assertThat(VarTier.digest(d, "v", "h", "HS-40|window=25", "r")).isNotEqualTo(VarTier.digest(d, "v", "h", "HS-40", "r"));
     }
+
+    @Test
+    void theSmoothedTailRuleIsAPerViewChoiceWithItsOwnNumbersAndNeverTheOfficialOnes() throws Exception {
+        double[] v = svc.scoped(null, "NODE:MGMT~BANK", LONG, null).vector();
+        JsonNode before = ask("/api/v1/risk/var/scope?confidence=0.95", "BANK", LONG);
+        JsonNode s = ask("/api/v1/risk/var/scope?confidence=0.95&rankRule=smoothed&tailDecay=0.6", "BANK", LONG);
+        double expect = VarMath.var(java.util.Arrays.copyOfRange(v, v.length - W, v.length), 0.95, VarMath.RankRule.SMOOTHED, 0.6);
+        assertThat(s.get("var").asDouble()).isCloseTo(expect, within(0.5));
+        assertThat(s.get("var").asDouble()).isGreaterThanOrEqualTo(before.get("var").asDouble() - 0.5);
+        assertThat(s.get("var").asDouble()).isNotEqualTo(before.get("var").asDouble());
+        // the standard view is the same bits after a smoothed one was asked (a cache key per rule), and without any rule parameter
+        JsonNode after = ask("/api/v1/risk/var/scope?confidence=0.95", "BANK", LONG);
+        assertThat(after.get("var").asDouble()).isEqualTo(before.get("var").asDouble());
+        assertThat(after.get("es").asDouble()).isEqualTo(before.get("es").asDouble());
+        // the decay defaults to the setting; outside 0.20 to 0.80 and non-numbers are refused in words, never clamped
+        assertThat(ask("/api/v1/risk/var/scope?confidence=0.95&rankRule=smoothed", "BANK", LONG).get("var").asDouble())
+                .isCloseTo(VarMath.var(java.util.Arrays.copyOfRange(v, v.length - W, v.length), 0.95, VarMath.RankRule.SMOOTHED, 0.5), within(0.5));
+        for (String bad : new String[] {"rankRule=smoothed&tailDecay=0.19", "rankRule=smoothed&tailDecay=0.81", "rankRule=smoothed&tailDecay=NaN",
+                "rankRule=smoothed&tailDecay=abc", "rankRule=bogus", "tailDecay=0.5"}) {
+            var req = get("/api/v1/risk/var/scope?confidence=0.95&" + bad).param("scope", "BANK").header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300));
+            String detail = json.readTree(mvc.perform(req).andExpect(status().isBadRequest()).andReturn().getResponse().getContentAsString()).get("detail").asText();
+            assertThat(detail).as(bad).containsAnyOf("0.2", "standard or smoothed", "belongs to");
+        }
+        assertThatThrownBy(() -> new VarProperties(null, null, null, "smoothed", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null)).hasMessageContaining("per-view choice");
+    }
 }

@@ -54,7 +54,7 @@ abstract class VarEngineHistory extends VarEngineParametric {
     }
 
     /** True when the lens changes the vector the answer is read from: the 10-day horizon or the stress set (another confidence does not). */
-    static boolean reshapes(com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    static boolean reshapes(com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         return lens != null && (lens.stressed() || lens.tenDay());
     }
 
@@ -66,7 +66,7 @@ abstract class VarEngineHistory extends VarEngineParametric {
      * {@code stressAverage} of the node's official records. Another confidence on the 1-day normal set is answered by the default
      * backtest (the Basel light is defined at the configured confidence), as in-tree.
      */
-    public Map<String, Object> history(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens through,
+    public Map<String, Object> history(Principal p, String scope, LocalDate date, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens through,
             java.util.function.IntFunction<Map<String, Object>> lens) {
         boolean lensed = reshapes(through);
         if (date == null) {
@@ -169,9 +169,9 @@ abstract class VarEngineHistory extends VarEngineParametric {
      * vector (a 10-day window under its last day, the stress set's own days), today's VaR and ES beside each, no exception counted.
      */
     private Map<String, Object> lensedReplay(ScopeResolver.Resolution res, LocalDate date, String currency,
-            com.ash.drishtiplatform.banking.compute.var.VarLens through, java.util.function.IntFunction<Map<String, Object>> lens,
+            com.ash.drishtiplatform.risk.market.calc.VarLens through, java.util.function.IntFunction<Map<String, Object>> lens,
             Map<String, Object> x, List<String> scenarioDates, double[] pnl) {
-        boolean sum = through.method() == com.ash.drishtiplatform.banking.compute.var.VarLens.Method.SUM;
+        boolean sum = through.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM;
         int first = ((Number) x.get("FIRST")).intValue();               // the first replayed entry's index in the lens's vector
         // a window is labelled with its last day: the lens's vector has first + pnl.length windows over the scenario dates
         int offset = sum ? scenarioDates.size() - (first + pnl.length) : 0;
@@ -220,7 +220,7 @@ abstract class VarEngineHistory extends VarEngineParametric {
      * The 12-week average of stressed VaR over a node's official records ({@code drishti.var.stress.average-weeks}), as the in-tree
      * {@code VarViews.stressAverage}: kept for the hierarchies' nodes the caller sees whole; any other scope says so.
      */
-    Map<String, Object> stressAverage(ScopeResolver.Resolution res, LocalDate date, int seen, com.ash.drishtiplatform.banking.compute.var.VarLens through) {
+    Map<String, Object> stressAverage(ScopeResolver.Resolution res, LocalDate date, int seen, com.ash.drishtiplatform.risk.market.calc.VarLens through) {
         VarService svc = service.get();
         int weeks = svc.props().stress().averageWeeks();
         String node = res.node();
@@ -236,7 +236,7 @@ abstract class VarEngineHistory extends VarEngineParametric {
         Map<String, Object> m = svc.official().stressAverage(node, date, weeks);
         if (!through.equals(svc.props().defaultLens().withStressed(true))) {
             m.put("lens", "the official records' stressed VaR is " + svc.props().defaultLens().withStressed(true).label() + " at "
-                    + com.ash.drishtiplatform.banking.compute.var.VarLens.pct(svc.props().confidence()));
+                    + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(svc.props().confidence()));
         }
         return m;
     }

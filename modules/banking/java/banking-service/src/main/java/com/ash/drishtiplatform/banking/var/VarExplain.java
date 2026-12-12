@@ -842,11 +842,11 @@ final class VarExplain {
             double total = 0;
             for (Map.Entry<String, double[]> e : partsT.entrySet()) {
                 Map<String, Object> r = rows.computeIfAbsent(e.getKey(), k -> freeRow(k, gt.label(k), gt.scopeOf(k)));
-                r.put("to", VarMath.component(e.getValue(), mt.tail(), mt.scale()));
+                r.put("to", mt.component(e.getValue()));
             }
             for (Map.Entry<String, double[]> e : partsF.entrySet()) {
                 Map<String, Object> r = rows.computeIfAbsent(e.getKey(), k -> freeRow(k, gf.label(k), gf.scopeOf(k)));
-                r.put("from", VarMath.component(e.getValue(), mf.tail(), mf.scale()));
+                r.put("from", mf.component(e.getValue()));
             }
             List<Map<String, Object>> out = new ArrayList<>();
             for (Map<String, Object> r : rows.values()) {

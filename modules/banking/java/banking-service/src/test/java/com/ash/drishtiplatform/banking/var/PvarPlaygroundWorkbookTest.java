@@ -20,7 +20,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.banking.compute.var.ParametricVar;
 import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.server.playground.LibreOfficeRecalc;
 import java.io.ByteArrayOutputStream;

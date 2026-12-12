@@ -23,7 +23,7 @@ import com.ash.drishtiplatform.banking.compute.var.CurrencyTotals;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
@@ -1032,7 +1032,7 @@ final class VarViews {
         out.put("es", round(s.measures().es()));
         if (ps.truncated()) {                                           // the rows are the largest max-parts; the sums are over all (2.9.7, B2)
             standalone = svc.partTotals().of(s, partMode(s, by, p), calc(s), lens(s), svc.sums()).standalone();
-            comp = VarMath.component(s.vector(), s.measures().tail(), s.measures().scale());   // the parts partition the scope
+            comp = s.measures().component(s.vector());   // the parts partition the scope
         }
         out.put("sumStandalone", round(standalone));
         out.put("sumComponent", round(comp));

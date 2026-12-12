@@ -178,7 +178,7 @@ public class VarPlaygroundController {
             scope = scope.substring(0, 60);
         }
         String lens = m.set.horizon() + ("10D".equals(m.set.horizon()) ? "-" + m.set.method() : "") + "_"
-                + com.ash.drishtiplatform.banking.compute.var.VarLens.pct(m.set.confidence()).replace("%", "").replace(".", "_");
+                + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(m.set.confidence()).replace("%", "").replace(".", "_");
         List<String> parts = new ArrayList<>(List.of("var-playground", scope, b.scoped().date().date().toString(), m.reporting, lens));
         return String.join("_", parts) + ".xlsx";
     }

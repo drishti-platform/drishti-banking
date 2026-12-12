@@ -40,8 +40,19 @@ public class VarEnginePath extends VarEngineWhatIf {
         super(engines, env, service, limits);
     }
 
-    /** True when this request is answered by the engine: its own {@code path}, else the family's switch. */
+    /** The decay a smoothed view starts with when it names none: {@code drishti.module.banking.var.tail-decay} (0.5). */
+    double tailDecayDefault() {
+        return env.getProperty(VarTailRule.SETTING, Double.class, com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_DEFAULT);
+    }
+
+    /**
+     * True when this request is answered by the engine: its own {@code path}, else the family's switch. A smoothed view ({@code rankRule=smoothed})
+     * is answered in-tree: the same risk-market maths, the engine's outputs carry the instance's rule only.
+     */
     public boolean engine(String requested) {
+        if (!Double.isNaN(VarTailRule.requested(tailDecayDefault()))) {
+            return false;
+        }
         String p = requested != null && !requested.isBlank() ? requested : env.getProperty(SETTING, "in-tree");
         return switch (p.trim().toLowerCase(Locale.ROOT)) {
             case "engine" -> true;

@@ -21,7 +21,7 @@ import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.server.playground.ExportSizing;
@@ -185,10 +185,10 @@ final class VarPlayground {
         // every part, its |component VaR| (the engine's), the largest kept
         List<Candidate> all = new ArrayList<>();
         if (byTrade) {
-            s.set().forEach(o -> all.add(new Candidate(o, Math.abs(VarMath.component(b.tradeVector(o), em.tail(), em.scale())))));
+            s.set().forEach(o -> all.add(new Candidate(o, Math.abs(em.component(b.tradeVector(o))))));
         } else {
             for (int[] run : VarPartTotals.positionRuns(b, s.set())) {
-                all.add(new Candidate(run[0], Math.abs(VarMath.component(views.position(b, s.set(), run[0]).vector(), em.tail(), em.scale()))));
+                all.add(new Candidate(run[0], Math.abs(em.component(views.position(b, s.set(), run[0]).vector()))));
             }
         }
         all.sort(Comparator.comparingDouble((Candidate c) -> -c.size()).thenComparingInt(Candidate::index));

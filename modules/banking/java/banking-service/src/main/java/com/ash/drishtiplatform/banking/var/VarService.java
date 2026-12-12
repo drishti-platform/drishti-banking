@@ -59,7 +59,7 @@ public final class VarService implements AutoCloseable {
      */
     record Scoped(VarDate date, VarAccess.View view, ScopeResolver.Resolution res, OrdinalSet set, int hidden, double[] vector,
             VarCalc.Measures measures, String kind, String label, long computeMs, boolean cached, Map<String, Object> shards,
-            com.ash.drishtiplatform.banking.compute.var.VarLens lens, double[] oneDay) {
+            com.ash.drishtiplatform.risk.market.calc.VarLens lens, double[] oneDay) {
 
         Scoped(VarDate date, VarAccess.View view, ScopeResolver.Resolution res, OrdinalSet set, int hidden, double[] vector,
                 VarCalc.Measures measures, String kind, String label, long computeMs, boolean cached, Map<String, Object> shards) {
@@ -73,7 +73,7 @@ public final class VarService implements AutoCloseable {
         }
 
         /** The same scope read through another lens (its 1-day vector kept). */
-        Scoped through(com.ash.drishtiplatform.banking.compute.var.VarLens l, VarCalc base, long ms, boolean hit) {
+        Scoped through(com.ash.drishtiplatform.risk.market.calc.VarLens l, VarCalc base, long ms, boolean hit) {
             double[] v = l.apply(oneDay);
             return new Scoped(date, view, res, set, hidden, v, l.measures(base, oneDay, v), kind, label, ms, hit, shards, l, oneDay);
         }
@@ -824,7 +824,7 @@ public final class VarService implements AutoCloseable {
         for (int j = 0; j < oneDay.length && j < add.length; j++) {
             oneDay[j] += add[j];
         }
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = s.lens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = s.lens();
         Scoped out = l == null || l.equals(props.defaultLens())
                 ? new Scoped(s.date(), s.view(), s.res(), s.set(), s.hidden(), oneDay, calc.measures(oneDay), s.kind(), s.label(), s.computeMs(),
                         false, s.shards(), l, oneDay)
@@ -1466,7 +1466,7 @@ public final class VarService implements AutoCloseable {
      * at the configured confidences). The 1-day vector is the default lens's (cached); the lens's vector and measures are computed from it
      * and cached beside it, so a 10-day sum is always the windowed sum of the same summed 1-day vector.
      */
-    Scoped scoped(Principal p, String scope, LocalDate asked, String ccy, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    Scoped scoped(Principal p, String scope, LocalDate asked, String ccy, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         boolean stressed = lens != null && lens.stressed();
         if (stressed && ccy != null && !ccy.isBlank() && !VarDate.USD.equals(VarCurrencies.normalise(ccy))) {   // none named: USD, the stress set's
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "stressed VaR is answered in USD, the stress set's own currency (asked: "
@@ -1474,7 +1474,7 @@ public final class VarService implements AutoCloseable {
         }
         // stressed VaR (VAR_GUIDE.md section 18.8): the same scope on the date's stress-set book, then the same lens on its 1-day vector
         Scoped base = stressed ? scoped1d(p, scope, stressed(asked)) : scoped1d(p, scope, asked, ccy);
-        com.ash.drishtiplatform.banking.compute.var.VarLens dflt = props.defaultLens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens dflt = props.defaultLens();
         if (lens == null || lens.equals(dflt)) {
             return base.lens() == null ? new Scoped(base.date(), base.view(), base.res(), base.set(), base.hidden(), base.vector(), base.measures(),
                     base.kind(), base.label(), base.computeMs(), base.cached(), base.shards(), dflt, base.vector()) : base;

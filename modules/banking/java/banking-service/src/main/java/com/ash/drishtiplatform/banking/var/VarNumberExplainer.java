@@ -21,7 +21,7 @@ import static com.ash.drishtiplatform.banking.var.VarWhyPanels.str;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.api.kernel.explain.ExplainRequest;
 import com.ash.drishtiplatform.api.kernel.explain.Explainer;
 import com.ash.drishtiplatform.api.kernel.explain.Explanation;

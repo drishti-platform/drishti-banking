@@ -93,7 +93,7 @@ public final class VarResultEngine implements ComputeEngine {
         Map<String, Object> parts;
         Map<String, Object> path;
         VarService.Scoped s;
-        com.ash.drishtiplatform.banking.compute.var.VarLens lens;
+        com.ash.drishtiplatform.risk.market.calc.VarLens lens;
         try {
             lens = lens(views.service().props(), req.params());
         } catch (IllegalArgumentException e) {
@@ -229,7 +229,7 @@ public final class VarResultEngine implements ComputeEngine {
      * {@code es-confidence} and {@code set} ({@code normal} or {@code stressed}, VAR_GUIDE.md section 18.8); null when it asks for the
      * default.
      */
-    static com.ash.drishtiplatform.banking.compute.var.VarLens lens(VarProperties props, Map<String, Object> params) {
+    static com.ash.drishtiplatform.risk.market.calc.VarLens lens(VarProperties props, Map<String, Object> params) {
         Object h = params.get("horizon");
         Object m = params.get("method");
         Object c = params.get("confidence");
@@ -237,10 +237,10 @@ public final class VarResultEngine implements ComputeEngine {
         Object set = params.get("set");
         String method = m == null || "default".equalsIgnoreCase(String.valueOf(m)) || String.valueOf(m).isBlank() ? null : String.valueOf(m);
         String horizon = h == null || String.valueOf(h).isBlank() ? null : String.valueOf(h);
-        if (method != null && (horizon == null || com.ash.drishtiplatform.banking.compute.var.VarLens.parseHorizon(horizon) == 1)) {
+        if (method != null && (horizon == null || com.ash.drishtiplatform.risk.market.calc.VarLens.parseHorizon(horizon) == 1)) {
             horizon = "10d";                                          // a 10-day method names the 10-day horizon
         }
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = props.lens(horizon, method, c == null ? null : Double.valueOf(String.valueOf(c)),
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = props.lens(horizon, method, c == null ? null : Double.valueOf(String.valueOf(c)),
                 e == null ? null : Double.valueOf(String.valueOf(e)), set == null ? null : String.valueOf(set));
         return l.equals(props.defaultLens()) ? null : l;
     }

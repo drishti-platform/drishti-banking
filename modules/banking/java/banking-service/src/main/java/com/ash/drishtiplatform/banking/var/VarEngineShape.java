@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.banking.RiskLimits;
 import com.ash.drishtiplatform.banking.compute.var.ScopeExpr;
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;

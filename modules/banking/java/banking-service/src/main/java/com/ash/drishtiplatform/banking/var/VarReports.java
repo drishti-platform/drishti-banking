@@ -484,7 +484,7 @@ final class VarReports {
         Map<String, Object> facts = new LinkedHashMap<>();
         Map<String, Object> c0 = bt.get("counts") instanceof List<?> l && !l.isEmpty() ? (Map<String, Object>) l.get(0) : Map.of();
         facts.put("text", "Over the " + bt.get("days") + " business days to " + newest + ", " + c0.get("actual") + " exceptions against actual P&L and "
-                + c0.get("hypothetical") + " against hypothetical at " + com.ash.drishtiplatform.banking.compute.var.VarLens.pct(props.backtesting().confidences().get(0))
+                + c0.get("hypothetical") + " against hypothetical at " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(props.backtesting().confidences().get(0))
                 + (dates.isEmpty() ? "" : " (" + String.join(", ", dates) + ")") + "; zone " + bt.get("zone") + ", multiplier " + bt.get("multiplier") + ".");
         run.put("facts", facts);
         run.put("varAtEnd", bt.get("var"));

@@ -72,7 +72,7 @@ final class EngineVectors {
      * True when the lens reads the stress set: the engine's {@code scope-*} outputs take {@code stressed} (the date's stress scenario set,
      * in USD). Horizon, method and confidences are the reader's arithmetic on the 1-day vector.
      */
-    static boolean stressed(com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    static boolean stressed(com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         return lens != null && lens.stressed();
     }
 

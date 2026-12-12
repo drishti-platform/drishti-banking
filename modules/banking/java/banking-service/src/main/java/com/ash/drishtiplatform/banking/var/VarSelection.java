@@ -155,7 +155,7 @@ final class VarSelection {
             OrdinalSet mine = full.andNot(taken);
             taken = taken.or(full);
             // 2.9.7: the term alone through the answer's lens (its horizon, method and confidences), from its own 1-day vector
-            com.ash.drishtiplatform.banking.compute.var.VarLens lens = s.lens() == null ? svc.props().defaultLens() : s.lens();
+            com.ash.drishtiplatform.risk.market.calc.VarLens lens = s.lens() == null ? svc.props().defaultLens() : s.lens();
             double[] fullDay = b.vector(full, svc.sums());
             VarCalc.Measures alone = lens.measures(svc.calc(), fullDay, lens.apply(fullDay));
             Map<String, Object> a = new LinkedHashMap<>();

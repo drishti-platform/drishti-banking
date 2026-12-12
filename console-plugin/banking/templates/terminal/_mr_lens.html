@@ -17,12 +17,14 @@
    tabs A, B and C of the same view. drishti_mr-lens.js fills it from /m/banking/api/mr/...; the lens controls change the view's options (scope,
    horizon, method, confidence, set, ccy) and the pivot engine answers again. #}
 <section class="mr-tiles" data-mr-tiles aria-label="The view's headline" aria-live="polite"></section>
-<div class="mr-lens" role="toolbar" aria-label="The MR lens: scope, measure, horizon, confidence, scenario set, currency">
+<div class="mr-lens" role="toolbar" aria-label="The MR lens: scope, measure, horizon, confidence, tail point, scenario set, currency">
   <form class="mr-scope" data-mr-scope-form><label class="pv-chip">Scope <input class="mr-input mono" data-mr-scope value="BANK" size="18"
     aria-label="The view's scope (VaR's scope grammar: BANK, DESK:RATES, NODE:…)"></label></form>
   <span class="mr-seg" data-mr-seg="measure" aria-label="Measure"><button type="button" data-v="var">VaR</button><button type="button" data-v="es">ES</button><button type="button" data-v="comp_var">Comp VaR</button><button type="button" data-v="dv01">DV01</button><button type="button" data-v="sbm">SBM</button></span>
   <span class="mr-seg" data-mr-seg="horizon" aria-label="Horizon (H)"><button type="button" data-v="1d">1D</button><button type="button" data-v="10d">10D √10</button><button type="button" data-v="10d-sum">10D sum</button></span>
   <span class="mr-seg" data-mr-seg="confidence" aria-label="Confidence"><button type="button" data-v="0.99">99%</button><button type="button" data-v="0.975">97.5%</button></span>
+  <span class="mr-seg" data-mr-seg="rule" aria-label="Tail point (the VaR rank rule)"><span class="mr-seg-label">Tail point</span><button type="button" data-v="standard" title="Standard: the 6th worst day of 509 (the official figure)">Standard</button><button type="button" data-v="smoothed" title="Smoothed: the weighted average of the 6 tail days ending at the VaR day (never below Standard)">Smoothed</button></span>
+  <details class="mr-advanced"><summary title="Advanced: the smoothed rule's decay">Advanced</summary><label class="pv-chip mr-decay">Decay (0.20-0.80) <input class="mr-input mono" data-mr-decay type="number" min="0.2" max="0.8" step="0.05" value="0.5" aria-label="Smoothed tail decay: each deeper tail day weighs this much of the one before; 0.20 to 0.80"></label></details>
   <span class="mr-seg" data-mr-seg="set" aria-label="Scenario set"><button type="button" data-v="normal">Normal</button><button type="button" data-v="stressed">Stressed</button></span>
   <span class="mr-seg" data-mr-seg="ccy" aria-label="Reporting currency"><button type="button" data-v="USD">USD</button><button type="button" data-v="EUR">EUR</button><button type="button" data-v="CAD">CAD</button></span>
   <span class="mr-keys mono" aria-label="Keys"><kbd>H</kbd> 1D/10D <kbd>[</kbd><kbd>]</kbd> dates <kbd>W</kbd> what-if</span>

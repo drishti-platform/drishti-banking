@@ -288,17 +288,17 @@ abstract class VarEngineAsk {
     }
 
     /** The engine's lens words for a request: the stress set, the horizon, the 10-day method and the offered confidences (i9a V1). */
-    void lensParams(Map<String, Object> params, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    void lensParams(Map<String, Object> params, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         params.put("stressed", lens.stressed());
         params.put("horizon", lens.tenDay() ? "10d" : "1d");
-        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.banking.compute.var.VarLens.Method.SUM ? "sum" : "sqrt10");
+        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM ? "sum" : "sqrt10");
         lensConfidences(params, lens);
     }
 
     /** A lens's confidences when they are not the configured ones (an offered confidence, lane G part 6): the engine's lens-* params. */
-    void lensConfidences(Map<String, Object> params, com.ash.drishtiplatform.banking.compute.var.VarLens lens) {
+    void lensConfidences(Map<String, Object> params, com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
         VarService svc = service.get();
-        com.ash.drishtiplatform.banking.compute.var.VarLens d = svc == null ? null : svc.props().defaultLens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens d = svc == null ? null : svc.props().defaultLens();
         if (d == null || lens.confidence() != d.confidence()) {
             params.put("lens-confidence", lens.confidence());
         }

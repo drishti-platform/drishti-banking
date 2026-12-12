@@ -164,7 +164,7 @@ final class VarHomeMeasures implements MeasureSource {
 
     /** A scope's history on the engine path, on the offered lens (what the in-tree {@code views.history(p, scope, date)} reads). */
     Map<String, Object> engineHistory(Principal p, String scope, LocalDate date) {
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = svc.props().defaultLens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = svc.props().defaultLens();
         return engine.history(p, scope, date, null, n -> views.lensNote(l, n, null));
     }
 

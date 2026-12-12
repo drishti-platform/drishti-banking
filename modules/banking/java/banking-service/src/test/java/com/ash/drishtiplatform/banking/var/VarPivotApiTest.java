@@ -145,4 +145,27 @@ class VarPivotApiTest {
         assertThat(trades).isEqualTo(total.get("values").get("Trades").asDouble());
         assertThat(a.at("/measures/0/kind").asText()).isEqualTo("holistic");
     }
+
+    @Test
+    void theTailPointOptionReadsTheViewUnderTheSmoothedRuleAndRefusesABadDecay() throws Exception {
+        String rita = as("rita", "risk");
+        java.util.function.Function<Map<String, String>, MvcResult> ask = options -> {
+            try {
+                Map<String, Object> view = Map.of("source", "var", "rows", List.of("DESK"), "columns", List.<String>of(), "options", options,
+                        "values", List.of(Map.of("measure", "var()", "as", "VaR")));
+                return mvc.perform(post("/api/v1/pivot/query").header("Authorization", rita).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(view))).andReturn();
+            } catch (Exception e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        MvcResult std = ask.apply(Map.of("confidence", "0.975"));
+        MvcResult sm = ask.apply(Map.of("confidence", "0.975", "rankRule", "smoothed", "tailDecay", "0.5"));
+        assertThat(sm.getResponse().getStatus()).as(sm.getResponse().getContentAsString()).isEqualTo(200);
+        double a = json.readTree(std.getResponse().getContentAsString()).at("/cells/*|*/values/VaR").asDouble();
+        double b = json.readTree(sm.getResponse().getContentAsString()).at("/cells/*|*/values/VaR").asDouble();
+        assertThat(b).isGreaterThanOrEqualTo(a);
+        assertThat(ask.apply(Map.of("rankRule", "smoothed", "tailDecay", "0.9")).getResponse().getStatus()).isEqualTo(400);
+        assertThat(ask.apply(Map.of("rankRule", "smoothed", "tailDecay", "0.19")).getResponse().getContentAsString()).contains("0.2");
+    }
 }

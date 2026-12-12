@@ -192,7 +192,7 @@ abstract class VarEngineWhatIf extends VarEngineHistory {
         int width = scenarioDates(p, date, window).size();
         out.put("note", "each hypothetical trade is a copy of a booked trade's P&L vector over the " + width
                 + " scenario days, scaled by its factor, added to the scope; incremental VaR in the order listed; the stressed VaR is the "
-                + "largest VaR over any " + Math.min(com.ash.drishtiplatform.banking.compute.var.VarWhatIfMath.STRESS_WINDOW, width) + " consecutive scenario days");
+                + "largest VaR over any " + Math.min(com.ash.drishtiplatform.risk.market.calc.VarWhatIfMath.STRESS_WINDOW, width) + " consecutive scenario days");
         out.put("varExact", av);
         out.put("path", "engine");
         return out;

@@ -147,12 +147,12 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * confidences, the date's window), keyed by node id; the 1-day normal lens is {@link #parametric(Principal, LocalDate, String, int,
      * double, double, com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings)}.
      */
-    Map<String, Parametric> parametric(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.banking.compute.var.VarLens lens,
+    Map<String, Parametric> parametric(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
             com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings) {
         Map<String, Object> params = params(dateWindow(), currency);
         params.put("stressed", lens.stressed());
         params.put("horizon", lens.tenDay() ? "10d" : "1d");
-        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.banking.compute.var.VarLens.Method.SUM ? "sum" : "sqrt10");
+        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM ? "sum" : "sqrt10");
         lensConfidences(params, lens);
         return parametricRows(ask(p, List.of("node-pvar"), params, Map.of("date", date.toString())), lens.confidence(), lens.esConfidence(),
                 settings);
@@ -167,11 +167,11 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * Every node's parametric figures of a basket's own tree ({@code node-pvar} with {@code within-rows}: the normal fit of each node's
      * part of the basket's rows, a node it is not in left out), through a lens ({@code null}: the offered one), keyed by node id.
      */
-    Map<String, Parametric> parametricWithin(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.banking.compute.var.VarLens lens,
+    Map<String, Parametric> parametricWithin(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
             com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings, List<Integer> within) {
         VarService svc = service.get();
-        com.ash.drishtiplatform.banking.compute.var.VarLens dl = svc.props().defaultLens();
-        com.ash.drishtiplatform.banking.compute.var.VarLens l = lens == null ? dl : lens;
+        com.ash.drishtiplatform.risk.market.calc.VarLens dl = svc.props().defaultLens();
+        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens == null ? dl : lens;
         Map<String, Object> params = params(dateWindow(), currency);
         if (!l.equals(dl)) {
             lensParams(params, l);

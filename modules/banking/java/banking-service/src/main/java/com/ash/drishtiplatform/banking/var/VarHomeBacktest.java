@@ -71,7 +71,7 @@ final class VarHomeBacktest implements HomeTable {
         }
         try {
             if (viaEngine) {                                      // the scope history route proven equal to in-tree (RiskSideBySideTest)
-                com.ash.drishtiplatform.banking.compute.var.VarLens l = svc.props().defaultLens();
+                com.ash.drishtiplatform.risk.market.calc.VarLens l = svc.props().defaultLens();
                 return engine.history(c.person(), "BANK", c.today(), null, n -> views.lensNote(l, n, null));
             }
             return views.history(c.person(), "BANK", c.today());

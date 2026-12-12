@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.var;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ash.drishtiplatform.banking.compute.var.VarLens;
+import com.ash.drishtiplatform.risk.market.calc.VarLens;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Tag;
