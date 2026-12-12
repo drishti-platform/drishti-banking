@@ -58,7 +58,6 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
 | `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge); loaded from an install folder |
 | `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
-| `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples (and `modules/banking/tests/banking.acceptance.yaml`, the one home of the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
 | `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |

@@ -41,7 +41,7 @@ All the scripts of this folder:
 | `csv_load.py` | **one CSV kind**: convert and check; `--template` prints the header and an example row; `--kinds` lists every kind |
 | `mr_run.py` | **one day of CSV kinds**: convert all, check them against each other, hand over or load |
 | `validate.py` | any kind's files against its contract |
-| `kind_docs.py` | writes the generated `docs/contracts/CSV_FORMATS.md` (developers) |
+| `kind_docs.py` | writes the generated page `CSV_FORMATS.md` (developers) |
 | `mr_gen.py` | a synthetic day of every CSV kind (the committed `samples/`) |
 
 ## Prerequisites (once)
