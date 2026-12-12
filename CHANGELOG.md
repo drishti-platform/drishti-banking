@@ -5,12 +5,37 @@
 
 # Changelog
 
-## Unreleased (i10b)
+## 1.2.0 (2026-12-12; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
+
+- **Version 1.2.0 (i10b).** Pins Drishti Risk 0.2.6 (`drishti.risk.version`; the release guard `DRISHTI_RELEASE=1 pytest tests/test_pin.py` refuses a development pin), requires Rūpaka `>=0.9 <2` (0.10.0 ships with the release) and Elements `>=4.0 <5`; the revision is `2.9.11.i10b`.
+- **The smoothed tail point.** The VaR pages, the VaR Playground and the market-risk lens take the smoothed tail rule of Drishti Risk 0.2.6 on the wire (`rankRule=smoothed&tailDecay=`), through a Tail point selector and the Advanced decay; VAR_GUIDE 18.1a and SETTINGS (`var.tail-decay`) name it. The default rule and every figure are unchanged: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972.
+- **One VarMath.** `banking-compute` drops its own VarMath, VarCalc and Backtest and uses Drishti Risk's risk-market.
+- **Bring your data.** Guides for the 26 Banking risk kinds (generated), hand files, a landing page per pack, an index by module, pack and kind, with a reachability guard; the neutral trades generator of the pivot benchmark is Banking's.
+- **Fixes.** A VaR route that names no date reads it as none, so the engine's default moves back when a date is deleted; a VaR date with no data says in words which dates the lake holds; the risk-market calc API is a library, not a kernel internal.
+- **Elements 4.** The console JavaScript and templates use the fine libraries of Elements 4.0.0.
 
 - **Docs: the smoothed tail point has a worked example** in VAR_GUIDE 18.1a (the six losses 100 90 80 70 60 50: 59.047619 against the standard 50).
 
 - **Docs: Bring your extract, a neutral guide from a CSV to the JSON Lines kinds.** `modules/banking/guides/BRING_YOUR_EXTRACT.md` (Help page of the module): the mapping table, the type rules, a standard-library converter and the check-then-load steps, with made-up column names only. Linked from `BANK_DATA_GUIDE.md` and from every kind's page that says the extract is converted by your own loader (hand files and pages, and the pack READMEs that carry the sentence).
 - **`tools/bench/schemas/trades.schema.json`: the trades of the pivot benchmark are Banking's.** The framework's benchmark generator is neutral now (`tools/bench/schemagen.py`, workplan schema); this schema (`bench_trade`, 40 columns, the views V1 to V5 and the rollup) makes the same rows the framework's `trade_row` made before, byte for byte (`tools/bench/test_trades_schema.py`, needs `DRISHTI_FRAMEWORK`). Use it with `pivot_bench.py --schema trades` and `DRISHTI_APP_HOME` at this folder.
+
+**Part of Drishti i10b (2026-12-12).** The versions that go together:
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10b | `v2.9.11.i_10b` |
+| Drishti API | 0.10.0 | `v0.10.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.3.0 | `v0.3.0` |
+| Rachana | 1.8.0 | `v1.8.0` |
+| Drishti Elements | 4.0.0 | `v4.0.0` |
+| Drishti Lake | 0.9.6 | `v0.9.6` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.3.0 | `v1.3.0` |
+| Drishti Rūpaka | 0.10.0 | `v0.10.0` |
+| Drishti Banking | 1.2.0 | `v1.2.0` |
+| Drishti Risk | 0.2.6 | `v0.2.6` |
+| Drishti Genomics | 0.1.3 | `v0.1.3` |
 
 ## 1.1.0 (2026-12-11; for Drishti framework i10a, `v2.9.11.i_10a`; Drishti Risk 0.2.5, Rūpaka 0.9.0)
 

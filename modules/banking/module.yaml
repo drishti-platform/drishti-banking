@@ -16,7 +16,7 @@
 # modules/banking/java/banking-service and banking-compute, packed by the one packer (module pack, Java) into banking-<version>.dmod in the normal build.
 format: 1
 id: banking
-version: 1.1.0
+version: 1.2.0
 title: Risk
 about: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, ISDA SIMM, sensitivities, the MR cube, the official risk results
 domain: banking

@@ -1,15 +1,15 @@
 <!-- Copyright (c) 2026 Ashutosh Sinha. Proprietary. All rights reserved. -->
-# Drishti Banking 1.1.0: Windows deployment walkthrough
+# Drishti Banking 1.2.0: Windows deployment walkthrough
 
-One path, numbered, copy-pasteable PowerShell, from a built Drishti i10a framework to Banking 1.1.0 and the Rūpaka 0.9.0 it requires, running on one node and on a cluster, with the acceptance figures and a short QA list. **No `.exe` is placed
+One path, numbered, copy-pasteable PowerShell, from a built Drishti i10b framework to Banking 1.2.0 and the Rūpaka 0.10.0 it requires, running on one node and on a cluster, with the acceptance figures and a short QA list. **No `.exe` is placed
 on the machine**: Java (the Temurin ZIP), Python (`py`) and Maven (its ZIP, unpacked) only; every command is `py -3.13 tools\app.py ...` or `py -3.13 tools\drishti.py ...`. The reference is the [deployment guide](DEPLOYMENT_GUIDE.md); the tests are in the [QA guide](QA_GUIDE.md).
 
 **It starts where the framework walkthrough ends.** Do the steps 1 to 8 of [WINDOWS_DEPLOYMENT.md](https://github.com/drishti-platform/drishti/blob/main/docs/WINDOWS_DEPLOYMENT.md) first (Java, Python, the release, the build, the libraries, `setup`) and its step 4a (the module SDK):
-they are not repeated here. Banking 1.1.0 needs the **i10a** framework (the revision in this repository's `.mvn\maven.config` is checked by `check`, and refused when it differs), Rūpaka 0.9.0
-([its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT.md) is the same steps for Rūpaka alone) and Drishti Risk at the tag the i10a row of
+they are not repeated here. Banking 1.2.0 needs the **i10b** framework (the revision in this repository's `.mvn\maven.config` is checked by `check`, and refused when it differs), Rūpaka 0.10.0
+([its walkthrough](https://github.com/drishti-platform/drishti-rupaka/blob/main/docs/WINDOWS_DEPLOYMENT.md) is the same steps for Rūpaka alone) and Drishti Risk at the tag the i10b row of
 [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md) names.
 
-**Tags.** **After the release is tagged**: `v1.1.0` (Banking), `v0.9.0` (Rūpaka) and the Risk tag of the i10a row. Before that, the same steps work on the `i10/develop` branch of each repository.
+**Tags.** **After the release is tagged**: `v1.2.0` (Banking), `v0.10.0` (Rūpaka) and the Risk tag of the i10b row. Before that, the same steps work on the `i10/develop` branch of each repository.
 
 Folders: the platform `C:\drishti-platform` (the framework `C:\drishti-platform\drishti`), Banking `C:\drishti-platform\drishti-banking`, Rūpaka `C:\drishti-platform\drishti-rupaka`, Risk `C:\drishti-platform\drishti-risk`, Banking's own folder `C:\drishti-apps\banking`,
 the settings folder `$env:USERPROFILE\drishti-envs`. One PowerShell window for the whole walkthrough.
@@ -38,13 +38,13 @@ $env:DRISHTI_ENVS = "$env:USERPROFILE\drishti-envs"
 
 ## 2. Get the three sources
 
-**After the release is tagged**, from the release page of the index repository: `drishti-banking-1.1.0-source.zip` (the framework, Banking at `v1.1.0` and Drishti Risk at its tag, with checksums) and
-`drishti-rupaka-0.9.0-source.zip` (Rūpaka at `v0.9.0`). Check the hashes against the checksum lists, unpack each into a temporary folder and move the repository folders you need next to `drishti`:
+**After the release is tagged**, from the release page of the index repository: `drishti-banking-1.2.0-source.zip` (the framework, Banking at `v1.2.0` and Drishti Risk at its tag, with checksums) and
+`drishti-rupaka-0.10.0-source.zip` (Rūpaka at `v0.10.0`). Check the hashes against the checksum lists, unpack each into a temporary folder and move the repository folders you need next to `drishti`:
 
 ```powershell
-Get-FileHash -Algorithm SHA256 "$env:USERPROFILE\Downloads\drishti-banking-1.1.0-source.zip", "$env:USERPROFILE\Downloads\drishti-rupaka-0.9.0-source.zip" | Format-Table Hash, Path
-Expand-Archive "$env:USERPROFILE\Downloads\drishti-banking-1.1.0-source.zip" -DestinationPath C:\drishti-unpack-banking
-Expand-Archive "$env:USERPROFILE\Downloads\drishti-rupaka-0.9.0-source.zip" -DestinationPath C:\drishti-unpack-rupaka
+Get-FileHash -Algorithm SHA256 "$env:USERPROFILE\Downloads\drishti-banking-1.2.0-source.zip", "$env:USERPROFILE\Downloads\drishti-rupaka-0.10.0-source.zip" | Format-Table Hash, Path
+Expand-Archive "$env:USERPROFILE\Downloads\drishti-banking-1.2.0-source.zip" -DestinationPath C:\drishti-unpack-banking
+Expand-Archive "$env:USERPROFILE\Downloads\drishti-rupaka-0.10.0-source.zip" -DestinationPath C:\drishti-unpack-rupaka
 Move-Item C:\drishti-unpack-banking\drishti-banking C:\drishti-platform\drishti-banking
 Move-Item C:\drishti-unpack-banking\drishti-risk C:\drishti-platform\drishti-risk
 Move-Item C:\drishti-unpack-rupaka\drishti-rupaka C:\drishti-platform\drishti-rupaka
@@ -78,7 +78,7 @@ py -3.13 tools\app.py build
 py -3.13 tools\app.py pack
 ```
 
-*You should see* `all 18 conformance checks passed`, `[app] packed: rupaka-0.9.0.dmod` and `[app] verified: the conformance checks passed`, and `C:\drishti-platform\drishti-rupaka\target\dmod\rupaka-0.9.0.dmod`.
+*You should see* `all 18 conformance checks passed`, `[app] packed: rupaka-0.10.0.dmod` and `[app] verified: the conformance checks passed`, and `C:\drishti-platform\drishti-rupaka\target\dmod\rupaka-0.10.0.dmod`.
 
 ## 5. Build and pack Banking
 
@@ -89,8 +89,8 @@ py -3.13 tools\app.py build
 py -3.13 tools\app.py pack
 ```
 
-*You should see* `[app] framework …; revision …; Risk engines 0.2.5` (no `FAIL`: a revision other than the pin is refused with both names), `BUILD SUCCESS` for both modules, `all 18 conformance checks passed` for each package and
-`[app] packed: banking-1.1.0.dmod, trading_systems-1.1.0.dmod`, `[app] verified: the conformance checks passed`. If `pack` says banking requires the rupaka module, step 4 or `DRISHTI_RUPAKA_HOME` is missing.
+*You should see* `[app] framework …; revision …; Risk engines 0.2.6` (no `FAIL`: a revision other than the pin is refused with both names), `BUILD SUCCESS` for both modules, `all 18 conformance checks passed` for each package and
+`[app] packed: banking-1.2.0.dmod, trading_systems-1.2.0.dmod`, `[app] verified: the conformance checks passed`. If `pack` says banking requires the rupaka module, step 4 or `DRISHTI_RUPAKA_HOME` is missing.
 
 ## 6. The settings folder, then install
 
@@ -102,7 +102,7 @@ py -3.13 tools\app.py install
 dir C:\drishti-apps\banking\modules, C:\drishti-apps\banking\console-plugins
 ```
 
-*You should see* `3 package(s) …: banking-1.1.0.dmod, rupaka-0.9.0.dmod, trading_systems-1.1.0.dmod`, the two Risk JARs placed in `engines`, the console parts of `banking` and `rupaka` in `console-plugins` and `settings written: …\banking.ini`. Only
+*You should see* `3 package(s) …: banking-1.2.0.dmod, rupaka-0.10.0.dmod, trading_systems-1.2.0.dmod`, the two Risk JARs placed in `engines`, the console parts of `banking` and `rupaka` in `console-plugins` and `settings written: …\banking.ini`. Only
 `C:\drishti-apps\banking` and `banking.ini` are written; the framework folder, `base.ini` and `secrets.ini` never are. Stop the framework first when it runs (Windows locks the files it uses).
 
 ## 7. The demo lake with Banking's data
