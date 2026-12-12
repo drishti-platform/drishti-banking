@@ -76,6 +76,16 @@ def render() -> str:
 if __name__ == "__main__":
     text = render()
     if "--check" in sys.argv:
-        sys.exit(0 if OUT.exists() and OUT.read_text(encoding="utf-8") == text else 1)
+        have = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
+        if have == text:
+            sys.exit(0)
+        old_rows, new_rows = set(have.splitlines()), set(text.splitlines())
+        print(f"{OUT.relative_to(ROOT)} is not what the files say. Rows that differ:")
+        for row in sorted(old_rows - new_rows):
+            print(f"  in the document only: {row[:160]}")
+        for row in sorted(new_rows - old_rows):
+            print(f"  in the files only:    {row[:160]}")
+        print("Fix: python3 tools/settings_reference.py   (it rewrites the document; commit it)")
+        sys.exit(1)
     OUT.write_text(text, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)}")
