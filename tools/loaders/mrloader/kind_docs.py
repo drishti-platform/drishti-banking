@@ -20,6 +20,8 @@ drift from the mapping.
 examples (from the repository root):
   python3 tools/loaders/mrloader/kind_docs.py            write the document
   python3 tools/loaders/mrloader/kind_docs.py --check    fail (exit 1) when it differs from what would be written (the tests run this)
+
+It needs the framework (DRISHTI_FRAMEWORK, a checkout or install with its server jar in lib/) for lakeconfig and for the packs' resolver.
 """
 from __future__ import annotations
 
@@ -278,6 +280,8 @@ def main(argv=None) -> int:
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--check", action="store_true", help="fail when a page differs from what would be written")
     a = p.parse_args(argv)
+    import approot                    # the packs are this repository's modules beside the framework's (DRISHTI_FRAMEWORK): the resolver reads that root
+    approot.patch_resolver()
     stale = []
     for path, text in expected().items():
         if a.check:
