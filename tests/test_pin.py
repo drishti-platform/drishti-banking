@@ -28,8 +28,33 @@ def test_the_parent_version_is_the_revision_of_maven_config():
     assert f"<version>{rev}</version>" in parent
 
 
+RISK_PIN = re.compile(r"\d+\.\d+\.\d+(-dev\.[0-9a-f]{7})?")
+
+
+def risk_pin() -> str:
+    m = re.search(r"<drishti\.risk\.version>([^<]+)</drishti\.risk\.version>", (ROOT / "pom.xml").read_text(encoding="utf-8"))
+    assert m, "pom.xml names no drishti.risk.version"
+    return m.group(1).strip()
+
+
+def release_refuses(pin: str) -> bool:
+    """A release never ships a development pin of Drishti Risk (x.y.z-dev.<sha7>): Drishti Risk releases first, then Banking pins its release."""
+    return "-dev" in pin
+
+
 def test_the_risk_engine_pin_is_exact():
-    assert "<drishti.risk.version>0.2.5</drishti.risk.version>" in (ROOT / "pom.xml").read_text(encoding="utf-8")
+    assert RISK_PIN.fullmatch(risk_pin()), f"drishti.risk.version {risk_pin()} is one exact version (x.y.z, or x.y.z-dev.<sha7> on develop)"
+
+
+def test_the_release_guard_refuses_a_development_pin():
+    assert release_refuses("0.2.6-dev.1a2b3c4") and not release_refuses("0.2.6")
+
+
+def test_a_release_does_not_pin_a_development_risk(monkeypatch=None):
+    import os
+    if os.environ.get("DRISHTI_RELEASE") != "1":
+        return          # develop may pin a dev build; the release gate sets DRISHTI_RELEASE=1
+    assert not release_refuses(risk_pin()), f"drishti.risk.version {risk_pin()} is a development build: release Drishti Risk first and pin its release"
 
 
 def test_no_pom_reaches_into_a_framework_checkout():
