@@ -48,6 +48,10 @@ sections:
   pages:
   - title: 'Bring your data: one page per kind'
     file: bring-your-data/README.md
+  - title: 'Bring your data: the Trading pack'
+    file: bring-your-data/pack-trading.md
+    group: 'Trading'
   - title: 'Bring your data: Trade'
     file: bring-your-data/trade.md
+    group: 'Trading'
 # <<< bring-your-data

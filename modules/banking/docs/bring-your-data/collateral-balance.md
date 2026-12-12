@@ -17,6 +17,10 @@
 
 # Bring your data: Collateral balance (`collateral-balance`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Collateral balance
+
+Previous: [Master agreement](agreement.md) · Next: [Credit limit](credit-limit.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own collateral balance data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `COLL` · kind `collateral-balance` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -223,3 +227,5 @@ schtasks /Create /F /TN "Drishti load collateral-balance" /SC WEEKLY /D MON,TUE,
 | Upload refuses: required fields missing | a line lacks `BALANCE_ID`, `AS_OF`, `POSITIONS`, `CSA`, `NETTING_SET` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Master agreement](agreement.md) · Next: [Credit limit](credit-limit.md) · [All kinds of the pack](pack-counterparty-risk.md)

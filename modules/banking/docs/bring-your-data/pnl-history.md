@@ -17,6 +17,10 @@
 
 # Bring your data: Long-history P&L of a hierarchy node (stress window selection) (`pnl-history`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Long-history P&L of a hierarchy node (stress window selection)
+
+Previous: [P&L explain](pnl-explain.md) · Next: [P&L vector (one P&L per scenario)](pnl-vector.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own long-history p&l of a hierarchy node (stress window selection) data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `PNLH` · kind `pnl-history` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -258,3 +262,5 @@ Not daily: send it from a month-end run of the pricing system, at least monthly 
 | Upload refuses: required fields missing | a line lacks `HISTORY_ID`, `HIERARCHY`, `NODE_ID`, `CURRENCY`, `FIRST_DAY`, `LAST_DAY`, `DAY_COUNT`, `HISTORY_DATES`, `PNL`, `BUSINESS_DATE` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [P&L explain](pnl-explain.md) · Next: [P&L vector (one P&L per scenario)](pnl-vector.md) · [All kinds of the pack](pack-market-risk.md)

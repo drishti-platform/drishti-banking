@@ -17,6 +17,10 @@
 
 # Bring your data: Scenario set (`scenario-set`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Scenario set
+
+Previous: [Scenario PVs of a position or trade (one PV per scenario, its currency)](scenario-pv.md) · Next: [Stress result](stress-result.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own scenario set data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SSET` · kind `scenario-set` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -228,3 +232,5 @@ Load the date's set before its vectors (pnl-vector, scenario-pv, fx-scenario).
 | Upload refuses: required fields missing | a line lacks `SCENARIO_SET_ID`, `BUSINESS_DATE`, `SCENARIO_DATES`, `SCENARIO_COUNT`, `WINDOW_START`, `WINDOW_END`, `HORIZON_DAYS`, `REVALUATION`, `SOURCE_BATCH`, `DESCRIPTION` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Scenario PVs of a position or trade (one PV per scenario, its currency)](scenario-pv.md) · Next: [Stress result](stress-result.md) · [All kinds of the pack](pack-market-risk.md)

@@ -17,6 +17,10 @@
 
 # Bring your data: VaR limit of a hierarchy node (`var-limit`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › VaR limit of a hierarchy node
+
+Previous: [Trade valuation](trade-valuation.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-market-risk.md)
+
 Your own var limit of a hierarchy node data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `VLIM` · kind `var-limit` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -222,3 +226,5 @@ schtasks /Create /F /TN "Drishti load var-limit" /SC WEEKLY /D MON,TUE,WED,THU,F
 | Upload refuses: required fields missing | a line lacks `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY`, `BUSINESS_DATE`, `VALID_FROM` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Trade valuation](trade-valuation.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-market-risk.md)

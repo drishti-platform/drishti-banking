@@ -17,6 +17,10 @@
 
 # Bring your data: Stress result (`stress-result`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Stress result
+
+Previous: [Scenario set](scenario-set.md) · Next: [Stress scenario](stress-scenario.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own stress result data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `STR` · kind `stress-result` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -223,3 +227,5 @@ schtasks /Create /F /TN "Drishti load stress-result" /SC WEEKLY /D MON,TUE,WED,T
 | Upload refuses: required fields missing | a line lacks `RESULT_ID`, `SCENARIO_NAME`, `PNL`, `LIMIT`, `BY_BOOK`, `SCENARIO`, `DESK` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Scenario set](scenario-set.md) · Next: [Stress scenario](stress-scenario.md) · [All kinds of the pack](pack-market-risk.md)

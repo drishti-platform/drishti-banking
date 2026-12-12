@@ -17,6 +17,10 @@
 
 # Bring your data: Position sensitivities (`position-sensitivity`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Position sensitivities
+
+Previous: [P&L vector (one P&L per scenario)](pnl-vector.md) · Next: [Risk factor dictionary](risk-factor.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own position sensitivities data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SENS` · kind `position-sensitivity` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -239,3 +243,5 @@ schtasks /Create /F /TN "Drishti load position-sensitivity" /SC WEEKLY /D MON,TU
 | sensitivities load but nothing is computed from them | the risk-factor dictionary does not carry their factors | load `risk-factor` first |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [P&L vector (one P&L per scenario)](pnl-vector.md) · Next: [Risk factor dictionary](risk-factor.md) · [All kinds of the pack](pack-market-risk.md)
