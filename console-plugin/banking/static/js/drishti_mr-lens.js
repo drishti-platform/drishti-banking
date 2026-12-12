@@ -24,7 +24,7 @@
    grids (<drishti-grid>, terminal layout), the sparklines drishti-core's. Keys: H 1D/10D, [ and ] step the date, W the what-if tray. */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = Object.assign({}, window.Drishti.elements.values, window.Drishti.elements.visual);                                       // numbers by the server's rules (drishti-core)
   var R = window.Drishti.elements.risk;                                       // the risk grid preset and chart (drishti-risk)
   var S = window.Drishti.PivotScreen;
   if (!S || S.root.getAttribute("data-lens") !== "mr") { return; }

@@ -63,7 +63,7 @@ banking-3.0.0.dmod                                         a zip; module.yaml st
 │   └── drishti-risk/                                      the banking Elements library     <- drishti-console/web/static/elements/drishti-risk
 │       ├── drishti_risk.js  src/*.js  drishti_risk.css (theme tokens only)
 │       ├── drishti_risk.d.ts
-│       └── manifest.json                                  {"name":"drishti-risk","module":"banking","requires":["drishti-core","drishti-grid","drishti-chart"]}
+│       └── manifest.json                                  {"name":"drishti-risk","module":"banking","requires":["drishti-kernel","drishti-values","drishti-grid-view","drishti-chart-core"]}
 ├── feeds/                                                 (none: market data's feed is capital markets', question Q6)
 ├── settings/
 │   ├── schema.json                                        JSON Schema 2020-12 (see settings/schema.json)

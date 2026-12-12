@@ -33,7 +33,7 @@
    Alt+B, and survives a reload (this browser). */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = window.Drishti.elements.values;                                       // numbers by the server's rules (drishti-core)
   var KEY = (window.Drishti.key ? window.Drishti.key("drishti.varBasket2") : "drishti.varBasket2");   // per person: never the last one's
   var DEFAULT_COLS = [{ key: "TRD", title: "Trade" }, { key: "POS", title: "Position" }, { key: "PORT", title: "System basket" },
                       { key: "BOOK", title: "Book" }, { key: "DESK", title: "Desk" }, { key: "CPTY", title: "Counterparty" }];
@@ -297,7 +297,7 @@
       SYS.may = !!f.mayManage;
       el.sys.hidden = !SYS.may;
       if (SYS.may && !SYS.form) {
-        var I = window.Drishti.elements.inputs;
+        var I = window.Drishti.elements.inputs_forms;
         SYS.form = new I.Form(el.sysForm, { schema: sysSchema(), value: { type: "basket" }, label: "System basket", layout: "columns",
           submitLabel: "Save system basket", submitHook: "vb-sys-save", resetButton: false, doneText: "", onSubmit: sysSave });
       }

@@ -21,7 +21,13 @@
 {% block title %}Exposure · {{ scope }} · {{ PRODUCT }}{% endblock %}
 {% block screen %}exposure{% endblock %}
 {% block body_class %}terminal{% endblock %}
-{% block head %}{% include "terminal/_risk_elements_css.html" %}<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree/drishti_tree.css?v={{ ASSET_V }}"><link rel="stylesheet" href="{{ BASE }}/static/css/drishti_exposure.css?v={{ ASSET_V }}">{% endblock %}
+{% block head %}{% include "terminal/_risk_elements_css.html" %}<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-core/drishti_tree-core.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-grid/drishti_tree-grid.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-core/drishti_tree-core-chrome.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-grid/drishti_tree-grid-panel.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-core/drishti_tree-core-outline.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-decomposition/drishti_tree-decomposition.css?v={{ ASSET_V }}">
+<link rel="stylesheet" href="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-spans/drishti_tree-spans.css?v={{ ASSET_V }}"><link rel="stylesheet" href="{{ BASE }}/static/css/drishti_exposure.css?v={{ ASSET_V }}">{% endblock %}
 {% block nav %}{% with command_text='EXP ' ~ scope ~ ' <GO>' %}{% include "terminal/_topbar.html" %}{% endwith %}{% endblock %}
 {% block content %}
 {% from "_macros/phone.html" import part, foot, back %}{% set PP = phone_parts(request, 'exposure') %}{# the phone display (docs/guides/BUILD_GUIDE.md 8) #}
@@ -73,4 +79,7 @@
   {{ foot(PP, request.url | string) }}
 </div>
 {% endblock %}
-{% block scripts %}{% include "terminal/_risk_elements.html" %}<script src="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree/drishti_tree.js?v={{ ASSET_V }}"></script><script src="{{ BASE }}/static/js/drishti_exposure-explorer.js?v={{ ASSET_V }}"></script>{% endblock %}
+{% block scripts %}{% include "terminal/_risk_elements.html" %}<script src="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-core/drishti_tree_core.js?v={{ ASSET_V }}"></script>
+<script src="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-grid/drishti_tree_grid.js?v={{ ASSET_V }}"></script>
+<script src="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-spans/drishti_tree_spans.js?v={{ ASSET_V }}"></script>
+<script src="{{ BASE }}{{ ELEMENTS_DIR }}/elements/drishti-tree-decomposition/drishti_tree_decomposition.js?v={{ ASSET_V }}"></script><script src="{{ BASE }}/static/js/drishti_exposure-explorer.js?v={{ ASSET_V }}"></script>{% endblock %}

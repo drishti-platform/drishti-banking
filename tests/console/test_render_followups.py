@@ -114,10 +114,10 @@ def test_one_renderer_version_is_served_and_the_retired_ones_say_so(backend, cli
     embed = make_client(backend)
     two = embed.get("/embed/v2/elements/2/drishti-elements.js", follow_redirects=False)
     assert two.headers["location"] == f"/embed/v2/render/{V}/drishti-elements.js"
-    lib = embed.get("/embed/v2/elements/drishti-views/src/drishti_index.js")
-    assert lib.status_code == 200 and "drishti-views" in lib.text
+    lib = embed.get("/embed/v2/elements/drishti-views-core/src/drishti_index.js")
+    assert lib.status_code == 200 and "drishti-views-core" in lib.text
     assert embed.get("/embed/v2/elements/drishti-renderer/src/drishti_index.js").status_code == 404          # the old renderer library is gone
-    assert embed.get("/embed/v2/elements/drishti-views/src/../../../js/drishti_app.js").status_code == 404
+    assert embed.get("/embed/v2/elements/drishti-views-core/src/../../../js/drishti_app.js").status_code == 404
     prev = embed.get("/embed/v2/render/3.1.0/drishti-render.js", follow_redirects=False)   # the previous pin: gone, no redirect (no shim)
     assert prev.status_code == 410 and prev.json()["code"] == "DRS-8006" and V in prev.json()["detail"]
     assert client.get("/static/render/3.1.0/drishti-render.js", follow_redirects=False).status_code == 404
