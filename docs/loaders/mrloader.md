@@ -11,7 +11,7 @@ For the person who loads the bank's own files each business day: the PVF scenari
 CSV datasets (desks, books, limits, sensitivities, exposure inputs). Nothing here is downloaded: you drop files in a folder, run one
 command, and the day lands in the lake **`risklake`** (or the lake you name) for the VaR and exposure engines.
 Depth, column by column: [BANK_DATA_GUIDE.md](../../modules/banking/guides/BANK_DATA_GUIDE.md) (sections 1 to 7). The generated page of every
-CSV kind: CSV_FORMATS.md.
+CSV kind: [CSV_FORMATS.md](../contracts/CSV_FORMATS.md).
 
 On Linux write `python3`; on Windows write `py -3.13` and `\` in paths. Below, `PY` stands for that interpreter.
 
@@ -41,7 +41,7 @@ All the scripts of this folder:
 | `csv_load.py` | **one CSV kind**: convert and check; `--template` prints the header and an example row; `--kinds` lists every kind |
 | `mr_run.py` | **one day of CSV kinds**: convert all, check them against each other, hand over or load |
 | `validate.py` | any kind's files against its contract |
-| `kind_docs.py` | writes the generated `docs/contracts/CSV_FORMATS.md` (developers) |
+| `kind_docs.py` | writes the generated page `CSV_FORMATS.md` (developers) |
 | `mr_gen.py` | a synthetic day of every CSV kind (the committed `samples/`) |
 
 ## Prerequisites (once)
@@ -229,4 +229,4 @@ in this folder carries a real extract, and real extracts are never committed.
 
 ## Per-type guides
 
-One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: docs/guides/loads/README.md (for this folder: trades, scenario PVs, positions, portfolios and the four CSV families).
+One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: docs/guides/loads/README.md (for this folder: trades, scenario PVs, positions, portfolios and the four CSV families). Each risk kind's own guide (JSON Lines shape, inbox, checks, errors): [modules/banking/docs/bring-your-data](../../modules/banking/docs/bring-your-data/README.md).

@@ -40,7 +40,7 @@
 Known items of i10a (all products): some Python tools tests that start a JVM are load-sensitive (they pass alone); the Rūpaka standalone host is not in i10a (Rūpaka 0.9.0 is the `rupaka` module);
 twelve framework mechanisms are covered only through Banking's tests; the Analytics engine is off by default until measured; the cluster Net tests are parked for Drill B (the final i10).
 
-Upgrade from 1.0.0: build the i10a framework first ([Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md), section 4.1), build and install Drishti Rūpaka 0.9.0 and Drishti Risk 0.2.5, then `tools/app.py check | build | pack | install` here ([docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md)); on Windows [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT_1.1.0.md). A Banking 1.0.0 package does not load on i10a: rebuild it.
+Upgrade from 1.0.0: build the i10a framework first ([Deployment and QA guide](https://github.com/drishti-platform/drishti/blob/v2.9.11.i_10a/docs/DEPLOYMENT_AND_QA_GUIDE.md), section 4.1), build and install Drishti Rūpaka 0.9.0 and Drishti Risk 0.2.5, then `tools/app.py check | build | pack | install` here ([docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md)); on Windows [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT.md). A Banking 1.0.0 package does not load on i10a: rebuild it.
 
 ## 1.0.0 (2026-12-09; for Drishti framework i9f, `v2.9.11.i_9f`; Drishti Risk 0.2.4)
 

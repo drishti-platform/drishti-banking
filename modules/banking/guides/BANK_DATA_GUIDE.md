@@ -341,7 +341,7 @@ python3 tools/loaders/mrloader/mr_run.py --date 2026-10-29 --from data/mr/2026-1
 | `tools/loaders/mrloader/csv_load.py` | **one kind**: its CSV (and child files) to checked records; `--inbox`, `--load` |
 | `tools/loaders/mrloader/mr_run.py` | **one day**: every kind of the day's folder (a day file says which file is which), in dependency order (the scenario PVs through `pvf_run.py`), checked against each other (`links.py`), then handed over or loaded in that order; `--delete-plan` |
 | `tools/loaders/mrloader/validate.py` | any kind's files against its contract |
-| `tools/loaders/mrloader/kind_docs.py` | writes (`--check`: checks) the generated page of every kind's CSV, `docs/contracts/CSV_FORMATS.md` |
+| `tools/loaders/mrloader/kind_docs.py` | writes (`--check`: checks) the generated page of every kind's CSV, `CSV_FORMATS.md` |
 | `tools/loaders/mrloader/mr_gen.py` | a seeded synthetic day of every kind's CSV (the committed samples; `--with-pvf` adds the day's PVF extract) |
 
 The kinds shipped: wave 1 for VaR (`legal-entity`, `desk`, `book` and `book.pvf`, [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)), [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)), [`desk-pnl`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl)),
@@ -1339,7 +1339,7 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 ## 8. The trading module
 
 The module ships the trade blotter (`/live/trade`) and its binding; the steps below are specific to trades. The engine behind the blotter, the page,
-editing, the declaration, the API and the settings are the platform's: the *Live results and blotters* guide (Help → Guides; `docs/guides/LIVE_RESULTS_GUIDE.md`).
+editing, the declaration, the API and the settings are the platform's: the *Live results and blotters* guide (Help → Guides; `docs/guides/USER_GUIDE.md`, *Live results and blotters*).
 
 ### 8.1 Switch it on (tutorial)
 

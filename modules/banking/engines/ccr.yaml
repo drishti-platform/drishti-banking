@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 
-# config/engines/ccr.yaml: Drishti Risk's counterparty engine (docs/architecture/ENGINES_IN_DRISHTI.md; docs/plans/R2_CUT_PLAN.md). The engine
+# config/engines/ccr.yaml: Drishti Risk's counterparty engine (docs/architecture/ENGINES_IN_DRISHTI.md). The engine
 # comes from drishti-risk-ccr-<version>.jar in <home>/lib/engines; without the JAR this file reads "not installed" and nothing else is
 # affected. Inputs are bound to the counterparty-risk pack's kinds (trade-valuation from the market-risk pack).
 drishti:
@@ -30,7 +30,7 @@ drishti:
         trade-valuation: { kinds: [ trade-valuation ] }   # the kind the trade valuations are read from (the market-risk pack)
         credit-limit: { kinds: [ credit-limit ] }   # the kind the credit limits are read from
         credit-limit-bucket: { kinds: [ credit-limit ], as-of: on-or-before, field: BUCKETS }   # each limit's tenor buckets: the items of its BUCKETS list, under its LIMIT_ID
-        # SIMM (R2): every input a lake table known by its kind; the licensed parameter files are the simm-parameters kind (one row a
+        # SIMM: every input a lake table known by its kind; the licensed parameter files are the simm-parameters kind (one row a
         # version, TEXT the file as delivered), never a host folder; the elements are the items of each sensitivity record's SENSITIVITIES list
         sensitivity-element: { kinds: [ position-sensitivity ], field: SENSITIVITIES }
         risk-factor: { kinds: [ risk-factor ] }   # the kind the SIMM risk factors are read from

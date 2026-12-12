@@ -14,7 +14,7 @@ The banking application of Drishti: market risk (VaR, expected shortfall, FRTB S
 (Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
 (one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-Version 1.1.0, for Drishti framework i10a (`v2.9.11.i_10a`; the revision is the line `-Drevision=` of `.mvn/maven.config`, where the framework revision is stated once), Rūpaka 0.9.0 and Drishti Risk 0.2.5.
+For the Drishti framework revision named by the line `-Drevision=` of `.mvn/maven.config` (the one place the framework revision is stated), with the Rūpaka and Drishti Risk of its pin.
 
 ## Install, build, run, test
 
@@ -56,9 +56,8 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 |---|---|
 | `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
 | `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
-| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge; deleted by the i9f second cut); loaded from an install folder |
+| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge); loaded from an install folder |
 | `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
-| `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples (and `modules/banking/tests/banking.acceptance.yaml`, the one home of the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
 | `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
@@ -83,5 +82,5 @@ python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fa
 
 ## Known gaps
 
-- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay; a module contribution point for guide-data specs is carried into i9f.
+- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay.
 - **Datamap contract links.** The framework's datamap looks for a kind's contract page in its own `docs/contracts/packs/` only, so the banking and trading-systems contract pages (now in each module's `docs/contracts/packs/`, listed in its `help.yaml`) are not linked from the datamap yet.

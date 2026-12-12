@@ -147,7 +147,7 @@ Windows   py -3.13 tools\drishti.py lake status --lake demo
 
 ## Reference
 
-**What it writes.** Tables risk/risk-factor, risk/var-limit in the lake you name, symbolic `<domain>/<kind>`. The column-by-column format of every kind, its mapping and a sample: CSV_FORMATS.md (`risk-factor`, `var-limit` are its sections; the contracts are in the packs' contract pages). The files the loader writes are `<kind>.<date>.jsonl.gz` plus a `.ready` marker naming the lake.
+**What it writes.** Tables risk/risk-factor, risk/var-limit in the lake you name, symbolic `<domain>/<kind>`. The column-by-column format of every kind, its mapping and a sample: [CSV_FORMATS.md](../contracts/CSV_FORMATS.md) (`risk-factor`, `var-limit` are its sections; the contracts are in the packs' contract pages). The files the loader writes are `<kind>.<date>.jsonl.gz` plus a `.ready` marker naming the lake.
 **Input and file naming.** One CSV per kind (and one per child list), any name: the day file names them. Delimiter, encoding, decimal and thousands separators, date format and null words are **declared** in the mapping's `csv:` block over `kinds/shared/csv.yaml`, never guessed. A bank's own column names go in a mapping file of your own (a copy of `kinds/<kind>.yaml` with the `from:` columns renamed), named in the day file as `mapping: /site/mappings/<kind>.yaml`; never edit the shipped ones. Export from the source system; do not round-trip a file through Excel (long ids become `2.00001E+11`, dates are rewritten to the machine's locale): import every column as text if you must.
 
 **A real example** (the shipped synthetic samples in `tools/loaders/mrloader/samples/`):

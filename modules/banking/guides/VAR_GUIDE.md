@@ -4215,7 +4215,7 @@ new format another root. The readers follow by themselves: with `format: iceberg
 template (BI's reader, `plugin: delta` in the pack) as `plugin: iceberg` over `${drishti.var.official.root}` with
 the `s3.*` settings of `drishti.var.official.storage` (`OfficialReaders`). The reader follows the format when the template decides (back to Delta too); a site file for it that sets its own plugin keeps that plugin.
 `drishti.py lake demo` and `lake demo-all` leave the readers `var-results` and `exposure-results` to the server (they read where the
-server publishes, not the demo lake). An Iceberg reader of `risk-results` is allowed as the Delta one is: read only, computed kinds only (`tools/test_contracts.py`).
+server publishes, not the demo lake). An Iceberg reader of `risk-results` is allowed as the Delta one is: read only, computed kinds only.
 
 | Format | Append-only | 7 years |
 |---|---|---|
@@ -4232,9 +4232,8 @@ drishti:
         s3.region: us-east-1                  # no keys: the default AWS credential chain (an instance or task role)
 ```
 
-No engine reads it (a guard test,
-`tools/test_contracts.py`, fails the build when a connector other than a read-only Delta or Iceberg connector of computed kinds, such as BI's
-`var-results`, points at `risk-results`, or when a reactive connector reads or triggers on those kinds). A publish that fails (storage refused, a disk)
+No engine reads it: no connector other than a read-only Delta or Iceberg connector of computed kinds, such as BI's
+`var-results`, points at `risk-results`, and no reactive connector reads or triggers on those kinds. A publish that fails (storage refused, a disk)
 is recorded in the date's record (`publishError`, naming the format and the table) and logged; the capture stands. An
 `s3://` root is published like a local folder.
 
@@ -4398,7 +4397,7 @@ stored VaR figure ([section 21.3](#213-what-is-not-stored)).
 | The `position` input table | positions are derived by Drishti ([section 15.6](#156-positions-derived-by-drishti)), served by `var-positions` |
 | The core pack's `desk` | `VAR_99` and `VAR_RESULT` on each desk record: the desk page's VaR is the engine's (`DESK:<id>`) |
 | The core pack's `legal-entity` | `BOOKS[].VAR`, a stored book VaR left on each legal entity's book rows (BOOK-SFT-1 read 70.8m against LE-FRA's computed 1.8m): the page's VaR is the engine's, `VAR_ENGINE.VAR` (`LE:<id>`) and each book's `VAR_ENGINE.BOOKS[].VAR` (`BOOK:<id>`), which the risk-return scatter and the Calc snippet `legal_entity_risk_return.py` read |
-| Guard test | `tools/test_contracts.py` (`TheRetiredStoredVersions`) fails the build when `var` or `var-node` returns (a pack's kind, route, mnemonic, sample, contract, Sutra, Sutra test, test-data folder or dataset), when a figure removed from `position`, `desk`, `portfolio` or `legal-entity` returns, when an input, fundamental or Drishti-owned kind's contract or data carries a column the VaR engine produces (`tools/contracts.policy.yaml`, `engine-columns`: `VAR_99`, `ES_975`, `COMPONENT_VAR`, `BOOK_VAR`, `PCT_OF_BOOK_VAR`, `PCT_OF_VAR`, `HYPO_PNL`, `EXCEPTIONS_250`, `VAR_RESULT`, `VAR_ENGINE`, and the path `BOOKS[].VAR`), and when an engine's connector reads `risk-results` (only a read-only Delta connector of computed kinds, BI's `var-results`, may) |
+| Contracts policy | the framework's `tools/contracts.policy.yaml` refuses it when `var` or `var-node` returns (a pack's kind, route, mnemonic, sample, contract, Sutra, Sutra test, test-data folder or dataset), when a figure removed from `position`, `desk`, `portfolio` or `legal-entity` returns, when an input, fundamental or Drishti-owned kind's contract or data carries a column the VaR engine produces (`tools/contracts.policy.yaml`, `engine-columns`: `VAR_99`, `ES_975`, `COMPONENT_VAR`, `BOOK_VAR`, `PCT_OF_BOOK_VAR`, `PCT_OF_VAR`, `HYPO_PNL`, `EXCEPTIONS_250`, `VAR_RESULT`, `VAR_ENGINE`, and the path `BOOKS[].VAR`), and when an engine's connector reads `risk-results` (only a read-only Delta connector of computed kinds, BI's `var-results`, may) |
 
 ### 21.4 The bank's stress P&L by scenario (derived)
 
@@ -5372,14 +5371,14 @@ never share a cached result); intraday (incremental equals full recompute); the 
   `VarWhatIfMathTest` (the what-if: the Python engine's answers on the demo's DESK-RATES, frozen in `var/whatif-parity.json`, given
   again to the cent; the worked example's hedge put back; the stressed window; refusals).
 - `plugins/drishti-plugin-delta`: `DeltaVectorColumnTest` (a vector column written and read back to the bit, in bulk and in a document);
-  `tools/lake/test_vectors.py`, `tools/lake/test_retention.py`; `LakeWriterTest` (the lake writer's table properties).
+  the framework's `tools/lake/test_vectors.py`; `LakeWriterTest` (the lake writer's table properties).
 - `drishti-server`: `VarApiTest` (a hand-computed lake: every measure, portfolios and overlaps, contributions, history, entitlements,
   baskets, a capture read back after the data changes; official captures, publishing and restatement, the load signal, page figures, a
   date that is not one run, duplicates; the date's hot file under the data folder, reopened after a reload, `provenance.tier`, no hidden
   files; `var-result` read as two viewers, refusals; the what-if by hand), `VarByAttributeApiTest` (VaR by trader: the groups add up
   to the scope's VaR over more trades than the page, the column joined from the trade valuations, a masked role), `ViewPipelineTest`
   (augmenters).
-- `tools/test_contracts.py` (`TheRetiredStoredVersions`), `tools/packgen/var/test_var_data.py`, `modules/banking/tools/test_varcli.py`;
+- `tools/packgen/var/test_var_data.py`, `modules/banking/tools/test_varcli.py`;
   `drishti-console/tests/test_var_routes.py` (old ids) and `test_var_explorer_browser.py` (the command, a drill from bank to trade in
   place with the paint time, the tabs, an ad-hoc basket saved and captured, the portfolio and position pages, a phone), with the demo
   connector off.

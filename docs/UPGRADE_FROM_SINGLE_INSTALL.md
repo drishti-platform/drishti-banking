@@ -127,7 +127,7 @@ while read -r f; do mkdir -p "<install>/$(dirname "$f")"; cp -p "<backup>/site-e
 An edited file the release removed is restored at its old path as a site file: it is the module's file now (the application brings the original), so the
 start reports it and step 6 moves it to the override folder. Untracked folders (`data/`, your `config/` additions) were left where they are by the checkout.
 
-**3.5 Remove every older package and server jar.** `modules/*.dmod` and `modules/first-party.yaml` are untracked (ignored), so the checkout leaves the
+**3.5 Remove every older package and server jar.** `modules/*.dmod` and the `first-party.yaml` beside them are untracked (ignored), so the checkout leaves the
 old build's packages in place, and a package built for another jar is refused at the start:
 
 ```

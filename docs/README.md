@@ -15,7 +15,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 |---|---|
 | [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) ([PDF](DEPLOYMENT_GUIDE.pdf)) | prerequisites, build against the framework SDK, install, configure, start with the framework, verify with `doctor --acceptance`, upgrade, roll back; Linux, Windows, macOS |
 | [QA_GUIDE.md](QA_GUIDE.md) ([PDF](QA_GUIDE.pdf)) | the test suites, the drill's parts, the golden figures, what green looks like, reporting a failure |
-| [WINDOWS_DEPLOYMENT_1.1.0.md](WINDOWS_DEPLOYMENT_1.1.0.md) ([PDF](WINDOWS_DEPLOYMENT_1.1.0.pdf)) | the numbered Windows walkthrough, PowerShell only, no `.exe`: Rūpaka, Risk, Banking, install, the demo lake, one node and the cluster, the acceptance figures, the QA list |
+| [WINDOWS_DEPLOYMENT.md](WINDOWS_DEPLOYMENT.md) ([PDF](WINDOWS_DEPLOYMENT.pdf)) | the numbered Windows walkthrough, PowerShell only, no `.exe`: Rūpaka, Risk, Banking, install, the demo lake, one node and the cluster, the acceptance figures, the QA list |
 | [IDE_GUIDE.md](IDE_GUIDE.md) | IntelliJ IDEA, PyCharm and VS Code: the checked-in launchers, build, run and debug against a framework install |
 | [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
 | [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |
@@ -37,9 +37,10 @@ reaches the framework's Help at run time, through the module, and shows only whe
 
 | Page | What it covers |
 |---|---|
-| [load-trade.md](loads/load-trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
-| [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files |
-| [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV loads |
+| [trade](../modules/trading_systems/docs/bring-your-data/trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
+| [Banking risk guides](../modules/banking/docs/bring-your-data/README.md) | one Bring your data guide per risk kind (the JSON Lines shape, the three ways to load it, the checks, the errors), generated from the contracts |
+| [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files: the PVF CSV converter that writes the `scenario-set`, `fx-scenario` and `scenario-pv` guides' files |
+| [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV converters of the counterparty, limit, factor, sensitivity, valuation and desk P&L kinds (each kind's own guide is in the list above) |
 | [mrloader.md](loaders/mrloader.md) | the market-risk loader's command line |
 
 ## Reference and design

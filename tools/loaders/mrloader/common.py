@@ -38,9 +38,13 @@ PACK = "market-risk"
 
 
 def _data() -> Path:
-    """The data folder (lakeconfig.data_dir): the settings file, DRISHTI_DATA_DIR, else this checkout's data/."""
-    if str(ROOT / "tools" / "lake") not in sys.path:
-        sys.path.insert(0, str(ROOT / "tools" / "lake"))
+    """The data folder (the framework's lakeconfig.data_dir, reached through DRISHTI_FRAMEWORK): the settings file, DRISHTI_DATA_DIR, else this checkout's data/."""
+    tools = str(ROOT / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import framework
+    framework.root()            # DRISHTI_FRAMEWORK (else DRISHTI_HOME) must name the framework: lakeconfig lives there, not here
+    framework.reach()
     import lakeconfig
     return lakeconfig.data_dir()
 

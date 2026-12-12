@@ -16,7 +16,7 @@ Drishti Banking 1.1.0 runs on Drishti framework i10a (`v2.9.11.i_10a`), the stru
 ## What changes for operators
 
 - `tools/app.py install` installs Rūpaka's console part (from `DRISHTI_RUPAKA_HOME`); `tools/app.py demo-lake` builds the demo lake from Banking's data; `deploy/stack/banking-stack.yaml` is the cluster file (`lake: demo`).
-- The revision is `2.9.11.i10a` (`.mvn/maven.config`); a 1.0.0 package does not load on i10a: rebuild and install it. Upgrade: see [docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md) and, on Windows, [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT_1.1.0.md).
+- The revision is `2.9.11.i10a` (`.mvn/maven.config`); a 1.0.0 package does not load on i10a: rebuild and install it. Upgrade: see [docs/INSTALL.md](docs/INSTALL.md), [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md) and, on Windows, [docs/WINDOWS_DEPLOYMENT_1.1.0.md](docs/WINDOWS_DEPLOYMENT.md).
 - The example Sutras of `modules/banking/examples/rachana` are written at language level 1.6 (their ViewModels are identical to the 1.2 files').
 
 ## Known issues

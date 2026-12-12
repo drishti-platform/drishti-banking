@@ -77,4 +77,4 @@ An install that has the banking module inside the one Drishti folder moves to th
 
 ## The full guides
 
-The step-by-step guide for every operating system is [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) (the Windows walkthrough is [WINDOWS_DEPLOYMENT_1.1.0.md](WINDOWS_DEPLOYMENT_1.1.0.md)); how QA tests the application is [QA_GUIDE.md](QA_GUIDE.md).
+The step-by-step guide for every operating system is [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) (the Windows walkthrough is [WINDOWS_DEPLOYMENT.md](WINDOWS_DEPLOYMENT.md)); how QA tests the application is [QA_GUIDE.md](QA_GUIDE.md).
