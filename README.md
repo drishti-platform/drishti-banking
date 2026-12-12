@@ -56,7 +56,7 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 |---|---|
 | `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
 | `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
-| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge; deleted by the i9f second cut); loaded from an install folder |
+| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge); loaded from an install folder |
 | `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
 | `config/` | the application's own config: `modules/banking.yaml`, the Risk Home roles, connector examples (and `modules/banking/tests/banking.acceptance.yaml`, the one home of the golden figures) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
@@ -83,5 +83,5 @@ python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fa
 
 ## Known gaps
 
-- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay; a module contribution point for guide-data specs is carried into i9f.
+- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay.
 - **Datamap contract links.** The framework's datamap looks for a kind's contract page in its own `docs/contracts/packs/` only, so the banking and trading-systems contract pages (now in each module's `docs/contracts/packs/`, listed in its `help.yaml`) are not linked from the datamap yet.
