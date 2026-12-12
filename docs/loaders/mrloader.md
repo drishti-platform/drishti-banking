@@ -229,4 +229,4 @@ in this folder carries a real extract, and real extracts are never committed.
 
 ## Per-type guides
 
-One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: docs/guides/loads/README.md (for this folder: trades, scenario PVs, positions, portfolios and the four CSV families).
+One page per data load type, with the daily command, a cron line and a Windows Task Scheduler recipe, late and replaced days, the checks and the reference: docs/guides/loads/README.md (for this folder: trades, scenario PVs, positions, portfolios and the four CSV families). Each risk kind's own guide (JSON Lines shape, inbox, checks, errors): [modules/banking/docs/bring-your-data](../../modules/banking/docs/bring-your-data/README.md).

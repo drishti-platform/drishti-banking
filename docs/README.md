@@ -38,8 +38,9 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | Page | What it covers |
 |---|---|
 | [trade](../modules/trading_systems/docs/bring-your-data/trade.md), [load-positions.md](loads/load-positions.md), [load-portfolio.md](loads/load-portfolio.md) | trades, positions and portfolios |
-| [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files |
-| [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV loads |
+| [Banking risk guides](../modules/banking/docs/bring-your-data/README.md) | one Bring your data guide per risk kind (the JSON Lines shape, the three ways to load it, the checks, the errors), generated from the contracts |
+| [load-scenario-pv.md](loads/load-scenario-pv.md) | the scenario present-value files: the PVF CSV converter that writes the `scenario-set`, `fx-scenario` and `scenario-pv` guides' files |
+| [load-csv-counterparty.md](loads/load-csv-counterparty.md), [load-csv-limits-and-factors.md](loads/load-csv-limits-and-factors.md), [load-csv-sensitivities-and-pnl.md](loads/load-csv-sensitivities-and-pnl.md) | the CSV converters of the counterparty, limit, factor, sensitivity, valuation and desk P&L kinds (each kind's own guide is in the list above) |
 | [mrloader.md](loaders/mrloader.md) | the market-risk loader's command line |
 
 ## Reference and design
