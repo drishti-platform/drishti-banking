@@ -3,3 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.part
+
+# local client-specific tool; never committed
+tools/loaders/mrloader/
+**/mrloader/
