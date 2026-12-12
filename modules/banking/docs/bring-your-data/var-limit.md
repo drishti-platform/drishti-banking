@@ -25,7 +25,7 @@ Your own var limit of a hierarchy node data, loaded into Drishti from a file: wh
 
 ## 1. What the data is
 
-Your VaR limits: the limit of one node of a hierarchy, in USD, one line per node and business date (1-day 99% unless the row's `HORIZON` and `CONFIDENCE` say otherwise). If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your VaR limits: the limit of one node of a hierarchy, in USD, one line per node and business date (1-day 99% unless the row's `HORIZON` and `CONFIDENCE` say otherwise). If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

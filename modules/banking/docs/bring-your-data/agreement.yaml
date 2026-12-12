@@ -17,7 +17,7 @@
 format: 1
 kind: agreement
 for: |
-  Your master agreements: the ISDA, GMRA or GMSLA under which a counterparty trades, one line each per business date, with its type, its governing law and its key elections. A netting set and a CSA name their agreement, so load agreements before them, so load agreements before them. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+  Your master agreements: the ISDA, GMRA or GMSLA under which a counterparty trades, one line each per business date, with its type, its governing law and its key elections. A netting set and a CSA name their agreement, so load agreements before them, so load agreements before them. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 screens:
   - where: "the `agreement` Sutra, from the record's page"
     see: "an ISDA, GMRA or GMSLA master agreement with its key elections"

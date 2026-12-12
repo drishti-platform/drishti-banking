@@ -25,7 +25,7 @@ Your own netting set data, loaded into Drishti from a file: what it is, the shap
 
 ## 1. What the data is
 
-Your netting sets: the trades that net on close-out under one agreement and CSA, one line each per business date, with the netted MTM, the collateral, the limit and the CVA the batch supplies, and the trades inside (`TRADES`). The exposure of a netting set is not sent: Drishti computes it from the simulated paths (exposure-path) when the page opens. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your netting sets: the trades that net on close-out under one agreement and CSA, one line each per business date, with the netted MTM, the collateral, the limit and the CVA the batch supplies, and the trades inside (`TRADES`). The exposure of a netting set is not sent: Drishti computes it from the simulated paths (exposure-path) when the page opens. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

@@ -25,7 +25,7 @@ Your own credit limit data, loaded into Drishti from a file: what it is, the sha
 
 ## 1. What the data is
 
-Your credit limits: the PFE limit of a counterparty by tenor bucket, one line each per business date, with the utilisation. A netting set names its limit. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your credit limits: the PFE limit of a counterparty by tenor bucket, one line each per business date, with the utilisation. A netting set names its limit. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

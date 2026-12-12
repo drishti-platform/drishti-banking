@@ -25,7 +25,7 @@ Your own scenario pvs of a position or trade (one pv per scenario, its currency)
 
 ## 1. What the data is
 
-Your position-level (or trade-level) scenario PVs: for each position its base PV and its PV under each historical scenario day, in its own currency, one line each per business date and scenario set. It is the form of scenario P&L a bank may send instead of a P&L vector (pnl-vector); a position is in one of the two on a date, never both. The VaR engine turns the PVs into USD P&L when the date loads (P&L(s) = PV(s) x FX(s) - PV(base) x FX(base)), so send the day's scenario set (scenario-set) and, for a currency other than USD, its scenario FX (fx-scenario) with it. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your position-level (or trade-level) scenario PVs: for each position its base PV and its PV under each historical scenario day, in its own currency, one line each per business date and scenario set. It is the form of scenario P&L a bank may send instead of a P&L vector (pnl-vector); a position is in one of the two on a date, never both. The VaR engine turns the PVs into USD P&L when the date loads (P&L(s) = PV(s) x FX(s) - PV(base) x FX(base)), so send the day's scenario set (scenario-set) and, for a currency other than USD, its scenario FX (fx-scenario) with it. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

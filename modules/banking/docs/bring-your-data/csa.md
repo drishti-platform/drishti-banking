@@ -25,7 +25,7 @@ Your own credit support annex data, loaded into Drishti from a file: what it is,
 
 ## 1. What the data is
 
-Your credit support annexes: the collateral terms of an agreement, one line each per business date, with thresholds, minimum transfer amounts, eligible collateral and haircuts. Collateral balances name their CSA. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your credit support annexes: the collateral terms of an agreement, one line each per business date, with thresholds, minimum transfer amounts, eligible collateral and haircuts. Collateral balances name their CSA. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

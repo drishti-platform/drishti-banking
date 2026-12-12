@@ -20,6 +20,8 @@ sections:
   - title: Trading and bank data
     file: ../guides/BANK_DATA_GUIDE.md
     pack: trading        # the pack a page is about: the data map's guide link and the page's Admin switch
+  - title: 'Bring your extract: from a CSV to the JSON Lines kinds'
+    file: ../guides/BRING_YOUR_EXTRACT.md
   - title: 'Market risk: the VaR guide'
     file: ../guides/VAR_GUIDE.md
     engine: var          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out

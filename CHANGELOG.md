@@ -7,6 +7,7 @@
 
 ## Unreleased (i10b)
 
+- **Docs: Bring your extract, a neutral guide from a CSV to the JSON Lines kinds.** `modules/banking/guides/BRING_YOUR_EXTRACT.md` (Help page of the module): the mapping table, the type rules, a standard-library converter and the check-then-load steps, with made-up column names only. Linked from `BANK_DATA_GUIDE.md` and from every kind's page that says the extract is converted by your own loader (hand files and pages, and the pack READMEs that carry the sentence).
 - **`tools/bench/schemas/trades.schema.json`: the trades of the pivot benchmark are Banking's.** The framework's benchmark generator is neutral now (`tools/bench/schemagen.py`, workplan schema); this schema (`bench_trade`, 40 columns, the views V1 to V5 and the rollup) makes the same rows the framework's `trade_row` made before, byte for byte (`tools/bench/test_trades_schema.py`, needs `DRISHTI_FRAMEWORK`). Use it with `pivot_bench.py --schema trades` and `DRISHTI_APP_HOME` at this folder.
 
 ## 1.1.0 (2026-12-11; for Drishti framework i10a, `v2.9.11.i_10a`; Drishti Risk 0.2.5, Rūpaka 0.9.0)

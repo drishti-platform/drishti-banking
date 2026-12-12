@@ -17,7 +17,7 @@
 
 This guide is everything about the data a bank brings to Drishti and what the banking, trading and market-data modules do with it.
 Every figure in it is made up; your files stay on your machine and are never committed. How a bank's own extracts are turned into
-the contract kinds is the bank's own loader, not shipped here; the kinds themselves are in [the banking data model](#the-banking-data-model)
+the contract kinds is the bank's own loader, not shipped here ([Bring your extract](BRING_YOUR_EXTRACT.md) says what it has to do); the kinds themselves are in [the banking data model](#the-banking-data-model)
 and each kind's page under `modules/banking/docs/bring-your-data/`.
 
 **Contents**
