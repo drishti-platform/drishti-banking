@@ -17,7 +17,7 @@
 format: 1
 kind: position-sensitivity
 for: |
-  Your position sensitivities: the first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as your pricing or risk system computes them after the close (rate, inflation and credit-spread per basis point, spot and price deltas per one per cent, vegas per volatility point). The FRTB and SIMM views read them through the risk-factor dictionary, so load that first. If your extract is CSV, the [sensitivities, valuations and desk P&L CSV load](../../../../docs/loads/load-csv-sensitivities-and-pnl.md) converts it to this JSON Lines shape first.
+  Your position sensitivities: the first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as your pricing or risk system computes them after the close (rate, inflation and credit-spread per basis point, spot and price deltas per one per cent, vegas per volatility point). The FRTB and SIMM views read them through the risk-factor dictionary, so load that first. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
 screens:
   - where: "`MRSK` (the pack's overview)"
     see: "this kind among the pack's kinds, with how many rows each holds and an example of each"

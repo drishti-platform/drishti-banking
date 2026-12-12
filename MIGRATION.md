@@ -70,14 +70,14 @@ The built lake's table checksums (G-data's second half) are compared in package 
 | `config/distributions/drishti.risk.yaml` | `distribution/drishti.risk.yaml` |
 | `config/modules/banking.yaml`, `config/homes/core/risk-controller.*`, `config/connectors.examples/*/risk-store.yaml` | same |
 | `config/ui-kit/fragments/risk-links.*` | `modules/banking/ui-kit/fragments/` (packed in the package; the framework reads a module's `ui-kit/` through its module-resources resolver) |
-| `tools/packgen/{banking,var,ccr,sensitivity,trades}`, `tools/pvgen`, `tools/samplegen`, `tools/ccr`, `tools/loaders/mrloader` | same |
+| `tools/packgen/{banking,var,ccr,sensitivity,trades}`, `tools/pvgen`, `tools/samplegen`, `tools/ccr` | same |
 | `tools/bench/{trades,var_bench,vargen,test_bench_trades}.py`, `tools/docs/{shots/_risk,_var,var,varskip; trading_products}.py`, `tools/testdata/edited/trade-*` | same |
 | `testing/drishti-modules-it` (pom, shapes, harness: PackagedServer, SideBySide, BehaviourDiff, RouteShapes, BootedPackages, ExposureHomesSideBySide; tests tagged banking or trading-systems) | `tests/it/` |
 | `testing/connectors/{var-*,mr-cube-off,exposure-*,hierarchy-column-missing,recent-store-api,trading-sutra-next-equivalence}` | `testing/connectors/` |
 | `kernel/drishti-server` tests tagged banking or trading-systems | `tests/server/`; the tagged tests of other framework projects (`kernel/*`, `plugins`, `compute`, `deploy`) under `tests/server/other/<framework path>` |
 | `drishti-console/tests` tagged files, risk helpers, snapshots, answers, contracts, shadow sutras | `tests/console/` |
 | `tools/**` tests tagged banking or trading-systems | `tests/tools/` |
-| `docs/contracts/{FRTB,SIMM}.md`, `packs/{counterparty-risk,market-risk,trading}.md`; `docs/guides/loads/load-{csv-counterparty,csv-limits-and-factors,csv-sensitivities-and-pnl,portfolio,positions,scenario-pv,trade}`; `docs/loaders/mrloader`; the risk, trading, CCR, FRTB, SIMM, VaR lens mock-ups; var-playground, stress-window, ro1-var-change mock-ups; the `DRISHTI_RISK_DESIGN`, `COUNTERPARTY_ENGINES` plans and the contract plans; `docs/knowledge/risk.md`; tutorial 23 and its desk, trade and counterparty data | `docs/...` (load pages in `docs/loads/`) |
+| `docs/contracts/{FRTB,SIMM}.md`, `packs/{counterparty-risk,market-risk,trading}.md`; the risk, trading, CCR, FRTB, SIMM, VaR lens mock-ups; var-playground, stress-window, ro1-var-change mock-ups; the `DRISHTI_RISK_DESIGN`, `COUNTERPARTY_ENGINES` plans and the contract plans; `docs/knowledge/risk.md`; tutorial 23 and its desk, trade and counterparty data | `docs/...`  |
 
 History kept for everything except the three test-data folders (one import commit). Not copied: the six guides and Help live in `modules/banking/guides` and
 `modules/banking/docs` (they moved with the module).

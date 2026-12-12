@@ -59,7 +59,7 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge); loaded from an install folder |
 | `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
-| `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), `loaders/mrloader`, bench and doc-shot helpers |
+| `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), bench and doc-shot helpers |
 | `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
 | `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
 | `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |

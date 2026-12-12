@@ -17,7 +17,7 @@
 format: 1
 kind: trade-valuation
 for: |
-  Your trade valuations: each trade's valuation from your risk engine, for every source system (MTM, one-day P&L, DV01), with what it values (source system, portfolio, desk, product), one line per trade and business date. Drishti shows what you supply; it never prices a trade. If your extract is CSV, the [sensitivities, valuations and desk P&L CSV load](../../../../docs/loads/load-csv-sensitivities-and-pnl.md) converts it to this JSON Lines shape first.
+  Your trade valuations: each trade's valuation from your risk engine, for every source system (MTM, one-day P&L, DV01), with what it values (source system, portfolio, desk, product), one line per trade and business date. Drishti shows what you supply; it never prices a trade. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
 screens:
   - where: "the `trade-valuation` Sutra, from the record's page"
     see: "a trade's valuation from the risk engine: MTM, one-day P&L and DV01, with source system, portfolio, desk and product"
