@@ -17,6 +17,10 @@
 
 # Bring your data: ISDA SIMM initial margin (`simm`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › ISDA SIMM initial margin
+
+Previous: [ISDA SIMM parameter files](simm-parameters.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own isda simm initial margin data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SIMM` · kind `simm` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -223,3 +227,5 @@ schtasks /Create /F /TN "Drishti load simm" /SC WEEKLY /D MON,TUE,WED,THU,FRI /S
 | Upload refuses: required fields missing | a line lacks `CALC_ID`, `TOTAL`, `POSTED`, `RECEIVED`, `VERSION`, `RISK_CLASSES`, `NETTING_SET`, `COUNTERPARTY` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [ISDA SIMM parameter files](simm-parameters.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)

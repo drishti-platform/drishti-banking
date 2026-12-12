@@ -17,6 +17,10 @@
 
 # Bring your data: CVA / XVA (`cva`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › CVA / XVA
+
+Previous: [Credit support annex](csa.md) · Next: [Exposure path (a trade's MtM on every path at a grid date)](exposure-path.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own cva / xva data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `CVA` · kind `cva` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -226,3 +230,5 @@ schtasks /Create /F /TN "Drishti load cva" /SC WEEKLY /D MON,TUE,WED,THU,FRI /ST
 | Upload refuses: required fields missing | a line lacks `RESULT_ID`, `CVA`, `DVA`, `FVA`, `KVA`, `CS01`, `COMPONENTS`, `SENSITIVITIES`, `NETTING_SET` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Credit support annex](csa.md) · Next: [Exposure path (a trade's MtM on every path at a grid date)](exposure-path.md) · [All kinds of the pack](pack-counterparty-risk.md)

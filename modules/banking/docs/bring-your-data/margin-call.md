@@ -17,6 +17,10 @@
 
 # Bring your data: Margin call (`margin-call`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Margin call
+
+Previous: [Exposure path (a trade's MtM on every path at a grid date)](exposure-path.md) · Next: [Netting set](netting-set.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own margin call data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `MC` · kind `margin-call` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -249,3 +253,5 @@ schtasks /Create /F /TN "Drishti load margin-call" /SC WEEKLY /D MON,TUE,WED,THU
 | Upload refuses: required fields missing | a line lacks `CALL_ID`, `CALL_DATE`, `MARGIN_TYPE`, `DIRECTION`, `AMOUNT`, `STATUS`, `DISPUTE_AMOUNT`, `EVENTS`, `NETTING_SET`, `CSA`, `CURRENCY` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Exposure path (a trade's MtM on every path at a grid date)](exposure-path.md) · Next: [Netting set](netting-set.md) · [All kinds of the pack](pack-counterparty-risk.md)

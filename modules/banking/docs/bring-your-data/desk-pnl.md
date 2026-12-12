@@ -17,6 +17,10 @@
 
 # Bring your data: Desk P&L: actual and hypothetical (daily) (`desk-pnl`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Desk P&L: actual and hypothetical (daily)
+
+Previous: none (first kind of the pack) · Next: [FRTB sensitivities](frtb-sensitivity.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own desk p&l: actual and hypothetical (daily) data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `DPNL` · kind `desk-pnl` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -222,3 +226,5 @@ schtasks /Create /F /TN "Drishti load desk-pnl" /SC WEEKLY /D MON,TUE,WED,THU,FR
 | Upload refuses: required fields missing | a line lacks `DESK_PNL_ID`, `BUSINESS_DATE`, `DESK_ID`, `ACTUAL_PNL`, `HYPOTHETICAL_PNL`, `CURRENCY`, `SOURCE`, `AS_OF` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: none (first kind of the pack) · Next: [FRTB sensitivities](frtb-sensitivity.md) · [All kinds of the pack](pack-market-risk.md)

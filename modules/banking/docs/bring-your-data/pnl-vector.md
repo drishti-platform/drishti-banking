@@ -17,6 +17,10 @@
 
 # Bring your data: P&L vector (one P&L per scenario) (`pnl-vector`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › P&L vector (one P&L per scenario)
+
+Previous: [Long-history P&L of a hierarchy node (stress window selection)](pnl-history.md) · Next: [Position sensitivities](position-sensitivity.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own p&l vector (one p&l per scenario) data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `PNLV` · kind `pnl-vector` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -296,3 +300,5 @@ Load the date's `scenario-set` first; each file replaces its date whole.
 | Upload refuses: required fields missing | a line lacks `VALUE_TYPE`, `GRAIN`, `CURRENCY`, `SOURCE_SYSTEM`, `VECTOR_ID`, `INSTRUMENT`, `BUSINESS_DATE`, `SCENARIO_SET_ID`, `TRADE_STATUS`, `MATURITY_DATE`, `LEGAL_ENTITY`, `DIVISION`, `DESK`, `TT_BOOK`, `PORTFOLIO`, `PRODUCT_GROUP`, `PRODUCT_TYPE`, `DIRECTION`, `QUANTITY`, `PV`, `PNL`, `STATUS`, `PRICER`, `MODEL_VERSION`, `COMPUTED_AT`, `BATCH_ID`, `RESTATEMENT` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Long-history P&L of a hierarchy node (stress window selection)](pnl-history.md) · Next: [Position sensitivities](position-sensitivity.md) · [All kinds of the pack](pack-market-risk.md)

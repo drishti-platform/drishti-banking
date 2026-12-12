@@ -17,6 +17,10 @@
 
 # Bring your data: Scenario PVs of a position or trade (one PV per scenario, its currency) (`scenario-pv`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Scenario PVs of a position or trade (one PV per scenario, its currency)
+
+Previous: [Risk factor dictionary](risk-factor.md) · Next: [Scenario set](scenario-set.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own scenario pvs of a position or trade (one pv per scenario, its currency) data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SPV` · kind `scenario-pv` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -338,3 +342,5 @@ Order matters for a day that is loaded in pieces: the date's `scenario-set` firs
 | the VaR page shows nothing for the date | the date has no scenario set, or no FX for a currency other than USD, or the connectors read another lake | load `scenario-set` (and `fx-scenario`) for the date; point `config/connectors/risk-store.yaml` at the lake |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Risk factor dictionary](risk-factor.md) · Next: [Scenario set](scenario-set.md) · [All kinds of the pack](pack-market-risk.md)

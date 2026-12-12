@@ -17,6 +17,10 @@
 
 # Bring your data: Netting set (`netting-set`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Netting set
+
+Previous: [Margin call](margin-call.md) · Next: [SA-CCR exposure](sa-ccr.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own netting set data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `NSET` · kind `netting-set` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -258,3 +262,5 @@ schtasks /Create /F /TN "Drishti load netting-set" /SC WEEKLY /D MON,TUE,WED,THU
 | Upload refuses: required fields missing | a line lacks `NETTING_SET_ID`, `COUNTERPARTY`, `AGREEMENT`, `LEGAL_ENTITY`, `NETTING_ENFORCEABLE` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Margin call](margin-call.md) · Next: [SA-CCR exposure](sa-ccr.md) · [All kinds of the pack](pack-counterparty-risk.md)

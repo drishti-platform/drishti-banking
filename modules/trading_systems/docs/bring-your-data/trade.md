@@ -17,6 +17,10 @@
 
 # Bring your data: Trade (`trade`)
 
+[Index](README.md) › [Trading](pack-trading.md) › Trade
+
+Previous: none (first kind of the pack) · Next: none (last kind of the pack) · [All kinds of the pack](pack-trading.md)
+
 Your own trade data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `TRD` · kind `trade` · pack `trading` · module `trading_systems`.
 
 ## 1. What the data is
@@ -335,3 +339,5 @@ A system's files that are ready in one inbox cycle (`endur-part1-2026-11-27.json
 | 404 *no source holds trade/ID ... for DATE* | the id is not in that date's file | ask for the date that has it; send full dates |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: none (first kind of the pack) · Next: none (last kind of the pack) · [All kinds of the pack](pack-trading.md)

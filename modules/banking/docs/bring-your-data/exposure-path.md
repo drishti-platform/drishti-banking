@@ -17,6 +17,10 @@
 
 # Bring your data: Exposure path (a trade's MtM on every path at a grid date) (`exposure-path`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Exposure path (a trade's MtM on every path at a grid date)
+
+Previous: [CVA / XVA](cva.md) · Next: [Margin call](margin-call.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own exposure path (a trade's mtm on every path at a grid date) data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `XPATH` · kind `exposure-path` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -263,3 +267,5 @@ schtasks /Create /F /TN "Drishti load exposure-path" /SC WEEKLY /D MON,TUE,WED,T
 | Upload refuses: required fields missing | a line lacks `PATH_ROW_ID`, `BUSINESS_DATE`, `RUN_ID`, `TRADE_ID`, `SOURCE_SYSTEM`, `NETTING_SET`, `COUNTERPARTY`, `LEGAL_ENTITY`, `DESK`, `TT_BOOK`, `ASSET_CLASS`, `PRODUCT`, `NOTIONAL`, `MATURITY_DATE`, `GRID_INDEX`, `GRID_DATE`, `MTM`, `STATUS`, `PRICER`, `BATCH_ID` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [CVA / XVA](cva.md) · Next: [Margin call](margin-call.md) · [All kinds of the pack](pack-counterparty-risk.md)

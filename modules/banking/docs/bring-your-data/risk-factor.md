@@ -17,6 +17,10 @@
 
 # Bring your data: Risk factor dictionary (`risk-factor`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Risk factor dictionary
+
+Previous: [Position sensitivities](position-sensitivity.md) · Next: [Scenario PVs of a position or trade (one PV per scenario, its currency)](scenario-pv.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own risk factor dictionary data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `RFAC` · kind `risk-factor` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -237,3 +241,5 @@ Send it when it changes, before the first business date a new factor or mapping 
 | Upload refuses: required fields missing | a line lacks `RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `SIMM_RISK_CLASS`, `SIMM_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Position sensitivities](position-sensitivity.md) · Next: [Scenario PVs of a position or trade (one PV per scenario, its currency)](scenario-pv.md) · [All kinds of the pack](pack-market-risk.md)

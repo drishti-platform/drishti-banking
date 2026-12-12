@@ -17,6 +17,10 @@
 
 # Bring your data: ISDA SIMM parameter files (`simm-parameters`)
 
+[Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › ISDA SIMM parameter files
+
+Previous: [SA-CCR exposure](sa-ccr.md) · Next: [ISDA SIMM initial margin](simm.md) · [All kinds of the pack](pack-counterparty-risk.md)
+
 Your own isda simm parameter files data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SIMMP` · kind `simm-parameters` · pack `counterparty-risk` · module `banking`.
 
 ## 1. What the data is
@@ -212,3 +216,5 @@ Load a new version before its effective date; it is not a daily file. The versio
 | Upload refuses: required fields missing | a line lacks `VERSION`, `TEXT` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [SA-CCR exposure](sa-ccr.md) · Next: [ISDA SIMM initial margin](simm.md) · [All kinds of the pack](pack-counterparty-risk.md)

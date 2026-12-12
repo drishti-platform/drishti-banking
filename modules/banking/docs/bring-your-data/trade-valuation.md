@@ -17,6 +17,10 @@
 
 # Bring your data: Trade valuation (`trade-valuation`)
 
+[Index](README.md) › [Market risk](pack-market-risk.md) › Trade valuation
+
+Previous: [Stress scenario](stress-scenario.md) · Next: [VaR limit of a hierarchy node](var-limit.md) · [All kinds of the pack](pack-market-risk.md)
+
 Your own trade valuation data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `TVAL` · kind `trade-valuation` · pack `market-risk` · module `banking`.
 
 ## 1. What the data is
@@ -256,3 +260,5 @@ schtasks /Create /F /TN "Drishti load trade-valuation" /SC WEEKLY /D MON,TUE,WED
 | Upload refuses: required fields missing | a line lacks `VALUATION_ID`, `TRADE_ID`, `SOURCE_SYSTEM`, `PRODUCT_TYPE`, `PRODUCT_GROUP`, `PORTFOLIO`, `DESK`, `COUNTERPARTY`, `BUY_SELL_CODE`, `TRADE_STATUS`, `CURRENCY`, `NOTIONAL`, `MTM`, `MTM_CURRENCY`, `TRADE_DATE`, `MATURITY_DATE`, `VALUATION_DATE` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
+
+Previous: [Stress scenario](stress-scenario.md) · Next: [VaR limit of a hierarchy node](var-limit.md) · [All kinds of the pack](pack-market-risk.md)
