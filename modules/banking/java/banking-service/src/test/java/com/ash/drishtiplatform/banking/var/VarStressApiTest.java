@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.within;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import com.ash.drishtiplatform.framework.server.security.TokenVerifier;

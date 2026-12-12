@@ -16,9 +16,9 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.banking.compute.var.Backtest;
+import com.ash.drishtiplatform.risk.market.calc.Backtest;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
 import java.time.Instant;
 import java.time.LocalDate;
