@@ -19,9 +19,9 @@ import com.ash.drishtiplatform.tools.xlsx.Formulas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.banking.compute.var.ParametricVar;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
-import com.ash.drishtiplatform.banking.compute.var.VarMath;
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import com.ash.drishtiplatform.framework.server.playground.LibreOfficeRecalc;
 import java.io.ByteArrayOutputStream;
 import java.nio.file.Path;

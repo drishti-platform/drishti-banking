@@ -72,7 +72,7 @@ public record RegulatoryProperties(String fiscalYearEnd, String pnlKind, Backtes
          * market-risk engine's backtest, whatever the window; 250 days or more, the configured counts.
          */
         public String zone(int exceptions, int days) {
-            return days < 250 ? com.ash.drishtiplatform.banking.compute.var.Backtest.light(exceptions, days) : zone(exceptions);
+            return days < 250 ? com.ash.drishtiplatform.risk.market.calc.Backtest.light(exceptions, days) : zone(exceptions);
         }
 
         /** The capital multiplier of a count (the table's last value for that many or more). */

@@ -19,7 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ash.drishtiplatform.banking.compute.var.ParametricVar;
-import com.ash.drishtiplatform.banking.compute.var.VarCalc;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
 import java.util.ArrayList;
 import java.util.List;

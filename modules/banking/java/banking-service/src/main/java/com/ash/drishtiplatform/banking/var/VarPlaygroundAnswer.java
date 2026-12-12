@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.banking.compute.var.VarLens;
-import com.ash.drishtiplatform.banking.compute.var.VarMath;
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;

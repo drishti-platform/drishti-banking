@@ -15,6 +15,8 @@
  */
 package com.ash.drishtiplatform.banking.compute.var;
 
+import com.ash.drishtiplatform.risk.market.calc.VarMath;
+import com.ash.drishtiplatform.risk.market.calc.VarCalc;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 

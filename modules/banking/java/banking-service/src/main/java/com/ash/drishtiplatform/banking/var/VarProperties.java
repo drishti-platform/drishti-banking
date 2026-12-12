@@ -544,12 +544,12 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         return List.copyOf(c);
     }
 
-    public com.ash.drishtiplatform.banking.compute.var.VarMath.RankRule rule() {
-        return rankRule.startsWith("interp") ? com.ash.drishtiplatform.banking.compute.var.VarMath.RankRule.INTERPOLATED
-                : com.ash.drishtiplatform.banking.compute.var.VarMath.RankRule.KTH_WORST;
+    public com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule rule() {
+        return rankRule.startsWith("interp") ? com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.INTERPOLATED
+                : com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.KTH_WORST;
     }
 
-    public com.ash.drishtiplatform.banking.compute.var.VarCalc calc() {
-        return new com.ash.drishtiplatform.banking.compute.var.VarCalc(confidence, esConfidence, rule(), componentWindow, componentScaleToVar);
+    public com.ash.drishtiplatform.risk.market.calc.VarCalc calc() {
+        return new com.ash.drishtiplatform.risk.market.calc.VarCalc(confidence, esConfidence, rule(), componentWindow, componentScaleToVar);
     }
 }
