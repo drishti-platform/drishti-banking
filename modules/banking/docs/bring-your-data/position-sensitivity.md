@@ -25,7 +25,7 @@ Your own position sensitivities data, loaded into Drishti from a file: what it i
 
 ## 1. What the data is
 
-Your position sensitivities: the first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as your pricing or risk system computes them after the close (rate, inflation and credit-spread per basis point, spot and price deltas per one per cent, vegas per volatility point). The FRTB and SIMM views read them through the risk-factor dictionary, so load that first. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your position sensitivities: the first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as your pricing or risk system computes them after the close (rate, inflation and credit-spread per basis point, spot and price deltas per one per cent, vegas per volatility point). The FRTB and SIMM views read them through the risk-factor dictionary, so load that first. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

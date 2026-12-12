@@ -17,7 +17,7 @@
 format: 1
 kind: risk-factor
 for: |
-  Your risk-factor dictionary: every risk factor your sensitivities use, named by the factor naming standard, with its parts, its FRTB standardised mapping (risk class and bucket), its ISDA SIMM mapping, its liquidity horizon and its source names. It is a slowly changing table: a change takes effect from its `VALID_FROM`. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+  Your risk-factor dictionary: every risk factor your sensitivities use, named by the factor naming standard, with its parts, its FRTB standardised mapping (risk class and bucket), its ISDA SIMM mapping, its liquidity horizon and its source names. It is a slowly changing table: a change takes effect from its `VALID_FROM`. If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 screens:
   - where: "`MRSK` (the pack's overview)"
     see: "this kind among the pack's kinds, with how many rows each holds and an example of each"

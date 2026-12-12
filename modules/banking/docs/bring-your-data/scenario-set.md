@@ -25,7 +25,7 @@ Your own scenario set data, loaded into Drishti from a file: what it is, the sha
 
 ## 1. What the data is
 
-Your scenario sets: the historical scenario days of a business date, oldest first (`SCENARIO_DATES`), one line per set and date. Index i of every P&L vector, scenario-PV vector and FX scenario of the date is day i of this list. A date has one normal set and may have one stress set (`SET_TYPE` STRESS, for stressed VaR). If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped).
+Your scenario sets: the historical scenario days of a business date, oldest first (`SCENARIO_DATES`), one line per set and date. Index i of every P&L vector, scenario-PV vector and FX scenario of the date is day i of this list. A date has one normal set and may have one stress set (`SET_TYPE` STRESS, for stressed VaR). If your extract is CSV, convert it to this JSON Lines shape first (your own loader; none is shipped: [Bring your extract](../../guides/BRING_YOUR_EXTRACT.md)).
 
 | | |
 |---|---|

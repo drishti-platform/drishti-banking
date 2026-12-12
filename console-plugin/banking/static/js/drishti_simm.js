@@ -22,7 +22,7 @@
    <drishti-grid> in the terminal layout (drishti-risk's preset). */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = window.Drishti.elements.values;                                       // numbers by the server's rules (drishti-core)
   var R = window.Drishti.elements.risk;                                       // the grid preset (drishti-risk)
   var root = document.querySelector("[data-simm]");
   if (!root || !R) { return; }

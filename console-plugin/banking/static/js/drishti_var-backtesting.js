@@ -23,7 +23,7 @@
   const root = document.querySelector("[data-backtesting]");
   if (!root) { return; }
   const R = window.Drishti.elements.risk;
-  const core = window.Drishti.elements.core;
+  const core = Object.assign({}, window.Drishti.elements.kernel, window.Drishti.elements.values, window.Drishti.elements.visual, window.Drishti.elements.keys, window.Drishti.elements.resize, window.Drishti.elements.app);
   const $ = (s) => root.querySelector(s);
   let scope = root.dataset.scope || "BANK";
   let q = 0;

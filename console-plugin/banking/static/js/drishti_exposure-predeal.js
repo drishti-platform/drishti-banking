@@ -27,7 +27,7 @@
   "use strict";
   var root = document.querySelector("[data-predeal]");
   if (!root || !window.Drishti.elements.risk) return;
-  var R = window.Drishti.elements.risk, I = window.Drishti.elements.inputs;
+  var R = window.Drishti.elements.risk, I = window.Drishti.elements.inputs_forms;
   var $ = function (s) { return root.querySelector(s); };
   var asOf = root.dataset.asof || "";
   var money = R.riskMoney, signed = R.riskSigned, pct = R.riskPct;
@@ -183,7 +183,7 @@
     $("[data-pd-word]").textContent = a.command || "PREDEAL";
     history.replaceState(null, "", drishti_url("/predeal?command=" + encodeURIComponent(a.command || "") + (asOf ? "&asOf=" + encodeURIComponent(asOf) : "")));
     $("[data-pd-source]").textContent = [a.businessDate ? "business date " + a.businessDate : "", a.runId ? "run " + a.runId : "",
-      a.confidence ? "PFE " + pct(a.confidence).replace(".0%", "%") : "", a.checkId ? a.checkId + " (audited)" : "", secs ? window.Drishti.elements.core.formatNumber(secs, { maxDecimals: 1 }) + " s" : ""]
+      a.confidence ? "PFE " + pct(a.confidence).replace(".0%", "%") : "", a.checkId ? a.checkId + " (audited)" : "", secs ? window.Drishti.elements.values.formatNumber(secs, { maxDecimals: 1 }) + " s" : ""]
       .filter(Boolean).join(" · ");
     $("[data-pd-verdict-card]").hidden = false;
     $("[data-pd-verdict-title]").textContent = (a.label || a.counterparty || "") + " · verdict";
