@@ -122,6 +122,14 @@ class HomesSideBySideTest {
                 }
             }
         }
+        if (path.equals("engine")) {                              // the engine's homes load after its day: wait (bounded) until each Home's KPIs have rows
+            long end = System.currentTimeMillis() + 120_000;
+            for (String h : HOMES) {
+                while (System.currentTimeMillis() < end && !hasRows(server, "/api/v1/homes/" + h + "/tables/home_kpis")) {
+                    Thread.sleep(2000);
+                }
+            }
+        }
         Map<String, JsonNode> out = new java.util.LinkedHashMap<>();
         for (String h : HOMES) {
             for (String t : TABLES) {
@@ -141,5 +149,14 @@ class HomesSideBySideTest {
             }
         }
         return out;
+    }
+
+    /** Whether the table answers with at least one row (a refusal or an empty table is not ready yet). */
+    private static boolean hasRows(PackagedServer server, String path) throws IOException, InterruptedException {
+        try {
+            return server.get(path).path("rows").size() > 0;
+        } catch (IllegalStateException e) {
+            return false;
+        }
     }
 }
