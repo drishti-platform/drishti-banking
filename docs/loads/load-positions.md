@@ -21,7 +21,7 @@
 |---|---|---|
 | the PVF extract's `pos_YYYYMMDD.csv` (one row per position: portfolio, currency, trade, amount) | joined into the position's scenario-PV record (`risk/scenario-pv`, grain `POSITION`) | the PVF day, below |
 | position-level PVs from another system, already `risk/scenario-pv` rows | the rows themselves (`GRAIN: POSITION`, a `POSITION_ID`, placed by its book) | the inbox, as [load-scenario-pv](load-scenario-pv.md) |
-| positions you want derived from trades | derived by the VaR engine when a date loads (the `position` kind, `POS`), never stored | [trades](load-trade.md) |
+| positions you want derived from trades | derived by the VaR engine when a date loads (the `position` kind, `POS`), never stored | [trades](../../modules/trading_systems/docs/bring-your-data/trade.md) |
 
 Position **sensitivities** (delta, vega per risk factor) are a separate CSV kind: [sensitivities, valuations and desk P&L](load-csv-sensitivities-and-pnl.md).
 

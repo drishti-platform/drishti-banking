@@ -53,7 +53,7 @@ SHELL=/bin/bash
 5 20 * * 1-5 cd /opt/drishti && python3.13 tools/loaders/mrloader/csv_load.py --kind book --source pvf --csv /data/pvf/portfolio_d2.csv --date $(date +\%F) --load --lake demo --server http://localhost:18480 >> <log file> 2>&1
 ```
 
-Windows (the script computes the date; register it as on [the trade page](load-trade.md#schedule-it)):
+Windows (the script computes the date; register it as on [the trade page](../../modules/trading_systems/docs/bring-your-data/trade.md#6-the-daily-routine)):
 
 ```powershell
 # C:\drishti\jobs\load-book.ps1
