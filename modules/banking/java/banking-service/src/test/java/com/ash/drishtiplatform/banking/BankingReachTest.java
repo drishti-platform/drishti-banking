@@ -57,10 +57,13 @@ class BankingReachTest {
                         while (m.find()) {
                             String pkg = "com.ash.drishtiplatform." + m.group(1);
                             // the kernel API (drishti-kernel-api and drishti-api: ModuleClassLoader.KERNEL_API) is every module's to use, banking's own
-                            // packages are its own, and the libraries of the platform's other repositories (tools, rachana, lake) are not kernel internals
+                            // packages are its own, and the libraries of the platform's other repositories (tools, rachana, lake) are not kernel internals;
+                            // neither is the calculation API of Drishti Risk's risk-market library (VarMath, VarCalc, Backtest): banking uses it as a
+                            // library, exact-pinned and carried in its .dmod (apps may use Drishti artifacts), named here so no other risk package slips in
                             if (!pkg.equals("com.ash.drishtiplatform.api") && !pkg.startsWith("com.ash.drishtiplatform.api.")
                                     && !pkg.startsWith("com.ash.drishtiplatform.banking") && !pkg.startsWith("com.ash.drishtiplatform.tools.")
-                                    && !pkg.startsWith("com.ash.drishtiplatform.rachana.") && !pkg.startsWith("com.ash.drishtiplatform.lake.")) {
+                                    && !pkg.startsWith("com.ash.drishtiplatform.rachana.") && !pkg.startsWith("com.ash.drishtiplatform.lake.")
+                                    && !pkg.equals("com.ash.drishtiplatform.risk.market.calc")) {
                                 reached.add(pkg);
                             }
                         }
