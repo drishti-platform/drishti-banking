@@ -99,6 +99,20 @@ class VarEngineInconsistentDateTest {
     }
 
     @Test
+    void aRequestThatNamesNoDateIsTheNewestDateOnTheEnginePathNotARefusal() {
+        VarService svc = mock(VarService.class);
+        VarEnginePath path = mock(VarEnginePath.class);
+        Principal p = mock(Principal.class);
+        when(path.engine(null)).thenReturn(true);
+        when(svc.date(null)).thenReturn(held(BEFORE, List.of()));
+        when(path.headline(p, "BANK", BEFORE, null, (String) null)).thenReturn(new java.util.LinkedHashMap<>(Map.of("var", 167372692.0)));
+        for (AsOf none : new AsOf[] {null, AsOf.LATEST}) {
+            Map<String, Object> a = controller(svc, path).headline("BANK", null, null, null, null, null, null, null, null, none, false, false, null, false, p);
+            assertThat(a.get("var")).as("doctor --acceptance asks for no date").isEqualTo(167372692.0);
+        }
+    }
+
+    @Test
     void aDateTheHostCannotAnswerFromAnotherStaysRefused() {
         VarService svc = mock(VarService.class);
         VarEnginePath path = mock(VarEnginePath.class);

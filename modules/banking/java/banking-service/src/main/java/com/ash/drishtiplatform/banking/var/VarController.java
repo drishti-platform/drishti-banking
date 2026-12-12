@@ -115,6 +115,18 @@ public class VarController {
         return asOf == null || asOf.isLatest() ? null : asOf.businessDate();
     }
 
+    /**
+     * A request that names no date, on the engine path: the engine answers one date and refuses none, so the date is the newest the VaR data
+     * holds now (the host's own default, moving back at once when a date is deleted), as before i10b. The in-tree route reads none itself.
+     */
+    private AsOf engineDate(AsOf asOf, String route) {
+        if (!enginePath.engine(route) || asOf != null && !asOf.isLatest()) {
+            return asOf;
+        }
+        LocalDate newest = svc.date(null).date();
+        return new AsOf(newest, asOf == null ? null : asOf.knownAt(), false);   // named now: not "the latest" again
+    }
+
     private static String scope(String scope) {
         if (scope == null || scope.isBlank()) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "give a scope: scope=BANK, DESK:RATES, POS:<id>, TRD:<id>, PORT:<id> ...");
@@ -199,7 +211,8 @@ public class VarController {
      * has that field (the headline); the other routes answer the earlier date silently, as in-tree. The same date, an in-tree route or no date
      * keeps the refusal. A host-scoped refusal inside a route (VarEngineHeadline.hostScoped) takes this same way.
      */
-    private <T> T onHostDate(AsOf asOf, String route, java.util.function.Function<AsOf, T> answer, boolean warn) {
+    private <T> T onHostDate(AsOf given, String route, java.util.function.Function<AsOf, T> answer, boolean warn) {
+        AsOf asOf = engineDate(given, route);
         try {
             return answer.apply(asOf);
         } catch (DrishtiException e) {
@@ -926,7 +939,9 @@ public class VarController {
         Object c = body.get("ccy") != null ? body.get("ccy") : ccy;
         com.ash.drishtiplatform.risk.market.calc.VarLens l = lens(str(body.get("horizon")), str(body.get("method")), num(body.get("confidence")),
                 num(body.get("esConfidence")), str(body.get("set")));
-        boolean engine = enginePath.engine(route != null ? route : str(body.get("path")));   // R2 (6.6 (6)): the figures from the engine
+        String capRoute = route != null ? route : str(body.get("path"));
+        boolean engine = enginePath.engine(capRoute);                   // R2 (6.6 (6)): the figures from the engine
+        asOf = engineDate(asOf, capRoute);
         return captures.capture(p, scope((String) body.get("scope")), date(asOf), body.get("note") == null ? null : String.valueOf(body.get("note")),
                 c == null ? null : String.valueOf(c), l, engine ? captureEngine() : null);
     }
