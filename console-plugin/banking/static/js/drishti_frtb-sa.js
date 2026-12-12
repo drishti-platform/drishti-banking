@@ -21,7 +21,7 @@
    Elements: every table a <drishti-grid> in the terminal layout (drishti-risk's preset), the stack a drishti-chart bar chart. */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = window.Drishti.elements.values;                                       // numbers by the server's rules (drishti-core)
   var R = window.Drishti.elements.risk;                                       // the grid preset and charts (drishti-risk)
   var root = document.querySelector("[data-frtb]");
   if (!root || !R) { return; }

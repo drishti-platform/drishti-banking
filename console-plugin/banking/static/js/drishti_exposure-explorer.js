@@ -26,7 +26,7 @@
   "use strict";
   var root = document.querySelector("[data-exposure]");
   if (!root || !window.Drishti.elements.risk) return;
-  var R = window.Drishti.elements.risk, F = window.Drishti.elements.core;   // tables and the profile on Drishti Elements (drishti-risk)
+  var R = window.Drishti.elements.risk, F = Object.assign({}, window.Drishti.elements.values, window.Drishti.elements.visual);   // tables and the profile on Drishti Elements (drishti-risk)
   var $ = function (sel) { return root.querySelector(sel); };
   var params = new URLSearchParams(location.search);
   var S = { scope: root.dataset.scope || "BANK", q: Number(params.get("q")) || 0.95, collateral: params.get("collateral") || "lagged",

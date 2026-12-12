@@ -22,7 +22,7 @@
    metric's playground gives its own columns, rows and steps. */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = Object.assign({}, window.Drishti.elements.kernel, window.Drishti.elements.values, window.Drishti.elements.visual, window.Drishti.elements.keys, window.Drishti.elements.resize, window.Drishti.elements.app);                                       // numbers by the server's rules (drishti-core)
   var R = window.Drishti.elements.risk;                                       // the grid preset (drishti-risk)
   var root = document.querySelector("[data-play]");
   if (!root || !root.querySelector("[data-pg-grid]")) { return; }

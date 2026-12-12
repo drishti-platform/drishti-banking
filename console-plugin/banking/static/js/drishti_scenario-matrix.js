@@ -27,7 +27,7 @@
    scenario. Every request goes to this console's own host. */
 (function () {
   "use strict";
-  var F = window.Drishti.elements.core;                                       // numbers by the server's rules (drishti-core)
+  var F = window.Drishti.elements.values;                                       // numbers by the server's rules (drishti-core)
   var R = window.Drishti.elements.risk;                                       // the risk grid preset and chart (drishti-risk)
   var root = document.querySelector("[data-smat]");
   if (!root || !root.dataset.target) { return; }
