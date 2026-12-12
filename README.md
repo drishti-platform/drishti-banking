@@ -10,11 +10,23 @@
 
 # Drishti Banking
 
-The banking application of Drishti: market risk (VaR, expected shortfall, FRTB SA, SIMM), counterparty exposure, trading-system source modules
-(Endur, Calypso, Murex, WSS, SwapOne, ICI), the console plugin and the Drishti Risk engines' pin. It is two modules on the one Drishti framework
-(one server, one console). Dependencies run one way: this repository needs a pinned release of the framework; the framework names nothing here.
+The banking application of Drishti: market risk (VaR with an optional smoothed tail rule, expected shortfall, FRTB SA, SIMM), counterparty exposure,
+trading-system source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), a console plugin, and the pin of the Drishti Risk engines. It is two
+modules on the one Drishti framework (one server, one console); its reports, boards and Python visuals run on the Rūpaka module. Dependencies run
+one way: this repository needs a pinned release of the framework; the framework names nothing here.
 
-For the Drishti framework revision named by the line `-Drevision=` of `.mvn/maven.config` (the one place the framework revision is stated), with the Rūpaka and Drishti Risk of its pin.
+## Compatibility
+
+| Needs | Pin |
+|---|---|
+| Drishti framework | `v2.9.11.i_10b` (the revision is the `-Drevision=` line of `.mvn/maven.config`, the one place it is stated) |
+| Drishti Risk | 0.2.6 (`drishti.risk.version` in `pom.xml`) |
+| Drishti Rūpaka | `>=0.9 <2` (`requires:` in `modules/banking/module.yaml`; the framework release carries 0.10.0) |
+| Drishti Elements | `>=4.0 <5` (`elements:` in both `module.yaml` files) |
+| Drishti Lake (Python wheel) | 0.9.6, from the framework's `lib/wheels` |
+
+The module versions are the `version:` lines of `modules/banking/module.yaml` and `modules/trading_systems/module.yaml`; the table of versions
+that go together is in the index repository's `COMPATIBILITY.md`.
 
 ## Install, build, run, test
 
@@ -29,8 +41,8 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 ```
 
 `--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.5 is installed by you, offline, from
-its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.5-py3-none-any.whl`).
+`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.6 is installed by you, offline, from
+its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.6-py3-none-any.whl`).
 
 > **What the install touches.** The application's own folder (`--app-home`, else `DRISHTI_APP_HOME`: the `.dmod` files in `modules/`, the distribution in
 > `distribution/`, the Drishti Risk engine JARs in `engines/`, the console part in `console-plugins/`) and **one file of the settings folder (`--envs`, else
@@ -47,7 +59,7 @@ python3 tools/drill.py --framework <framework-folder> --list       # the applica
 ```
 
 An application release is source: the `.dmod` files are packed on the install against that install's exec jar, never shipped pre-packed. Moving a
-running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). What changed in this release:
+running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). History:
 [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
 ## Layout
@@ -79,8 +91,3 @@ Test: [docs/QA_GUIDE.md](docs/QA_GUIDE.md) (the suites, the drill, the golden fi
 python3 tools/check_docs.py              # links, copyright headers, documentation rot
 python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fail when it is stale)
 ```
-
-## Known gaps
-
-- **Guide data sections.** The data sections of the banking guides (`<!-- guide-data:begin var|exposure|frtb-sa|simm -->` in `modules/banking/guides/`) are no longer generated or checked: the framework's guide-data tool reads one fixed spec and has no seam for a module's own. The markers stay.
-- **Datamap contract links.** The framework's datamap looks for a kind's contract page in its own `docs/contracts/packs/` only, so the banking and trading-systems contract pages (now in each module's `docs/contracts/packs/`, listed in its `help.yaml`) are not linked from the datamap yet.
