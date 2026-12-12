@@ -3428,6 +3428,8 @@ The VaR day weighs most; each deeper day weighs λ times the one before. At λ =
 50.8%. Smoothed VaR is never below the standard VaR. When k = 1 (N up to 100 at 99%) it equals the standard VaR, and the page says so; with fewer than 6 ranks
 the weights are renormalised over the days there are. The window is 6 days at any N: N and the confidence act only through k.
 
+**Worked example.** N = 509 scenarios at 99% gives k = 6: the standard VaR is the 6th worst loss. Say the six worst losses are 100, 90, 80, 70, 60 and 50 (rank 1 first), so the standard VaR is 50. The smoothed point weighs the VaR day 32, the day before it 16, then 8, 4, 2 and 1: 32·50 + 16·60 + 8·70 + 4·80 + 2·90 + 1·100 = 3720, and 3720 / 63 = 59.047619. It lies between the standard VaR (50) and the worst loss (100).
+
 | Case (losses, rank 1 first) | Weights (rank k first) | Smoothed VaR |
 |---|---|---|
 | N = 509, 99%, k = 6, λ = 0.5: 100 90 80 70 60 50 | 32 16 8 4 2 1 over 63 | 3720 / 63 = 59.047619 (standard 50) |
