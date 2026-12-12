@@ -105,8 +105,14 @@ public class VarController {
         this.block = new VarParametricBlock(svc, views, enginePath, parts);
     }
 
+    /**
+     * The date a request names: none for a request that named none. The server resolves "no date" to its default business date (the newest
+     * date any source holds, remembered for seconds) and marks it live; that is not a date the user asked for, so it is read as none and the VaR
+     * engine's own default answers (the newest date it can serve, moving back at once when a date is deleted, VAR_GUIDE.md section 15.8)
+     * rather than refusing a default date that has just gone.
+     */
     private static LocalDate date(AsOf asOf) {
-        return asOf == null ? null : asOf.businessDate();
+        return asOf == null || asOf.isLatest() ? null : asOf.businessDate();
     }
 
     private static String scope(String scope) {
