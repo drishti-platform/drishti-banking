@@ -50,6 +50,20 @@ generators:
     run: python3 tools/testdata/make_testdata.py --check
     needs: framework
 commit:
+  - name: guard-sutra-levels
+    run: guard sutra-levels
+  - name: guard-pins
+    run: guard pins
+  - name: guard-vendor-refs
+    run: guard vendor-refs
+  - name: guard-pack-sha
+    run: guard pack-sha
+  - name: guard-generator-registry
+    run: guard generator-registry
+  - name: guard-leg-commands
+    run: guard leg-commands
+  - name: guard-parse
+    run: guard parse
   - name: docs-guards
     run: python3 tools/check_docs.py
     paths: ["**/*.md", docs/**]
