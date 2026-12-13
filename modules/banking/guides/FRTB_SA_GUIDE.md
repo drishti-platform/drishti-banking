@@ -81,8 +81,8 @@ YAML contracts are in `modules/banking/packs/market-risk/contracts/`. In short:
 |---|---|---|---|
 | [`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
 | [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
-| `default-risk` (DRCI, planned) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
-| `residual-risk` (RRAI, planned) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
+| `default-risk` (DRCI) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
+| `residual-risk` (RRAI) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
 
 **The naming standard.** One slash-separated name per factor, the same in every system: `IR/CURVE/USD/SOFR/10Y` (a curve point),
 `IR/CURVE/USD` (the currency: GIRR's curvature factor), `IR/BASIS/EUR`, `INF/USCPI` and `INF/USCPI/10Y`, `CR/SPREAD/<issuer>/<BOND or
@@ -426,7 +426,7 @@ consumer.
 | 2 | **Curvature from gamma** is accepted from a source that cannot revalue, computed by the second-order expansion ([section 4.7](#47-curvature-from-gamma-the-expansion-and-its-limits)) and labelled an estimate on every screen and export |
 | 3 | **Rates vega convention:** lognormal volatility points by default; a source sending normal volatility in basis points declares it and is converted on load |
 | 4 | **The regime:** Basel MAR21 to MAR23 as the reference, then OSFI CAR chapter 9 |
-| 5 | **SIMM indices:** a credit index is one qualifier; look-through to the constituents later |
+| 5 | **SIMM indices:** a credit index is one qualifier; look-through to the constituents is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) |
 | 6 | **FX curvature ÷ 1.5** (MAR21.98): on by default for FX options that do not reference the reporting currency; extending it to every FX instrument is a second setting, off, for a bank with the supervisor's approval |
 | 7 | A curvature **estimated from gamma is an analysis figure** until the supervisor accepts it for the filing (MAR21.17 and its FAQ); the playground shows it beside the revalued figure whenever both exist |
 | 8 | **The GIRR curvature shock** where the bank uses the √2 reduction: the undivided 1.7% until a regulator says otherwise; 1.7%/√2 is a switch |
@@ -442,10 +442,7 @@ The screen options, three each, are self-contained mock-ups (dark by default, `#
 | SIMM | [netting-set list](../../../docs/lenses/mockups/simm/A.html) (chosen) | [one netting set](../../../docs/lenses/mockups/simm/B.html): the product-class tree and the concentration factors | [margin against the counterparty](../../../docs/lenses/mockups/simm/C.html) (the second tab) |
 | Factor dictionary | [the dictionary](../../../docs/lenses/mockups/risk-factors/A.html) (chosen) | [the load's quality](../../../docs/lenses/mockups/risk-factors/B.html): coverage by desk, refusals by reason, unmapped names (the second tab) | [the factor's page](../../../docs/lenses/mockups/risk-factors/C.html): its mapping, its exposure by desk, its move against VaR |
 
-**Proposed, not built:** the consistency check of sensitivities against VaR (for a sample of positions, the first-order P&L
-Σ_k s_k · Δx_k,j of each scenario j against the position's scenario P&L, the correlation per desk on the data-trust card: it catches
-sensitivities and vectors from different runs or trades); the bank's own limit grids (a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
-that sensitivity limits name); the official FRTB-SA captures per filer and date ([FRTB.md section 9.6](../docs/contracts/FRTB.md#96-official-captures)).
+The consistency check of sensitivities against VaR, the bank's own limit grids and the official FRTB-SA captures are listed in the under-construction list.
 
 ## 16. Tests and the rules they were checked against
 
