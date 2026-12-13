@@ -42,7 +42,8 @@
 {{ back(request) }}
 <div class="vx" data-var data-tab="{{ tab or 'path' }}" data-scope="{{ scope }}" data-capture="{{ capture }}" data-hierarchy="{{ hierarchy }}" data-user="{{ user }}" data-admin="{{ 'true' if admin else '' }}" data-ccy="{{ ccy }}"
      data-h="{{ lens.h if lens else '' }}" data-m="{{ lens.m if lens else '' }}" data-q="{{ lens.q if lens else '' }}" data-esq="{{ lens.esq if lens else '' }}"
-     data-set="{{ lens.set if lens and lens.set else '' }}" data-pm="{{ '1' if parametric_mode else '' }}">
+     data-set="{{ lens.set if lens and lens.set else '' }}" data-pm="{{ '1' if parametric_mode else '' }}"
+     data-tp="{{ tail.mode }}" data-td="{{ tail.decay }}">
   <div class="vx-status" aria-live="polite">
     <span class="vx-cmd mono" data-vx-cmd>VAR {{ scope | replace(':', ' ') }}</span>
     <span>Business date <b class="mono" data-vx-date>…</b></span>
@@ -136,6 +137,12 @@
          figure's ? from the server's describe lines #}
       <div class="vp-bar" data-vp-bar>
         <label class="vp-toggle" title="Parametric VaR beside historical: a cross-check from the same scenario P&amp;L vector, never the official VaR (the PVAR command opens the explorer with it on)"><input type="checkbox" data-vp-on{{ ' checked' if parametric_mode }}> Parametric</label>
+        {# the Tail point (VAR_GUIDE.md 18.1a): Standard, or the Smoothed rule asked of every panel; a per-view choice, never saved, never official #}
+        <span class="vx-seg vt-seg" role="group" aria-label="Tail point (the VaR rank rule)" data-vt-seg><span class="vt-label">Tail point</span>
+          <button type="button" class="vt-segb" data-vt="standard" aria-pressed="{{ 'false' if tail.mode == 'smoothed' else 'true' }}" title="Standard: the k-th worst day, the official figure">Standard</button>
+          <button type="button" class="vt-segb" data-vt="smoothed" aria-pressed="{{ 'true' if tail.mode == 'smoothed' else 'false' }}" title="Smoothed: the weighted average of up to 6 tail days ending at the VaR day; never below Standard">Smoothed</button></span>
+        <details class="vt-adv"><summary title="Advanced: the smoothed rule's decay">Advanced</summary><label class="vt-decay">Decay λ <input class="vx-input mono" data-vt-decay type="number" step="0.05" value="{{ tail.decay }}" aria-label="Smoothed tail decay: each deeper tail day weighs this much of the one before"></label></details>
+        <span class="vp-badge vt-badge" data-vt-badge{{ '' if tail.mode == 'smoothed' else ' hidden' }} title="A per-view choice: the official VaR is the Standard tail point">Smoothed — not the official VaR</span>
         {% if parametric_mode %}
         <span class="vp-badge" title="Parametric VaR is a cross-check computed from the same scenario P&amp;L vector: never the official VaR">cross-check, not official</span>
         <label class="vp-toggle" title="Normal curve on the histogram (key N)"><input type="checkbox" data-vp-curve checked> Normal curve <kbd>N</kbd></label>
@@ -189,6 +196,7 @@
           <p class="vx-note" data-vx-ctable-note>Component VaR adds up to the scope's VaR (Euler, on the VaR scenario's neighbourhood). Incremental VaR = the scope's VaR minus its VaR without the row. Click a row to drill in; + basket adds it to your basket.</p>
         </div>
         <div class="vx-pb" data-pane="captures" hidden>
+          <p class="vx-notice" data-vt-cap hidden>Captures store the official (Standard) figure.</p>
           <div class="vx-contrib-bar"><input class="vx-input" data-vx-cap-note placeholder="A note for the capture (optional)" aria-label="Capture note">
             <button type="button" class="btn btn-sm vx-btn primary" data-vx-capture>Capture VaR</button>
             <span class="vx-note" data-vx-cap-msg aria-live="polite"></span></div>

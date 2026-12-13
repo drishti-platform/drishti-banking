@@ -216,6 +216,24 @@ def test_admin_ad_hoc_scopes_says_when_the_engine_is_off(client, backend, monkey
     assert page.status_code == 200 and "the VaR engine is off" in page.text
 
 
+def test_the_tail_point_is_in_the_page_and_its_link(client):
+    on = client.get("/var?scope=BANK&tp=smoothed&td=0.35").text
+    assert 'data-tp="smoothed"' in on and 'data-td="0.35"' in on
+    assert 'data-vt="smoothed" aria-pressed="true"' in on and "Tail point" in on and "data-vt-decay" in on
+    assert "Smoothed — not the official VaR" in on and "data-vt-badge hidden" not in on
+    off = client.get("/var?scope=BANK").text
+    assert 'data-tp=""' in off and 'data-td=""' in off
+    assert 'data-vt="standard" aria-pressed="true"' in off and "data-vt-badge hidden" in off
+    bad = client.get("/var?scope=BANK&tp=kth&td=abc").text                       # not a rule, not a decay: Standard
+    assert 'data-tp=""' in bad and 'data-td=""' in bad
+    assert 'data-td="0.9"' in client.get("/var?scope=BANK&tp=smoothed&td=0.9").text   # the shape is kept: the server refuses the bound
+    both = client.get("/var?scope=BANK&pm=1&tp=smoothed").text
+    assert "data-vp-on checked" in both and 'data-tp="smoothed"' in both
+    js = (APP / "console-plugin" / "banking" / "static" / "js" / "drishti_var-explorer.js").read_text()
+    assert "rankRule" in js and "tailDecay" in js
+    assert '"varView"' not in js.split("function setTail")[1].split("function syncTail")[0]    # the tail point is never saved
+
+
 # --- test tags (tools/test_tags.py) ---
 import pytest as _tag_pytest  # noqa: E402
 _TAGGED = ['module', 'module_banking']

@@ -45,6 +45,8 @@ answers:
     - lens.confidence
     - lens.esConfidence
     - lens.label
+    - lens.rankRule
+    - lens.tailDecay
     - set
     - provenance
     - provenance.scenarioSet
@@ -71,6 +73,8 @@ answers:
     conditional:
     - limitNote
     - parametric
+    - lens.rankRule
+    - lens.tailDecay
   var-path:
     family: var-path
     readers:

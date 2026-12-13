@@ -63,7 +63,9 @@
             // Normal or Stressed (VAR_GUIDE.md section 18.8): "" the date's own scenarios, "stressed" its stress scenario set (in USD)
             set: root.dataset.set === "stressed" ? "stressed" : "",
             // the matured-items switch (VAR_GUIDE.md, "Matured items"): off whenever the page opens, never kept or put in the link
-            matured: false };
+            matured: false,
+            // the Tail point (VAR_GUIDE.md 18.1a): "" Standard (the official figure) or "smoothed" with its decay (td: "" the setting's); a per-view choice of the link, never saved
+            tp: root.dataset.tp === "smoothed" ? "smoothed" : "", td: root.dataset.td || "" };
   if (S.h !== "10d") { S.h = ""; S.m = ""; }
   var B = window.Drishti.VarBasket || null;
   var cache = new Map();
@@ -105,6 +107,13 @@
     return o;
   }
 
+  /** The Tail point as the engine's parameters: none for Standard; Smoothed with its decay when one is set (none: the server applies var.tail-decay). Not part of lensParams: Explain, captures and the what-if stay official. */
+  function tailParams() {
+    var o = {};
+    if (S.tp === "smoothed") { o.rankRule = "smoothed"; if (S.td) o.tailDecay = S.td; }
+    return o;
+  }
+
   /** The Parametric toggle on (pm=1; the PVAR command): the parametric blocks come with the answers; off, they are asked away
    *  (parametric=false: lean answers, historical only). */
   var PM = root.dataset.pm === "1", PARAMETRIC_PATHS = { scope: 1, "scope/path": 1, "scope/contributions": 1, tree: 1 };
@@ -116,6 +125,7 @@
     if (!PM && PARAMETRIC_PATHS[path] && !p.has("parametric")) p.set("parametric", "false");
     if (S.matured && MATURED_PATHS[path] && !p.has("matured")) p.set("matured", "true");
     if (LENS_PATHS[path]) { var lp = lensParams(); Object.keys(lp).forEach(function (k) { if (!p.has(k)) p.set(k, lp[k]); }); }
+    if (LENS_PATHS[path]) { var tpp = tailParams(); Object.keys(tpp).forEach(function (k) { if (!p.has(k)) p.set(k, tpp[k]); }); }
     if (S.asOf) p.set("asOf", S.asOf);
     // stressed VaR is in USD, the stress set's own currency: the page's currency is not sent with it
     if (S.ccy && S.ccy !== "USD" && !p.has("ccy") && !(S.set === "stressed" && LENS_PATHS[path])) p.set("ccy", S.ccy);
@@ -201,6 +211,8 @@
     [["h", S.h], ["m", S.h === "10d" ? S.m : ""], ["q", S.q], ["esq", S.esq], ["set", S.set]].forEach(function (x) {
       if (x[1]) u.searchParams.set(x[0], x[1]); else u.searchParams.delete(x[0]);
     });
+    if (S.tp === "smoothed") u.searchParams.set("tp", "smoothed"); else u.searchParams.delete("tp");          // the Tail point (a per-view choice of the link)
+    if (S.tp === "smoothed" && S.td) u.searchParams.set("td", S.td); else u.searchParams.delete("td");
     return u;
   }
   /** The configured hierarchies' scope words (2.9.5, the tree's hierarchyInfo): hierarchy id to word, LL to LL. */
@@ -256,6 +268,7 @@
       if (retiredNotice(scope, d)) return;
       scopeTree(d);
       renderHeadline(d);
+      syncTail(d);
       renderNotices(d);
       if (B) B.mirror(d);
       return d;
@@ -313,26 +326,28 @@
     if (asOf) { asOf.textContent = d.asOfNotice ? "⚠ " + d.asOfNotice : ""; asOf.hidden = !d.asOfNotice; }
     $("[data-vx-set]").textContent = (d.provenance.scenarioSet || "").split(" · ")[0];
     $("[data-vx-version]").textContent = d.provenance.vectors.split("data version ")[1] || "";
-    var ln = d.lens || {}, sum = ln.method === "SUM", sq = ln.method === "SQRT10", unit = sum ? "windows" : "scenarios";
+    var ln = d.lens || {}, sum = ln.method === "SUM", sq = ln.method === "SQRT10", unit = sum ? "windows" : "scenarios", sm = ln.rankRule === "smoothed";
     $("[data-vx-n]").textContent = "(" + d.scenarios + " " + unit + ")";
     var conf = Math.round(d.confidence * 1000) / 10, esc = Math.round(d.esConfidence * 1000) / 10;
     // the histogram's legend: the path's figures once its chart is drawn (drawPath), else these words; whichever answer comes last, the
     // legend reads the same (the snapshots once caught the two answers racing)
     if ($("[data-vx-var-legend]").dataset.seq !== String(S.seq)) {
-      $("[data-vx-var-legend]").textContent = "VaR " + conf + "% (" + ordinal(d.k) + " worst)";
+      $("[data-vx-var-legend]").textContent = (sm ? "Smoothed VaR " : "VaR ") + conf + "% (" + ordinal(d.k) + " worst)";
       $("[data-vx-es-legend]").textContent = "ES " + esc + "% (mean of worst " + d.esCount + ")";
     }
     var bt = d.backtest || {}, u = d.limitUse, cur = d.currency || "USD";
     var days = ln.horizon === "10D" ? "10 days" : "1 day", stressed = ln.set === "STRESSED", avg = d.stressAverage || {};
     var tiles = [
-      [(stressed ? "Stressed VaR " : "VaR ") + conf + "% · " + days + " · " + cur, d.empty ? "—" : money(d["var"]), d.empty ? "no trades: nothing to compute"
+      [(sm ? (stressed ? "Stressed Smoothed VaR " : "Smoothed VaR ") : (stressed ? "Stressed VaR " : "VaR ")) + conf + "% · " + days + " · " + cur, d.empty ? "—" : money(d["var"]), d.empty ? "no trades: nothing to compute"
+        : sm ? (d.k === 1 ? "k = 1: equals the standard VaR" : "weighted tail, up to 6 days ending at the " + ordinal(d.k) + " worst · λ " + ln.tailDecay)
         : sq ? "1-day × √10 (3.162) · " + ordinal(d.k) + " worst of " + d.scenarios : ordinal(d.k) + " worst of " + d.scenarios + (sum ? " overlapping windows" : ""), null],
       [(stressed ? "Stressed ES " : "ES ") + esc + "% · " + (ln.horizon === "10D" ? "10 days · " : "") + cur, d.empty ? "—" : money(d.es), d.empty ? "no trades"
         : sq ? "1-day ES × √10" : "mean of worst " + d.esCount + (sum ? " windows" : ""), null],
       ["Sum of standalone VaR", d.sumStandalone === null ? "—" : money(d.sumStandalone), d.childKind ? d.children + " " + d.childKind + (d.children === 1 ? "" : "s") : (d.children ? d.children + " parts" : "no parts"), null],
       ["Diversification", d.diversification === null ? "—" : "−" + money(d.diversification),
         d.diversification === null ? "single part" : (d.diversification / d.sumStandalone * 100).toFixed(1) + "% of standalone", null],
-      d.limitComparable === false
+      sm ? ["Limit utilisation", "—", "limit use is for the official (Standard) VaR", "nc"]
+        : d.limitComparable === false
         ? ["Limit utilisation", "—", d.limitNote || "limit not comparable", "nc"]
         : ["Limit utilisation", u === null || u === undefined ? "—" : (u * 100).toFixed(0) + "%", d.limit ? "limit " + money(d.limit) + (cur !== "USD" ? " " + cur + " (set in USD, at today's rate)" : "") : "no limit set", limitTone(d.limitStatus)],
       stressed
@@ -374,7 +389,9 @@
   function renderMethod(d) {
     var el = $("[data-vx-method]"), ln = d.lens || {};
     el.textContent = "";
-    root.dataset.lens = (ln.set === "STRESSED" ? "S|" : "") + (ln.horizon || "1D") + (ln.method ? "-" + ln.method : "") + "|" + d.confidence + "|" + d.esConfidence;
+    root.dataset.lens = (ln.set === "STRESSED" ? "S|" : "") + (ln.horizon || "1D") + (ln.method ? "-" + ln.method : "") + "|" + d.confidence + "|" + d.esConfidence
+      + (ln.rankRule === "smoothed" ? "|SM:" + ln.tailDecay : "");                 // only Smoothed adds to it: the Standard strings are unchanged
+    if (ln.rankRule === "smoothed") el.appendChild(h("b", null, "Smoothed tail point (λ " + ln.tailDecay + "): not the official VaR. "));
     if (ln.set === "STRESSED" && ln.stressSet) {                    // which stress set: its id, its days, synthetic when it says so
       var ss = ln.stressSet;
       el.appendChild(h("b", null, "Stressed"));
@@ -450,7 +467,8 @@
     var E = window.Drishti.Explain, b = $("[data-vx-explain]");
     if (b) b.setAttribute("data-explain", JSON.stringify(explainReq("var")));
     if (!E || d.empty) return;
-    var v = $('[data-vx-tiles] [data-tile="0"] .v'), es = $('[data-vx-tiles] [data-tile="1"] .v');
+    var v = (d.lens || {}).rankRule === "smoothed" ? null : $('[data-vx-tiles] [data-tile="0"] .v'),      // a smoothed figure is not Explain's (the official one): tile 0 is not bound
+        es = $('[data-vx-tiles] [data-tile="1"] .v');
     if (v) E.bind(v, explainReq("var"));
     if (es) E.bind(es, explainReq("es"));
     [[v, "var"], [es, "es"]].forEach(function (x) {                // the one Explain › on each tile (ui-guarded: every VaR and ES figure)
@@ -485,7 +503,7 @@
     R.riskChart($("[data-vx-histo]"), { kind: "risk.pnl-distribution", binned: { edges: d.histogram.edges, counts: d.histogram.counts }, "var": d["var"], es: d.es,
       confidence: conf, value: { field: "pnl", title: "P&L", format: "compact" }, legend: "none",
       parametric: p && p.curve ? { "var": p["var"], curve: p.curve, gap: p.gap, gapPct: p.gapPct, describe: p.curveDescribe } : null }, { height: 210 });
-    $("[data-vx-var-legend]").textContent = "VaR " + money(d["var"]);
+    $("[data-vx-var-legend]").textContent = (ln.rankRule === "smoothed" ? "Smoothed VaR " : "VaR ") + money(d["var"]);
     $("[data-vx-es-legend]").textContent = "ES " + money(d.es);
     $("[data-vx-var-legend]").dataset.seq = String(S.seq);
     R.riskChart($("[data-vx-tail]"), { kind: "bar", id: "key", x: { field: "key", title: "" }, y: { field: "pnl", format: "compact" }, legend: "none",
@@ -531,11 +549,21 @@
   }
   var signTone = function (v) { return v < 0 ? "bad" : "good"; };
 
+  /** A grid that names the Smoothed rule in its export (fileName; exportTitle for a grid that reads it): Standard grids are untouched. */
+  function tailGrid(host, o) {
+    if (S.tp === "smoothed") {
+      var slug = String(o.title).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      o.fileName = "var-" + slug + "-" + S.scope.replace(/[^A-Za-z0-9_-]+/g, "_").slice(0, 40) + "-smoothed-" + (S.td || "setting");
+      o.exportTitle = o.title + " · Smoothed tail point λ " + (S.td || "setting") + ", not the official VaR";
+    }
+    return R.riskGrid(host, o);
+  }
+
   function pathRows(d, append) {
     S.pathRows = (append ? S.pathRows || [] : []).concat(d.rows.map(function (r) {
       return Object.assign({}, r, { when: r.windowFrom ? r.windowFrom + " … " + r.date : r.date });
     }));
-    R.riskGrid($("[data-vx-pathtable]"), { title: "Scenarios by rank", getRowId: function (r) { return String(r.rank); }, rows: S.pathRows,
+    tailGrid($("[data-vx-pathtable]"), { title: "Scenarios by rank", getRowId: function (r) { return String(r.rank); }, rows: S.pathRows,
       columns: [intCol("rank", "Rank", { format: function (v) { return String(v); }, width: 70 }),
         { field: "when", header: "Scenario date", width: 190 },
         intCol("pnl", "P&L", { tone: signTone }),
@@ -600,7 +628,7 @@
         : (d.mode === "official" ? "Official history. " : "Replay. ") + d.note + ". " + bt.exceptions
         + " exception" + (bt.exceptions === 1 ? "" : "s") + " in " + bt.days + " days: " + bt.light + " zone; Kupiec p = " + bt.kupiecPValue.toFixed(3)
         + ", Christoffersen p = " + bt.christoffersenPValue.toFixed(3) + ".";
-      R.riskGrid($("[data-vx-histtable]"), { title: "VaR, ES and P&L by date", rows: d.rows.slice().reverse(), getRowId: function (r) { return r.date; }, fitRows: 18,
+      tailGrid($("[data-vx-histtable]"), { title: "VaR, ES and P&L by date", rows: d.rows.slice().reverse(), getRowId: function (r) { return r.date; }, fitRows: 18,
         columns: [{ field: "date", header: "Date", width: 110 }, R.figureColumn("var", "VaR", { format: money }), R.figureColumn("es", "ES", { format: money }),
           R.figureColumn("pnl", "P&L", { format: signed, tone: signTone }),
           { id: "exc", header: "", width: 96, sortable: false, valueGetter: function (r) { return r.exception ? "exception" : ""; },
@@ -647,7 +675,7 @@
         S.head && S.head.empty ? "No trades: nothing to break down." : "No parts you may see below this scope (a position level your role sees in aggregate only, or none).");
       return;
     }
-    R.riskGrid(host, { title: "Contributions", rows: d.rows, getRowId: function (r) { return r.scope; },
+    tailGrid(host, { title: "Contributions", rows: d.rows, getRowId: function (r) { return r.scope; },
       columns: [{ id: "name", header: "Scope", width: 300, pinned: "left",
           valueGetter: function (r) {
             return r.label + (r.quantity !== undefined ? " · " + int(r.quantity) : "") + (r.partial ? " (part)" : "") + (r.kind === "part" ? " · " + int(r.trades) + " trades" : "");
@@ -814,7 +842,7 @@
         + (d.tradeCurrencies || []).join(", ") + ".";
       var conf = S.head && S.head.confidence, esc = S.head && S.head.esConfidence;   // the headings say the answer's confidences
       var noted = function (f) { return function (v, r) { return r.note ? "" : f(v); }; };
-      R.riskGrid(host, { title: "The scope in other currencies", rows: d.rows, getRowId: function (r) { return r.currency; },
+      tailGrid(host, { title: "The scope in other currencies", rows: d.rows, getRowId: function (r) { return r.currency; },
         columns: [{ field: "currency", header: "Currency", width: 120, valueGetter: function (r) { return r.shown ? r.currency + " · shown" : r.currency; },
             cellRenderer: function (c) { return c.row.shown ? null : cellButton(c.row.currency, "vx-link", function () { setCcy(c.row.currency); }); } },
           R.figureColumn("var", conf ? "VaR " + Math.round(conf * 1000) / 10 + "%" : "VaR", { format: noted(money) }),
@@ -878,7 +906,7 @@
     document.dispatchEvent(new CustomEvent("drishti:var-currency", { detail: { ccy: c } }));
   }
   // ---------------------------------------------------------------------------------------------------------------- the lens (2.9.7)
-  function lensState() { return { h: S.h, m: S.m, q: S.q, esq: S.esq, set: S.set }; }
+  function lensState() { return { h: S.h, m: S.m, q: S.q, esq: S.esq, set: S.set, tp: S.tp, td: S.td }; }
 
   function confOption(f, isDefault) { return { value: isDefault ? "" : String(f), label: pctWord(f) + "%" + (isDefault ? " · default" : "") }; }
 
@@ -890,6 +918,12 @@
         if (S[x[3]] && Math.abs(Number(S[x[3]]) - x[2]) < 1e-9) S[x[3]] = "";      // the default named: kept as the default
         picker(x[0]).setOptions(x[1].map(function (f) { return confOption(f, Math.abs(f - x[2]) < 1e-9); }), S[x[3]] || "");
       });
+      var di = $("[data-vt-decay]");                                  // the Advanced decay: its bounds and starting value are the server's
+      if (di) {
+        if (st.tailDecayMin !== undefined) di.min = st.tailDecayMin;
+        if (st.tailDecayMax !== undefined) di.max = st.tailDecayMax;
+        di.value = S.td || (st.tailDecay !== undefined ? st.tailDecay : "");
+      }
       root.dataset.lensReady = "true";
     }).catch(function () { /* the selects keep their one option */ });
   }
@@ -917,6 +951,39 @@
     loadTree();
     select(S.scope, { noPush: true });
     document.dispatchEvent(new CustomEvent("drishti:var-lens", { detail: lensState() }));
+  }
+  /** A new Tail point: every lens panel again with the rule asked, the link and the event; never the person's settings (a per-view choice, VAR_GUIDE.md 18.1a). */
+  function setTail(tp, td) {
+    S.tp = tp === "smoothed" ? "smoothed" : "";
+    if (td !== undefined) S.td = td || "";
+    var u = lensLink(new URL(location.href));
+    history.replaceState({ scope: S.scope, ccy: S.ccy, lens: lensState() }, "", drishti_url(u.toString()));
+    root.querySelectorAll("[data-vt]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.vt === (S.tp || "standard") ? "true" : "false"); });
+    S.children = {};
+    S.tree = null;
+    loadTree();
+    select(S.scope, { noPush: true });
+    document.dispatchEvent(new CustomEvent("drishti:var-lens", { detail: lensState() }));
+  }
+  root.querySelectorAll("[data-vt]").forEach(function (b) {
+    b.addEventListener("click", function () { if ((b.dataset.vt === "smoothed" ? "smoothed" : "") !== S.tp) setTail(b.dataset.vt); });
+  });
+  var decayIn = $("[data-vt-decay]");
+  if (decayIn) decayIn.addEventListener("change", function () {
+    var v = decayIn.value === "" ? "" : String(Number(decayIn.value));
+    if (S.tp === "smoothed") setTail("smoothed", v); else S.td = v;       // Standard: the value is only kept for when Smoothed is chosen
+  });
+  /** The answer's own rule: the decay the server used (var.tail-decay when none was asked) goes into the page and its link; the badge, the captures note and the Advanced field follow. */
+  function syncTail(d) {
+    var ln = d.lens || {}, sm = ln.rankRule === "smoothed";
+    if (sm && !S.td && ln.tailDecay !== undefined) {
+      S.td = String(ln.tailDecay);
+      history.replaceState({ scope: S.scope, ccy: S.ccy, lens: lensState() }, "", drishti_url(lensLink(new URL(location.href)).toString()));
+    }
+    var di = $("[data-vt-decay]"), badge = $("[data-vt-badge]"), capNote = $("[data-vt-cap]");
+    if (di && sm && document.activeElement !== di) di.value = S.td;
+    if (badge) badge.hidden = !sm;
+    if (capNote) capNote.hidden = !sm;
   }
   // the header's pickers are <drishti-select>s (drishti-inputs): drishti:change carries the value picked
   $("[data-vx-horizon]").addEventListener("drishti:change", function (ev) {
@@ -1364,6 +1431,7 @@
     var mt = S.path.matured, said = mt ? "\"" + cap(mt.label) + " (not the official figure)\"" : "";
     var lines = ["# scope: " + S.scope + (mt ? " · " + cap(mt.label) + ": not the official figure" : ""), "# business date: " + (S.head ? S.head.businessDate : ""), "# horizon: " + (ln.label || "1-day")
       + " · VaR " + pctWord(ln.confidence || 0.99) + "% · ES " + pctWord(ln.esConfidence || 0.975) + "%", "rank,scenario_date,pnl" + (mt ? ",SCOPE" : "")];
+    if (ln.rankRule === "smoothed") lines.splice(3, 0, "# tail point: Smoothed (not the official VaR) · decay " + ln.tailDecay);   // only Smoothed: Standard exports are unchanged
     var order = S.path.series.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
     var dates = scenarioDates(S.path);
     order.forEach(function (o, r) { lines.push((r + 1) + "," + (dates[o[1]] || "#" + o[1]) + "," + o[0] + (mt ? "," + said : "")); });
@@ -1381,10 +1449,11 @@
     ev.preventDefault();
     if (!S.path) return;
     var order = S.path.series.map(function (v, i) { return [v, i]; }).sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
-    var dates = scenarioDates(S.path), text = "", mt = S.path.matured;
+    var dates = scenarioDates(S.path), text = "", mt = S.path.matured, pln = S.path.lens || {};
     order.forEach(function (o, r) {
       var row = { rank: r + 1, scenario_date: dates[o[1]] || "#" + o[1], pnl: o[0] };
       if (mt) row.SCOPE = cap(mt.label) + " (not the official figure)";
+      if (pln.rankRule === "smoothed") row.TAIL_POINT = "Smoothed λ " + pln.tailDecay + " (not the official VaR)";
       text += JSON.stringify(row) + "\n";
     });
     var a = document.createElement("a");
@@ -1451,7 +1520,7 @@
   });
 
   window.Drishti.VarExplorer = { select: select, switchTab: switchTab, setCcy: setCcy, setLens: setLens, state: S, api: api, words: words,
-    lensWords: lensWords, explainReq: explainReq, renderTree: function () { if (S.tree) renderTree(); },
+    lensWords: lensWords, setTail: setTail, explainReq: explainReq, renderTree: function () { if (S.tree) renderTree(); },
     redrawPath: function () { if (S.path && S.path.series && S.path.series.some(function (v) { return v !== 0; })) drawPath(S.path); } };
   if (window.Drishti.VarParametric) window.Drishti.VarParametric.start(window.Drishti.VarExplorer);
 })();

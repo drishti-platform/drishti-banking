@@ -292,16 +292,27 @@ TABS = ("path", "hist", "contrib", "captures", "ccy")
 
 @router.get("/var")
 async def page(request: Request, scope: str = "", capture: str = "", hierarchy: str = "MGMT", ccy: str = "", h: str = "", m: str = "",
-               q: str = "", esq: str = "", set: str = "", tab: str = "", pm: str = ""):  # noqa: A002 (the link's word)
+               q: str = "", esq: str = "", set: str = "", tab: str = "", pm: str = "", tp: str = "", td: str = ""):  # noqa: A002 (the link's word)
     """The explorer's shell; its panels load in place (no full-page reload when drilling). ``ccy`` is the page's reporting currency
     (none: the one chosen earlier in the session, else USD); ``hierarchy`` the tree shown (MGMT, LEGAL, LL: any configured one); ``h``,
     ``m``, ``q``, ``esq``, ``set`` the lens (horizon, 10-day method, confidences, Normal or Stressed; none: the person's last choice, else
-    the default)."""
+    the default). ``tp``/``td`` the Tail point (``smoothed`` and its decay): a per-view choice of the link, never saved (VAR_GUIDE.md 18.1a)."""
     me = getattr(request.state, "identity", None)
     return render(request, "terminal/var.html", scope=scope or "BANK", capture=capture, hierarchy=hierarchy_of(hierarchy),
                   user=(me.user if me else "") or "", admin=bool(me and me.is_admin), screen="var", ccy=ccy.upper() if CCY.match(ccy or "") else "",
                   lens=lens_of(request, h, m, q, esq, set), tab=tab if tab in TABS else "path",
-                  parametric_mode=pm == "1", mr_cube=_mr_cube_door(request))
+                  parametric_mode=pm == "1", mr_cube=_mr_cube_door(request), tail=tail_of(tp, td))
+
+
+#: a decay as the link carries it (the shape only: the bounds 0.20 to 0.80 are the server's, a 400 in words)
+_DECAY = re.compile(r"^0\.\d{1,3}$")
+
+
+def tail_of(tp: str, td: str) -> dict:
+    """The page's Tail point from its link: ``mode`` is ``smoothed`` or empty (Standard), ``decay`` the decay when Smoothed and well-formed, else empty."""
+    mode = "smoothed" if (tp or "").strip().lower() == "smoothed" else ""
+    decay = td.strip() if mode and _DECAY.match((td or "").strip()) else ""
+    return {"mode": mode, "decay": decay}
 
 
 def _mr_cube_door(request: Request) -> bool:

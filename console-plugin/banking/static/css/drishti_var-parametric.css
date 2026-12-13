@@ -33,3 +33,13 @@
 /* a figure and its ? on one line, so a row stays one line high */
 .vp-cell { white-space: nowrap; display: inline-flex; align-items: center; justify-content: flex-end; gap: var(--d-sp-2); }
 @media (min-width: 801px) and (max-width: 1100px) { .vx-layout:has(.vx-tree.vp-cols) { grid-template-columns: var(--vx-side, 440px) minmax(0, 1fr); } }
+/* the Tail point (VAR_GUIDE.md 18.1a): the segmented Standard / Smoothed beside Parametric, its Advanced decay and its badge; not .vx-segb, which the contributions switch binds */
+.vt-seg { align-items: center; }
+.vt-label { font-size: var(--d-fs-12); color: var(--d-ink); padding: 0 var(--d-sp-6); }
+.vt-segb { background: var(--d-surface-2); color: var(--d-muted); border: 0; padding: var(--d-sp-3) var(--d-sp-10); font-size: var(--d-fs-11_5); cursor: pointer; }
+.vt-segb[aria-pressed="true"] { background: var(--d-accent-tint); color: var(--d-ink); }
+.vt-adv { font-size: var(--d-fs-12); color: var(--d-muted); }
+.vt-adv summary { cursor: pointer; }
+.vt-decay { display: inline-flex; align-items: center; gap: var(--d-sp-4); margin-left: var(--d-sp-6); }
+.vt-decay .vx-input { width: 5em; }
+.vt-badge[hidden] { display: none; }
