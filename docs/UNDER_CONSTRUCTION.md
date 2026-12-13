@@ -39,6 +39,7 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **The consistency check of sensitivities against VaR** (first-order P&L of each scenario against the position's scenario P&L, a correlation per desk on the data-trust card).
 - **The bank's own limit grids** (a DV01 ladder per currency that sensitivity limits name).
 - **Official FRTB-SA captures** per filer and date.
+- **Other regimes** (OSFI CAR chapter 9, EU CRR3): no parameter files beyond the Basel MAR21 to MAR23 copy.
 
 ## SIMM ([SIMM_GUIDE.md](../modules/banking/guides/SIMM_GUIDE.md))
 

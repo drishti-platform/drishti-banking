@@ -25,7 +25,7 @@ calculation currency and add-ons. **ISDA's numbers are licensed: Drishti ships n
 per SIMM version; until it does, no SIMM figure is computed. Every figure opens in a playground that shows the same calculation as
 spreadsheet formulas, with the method choices as switches you can flip, compare and reproduce. The tutorial is
 [the SIMM tutorial](SIMM_GUIDE.md); the data contract is [SIMM.md](../docs/contracts/SIMM.md); the
-design behind it is [SENSITIVITIES_AND_FRTB_SA.md section 8](#5-the-method).
+method is [section 5](#5-the-method).
 
 ## Contents
 
@@ -143,8 +143,7 @@ licensed values.
 
 ## 5. The method
 
-Per netting set, product class and risk class ([design section 8](#5-the-method), checked
-against SIMM 2.8+2512 in its section 18).
+Per netting set, product class and risk class (checked against SIMM 2.8+2512).
 
 ### 5.1 Delta and the concentration grains
 
@@ -278,7 +277,7 @@ The answer is the computed kind `simm-result` of [SIMM.md section 9.1](../docs/c
 `PARAMETER_SHA256`, `MISSING_TRADES`, `SWITCHES`, `OVERRIDES`, `REGULATORY` and the `PROVENANCE` (the date, the batches, the netting set,
 the CSA's terms used, the version and the file's checksum, the choices, what was left out and why).
 
-**Settings** (`drishti.simm.*` in the engine's own file `config/engines/simm.yaml`: the settings are in the file, the switch is in Admin → Engines, a ledger entry; all in CONFIGURATION.md): the switch `drishti.engines.simm.enabled` (default true; the old name `drishti.simm.enabled` still works; off, every request answers
+**Settings** (`drishti.simm.*` in the engine's own file `config/engines/simm.yaml`: the settings are in the file, the switch is in Admin → Engines, a ledger entry; all in CONFIGURATION.md): the switch `drishti.engines.simm.enabled` (default true; the old name `drishti.simm.enabled` is retired and stops the start, naming the new key; off, every request answers
 `404 DRS-1020` and SIMM disappears from the console, ADMIN_GUIDE.md section 21), `parameters-dir`, `default-version`, `netting-set-kind`, `csa-kind`, `add-on-kind`, `external-kind`, `stored-kind`,
 `product-classes`, `default-product-class`, `max-factors` (1,500), `recipes-dir` (under the data folder), `cache-minutes`,
 `playground-template`. The sensitivity and dictionary kinds are FRTB-SA's (`drishti.frtb.sensitivity-kind`, `factor-kind`).
@@ -319,7 +318,7 @@ case 11 together are the `EXAMPLE` scope.
 | `DRS-5324` | no FX rate for an element's (or an add-on line's) currency | the element is left out, counted |
 
 The sensitivity load's own refusals (`DRS-5321` to `DRS-5326`, [FRTB_SA_GUIDE.md section 11](FRTB_SA_GUIDE.md#11-refusals-and-error-codes))
-hold. A switched-off engine answers `403` (`drishti.simm.enabled`); a schedule-IM CSA answers `400`.
+hold. A switched-off engine answers `404 DRS-1020` (`drishti.engines.simm.enabled`); a role that does not see the netting set's trades gets `403`; a schedule-IM CSA (`IM_MODEL` `SCHEDULE`) answers `400`.
 
 ## 12. Under construction
 
@@ -475,9 +474,11 @@ version) is refused: … is missing* (every number is empty on purpose); the ser
 
 ```yaml
 drishti:
-  simm:
-    parameters-dir: ./config/simm        # one licensed file a SIMM version
-    default-version: ""                  # blank: the installed version with the latest effective date
+  module:
+    banking:
+      simm:
+        parameters-dir: ./config/simm    # one licensed file a SIMM version
+        default-version: ""              # blank: the installed version with the latest effective date
 ```
 
 ```yaml
