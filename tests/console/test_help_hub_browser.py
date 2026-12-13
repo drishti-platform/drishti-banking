@@ -35,7 +35,7 @@ from test_live_tabs_browser import browser, console_url  # noqa: E402,F401 - the
 pytestmark = pytest.mark.browser
 THEMES = ("terminal", "light")
 SHOTS = os.environ.get("DRISHTI_HELP_SHOTS")
-TILES = ["Get started", "Risk measures", "Data contracts", "Analytics and BI", "Data", "Build", "Operate", "Reference", "Knowledge", "Internal"]
+TILES = ["Get started", "Risk measures", "Data contracts", "Bring your data", "Analytics and BI", "Data", "Build", "Operate", "Reference", "Knowledge", "Internal"]
 MODULE_TILES = {"Capital markets", "Economy and public sector", "Market data", "Trading"}   # modules/*/console/plugin.yaml
 
 

@@ -74,7 +74,7 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), bench and doc-shot helpers |
 | `tests/it/`, `tests/console/`, `tests/tools/`, `tests/test_*.py`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
 | `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
-| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
+| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, tutorial data (index: [docs/README.md](docs/README.md)) |
 | `checksums/` | SHA-256 files of the shipped content (see `MIGRATION.md`) |
 
 The three test-data folders (157 MB) are synthetic.

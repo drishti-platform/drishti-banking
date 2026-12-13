@@ -112,5 +112,5 @@ Do not edit anything to make a figure agree. Collect, then file one report per f
 5. **Say what you saw against what is expected** (the figure you read, the golden above), whether `--resume` repeats it, and whether it happens on the framework's
    own checks too (then it is the framework's: report it there).
 
-Failures that are not the application's core functions are recorded as carried items in `docs/plans/I9F_CARRY_IN.md` with the test id, the cause and the decision; the
+Failures that are not the application's core functions are recorded as carried items with the test id, the cause and the decision; the
 release goes ahead only on that decision.
