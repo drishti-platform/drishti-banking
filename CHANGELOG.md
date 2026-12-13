@@ -8,6 +8,7 @@
 ## 1.2.1 (2026-12-13; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
 
 - **The Tail point on the VaR page.** Beside Parametric, a Standard / Smoothed choice with the Advanced decay λ: Smoothed asks every panel (tiles, tree, histogram marker, contributions, history, other currencies) with `rankRule=smoothed&tailDecay=λ`, shows the badge "Smoothed — not the official VaR", and goes into the link (`tp`, `td`) and the exports. It is a per-view choice, never saved; captures, the what-if, Explain and limit use stay official. The VaR page's Smoothed figure equals the MR cube's cell for the same scope, date and λ.
+- **The history of a Smoothed view is a replay with its own rule** ("Smoothed replay"): it no longer shows the Standard or official rows under the Smoothed badge.
 - **Server: `GET /status` of the VaR API says `tailDecay` (the setting `var.tail-decay`), `tailDecayMin` and `tailDecayMax`; a smoothed answer's `lens` names `rankRule` and `tailDecay`.** A Standard answer is unchanged to the byte.
 - **Figures held:** the bank's VaR 167,372,692 and ES 210,131,972 on the acceptance data are unchanged.
 - **Version 1.2.1** with the same revision (`2.9.11.i10b`), the same Drishti Risk pin (0.2.6) and the same requirements as 1.2.0.

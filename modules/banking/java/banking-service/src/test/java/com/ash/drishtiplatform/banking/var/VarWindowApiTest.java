@@ -306,6 +306,11 @@ class VarWindowApiTest {
         JsonNode by = raw("/api/v1/risk/var/scope/contributions?scope=BANK&by=child&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
         assertThat(by.get("var").asDouble()).isCloseTo(sm.get("var").asDouble(), within(0.5));
         assertThat(by.get("sumComponent").asDouble()).isCloseTo(by.get("var").asDouble(), within(0.01));
+        // the history of a smoothed view replays with its own rule: its rows carry the smoothed VaR, never the official records or the Standard ones
+        JsonNode hist = raw("/api/v1/risk/var/scope/history?scope=BANK&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
+        assertThat(hist.get("mode").asText()).isEqualTo("replay");
+        assertThat(hist.get("note").asText()).contains("smoothed VaR");
+        assertThat(hist.get("rows").get(0).get("var").asDouble()).isCloseTo(sm.get("var").asDouble(), within(0.5));
         // a smoothed request is answered in-tree even when the engine path is named
         assertThat(raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95&rankRule=smoothed&tailDecay=0.35&path=engine" + d, 200).get("var").asDouble())
                 .isCloseTo(sm.get("var").asDouble(), within(0.5));

@@ -12,6 +12,7 @@ Drishti Banking 1.2.1 is a patch of 1.2.0: it runs on Drishti framework i10b (`v
 ## What changes for users
 
 - **The Tail point on the VaR page.** Beside Parametric, choose Standard (the official figure) or Smoothed, with the decay λ under Advanced (0.20 to 0.80, starting at the setting). Smoothed shows on every panel, with the badge "Smoothed — not the official VaR"; the link (`tp`, `td`) and the exports carry it. Captures, the what-if, Explain and limit use stay official. It is never saved to your settings. See VAR_GUIDE section 18.1a.
+- The VaR / ES history of a Smoothed view is a replay of today's members against today's smoothed VaR (labelled "Smoothed replay"), never the official records.
 - Correction: the 1.2.0 notes named the VaR pages for the smoothed tail point; 1.2.0 offered it on the market-risk lens and the Playground only.
 
 ## What changes for operators

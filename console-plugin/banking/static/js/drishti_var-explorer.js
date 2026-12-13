@@ -625,7 +625,7 @@
         annotations: [{ type: "line", axis: "y", value: 0, tone: "faint", style: "solid", showValue: false }] }, { height: 260 });
       var bt = d.backtest;
       $("[data-vx-hist-note]").textContent = bt.applicable === false ? "Replay. " + d.note + ". " + bt.note + "."
-        : (d.mode === "official" ? "Official history. " : "Replay. ") + d.note + ". " + bt.exceptions
+        : ((d.lens || {}).rankRule === "smoothed" ? "Smoothed replay (not the official VaR). " : d.mode === "official" ? "Official history. " : "Replay. ") + d.note + ". " + bt.exceptions
         + " exception" + (bt.exceptions === 1 ? "" : "s") + " in " + bt.days + " days: " + bt.light + " zone; Kupiec p = " + bt.kupiecPValue.toFixed(3)
         + ", Christoffersen p = " + bt.christoffersenPValue.toFixed(3) + ".";
       tailGrid($("[data-vx-histtable]"), { title: "VaR, ES and P&L by date", rows: d.rows.slice().reverse(), getRowId: function (r) { return r.date; }, fitRows: 18,

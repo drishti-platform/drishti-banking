@@ -1299,7 +1299,7 @@ final class VarViews {
         if (l.tenDay()) {
             return tenDayHistory(s, out, rows);
         }
-        if (!officialLens) {
+        if (!officialLens && !l.smoothed()) {                       // a smoothed view replays below with its own rule: never the Standard rows under its name
             // 1 day at another confidence (2.9.7): the backtest stays at the configured confidence, where the Basel light is defined
             Map<String, Object> d = history(s.through(svc.props().defaultLens(), svc.calc(), s.computeMs(), s.cached()));
             Map<String, Object> o = new LinkedHashMap<>(d);
@@ -1330,7 +1330,7 @@ final class VarViews {
                 rows.add(historyRow(s.dates().get(w - n + i), var[i], s.measures().es(), pnl[i], bt.exceptionFlags()[i]));
             }
             out.put("mode", "replay");
-            out.put("note", "today's members over the last " + n + " scenario days against today's VaR: in-sample, not a regulatory backtest"
+            out.put("note", "today's members over the last " + n + " scenario days against today's " + (l.smoothed() ? "smoothed VaR (decay " + l.tailDecay() + ", not the official VaR)" : "VaR") + ": in-sample, not a regulatory backtest"
                     + (s.res().node() != null && !s.view().full() ? " (the official history covers trades outside your entitlement)" : ""));
         }
         Map<String, Object> m = new LinkedHashMap<>();

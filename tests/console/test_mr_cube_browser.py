@@ -258,7 +258,7 @@ def test_on_a_phone_and_in_the_dark_and_light_themes(stack, browser):
 
 
 # ---------------------------------------------------------------------------------------------------- the VaR page's Tail point (VAR_GUIDE.md 18.1a)
-VAR_API = re.compile(r"/m/banking/api/var/(scope|scope/path|tree)\?")
+VAR_API = re.compile(r"/m/banking/api/var/(scope|scope/path|scope/history|tree)\?")
 
 
 def tile_tolerance(text):
@@ -387,6 +387,41 @@ def test_the_tail_point_with_parametric_and_in_the_exports(stack, browser):
         pg.close()
     assert "# tail point: Smoothed (not the official VaR) \u00b7 decay 0.35" in texts["smoothed"]
     assert "tail point" not in texts["standard"]
+
+
+def test_a_smoothed_page_keeps_history_captures_exports_and_explain_honest(stack, browser):
+    base = str(stack)
+    pg = tail_page(browser, base, "/var?scope=BANK&tp=smoothed&td=0.35")
+    painted(pg, "BANK")
+    wait(pg, "!!window.Drishti.VarExplorer.state.path", 90)
+    smoothed = [r for r in pg.var_responses if "/m/banking/api/var/scope?" in r.url and "rankRule=smoothed" in r.url][-1].json()["var"]
+    standard = scope_var(pg, "BANK")
+    assert smoothed > standard
+    # (4) Explain is not on the smoothed VaR tile (the official figure sits under Explain); the ES tile keeps its own
+    assert pg.locator('.vx-tile[data-tile="0"] [data-explain-link]').count() == 0
+    assert pg.locator('.vx-tile[data-tile="1"] [data-explain-link]').count() == 1
+    # (1) the history is a smoothed replay, never "Official history" under the Smoothed badge
+    pg.click('.vx-tab[data-tab="hist"]')
+    wait(pg, "(document.querySelector('[data-vx-hist-note]').textContent || '').length > 20", 90)
+    note = pg.inner_text("[data-vx-hist-note]")
+    assert "Official history" not in note and note.startswith("Smoothed replay"), note
+    hist = [r for r in pg.var_responses if "/m/banking/api/var/scope/history?" in r.url and "rankRule=smoothed" in r.url][-1].json()
+    assert hist["mode"] == "replay" and abs(hist["rows"][0]["var"] - smoothed) <= 0.5, (hist["mode"], hist["rows"][0]["var"], smoothed)
+    # (2) a capture stores the official (Standard) figure
+    pg.click('.vx-tab[data-tab="captures"]')
+    assert pg.locator("[data-vt-cap]").is_visible()
+    pg.click("[data-vx-capture]")
+    wait(pg, "(document.querySelector('[data-vx-cap-msg]').textContent || '').indexOf('Captured') === 0", 90)
+    got = pg.inner_text("[data-vx-cap-msg]")
+    assert abs(float(re.search(r"VaR (-?[\d,]+)", got).group(1).replace(",", "")) - standard) <= 0.5, (got, standard)
+    # (3) the JSON Lines export names the rule on every row
+    pg.click('.vx-tab[data-tab="path"]')
+    with pg.expect_download() as d:
+        pg.click("[data-vx-jsonl-path]")
+    rows = [json.loads(x) for x in open(d.value.path(), encoding="utf-8").read().splitlines() if x.strip()]
+    assert rows and all(r.get("TAIL_POINT", "").startswith("Smoothed") and "0.35" in r["TAIL_POINT"] for r in rows)
+    assert not pg.errors, pg.errors
+    pg.close()
 
 
 def test_the_tail_point_bar_wraps_on_a_phone_without_sideways_scroll(stack, browser):
