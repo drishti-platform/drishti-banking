@@ -1031,7 +1031,7 @@ distribution fitted to the scope's own scenario P&L vector (z·σ − μ; [secti
 **cross-check, never the official VaR**: limits, limit use, backtesting, official records and regulatory reports stay historical, and
 every parametric figure says so. The toggle is kept in the link (`pm=1`); the command **PVAR `<scope>`** is an alias that opens the
 explorer with it on, reading the scope and lens words as VAR does: `PVAR DESK DESK-RATES 10D SUM 95`, `PVAR BANK IN EUR`. Off, the
-explorer is historical only.
+explorer is historical only. The **Tail point** beside the toggle chooses the smoothed rank rule for the whole page ([18.1a](#181a-the-smoothed-tail-point)).
 
 With the toggle on:
 
@@ -3447,6 +3447,8 @@ parts add up to the smoothed VaR (to 10⁻⁹ relative). Standalone and incremen
 in words (400) and never clamped; `tailDecay` without `rankRule=smoothed` is refused too. The method line of every answer computed this way names the rule and its decay, and the lens key carries it, so a
 standard and a smoothed answer never share a cache entry. The VaR Playground shows the weights (`TailWeight0` … `TailWeight5`, the sum `TailWeightSum`) and the smoothed VaR (`SmoothedVaROneDay`) beside the standard VaR,
 with `TailDecay` an input cell.
+
+**On the VaR page.** **Tail point** (beside Parametric) is Standard or Smoothed; **Advanced** holds the decay λ, starting at the setting `drishti.module.banking.var.tail-decay` (the page reads it from `GET /status`, keys `tailDecay`, `tailDecayMin`, `tailDecayMax`). Smoothed asks every panel with `rankRule=smoothed&tailDecay=λ`: the tiles, the tree, the histogram's VaR marker, the contributions (which add up to the smoothed VaR), the history and the other currencies; an answer computed this way names its rule in its `lens` (`rankRule`, `tailDecay`), while a Standard answer carries neither. The badge **Smoothed — not the official VaR** stays on while it is chosen, and when k = 1 the VaR tile says it equals Standard. The link carries `tp=smoothed&td=λ`, and the exports (the path's CSV and JSON Lines, the grids' file names) name the rule and λ. Captures, the what-if, Explain and limit use stay official (the limit tile shows "—"; Explain is not bound to the smoothed tile); ES is unchanged by the rule, and with Parametric on the fat-tail gap compares the parametric VaR with the historical VaR the page shows, the smoothed one. The choice is never saved to the person's settings, and it equals the MR cube's cell for the same scope, date and λ.
 
 ![The MR cube with the Tail point selector on Smoothed: the VaR 99% figure of the Rates desk is 86.51m against 74.63m on Standard](../../../docs/guides/img/var/18-smoothed-tail-point.jpg)
 
