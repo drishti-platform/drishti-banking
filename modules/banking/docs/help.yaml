@@ -28,13 +28,13 @@ sections:
     file: ../guides/EXPOSURE_GUIDE.md
     engine: exposure          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
     pack: counterparty-risk
-  - title: 'Regulatory VaR reporting'
+  - title: 'Regulatory VaR reporting: Canada and the US'
     file: ../guides/REGULATORY_VAR_REPORTING.md
     engine: var          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
-  - title: 'Tutorial: frtb sa'
+  - title: 'Capital: the FRTB-SA guide'
     file: ../guides/FRTB_SA_GUIDE.md
     engine: frtb-sa          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
-  - title: 'Tutorial: simm'
+  - title: 'Initial margin: the SIMM guide'
     file: ../guides/SIMM_GUIDE.md
     engine: simm          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
   - title: 'Correlations and beta: CORRC and EQB'
