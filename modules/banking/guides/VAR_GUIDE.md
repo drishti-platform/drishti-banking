@@ -3216,9 +3216,9 @@ no second source of names or of tree shape.
 **Members are rows, not books.** A node's members are the trades whose values start with its path: a letter may hold part of a book
 (two of the demo's books are split between two letters). The engine sums every **cell** once when the date loads (a run of trades of
 one book with the same values of every level column; [section 25](#25-one-business-date-in-memory)) and a node's aggregate from its cells; a
-node that holds every cell of a book holds the book's run itself, so MGMT's and LEGAL's books are summed exactly once, as before.
+node that holds every cell of a book holds the book's run itself, so MGMT's and LEGAL's books are summed exactly once.
 
-**A position under two nodes is split** (decision D4): its trades in each node are a position of their own, `<position>@<value>`
+**A position under two nodes is split:** its trades in each node are a position of their own, `<position>@<value>`
 (`POS-BOOK-RATES-1~SEC-GOVT_BOND-USD-03@LL-0004`), and the date's provenance says how many were split. `POS:<position>` names the parts by
 their ids; the trades are unchanged.
 
@@ -3245,9 +3245,6 @@ trade id: a trade on both dates counts where the later date's rows put it, and a
 5. Restart (or reload the pack): the explorer's selector lists *Regions*, `VAR REG:EMEA <GO>` answers, the official capture records its
    nodes, and the MR cube offers `REGION.REGION` and `REGION.DESK` as dimensions. A row without a region sits under *(Blank)*.
 
-The tutorial [Value at risk from the bank to a trade](VAR_GUIDE.md) walks it on the UI, the CLI and
-the YAML.
-
 **The golden test** (`HierarchyEquivalenceTest`, the 8,233 + 1,339 rows of 2026-09-30): the MGMT, LEGAL and LL trees built from the
 promoted columns equal the golden record `var/hierarchy-golden-2026-09-30.json` field by field: node ids, parents, levels, children and
 members, the aggregates to the bit, VaR, ES, the worst scenarios and the children's component VaR as exact doubles, and every node's
@@ -3259,8 +3256,7 @@ server; `VarHierarchyApiTest` a fourth tree, the words and the limits.
 
 **Grain:** one row per node with a limit and business date. **Key:** `LIMIT_ID` = `VL-<NODE_ID>`. **Row count:** 157 in the test data
 (41: the 43 nodes of LL but two letter-desk nodes left without one; the 88 MGMT and LEGAL nodes; the 28 system baskets, hierarchy
-`PORTFOLIO`, `NODE_ID` the system basket's id: every VaR limit lives here, with its currency, decision 8 of
-DATA_ARCHITECTURE.md section 12). Read for the hierarchies whose `limits` names the kind
+`PORTFOLIO`, `NODE_ID` the system basket's id: every VaR limit lives here, with its currency). Read for the hierarchies whose `limits` names the kind
 (`drishti.var.kinds.limit`, `var-limit`) and for the system baskets (`HIERARCHY` `PORTFOLIO`); JSON Lines, one row a line.
 
 **Fields and example.** Every field (its type, whether it is required, its unit, its meaning and the checks on it) is the kind's data contract, [`var-limit.contract.yaml`](../packs/market-risk/contracts/var-limit.contract.yaml), published as [VLIM: `var-limit`](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit); a real record of the test data with every field explained is its [example](../docs/contracts/packs/market-risk.md).
@@ -3273,7 +3269,7 @@ the bank's own desk, legal-entity or letter code, one to one. A row whose node i
 | a node of a configured hierarchy that its levels can build, but with no positions on the date | **limit, no positions**: listed with the hierarchy's tree (`limitsNoPositions` of `GET /api/v1/risk/var/tree`) and in the date's provenance; the limit is kept, never "unused" |
 | a node its hierarchy cannot build (the hierarchy is not configured, or the id has more values than the hierarchy has levels) | unused, and said with the reason: `DRS-5212` in `provenance.warnings` |
 
-Everything else about limits is unchanged: limit use, `limitStatus` and `limitNear` ([section 11.2](#112-the-headline-get-scope-and-its-provenance)), the bars, the pre-deal check,
+Limit use, `limitStatus` and `limitNear` ([section 11.2](#112-the-headline-get-scope-and-its-provenance)), the bars, the pre-deal check,
 the captures and the system baskets' limits (hierarchy `PORTFOLIO`, [section 5.7](#57-system-baskets)). A (Blank) node has no limit unless a row names its id.
 
 The kind is an input: its data version is part of a date's hot-file digest, and its data-load signal reloads the date.
@@ -3312,7 +3308,7 @@ those columns. Positions are derived from those rows, not from the trade master:
 | `legal-entity` (contract) (LE) | `LEGAL_ENTITY` | generator (via desks); pages | `LE:` reads the trades' own `LEGAL_ENTITY` ([section 5.5](#55-scope-words-by-a-trades-attribute)) |
 | [`trade-valuation`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (TVAL) | `VALUATION_ID` = `TVAL-<TRADE_ID>` | generator | `MTM` → `PV` |
 | `counterparty` (CPTY) | `COUNTERPARTY` | pages (links) | `CPTY:` reads the trades' own `COUNTERPARTY` |
-| `lei-entity` (contract) (LEI), `netting-set` (NSET) | `LEI`, `NETTING_SET` | `GROUP:` and `NSET:` scopes (parked) | |
+| `lei-entity` (contract) (LEI), `netting-set` (NSET) | `LEI`, `NETTING_SET` | `GROUP:` and `NSET:` scopes (not built) | |
 
 Positions link to trades (`graph.fields.TRADE_IDS` → `trade`); the explorer links each trade row to `TRD:<id>` and each node to its
 `NODE:` scope.
@@ -3324,7 +3320,7 @@ Positions link to trades (`graph.fields.TRADE_IDS` → `trade`); the explorer li
 | P&L sign | gain positive, loss negative (README.md section 7) |
 | VaR, ES | **reported as positive numbers** for a loss (VaR = −(k-th worst P&L)); a scope whose k-th worst scenario is a gain has a **negative** VaR, shown as such |
 | Component VaR | signed: a hedge has a negative component; components add up to the scope's VaR |
-| Currency | USD for every vector and every figure (`REPORTING_CCY`); no FX conversion in the engine |
+| Currency | USD by default; another reporting currency on request, converted per scenario ([section 15.10](#1510-reporting-currency)) |
 | Rounding | the API and captures round figures to whole currency units (`Math.round`; `NaN` and infinity become `0`); `pct`, `limitUse`, `confidence` and the test statistics are unrounded doubles |
 | Confidence | VaR 99% (`drishti.module.banking.var.confidence`), ES 97.5% (`drishti.module.banking.var.es-confidence`); a value outside (0.5, 1) falls back to the default |
 | Rank rule | `kth-worst`: k = ⌈N (1 − α) − 10⁻⁹⌉, clamped to [1, N]. N = 509: k = 6 at 99% (509 × 0.01 = 5.09 → 6), 13 at 97.5% (12.725 → 13) |
@@ -3468,7 +3464,6 @@ warning; a confidence outside (0.5, 1) answers `400`. **Tested:** `VarWindowApiT
 only those 25, for the bank and every node; the provenance; the per-request window and confidence; the rank at 95%; refusals; the
 digest).
 
-<a id="186-horizons-the-two-10-day-methods-and-the-confidence-chosen-as-built-297"></a>
 ### 18.6 Horizons, the two 10-day methods and the confidence chosen
 
 Every answer can be read through a **lens**: the **horizon** (1 day, the default, or 10 days), the **10-day method** and the
@@ -3543,12 +3538,9 @@ API ([section 11](#11-the-api)): `horizon`, `method`, `confidence`, `esConfidenc
 **The default 10-day method** is `drishti.module.banking.var.ten-day-method` (`sqrt10`): `sqrt10`, the conservative
 common practice, or `sum`. It decides what `VAR BANK 10D` and `horizon=10d` without a method mean.
 
-**The full-revaluation slot (designed, not built).** The honest 10-day figure for an option book revalues every position at the 10-day
-moves. The slot for it is a **second vector set**: the sources send a 10-day P&L vector (or 10-day scenario PVs) per trade, marked
-`HORIZON: 10D` in the input contract (`pnl-vector` and `scenario-pv` gain the optional `HORIZON`, 1D by default), loaded into its own
-section of the same hot file (as `CTOT` and `CELL` were added), summed exactly as the 1-day set; a third method `full` reads it
-(`METHOD: FULL` on answers and official records). Until a source sends it, `full` is not offered. Official records already carry
-`HORIZON` (`1D`) and `METHOD` (null) so a future 10-day official record is never mistaken for a 1-day one
+**Full revaluation at 10 days.** Only the two methods above exist: a 10-day figure is always computed from the 1-day vector. A third method
+that reads a 10-day vector priced by the source (for option books) is listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
+Official records carry `HORIZON` (`1D`) and `METHOD` (null)
 ([REGULATORY_VAR_REPORTING.md section 4.2](REGULATORY_VAR_REPORTING.md#42-var-es-and-the-10-day-horizon)).
 
 ### 18.7 The whole chain, step by step

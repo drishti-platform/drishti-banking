@@ -78,3 +78,4 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Playgrounds for the remaining metrics**: exposure (EE, EPE, PFE), SA-CCR, FVA, CVA, BA-CVA and SA-CVA, FRTB IMA, MVA and KVA.
 - **A hypothetical P&L per position and date** (a `pnl-hypothetical` kind); a node's backtest reads its official `HYPO_PNL`, any other scope replays its members.
 - **A per-risk-class P&L split** (`PNL_BY_RISK_CLASS`: IR, FX, CR, EQ, CO vectors adding up to `PNL`).
+- **Full revaluation at 10 days**: a third 10-day method (`full`) reading a 10-day P&L vector or 10-day scenario PVs priced by the source (`HORIZON: 10D`).
