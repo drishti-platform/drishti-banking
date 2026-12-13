@@ -7,7 +7,7 @@
 
 Release date: 2026-12-12.
 
-Drishti Banking 1.2.0 runs on Drishti framework i10b (`v2.9.11.i_10b`) with Drishti Risk 0.2.6 and Drishti Rūpaka 0.10.0 (required: `rupaka >=0.9 <2`) and Elements 4.0.0 (`>=4.0 <5`). The figures are held: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
+Drishti Banking 1.2.0 runs on Drishti framework i10b (`v2.9.11.i_10b`) with Drishti Risk 0.2.6 and Drishti Rūpaka 0.10.0 (required: `rupaka >=0.9 <2`) and Elements 4.0.1 (`>=4.0 <5`). The figures are held: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
 
 ## What changes for users
 
@@ -36,7 +36,7 @@ The versions that go together:
 | Drishti AI | 0.9.0 | `v0.9.0` |
 | Drishti Platform Engines | 0.3.0 | `v0.3.0` |
 | Rachana | 1.8.0 | `v1.8.0` |
-| Drishti Elements | 4.0.0 | `v4.0.0` |
+| Drishti Elements | 4.0.1 | `v4.0.1` |
 | Drishti Lake | 0.9.6 | `v0.9.6` |
 | Drishti Tools | 1.2.0 | `v1.2.0` |
 | GenUI sample | 1.3.0 | `v1.3.0` |
