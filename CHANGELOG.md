@@ -35,6 +35,7 @@
 
 ## 1.2.0 (2026-12-12; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
 
+- **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks and the merge and batch commands this repository already has, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `doctor`, `list`). No suite is new; the file only names them.
 - **Version 1.2.0 (i10b).** Pins Drishti Risk 0.2.6 (`drishti.risk.version`; the release guard `DRISHTI_RELEASE=1 pytest tests/test_pin.py` refuses a development pin), requires Rūpaka `>=0.9 <2` (0.10.0 ships with the release) and Elements `>=4.0 <5`; the revision is `2.9.11.i10b`.
 - **Fix: a VaR request with no date on the engine path.** The engine routes (headline, path, history, contributions, tree, what-if, capture) read a request that names no date as the newest date the VaR data holds, not as a 400 "the engine path needs the business date" (`doctor --acceptance` asks for none).
 - **The smoothed tail point.** The VaR pages, the VaR Playground and the market-risk lens take the smoothed tail rule of Drishti Risk 0.2.6 on the wire (`rankRule=smoothed&tailDecay=`), through a Tail point selector and the Advanced decay; VAR_GUIDE 18.1a and SETTINGS (`var.tail-decay`) name it. The default rule and every figure are unchanged: VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972.
