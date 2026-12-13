@@ -357,7 +357,7 @@ def demo_lake(a) -> int:
 def test(a) -> int:
     home = fw_home(a)
     env = {**os.environ, "DRISHTI_HOME": str(home), "DRISHTI_FRAMEWORK": str(home)}
-    cmd = [sys.executable, "-m", "pytest", "-q", *(a.pytest_args or ["tests/test_start.py", "tests/test_pin.py"])]
+    cmd = [sys.executable, "-m", "pytest", "-q", "-rs", *(a.pytest_args or ["tests/test_start.py", "tests/test_pin.py"])]
     say(" ".join(cmd))
     return subprocess.run(cmd, cwd=ROOT, env=env).returncode
 
