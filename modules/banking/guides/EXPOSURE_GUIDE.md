@@ -331,7 +331,7 @@ back to the set.
 
 A netting set or counterparty the reference data knows but the run does not cover shows only "no exposure paths for the netting set NS-…
 on <date>" and a note: the engine computes from the day's simulated paths; nothing is shown, never an old figure. In the default demo lake the
-three netting sets of CP-SUMMIT and CP-NORTHPLAINS have no paths; with `lake demo --exposure committed` 68 of the 76 have none
+two netting sets of CP-SUMMIT have no paths; with `lake demo --exposure committed` 68 of the 76 have none
 ([section 23](#23-test-data-and-generators)).
 
 ## 4. Scopes
@@ -557,7 +557,7 @@ YYYY-MM-DD` (default the newest with paths), `--q Q` (default 0.95), `--collater
 | `show <scope>` | the figures in a few lines (peak PFE and its tenor, PFE 99%, EPE, EEPE, peak EE, CE, EAD, the limit and its use, the run, flags) and the profile as a table | `drishti.py exposure show NSET:NS-ALDERSHOT-NY` |
 | `parts <scope>` | contributions: `--by child|netting-set|counterparty|legal-entity|trade|asset`, `--figure PFE|EE|EPE`, `--at TENOR|DATE` (EE), `--top N` (25) | `drishti.py exposure parts NSET:NS-ALDERSHOT-NY --by trade --figure EE --top 10` |
 | `tree` | the bank, legal entities, counterparties and netting sets with peak PFE, EPE and limit use (`--date`, `--q`) | `drishti.py exposure tree` |
-| `profile <scope>` | the profile; `--csv` writes the CSV | `drishti.py exposure profile NSET:NS-ALDERSHOT-NY --csv > ns-ny.csv` |
+| `profile <scope>` | the profile; `--csv` writes the CSV, `--jsonl` JSON Lines (a grid date a line) | `drishti.py exposure profile NSET:NS-ALDERSHOT-NY --csv > ns-ny.csv` |
 | `distribution <scope>` | the exposure distribution at a primary date (`--at 1Y`): histogram, quantiles, mean, share at zero, and the path fan | `drishti.py exposure distribution NSET:NS-ALDERSHOT-NY --at 1Y` |
 | `status` | the engine's settings, hot files and loaded dates | `drishti.py exposure status` |
 | `capture <scope>` | capture now (`--note`) | `drishti.py exposure capture CPTY:CP-ALDERSHOT --note 'before the unwind'` |
@@ -611,7 +611,7 @@ Also the token rules: `POST /api/v1/risk/exposure/what-if` and `POST /api/v1/ris
 
 | Symptom | Cause | What to do |
 |---|---|---|
-| "no exposure paths for the netting set NS-… on <date>" (`404 DRS-1001`; the kind's `STATUS: no-paths`) | the reference data knows the set or counterparty, the day's run does not cover it (CP-SUMMIT's and CP-NORTHPLAINS's three sets in the default demo lake; 68 of 76 with `--exposure committed`) | expected for those sets; in production, check the simulator's coverage: `drishti.py exposure status` counts `setsWithoutPaths` |
+| "no exposure paths for the netting set NS-… on <date>" (`404 DRS-1001`; the kind's `STATUS: no-paths`) | the reference data knows the set or counterparty, the day's run does not cover it (CP-SUMMIT's two sets in the default demo lake; 68 of 76 with `--exposure committed`) | expected for those sets; in production, check the simulator's coverage: `drishti.py exposure status` counts `setsWithoutPaths` |
 | `404 DRS-1001` "no run for the date" | no complete `simulation-run` on `asOf` | another date (`--date`), or load the run; the load signal reloads it |
 | `400 DRS-5440` "the netting set NS-… is not one the scope … covers whole" on a what-if | a candidate's `nettingSet` is outside the scope, or only part of it is in the scope | ask on the counterparty or the netting set, or leave `nettingSet` out (a netting set of its own) |
 | `400 DRS-5442` | candidate paths of another run, or another number of paths | candidates from the same `RUN_ID`, P paths each |
@@ -1366,8 +1366,8 @@ largest value). `lake demo` moves the run id, the rows' ids and the grid dates w
 
 | Piece | Where | What |
 |---|---|---|
-| the maths | `drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (drishti-server tests, §27.4) |
-| the service | `drishti-banking`, `com.ash.drishtiplatform.banking.exposure` | `ExposureLoader` and `ExposureIntake` (a date from the lake, checks), `ExposureTier` (the hot files, eviction), `ExposureService` (scopes as the viewer, answers, cache), `ExposureViews` and `ExposureExplorer` (profile, distribution and fan, contributions, tree, ancestors, collateral), `ExposureCaptures`, `ExposureWhatIf` (addon) and `ExposureWhatIfPaths` + `ExposureWhatIfInputs` (the exact method through the Python engine), `ExposureOfficial`, `ExposureOfficialStore`, `ExposurePublisher`, `ExposureRetention`, `ExposureAccess`, `ExposureResultEngine` (the kind), `ExposureFigures` (the netting-set and counterparty pages), `ExposureController` |
+| the maths | `drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (`banking-service` tests, §27.4) |
+| the service | `drishti-banking`, `com.ash.drishtiplatform.banking.exposure` | `ExposureLoader` and `ExposureIntake` (a date from the lake, checks), `ExposureTier` (the hot files, eviction), `ExposureService` (scopes as the viewer, answers, cache), `ExposureViews` and `ExposureExplorer` (profile, distribution and fan, contributions, tree, ancestors, collateral), `ExposureCaptures`, `ExposureWhatIf` (addon) and `ExposureWhatIfPaths` (the exact method, with `ExposureWhatIfMath`), `ExposureOfficial`, `ExposureOfficialStore`, `ExposurePublisher`, `ExposureRetention`, `ExposureAccess`, `ExposureResultEngine` (the kind), `ExposureFigures` (the netting-set and counterparty pages), `ExposureController` |
 | the console | `drishti-console` | `drishti-console/plugins/banking/routes/exposure_routes.py` (`EXP` and `/exposure`, stored-profile ids), `drishti-console/plugins/banking/templates/terminal/exposure.html`, `drishti-console/plugins/banking/static/js/drishti_exposure-explorer.js`, drishti-risk's grid and chart presets (Drishti Elements, `static/elements/drishti-risk/`), `drishti-console/plugins/banking/static/css/drishti_exposure.css`; tests `tests/console/test_exposure_routes.py`, `tests/console/test_exposure_explorer_browser.py` (the explorer in a browser) |
 | the CLI | `modules/banking/cli/expcli.py` (`drishti.py exposure`) | tests `modules/banking/tools/test_expcli.py` |
 | test data | `tools/packgen/ccr/` | `paths.py`, `ccrmath.py` (the reference maths in Python), `make_ccr_data.py` (`--check`, `--full`, `--reconcile`), `test_ccr_data.py` |
@@ -1389,15 +1389,15 @@ Everything runs on one node ([section 26](#26-one-date-in-memory-and-the-hot-fil
 
 ### 26.2 On disk: the hot exposure file per date
 
-`<hot-folder>/<YYYY-MM-DD>/<RUN_ID>.xhot`, little-endian, written once after the first load of the date, memory-mapped, the layout
+`<hot-folder>/<YYYY-MM-DD>/run-<16 hex>.xhot`, little-endian, written once after the first load of the date, memory-mapped, the layout
 style of VaR's hot file (VAR_GUIDE.md section 26): a header (magic `DRSHEXP1`, version, business date, P, G, primary count, sets, run id,
-data version of the date's `exposure-path` files, batch id), a section table with CRC-32C, and sections:
+data version of the date's `exposure-path` files, batch id), a section table with CRC-32C, and sections (the implementation below names them as written):
 
 | Section | Content | Size (100,000 sets, P = 5,000, G = 100) | Size (P = 2,000, G = 50) |
 |---|---|---|---|
 | `GRID` | grid dates, roles, look-back map | bytes | bytes |
 | `SETS` | per set: id, counterparty, legal entity, CSA terms, offsets | 20 MB | 20 MB |
-| `VMAT` | per set, V as **float32 P × G**, path-major within the set, 64-byte aligned (needed for what-ifs and other collateral models) | 100,000 × 5,000 × 100 × 4 = **200 GB** | 100,000 × 2,000 × 50 × 4 = **40 GB** |
+| `VMAT` | per set, V as **float32 G × P** (one row of P paths per date), 64-byte aligned (needed for what-ifs and other collateral models) | 100,000 × 5,000 × 100 × 4 = **200 GB** | 100,000 × 2,000 × 50 × 4 = **40 GB** |
 | `EMAT` | per set, E (default collateral model) float32 P × G_primary | **100 GB** | 20 GB |
 | `STAT` | the per set statistics of §26.1, float64 | 0.2 GB | 0.04 GB |
 
@@ -1427,7 +1427,7 @@ the date's rows streamed once and those of the wanted trades kept (a cache of 25
 2. Stream `exposure-path` in the lake's sort order (netting set, trade, grid index), one set at a time: accumulate V in float64 per set,
    write float32 to `VMAT`, compute C and E per §18.3, write `EMAT`, compute the set's statistics.
 3. Sum each counterparty's set matrices for its statistics (and each group's: the sum of its members' set matrices).
-4. Publish the date (the previous date stays until no request uses it). A load is one job per node over its shard; progress on Admin →
+4. Publish the date (the previous date stays until no request uses it). A load is one job; progress on Admin →
    Data loads.
 
 **Implementation:** one node: the date's rows are accumulated per netting set in float64 on the heap (bounded by
@@ -1457,7 +1457,7 @@ measured at up to 100,000 trades in memory and extrapolated to a large bank. On 
 | contributions by trade of a set of 1,000 trades (lake read) | 5 s |
 | pre-deal, exact, one candidate on a set of 1,000 trades | 1 s |
 | pre-deal, proxy | 50 ms |
-| load a date, large bank, 8 nodes (2 TB float32 of paths) | 30 minutes, shown as a job |
+| load a date, large bank (2 TB float32 of paths) | 30 minutes, shown as a job |
 
 ### 27.2 Sizes
 
@@ -1672,7 +1672,7 @@ Tenor  Date        EE             ENE             EEE            PFE            
 (Thirteen primary dates are printed; a few rows are shown.) `drishti.py exposure status` shows how the date was loaded: 112,381 rows of
 8,022 trades, 74 netting sets, none rejected, a 3.0 MB matrix in a 5.3 MB hot file, loaded in about 1.3 s; and the two netting sets the
 run does not cover (`NS-SUMMIT-LDN`, `NS-SUMMIT-NY`). The trades are the live ones: a netting set holds no cancelled or
-matured trade, so fewer trades fit than before and only CP-SUMMIT stays without paths under the 9,500-trade demo limit.
+matured trade; only CP-SUMMIT stays without paths under the 9,500-trade demo limit.
 
 **In the UI.** Type `EXP BANK` and press Enter (or open `/exposure`):
 
@@ -1688,16 +1688,20 @@ table (`modules/banking/packs/counterparty-risk/pack.yaml`):
 connectors:
   exposure-store:
     plugin: delta
-    kinds: [simulation-run, exposure-path]
+    kinds:
+    - simulation-run
+    - exposure-path
     settings:
-      domain: risk
+      lake: demo
+      lake-tables: risk.simulation-run,risk.exposure-path
       layout:
         simulation-run:
-          columns: [RUN_ID, CALIBRATION, PATHS, STATUS, BATCH_ID]
-        exposure-path:
-          columns: [TRADE_ID, NETTING_SET, COUNTERPARTY, LEGAL_ENTITY, DESK, TT_BOOK, ASSET_CLASS, PRODUCT, SOURCE_SYSTEM,
-                    MATURITY_DATE, NOTIONAL, GRID_INDEX, GRID_DATE, RUN_ID, BATCH_ID, STATUS]
-          vectors: [MTM]
+          search: true
+# in the pack's table layout, the columns of the path table that are promoted (the rest is the MTM vector):
+    risk.exposure-path:
+      promote: [TRADE_ID, NETTING_SET, COUNTERPARTY, LEGAL_ENTITY, DIVISION, DESK, TT_BOOK, LIMIT_LETTER, ASSET_CLASS,
+                PRODUCT, SOURCE_SYSTEM, MATURITY_DATE, NOTIONAL, GRID_INDEX, GRID_DATE, RUN_ID, BATCH_ID, STATUS]
+      vectors: [MTM]
 ```
 
 **You should see** a peak PFE 95% of 2,897,620,439 at two weeks and an EPE of 947,202,991 (the collateral is counted after

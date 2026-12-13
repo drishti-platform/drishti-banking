@@ -79,7 +79,7 @@ with open("extract.csv", newline="", encoding="utf-8") as f, gzip.open(out, "wt"
     for r in csv.DictReader(f):
         day = dt.datetime.strptime(r["trade_day"], "%d/%m/%Y").date().isoformat()
         desk = "DESK-" + r["desk_code"].strip().upper()
-        row = {"DESK_PNL_ID": f"DPNL-{desk}-{day}", "BUSINESS_DATE": day, "DESK_ID": desk,
+        row = {"DESK_PNL_ID": f"DPNL-{desk}-{day}", "BUSINESS_DATE": day, "DESK_ID": desk, "LEGAL_ENTITY": "LE-" + r["entity"].strip().upper(),
                "ACTUAL_PNL": number(r["realised_pl"]), "HYPOTHETICAL_PNL": number(r["hypo_pl"]),
                "CURRENCY": r["ccy"].strip().upper(), "SOURCE": "my-finance-system", "AS_OF": day + "T22:00:00Z"}
         if r.get("fees", "").strip():
