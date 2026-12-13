@@ -556,7 +556,7 @@ feeds it is a **pack of its own** in the module `trading_systems` (`modules/trad
 and is switched on and off alone (Admin → Artifacts, the pack is the switch; off, the system's trades leave the kind and nothing else changes).
 Six ship, all off until the site switches one on (the demo profile has the first three on): `endur`, `calypso`, `murex` (their data is already in
 the canonical schema) and `wss` (treasury, FX and money markets), `swapone` (OTC swaps) and `ici` (a generic cross-asset booking system; its
-asset class was not stated, so it is mocked as one). Who sees which system's trades is a row rule on `SOURCE_SYSTEM`: each pack ships an example
+data is mocked). Who sees which system's trades is a row rule on `SOURCE_SYSTEM`: each pack ships an example
 role, `trader-<system>` (`rows: trade: "SOURCE_SYSTEM = 'MUREX'"`, `edit-systems: [MUREX]`). The data of the last three is **mocked** (`tools/samplegen/src_*.py`; each in its own native field style; no
 positions and no scenario P&L, so the VaR does not move).
 
@@ -599,7 +599,7 @@ map:
   TRADE_DATE: { from: TRADE_DT, as: yyyymmdd }
 ```
 
-The older form (`fields:`, native field to canonical field) still works. A map that cannot be used refuses the connector (`DRS-5034`, shown
+A map may also use `fields:` (native field to canonical field). A map that cannot be used refuses the connector (`DRS-5034`, shown
 on Admin -> Connectors). A field built from a nested path, alternatives, a scale or a reading is served from the documents, not from
 columns. `drishti.py pack new --source-for KIND` proposes dotted paths for nested native fields.
 
@@ -800,8 +800,8 @@ fictitious, all deterministic:
 
 | Form | Where | What it is | Built by |
 |---|---|---|---|
-| **The test data** | `data/testdata/` (committed, about 138 MB of `.jsonl.gz`, 2,863 files, measured 2026-10-28) | sixty business days of every dataset the seven packs read: up to 5,000 trades a day per source system (ENDUR, CALYPSO, MUREX), counterparties, market data, agreements, netting sets, risk results; a first-day snapshot and each later day's changes | `tools/testdata/make_testdata.py` (`--check` says whether the files are current) |
-| **The demo lakes** | `data/delta/demo/` (generated, never committed) | the test data as Delta tables, one per dataset, sixty daily snapshots each: what the packs' connectors read | `drishti.py lake demo` (one command, about 15 minutes) |
+| **The test data** | `data/testdata/` (committed `.jsonl.gz` files; this repository's part is 31 datasets in 1,217 files, about 157 MB) | sixty business days of every dataset the seven packs read: up to 5,000 trades a day per source system (ENDUR, CALYPSO, MUREX), counterparties, market data, agreements, netting sets, risk results; a first-day snapshot and each later day's changes | `tools/testdata/make_testdata.py` (`--check` says whether the files are current) |
+| **The demo lakes** | `data/delta/demo/` (generated, never committed) | the test data as Delta tables, one per dataset, sixty daily snapshots each: what the packs' connectors read | `drishti.py lake demo` (one command) |
 | **The samples** | `modules/<module>/packs/<pack>/samples/<kind>.jsonl` (committed) | a few hundred documents a pack, the same shape, that the `demo` source serves live and ticking, with no store at all | `tools/packgen/banking/make_data.py` and each pack's generator |
 
 The other stores (PostgreSQL, DuckDB, Iceberg, MongoDB, Redis, Aerospike, Cassandra, JSON-lines files) are loaded with the samples (ten business
@@ -813,7 +813,7 @@ days) and, for scale tests, a generated trade book: the scripts in [the other st
 python3 tools/drishti.py lake demo
 ```
 
-(the IDE run configuration **Drishti: build demo lakes**). Measured for sixty days: **943 s (about 15 minutes), 103 tables, about 3.4 GB**, sixty business days
+(the IDE run configuration **Drishti: build demo lakes**). Sixty business days
 ending on today's business date (the test data's 2026-07-08 to 2026-09-30, moved; `--as-of data` keeps them). The trades go to one
 table per source system, `data/delta/demo/trading/trade_endur`, `trade_calypso` and `trade_murex`, partitioned by business date and
 `PRODUCT_TYPE`, each read by its own connector (`trade-endur`, `trade-calypso`, `trade-murex`) and served together as one kind,
@@ -829,8 +829,8 @@ every data type, every field explained for the query that must produce it, is in
 | Business days | 60 (USNY calendar; the test data's 2026-07-08 to 2026-09-30) |
 | Trades | 5,000 per source system on the last day, 15,000 in all (4,407 ENDUR, 3,471 CALYPSO, 4,198 MUREX on the first); about 3–7% amended each day (`TRADE_VERSION` moves) |
 | Source systems | `ENDUR` (ids `1000001` …), `CALYPSO` (`CLY-3000001` …), `MUREX` (`MX-20000001` …): ids unique across them |
-| Tables | 85 (measured 2026-10-28): 3 trade tables, the test-data datasets of the banking packs (with [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
-| Disk | about 3.4 GB (measured 2026-10-28, `du` of the 89 tables; the committed test data: about 181 MB, the VaR data on three business dates) |
+| Tables | 3 trade tables, the test-data datasets of the banking packs (with [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
+| Disk | the committed test data holds the VaR data on three business dates; the demo lakes are several GB (`du` of `data/delta/demo`) |
 | Counterparties | fictitious look-alikes (`CP-NORTHPLAINS`, `CP-VAULTGUARD`, …), with UEN, country of risk, legal entity, agreements and netting sets holding their trades |
 
 Re-running `lake demo` rebuilds every table it writes (the folder is removed first) and is safe while a server runs: the server gets
@@ -848,7 +848,7 @@ public-data folders are whole tables, a date each, and load as they are.
 
 ### 9.2 Mixed Delta and Iceberg storage
 
-(decided by the product owner on 2026-10-20) each source system's trades can be stored in **Delta Lake or Apache Iceberg**,
+Each source system's trades can be stored in **Delta Lake or Apache Iceberg**,
 chosen per system when the demo lakes are built, so one installation proves that the connectors, history, search, the grouped pages and
 BI answer the same whatever the storage. Every other dataset stays in Delta.
 
@@ -895,7 +895,7 @@ BI answer the same whatever the storage. Every other dataset stays in Delta.
 - **Proof:** `tools/lake/stores_equality.py --work <an empty folder> --port <a free port>` builds the same five synthetic business days
   (1,000 trades a system a day from the committed test data) all-Delta and mixed (ENDUR Delta, CALYPSO and MUREX Iceberg) and asks a server
   over each, one after the other: six trade pages, `TRD <id> 10` for each, two counterparty-trades pages, three searches and a BI model query
-  (sum of `QUANTITY` by source system, currency and product type). Measured on 2026-10-21: **18 answers, the same** (only timings, the
+  (sum of `QUANTITY` by source system, currency and product type). The result: **18 answers, the same** (only timings, the
   data-version stamps and the table generation in the provenance panel differ, as they name the storage).
 - **Maintenance:** `lake maintain` for the Delta and the Iceberg tables (`--format iceberg`; today and N business days; a Glue/REST-catalog lake is refused with a clear message: maintain it in its catalog's own tools), see
   ICEBERG_CONNECTOR.md, section 9.
@@ -918,7 +918,7 @@ the same data. On a laptop keep books to about 10,000 trades; a million trades a
 
 ### 9.4 Delta Lake
 
-The demo lakes above are the normal way. The older script writes the samples as ten days of history, with an optional book:
+The demo lakes above are the normal way. `data load --store delta` writes the samples as ten days of history, with an optional book:
 
 ```bash
 python tools/drishti.py data load --store delta                              # the samples as 10 business days: data/delta/demo
@@ -926,8 +926,8 @@ python tools/drishti.py data load --store delta --trades 10000               # a
 python tools/drishti.py data load --store delta /tmp/lake --trades 20000     # somewhere else
 ```
 
-It generates, then loads, in separate steps (DATA_GUIDE.md): `make_data.py --lake --no-load` writes the
-history as JSON Lines rows (`<data>/build/lake-rows/banking-history.tar` and `banking-restated.tar`), `tools/samplegen/load_rows.py`
+It generates, then loads, in separate steps (DATA_GUIDE.md): `tools/samplegen/demo_rows.py` writes the
+history as one tar of JSON Lines loader rows (`<data>/build/loader-rows`), `tools/samplegen/load_rows.py`
 loads them (rewriting the whole lake the packs read, in the layout each declares; the restatement as a second commit); then
 `tools/samplegen/bulk_trades.py` writes the book as one JSONL file a day (`<data>/build/bulk/murex/trade_murex.<date>.jsonl.gz`, the load rules' name) and loads each
 with `lake build`, replacing **one source system's** trade table (`trade_murex`, or `--system CALYPSO`) and leaving every other table as
@@ -947,8 +947,7 @@ DRISHTI_CONNECTORS_DIR=config/connectors.examples/postgres DRISHTI_PACKS=market-
 ```
 
 The connectors are the files in `config/connectors.examples/postgres/` (the server reads them from there with `DRISHTI_CONNECTORS_DIR`,
-or copy them to `config/connectors/`; see section 9.4). The samples load in about 2 s, a
-million trades × 3 days in about 3 minutes and 11 GB. User and password come from `--user`/`--password`, else
+or copy them to `config/connectors/`; see section 9.4). User and password come from `--user`/`--password`, else
 `DRISHTI_PG_USER`/`DRISHTI_PG_PASSWORD`, else `drishti`. The samples' load recreates each domain's table; a running server sees a new
 load within a minute. Layout and design: POSTGRES_CONNECTOR.md.
 
@@ -1086,7 +1085,7 @@ each value that **starts with** an old name followed by a comma (a branch keeps 
 | `core/legal-entity` (test data, lake `reference/legal-entity`) | `NAME` | the four legal entities |
 | `market-risk/pnl-history` (test data, lake `risk/pnl-history`) | `NAME` | the bank, at the top of both trees' histories |
 | `modules/reference_data/packs/core/samples` | `legal-entity.jsonl` `NAME`, `catalog.jsonl` subtitles | the four legal entities |
-| the retired example packs (`examples/packs/climate-risk`, `liquidity-risk`, `operational-risk`; `finance`) | `legalEntityName`, `legalEntity.name` | the legal entities |
+| the example packs (`examples/packs/climate-risk`, `liquidity-risk`, `operational-risk`; `finance`) | `legalEntityName`, `legalEntity.name` | the legal entities |
 
 So after an edit rebuild those two datasets (`--only core/legal-entity,market-risk/pnl-history`, or a full `lake demo`); the VaR trees
 show each legal entity by its `legal-entity` record's `NAME` (contract, example), so they follow at once. The
@@ -1113,8 +1112,8 @@ feeds: …/data/feeds/fixing.jsonl
 ```
 
 (world-economy and news-and-markets have their own generators under `tools/packgen/`.) The plain run also writes the sample feed file
-`data/feeds/fixing.jsonl` (one fixing series a line, `FIX SOFR-HISTORY`; `lake demo` writes it too). Every `data load` runs
-`make_data.py --jsonl` or `--lake`, which write rows only: they never rewrite the samples, the Sutra tests or an existing feed. The samples per pack:
+`data/feeds/fixing.jsonl` (one fixing series a line, `FIX SOFR-HISTORY`; `lake demo` writes it too). `data load` (through
+`samplegen/demo_rows.py`) and `make_data.py --jsonl` or `--lake` write rows only: they never rewrite the samples, the Sutra tests or an existing feed. The samples per pack:
 
 | Pack | Samples | Kinds | Live | On disk |
 |---|---|---|---|---|
@@ -1147,8 +1146,8 @@ every kind below 40 times and checks the identities in the second column. The ki
 | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (counterparty-risk) | each listed trade's `MTM` walks; each asset class's total (`BY_ASSET`) is its trades (plus the unlisted ones, fixed) and `NET_MTM` is the sum; `UTILISATION` moves with it (exposure itself, EE and PFE, is not stored on the netting set: the exposure engine computes it) | collateral (moves on margin calls), the agreement |
 | `book` (core) | each of the ten largest trades' `MTM` (`TOP_TRADES`) walks; `MTM` is those plus the rest (fixed) | trade count and DV01 (end of day) |
 
-The retired example packs in `examples/packs/` keep their own walks (key risk indicators, card and deposit accounts, LCR, intraday
-liquidity, containers, vessels) in their older camelCase shape. Samples that are not `live` keep the same walk, so switching one to live
+The example packs in `examples/packs/` keep their own walks (key risk indicators, card and deposit accounts, LCR, intraday
+liquidity, containers, vessels) in camelCase. Samples that are not `live` keep the same walk, so switching one to live
 needs no other change. To see it, open `/v/ir-curve/CRV-USD-BASIS` with the demo source on (`DRISHTI_DEMO_ENABLED=true`): the 10Y cell,
 the other zero rates, the discount factors, the forwards and the curve in the chart all change at each tick.
 
@@ -1173,7 +1172,7 @@ python3 tools/packgen/banking/make_data.py --jsonl data/build/loader-rows/bankin
 python3 tools/samplegen/bulk_trades.py --trades 10000 --days 3 --jsonl data/build/loader-rows/bulk-trades.tar
 ```
 
-(`make_data.py --jsonl` took 9 s and wrote 25,430 rows over the ten days 2026-09-17 to 2026-09-30, 7,650 of them trades: 450 folders,
+(`make_data.py --jsonl` writes 25,430 rows over the ten days 2026-09-17 to 2026-09-30, 7,650 of them trades: 450 folders,
 45 kinds a day.) A plain file, or standard input (`-`), is one kind on one date: `--as-of`, else its `.ready` file's, else its
 name's (`trade.2026-09-30.jsonl`), else the business today; `bulk_trades.py --jsonl -` writes one only with `--days 1`. So any store
 a new connector adds can be loaded with the same demo data.
@@ -1185,15 +1184,15 @@ a new connector adds can be loaded with the same demo data.
 | `tools/drishti.py lake demo [--lake DIR] [--as-of today\|data\|DATE] [--only …] [--with-real FILE] [--server URL] [--no-signal]` | the demo lakes from `data/testdata` (`tools/lake/demo.py`) |
 | `tools/drishti.py lake build --from FILE --pack DIR --kind K …` | one Delta table from a large JSON export, streamed (`tools/lake/build.py`) |
 | `tools/testdata/make_testdata.py [--check]` | writes `data/testdata` |
-| `python tools/drishti.py data load --store files [root] [--trades N] [--days D]` | `make_data.py --jsonl` (a tar), then `JsonlLoader` into `<root>/<domain>/<date>/<kind>.jsonl` |
-| `python tools/drishti.py data load --store delta [root] [--trades N] [--days D]` | `make_data.py --lake --no-load` (JSONL rows), `samplegen/load_rows.py` (into Delta), then `bulk_trades.py` (JSONL, then `lake build`) |
-| `python tools/drishti.py data load --store postgres [jdbc-url] [--trades N] [--days D] [--keep-months N] [--user U] [--password P] [--writers N]` | `make_data.py --jsonl` (a tar), then `PostgresLoader` (samples with `--recreate`), then the bulk book's tar |
-| `python tools/drishti.py data load --store iceberg [root] [--trades N] [--days D] [--catalog rest --uri U --warehouse W --credential C --token T --set K=V]` | the samples (and the book) into Iceberg through Drishti Lake's one loader (`samplegen/load_rows.py --format iceberg`), one load a table, each business day replaced |
-| `python tools/drishti.py data load --store duckdb [database] [--trades N] [--days D] [--keep-days N] [--memory-limit M] [--parsers N] [--threads N]` | `make_data.py --jsonl` (a tar), then `DuckDbLoader` (samples with `--recreate`), then the bulk book's tar; each load builds `<database>.loading` and renames it over the database |
-| `python tools/drishti.py data load --store mongodb [uri] [db] [--trades N] [--days D] [--keep-days N \| --ttl-days N] [--doc-format string\|bson]` | `make_data.py --jsonl` (a tar), then `MongoLoader`, then the bulk book's tar |
-| `python tools/drishti.py data load --store redis [uri] [--trades N] [--days D] [--ttl-days N] [--merge] [--publish] [--cluster]` | `make_data.py --jsonl` (a tar), then `RedisLoader`, then the bulk book's tar |
-| `python tools/drishti.py data load --store aerospike [hosts] [namespace] [--trades N] [--days D] [--ttl-days N]` | `make_data.py --jsonl` (a tar), then `AerospikeLoader`, then the bulk book's tar |
-| `python tools/drishti.py data load --store cassandra [contact-points] [datacenter] [--create] [--create-keyspace RF] [--trades N] [--days D] [--ttl-days N] [--keep-days N]` | `make_data.py --jsonl` and the bulk book (two tars), then `CassandraLoader` on their folder in one load |
+| `python tools/drishti.py data load --store files [root] [--trades N] [--days D]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `JsonlLoader` into `<root>/<domain>/<date>/<kind>.jsonl` |
+| `python tools/drishti.py data load --store delta [root] [--trades N] [--days D]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `samplegen/load_rows.py` into Delta (no Java) |
+| `python tools/drishti.py data load --store postgres [jdbc-url] [--trades N] [--days D] [--keep-months N] [--user U] [--password P] [--writers N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `PostgresLoader` (samples with `--recreate`) |
+| `python tools/drishti.py data load --store iceberg [root] [--trades N] [--days D] [--catalog rest --uri U --warehouse W --credential C --token T --set K=V]` | `demo_rows.py`, then Drishti Lake's one loader (`samplegen/load_rows.py --format iceberg`), one load a table, each business day replaced |
+| `python tools/drishti.py data load --store duckdb [database] [--trades N] [--days D] [--keep-days N] [--memory-limit M] [--parsers N] [--threads N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `DuckDbLoader` (samples with `--recreate`); each load builds `<database>.loading` and renames it over the database |
+| `python tools/drishti.py data load --store mongodb [uri] [db] [--trades N] [--days D] [--keep-days N \| --ttl-days N] [--doc-format string\|bson]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `MongoLoader` |
+| `python tools/drishti.py data load --store redis [uri] [--trades N] [--days D] [--ttl-days N] [--merge] [--publish] [--cluster]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `RedisLoader` |
+| `python tools/drishti.py data load --store aerospike [hosts] [namespace] [--trades N] [--days D] [--ttl-days N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `AerospikeLoader` |
+| `python tools/drishti.py data load --store cassandra [contact-points] [datacenter] [--create] [--create-keyspace RF] [--trades N] [--days D] [--ttl-days N] [--keep-days N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `CassandraLoader` |
 | `tools/packgen/banking/make_data.py` | the samples, `--lake` (JSONL rows, then loaded; `--no-load`), `--jsonl FILE.tar` (loader rows), `--check` |
 | `tools/samplegen/load_rows.py --rows F --restated F --root R` | loads dated loader rows (JSONL) into the lake |
 | `tools/samplegen/bulk_trades.py` | a large trade book for one source system: JSONL a day, then `lake build` (`--no-lake`), or loader rows (`--jsonl FILE.tar`, a tar of `trade/<YYYY-MM-DD>/` folders) |
