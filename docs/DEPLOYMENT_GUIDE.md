@@ -32,7 +32,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 | Maven | on the path (the application has no wrapper; the framework's `mvnw` also works for the framework itself) | package manager | unzip, add `bin` to `PATH` | as Linux |
 | Python 3.11 or newer (tested on 3.13) | runs `tools/app.py`, `tools/drill.py` and the framework's `tools/drishti.py`. The libraries the console needs are **checked, never installed**: the tool prints the command for you to run. Drishti makes no virtual environment | `python3` | `py -3.13` | `python3` |
 | Drishti Lake wheel 0.9.5 | installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
-| Drishti Risk of the pin | the two engine JARs of `drishti.risk.version` in `pom.xml`, built in `<risk>` from the Risk tag the i10b row of the index repository's COMPATIBILITY.md names (a Risk tag older than i10 is built against coordinates the platform no longer publishes) | | | |
+| Drishti Risk of the pin | the two engine JARs of `drishti.risk.version` in `pom.xml`, built in `<risk>` from the Risk tag that the index repository's COMPATIBILITY.md names for this framework | | | |
 | Rūpaka, packed | `<rupaka>/target/dmod/rupaka-*.dmod`, made by `tools/app.py build` and `pack` in the Rūpaka checkout against the same framework ([section 3](#3-build-against-the-framework-sdk)); named by `DRISHTI_RUPAKA_HOME` | | | |
 | A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO` | | | |
 
@@ -119,7 +119,7 @@ older `drishti-risk-*.jar` there is replaced, a missing JAR stops the command an
 
 Check: `ls <app-home>/modules` lists `banking-*.dmod`, `trading_systems-*.dmod` and `rupaka-*.dmod`, `ls <app-home>/engines` the Risk JARs, and `ls <app-home>/console-plugins` `banking` and `rupaka`.
 
-**The demo lake with Banking's data.** The framework's own test data no longer holds the banking datasets, so the lake of the acceptance figures is built by this application, after `install` and with the framework stopped:
+**The demo lake with Banking's data.** The framework's own test data holds no banking datasets, so the lake of the acceptance figures is built by this application, after `install` and with the framework stopped:
 
 ```bash
 python3 tools/app.py --framework <framework> --app-home <app-home> --envs <settings> demo-lake

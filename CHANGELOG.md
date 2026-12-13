@@ -13,6 +13,7 @@
 - **Figures held:** the bank's VaR 167,372,692 and ES 210,131,972 on the acceptance data are unchanged.
 - **Version 1.2.1** with the same revision (`2.9.11.i10b`), the same Drishti Risk pin (0.2.6) and the same requirements as 1.2.0.
 - **Correction:** 1.2.0 offered the smoothed rule on the market-risk lens and the Playground only, and its notes named the VaR pages too early; 1.2.1 puts it on the VaR page.
+- **Documentation:** guides, tutorials, README and Help reviewed and corrected.
 
 **Part of Drishti i10b (2026-12-12).** The versions that go together:
 
