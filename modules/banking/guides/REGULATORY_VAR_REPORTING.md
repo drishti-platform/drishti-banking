@@ -31,7 +31,7 @@ controls (report definitions, checks, frozen runs, sign-off), the data the bank 
 **Read with:** [VAR_GUIDE.md](VAR_GUIDE.md) (the VaR engine: positions, scopes, official records, settings, API, CLI),
 [the market-risk contracts](../docs/contracts/packs/market-risk.md) (every input's contract, the planned ones at the end),
 [FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md) (the FRTB standardised approach, built: the sensitivities-based method, the DRC and the RRAO, with its own input contract),
-and the proposed contract [FRTB.md](../docs/contracts/FRTB.md) (the internal-models inputs) and the [P&L explain contract](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain).
+the FRTB-SA data contract [FRTB.md](../docs/contracts/FRTB.md) and the [P&L explain contract](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain).
 
 **Not legal advice.** Which reports apply to which entity, and how a figure is defined for a filing, is for the bank's regulatory
 reporting and legal teams to decide. Drishti computes the figures, lays them out, checks and freezes them; the bank files.
@@ -481,7 +481,7 @@ larger.
 business days 2025-10-01 to 2026-09-30: **3** exceptions against APL and **3** against HPL at 99% (2025-12-29, 2026-01-07, 2026-01-13);
 8 and 10 at 97.5% (expected 6.25); **green**, multiplier **3.00**. The inflation and money-market desks have 6 each at 99%: **amber**, 3.50.
 
-**Its playground.** The backtest is a tab of the playground frame ([VAR_PLAYGROUND.md](VAR_GUIDE.md)): the node's
+**Its playground.** The backtest is a tab of the playground frame (the VAR Playground ([VAR_GUIDE.md](VAR_GUIDE.md))): the node's
 250 tested days as data, each exception a formula (`=IF(P&L < −VaR, 1, 0)`), the counts as `COUNTIF`, the zone and the multiplier a
 lookup into the configured table, and a check cell against the engine's answer.
 
@@ -508,7 +508,7 @@ RWA        = 12.5 × measure                                                    
 | SVaR latest, 10-day | 213,637,794 × √10 | 675,582,023 |
 | SVaR term | max(SVaR latest; 3.00 × avg12w): with avg12w read from `VAR BANK STATS FY2026` (`stressedAverage`) × √10 | 3.00 × that average |
 
-With no add-ons, and **for illustration only** an avg12w equal to the latest stressed VaR, the SVaR term would be 3.00 × 675,582,023 =
+With no add-ons, and **for illustration only** an avg12w equal to the latest stressed VaR, the SVaR term would be 3.00 × 675,582,023, about
 2,026,746,070, the measure 3,605,834,239 and the RWA 45,072,927,988.
 
 **Canada (CAR chapter 9), FRTB internal models, in outline:**
@@ -683,7 +683,7 @@ the sign-off. Submission stays with the bank's reporting team; a regulator's ele
 | W3 | History chart | stressed VaR of today's portfolio for every window start (weekly); the worst (2008-09-15, 228.91m) and current (2008-07-01, 213.64m) marked; candidates 3 to 5 labelled; today's VaR as a reference line | the rolling 250-day VaR | hover: the window and its VaR; click: select it | built (every window start, not weekly; today's VaR line) |
 | W4 | Top candidates | five non-overlapping windows with stressed VaR, the change against the current, the worst and current tagged, what each holds | the same | select a candidate to compare | built (the current window always shown beside them) |
 | W5 | By desk | per node: VaR in the current window, its own worst window and when it starts, the gap | the same per node | open the node | built (By node: every node of the hierarchy above the books) |
-| W6 | Current against proposed | window, stressed VaR 1-day and 10-day √10, scenarios, the worst day in each, who approved the current one; the freeze rule | the frozen analysis and the sign-off record (section 8.2.6) | freeze and propose | built (freeze and propose, maker-checker approval; the sign-off framework of section 8.2.6 not used: the tool keeps its own proposal record) |
+| W6 | Current against proposed | window, stressed VaR 1-day and 10-day √10, scenarios, the worst day in each, who approved the current one; the freeze rule | the frozen analysis and the sign-off record (the sign-off record) | freeze and propose | built (freeze and propose, maker-checker approval; the tool keeps its own proposal record, not the reports' sign-off chain) |
 
 ## 7. Data the bank supplies
 
@@ -753,7 +753,7 @@ No contract is written for these yet: each waits for its report's design to be c
 | §217.212 | VaR and stressed VaR statistics **Built**; risk types and the comparison need the bank's data; IRC, CRM **Under construction** | risk types; desk P&L; capital inputs |
 | Volcker | VaR and VaR limits **Built**; three metrics **Under construction** | Volcker trade attributes, regulatory desks, a limit catalogue, P&L explain (G8) |
 
-The gap identifiers G1 to G15, used by the other design documents, are kept:
+The gap identifiers G1 to G15:
 
 | Gap | Subject | Status |
 |---|---|---|
