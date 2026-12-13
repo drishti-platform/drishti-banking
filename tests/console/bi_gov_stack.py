@@ -33,7 +33,7 @@ import urllib.request
 from pathlib import Path
 
 from bi_report_stack import CONNECTOR, TRADE_CONNECTOR, write_lake
-from bi_stack import FORBIDDEN, listening, wait
+from bi_stack import FORBIDDEN, listening, wait, wait_ready
 from java_launch import java_cmd, server_jars
 from scratch_ports import worker_port
 from pack_views import with_source_packs  # noqa: E402  (kind trade's routes are the source-system packs')
@@ -189,7 +189,7 @@ class Stack:
                    DRISHTI_BI_DIR=str(work / "config" / "bi"), DRISHTI_DATA_DIR=str(work / "data"))
         self.procs["server"] = subprocess.Popen(java_cmd(java, ["-Xmx768m", "-jar", jars[0], f"--server.port={SERVER_PORT}", "--drishti.security.registered-users-only=false",
                                                  f"--drishti.bi.query.store-dir={self.tmp / 'store'}"], tmp=self.tmp / "jvm-tmp", cwd=work, env=env), cwd=work, env=env, stdout=open(self.tmp / "server.log", "ab"), stderr=subprocess.STDOUT)
-        wait(SERVER + "/actuator/health/readiness", proc=self.procs["server"])
+        wait_ready(SERVER, proc=self.procs["server"])
         self.ids = seed(self.tmp / "migrate")
         cenv = clean_env(DRISHTI_AUTH_ENABLED="true", DRISHTI_SESSION_SECRET="s" * 40, DRISHTI_TOKEN_SECRET=SECRET, DRISHTI_SECURE_COOKIE="false",
                     DRISHTI_SESSION_RECHECK_SECONDS="1")
