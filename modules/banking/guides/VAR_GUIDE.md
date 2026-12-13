@@ -773,7 +773,7 @@ figure moves; the check cells say whether the sheet still equals the engine. The
 `PLAY VAR DESK:DESK-RATES-NY IN EUR`), or `PLAY VAR <id> <id> ...` with up to 50 positions or trades (`PLAY VAR POS-10442 MX-20000274`);
 or **Playground** in the VaR page's header strip, which opens the scope on screen on the page's date, with its currency, measure, horizon, confidences and scenario set.
 
-**The screen** (the approved option A):
+**The screen** (option A):
 
 | Part | What it shows |
 |---|---|
@@ -829,7 +829,7 @@ pages' engine figures (a system basket, a position, a desk, a book, a legal enti
 pivots. It opens the drawer at Why it moved; the drawer's **Open as a page ›** button, beside its title (seen without scrolling), gives the page below with the same scope, dates, compare date and tab; **Back to the screen** returns to the screen as it was left. The VLIM limit page's figure carries it too (the node's VaR against its limit). A guard test
 (`tests/console/test_var_explain_everywhere.py`) keeps every such figure carrying it.
 
-**The page** (the approved mock-up `docs/lenses/mockups/var/why-it-moved.html`, layout A), top down:
+**The page** (mock-up `docs/lenses/mockups/var/why-it-moved.html`, layout A), top down:
 
 1. **The compare line**: *compare 10 Nov 2026 with 09 Nov 2026* and four choices: **Previous day** (the default), **1 week**, **Month
    end** (the last day of the month before) and **Pick a date…**; the choice goes into the link (`from=`) and the engine compares with
@@ -907,8 +907,7 @@ used date leaves first, [section 26.8](#268-dates-in-memory-over-years-of-histor
 the screen and set by `drishti.var.explain.order` (default `restatement, hierarchy, trades-out, window, market, trades-in`: restatement
 first because it corrects yesterday, trades last because the desk decides them). Restatement and trades out come before the market (they
 have only the earlier date's vectors), trades in after it (only the later date's), the window next to the market; hierarchy and rules may
-go anywhere. A bad order refuses the start in words. Another order gives other step sizes with the same total. An order-free **Shapley**
-variant (each cause's effect averaged over every order) is **planned**; `method=shapley` answers 400 in words.
+go anywhere. A bad order refuses the start in words. Another order gives other step sizes with the same total. `method=shapley`, an order-free variant (each cause's effect averaged over every order), is not built and answers 400 in words ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)).
 
 **Who drove each step.**
 
@@ -933,7 +932,7 @@ adds up exactly to the change, with no order at all. The **limit-use line** spli
 |---|---|
 | **Waterfall** (the default) | four tiles (VaR on each date, the change, limit use or the VaR scenario); the waterfall from the earlier VaR to the later (a rise in VaR orange, a fall blue: more risk is not a gain); the steps as a table whose rows open their drivers; the selected step's drivers; how it was worked out (the order, the start, the notes); the states (trades, vectors, days, scenarios, VaR, the VaR scenario, the step), and the order-free view |
 | **Matrix** | the bridge of every node: the scope and each child node down, VaR before, every step across, VaR after and the change; a row opens its sentence and its steps as bars, and a bar opens that node's waterfall |
-| **Sentences** | the answer in words, and each cause's step with the Shapley column marked planned |
+| **Sentences** | the answer in words, and each cause's step |
 
 It is drawn with the standard panel kinds (`metric`, `waterfall`, `table`, `hbar`, `markdown`) by the console's one renderer, so it
 behaves like every other screen (themes, the Data table under each chart, phone widths). **On a phone** the answer in words comes first
@@ -960,7 +959,7 @@ Read as: VaR rose by 35; the largest causes were the hedge that matured (+20), t
 book moved in (+10); the new trade C offset 11. The newest day became the worst day (rank 1), so the VaR scenario (rank 2) moved from
 2026-09-23 to 2026-09-16.
 
-**On the demo data.** The test data holds three business dates, 2026-09-28 to 2026-09-30 ([section 22.1](#221-what-the-repository-ships-verified-2026-10-25-version-13)),
+**On the demo data.** The test data holds three business dates, 2026-09-28 to 2026-09-30 ([section 22.1](#221-what-the-repository-ships)),
 so the tab compares 2026-09-29 with 2026-09-30 by default. The engine's answers (99%, 1-day, the default order; `GET
 /api/v1/explain?kind=var&part=why` on a lake built with `lake demo --as-of data`), USD:
 
@@ -1212,12 +1211,8 @@ A metric adds its model (the formulas' arithmetic, for the cached values: VaR's 
 | VaR (`PLAY VAR`) | VaR, ES, components, incremental, 10-day, stressed; parametric on its Parametric tab | built |
 | FRTB SA (`PLAY FRTB`) | SBM, DRC, RRAO ([FRTB_SA_GUIDE.md section 8](FRTB_SA_GUIDE.md#8-the-frtb-sa-playground-play-frtb)) | built |
 | SIMM (`PLAY SIMM`) | IM per netting set and regime ([SIMM_GUIDE.md section 8](SIMM_GUIDE.md#8-the-simm-playground-play-simm)) | built |
-| Exposure | EE, EPE, PFE for one netting set (the paths as data) | proposed |
-| SA-CCR | EAD by CRE52 (replacement cost, add-ons, the multiplier) | proposed, with the engine |
-| FVA | EPE and ENE × funding spread | proposed |
-| CVA, BA-CVA, SA-CVA | CVA (EE × DF × ΔPD × LGD), its capital | proposed |
-| FRTB IMA | ES by liquidity horizon, stressed calibration | proposed |
-| MVA, KVA | from projected IM and capital (as data) | proposed |
+
+The playgrounds of the exposure, SA-CCR, FVA, CVA, FRTB IMA and MVA/KVA metrics are not built ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)).
 
 ### 3.15 The parametric curve and the ? line by line
 
@@ -4340,7 +4335,7 @@ stress-scenario page shows it in two panels, **Bank P&L under this scenario** an
 
 ## 22. Test data and generators
 
-### 22.1 What the repository ships (verified 2026-10-25, version 1.3)
+### 22.1 What the repository ships
 
 `tools/packgen/var/make_var_data.py` (run by `tools/testdata/make_testdata.py`) writes `data/testdata/market-risk/<kind>/` and the
 pack's reference samples and Sutra tests. Counts from the files and `data/testdata/testdata.yaml` (`dated-by: BUSINESS_DATE`: every row's date
