@@ -1772,7 +1772,7 @@ and on a bad one?* In this tutorial you build the counterparty-risk pack's expos
 read a legal entity's counterparty board, open CP-ALDERSHOT and its four netting sets, look at how collateral changes
 NS-ALDERSHOT-LDN's exposure and which trades make it, compare a trade alone with the same trade inside its netting set, capture a
 counterparty and compare it, ask what an unwind would do before dealing (the exact `paths` method and the `addon` proxy), and read the
-official end-of-day record. Each step shows the UI, the command line (`drishti.py exposure …`) and the YAML behind it, with real output
+official end-of-day record. Each step shows the UI, the command line (`drishti.py exposure …`) and the YAML behind it where a step reads or writes a file, with real output
 from the demo lake. Everything else about exposure (every measure, column, setting, endpoint and error code, the data contract and how
 the engine stores a date) is in the one reference, [EXPOSURE_GUIDE.md](EXPOSURE_GUIDE.md); each step ends with the guide's
 sections that go further.
