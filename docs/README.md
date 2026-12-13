@@ -20,6 +20,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
 | [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |
 | [SETTINGS.md](SETTINGS.md) | every setting of the application, generated from its files (`python3 tools/settings_reference.py`) |
+| [UNDER_CONSTRUCTION.md](UNDER_CONSTRUCTION.md) | what the Banking guides describe as not built yet, one line each |
 
 ## Guides
 
