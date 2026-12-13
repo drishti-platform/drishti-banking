@@ -620,7 +620,7 @@ settings:
   map: mappings/endur-trade.yaml
 ```
 
-The kind reads them all as a union (`config/demo/bindings.yaml`, written by `drishti.py lake demo`, on by default; `--no-bindings` leaves it out):
+The `trade` kind reads the connectors of every trading-system module that is on as a union; `drishti.py lake demo` writes no bindings file for it (to add a connector by hand, see section 8.2).
 
 ## Market data pack
 
@@ -947,7 +947,7 @@ DRISHTI_CONNECTORS_DIR=config/connectors.examples/postgres DRISHTI_PACKS=market-
 ```
 
 The connectors are the files in `config/connectors.examples/postgres/` (the server reads them from there with `DRISHTI_CONNECTORS_DIR`,
-or copy them to `config/connectors/`; see section 9.4). Measured in an earlier release: the samples in 2 s, a
+or copy them to `config/connectors/`; see section 9.4). The samples load in about 2 s, a
 million trades × 3 days in about 3 minutes and 11 GB. User and password come from `--user`/`--password`, else
 `DRISHTI_PG_USER`/`DRISHTI_PG_PASSWORD`, else `drishti`. The samples' load recreates each domain's table; a running server sees a new
 load within a minute. Layout and design: POSTGRES_CONNECTOR.md.

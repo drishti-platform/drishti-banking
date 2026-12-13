@@ -18,20 +18,20 @@
 The one document on the market-risk reports, returns and disclosures of a Canadian bank and of a US banking organisation that need a
 VaR or expected shortfall (ES) figure, or the tests around one: what each regime asks, every report item by item, the exact definition
 and formula of each figure, the inputs and their data contracts, a worked example on the demo data where Drishti computes it, the
-controls (report definitions, checks, frozen runs, sign-off), the data the bank supplies, and what Drishti produces today and next.
+controls (report definitions, checks, frozen runs, sign-off), the data the bank supplies, and what Drishti produces.
 
-**Status: part built, part designed.** Every report, item, calculation and input below carries one of three marks:
+**Status: part built, part under construction.** Every report, item, calculation and input below carries one of three marks:
 
 | Mark | Meaning |
 |---|---|
 | **Built** | Drishti computes it today, on the demo data and on a bank's |
 | **Built — needs the bank's data** | the computation is built; the figure a bank files needs an input the bank supplies (the demo runs on generated data of the same contract) |
-| **Not built (designed)** | the design and, where it needs one, the data contract are here; nothing computes it yet |
+| **Under construction** | the design and, where it needs one, the data contract are here; nothing computes it yet (the list: [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)) |
 
 **Read with:** [VAR_GUIDE.md](VAR_GUIDE.md) (the VaR engine: positions, scopes, official records, settings, API, CLI),
 [the market-risk contracts](../docs/contracts/packs/market-risk.md) (every input's contract, the planned ones at the end),
 [FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md) (the FRTB standardised approach, built: the sensitivities-based method, the DRC and the RRAO, with its own input contract),
-and the proposed contracts [FRTB.md](../docs/contracts/FRTB.md) (the internal-models inputs) and [PNL.md](../../../docs/plans/contracts/PNL.md) (P&L explain).
+and the proposed contract [FRTB.md](../docs/contracts/FRTB.md) (the internal-models inputs) and the [P&L explain contract](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain).
 
 **Not legal advice.** Which reports apply to which entity, and how a figure is defined for a filing, is for the bank's regulatory
 reporting and legal teams to decide. Drishti computes the figures, lays them out, checks and freezes them; the bank files.
@@ -45,7 +45,7 @@ reporting and legal teams to decide. Drishti computes the figures, lays them out
 5. [Hypothetical P&L derived from base PVs](#5-hypothetical-pl-derived-from-base-pvs)
 6. [Controls: definitions, checks, frozen runs and sign-off](#6-controls-definitions-checks-frozen-runs-and-sign-off)
 7. [Data the bank supplies](#7-data-the-bank-supplies)
-8. [Coverage and roadmap](#8-coverage-and-roadmap)
+8. [Coverage](#8-coverage)
 9. [Questions for the bank](#9-questions-for-the-bank)
 10. [Glossary](#10-glossary)
 11. [Sources](#11-sources)
@@ -59,11 +59,11 @@ reporting and legal teams to decide. Drishti computes the figures, lays them out
 | Trading VaR by risk type, period end, average, high, low (annual report) | every listed Canadian bank; §217.212 in the US | **Built** (the pilot `annual-report-var`); rows by risk type **Built — needs the bank's data** (a risk-type hierarchy or the planned risk-type mapping) | [3.2](#32-annual-report-trading-var-by-risk-type-canada-mda) |
 | Backtesting: exceptions, zone, multiplier, chart | US subpart F, OSFI internal models, Pillar 3 MR2, §217.212 | **Built — needs the bank's data** ([`desk-pnl`](../docs/contracts/packs/market-risk.md)); the pilot `var-backtesting-chart` | [3.3](#33-backtesting-chart-and-exceptions-both-countries) |
 | VaR and stressed VaR, 1-day and 10-day, latest, 60-day and 12-week averages | US subpart F, FFIEC 102 | **Built** | [3.7](#37-us-market-risk-capital-217204), [3.8](#38-ffiec-102-market-risk-regulatory-report-us) |
-| Market risk capital (VaR term + stressed VaR term + add-ons) and its RWA | US subpart F, FFIEC 102, FR Y-9C | **Not built (designed)**: needs the planned capital inputs | [4.7](#47-capital) |
-| FFIEC 102 and §217.212 report definitions | US filers | **Not built (designed)**: every figure but the add-ons is built | [3.8](#38-ffiec-102-market-risk-regulatory-report-us), [3.9](#39-217212-market-risk-disclosures-us) |
-| Volcker: VaR per desk, VaR limits and usage | US, significant trading | **Built**; the other three metrics **Not built (designed)** | [3.11](#311-volcker-metrics-us) |
+| Market risk capital (VaR term + stressed VaR term + add-ons) and its RWA | US subpart F, FFIEC 102, FR Y-9C | **Under construction**: needs the planned capital inputs | [4.7](#47-capital) |
+| FFIEC 102 and §217.212 report definitions | US filers | **Under construction**: every figure but the add-ons is built | [3.8](#38-ffiec-102-market-risk-regulatory-report-us), [3.9](#39-217212-market-risk-disclosures-us) |
+| Volcker: VaR per desk, VaR limits and usage | US, significant trading | **Built**; the other three metrics **Under construction** | [3.11](#311-volcker-metrics-us) |
 | FRTB standardised approach: the sensitivities-based method (delta, vega, curvature), the DRC, the RRAO | OSFI CAR chapter 9.5; the US re-proposal | **Built — needs the bank's data** (the position sensitivities): [FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md), the FRSA screen and PLAY FRTB | [3.5](#35-pillar-3-mr2-and-mr1-canada), [3.6](#36-bcar-schedule-90010-market-risk-canada) |
-| FRTB internal models: ES with liquidity horizons, SES, IMA DRC, PLA test | OSFI CAR chapter 9; the US re-proposal | **Not built (designed)** | [2.5](#25-frtb-in-outline), [3.4](#34-osfi-internal-model-tests-car-chapter-9) to [3.6](#36-bcar-schedule-90010-market-risk-canada) |
+| FRTB internal models: ES with liquidity horizons, SES, IMA DRC, PLA test | OSFI CAR chapter 9; the US re-proposal | **Under construction** | [2.5](#25-frtb-in-outline), [3.4](#34-osfi-internal-model-tests-car-chapter-9) to [3.6](#36-bcar-schedule-90010-market-risk-canada) |
 | Controls: definitions, checks, frozen runs with lineage, maker-checker-approver, files | every report | **Built** | [6](#6-controls-definitions-checks-frozen-runs-and-sign-off) |
 
 **What every report gets from Drishti:** the figures computed from trade-grain inputs for any node, legal entity or desk; the official
@@ -163,14 +163,14 @@ The parent's Canadian reports are consolidated and include the US operations.
 
 | Element | Definition | Drishti |
 |---|---|---|
-| **ES** | ES_T = mean of the losses beyond the 97.5% quantile at base horizon T = 10 days; with liquidity horizons, ES = √( ES_T(P)² + Σ_{j≥2} ( ES_T(P, j) · √((LH_j − LH_{j−1}) / T) )² ), where ES_T(P, j) shocks only the risk factors with a liquidity horizon of at least LH_j | ES 97.5% at 1 day of any scope: **Built**; liquidity horizons: **Not built (designed)**, needs five P&L vectors per trade |
-| **Stressed calibration** | ES = ES_R,S × ES_F,C / ES_R,C: the reduced set of risk factors over the stress period, scaled by the full-to-reduced ratio today (floored at 1) | **Not built (designed)** |
-| **IMCC** | ρ × ES(all risk classes) + (1 − ρ) × Σ ES(each risk class), ρ = 0.5 | **Not built (designed)** |
-| **SES** | a stress scenario per non-modellable risk factor; aggregated in three categories (idiosyncratic credit spread, idiosyncratic equity, the rest, ρ = 0.6) | **Not built (designed)** |
-| **DRC** | default losses at 99.9% over one year with constant positions, two-factor simulation | **Not built (designed)**; an input placeholder in the planned capital inputs |
+| **ES** | ES_T = mean of the losses beyond the 97.5% quantile at base horizon T = 10 days; with liquidity horizons, ES = √( ES_T(P)² + Σ_{j≥2} ( ES_T(P, j) · √((LH_j − LH_{j−1}) / T) )² ), where ES_T(P, j) shocks only the risk factors with a liquidity horizon of at least LH_j | ES 97.5% at 1 day of any scope: **Built**; liquidity horizons: **Under construction**, needs five P&L vectors per trade |
+| **Stressed calibration** | ES = ES_R,S × ES_F,C / ES_R,C: the reduced set of risk factors over the stress period, scaled by the full-to-reduced ratio today (floored at 1) | **Under construction** |
+| **IMCC** | ρ × ES(all risk classes) + (1 − ρ) × Σ ES(each risk class), ρ = 0.5 | **Under construction** |
+| **SES** | a stress scenario per non-modellable risk factor; aggregated in three categories (idiosyncratic credit spread, idiosyncratic equity, the rest, ρ = 0.6) | **Under construction** |
+| **DRC** | default losses at 99.9% over one year with constant positions, two-factor simulation | **Under construction**; an input placeholder in the planned capital inputs |
 | **Desk backtesting** | 1-day VaR at 99% and 97.5% on 12 months; more than 12 or 30 exceptions: standardised approach | **Built — needs the bank's data** (per desk, both confidences) |
-| **PLA test** | RTPL against HPL over 250 days, Spearman and KS, zones ([4.8](#48-the-pl-attribution-test-frtb)) | **Not built (designed)** |
-| **RFET** | 24 real-price observations a year with no 90-day period of fewer than 4, or 100 in 12 months | **Not built (designed)**: needs real-price observations per risk factor |
+| **PLA test** | RTPL against HPL over 250 days, Spearman and KS, zones ([4.8](#48-the-pl-attribution-test-frtb)) | **Under construction** |
+| **RFET** | 24 real-price observations a year with no 90-day period of fewer than 4, or 100 in 12 months | **Under construction**: needs real-price observations per risk factor |
 
 ### 2.6 Timeline
 
@@ -241,40 +241,39 @@ review. **Output:** evidence pack (no regulatory form). **Status:** see each row
 
 | Item | Identifier | Definition and formula | Inputs (contract) | Status |
 |---|---|---|---|---|
-| Bank-wide backtesting, APL and HPL | CAR 9.6.3 | [3.3](#33-backtesting-chart-and-exceptions-both-countries) with `count: higher` and the OSFI multiplier table ([4.6](#46-backtesting)) | `desk-pnl` | **Built — needs the bank's data**; a day without P&L or VaR counting as an exception: **Not built (designed)** (today such a day is named *untested*) |
-| Desk backtesting 99% and 97.5% | CAR 9.6.3 | per regulatory desk; more than 12 (99%) or 30 (97.5%) exceptions: not eligible | `desk-pnl`; planned regulatory desks ([RDSK](../docs/contracts/packs/market-risk.md#rdsk-regulatory-trading-desk-definitions-regulatory-desk)) | **Built — needs the bank's data** (by management desk); regulatory desks **Not built (designed)** |
-| PLA test | CAR 9.6.3 | Spearman and KS of RTPL against HPL over 250 days ([4.8](#48-the-pl-attribution-test-frtb)) | official records (RTPL); `desk-pnl` (HPL) | **Not built (designed)** |
-| RFET | CAR 9.6.2 | observation counts per risk factor | real-price observations (no contract yet) | **Not built (designed)** |
+| Bank-wide backtesting, APL and HPL | CAR 9.6.3 | [3.3](#33-backtesting-chart-and-exceptions-both-countries) with `count: higher` and the OSFI multiplier table ([4.6](#46-backtesting)) | `desk-pnl` | **Built — needs the bank's data**; a day without P&L or VaR counting as an exception: **Under construction** (today such a day is named *untested*) |
+| Desk backtesting 99% and 97.5% | CAR 9.6.3 | per regulatory desk; more than 12 (99%) or 30 (97.5%) exceptions: not eligible | `desk-pnl`; planned regulatory desks ([RDSK](../docs/contracts/packs/market-risk.md#rdsk-regulatory-trading-desk-definitions-regulatory-desk)) | **Built — needs the bank's data** (by management desk); regulatory desks **Under construction** |
+| PLA test | CAR 9.6.3 | Spearman and KS of RTPL against HPL over 250 days ([4.8](#48-the-pl-attribution-test-frtb)) | official records (RTPL); `desk-pnl` (HPL) | **Under construction** |
+| RFET | CAR 9.6.2 | observation counts per risk factor | real-price observations (no contract yet) | **Under construction** |
 
 ### 3.5 Pillar 3 MR2 and MR1 (Canada)
 
 **Who:** D-SIBs. **Frequency:** MR1, MR2 quarterly (fixed format); MRA, MRB annual (qualitative). **Deadline:** with the bank's
-quarterly reporting (date to confirm against OSFI's Pillar 3 guideline). **Drishti definition:** not yet. **Status: Not built
-(designed)**, but for the exception count.
+quarterly reporting (date to confirm against OSFI's Pillar 3 guideline). **Drishti definition:** not yet. **Status: Under construction**, but for the exception count.
 
 | Item | Identifier | Definition | Inputs | Status |
 |---|---|---|---|---|
-| Unconstrained ES, ES per regulatory risk class, constrained ES, IMCC | MR2 rows (to confirm against the current template) | [2.5](#25-frtb-in-outline); each the most recent figure and the 60-day average, high and low, current and previous quarter | liquidity-horizon P&L vectors (no contract yet) | **Not built (designed)** |
-| SES; DRC; the PLA-amber surcharge; the standardised comparison | MR2 rows (to confirm) | most recent and 12-week average, high, low | as above; DRC from the planned capital inputs ([CAPI](../docs/contracts/packs/market-risk.md#capi-market-risk-capital-inputs-per-filer-and-date-capital-input)) | **Not built (designed)** |
+| Unconstrained ES, ES per regulatory risk class, constrained ES, IMCC | MR2 rows (to confirm against the current template) | [2.5](#25-frtb-in-outline); each the most recent figure and the 60-day average, high and low, current and previous quarter | liquidity-horizon P&L vectors (no contract yet) | **Under construction** |
+| SES; DRC; the PLA-amber surcharge; the standardised comparison | MR2 rows (to confirm) | most recent and 12-week average, high, low | as above; DRC from the planned capital inputs ([CAPI](../docs/contracts/packs/market-risk.md#capi-market-risk-capital-inputs-per-filer-and-date-capital-input)) | **Under construction** |
 | Number of backtesting exceptions against VaR at 99% | MR2 row (to confirm) | the count of [3.3](#33-backtesting-chart-and-exceptions-both-countries) | `desk-pnl` | **Built — needs the bank's data** |
-| MR1: delta, vega, curvature by risk class, DRC, RRAO | MR1 rows (to confirm) | the standardised approach ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)) | the position sensitivities | figures **Built — needs the bank's data**; the MR1 report definition **Not built (designed)** |
+| MR1: delta, vega, curvature by risk class, DRC, RRAO | MR1 rows (to confirm) | the standardised approach ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)) | the position sensitivities | figures **Built — needs the bank's data**; the MR1 report definition **Under construction** |
 
 ### 3.6 BCAR schedule 90.010 Market Risk (Canada)
 
 **Who:** every deposit-taking institution in the market risk framework. **Frequency:** quarterly. **Deadline:** within 30 days of the
-fiscal quarter end. **Status: Not built (designed).** Section A is the only one with ES and SES (approved desks); no section has VaR.
+fiscal quarter end. **Status: Under construction.** Section A is the only one with ES and SES (approved desks); no section has VaR.
 
 | Section | Contents | Inputs | Status |
 |---|---|---|---|
-| A, internal model requirements | ES 97.5% with full diversification and per risk class, reporting date and 60-day average; IMCC; SES per NMRF (reporting date, 12-week average) in three categories with ρ = 0.6; multipliers 1.5 (ES) and 1 (SES) unless OSFI sets more | liquidity-horizon vectors; NMRF scenarios; planned capital inputs (multiplier override) | **Not built (designed)** |
-| B, C (standardised): sensitivities-based method, DRC, RRAO | every institution | the position sensitivities, issuer default data | figures **Built — needs the bank's data** ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)); the schedule's report definition **Not built (designed)** |
+| A, internal model requirements | ES 97.5% with full diversification and per risk class, reporting date and 60-day average; IMCC; SES per NMRF (reporting date, 12-week average) in three categories with ρ = 0.6; multipliers 1.5 (ES) and 1 (SES) unless OSFI sets more | liquidity-horizon vectors; NMRF scenarios; planned capital inputs (multiplier override) | **Under construction** |
+| B, C (standardised): sensitivities-based method, DRC, RRAO | every institution | the position sensitivities, issuer default data | figures **Built — needs the bank's data** ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)); the schedule's report definition **Under construction** |
 | D to G | hedges of valuation-adjustment carve-outs; total charge; valuation adjustments for less liquid positions; switch between books | the bank's own figures | out of Drishti's scope |
-| 10.020 / 10.030 | market-risk RWA = capital × 12.5 into the RWA summary (the IMA is not allowed in the capital floor) | the total of 90.010 | **Not built (designed)** |
+| 10.020 / 10.030 | market-risk RWA = capital × 12.5 into the RWA summary (the IMA is not allowed in the capital floor) | the total of 90.010 | **Under construction** |
 
 ### 3.7 US market risk capital (§217.204)
 
 **Who:** a US filer under subpart F. **Frequency:** VaR daily, stressed VaR at least weekly, capital computed and reported quarterly.
-**Drishti:** the figures through `VAR BANK STATS FY2026 <GO>` and `VAR BANK BACKTEST <GO>`; the capital total is designed
+**Drishti:** the figures through `VAR BANK STATS FY2026 <GO>` and `VAR BANK BACKTEST <GO>`; the capital total is under construction
 ([4.7](#47-capital)). **Status:** each row.
 
 | Item | Rule | Definition and formula | Inputs (contract) | Demo | Status |
@@ -282,30 +281,30 @@ fiscal quarter end. **Status: Not built (designed).** Section A is the only one 
 | VaR-based measure, previous day | §217.205 | VaR_99,10d(t−1): √10 × VaR_99,1d or the sum of overlapping 10-day windows ([4.2](#42-var-es-and-the-10-day-horizon)) | official records; P&L vectors or scenario PVs | √10: **354,306,794**; sum: 274,544,283 (2026-09-30) | **Built** |
 | VaR 60-day average | §217.204(a) | avg60 of VaR_99,10d | official records | 1-day avg60 **166,450,508**; × √10 = 526,362,723 | **Built** (the 1-day average; its 10-day form by √10 is arithmetic on it) |
 | Multiplier | Table 1 to §217.204 | 3.00 at 0–4 exceptions … 4.00 at 10+ | backtest; planned capital inputs (override) | **3.00** | **Built — needs the bank's data** |
-| VaR-based capital | §217.204(a) | max(VaR(t−1), k × avg60) | the above | 1,579,088,169 ([4.7](#47-capital)) | **Not built (designed)** |
+| VaR-based capital | §217.204(a) | max(VaR(t−1), k × avg60) | the above | 1,579,088,169 ([4.7](#47-capital)) | **Under construction** |
 | Stressed VaR, latest | §217.206 | SVaR_99,10d on the stress set | the stress scenario set ([SSET](../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | √10: **675,582,023** (1-day 213,637,794) | **Built** |
 | Stressed VaR 12-week average | §217.204(a) | avg12w of the official stressed VaR | official records | `VAR BANK STATS FY2026` | **Built** |
-| Stressed VaR-based capital | §217.204(a) | max(SVaR latest, k × avg12w) | the above | [4.7](#47-capital) | **Not built (designed)** |
-| Specific risk add-ons, IRC, CRM, de minimis | §217.207–209 | the bank's own engines | planned capital inputs ([CAPI](../docs/contracts/packs/market-risk.md#capi-market-risk-capital-inputs-per-filer-and-date-capital-input)) | — | **Not built (designed)** |
-| Measure for market risk; RWA | §217.204(a) | sum of the terms; RWA = × 12.5 | the above | [4.7](#47-capital) | **Not built (designed)** |
+| Stressed VaR-based capital | §217.204(a) | max(SVaR latest, k × avg12w) | the above | [4.7](#47-capital) | **Under construction** |
+| Specific risk add-ons, IRC, CRM, de minimis | §217.207–209 | the bank's own engines | planned capital inputs ([CAPI](../docs/contracts/packs/market-risk.md#capi-market-risk-capital-inputs-per-filer-and-date-capital-input)) | — | **Under construction** |
+| Measure for market risk; RWA | §217.204(a) | sum of the terms; RWA = × 12.5 | the above | [4.7](#47-capital) | **Under construction** |
 
 ### 3.8 FFIEC 102 Market Risk Regulatory Report (US)
 
 **Who:** every institution subject to subpart F (the 2025 notice counts 16 OCC, 41 Board and 1 FDIC respondents, IHCs included).
 **Frequency:** quarterly, as of the last day of March, June, September and December. **Deadline:** with the Call Report or the FR Y-9C
 (dates to confirm against the form's instructions). **Public.** **Drishti definition:** not yet (a `var-table` per section).
-**Output:** xlsx, csv, PDF; the electronic format later. **Status: Not built (designed)** as a report; the figures are as in
+**Output:** xlsx, csv, PDF; the electronic format later. **Status: Under construction** as a report; the figures are as in
 [3.7](#37-us-market-risk-capital-217204). The current form's line numbers could not be read (ffiec.gov refused automated access), so
 every identifier below is *to confirm against the current form*.
 
 | Section | Items | Definition | Status |
 |---|---|---|---|
-| 1. VaR-based measures | previous day's VaR; 60-day average; multiplier; VaR-based capital requirement | [3.7](#37-us-market-risk-capital-217204) | figures **Built**; capital **Not built (designed)** |
-| 2. Stressed VaR-based measures | most recent stressed VaR; 12-week average; multiplier; stressed VaR-based capital requirement | [3.7](#37-us-market-risk-capital-217204) | figures **Built**; capital **Not built (designed)** |
-| 3. Specific risk add-ons | by method and position type | planned capital inputs | **Not built (designed)** |
-| 4. Incremental risk | the measure and its average | planned capital inputs | **Not built (designed)** |
-| 5. Comprehensive risk | the measure, its average, the surcharge | planned capital inputs | **Not built (designed)** |
-| 6. De minimis positions | the charge | planned capital inputs | **Not built (designed)** |
+| 1. VaR-based measures | previous day's VaR; 60-day average; multiplier; VaR-based capital requirement | [3.7](#37-us-market-risk-capital-217204) | figures **Built**; capital **Under construction** |
+| 2. Stressed VaR-based measures | most recent stressed VaR; 12-week average; multiplier; stressed VaR-based capital requirement | [3.7](#37-us-market-risk-capital-217204) | figures **Built**; capital **Under construction** |
+| 3. Specific risk add-ons | by method and position type | planned capital inputs | **Under construction** |
+| 4. Incremental risk | the measure and its average | planned capital inputs | **Under construction** |
+| 5. Comprehensive risk | the measure, its average, the surcharge | planned capital inputs | **Under construction** |
+| 6. De minimis positions | the charge | planned capital inputs | **Under construction** |
 | Memoranda (22 items; the first twelve on diversification across the main risk drivers) | e.g. VaR by risk driver | per risk type ([4.5](#45-var-by-risk-type-and-diversification)) | **Built — needs the bank's data** (risk types) |
 
 ### 3.9 §217.212 market risk disclosures (US)
@@ -318,7 +317,7 @@ every identifier below is *to confirm against the current form*.
 |---|---|---|---|---|
 | High, low, mean VaR over the period and VaR at period end, per material portfolio | period statistics of VaR ([4.4](#44-period-statistics)) | official records | high 167,372,692, low 87,874,268, mean 151,812,526, period end 112,041,646 (1-day) | **Built** |
 | The same for stressed VaR | period statistics of `svar` | official records | `VAR BANK STATS FY2026` with measure `svar` | **Built** |
-| The same for IRC and CRM | the bank's figures | planned capital inputs | — | **Not built (designed)** |
+| The same for IRC and CRM | the bank's figures | planned capital inputs | — | **Under construction** |
 | Separate measures for interest rate, credit spread, equity, FX, commodity | VaR by risk type ([4.5](#45-var-by-risk-type-and-diversification)) | risk-type hierarchy or planned mapping | — | **Built — needs the bank's data** |
 | Comparison of VaR estimates with actual gains or losses, with an analysis of important outliers | the backtest: APL against −VaR of the day before, exceptions, the desks that drove them | `desk-pnl` | 3 exceptions | **Built — needs the bank's data** |
 
@@ -326,7 +325,7 @@ every identifier below is *to confirm against the current form*.
 
 **Who:** holding companies of $3 billion or more covered by subpart F. **Frequency:** quarterly. **Item:** Part II **item 27**,
 *Standardized market-risk weighted assets* = the §217.204 measure × 12.5; **Memorandum item 4**, the part attributable to specific risk.
-**Status: Not built (designed)** (needs the capital of [4.7](#47-capital)).
+**Status: Under construction** (needs the capital of [4.7](#47-capital)).
 
 ### 3.11 Volcker metrics (US)
 
@@ -337,12 +336,12 @@ sensitivities and inventory aging are not among the five metrics.
 
 | Metric | Definition (identifiers per the technical specifications, to confirm) | Inputs (contract) | Status |
 |---|---|---|---|
-| 1. Internal limits and usage | every limit of the desk (VaR at least), its upper and lower size and its daily usage | VaR limits ([VLIM](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)); other limit types: a limit catalogue (proposed `risk-limit`, [STR.md 3.5](../../../docs/plans/contracts/STR.md#35-risk-limit-limits-by-measure-and-scope-fundamental)) | VaR limits **Built**; the catalogue **Not built (designed)** |
-| 2. VaR | daily 1-day 99% VaR per trading desk | official records | **Built** (per management desk); per regulatory desk **Not built (designed)** |
-| 3. Comprehensive P&L attribution | daily: P&L of existing positions attributed to risk factors and other factors (carry, reserves, cash flows, corrections), P&L of new positions including fees and commissions, the unexplained | desk P&L; P&L explain ([PNL.md](../../../docs/plans/contracts/PNL.md)); planned trade cash flows ([TCF](../docs/contracts/packs/market-risk.md#tcf-trade-cash-flows-daily-trade-cash-flow)) | **Not built (designed)** |
-| 4. Positions | daily value of the desk's securities and derivatives positions, long and short | derived positions ([VAR_GUIDE 15.6](VAR_GUIDE.md#156-positions-derived-by-drishti)); planned Volcker trade attributes ([VTRD](../docs/contracts/packs/market-risk.md#vtrd-volcker-trade-attributes-volcker-trade)) for the product split | **Not built (designed)** |
-| 5. Transaction volumes | value and number of transactions with customers, non-customers, and desks of the same or another banking entity | planned Volcker trade attributes (`COUNTERPARTY_CLASS`, `TRANSACTION_VALUE`) | **Not built (designed)** |
-| Desk information | desk name, covered activities, strategy, trading-day calendar | planned regulatory desks | **Not built (designed)** |
+| 1. Internal limits and usage | every limit of the desk (VaR at least), its upper and lower size and its daily usage | VaR limits ([VLIM](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)); other limit types: a limit catalogue (proposed `risk-limit`, a limit catalogue) | VaR limits **Built**; the catalogue **Under construction** |
+| 2. VaR | daily 1-day 99% VaR per trading desk | official records | **Built** (per management desk); per regulatory desk **Under construction** |
+| 3. Comprehensive P&L attribution | daily: P&L of existing positions attributed to risk factors and other factors (carry, reserves, cash flows, corrections), P&L of new positions including fees and commissions, the unexplained | desk P&L; P&L explain ([PNL](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain)); planned trade cash flows ([TCF](../docs/contracts/packs/market-risk.md#tcf-trade-cash-flows-daily-trade-cash-flow)) | **Under construction** |
+| 4. Positions | daily value of the desk's securities and derivatives positions, long and short | derived positions ([VAR_GUIDE 15.6](VAR_GUIDE.md#156-positions-derived-by-drishti)); planned Volcker trade attributes ([VTRD](../docs/contracts/packs/market-risk.md#vtrd-volcker-trade-attributes-volcker-trade)) for the product split | **Under construction** |
+| 5. Transaction volumes | value and number of transactions with customers, non-customers, and desks of the same or another banking entity | planned Volcker trade attributes (`COUNTERPARTY_CLASS`, `TRANSACTION_VALUE`) | **Under construction** |
+| Desk information | desk name, covered activities, strategy, trading-day calendar | planned regulatory desks | **Under construction** |
 
 ### 3.12 Reports that need no VaR
 
@@ -375,7 +374,7 @@ VaR_q,10d = √10 × VaR_q,1d                                                   
 
 **Demo, the bank, 2026-09-30:** VaR_99,1d **112,041,646** (6th worst of 509); ES_97.5 160,143,809 (mean of 13); VaR_99,10d by √10
 **354,306,794**, by the sum 274,544,283 (5th worst of 500 windows). Full 10-day revaluation (a second vector set from the pricing system)
-is **Not built (designed)**. The official record keeps the 1-day figure; the 10-day figures are computed on request. Details:
+is **Under construction**. The official record keeps the 1-day figure; the 10-day figures are computed on request. Details:
 [VAR_GUIDE 18.1 to 18.6](VAR_GUIDE.md#181-var).
 
 ### 4.3 Stressed VaR
@@ -384,7 +383,7 @@ The same simulation on **today's positions** under the moves of a **fixed 12-mon
 second scenario set of the date (`SET_TYPE: STRESS`). k = ⌈250 × 0.01⌉ = 3 at 99% over 250 stress days; SES the mean of the 7 worst at
 97.5%. **Demo** (`HS-STRESS-2008`, 2008-07-01 to 2009-06-30, synthetic): SVaR_99,1d **213,637,794**, √10 **675,582,023**, the 10-day
 sum 293,280,315; SES 222,810,303. Every official record of a date with a stress set carries `SVAR`, `SES` and `STRESS_SET_ID`. Choosing
-the window over a long history is **Not built (designed)** ([VAR_GUIDE 18.9](VAR_GUIDE.md#189-choosing-the-stress-window),
+the window over a long history is **Under construction** ([VAR_GUIDE 18.9](VAR_GUIDE.md#189-choosing-the-stress-window),
 the screen in [6.7](#67-screens)). Details: [VAR_GUIDE 18.8](VAR_GUIDE.md#188-stressed-var).
 
 ### 4.4 Period statistics
@@ -428,8 +427,8 @@ Two routes give a risk type's VaR; both compute it like any node (historical sim
 | Route | How | Exactness | Status |
 |---|---|---|---|
 | **A risk-type hierarchy** | a configured hierarchy whose nodes are the risk types, from the trades' promoted columns ([VAR_GUIDE 15.14](VAR_GUIDE.md#1514-hierarchies-from-promoted-columns)) | each trade wholly in one risk type | **Built — needs the bank's data** (the columns or the rows) |
-| **The planned risk-type mapping** | node, product type or trade → IR, CS, EQ, FX, CMD; the most specific wins ([RTYP](../docs/contracts/packs/market-risk.md#rtyp-var-risk-type-mapping-risk-type-map)) | each trade wholly in one risk type | **Not built (designed)** |
-| **Per-risk-class P&L vectors** | the pricing system sends, per trade, one vector per risk class with only that class's factors moved, adding up to the trade's P&L | exact for a trade with several risk types | **Not built (designed)** |
+| **The planned risk-type mapping** | node, product type or trade → IR, CS, EQ, FX, CMD; the most specific wins ([RTYP](../docs/contracts/packs/market-risk.md#rtyp-var-risk-type-mapping-risk-type-map)) | each trade wholly in one risk type | **Under construction** |
+| **Per-risk-class P&L vectors** | the pricing system sends, per trade, one vector per risk class with only that class's factors moved, adding up to the trade's P&L | exact for a trade with several risk types | **Under construction** |
 
 ```
 VaR_rt          = VaR_99,1d of the trades (or the risk-class vectors) of risk type rt
@@ -445,7 +444,7 @@ High and low of diversification are **n/m**: the high of each row falls on a dif
 | P&L | Definition | Source in Drishti |
 |---|---|---|
 | **APL**, actual | the day's P&L from finance, **clean**: fees, commissions, reserves, net interest income and intraday trading left out (§217.204(b)); OSFI's actual P&L likewise excludes fees and commissions and valuation adjustments with their own treatment | `desk-pnl` `ACTUAL_PNL` (a feed: [section 5](#5-hypothetical-pl-derived-from-base-pvs) explains why it stays one) |
-| **HPL**, hypothetical | the end of the day before's positions revalued at the day's market by front-office models, nothing traded | `desk-pnl` `HYPOTHETICAL_PNL`; or derived from base PVs (**Not built (designed)**, [section 5](#5-hypothetical-pl-derived-from-base-pvs)) |
+| **HPL**, hypothetical | the end of the day before's positions revalued at the day's market by front-office models, nothing traded | `desk-pnl` `HYPOTHETICAL_PNL`; or derived from base PVs (**Under construction**, [section 5](#5-hypothetical-pl-derived-from-base-pvs)) |
 | **RTPL**, risk-theoretical | the same positions revalued by the risk model: the node's P&L under the newest scenario day | computed: the official record's `hypoPnl` |
 
 **The test** (`VarBacktesting`), for a node and its official dates d_0 < d_1 < …:
@@ -486,7 +485,7 @@ business days 2025-10-01 to 2026-09-30: **3** exceptions against APL and **3** a
 250 tested days as data, each exception a formula (`=IF(P&L < −VaR, 1, 0)`), the counts as `COUNTIF`, the zone and the multiplier a
 lookup into the configured table, and a check cell against the engine's answer.
 
-**Not built (designed):** ES backtests (Acerbi–Székely); OSFI's rule that a day without P&L or VaR counts as an exception.
+**Under construction:** ES backtests (Acerbi–Székely); OSFI's rule that a day without P&L or VaR counts as an exception.
 
 ### 4.7 Capital
 
@@ -499,7 +498,7 @@ measure    = VaR term + SVaR term + specific risk add-ons + IRC + CRM + de minim
 RWA        = 12.5 × measure                                                      (FR Y-9C HC-R Part II item 27)
 ```
 
-**Worked on the demo** (2026-09-30, 10-day by √10; arithmetic on the built figures, the capital itself **Not built (designed)**):
+**Worked on the demo** (2026-09-30, 10-day by √10; arithmetic on the built figures, the capital itself **Under construction**):
 
 | Term | Computation | Value |
 |---|---|---:|
@@ -521,7 +520,7 @@ total  = IMA for eligible desks + standardised capital of the others + the PLA-a
 RWA    = 12.5 × total                                                         (BCAR 10.020)
 ```
 
-**Status:** the components VaR, SVaR, averages and multiplier **Built**; the capital totals **Not built (designed)**, needing the
+**Status:** the components VaR, SVaR, averages and multiplier **Built**; the capital totals **Under construction**, needing the
 planned capital inputs ([CAPI](../docs/contracts/packs/market-risk.md#capi-market-risk-capital-inputs-per-filer-and-date-capital-input)) and, for
 Canada, the FRTB pieces of [2.5](#25-frtb-in-outline).
 
@@ -536,12 +535,12 @@ green  when ρ > 0.80 and KS < 0.09;   red when ρ < 0.70 or KS > 0.12;   amber 
 ```
 
 An amber desk stays on internal models with a capital surcharge; a red desk goes to the standardised approach. The US re-proposal keeps
-KS only. **Status: Not built (designed)**: RTPL is computed today (`hypoPnl`), HPL is the bank's (`desk-pnl`), regulatory desks are
+KS only. **Status: Under construction**: RTPL is computed today (`hypoPnl`), HPL is the bank's (`desk-pnl`), regulatory desks are
 planned.
 
 ## 5. Hypothetical P&L derived from base PVs
 
-**Status: Not built (designed).** The bank's front office sends HPL today through `desk-pnl`. Where it does not, Drishti can derive it
+**Status: Under construction.** The bank's front office sends HPL today through `desk-pnl`. Where it does not, Drishti can derive it
 from the base PVs it already holds (each trade's `BASE_PV` in scenario PVs, or a P&L vector's `PV`) and the planned trade cash flows:
 
 ```
@@ -575,7 +574,7 @@ and mean).
 
 Reports are produced **automatically, with human sign-off**: Drishti reads the official records, fills every cell, runs the checks,
 freezes the result with each figure's lineage and records the sign-off; people write the narrative, approve and submit. **Status: Built**
-(the pilot pack); scheduling a run on the period end and a role check of the approver are **Not built (designed)**.
+(the pilot pack); scheduling a run on the period end and a role check of the approver are **Under construction**.
 
 ### 6.1 Report definitions
 
@@ -630,7 +629,7 @@ step-titles: { approver: CRO }
 | `backtesting-exceptions` | the backtest's zone is green; amber or red needs a note | needs the note |
 | `window-complete` | the backtest covers its whole window | blocks sign-off |
 
-**Designed, Not built:** the reconciliation of the desks' actual P&L to finance's clean actual P&L per legal entity and date (planned
+**Under construction:** the reconciliation of the desks' actual P&L to finance's clean actual P&L per legal entity and date (planned
 finance P&L, [FPNL](../docs/contracts/packs/market-risk.md#fpnl-finance-trading-pl-by-legal-entity-daily-finance-pnl)), within the bank's
 tolerance; every trade reached by the risk-type mapping.
 
@@ -664,7 +663,7 @@ An input restated by its source is sent again with a later `AS_OF` (the newest r
 `GET …/runs/{period}/file?format=xlsx|csv|pdf` (`drishti.py var report file`): released after the last approval; before it, a draft on
 request, titled *DRAFT, not signed off*. The xlsx and the PDF carry the table (or the chart and the zone), the checks, the narrative and
 the sign-off. Submission stays with the bank's reporting team; a regulator's electronic format (XBRL, the Volcker specifications) is
-**Not built (designed)**, per report.
+**Under construction**, per report.
 
 ### 6.7 Screens
 
@@ -673,14 +672,14 @@ the sign-off. Submission stays with the bank's reporting team; a regulator's ele
 | Backtesting: chart of 250 days (APL bars, HPL line, −VaR 99% and 97.5%, exceptions), zone card with both confidences and all three P&Ls, the bank and desks table, exceptions with the desks that drove them, export | `VAR <scope> BACKTEST` | A (B, C) | **Built**; on a phone the zone card only |
 | Review and sign-off: the pilot pack, period statistics, the report as filed (a click shows a cell's lineage), narrative, sign-off chain, files, checks with evidence | `VAR REPORT <report> <period>`, `VAR REPORTS` | A (B, C) | **Built** |
 | Period statistics | `VAR <scope> STATS <period>` | within the review screen | **Built** |
-| Stress window selection | — | [A](../../../docs/architecture/mockups/stress-window/A.html) ([B](../../../docs/architecture/mockups/stress-window/B.html), [C](../../../docs/architecture/mockups/stress-window/C.html)) | **Not built (designed)** |
+| Stress window selection | `SWIN <scope>`, `drishti.py var stress-window` | [A](../../../docs/architecture/mockups/stress-window/A.html) ([B](../../../docs/architecture/mockups/stress-window/B.html), [C](../../../docs/architecture/mockups/stress-window/C.html)) | **Built** |
 
 **The stress window screen's build checklist** (option A; the mock-up's figures are illustrative):
 
 | # | Panel | Contents | Data | Status |
 |---|---|---|---|---|
-| W1 | Header and controls | the positions date, the history (2007 to today, synthetic on the demo), the window length; scope chips BANK and the desks; hierarchy; *Export xlsx*; **Freeze and propose for sign-off** | node-level long-history P&L series (planned) | pick a node | built (`SWIN`; node chips, Hierarchy, Window; **Export CSV** in place of xlsx: every window's first day and VaR) |
-| W2 | Alert | the worst window exceeds the current one by 7.2% against a 5% threshold, raised by the monthly analysis | a proposed threshold setting | open the comparison | built (`drishti.var.stress-window.alert-threshold`, 5%; computed when the tool is opened, not by a scheduled monthly run) |
+| W1 | Header and controls | the positions date, the history (2007 to today, synthetic on the demo), the window length; scope chips BANK and the desks; hierarchy; *Export xlsx*; **Freeze and propose for sign-off** | node-level long-history P&L series (`pnl-history`) | pick a node | built (`SWIN`; node chips, Hierarchy, Window; **Export CSV** in place of xlsx: every window's first day and VaR) |
+| W2 | Alert | the worst window exceeds the current one by 7.2% against a 5% threshold, raised by the monthly analysis | the threshold setting | open the comparison | built (`drishti.var.stress-window.alert-threshold`, 5%; computed when the tool is opened, not by a scheduled monthly run) |
 | W3 | History chart | stressed VaR of today's portfolio for every window start (weekly); the worst (2008-09-15, 228.91m) and current (2008-07-01, 213.64m) marked; candidates 3 to 5 labelled; today's VaR as a reference line | the rolling 250-day VaR | hover: the window and its VaR; click: select it | built (every window start, not weekly; today's VaR line) |
 | W4 | Top candidates | five non-overlapping windows with stressed VaR, the change against the current, the worst and current tagged, what each holds | the same | select a candidate to compare | built (the current window always shown beside them) |
 | W5 | By desk | per node: VaR in the current window, its own worst window and when it starts, the gap | the same per node | open the node | built (By node: every node of the hierarchy above the books) |
@@ -729,15 +728,15 @@ No contract is written for these yet: each waits for its report's design to be c
 |---|---|---|
 | 10-day P&L vectors (full revaluation), or the bank's approval of scaling | per trade, date | US 10-day VaR if scaling is not accepted |
 | Per-risk-class P&L vectors | per trade, date, risk class | exact VaR by risk type |
-| A limit catalogue (every limit with id, type, upper and lower) | per desk | Volcker metric 1 (the proposed `risk-limit` of STR.md) |
-| P&L explain (risk factors, new trades, fees, unexplained) | per desk, date | Volcker metric 3 ([PNL.md](../../../docs/plans/contracts/PNL.md)) |
+| A limit catalogue (every limit with id, type, upper and lower) | per desk | Volcker metric 1 (a `risk-limit` contract is not written yet) |
 | Sensitivities and curvature shocks | per position, date, FRTB risk factor | the standardised approach (built: its input contract is in [FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)) |
 | Liquidity-horizon mapping and five vectors per trade | per risk factor; per trade, date | ES with liquidity horizons |
 | Real-price observations | per risk factor, daily | RFET, NMRF, SES |
 | Issuer default data (PD, LGD, seniority) | per issuer | DRC (standardised and IMA) |
-| Long-history P&L series per node | per node, day, back to 2007 | the stress window tool |
 
-## 8. Coverage and roadmap
+<a id="8-coverage-and-roadmap"></a>
+
+## 8. Coverage
 
 ### 8.1 Coverage, report by report
 
@@ -745,66 +744,49 @@ No contract is written for these yet: each waits for its report's design to be c
 |---|---|---|
 | Annual report VaR table (Canada) | **Built**; rows by risk type need the bank's risk types | a risk-type hierarchy now, or the risk-type mapping (G6) |
 | Backtesting chart and exceptions | **Built — needs the bank's data** | the bank's desk P&L through `desk-pnl` |
-| OSFI internal-model tests | backtesting **Built — needs the bank's data**; PLA, RFET **Not built (designed)** | regulatory desks; real-price observations |
-| Pillar 3 MR2 | exception count **Built — needs the bank's data**; ES items **Not built (designed)** | FRTB internal models (G10 to G14) |
-| Pillar 3 MR1, BCAR 90.010 B and C | the figures **Built — needs the bank's data** (the FRTB standardised approach, G9); the report definitions **Not built (designed)** | the bank's position sensitivities; the forms' definitions (G7) |
-| BCAR 90.010 A | **Not built (designed)** | FRTB internal models |
+| OSFI internal-model tests | backtesting **Built — needs the bank's data**; PLA, RFET **Under construction** | regulatory desks; real-price observations |
+| Pillar 3 MR2 | exception count **Built — needs the bank's data**; ES items **Under construction** | FRTB internal models (G10 to G14) |
+| Pillar 3 MR1, BCAR 90.010 B and C | the figures **Built — needs the bank's data** (the FRTB standardised approach, G9); the report definitions **Under construction** | the bank's position sensitivities; the forms' definitions (G7) |
+| BCAR 90.010 A | **Under construction** | FRTB internal models |
 | US subpart F figures | **Built** | — |
-| US capital, FFIEC 102, FR Y-9C item 27 | **Not built (designed)** | capital inputs; the FFIEC 102 definitions (G7) |
-| §217.212 | VaR and stressed VaR statistics **Built**; risk types and the comparison need the bank's data; IRC, CRM **Not built (designed)** | risk types; desk P&L; capital inputs |
-| Volcker | VaR and VaR limits **Built**; three metrics **Not built (designed)** | Volcker trade attributes, regulatory desks, a limit catalogue, P&L explain (G8) |
+| US capital, FFIEC 102, FR Y-9C item 27 | **Under construction** | capital inputs; the FFIEC 102 definitions (G7) |
+| §217.212 | VaR and stressed VaR statistics **Built**; risk types and the comparison need the bank's data; IRC, CRM **Under construction** | risk types; desk P&L; capital inputs |
+| Volcker | VaR and VaR limits **Built**; three metrics **Under construction** | Volcker trade attributes, regulatory desks, a limit catalogue, P&L explain (G8) |
 
 The gap identifiers G1 to G15, used by the other design documents, are kept:
 
 | Gap | Subject | Status |
 |---|---|---|
-| G1 | 10-day VaR | √10 and the overlapping sum **Built**; full 10-day revaluation **Not built (designed)** |
-| G2 | Stressed VaR | **Built**; the window selection tool **Not built (designed)** |
-| G3 | Actual and hypothetical P&L feed (`desk-pnl`) | **Built — needs the bank's data**; HPL from base PVs **Not built (designed)** |
+| G1 | 10-day VaR | √10 and the overlapping sum **Built**; full 10-day revaluation **Under construction** |
+| G2 | Stressed VaR | **Built**, with the window selection tool (`SWIN`) |
+| G3 | Actual and hypothetical P&L feed (`desk-pnl`) | **Built — needs the bank's data**; HPL from base PVs **Under construction** |
 | G4 | Regulatory backtesting | **Built — needs the bank's data** |
 | G5 | Period statistics | **Built** |
-| G6 | VaR by risk type | by hierarchy **Built — needs the bank's data**; mapping and risk-class vectors **Not built (designed)** |
-| G7 | Report packs per form (FFIEC 102, §217.212, Pillar 3, Volcker files) | the framework and the pilot **Built**; the forms **Not built (designed)** |
-| G8 | Volcker metrics | VaR and VaR limits **Built**; the rest **Not built (designed)** |
+| G6 | VaR by risk type | by hierarchy **Built — needs the bank's data**; mapping and risk-class vectors **Under construction** |
+| G7 | Report packs per form (FFIEC 102, §217.212, Pillar 3, Volcker files) | the framework and the pilot **Built**; the forms **Under construction** |
+| G8 | Volcker metrics | VaR and VaR limits **Built**; the rest **Under construction** |
 | G9 | FRTB standardised approach | **Built — needs the bank's data** ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)) |
-| G10 | ES with liquidity horizons | **Not built (designed)** |
-| G11 | Stressed ES calibration | **Not built (designed)** |
-| G12 | PLA test | **Not built (designed)** |
-| G13 | RFET, NMRF and SES | **Not built (designed)** |
-| G14 | IMA DRC | **Not built (designed)** |
+| G10 | ES with liquidity horizons | **Under construction** |
+| G11 | Stressed ES calibration | **Under construction** |
+| G12 | PLA test | **Under construction** |
+| G13 | RFET, NMRF and SES | **Under construction** |
+| G14 | IMA DRC | **Under construction** |
 | G15 | CAD official records | configuration: add CAD to `drishti.var.official.currencies` |
 
-### 8.2 The order to build in
+### 8.2 What is under construction
 
-Ordered by value to a bank and by dependency; each step names the data it waits for.
-
-1. **The bank's data through the built contracts**: desk P&L, a risk-type hierarchy, CAD records. Every built report then runs on the
-   bank's figures with no code.
-2. **US capital and its forms**: the capital inputs, the capital totals ([4.7](#47-capital)), the FFIEC 102 and §217.212 definitions,
-   FR Y-9C item 27.
-3. **Reconciliation and risk types**: the finance P&L check, the risk-type mapping (or risk-class vectors), the regulatory desks.
-4. **Hypothetical P&L from base PVs** with the trade cash flows, for banks whose front office does not send HPL.
-5. **Volcker**: the trade attributes, a limit catalogue, P&L explain, the electronic files.
-6. **FRTB standardised approach reports** (BCAR 90.010 B and C, Pillar 3 MR1): the engine is built ([FRTB_SA_GUIDE.md](FRTB_SA_GUIDE.md)); what remains is
-   the bank's position sensitivities and the forms' report definitions. Every Canadian bank reports it, and the US re-proposal makes it
-   the fallback.
-7. **FRTB internal models** (ES with liquidity horizons, stressed calibration, PLA, RFET and SES, DRC; BCAR 90.010 A, MR2), only for a
-   bank seeking approval.
-
-The standardised approach (built) comes before internal models because every Canadian bank reports it, and an IMA bank must compute it
-too.
+Every item marked *Under construction* above, with what it waits for, is listed once in the under-construction list.
 
 ## 9. Questions for the bank
 
-1. **Which regime first:** the annual report and a US IHC's Basel 2.5 set (steps 1 to 3), or the standardised approach (step 6)?
-2. **The forms' current identifiers:** FFIEC 102 line numbers, Pillar 3 row numbers, §217.212 paragraph references and the Volcker
+1. **The forms' current identifiers:** FFIEC 102 line numbers, Pillar 3 row numbers, §217.212 paragraph references and the Volcker
    technical specifications, from the bank's regulatory reporting team before each definition is built.
-3. **10-day method:** √10, the overlapping sum, or full revaluation, as justified to the supervisor.
-4. **Hypothetical P&L:** front office's own, or derived from base PVs (section 5), and the cash-flow convention per product.
-5. **§217.212 for an IHC:** whether the exemption for subsidiaries of foreign banks applies (counsel).
-6. **Model governance:** a regulatory VaR is a model under the bank's model risk policy (OSFI E-23, SR 11-7); Drishti's
+2. **10-day method:** √10, the overlapping sum, or full revaluation, as justified to the supervisor.
+3. **Hypothetical P&L:** front office's own, or derived from base PVs (section 5), and the cash-flow convention per product.
+4. **§217.212 for an IHC:** whether the exemption for subsidiaries of foreign banks applies (counsel).
+5. **Model governance:** a regulatory VaR is a model under the bank's model risk policy (OSFI E-23, SR 11-7); Drishti's
    reproducibility supports validation, the bank owns the approval.
-7. **Real-price observations** for the RFET are often licensed; a data-pool partner may be needed.
+6. **Real-price observations** for the RFET are often licensed; a data-pool partner may be needed.
 
 ## 10. Glossary
 
@@ -853,4 +835,4 @@ Opened and read on 2026-10-30 unless noted.
 - Volcker 2019 amendments: [OCC bulletin 2019-56](https://www.occ.gov/news-issuances/bulletins/2019/bulletin-2019-56.html), [SEC release 2019-207](https://www.sec.gov/newsroom/press-releases/2019-207), [Federal Register 2019-22695](https://www.federalregister.gov/documents/2019/11/14/2019-22695/prohibitions-and-restrictions-on-proprietary-trading-and-certain-interests-in-and-relationships-with).
 
 **Drishti:** [VAR_GUIDE.md](VAR_GUIDE.md), [the market-risk contracts](../docs/contracts/packs/market-risk.md), `config/reports/banking/`,
-[FRTB.md](../docs/contracts/FRTB.md), [PNL.md](../../../docs/plans/contracts/PNL.md), [STR.md](../../../docs/plans/contracts/STR.md).
+[FRTB.md](../docs/contracts/FRTB.md), [PNL](../docs/contracts/packs/market-risk.md#pnl-pl-explain-pnl-explain).
