@@ -13,7 +13,7 @@
 - **One VarMath.** `banking-compute` drops its own VarMath, VarCalc and Backtest and uses Drishti Risk's risk-market.
 - **Bring your data.** Guides for the 26 Banking risk kinds (generated), hand files, a landing page per pack, an index by module, pack and kind, with a reachability guard; the neutral trades generator of the pivot benchmark is Banking's.
 - **Fixes.** A VaR route that names no date reads it as none, so the engine's default moves back when a date is deleted; a VaR date with no data says in words which dates the lake holds; the risk-market calc API is a library, not a kernel internal.
-- **Elements 4.** The console JavaScript and templates use the fine libraries of Elements 4.0.0.
+- **Elements 4.** The console JavaScript and templates use the fine libraries of Elements 4.0.1.
 
 - **Docs: the smoothed tail point has a worked example** in VAR_GUIDE 18.1a (the six losses 100 90 80 70 60 50: 59.047619 against the standard 50).
 
@@ -29,7 +29,7 @@
 | Drishti AI | 0.9.0 | `v0.9.0` |
 | Drishti Platform Engines | 0.3.0 | `v0.3.0` |
 | Rachana | 1.8.0 | `v1.8.0` |
-| Drishti Elements | 4.0.0 | `v4.0.0` |
+| Drishti Elements | 4.0.1 | `v4.0.1` |
 | Drishti Lake | 0.9.6 | `v0.9.6` |
 | Drishti Tools | 1.2.0 | `v1.2.0` |
 | GenUI sample | 1.3.0 | `v1.3.0` |
