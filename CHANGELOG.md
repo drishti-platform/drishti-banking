@@ -5,6 +5,32 @@
 
 # Changelog
 
+## 1.2.1 (2026-12-13; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
+
+- **The Tail point on the VaR page.** Beside Parametric, a Standard / Smoothed choice with the Advanced decay λ: Smoothed asks every panel (tiles, tree, histogram marker, contributions, history, other currencies) with `rankRule=smoothed&tailDecay=λ`, shows the badge "Smoothed — not the official VaR", and goes into the link (`tp`, `td`) and the exports. It is a per-view choice, never saved; captures, the what-if, Explain and limit use stay official. The VaR page's Smoothed figure equals the MR cube's cell for the same scope, date and λ.
+- **Server: `GET /status` of the VaR API says `tailDecay` (the setting `var.tail-decay`), `tailDecayMin` and `tailDecayMax`; a smoothed answer's `lens` names `rankRule` and `tailDecay`.** A Standard answer is unchanged to the byte.
+- **Figures held:** the bank's VaR 167,372,692 and ES 210,131,972 on the acceptance data are unchanged.
+- **Version 1.2.1** with the same revision (`2.9.11.i10b`), the same Drishti Risk pin (0.2.6) and the same requirements as 1.2.0.
+- **Correction:** 1.2.0 offered the smoothed rule on the market-risk lens and the Playground only, and its notes named the VaR pages too early; 1.2.1 puts it on the VaR page.
+
+**Part of Drishti i10b (2026-12-12).** The versions that go together:
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i10b | `v2.9.11.i_10b` |
+| Drishti API | 0.10.0 | `v0.10.0` |
+| Drishti AI | 0.9.0 | `v0.9.0` |
+| Drishti Platform Engines | 0.3.0 | `v0.3.0` |
+| Rachana | 1.8.0 | `v1.8.0` |
+| Drishti Elements | 4.0.1 | `v4.0.1` |
+| Drishti Lake | 0.9.6 | `v0.9.6` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.3.0 | `v1.3.0` |
+| Drishti Rūpaka | 0.10.0 | `v0.10.0` |
+| Drishti Banking | 1.2.1 | `v1.2.1` |
+| Drishti Risk | 0.2.6 | `v0.2.6` |
+| Drishti Genomics | 0.1.3 | `v0.1.3` |
+
 ## 1.2.0 (2026-12-12; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
 
 - **Version 1.2.0 (i10b).** Pins Drishti Risk 0.2.6 (`drishti.risk.version`; the release guard `DRISHTI_RELEASE=1 pytest tests/test_pin.py` refuses a development pin), requires Rūpaka `>=0.9 <2` (0.10.0 ships with the release) and Elements `>=4.0 <5`; the revision is `2.9.11.i10b`.

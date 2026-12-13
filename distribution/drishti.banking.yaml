@@ -17,7 +17,7 @@
 # menu, Help page or AI tool exists here.
 format: 1
 distribution: drishti.banking
-version: 1.2.0
+version: 1.2.1
 kernel: ">=2.9.11 <2.10"
 
 brand:
