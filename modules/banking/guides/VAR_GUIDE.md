@@ -1409,7 +1409,7 @@ Membership of a rule is evaluated per date against that date's positions: the sa
 | `LE:<id>` | **the bank's legal entity:** the trades whose booking `LEGAL_ENTITY` is the entity (`LE:NY` is `LE-NY` too). The `LEGAL` hierarchy rolls up by books; when its node `LEGAL~<id>` misses some of the entity's trades or holds another entity's, the answer is still the trades' entity and the difference is a data-quality warning in `provenance.warnings`. The node, when it exists, gives the scope its children, limit and official history | `LEGAL_ENTITY` of the trade vectors |
 | `CPTY:<id>[,<id>…]` | the trades with that counterparty, across books and positions (compared ignoring case); refused to an aggregate-only viewer and to a viewer who sees `COUNTERPARTY` masked | `COUNTERPARTY` of the trade vectors |
 | `GROUP:<id>` | **Not built:** the trades with any member of a connected group (GLEIF parents) | `counterparty`, `lei-entity` (contract) |
-| `NSET:<id>` | **PARKED**: the trades of a netting set | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (`TRADE_IDS`) |
+| `NSET:<id>` | **Not built:** the trades of a netting set | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (`TRADE_IDS`) |
 
 ### 5.6 Examples on the test data
 
@@ -1437,7 +1437,7 @@ change with them.
 
 A **system basket** (`PORT <id> <GO>`, the scope `PORT:<id>`) is one of the bank's own baskets: the desks, legal entities, books, rules
 and hand-picked sets risk management reports on, the same for everyone who may open VaR. It is a **definition kept in Drishti**, never
-read from a data feed (the `portfolio` kind of earlier releases is gone: a load of a `portfolio` file is refused, saying so): the basket
+read from a data feed (a load of a `portfolio` file is refused, saying so): the basket
 store keeps it under the **system scope**, `var/system-baskets/<ID>.json` in the content store, beside people's own baskets
 (`var/baskets/<owner>/`, [section 5.8](#58-baskets)); every version is kept, and an edit on one server is read at the next request on every
 server of a cluster (DATA_ARCHITECTURE.md section 5).
@@ -1531,8 +1531,7 @@ while `drishti.module.banking.var.system-baskets.seed` is on (`DRISHTI_VAR_SYSTE
 system baskets overlap on purpose: a position belongs to one leaf of each hierarchy and to any number of rule and basket ones; each one's
 vector is the sum over its own members, and a union is computed as a set first, so a position in both counts once (two overlapping
 baskets' vectors cannot simply be added, and a table of overlapping baskets never shows a total row). The VaR, ES and limit use of each of
-the 28 on the demo date, and the page of `PORT PF-RATES-DESK`, are the same as when they were a data feed (the golden test
-`SystemBasketGoldenTest`).
+the 28 on the demo date, and the page of `PORT PF-RATES-DESK`, are pinned by the golden test `SystemBasketGoldenTest`.
 
 | Word | Means |
 |---|---|
@@ -1822,57 +1821,16 @@ hot store, the node aggregates, the explorer's answers, contributions by any par
 the official records. Additions of stored vectors and a sort of N numbers per answer, on a bounded pool. The console and the command
 line only show what the server answers.
 
-**Not built (parked):** pricing an amended or new trade over the scenarios from its terms (QLRisk, when its API is stable): a what-if
-trade is a copy of a booked trade or a vector priced elsewhere today; methods beyond equal-weight historical (age-weighted, filtered),
-ES backtests.
+What the engine does not do yet (pricing an amended or new trade from its terms, methods beyond equal-weight historical, ES backtests) is
+listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
 
 ### 8.4 What-if pricing and intraday recomputes
 
-What-if pricing is not built; **intraday updates from the pricing
-systems are built** (the subsection *Intraday updates* below).
-
-**What-if changes.** A sandbox is a person's private what-if: a base scope and a list of changes; only its owner sees or changes it
-(DATA_ARCHITECTURE.md › Reactive connectors, section 4.9).
-
-| Change | How its vector is obtained | Pricing needed |
-|---|---|---|
-| **Unwind** a position (all of it) | subtract its stored vector | **no** (built: the scope's own algebra) |
-| **Partly unwind** a linear position (a cash bond, a future, an FX spot or forward, a vanilla swap scaled by notional) | scale its stored vector | **no**, if the product is marked linear in the pack's pricer mapping; otherwise priced |
-| **Amend** a trade (notional, strike, maturity, rate …) | price the amended trade over the 509 scenarios; subtract the stored vector, add the new one | **yes** |
-| **Add** a hypothetical trade (from a form, a copy of an existing trade, or a template) | price it over the 509 scenarios; add (built: a copy of a booked trade or scope, or a vector priced elsewhere, [section 8.2](#82-the-what-if-the-java-engine)) | **yes** |
-| **Move** a position to another book | no vector change; the scopes it belongs to change | **no** |
-
-**Pricing over the scenario days.** The pricer receives the trade, the base market of the business date (assembled by the server as
-AI_GUIDE.md › Server-side pricing: the quant service (proposed), section 7 describes) and the scenario set's market moves, and returns the 509 P&Ls. QLRisk's
-`MarketRiskEngine.scenario_pnl` is the default path (bi/README.md section 9.2),
-QuantLib-Java the Java alternative. The pricer's scenario moves must be the **same moves the batch used**; a **reprice check** proves it:
-for a sample of existing trades in the scope the engine reprices them and compares with their stored vectors, and shows the agreement on
-the what-if panel (*parity with the batch: 0.02%*); a scope whose check fails beyond tolerance shows its what-if numbers in amber with
-the reason. For the sandbox the engine returns before and after VaR, ES and limit use; each change's incremental VaR (in the order
-listed, and standalone); the new trade's component VaR in the scope; overlaid distributions; and a waterfall from before to after.
-*Book via write-back…* turns a sandbox's change into a change request (ARCHITECTURE.md › 31 Collaboration, write-back and approvals); once applied,
-the event trigger recomputes the real scopes; the sandbox is left as it was. Without QLRisk declared stable, what-if offers only the
-changes that need no pricing.
-
-**Intraday events.** Overnight vectors describe the morning's positions; the engine keeps an **intraday layer** on top of them,
-recomputed on the reactive connectors' triggers (DATA_ARCHITECTURE.md › Reactive connectors, section 4.7):
-
-| Event | Trigger | Effect on the intraday layer |
-|---|---|---|
-| a trade amended or booked through Drishti's write-back | `write-back` (change applied) | the trade is priced over the 509 scenarios; its intraday vector replaces the stored one |
-| a trade booked or amended in the source system, seen on Kafka | `live` | the same |
-| a trade cancelled | `write-back` or `live` | its vector is removed |
-| the overnight batch publishes new vectors | `data-version` | the intraday layer of that date is dropped: the batch's vectors include the day's trades |
-
-An event changes the vector of the trade's book and every node above it by (new − old), and every saved basket holding the trade;
-nothing else is recomputed (DATA_ARCHITECTURE.md › Reactive connectors, section 4.10.2). An
-intraday result says which events it includes (`L17:3412`, `trade-kafka p3:182277`) and is labelled *intraday*; the official numbers
-come only from the batch. The submitter of a write-back receives their own change's incremental VaR, computed against the state just
-before their event, under their change id; everyone watching the scope receives the new shared number
-(DATA_ARCHITECTURE.md › Reactive connectors, section 4.9.2). Until a
-pricer is available an amended or booked trade gets no intraday vector (*intraday change not reflected: pricing unavailable*);
-cancellations, which need no pricing, are applied. A trade moved between books moves its vector to another ancestor chain, with no
-repricing.
+What-if pricing is not built: a what-if trade is a copy of a booked trade or scope scaled by a factor, or a vector priced elsewhere
+([section 8.2](#82-the-what-if-the-java-engine)), and unwinding a position is the scope's own algebra (`DESK:RATES - POS:<id>`). Intraday
+recomputes from write-backs and per-event impacts are not built either ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)).
+**Intraday updates from the pricing systems are built**, from files and from Kafka (below). The official numbers come only from the
+batch.
 
 #### Intraday updates
 
@@ -1931,8 +1889,8 @@ run, to the cent, on every node, and a restart (the morning run and the 200 batc
 not grow with the batches before it (the first 50 and the last 50 the same, the lake's 1-second refresh dominating).
 
 **A connector file from an older template.** The engine reads a record's `RUN_KIND`, `COMPUTED_AT`, `VALUE_TYPE`, `GRAIN`,
-`SOURCE_SYSTEM` and `POSITION_ID` as promoted columns of the risk lake's connector. The template (`risk-store`) promotes them; a file an
-earlier release generated from an older template and nobody edited is superseded (the template is in force), and a site override that
+`SOURCE_SYSTEM` and `POSITION_ID` as promoted columns of the risk lake's connector. The template (`risk-store`) promotes them; a file
+generated from an older template and not edited is superseded (the template is in force), and a site override that
 sets its own `layout.pnl-vector.columns` replaces that list (DATA_GUIDE.md section 9, *Connector layers*): add the columns there, or
 **Reset** it in Admin → Connectors. Until the columns are promoted the server
 logs *VaR: the connector does not promote …* once, and the records cannot say what they are (`DRS-5208`, or `DRS-5202` for an
