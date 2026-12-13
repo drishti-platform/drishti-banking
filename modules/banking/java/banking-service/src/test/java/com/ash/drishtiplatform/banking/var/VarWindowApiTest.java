@@ -243,4 +243,80 @@ class VarWindowApiTest {
         assertThatThrownBy(() -> new VarProperties(null, null, null, "smoothed", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null, null)).hasMessageContaining("per-view choice");
     }
+
+    /** The page's request: raw call with query text; the body as a tree. */
+    private JsonNode raw(String url, int expect) throws Exception {
+        var req = get(url).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300));
+        return json.readTree(mvc.perform(req).andExpect(status().is(expect)).andReturn().getResponse().getContentAsString());
+    }
+
+    /** An answer without the fields that change from call to call. */
+    private static JsonNode steady(JsonNode n) {
+        JsonNode c = n.deepCopy();
+        strip(c);
+        return c;
+    }
+
+    private static void strip(JsonNode n) {
+        if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
+            for (String k : new String[] {"elapsedMs", "computedMs", "tookMs", "ms", "computedAt"}) {
+                o.remove(k);
+            }
+        }
+        n.forEach(VarWindowApiTest::strip);
+    }
+
+    @Test
+    void theTailPointOnTheVarApiIsTheCubesRuleAndStandardIsUntouched() throws Exception {
+        String d = "&asOf=" + LONG;
+        JsonNode st = raw("/api/v1/risk/var/status", 200);
+        assertThat(st.get("tailDecay").asDouble()).isEqualTo(0.5);
+        assertThat(st.get("tailDecayMin").asDouble()).isEqualTo(0.2);
+        assertThat(st.get("tailDecayMax").asDouble()).isEqualTo(0.8);
+        // Standard: the parameter names the same rule as no parameter, to the byte; the lens carries no rule
+        JsonNode plain = raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95" + d, 200);
+        JsonNode named = raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95&rankRule=standard" + d, 200);
+        assertThat(steady(named)).isEqualTo(steady(plain));
+        assertThat(plain.at("/lens").has("rankRule")).isFalse();
+        assertThat(plain.at("/lens").has("tailDecay")).isFalse();
+        // Smoothed: (L2 + 0.35 x L1) / 1.35 over the two worst days (k = 2: 25 days at 95%)
+        JsonNode worst = raw("/api/v1/risk/var/scope/path?scope=BANK&confidence=0.95" + d, 200).get("worst");
+        double l1 = -worst.get(0).get("pnl").asDouble();
+        double l2 = -worst.get(1).get("pnl").asDouble();
+        JsonNode sm = raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
+        assertThat(sm.get("var").asDouble()).isCloseTo((l2 + 0.35 * l1) / 1.35, within(0.5));
+        assertThat(sm.get("var").asDouble()).isGreaterThanOrEqualTo(plain.get("var").asDouble() - 0.5);
+        assertThat(sm.get("es").asDouble()).isEqualTo(plain.get("es").asDouble());
+        assertThat(sm.at("/lens/rankRule").asText()).isEqualTo("smoothed");
+        assertThat(sm.at("/lens/tailDecay").asDouble()).isEqualTo(0.35);
+        assertThat(sm.at("/lens/describe").asText()).startsWith("smoothed tail rule (decay 0.35)");
+        // the same rule on the path, the tree and the contributions
+        JsonNode smPath = raw("/api/v1/risk/var/scope/path?scope=BANK&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
+        assertThat(smPath.get("var").asDouble()).isCloseTo(sm.get("var").asDouble(), within(0.5));
+        JsonNode stTree = raw("/api/v1/risk/var/tree?confidence=0.95" + d, 200);
+        JsonNode smTree = raw("/api/v1/risk/var/tree?confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
+        assertThat(smTree.get("nodes").size()).isEqualTo(stTree.get("nodes").size());
+        for (int i = 0; i < smTree.get("nodes").size(); i++) {
+            JsonNode a = smTree.get("nodes").get(i);
+            assertThat(a.get("var").asDouble()).as(a.get("id").asText()).isGreaterThanOrEqualTo(stTree.get("nodes").get(i).get("var").asDouble() - 0.5);
+            assertThat(a.get("var").asDouble()).as(a.get("id").asText()).isCloseTo(
+                    raw("/api/v1/risk/var/scope?scope=" + a.get("scope").asText() + "&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200)
+                            .get("var").asDouble(), within(0.5));
+        }
+        JsonNode by = raw("/api/v1/risk/var/scope/contributions?scope=BANK&by=child&confidence=0.95&rankRule=smoothed&tailDecay=0.35" + d, 200);
+        assertThat(by.get("var").asDouble()).isCloseTo(sm.get("var").asDouble(), within(0.5));
+        assertThat(by.get("sumComponent").asDouble()).isCloseTo(by.get("var").asDouble(), within(0.01));
+        // a smoothed request is answered in-tree even when the engine path is named
+        assertThat(raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95&rankRule=smoothed&tailDecay=0.35&path=engine" + d, 200).get("var").asDouble())
+                .isCloseTo(sm.get("var").asDouble(), within(0.5));
+        // refused in words on three routes; the bounds themselves are accepted
+        for (String route : new String[] {"/scope?scope=BANK", "/scope/path?scope=BANK", "/tree?"}) {
+            for (String bad : new String[] {"rankRule=smoothed&tailDecay=0.19", "rankRule=smoothed&tailDecay=0.81", "rankRule=smoothed&tailDecay=x", "tailDecay=0.5",
+                    "rankRule=bogus"}) {
+                raw("/api/v1/risk/var" + route + "&" + bad + d, 400);
+            }
+            raw("/api/v1/risk/var" + route + "&rankRule=smoothed&tailDecay=0.20" + d, 200);
+            raw("/api/v1/risk/var" + route + "&rankRule=smoothed&tailDecay=0.80" + d, 200);
+        }
+    }
 }

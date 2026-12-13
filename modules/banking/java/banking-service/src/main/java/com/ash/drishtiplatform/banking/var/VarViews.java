@@ -173,6 +173,7 @@ final class VarViews {
         m.put("windows", windows);
         m.put("describe", l.describe(scenarios));
         m.put("set", l.set());                                         // NORMAL or STRESSED (VAR_GUIDE.md section 18.8)
+        if (l.smoothed()) { m.put("rankRule", "smoothed"); m.put("tailDecay", l.tailDecay()); }   // VAR_GUIDE 18.1a: the answer names its rule; Standard answers carry neither
         return m;
     }
 
