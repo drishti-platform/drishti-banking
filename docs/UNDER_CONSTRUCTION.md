@@ -60,3 +60,18 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Volcker metrics** other than VaR and VaR limits: positions, P&L attribution, transaction volumes and desk information, needing `volcker-trade`, `regulatory-desk`, a limit catalogue and P&L explain per desk.
 - **Full 10-day revaluation VaR**: the square-root-of-time scaling and the overlapping sum are built.
 - **ES backtests** (Acerbi-Székely) and OSFI's rule that a day without P&L or VaR counts as an exception.
+
+## VaR ([VAR_GUIDE.md](../modules/banking/guides/VAR_GUIDE.md))
+
+- **Delta-gamma-vega VaR on request** (sensitivities times factor shocks beside full revaluation, by risk class and position).
+- **Statistical factor VaR on request** (drivers estimated from scenario P&L, labelled a statistical estimation).
+- **Age-weighted and filtered methods**, unsmoothed single-scenario components as a choice, and stressed VaR over an `SVAR-250` set.
+- **What-if pricing** of amended or new trades over the scenarios (through QLRisk when its API is stable, or QuantLib-Java), and intraday recomputes from write-backs with per-event impacts; the intraday updates from files and Kafka are built.
+- **Shapley attribution** in Why it moved (`method=shapley` answers 400).
+- **Cube cells** on secondary dimensions, rule portfolio vectors, an intraday overlay of deltas and the overnight precomputation of every node.
+- **The lake layout at bank scale**: the sort by hierarchy, the partition by scenario set, file and row-group sizes, `BYTE_STREAM_SPLIT` and ZSTD.
+- **The batch's due time and completeness rule**, and the load checks of a `TRADE_ID` live in the trade master and a `TT_BOOK` in exactly one leaf of each hierarchy.
+- **A float64 hot file** as a setting, for banks that want the rows in full precision.
+- **Sharding of the stress set** and stressed VaR in other reporting currencies; the BI model of the official records does not read `SVAR` and `SES` yet.
+- **A risk-position grouping for viewing**, the common risk lake for every risk pack, and the scope words `GROUP:` and `NSET:`.
+- **The full 1 M x 50 benchmark on a real server**: the 2.3M-position figures are extrapolated.

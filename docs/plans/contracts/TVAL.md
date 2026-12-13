@@ -104,7 +104,7 @@ whole row as JSON, for audit), `business_date` DATE (the partition) and the prom
 
 **Grain:** one row per trade, business date and valuation run. **Key:** `VALUATION_KEY` = `<TRADE_ID>` (unique per date); the natural
 key is (`BUSINESS_DATE`, `TRADE_ID`). **Rows:** every trade alive on the date (statuses `NEW`, `VALIDATED`, `AMENDED`, maturity on or
-after the date; [VAR_GUIDE.md section 23.1, open question 1](../../../modules/banking/guides/VAR_GUIDE.md#231-open-questions-of-the-contract)), plus trades that matured or were cancelled **on** the date (so
+after the date; [VAR_GUIDE.md section 23, rule 1](../../../modules/banking/guides/VAR_GUIDE.md#23-design-rules-in-effect)), plus trades that matured or were cancelled **on** the date (so
 P&L explain sees their last value, §3.4). **Partitioning:** `business_date`; rows sorted by `TT_BOOK`, then `TRADE_ID` (proposed;
 the engine does not depend on the order). **Cadence:** once per business date after the close; intraday rows are open question 2.
 **Due:** to be agreed (open question 1). **Retention:** 7 years (product owner, 2026-10-25), Delta time travel kept for the same.
