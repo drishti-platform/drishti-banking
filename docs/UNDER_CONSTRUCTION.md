@@ -76,3 +76,5 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **A risk-position grouping for viewing**, the common risk lake for every risk pack, and the scope words `GROUP:` and `NSET:`.
 - **The full 1 M x 50 benchmark on a real server**: the 2.3M-position figures are extrapolated.
 - **Playgrounds for the remaining metrics**: exposure (EE, EPE, PFE), SA-CCR, FVA, CVA, BA-CVA and SA-CVA, FRTB IMA, MVA and KVA.
+- **A hypothetical P&L per position and date** (a `pnl-hypothetical` kind); a node's backtest reads its official `HYPO_PNL`, any other scope replays its members.
+- **A per-risk-class P&L split** (`PNL_BY_RISK_CLASS`: IR, FX, CR, EQ, CO vectors adding up to `PNL`).
