@@ -20,7 +20,6 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [INSTALL.md](INSTALL.md) | build, pack and install the application into a framework folder |
 | [UPGRADE_FROM_SINGLE_INSTALL.md](UPGRADE_FROM_SINGLE_INSTALL.md) | move a running single install to the framework and the application: backup, upgrade, install, `plugins.dirs`, the upgrade report, start, verify, roll back |
 | [SETTINGS.md](SETTINGS.md) | every setting of the application, generated from its files (`python3 tools/settings_reference.py`) |
-| [plans/I9F_CARRY_IN.md](plans/I9F_CARRY_IN.md) | the open items carried from this release into the next, one row each: test id, cause, decision |
 
 ## Guides
 
@@ -40,16 +39,15 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [trade](../modules/trading_systems/docs/bring-your-data/trade.md) | trades |
 | [Banking risk guides](../modules/banking/docs/bring-your-data/README.md) | one Bring your data guide per risk kind (the JSON Lines shape, the three ways to load it, the checks, the errors), generated from the contracts |
 
-## Reference and design
+## Reference
 
 | Document | What it is |
 |---|---|
 | [FRTB.md](../modules/banking/docs/contracts/FRTB.md), [SIMM.md](../modules/banking/docs/contracts/SIMM.md) | the data contracts of the two capital measures |
 | [risk.md](../modules/banking/docs/knowledge/risk.md) | the risk knowledge pages the assistant reads |
 | [23-the-risk-lake-on-iceberg.md](tutorials/23-the-risk-lake-on-iceberg.md) | tutorial: the risk lake on Iceberg |
-| [DRISHTI_RISK_DESIGN.md](plans/DRISHTI_RISK_DESIGN.md), [COUNTERPARTY_ENGINES.md](plans/COUNTERPARTY_ENGINES.md) | the engines' design |
 
-The pack data contracts under `contracts/packs` and `plans/contracts`, the lens mock-ups under `lenses/mockups` and the architecture examples under
+The pack data contracts under `contracts/packs`, the lens mock-ups under `lenses/mockups` and the architecture examples under
 `architecture` are the working material of the modules and are read from the files.
 
 ## Guards of these documents

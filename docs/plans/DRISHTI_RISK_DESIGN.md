@@ -19,7 +19,7 @@
 date.** Read from git only: Drishti `main` at `9ce7c3170`; the Lake design and the i7b products plan (branch wip/i7b-products); the Rachana library, live-table and Data Protocol designs on
 `origin/g2/integration`. Line counts are `wc -l` over `src/main` and `src/test` on that commit; groups marked "about" were sorted
 by imports (Spring, host packages), not file by file: step K0 reviews the list file by file. Timings are quoted from
-`docs/admin/BENCHMARK.md`; nothing was measured for this document.
+the framework's `docs/admin/BENCHMARK.md`; nothing was measured for this document.
 
 **The owner's decisions (2026-11-21).** Release **i9** builds the product and puts Drishti on it, one drill at the end. One
 product: a shared risk kernel and engine modules (market risk first, then counterparty credit, liquidity, climate; non-financial
@@ -94,7 +94,7 @@ ENGINE_INTEGRATION_DESIGN sections 0 and 9; the normative text is [ENGINE_SPEC](
 | What it registers | two engines for `ServiceLoader`: `market-risk` and `ccr`, each with its descriptor; they share the JAR's one risk kernel |
 | What it compiles against | `engine-api` (JDK only), and as provided family libraries `tools-xlsx` (workbooks), `lake-contracts` (the contract files' model) and Rachana core (explanation formulas). No Drishti artifact, in any scope |
 | How it is built and proven | in the `drishti-risk` repository, with no Drishti application: unit tests on the kit's harness, `risk-tck` (the engine kit plus Risk's cases and the recorder comparison), the kit's delivery group on the merged JAR |
-| How Drishti gets it | a distribution lists the JAR's version and SHA-384; packaging copies the file into `<home>/lib/engines`; `config/engines/market-risk.yaml` and `ccr.yaml` bind it |
+| How Drishti gets it | a distribution lists the JAR's version and SHA-384; packaging copies the file into `<home>/lib/engines`; `modules/banking/engines/market-risk.yaml` and `ccr.yaml` bind it |
 | How it is upgraded | the file is replaced and the node restarted (a cluster, node by node). No Drishti build |
 | What Drishti compiles against | nothing of `com.ash.drishtiplatform.risk`. The banking module's remaining code uses the engine API's values and output names (ENGINE_INTEGRATION_DESIGN 9.3) |
 | The other build outputs | the product's own Maven modules, `risk-cli` and the facade of 4.1, for a second customer who embeds the library. They are not what a Drishti server loads |
@@ -436,7 +436,7 @@ One sitting on the i9 integration branch, other builders off the banking module;
 
 | # | Step | Check | Grade | bd |
 |---|---|---|---|---|
-| D1 | The JAR: the distribution lists `drishti-risk-<version>.jar` with its SHA-384; packaging copies it into `lib/engines`; `config/engines/market-risk.yaml`, `ccr.yaml`. DELETED: the `drishti.risk.version` property and `risk-bom` | the drop-in test: the server jar as built runs the engines from the copied file | S | 0.5 |
+| D1 | The JAR: the distribution lists `drishti-risk-<version>.jar` with its SHA-384; packaging copies it into `lib/engines`; `modules/banking/engines/market-risk.yaml`, `ccr.yaml`. DELETED: the `drishti.risk.version` property and `risk-bom` | the drop-in test: the server jar as built runs the engines from the copied file | S | 0.5 |
 | D2 | Delete: `banking-compute`, the moved classes of `banking-service`, `compute.vector`, `compute.linalg`, `server.playground`, the moved tests, `tools/pvgen` | the build fails only where an import must change | S | 1 |
 | D3 | **DELETED** (2026-11-22): the scripted import rewrite to `com.ash.drishtiplatform.risk..`. Nothing in Drishti imports Risk; what stays is rewritten onto engine API values in D4 | | | 0 |
 | D4 | **What stays, on the engine API only** (ENGINE_INTEGRATION_DESIGN 9.3, lane E15): access rules as visibility rules; plain-ask routes as aliases of the generic endpoints; pivot, Flight form, intraday stream, sign-off and explain panels through the generic host by output name; engine switches are the engine files. DELETED: `drishti-risk-host`, one `RiskRuntime` per server | module tests; the banking browser files; start on few cores | **O** | 6.5 (E15) |
