@@ -38,7 +38,7 @@ drishti:
           seed: ${DRISHTI_DEMO_ENABLED:true}   # import a loaded pack's seed (market-risk: seeds/system-baskets.yaml) once into an empty system scope at start
   engines:
     var:
-      enabled: ${DRISHTI_VAR_ENABLED:true}   # run the VaR engine on this node: /api/v1/var, VAR, SMAT, PLAY VAR, regulatory VaR (live)
+      enabled: ${DRISHTI_VAR_ENABLED:true}   # run the VaR engine on this node: /api/v1/risk/var, VAR, SMAT, PLAY VAR, regulatory VaR (live)
   risk:
     limit-near: 0.8                  # one rule for every limit the banking module holds a figure to (VaR limits, the pre-deal check's credit limit and buckets, sensitivity limits): near from this share, a breach over 100%
   var:                               # the VaR engine (modules/banking/guides/VAR_GUIDE.md): VaR of any set of trades from the stored P&L vectors
@@ -82,8 +82,8 @@ drishti:
     max-parts: 5000                  # most rows a contribution table lists (more: the largest by gross size, and said); totals are over all
     path-page: 60                    # rows of the ranked P&L path per page
     smat:
-      max-days: ${DRISHTI_VAR_SMAT_MAX_DAYS:60}   # the most business dates a scenario matrix (SMAT <id> N, GET /api/v1/var/matrix) reads
-    playground:                      # the VaR Playground (PLAY VAR, /api/v1/var/playground): every VaR figure worked in a grid and an .xlsx of real formulas
+      max-days: ${DRISHTI_VAR_SMAT_MAX_DAYS:60}   # the most business dates a scenario matrix (SMAT <id> N, GET /api/v1/risk/var/matrix) reads
+    playground:                      # the VaR Playground (PLAY VAR, /api/v1/risk/var/playground): every VaR figure worked in a grid and an .xlsx of real formulas
       enabled: ${DRISHTI_VAR_PLAYGROUND_ENABLED:true}   # the screen, the command and the export
       max-positions: 500             # positions the screen shows as their own columns (the largest by |component VaR|; the rest in Rest of scope); at most 500, above is refused at start
       incremental-positions: 50      # positions that get incremental VaR (the largest by |component VaR|): each needs its own re-ranked column

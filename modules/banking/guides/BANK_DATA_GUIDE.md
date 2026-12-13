@@ -517,7 +517,7 @@ connector's state in one pass and keeps a day of it:
 
 ```yaml
 # config/engines/memory-lake.yaml (excerpt; DATA_LAKE_GUIDE.md, the in-memory lake)
-drishti.lake.memory.tables:
+drishti.engines.memory-lake.tables:
   - name: trades-live
     store: livelake                       # config/lakes/livelake.yaml, root: mem://livelake
     source: { connector: trade-kafka, kind: trade }

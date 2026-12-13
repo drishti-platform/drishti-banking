@@ -24,7 +24,7 @@ drishti:
         route: ${DRISHTI_SIMM_ROUTE:engine}   # engine as shipped (GET /api/v1/risk/simm asked of Drishti Risk's ccr engine through the host, the inputs as lake tables), or in-tree (the rollback, DRISHTI_SIMM_ROUTE=in-tree); a request may name its own (path=)
   engines:
     simm:
-      enabled: ${DRISHTI_SIMM_ENABLED:true}   # run SIMM on this node: /api/v1/simm, SIMM, PLAY SIMM; needs sensitivities (live)
+      enabled: ${DRISHTI_SIMM_ENABLED:true}   # run SIMM on this node: /api/v1/risk/simm, SIMM, PLAY SIMM; needs sensitivities (live)
   simm:                              # ISDA SIMM per netting set and regime, collect and post (modules/banking/guides/SIMM_GUIDE.md section 9)
     netting-set-kind: netting-set    # the netting sets and their trades
     csa-kind: csa                    # the CSAs; their SIMM terms (SIMM_VERSION, IM_COLLECT_REGIMES, IM_POST_REGIMES, IM_CALCULATION_CURRENCY, add-ons) when present

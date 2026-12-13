@@ -6,10 +6,10 @@
 
 # ISDA SIMM initial margin: the data contract
 
-*Contract version 2.0 · 2026-11-02 · **Status:** design, not built. The sensitivity inputs are the shared ones of [FRTB.md](FRTB.md)
-(contracts `planned`, demo data generated); the engine, its screens and its playground are the design to build · Method:
-[SENSITIVITIES_AND_FRTB_SA.md section 8](../../guides/SIMM_GUIDE.md#5-the-method) · Fields and worked records:
-[FRTB_DATA_STRUCTURES.md](FRTB.md) · Shared rules: README.md*
+*Contract version 2.0 · **Status:** the sensitivity inputs are the shared ones of [FRTB.md](FRTB.md) (contracts `active`, demo data
+loaded); the engine, its screen and its playground are built · Method:
+[SIMM_GUIDE.md section 5](../../guides/SIMM_GUIDE.md#5-the-method) · Fields and worked records:
+[FRTB.md](FRTB.md) · Shared rules: README.md*
 
 This is the data contract of Drishti's **ISDA SIMM** engine: the Standard Initial Margin Model of the International Swaps and Derivatives
 Association, computed per **netting set**, per **regime** and per the **SIMM version** the netting set's CSA names, from the same position
@@ -52,17 +52,17 @@ over any other scope as an analytic (a desk's SIMM, labelled *analytic, not a ma
 
 | What | Command | API | CLI |
 |---|---|---|---|
-| SIMM of a netting set (the computed figure) | `SIMM <netting set>` | `GET /api/v1/simm?nettingSet=…&regime=…` | `drishti.py simm show` |
-| The playground and its recipes | `PLAY SIMM <netting set>` | `/api/v1/simm/playground` (and `.xlsx`) | `drishti.py play simm` |
+| SIMM of a netting set (the computed figure) | `SIMM <netting set>` | `GET /api/v1/risk/simm?nettingSet=…` | `drishti.py simm show` |
+| The playground and its recipes | `PLAY SIMM <netting set>` | `/api/v1/risk/simm/playground` (and `.xlsx`) | `drishti.py play simm` |
 | The sensitivities and the dictionary | `SENS`, `RFAC` ([FRTB.md section 1](FRTB.md#1-summary)) | | |
 
 | Part | Status | Where |
 |---|---|---|
-| Sensitivities: the shared `position-sensitivity` (SENS) and the dictionary `risk-factor` (RFAC) | contracts `planned`, demo data generated | [FRTB.md section 3.2](FRTB.md#32-the-shared-sensitivity-table-position-sensitivity-sens), section 3.2 here |
+| Sensitivities: the shared `position-sensitivity` (SENS) and the dictionary `risk-factor` (RFAC) | contracts `active`, demo data loaded | [FRTB.md section 3.2](FRTB.md#32-the-shared-sensitivity-table-position-sensitivity-sens), section 3.2 here |
 | The CSA's SIMM terms (version, regimes, calculation currency, add-ons) | read from the `csa` records when present (`SIMM_VERSION`, `IM_COLLECT_REGIMES`, `IM_POST_REGIMES`, `IM_CALCULATION_CURRENCY`, `IM_MODEL`, `IM_FIXED_ADDON`, `IM_PRODUCT_MULTIPLIERS`, `IM_ADDON_FACTORS`, `IM_DISPUTE_TOLERANCE`); not in its contract yet | section 4 |
 | Notional add-on lines (`simm-addon`) and the counterparty's CRIF (`crif-external`) | drafts | sections 3.3, 3.4 |
 | The parameter file per SIMM version, shipped empty | built: the structure `capital-parameters/simm.yaml`, read and checked by the engine (`DRS-5333`) | section 6.1, [SIMM_GUIDE.md section 4](../../guides/SIMM_GUIDE.md#4-the-licensed-parameter-file) |
-| The engine, the computed kind `simm-result` (the answer of `GET /api/v1/simm`), the playground | built (the contributions and incremental IM of section 9.2 and the CRIF export are not yet) | sections 6 to 9, [SIMM_GUIDE.md](../../guides/SIMM_GUIDE.md) |
+| The engine, the computed kind `simm-result` (the answer of `GET /api/v1/risk/simm`), the playground | built (the contributions and incremental IM of section 9.2 and the CRIF export are not yet) | sections 6 to 9, [SIMM_GUIDE.md](../../guides/SIMM_GUIDE.md) |
 
 ## 2. The measure in one page
 
@@ -88,8 +88,8 @@ differ from the counterparty's number?*
 
 ```
 ${DRISHTI_DELTA_ROOT}/risk/
-├── position-sensitivity/   the shared sensitivities (FRTB.md section 3.2)                                     (planned)
-├── risk-factor/            the dictionary: SIMM_RISK_CLASS, SIMM_BUCKET, SIMM_LABEL1, SIMM_LABEL2              (planned)
+├── position-sensitivity/   the shared sensitivities (FRTB.md section 3.2)                                     (active)
+├── risk-factor/            the dictionary: SIMM_RISK_CLASS, SIMM_BUCKET, SIMM_LABEL1, SIMM_LABEL2              (active)
 ├── simm-addon/             one row per trade with a notional-based add-on                                      (draft, optional)
 └── crif-external/          the counterparty's or a custodian's CRIF and IM, for the comparison                 (draft, optional)
 ```

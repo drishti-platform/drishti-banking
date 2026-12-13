@@ -164,7 +164,7 @@ terms:
   - term: VaR what-if
     synonyms: [var whatif, what if, pre-deal what-if]
     domain: risk
-    meaning: "The VaR of a scope with trades added or removed before they are dealt, computed by the server's VaR engine on request (POST /api/v1/var/what-if)."
+    meaning: "The VaR of a scope with trades added or removed before they are dealt, computed by the server's VaR engine on request (POST /api/v1/risk/var/what-if)."
     cli: drishti.py var whatif
   - term: Stress test
     synonyms: [stress scenario, stress, scn, stress result, str]
