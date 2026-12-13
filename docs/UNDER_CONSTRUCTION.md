@@ -80,3 +80,7 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **A hypothetical P&L per position and date** (a `pnl-hypothetical` kind); a node's backtest reads its official `HYPO_PNL`, any other scope replays its members.
 - **A per-risk-class P&L split** (`PNL_BY_RISK_CLASS`: IR, FX, CR, EQ, CO vectors adding up to `PNL`).
 - **Full revaluation at 10 days**: a third 10-day method (`full`) reading a 10-day P&L vector or 10-day scenario PVs priced by the source (`HORIZON: 10D`).
+- **Accelerated sums**: memory-mapped access through `MemorySegment`, SIMD sums and BLAS for many scopes at once, each bit-exact or within a stated tolerance of the plain-Java path.
+- **Carrying a position's standalone VaR across intraday snapshots** for positions a batch did not touch.
+- **Partial standalone sums per shard owner**: each owner returning its shard's Σ standalone VaR over the scope's positions from its own cache.
+- **The Oversight, CRO and CIO lenses and the market risk cube lens**: why VaR moved, breaches and escalation, the committee pack (OVERSIGHT_LENS.md).
