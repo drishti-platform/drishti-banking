@@ -273,9 +273,6 @@
       "alerts": [
         "features.alerts"
       ],
-      "bi": [
-        "bi.enabled"
-      ],
       "build": [
         "features.build"
       ],
@@ -688,7 +685,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Capacity planner 0.1.0",
+      "title": "Capacity planner 0.3.0",
       "words": []
     },
     {
@@ -706,7 +703,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Economic indicators 0.1.0",
+      "title": "Economic indicators 0.3.0",
       "words": []
     },
     {
@@ -724,25 +721,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "People's Python 0.1.0",
-      "words": []
-    },
-    {
-      "api": [
-        "/api/v1/engines/query"
-      ],
-      "cluster": false,
-      "console": [],
-      "help": [],
-      "here": false,
-      "id": "query",
-      "landings": [],
-      "lenses": [],
-      "menus": [],
-      "opens": [],
-      "playgrounds": [],
-      "tiles": [],
-      "title": "Query 0.1.0",
+      "title": "People's Python 0.3.0",
       "words": []
     }
   ],
@@ -1102,6 +1081,36 @@
     {
       "help": [],
       "id": "reporting-currency-setting",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "super-scale-lake",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "lakehouse-catalog-readers",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "sutra-write-actions",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "table-chart-server-items",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "public-sector-further-sources",
       "menus": [],
       "treatment": "under-construction"
     }

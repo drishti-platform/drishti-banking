@@ -485,15 +485,13 @@
       "banking": "banking",
       "market_data": "market_data",
       "reference_data": "reference_data",
+      "rupaka": "platform",
       "trading_systems": "trading"
     },
     "feature-keys": {
       "ai": [],
       "alerts": [
         "features.alerts"
-      ],
-      "bi": [
-        "bi.enabled"
       ],
       "build": [
         "features.build"
@@ -648,7 +646,8 @@
       "help": {
         "domains": [
           "banking",
-          "reference_data"
+          "reference_data",
+          "platform"
         ],
         "knowledge": [
           "core",
@@ -954,7 +953,8 @@
       "banking",
       "market_data",
       "reference_data",
-      "trading_systems"
+      "trading_systems",
+      "rupaka"
     ],
     "name": "banking",
     "own": false,
@@ -1137,7 +1137,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Capacity planner 0.1.0",
+      "title": "Capacity planner 0.3.0",
       "words": []
     },
     {
@@ -1155,7 +1155,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Economic indicators 0.1.0",
+      "title": "Economic indicators 0.3.0",
       "words": []
     },
     {
@@ -1173,25 +1173,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "People's Python 0.1.0",
-      "words": []
-    },
-    {
-      "api": [
-        "/api/v1/engines/query"
-      ],
-      "cluster": false,
-      "console": [],
-      "help": [],
-      "here": false,
-      "id": "query",
-      "landings": [],
-      "lenses": [],
-      "menus": [],
-      "opens": [],
-      "playgrounds": [],
-      "tiles": [],
-      "title": "Query 0.1.0",
+      "title": "People's Python 0.3.0",
       "words": []
     },
     {
@@ -1209,7 +1191,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Counterparty credit exposure 0.2.3",
+      "title": "Counterparty credit exposure 0.2.6",
       "words": []
     },
     {
@@ -1227,7 +1209,7 @@
       "opens": [],
       "playgrounds": [],
       "tiles": [],
-      "title": "Market risk 0.2.3",
+      "title": "Market risk 0.2.6",
       "words": []
     },
     {
@@ -1871,7 +1853,7 @@
       ],
       "state": "active",
       "title": "Trading systems",
-      "version": "1.0.0",
+      "version": "1.2.1",
       "words": [
         "TRD",
         "CTRD",
@@ -1879,6 +1861,24 @@
         "LTRD",
         "ITRD"
       ]
+    },
+    {
+      "console-menus": [],
+      "docs": [
+        "platform"
+      ],
+      "domain": "platform",
+      "domain-label": "Rupaka",
+      "features": [],
+      "id": "rupaka",
+      "loaded": true,
+      "menus": [],
+      "packs": [],
+      "requires": [],
+      "state": "active",
+      "title": "Rupaka",
+      "version": "0.10.0",
+      "words": []
     },
     {
       "console-menus": [
@@ -2358,11 +2358,12 @@
       "requires": [
         "market_data",
         "reference_data",
-        "trading_systems"
+        "trading_systems",
+        "rupaka"
       ],
       "state": "active",
       "title": "Risk",
-      "version": "1.0.0",
+      "version": "1.2.1",
       "words": [
         "VAR",
         "PVAR",
@@ -2489,6 +2490,36 @@
     {
       "help": [],
       "id": "reporting-currency-setting",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "super-scale-lake",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "lakehouse-catalog-readers",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "sutra-write-actions",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "table-chart-server-items",
+      "menus": [],
+      "treatment": "under-construction"
+    },
+    {
+      "help": [],
+      "id": "public-sector-further-sources",
       "menus": [],
       "treatment": "under-construction"
     }
