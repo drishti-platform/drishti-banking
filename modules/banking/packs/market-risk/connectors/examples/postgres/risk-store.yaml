@@ -11,14 +11,13 @@
 # written permission of the copyright holder.
 #
 # See the LICENSE file in the root of this repository for the full terms.
-# Example: copy to config/connectors/risk-store.yaml to read the risk-store data from postgres. It replaces the
-# connector file of the same name (settings are not merged). Credentials are ${ENV_VAR} references.
-plugin: jdbc
-description: risk-store read from postgres (the former application-postgres.yaml profile)
+# Example: copy to config/connectors/risk-store.yaml to read the risk domain from a PostgreSQL lake instead of Delta (Delta is the default;
+# PostgreSQL only by configuration). It replaces the market-risk pack's risk-store connector (settings are not merged), with the same
+# kinds and layouts: the P&L and scenario-PV vectors are double precision[] columns (layout.<kind>.vectors in the lake file).
+# The lake (the database, its schema, the login, TLS and tables) is modules/banking/examples/lakes/bank-postgres.yaml: copy it to
+# config/lakes/bank-postgres.yaml beside this file (docs/guides/DATA_LAKE_GUIDE.md). This file keeps only what the connector reads.
+plugin: postgres
+description: risk-store read from a PostgreSQL lake (the market-risk pack's risk domain; Delta stays the default)
 settings:
-  domain: risk
-  url: ${DRISHTI_PG_URL}                      # e.g. the site's PostgreSQL JDBC URL
-  user: ${DRISHTI_PG_USER:drishti}
-  password: ${DRISHTI_PG_PASSWORD}
-  table: risk.entities
-  # pool-size: inherits drishti.db.pool.size (20); set it here to size this connector's pool alone
+  lake: bank-postgres
+  lake-tables: risk.stress-scenario,risk.stress-result,risk.frtb-sensitivity,risk.pnl-explain,risk.trade-valuation,risk.pnl-vector,risk.scenario-pv,risk.fx-scenario,risk.scenario-set,risk.var-limit,risk.pnl-history

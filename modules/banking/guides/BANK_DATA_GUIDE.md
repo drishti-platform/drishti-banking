@@ -941,17 +941,23 @@ memory, partitions and promoted columns (CLI_REFERENCE.md).
 
 ### 9.5 PostgreSQL
 
+A PostgreSQL lake is one schema of a database: Drishti Lake's tables (`<domain>__<table>`, partitioned by business date), written by the one loader like Delta and Iceberg.
+
 ```bash
 docker compose -f deploy/docker/compose.data.yaml up -d postgres                                       # or your own server
-python tools/drishti.py data load --store postgres <postgres-jdbc-url>                                                   # the samples, 10 days (your Postgres server's JDBC url)
-python tools/drishti.py data load --store postgres <postgres-jdbc-url> --trades 10000                                    # and a book
+export DRISHTI_PG_PASSWORD=...                                                                         # only its NAME goes on the command line
+python tools/drishti.py data load --store postgres postgresql://localhost:5432/drishti/lake_drishti --user drishti --password-env DRISHTI_PG_PASSWORD
+python tools/drishti.py data load --store postgres postgresql://localhost:5432/drishti/lake_drishti --user drishti --password-env DRISHTI_PG_PASSWORD --trades 10000   # and a book
+cp config/lakes.examples/postgres/postgres.yaml config/lakes/                                          # the lake file: database, schema, tables
+cp modules/banking/examples/lakes/bank-postgres.yaml config/lakes/                                     # the bank's risk, credit and collateral tables
 DRISHTI_CONNECTORS_DIR=config/connectors.examples/postgres DRISHTI_PACKS=market-risk,counterparty-risk java -jar lib/drishti-server-*-exec.jar
 ```
 
 The connectors are the files in `config/connectors.examples/postgres/` (the server reads them from there with `DRISHTI_CONNECTORS_DIR`,
-or copy them to `config/connectors/`; see section 9.4). User and password come from `--user`/`--password`, else
-`DRISHTI_PG_USER`/`DRISHTI_PG_PASSWORD`, else `drishti`. The samples' load recreates each domain's table; a running server sees a new
-load within a minute. Layout and design: POSTGRES_CONNECTOR.md.
+or copy them to `config/connectors/`; see section 9.4), the market-risk pack's `risk-store.yaml` (risk) and the counterparty-risk pack's `credit-store.yaml` and `collateral-store.yaml`
+(`packs/*/connectors/examples/postgres/`) read the bank's domains from the lake file `bank-postgres`; each names its lake and the tables it reads. The root is `postgresql://host:port/database/schema`; user and password are `--user` and the variable named by `--password-env`
+(`--set tls.enabled=true` and the lake file's other `database:` keys follow the same form). Each business day of a table is replaced by its load; a running server
+sees a new load within a minute. The tables and the commit rules: the lake guide, section 2.8.
 
 ### 9.6 Apache Iceberg
 
@@ -1188,7 +1194,7 @@ a new connector adds can be loaded with the same demo data.
 | `tools/testdata/make_testdata.py [--check]` | writes `data/testdata` |
 | `python tools/drishti.py data load --store files [root] [--trades N] [--days D]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `JsonlLoader` into `<root>/<domain>/<date>/<kind>.jsonl` |
 | `python tools/drishti.py data load --store delta [root] [--trades N] [--days D]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `samplegen/load_rows.py` into Delta (no Java) |
-| `python tools/drishti.py data load --store postgres [jdbc-url] [--trades N] [--days D] [--keep-months N] [--user U] [--password P] [--writers N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `PostgresLoader` (samples with `--recreate`) |
+| `python tools/drishti.py data load --store postgres [postgresql://host:port/database/schema] [--trades N] [--days D] [--user U] [--password-env VAR] [--set k=v]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `samplegen/load_rows.py --format postgres` (Drishti Lake's one loader, each business day replaced) |
 | `python tools/drishti.py data load --store iceberg [root] [--trades N] [--days D] [--catalog rest --uri U --warehouse W --credential C --token T --set K=V]` | `demo_rows.py`, then Drishti Lake's one loader (`samplegen/load_rows.py --format iceberg`), one load a table, each business day replaced |
 | `python tools/drishti.py data load --store duckdb [database] [--trades N] [--days D] [--keep-days N] [--memory-limit M] [--parsers N] [--threads N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `DuckDbLoader` (samples with `--recreate`); each load builds `<database>.loading` and renames it over the database |
 | `python tools/drishti.py data load --store mongodb [uri] [db] [--trades N] [--days D] [--keep-days N \| --ttl-days N] [--doc-format string\|bson]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `MongoLoader` |
