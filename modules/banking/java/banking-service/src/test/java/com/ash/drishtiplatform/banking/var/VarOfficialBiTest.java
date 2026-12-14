@@ -192,7 +192,7 @@ class VarOfficialBiTest {
         assertThat(json.readTree(btAnswer).path("rows").get(0).get(1).asDouble()).as(btAnswer).isEqualTo(80.0);
     }
 
-    /** A banking BI or table file by the path it had under config/bi (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
+    /** A banking BI or table file by the path it had under config/rupaka (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
     static java.nio.file.Path shippedBanking(String legacy) {
         String name = legacy.substring(legacy.lastIndexOf('/') + 1);
         String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));

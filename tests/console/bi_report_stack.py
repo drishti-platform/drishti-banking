@@ -176,7 +176,7 @@ class ReportStack:
         self.work = None
 
     def prepare(self, work: Path) -> None:
-        """Called with the server's folder once the file has the server: a file writes its own BI content into ``work/config/bi`` and
+        """Called with the server's folder once the file has the server: a file writes its own BI content into ``work/config/rupaka`` and
         ``work/config/tables`` here, under names no other file uses (the folders are watched: the stack waits until each item is served)."""
 
     def start(self) -> "ReportStack":
@@ -236,16 +236,16 @@ class OwnReportStack:
             raise FileNotFoundError("needs the built server: ./mvnw -o -q package -DskipTests -pl :drishti-app -am")
         work = self.tmp / "server"
         from bi_samples import copy_samples, shipped
-        (work / "config" / "bi" / "datasets").mkdir(parents=True)
-        copy_samples(work / "config" / "bi", ["trades-basic"] if not self.delta_root else ["trades-basic", "trading-risk", "trading-cashflows"])   # each model and its datasets
-        reports = work / "config" / "bi" / "reports"
+        (work / "config" / "rupaka" / "datasets").mkdir(parents=True)
+        copy_samples(work / "config" / "rupaka", ["trades-basic"] if not self.delta_root else ["trades-basic", "trading-risk", "trading-cashflows"])   # each model and its datasets
+        reports = work / "config" / "rupaka" / "reports"
         reports.mkdir(parents=True)
         for name in ["trades-overview"] if not self.delta_root else ["trades-overview", "counterparty-risk", "cashflow-ladder"]:
             shutil.copy(shipped("reports", f"{name}.report.yaml"), reports)
-        shutil.copytree(ROOT / "config" / "bi" / "themes", work / "config" / "bi" / "themes")          # the shipped themes (2.4.0): Corporate and Print
+        shutil.copytree(ROOT / "kernel" / "drishti-server" / "src" / "test" / "resources" / "bi" / "samples" / "themes", work / "config" / "rupaka" / "themes")          # the shipped themes (2.4.0): Corporate and Print
         self.prepare(work)
         env = clean_env(DRISHTI_SECURITY_ENABLED="true", DRISHTI_TOKEN_SECRET=SECRET,
-                   DRISHTI_ITEMS_DIR=str(work / "config" / "bi"), DRISHTI_DATA_DIR=str(work / "data"),
+                   DRISHTI_ITEMS_DIR=str(work / "config" / "rupaka"), DRISHTI_DATA_DIR=str(work / "data"),
                    # Python (a Python item's check, its tests, Python measures) runs on the server's compute pool, in the interpreter running this test
                    DRISHTI_COMPUTE_ENABLED="true", DRISHTI_PYTHON=os.environ.get("DRISHTI_PYTHON") or sys.executable, DRISHTI_COMPUTE_FILE=str(ROOT / "config" / "compute" / "compute.yaml"))
         if self.delta_root:

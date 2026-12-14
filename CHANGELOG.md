@@ -7,6 +7,8 @@
 
 ## Unreleased (i11)
 
+- **The module's items are in `modules/banking/rupaka/` and its tables in `modules/banking/tables/` (A1 S5).** The folder `bi/` is renamed (files unchanged); the test stacks write `config/rupaka`.
+
 - **The test stacks' variables are `DRISHTI_RUPAKA_*` (A1 S4).** `DRISHTI_BI_*_PORT` and `DRISHTI_BI_DELTA_ROOT` of the console test stacks and shot scripts become `DRISHTI_RUPAKA_*_PORT` and `DRISHTI_RUPAKA_DELTA_ROOT`.
 
 - **`drishti.py data load --trades` works on a Banking-only install.** The module brings its own demo-rows generator, `modules/banking/data/demo/rows.py` (it ships in the .dmod with its `trade.schema.json`): ENDUR trades in the trade contract's UPPER_SNAKE shape (header, LEGS with cash flows, EVENTS), made by the framework's neutral generator, the same bytes for the same seed, at most 10,000 trades unless `DRISHTI_DEMO_MAX_TRADES` says more. BANK_DATA_GUIDE describes what `--trades` writes.

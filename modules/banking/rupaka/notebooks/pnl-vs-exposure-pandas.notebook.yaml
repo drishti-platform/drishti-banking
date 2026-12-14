@@ -16,7 +16,7 @@
 # first extract (the trades of trading-risk, the frame `df`); `extracts` lists the others, which a Python cell reads as extract("name"). The SQL cell is
 # Drishti SQL over the model, run by the server: the same join, each fact added up first. Every extract is the rows the person opening the notebook may see (row rules and masks applied by the server), so a notebook
 # shared with someone else shows their rows. When the pandas join is what you want to keep, "Promote to a Transform" on the Python cell writes it as a Python
-# Transform draft; a derived dataset then makes it a table reports can use (config/bi/datasets/desk-pnl-vs-exposure-py.dataset.yaml).
+# Transform draft; a derived dataset then makes it a table reports can use (config/rupaka/datasets/desk-pnl-vs-exposure-py.dataset.yaml).
 # Reference: docs/guides/USER_GUIDE.md › The Notebook, section 2.
 
 rachana: 1

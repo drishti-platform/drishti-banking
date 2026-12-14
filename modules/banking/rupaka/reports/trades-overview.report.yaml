@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 # SAMPLE REPORT 1 of 3: "Trades overview". Four cards, a bar chart of MTM by desk that drills down to books, a line of notional by trade date, a table, and
-# a slicer. It reads the sample dataset trades-basic (config/bi/datasets/trades-basic.dataset.yaml): one table, four measures, a desk-to-book hierarchy.
+# a slicer. It reads the sample dataset trades-basic (config/rupaka/datasets/trades-basic.dataset.yaml): one table, four measures, a desk-to-book hierarchy.
 # Tutorial: docs/guides/bi/README.md and 13 (build it from scratch in the designer). Reference: docs/guides/bi/README.md.
 #
 # A report is pages; a page is visuals on a 12-column grid. Every visual says WHERE it sits (`at`: column x, row y, width w in columns, height h in rows) and

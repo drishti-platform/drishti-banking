@@ -190,7 +190,7 @@ class ExposureOfficialBiTest {
                 .containsExactlyInAnyOrderEntriesOf(Map.of("CP-A", 34.0, "CP-B", 7.0));
     }
 
-    /** A banking BI or table file by the path it had under config/bi (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
+    /** A banking BI or table file by the path it had under config/rupaka (../tables/banking/x.table.yaml, reports/banking/x.report.yaml, python/...): the module's bi/<kind>/<name>. */
     static java.nio.file.Path shippedBanking(String legacy) {
         String name = legacy.substring(legacy.lastIndexOf('/') + 1);
         String kind = legacy.startsWith("../tables/") ? "tables" : legacy.substring(0, legacy.indexOf('/'));

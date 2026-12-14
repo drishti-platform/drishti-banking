@@ -38,7 +38,7 @@ from bi_report_helpers import clean, open_report, sign_in  # noqa: E402
 
 DAY = os.environ.get("APP_TEST_LANE_AS_OF") or "2026-09-30"          # the lane's business date (conftest.py): a report cannot be pinned to a day after it
 TRADES = APP / "testdata/market-risk/trade-valuation" / f"trade-valuation.{DAY}.jsonl.gz"   # the kind trade-valuation of the business date: the rows the shipped trades-basic model reads (this application's lake is loaded from them)
-SAMPLE = APP / "modules/banking/bi/reports/python-desk-risk.report.yaml"
+SAMPLE = APP / "modules/banking/rupaka/reports/python-desk-risk.report.yaml"
 
 
 def variant(run: str) -> str:
@@ -52,8 +52,8 @@ class Stack(bi_report_stack.ReportStack):
     def prepare(self, work):
         # the shipped Python items and the shipped model trades-basic (with its Python measure) are this module's; this file's own: the sample pinned
         # to the lane's business date and to a place to run, over the application's own lake (the figures are the lake's rows)
-        shutil.copytree(APP / "modules/banking/bi/python", work / "config/bi/python", dirs_exist_ok=True)
-        reports = work / "config/bi/reports"
+        shutil.copytree(APP / "modules/banking/rupaka/python", work / "config/rupaka/python", dirs_exist_ok=True)
+        reports = work / "config/rupaka/reports"
         for run in ("server", "browser"):
             reports.joinpath(f"py-{run}.report.yaml").write_text(variant(run))
 

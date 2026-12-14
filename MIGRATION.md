@@ -95,7 +95,7 @@ History kept for everything except the three test-data folders (one import commi
 
 ## Fixes after the start test (i9e)
 
-The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML 1.1 key `on:` in `engines/ccr.yaml` and `engines/market-risk.yaml` is quoted (`"on":`), because the module host reads engine files as properties and refused banking at start; and the ten `bi/tables/*.table.yaml` drop `from.connector` (conformance C9: a module binds no connector; the kind's own dataset resolves it). The checksum list and its hash above are updated for these 12 files.
+The framework's `i9e/phase0` fix (a63ed8558c) is applied here: the unquoted YAML 1.1 key `on:` in `engines/ccr.yaml` and `engines/market-risk.yaml` is quoted (`"on":`), because the module host reads engine files as properties and refused banking at start; and the ten `tables/*.table.yaml` drop `from.connector` (conformance C9: a module binds no connector; the kind's own dataset resolves it). The checksum list and its hash above are updated for these 12 files.
 
 ## P6 and P7: tests (i9e)
 

@@ -1301,7 +1301,7 @@ lists `engine-columns.exposure` (`EPE`, `EEPE`, `PFE_PEAK`, `EE_PEAK`, `PEAK_PFE
 - Calc: `exposure_profile_stats.py` reads `exposure-result` (`EXP NSET:NS-ALDERSHOT-FRA`), recomputing EPE and EEPE beside the engine's;
   `cva_from_ee.py` reads the netting set's `exposure-result` profile (`T`, `EE`); `collateral_mpor_mc.py` its 1Y uncollateralised EE;
   `concentration_hhi.py` and the core pack's `group_exposure.py` each counterparty's `PEAK_PFE`. 
-- The shipped BI samples (`config/bi`: the models `trading-risk`, `counterparty-exposure`,
+- The shipped BI samples (`config/rupaka`: the models `trading-risk`, `counterparty-exposure`,
   `live-exposure`, their datasets, the notebook and Python transform `pnl-vs-exposure`) declare the netting set's `EE_PEAK` and
   `PFE_PEAK`; those columns are empty in the demo lake.
 
