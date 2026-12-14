@@ -478,6 +478,7 @@
       "owner": "Ashutosh Sinha",
       "product": "Drishti Banking",
       "product_native": "दृष्टि",
+      "product_short": "Banking",
       "tagline": "VaR, exposure and limits from your own pricing data"
     },
     "domains": {
@@ -978,7 +979,8 @@
           "default_mode": "dark",
           "default_theme": "terminal-blue",
           "help_title": "Drishti Banking Help",
-          "product_native": "दृष्टि"
+          "product_native": "दृष्टि",
+          "product_short": "Banking"
         }
       },
       "pinned": {
