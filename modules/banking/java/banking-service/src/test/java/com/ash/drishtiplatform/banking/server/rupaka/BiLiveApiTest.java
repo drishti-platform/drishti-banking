@@ -79,7 +79,7 @@ class BiLiveApiTest {
             for (String kind : List.of("tables/banking", "reports/banking")) {                   // a board is a report with board pages since 2.4.0 (R7)
                 Path to = com.ash.drishtiplatform.framework.server.TestRun.root().resolve("bi-live-folder/" + kind);
                 Files.createDirectories(to);
-                try (var files = Files.list(Path.of(TestRoots.repo(), "modules", "banking", "rupaka", kind.substring(0, kind.indexOf('/'))))) {
+                try (var files = Files.list(kind.startsWith("tables") ? Path.of(TestRoots.repo(), "modules", "banking", "tables", "banking") : Path.of(TestRoots.repo(), "modules", "banking", "rupaka", "reports"))) {
                     for (Path f : files.filter(p -> p.getFileName().toString().contains("live") || p.getFileName().toString().startsWith("desk-wall")).toList()) {
                         Files.copy(f, to.resolve(f.getFileName()), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                     }
