@@ -6,7 +6,7 @@ module: banking
 title: Risk
 domain: banking
 summary: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, ISDA SIMM, sensitivities, the MR cube and the official risk results.
-packs: [trading, market-risk, counterparty-risk]
+packs: [market-risk, counterparty-risk]
 distributions: [drishti.risk, drishti.all]
 uses: [market_data]
 origin: first-party
@@ -14,17 +14,17 @@ origin: first-party
 
 # The banking module
 
-The first module with code: the risk engines (VaR, exposure, sensitivities, FRTB-SA, SIMM, the MR cube) and their REST API under
-`/api/v1/risk/`, the `trading`, `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, a page per function under
+The risk engines (VaR, exposure, sensitivities, FRTB-SA, SIMM, the MR cube) and their REST API under
+`/api/v1/risk/`, the `market-risk` and `counterparty-risk` packs (the `trading` pack belongs to the `trading_systems` module), the Risk and Trading lenses, a page per function under
 `/m/banking/`, and its Help. It requires the `market_data` module (the engines read its curves and surfaces).
 
 | Part | Where in the package |
 |---|---|
 | Code | `java/drishti-banking.jar` (the service: engines, API, official results) and `java/drishti-compute-banking.jar` (the maths) |
-| The packs | `packs/trading`, `packs/market-risk`, `packs/counterparty-risk` |
-| Pages | `console/plugin.yaml` (a page per function) |
+| The packs | `packs/market-risk`, `packs/counterparty-risk` |
+| Pages | `console/plugin.yaml` (a page per function) and `console/pivot-presets.yaml` |
 | Lenses | `lenses/risk.yaml`, `lenses/trading.yaml` |
-| Help | `docs/help.yaml`: the packs' guides and the VaR, exposure, FRTB-SA and SIMM tutorials |
+| Help | `docs/help.yaml`: the six guides, the data contracts and the bring-your-data pages; the guides carry the tutorials |
 | Data it needs | `data/needs.yaml`: every kind, bound by the site to its own connectors |
 
 **First-party.** The manifest says `origin: first-party`; the kernel believes it only when the module's id and the hash of its

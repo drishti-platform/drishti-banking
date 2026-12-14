@@ -39,7 +39,7 @@ import pytest
 pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-from bi_stack import FORBIDDEN, listening, wait  # noqa: E402
+from bi_stack import FORBIDDEN, listening, wait, wait_ready  # noqa: E402
 from scratch_ports import worker_ports  # noqa: E402
 from java_launch import java_cmd, server_jars
 from pack_views import with_source_packs  # noqa: E402  (kind trade's routes are the source-system packs')
@@ -178,7 +178,7 @@ class Stack:
             self.procs["server"] = subprocess.Popen(java_cmd(java, ["-Xmx768m", "-jar", jars[0], f"--server.port={SERVER_PORT}", "--drishti.security.registered-users-only=false",
                                                      f"--drishti.bi.query.store-dir={self.tmp / 'store'}"], tmp=self.tmp / "jvm-tmp", cwd=work, env=env), cwd=work, env=env, stdout=open(self.tmp / "server.log", "ab"),
                                                     stderr=subprocess.STDOUT)
-            wait(SERVER + "/actuator/health/readiness", proc=self.procs["server"])
+            wait_ready(SERVER, proc=self.procs["server"])
             for role, bi, raw in [("bi-writer", ["bi", "bi-author"], True), ("desk-head", ["bi"], True)]:
                 s, r = admin("PUT", f"/admin/role-definitions/{role}", {"kinds": ["*"], "raw": raw, "bi": bi})
                 assert s == 200, r

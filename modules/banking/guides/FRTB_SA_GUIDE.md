@@ -53,8 +53,8 @@ offset only as far as the rules allow. On top come the default risk charge (an i
 (risks no sensitivity captures). **Total FRTB-SA = SBM + DRC + RRAO.**
 
 Every bank that trades computes it: it is the capital of desks without an approved internal model, the fallback when a model loses its
-approval, and the reference supervisors compare models with. The regime is Basel MAR21 to MAR23 first; OSFI CAR chapter 9 follows as its
-own parameter file.
+approval, and the reference supervisors compare models with. The regime is Basel MAR21 to MAR23; a jurisdiction's variant is its own copy of the parameter files under its own `regime` and
+`version` ([section 12](#12-parameters-as-configuration)).
 
 ## 2. The figures at a glance
 
@@ -81,8 +81,8 @@ YAML contracts are in `modules/banking/packs/market-risk/contracts/`. In short:
 |---|---|---|---|
 | [`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
 | [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
-| `default-risk` (DRCI, planned) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
-| `residual-risk` (RRAI, planned) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
+| `default-risk` (DRCI) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
+| `residual-risk` (RRAI) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
 
 **The naming standard.** One slash-separated name per factor, the same in every system: `IR/CURVE/USD/SOFR/10Y` (a curve point),
 `IR/CURVE/USD` (the currency: GIRR's curvature factor), `IR/BASIS/EUR`, `INF/USCPI` and `INF/USCPI/10Y`, `CR/SPREAD/<issuer>/<BOND or
@@ -300,7 +300,7 @@ Every FRTB endpoint takes the switches (`curvatureSource`, `girrCurvatureShock`,
 `override=path=value` (repeatable), `ccy` and `asOf`. Every answer carries its provenance: the date, the knowledge time, the batches, the
 dictionary's version, the parameter files' regimes, versions and SHA-256, the choices, the overrides, what was refused and why.
 
-**Settings** (`drishti.frtb.*` in the engine's own file `config/engines/frtb-sa.yaml`, all in CONFIGURATION.md): the switch `drishti.engines.frtb-sa.enabled` (the old name `drishti.frtb.enabled` still works; off: `404 DRS-1020`; it needs VaR and the sensitivities on the same server, OPERATIONS_GUIDE.md section 21), `parameters-dir` (else the
+**Settings** (`drishti.frtb.*` in the engine's own file `config/engines/frtb-sa.yaml`, all in CONFIGURATION.md): the switch `drishti.engines.frtb-sa.enabled` (the old name `drishti.frtb.enabled` is retired and stops the start, naming the new key; off: `404 DRS-1020`; it needs VaR and the sensitivities on the same server, OPERATIONS_GUIDE.md section 21), `parameters-dir` (else the
 market-risk pack's `capital/`), `sensitivity-kind`, `factor-kind` (`drishti.frtb.*` in `config/engines/sensitivities.yaml`), `default-risk-kind`, `residual-risk-kind`, `rrao-from-positions`,
 `max-factors` (2,000), `recipes-dir` (under the data folder), `cache-minutes`, `playground-template`.
 
@@ -425,8 +425,8 @@ consumer.
 | 1 | **The screens:** the FRTB-SA capital screen is the capital stack with the three scenarios as a second tab; SIMM is the netting-set list with margin against the counterparty as a second tab; the factor dictionary is the searchable table with the load's quality as a second tab |
 | 2 | **Curvature from gamma** is accepted from a source that cannot revalue, computed by the second-order expansion ([section 4.7](#47-curvature-from-gamma-the-expansion-and-its-limits)) and labelled an estimate on every screen and export |
 | 3 | **Rates vega convention:** lognormal volatility points by default; a source sending normal volatility in basis points declares it and is converted on load |
-| 4 | **The regime:** Basel MAR21 to MAR23 as the reference, then OSFI CAR chapter 9 |
-| 5 | **SIMM indices:** a credit index is one qualifier; look-through to the constituents later |
+| 4 | **The regime:** Basel MAR21 to MAR23 as the reference; another jurisdiction is a second copy of the parameter files |
+| 5 | **SIMM indices:** a credit index is one qualifier; look-through to the constituents is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) |
 | 6 | **FX curvature ÷ 1.5** (MAR21.98): on by default for FX options that do not reference the reporting currency; extending it to every FX instrument is a second setting, off, for a bank with the supervisor's approval |
 | 7 | A curvature **estimated from gamma is an analysis figure** until the supervisor accepts it for the filing (MAR21.17 and its FAQ); the playground shows it beside the revalued figure whenever both exist |
 | 8 | **The GIRR curvature shock** where the bank uses the √2 reduction: the undivided 1.7% until a regulator says otherwise; 1.7%/√2 is a switch |
@@ -442,10 +442,7 @@ The screen options, three each, are self-contained mock-ups (dark by default, `#
 | SIMM | [netting-set list](../../../docs/lenses/mockups/simm/A.html) (chosen) | [one netting set](../../../docs/lenses/mockups/simm/B.html): the product-class tree and the concentration factors | [margin against the counterparty](../../../docs/lenses/mockups/simm/C.html) (the second tab) |
 | Factor dictionary | [the dictionary](../../../docs/lenses/mockups/risk-factors/A.html) (chosen) | [the load's quality](../../../docs/lenses/mockups/risk-factors/B.html): coverage by desk, refusals by reason, unmapped names (the second tab) | [the factor's page](../../../docs/lenses/mockups/risk-factors/C.html): its mapping, its exposure by desk, its move against VaR |
 
-**Proposed, not built:** the consistency check of sensitivities against VaR (for a sample of positions, the first-order P&L
-Σ_k s_k · Δx_k,j of each scenario j against the position's scenario P&L, the correlation per desk on the data-trust card: it catches
-sensitivities and vectors from different runs or trades); the bank's own limit grids (a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
-that sensitivity limits name); the official FRTB-SA captures per filer and date ([FRTB.md section 9.6](../docs/contracts/FRTB.md#96-official-captures)).
+The consistency check of sensitivities against VaR, the bank's own limit grids and the official FRTB-SA captures are listed in the under-construction list.
 
 ## 16. Tests and the rules they were checked against
 
@@ -541,7 +538,7 @@ GIRR:
   delta:
     tenors: [0.25, 0.5, 1, 2, 3, 5, 10, 15, 20, 30]                 # MAR21.8(1)
     risk-weights: [0.017, 0.017, 0.016, 0.013, 0.012, 0.011, 0.011, 0.011, 0.011, 0.011]   # MAR21.42
-    use-specified-divisor: true                                     # MAR21.44: USD's weights divided by √2
+    use-specified-divisor: true                                     # MAR21.44: at the bank's discretion; the specified currencies' weights divided by √2
 ```
 
 Check one figure by hand: the USD bucket holds WS −77,781.75 (5Y) and −38,890.87 (10Y) with ρ 0.970 from MAR21.46's table, so
@@ -583,7 +580,7 @@ scenarios:
 **In the UI.** Type `PLAY FRTB EXAMPLE <GO>`. The **Choices** panel lists every method choice with its default, its rule and why the
 default was chosen. In **Compare with**, pick `girr-correlation: exact`. Both runs appear side by side:
 
-> Girr-correlation: table → exact raises the total by 24.38 (0.0%), from 566,732.73 to 566,757.11. GIRR delta rises by 24.38, most of it
+> Girr-correlation: table → exact raises the total by 24.37 (0.0%), from 566,732.73 to 566,757.11. GIRR delta rises by 24.37, most of it
 > in bucket USD, between USD CURVE SOFR 5Y and USD CURVE SOFR 10Y (ρ 0.970000 to 0.970446); the difference arises in the correlations
 > within the bucket (K_b).
 
@@ -601,10 +598,10 @@ python3 tools/drishti.py frtb sa EXAMPLE --girr-correlation exact          # the
 python3 tools/drishti.py frtb sa EXAMPLE --override GIRR.delta.across-buckets=0.6
 ```
 
-**The YAML.** A switch is a request parameter, never a configuration change; the defaults are the product owner's decisions. An override
+**The YAML.** A switch is a request parameter, never a configuration change; the defaults are the engine's decided choices (section 8.1). An override
 names a parameter path of the files and marks every figure *not the regulatory figure*.
 
-**You should see** both runs side by side, the comparison in words above the grid (*raises the total by 24.38*), and the formula bar filled when you select a row.
+**You should see** both runs side by side, the comparison in words above the grid (*raises the total by 24.37*), and the formula bar filled when you select a row.
 
 ![PLAY FRTB EXAMPLE compared with girr-correlation: exact, a row selected: the formula bar and the explanation](../../../docs/tutorials/img/t30/03-compare.jpg)
 
@@ -642,7 +639,7 @@ drishti:
 ### Step 5 · Save a recipe and replay it to the cent
 
 **In the UI.** In the playground with `girr-correlation: exact`, press **Save recipe**. The notice gives the id and the command, for
-example *Saved as recipe FR-1A2B3C4D-MH8Q2: PLAY FRTB RUN FR-1A2B3C4D-MH8Q2 computes it again to the cent*. Type that command: the page
+example *Saved as recipe FR-1A2B3C4D-MH8Q2: PLAY FRTB RUN FR-1A2B3C4D-MH8Q2 computes it again to the cent (inputs as known at <time>).*. Type that command: the page
 opens on the recorded scope, date and switches and says *reproduced to the cent: the inputs and every figure equal the recipe's*.
 
 **From the command line.**

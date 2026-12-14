@@ -20,8 +20,6 @@ sections:
   - title: Trading and bank data
     file: ../guides/BANK_DATA_GUIDE.md
     pack: trading        # the pack a page is about: the data map's guide link and the page's Admin switch
-  - title: 'Bring your extract: from a CSV to the JSON Lines kinds'
-    file: ../guides/BRING_YOUR_EXTRACT.md
   - title: 'Market risk: the VaR guide'
     file: ../guides/VAR_GUIDE.md
     engine: var          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
@@ -30,17 +28,19 @@ sections:
     file: ../guides/EXPOSURE_GUIDE.md
     engine: exposure          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
     pack: counterparty-risk
-  - title: 'Regulatory VaR reporting'
+  - title: 'Regulatory VaR reporting: Canada and the US'
     file: ../guides/REGULATORY_VAR_REPORTING.md
     engine: var          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
-  - title: 'Tutorial: frtb sa'
+  - title: 'Capital: the FRTB-SA guide'
     file: ../guides/FRTB_SA_GUIDE.md
     engine: frtb-sa          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
-  - title: 'Tutorial: simm'
+  - title: 'Initial margin: the SIMM guide'
     file: ../guides/SIMM_GUIDE.md
     engine: simm          # the engine the page is about: it runs nowhere, the page greys (administrator) or leaves out
   - title: 'Correlations and beta: CORRC and EQB'
     file: ../guides/CORRELATION_AND_BETA_GUIDE.md
+  - title: 'Bring your extract: from a CSV to the JSON Lines kinds'
+    file: ../guides/BRING_YOUR_EXTRACT.md
 - id: contracts
   title: Data contracts
   pages:
@@ -144,7 +144,7 @@ sections:
     group: 'Market risk'
 # <<< bring-your-data
 
-# "What does this mean?" and F1 of the module's pages (core/modules.py help_map): the module's Knowledge page and its Help pages (module-banking-<n> in the order above).
+# "What does this mean?" and F1 of the module's pages (core/modules.py help_map): the module's Knowledge page and its Help pages (module-banking-<n> in the order above; a new page goes at the END of its section, the numbers below and the guide links in the packs' about files name pages by position).
 knowledge:
   var: knowledge-banking-risk#1-market-risk
   var-result: knowledge-banking-risk#term-var

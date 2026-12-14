@@ -68,7 +68,7 @@ commit:
     run: python3 tools/check_docs.py
     paths: ["**/*.md", docs/**]
   - name: static-tests
-    run: python3 -m pytest -q -p no:cacheprovider -m static tools tests
+    run: python3 -m pytest -q -rs -p no:cacheprovider -m static tools tests
     needs: framework
     paths: [tools/**, tests/**]
 merge:

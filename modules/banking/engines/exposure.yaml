@@ -24,7 +24,7 @@ drishti:
         route: ${DRISHTI_EXPOSURE_ROUTE:engine}   # engine as shipped (the exposure routes asked of Drishti Risk's ccr engine through the host), or in-tree (the rollback, DRISHTI_EXPOSURE_ROUTE=in-tree); on the engine path a role's access levels (drishti.ccr.exposure.access) are its row rules on exposure-path: figures from the rows the viewer may see; a request may name its own (path=; the setting is not called path: a key ending in .path is a folder)
   engines:
     exposure:
-      enabled: ${DRISHTI_EXPOSURE_ENABLED:true}   # run the exposure engine on this node: /api/v1/exposure, EXP, the exposure-engine connector (live)
+      enabled: ${DRISHTI_EXPOSURE_ENABLED:true}   # run the exposure engine on this node: /api/v1/risk/exposure, EXP, the exposure-engine connector (live)
   ccr:
     exposure:                        # the exposure engine (modules/banking/guides/EXPOSURE_GUIDE.md): EE, ENE, EEE, PFE, EPE, EEPE of any counterparty scope from the exposure paths
       confidence: [0.95, 0.99]       # PFE confidences computed for every answer (any q in (0.5, 1) may be asked)
@@ -79,7 +79,7 @@ drishti:
         jsonl: true                  # also write each published date as JSON Lines: <root>/risk-results/jsonl/<table>/<date>/
       retention:                     # what is kept how long (EXPOSURE_GUIDE.md section 27.3, decided 2026-10-26)
         trade-paths-days: 20         # full trade paths: the last 20 business dates ...
-        trade-paths-month-end-years: 1   # ... and each month-end for a year (the lake's owner applies it; GET /api/v1/exposure/retention lists the dates beyond)
+        trade-paths-month-end-years: 1   # ... and each month-end for a year (the lake's owner applies it; GET /api/v1/risk/exposure/retention lists the dates beyond)
         set-matrices-years: 1        # netting-set matrices (the hot files): every date for a year ...
         set-matrices-month-end-years: 7  # ... and each month-end for seven
         statistics-years: 7          # the official records (statistics per set, counterparty, group and node): every date, seven years

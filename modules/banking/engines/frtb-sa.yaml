@@ -22,7 +22,7 @@ drishti:
         parameters-dir: ${DRISHTI_FRTB_PARAMETERS:${drishti.module.dir.banking:}/packs/market-risk/capital}   # frtb-sa-sbm.yaml and frtb-sa-drc-rrao.yaml (else the market-risk pack's capital/)
   engines:
     frtb-sa:
-      enabled: ${DRISHTI_FRTB_ENABLED:true}   # run FRTB-SA on this node: /api/v1/frtb, FRSA, PLAY FRTB; needs var and sensitivities (live)
+      enabled: ${DRISHTI_FRTB_ENABLED:true}   # run FRTB-SA on this node: /api/v1/risk/frtb, FRSA, PLAY FRTB; needs var and sensitivities (live)
   frtb:                              # position sensitivities and FRTB-SA, computed for any scope (modules/banking/guides/FRTB_SA_GUIDE.md section 9)
     default-risk-kind: default-risk  # the DRC inputs; none served: "DRC not computed", never 0
     residual-risk-kind: residual-risk   # the RRAO inputs; none served: derived from the positions' product types and notionals

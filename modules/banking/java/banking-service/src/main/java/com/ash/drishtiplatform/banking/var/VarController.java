@@ -755,6 +755,9 @@ public class VarController {
         m.put("tenDayMethod", pr.tenDayMethod());
         m.put("horizons", List.of("1d", "10d"));
         m.put("rankRule", pr.rankRule());
+        m.put("tailDecay", enginePath.tailDecayDefault());                       // the Smoothed tail point's starting decay (var.tail-decay): the VaR page's Advanced field
+        m.put("tailDecayMin", com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_MIN);
+        m.put("tailDecayMax", com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_MAX);
         if (views.parametric() != null) {
             m.put("parametric", views.parametric().props().describe());   // the cross-check's settings (modules/banking/guides/VAR_GUIDE.md section 5)
         }

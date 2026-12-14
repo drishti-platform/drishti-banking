@@ -17,16 +17,16 @@ one way: this repository needs a pinned release of the framework; the framework 
 
 ## Compatibility
 
-| Needs | Pin |
+| Needs | Where the pin is |
 |---|---|
-| Drishti framework | `v2.9.11.i_10b` (the revision is the `-Drevision=` line of `.mvn/maven.config`, the one place it is stated) |
-| Drishti Risk | 0.2.6 (`drishti.risk.version` in `pom.xml`) |
-| Drishti Rūpaka | `>=0.9 <2` (`requires:` in `modules/banking/module.yaml`; the framework release carries 0.10.0) |
-| Drishti Elements | `>=4.0 <5` (`elements:` in both `module.yaml` files) |
-| Drishti Lake (Python wheel) | 0.9.6, from the framework's `lib/wheels` |
+| Drishti framework | the `-Drevision=` line of `.mvn/maven.config`, the one place it is stated |
+| Drishti Risk | `drishti.risk.version` in `pom.xml` |
+| Drishti Rūpaka | `requires:` in `modules/banking/module.yaml` |
+| Drishti Elements | `elements:` in both `module.yaml` files |
+| Drishti Lake (Python wheel) | the framework's `lib/wheels` |
 
-The module versions are the `version:` lines of `modules/banking/module.yaml` and `modules/trading_systems/module.yaml`; the table of versions
-that go together is in the index repository's `COMPATIBILITY.md`.
+The module versions are the `version:` lines of `modules/banking/module.yaml` and `modules/trading_systems/module.yaml`. The versions that go together are in
+the index repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md).
 
 ## Install, build, run, test
 
@@ -40,9 +40,9 @@ python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --
 python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> --app-home <app-folder> --envs <settings-folder> install    # the application's own folder and banking.ini
 ```
 
-`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without it; `$DRISHTI_LOCAL_MAVEN_REPO` is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel 0.9.6 is installed by you, offline, from
-its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-0.9.6-py3-none-any.whl`).
+`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without one; Maven's default repository is never used); `--risk-home` (or
+`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel is installed by you, offline, from
+its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-*-py3-none-any.whl`).
 
 > **What the install touches.** The application's own folder (`--app-home`, else `DRISHTI_APP_HOME`: the `.dmod` files in `modules/`, the distribution in
 > `distribution/`, the Drishti Risk engine JARs in `engines/`, the console part in `console-plugins/`) and **one file of the settings folder (`--envs`, else
@@ -68,16 +68,16 @@ running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_
 |---|---|
 | `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
 | `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
-| `console-plugin/banking/` | the format-1 console plugin, unchanged (the console bridge); loaded from an install folder |
-| `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` (moved as it is) |
+| `console-plugin/banking/` | the format-1 console plugin (the console bridge), loaded from an install folder |
+| `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` |
 | `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
 | `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), bench and doc-shot helpers |
-| `tests/it/`, `tests/server/`, `tests/console/`, `tests/tools/`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
+| `tests/it/`, `tests/console/`, `tests/tools/`, `tests/test_*.py`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
 | `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
-| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, design plans, tutorial data (index: [docs/README.md](docs/README.md)) |
-| `checksums/moved-files.sha256` | SHA-256 of every other moved file (see `MIGRATION.md`) |
+| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, tutorial data (index: [docs/README.md](docs/README.md)) |
+| `checksums/` | SHA-256 files of the shipped content (see `MIGRATION.md`) |
 
-History of every moved code, config, test and document file is kept; the three test-data folders (157 MB, synthetic) start from one import commit.
+The three test-data folders (157 MB) are synthetic.
 
 ## Documents
 

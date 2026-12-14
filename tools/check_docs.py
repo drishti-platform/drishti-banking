@@ -97,7 +97,7 @@ def rot(files: list[Path]) -> list[str]:
                 linked.add((p.parent / t).resolve())
     for p in md:
         rel = p.relative_to(ROOT).parts
-        if rel[0] == "docs" and p.name != "README.md" and p.resolve() not in linked:
+        if rel[0] == "docs" and rel[1] != "plans" and p.name != "README.md" and p.resolve() not in linked:   # docs/plans are internal design notes: no customer document links to them
             bad.append(f"rot {p.relative_to(ROOT)}: no document links to it")
     return bad
 

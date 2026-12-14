@@ -171,7 +171,7 @@ def app(a, home: Path, *cmd: str) -> list[str]:
 
 
 def pytest_cmd(out: Path, part: str, targets: list[str]) -> list[str]:
-    return [python(), "-m", "pytest", "-q", "-p", "no:cacheprovider", f"--junitxml={out / (part + '.xml')}", *targets]
+    return [python(), "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", f"--junitxml={out / (part + '.xml')}", *targets]
 
 
 def maven_cmd(a, home: Path, part: str) -> list[str]:

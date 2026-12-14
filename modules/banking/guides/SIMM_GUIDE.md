@@ -25,7 +25,7 @@ calculation currency and add-ons. **ISDA's numbers are licensed: Drishti ships n
 per SIMM version; until it does, no SIMM figure is computed. Every figure opens in a playground that shows the same calculation as
 spreadsheet formulas, with the method choices as switches you can flip, compare and reproduce. The tutorial is
 [the SIMM tutorial](SIMM_GUIDE.md); the data contract is [SIMM.md](../docs/contracts/SIMM.md); the
-design behind it is [SENSITIVITIES_AND_FRTB_SA.md section 8](#5-the-method).
+method is [section 5](#5-the-method).
 
 ## Contents
 
@@ -40,7 +40,7 @@ design behind it is [SENSITIVITIES_AND_FRTB_SA.md section 8](#5-the-method).
 - [9. API, command line and settings](#9-api-command-line-and-settings)
 - [10. The hand-built cases](#10-the-hand-built-cases)
 - [11. Refusals and error codes](#11-refusals-and-error-codes)
-- [12. What is not built yet](#12-what-is-not-built-yet)
+- [12. Under construction](#12-under-construction)
 - [13. SIMM data: every dataset the engine reads](#13-simm-data-every-dataset-the-engine-reads)
 
 ## 1. What SIMM answers
@@ -143,8 +143,7 @@ licensed values.
 
 ## 5. The method
 
-Per netting set, product class and risk class ([design section 8](#5-the-method), checked
-against SIMM 2.8+2512 in its section 18).
+Per netting set, product class and risk class (checked against SIMM 2.8+2512).
 
 ### 5.1 Delta and the concentration grains
 
@@ -189,7 +188,7 @@ four margins; within a product class the six risk classes combine with ψ; the f
 | Symmetry | delta and vega give the same margin both ways; curvature does not (θ and the floor), so collect and post differ for option-heavy netting sets |
 
 A regime code the version does not recognise (its `regimes` list) is ignored and named (`DRS-5334`). Every regime's trades are the netting
-set's SIMM trades until the trade master carries each trade's regime eligibility (section 12).
+set's SIMM trades (regime eligibility per trade is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)).
 
 ## 7. Scopes and the SIMM screen
 
@@ -278,7 +277,7 @@ The answer is the computed kind `simm-result` of [SIMM.md section 9.1](../docs/c
 `PARAMETER_SHA256`, `MISSING_TRADES`, `SWITCHES`, `OVERRIDES`, `REGULATORY` and the `PROVENANCE` (the date, the batches, the netting set,
 the CSA's terms used, the version and the file's checksum, the choices, what was left out and why).
 
-**Settings** (`drishti.simm.*` in the engine's own file `config/engines/simm.yaml`: the settings are in the file, the switch is in Admin → Engines, a ledger entry; all in CONFIGURATION.md): the switch `drishti.engines.simm.enabled` (default true; the old name `drishti.simm.enabled` still works; off, every request answers
+**Settings** (`drishti.simm.*` in the engine's own file `config/engines/simm.yaml`: the settings are in the file, the switch is in Admin → Engines, a ledger entry; all in CONFIGURATION.md): the switch `drishti.engines.simm.enabled` (default true; the old name `drishti.simm.enabled` is retired and stops the start, naming the new key; off, every request answers
 `404 DRS-1020` and SIMM disappears from the console, ADMIN_GUIDE.md section 21), `parameters-dir`, `default-version`, `netting-set-kind`, `csa-kind`, `add-on-kind`, `external-kind`, `stored-kind`,
 `product-classes`, `default-product-class`, `max-factors` (1,500), `recipes-dir` (under the data folder), `cache-minutes`,
 `playground-template`. The sensitivity and dictionary kinds are FRTB-SA's (`drishti.frtb.sensitivity-kind`, `factor-kind`).
@@ -310,7 +309,7 @@ case 11 together are the `EXAMPLE` scope.
 
 | Code | What | Outcome |
 |---|---|---|
-| `DRS-5331` | a factor with no SIMM mapping, a tenor or expiry not on SIMM's vertices, a bucket not in the version, an equity repo (left out: the version's CRIF rule is open), a measure the class does not have | the element is left out of SIMM, counted and named in the provenance |
+| `DRS-5331` | a factor with no SIMM mapping, a tenor or expiry not on SIMM's vertices, a bucket not in the version, an equity repo (left out: the version's CRIF rule for it is not built), a measure the class does not have | the element is left out of SIMM, counted and named in the provenance |
 | `DRS-5332` | a trade in two netting sets on the date | kept in both, flagged |
 | `DRS-5333` | the CSA's version is not installed, or its file is incomplete (every missing key named); answered `422`, and the SIMM pages say that SIMM needs the licensed ISDA parameter files | the netting set is not computed |
 | `DRS-5334` | a regime code the version does not recognise | ignored and listed |
@@ -319,17 +318,11 @@ case 11 together are the `EXAMPLE` scope.
 | `DRS-5324` | no FX rate for an element's (or an add-on line's) currency | the element is left out, counted |
 
 The sensitivity load's own refusals (`DRS-5321` to `DRS-5326`, [FRTB_SA_GUIDE.md section 11](FRTB_SA_GUIDE.md#11-refusals-and-error-codes))
-hold. A switched-off engine answers `403` (`drishti.simm.enabled`); a schedule-IM CSA answers `400`.
+hold. A switched-off engine answers `404 DRS-1020` (`drishti.engines.simm.enabled`); a role that does not see the netting set's trades gets `403`; a schedule-IM CSA (`IM_MODEL` `SCHEDULE`) answers `400`.
 
-## 12. What is not built yet
+## 12. Under construction
 
-- The contributions and incremental IM of SIMM.md section 9.2 (the marginal IM of each trade, a candidate trade's IM).
-- Regime eligibility per trade: each regime's trades are the netting set's SIMM trades; cleared trades and schedule-IM trades are not yet
-  told apart on the trade master (the CSA's `IM_MODEL` refuses a schedule-IM netting set as a whole).
-- The CRIF export of a netting set and the line-level comparison with the counterparty's CRIF (the comparison by risk class is built).
-- The CSA's SIMM terms are read when the CSA records carry them; the `csa` contract does not list them yet (SIMM.md section 16, question 1).
-- Equity repo (the version's CRIF rule), SIMM-only vertices (`2w`, `1m`) delivered as their own factors, credit look-through of indices.
-- The official SIMM capture (a daily `simm-result` per netting set) and the retirement of the stored `simm` figures.
+What SIMM does not yet do (the contributions and incremental IM, regime eligibility per trade, the CRIF export, the official capture and more) is listed once in the under-construction list.
 
 ## 13. SIMM data: every dataset the engine reads
 
@@ -481,9 +474,11 @@ version) is refused: … is missing* (every number is empty on purpose); the ser
 
 ```yaml
 drishti:
-  simm:
-    parameters-dir: ./config/simm        # one licensed file a SIMM version
-    default-version: ""                  # blank: the installed version with the latest effective date
+  module:
+    banking:
+      simm:
+        parameters-dir: ./config/simm    # one licensed file a SIMM version
+        default-version: ""              # blank: the installed version with the latest effective date
 ```
 
 ```yaml
@@ -704,6 +699,6 @@ IM_EQUITY: 172400000
 
 ### Next steps
 
-- The [SIMM guide](SIMM_GUIDE.md): every formula, the parameter file's keys, the refusal codes and what is not built yet.
+- The [SIMM guide](SIMM_GUIDE.md): every formula, the parameter file's keys and the refusal codes.
 - The [data contract](../docs/contracts/SIMM.md): the CRIF mapping, the CSA's terms and the computed kind `simm-result`.
 - [The FRTB-SA tutorial](FRTB_SA_GUIDE.md): FRTB-SA from the same sensitivities.

@@ -28,8 +28,7 @@ the groupings, the USEQ ratios and PXH.
 | `CORR` (`correlation-matrix`, `correlation-result`) | a factor set's correlations | the factors' daily closes | the reactive `correlation-engine` (Java) |
 | `EQB` (`equity-beta`; the `EQ` page's beta) | an equity's beta against its index | the equity's and the index's daily closes | the reactive `equity-analytics` (Java) |
 
-The old stored fields are gone: `correlation-matrix` `AVERAGE`, `PAIRS`, `WINDOW`, `ESTIMATOR` are removed (`correlation-result` answers them) and the
-`equity` `BETA` is removed (`EQB <ticker>` and the equity page's Beta panel compute it). `CORR CORR-<set>` and `/v/correlation-matrix/CORR-<set>` are the
+No average, pair list, window or estimator is stored on `correlation-matrix` (`correlation-result` answers them), and no beta on `equity` (`EQB <ticker>` and the equity page's Beta panel compute it). `CORR CORR-<set>` and `/v/correlation-matrix/CORR-<set>` are the
 same ids: the set's definition with its correlations computed (`CORRC CORR-<set>`).
 
 ## Contents
@@ -71,14 +70,13 @@ EQ EQ-NVTK <GO>          the equity page: its Beta panel
 EQB EQ-NVTK <GO>         the computed kind itself
 ```
 
-The security master's stored `BETA` (1.28 for Novatek) is gone. The equity page's **Beta** panel asks the computed kind `equity-beta`
+The equity page's **Beta** panel asks the computed kind `equity-beta`
 for the equity's beta against its index (`EQUITY_INDEX`: EQX-NDX), the regression of the two daily log return series on the dates both
 have: over the 29 returns to 2026-09-30, **−0.07** with a correlation of −0.03. The demo's prices are independent synthetic walks, so
-their measured betas are near zero; the stored ones were set by hand. An equity whose record names no index (EQ-CSCA, EQ-LUMN) gets a
+their measured betas are near zero. An equity whose record names no index (EQ-CSCA, EQ-LUMN) gets a
 refusal in words instead of a number. `EQB EQ-NVTK~window=20` takes the last 20 returns. `EQB` has its own page
 (`modules/banking/packs/market-risk/sutras/market-risk/equity-beta.v1.sutra.yaml`): the beta, correlation and R² in the strip to 2 decimals, and
-the regression to 4 (beta −0.0725, alpha −0.0881% a day, correlation −0.0333, R² 0.0011, volatility 26.72% against the index's 12.27%),
-where the inferred layout had rounded them to whole numbers ("0").
+the regression to 4 (beta −0.0725, alpha −0.0881% a day, correlation −0.0333, R² 0.0011, volatility 26.72% against the index's 12.27%).
 
 ## 3. The data contract: correlation-result
 
@@ -270,7 +268,7 @@ equity-analytics EQ-CSCA  FAILED  (req-mvpm72j5-a7a17e82f69a)
   EQ-CSCA names no index (EQUITY_INDEX): its beta has nothing to be measured against
 ```
 
-**In YAML.** The market_data pack's `equity-analytics` connector reads the equity and the index it names
+**In YAML.** The market-risk pack's `equity-analytics` connector reads the equity and the index it names
 (`modules/banking/packs/market-risk/pack.yaml`):
 
 ```yaml
@@ -281,7 +279,7 @@ equity-analytics EQ-CSCA  FAILED  (req-mvpm72j5-a7a17e82f69a)
 ```
 
 You should see a beta of **−0.07** against EQX-NDX over 29 daily returns, with a correlation of −0.03. The
-security master's stored beta (1.28) was set by hand; the demo's price walks are independent, so the measured beta is near zero. `EQ
+demo's price walks are independent, so the measured beta is near zero. `EQ
 EQ-CSCA` names no index: its Beta panel stays empty, and `EQB EQ-CSCA` says why in words.
 
 ![EQ EQ-NVTK: the Beta panel computed from the equity's and the Nasdaq-100's price histories](../../../docs/tutorials/img/t27/10-equity-beta.jpg)

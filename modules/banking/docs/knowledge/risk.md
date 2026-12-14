@@ -369,7 +369,7 @@ exposure-path    XPATH <run>~<trade>~<grid index>   one trade's MtM on every pat
                         ▼
 any scope text  (BANK, LE:LE-LDN, GROUP:GRP-ALDERSHOT, CPTY:CP-ALDERSHOT, NSET:NS-ALDERSHOT-LDN, DESK:, BOOK:, TRD:, WHERE:, + - &)
    └─► exposure-result         EXP <scope>     computed when asked: profile, PFE, EPE, EEPE, contributions (never stored)
-   └─► the pre-deal what-if    EXP explorer    POST /api/v1/exposure/what-if: the same engine, exact by paths or the addon proxy
+   └─► the pre-deal what-if    EXP explorer    POST /api/v1/risk/exposure/what-if: the same engine, exact by paths or the addon proxy
    └─► exposure-official-cpty  XOFC            the official figures of every netting set and counterparty, published once a day
 ```
 
@@ -651,7 +651,7 @@ booked the trade. See Entities and ownership.
 | <a id="term-hypothetical-p-l"></a>**Hypothetical P&L** | The P&L the day's positions would have made had they been held unchanged through the next day's market move. The backtest compares it with VaR. | `drishti.py var history BANK` |
 | <a id="term-capture"></a>**Capture** | A frozen copy of a scope's answer (figures, members, vector, provenance), kept so you can compare it with now or with another capture. | `drishti.py var captures` |
 | <a id="term-official-var"></a>**Official VaR** | The end-of-day VaR and ES of every hierarchy node, captured and published once a day as the record of the date (kind var-official). | `VOFF MGMT~DESK-RATES <GO>` · `drishti.py var official` |
-| <a id="term-var-what-if"></a>**VaR what-if** | The VaR of a scope with trades added or removed before they are dealt, computed by the server's VaR engine on request (POST /api/v1/var/what-if). | `drishti.py var whatif` |
+| <a id="term-var-what-if"></a>**VaR what-if** | The VaR of a scope with trades added or removed before they are dealt, computed by the server's VaR engine on request (POST /api/v1/risk/var/what-if). | `drishti.py var whatif` |
 | <a id="term-stress-test"></a>**Stress test** | The P&L of a desk under a named shock, historical (COVID-19 March 2020) or hypothetical, against a stress limit. Stored results from the upstream risk engine. | `STR STR-COVID2020-COMM <GO>` |
 | <a id="term-frtb"></a>**FRTB** (Fundamental Review of the Trading Book) | Basel's market-risk capital rules. Drishti stores the standardised approach's delta, vega and curvature charges per book from an upstream engine; it does not compute them. | `FRTB FRTB-COMM-1 <GO>` |
 | <a id="term-sensitivity"></a>**Sensitivity** | How much a value changes for a small move in one risk factor: delta for the price or rate, vega for volatility, curvature for what delta misses. | `FRTB FRTB-COMM-1 <GO>` |
