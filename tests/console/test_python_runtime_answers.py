@@ -12,8 +12,8 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""One Python runtime answers (docs/guides/bi/README.md section 19): with the server's compute pool ``python`` on, the shipped Python
-model and the shipped Python board answer where they once recorded refusals. The real server of tests/bi_report_stack.py on ports 18973 and 17973
+"""One Python runtime answers (docs/guides/rupaka/README.md section 19): with the server's compute pool ``python`` on, the shipped Python
+model and the shipped Python board answer where they once recorded refusals. The real server of tests/rupaka_report_stack.py on ports 18973 and 17973
 (security on, the cross-pack Delta lake), compute on in the interpreter that runs this test (it carries the libraries pinned in
 config/compute/locks/python.lock):
 
@@ -40,8 +40,8 @@ import yaml
 pytest.importorskip("pandas")
 pytest.importorskip("pyarrow")
 
-import bi_report_stack  # noqa: E402
-from bi_report_stack import ROOT, api  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_stack import ROOT, api  # noqa: E402
 
 PY_MODEL = "desk-pnl-vs-exposure-py@1"
 BOARD = APP / "modules/banking/rupaka/reports/python-wall.report.yaml"
@@ -53,7 +53,7 @@ HEAD = ("hana", ["desk-head"])
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    s = bi_report_stack.ReportStack(tmp_path_factory).start()      # the shipped samples and Python on the compute pool are the lane's
+    s = rupaka_report_stack.ReportStack(tmp_path_factory).start()      # the shipped samples and Python on the compute pool are the lane's
     try:
         status, runtime = api("GET", "/bi/python/runtime", *RISK)
         assert status == 200, runtime

@@ -52,8 +52,8 @@ drishti-console/tests/snapshots/var-desk/1366-dark.png
 drishti-console/tests/snapshots/var-desk/1366-light.png
 drishti-console/tests/snapshots/var-desk/1920-dark.png
 drishti-console/tests/snapshots/var-desk/1920-light.png
-drishti-console/tests/test_bi_python_browser.py
-drishti-console/tests/test_bi_wave_c_browser.py
+drishti-console/tests/test_rupaka_python_browser.py
+drishti-console/tests/test_rupaka_wave_c_browser.py
 drishti-console/tests/test_calc_snippets_stats.py
 drishti-console/tests/test_cube_presets.py
 drishti-console/tests/test_deep_trade_browser.py
@@ -184,10 +184,10 @@ drishti-console/web/static/elements/drishti-risk/src/drishti_risk-grid.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-kinds.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-kinds2.js
 drishti-console/web/static/elements/drishti-risk/src/drishti_risk-tree.js
-drishti-console/tests/bi_data_shots.py
-drishti-console/tests/bi_exposure_fixture.py
-drishti-console/tests/bi_python_shots.py
-drishti-console/tests/bi_report_shots.py
-drishti-console/tests/bi_visuals_shots.py
-drishti-console/tests/test_bi_reports_cross_browser.py
+drishti-console/tests/rupaka_data_shots.py
+drishti-console/tests/rupaka_exposure_fixture.py
+drishti-console/tests/rupaka_python_shots.py
+drishti-console/tests/rupaka_report_shots.py
+drishti-console/tests/rupaka_visuals_shots.py
+drishti-console/tests/test_rupaka_reports_cross_browser.py
 drishti-console/tests/test_embed_controls_browser.py

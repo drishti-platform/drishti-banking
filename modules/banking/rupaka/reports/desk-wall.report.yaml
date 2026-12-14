@@ -15,12 +15,12 @@
 # SAMPLE BOARD: "Desk wall". A wall of live tiles from two reports over two live datasets, for a screen on the wall: open it, press the kiosk button (or add
 # ?kiosk=1 to the address) and it fills the screen, hides the menus and turns its pages every 20 seconds. A tile changes colour when its number crosses a
 # threshold; nothing is sent anywhere (notifications arrive with distribution, phase 7).
-# Reference: docs/guides/bi/README.md. Tutorial: docs/guides/bi/README.md "A wall for the desk".
+# Reference: docs/guides/rupaka/README.md. Tutorial: docs/guides/rupaka/README.md "A wall for the desk".
 #
 # A board holds no data and no query: each tile names a report and one of its visuals, and the board asks that report for the data, as the person looking.
 
 # CONVERTED from the board boards/desk-wall.board.yaml by Drishti 2.4.0: a board is a report whose pages have layout: board
-# (docs/guides/bi/README.md). Each tile is a visual of type tile showing a visual of another report (from:); rotate and notify are under board:.
+# (docs/guides/rupaka/README.md). Each tile is a visual of type tile showing a visual of another report (from:); rotate and notify are under board:.
 
 rachana: 1
 report: desk-wall

@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""BI runs in a real browser (Chromium; docs/architecture/ARCHITECTURE.md §28 › BI runs: every BI query as a bounded, visible job (built in 2.6.7), section 19.6), against the stand-in server of bi_runs_backend.py with synthetic data:
+"""BI runs in a real browser (Chromium; docs/architecture/ARCHITECTURE.md §28 › BI runs: every BI query as a bounded, visible job (built in 2.6.7), section 19.6), against the stand-in server of rupaka_runs_backend.py with synthetic data:
 a visual answered in time draws with no card; a heavy one asks to confirm with its estimate and basis, Run in background shows the run card with progress,
 and the card turns into the chart when the run finishes; the bell counts the finished run on another page and its notice opens the report with ?run=,
 drawn from the stored result; a slicer redraws a covered visual at once and offers Run in background for one that would need a run; the Runs tab lists the
@@ -25,7 +25,7 @@ import pytest
 sync_api = pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")
 expect = sync_api.expect
 
-from bi_runs_backend import REPORT_ID, RunsBackend, serve  # noqa: E402
+from rupaka_runs_backend import REPORT_ID, RunsBackend, serve  # noqa: E402
 
 from core.themes import IDS as THEMES  # noqa: E402  (the one list of themes: Elements' drishti_themes.json, read by the console)
 REPORT = f"/bi/r/{REPORT_ID}"
@@ -358,7 +358,7 @@ def test_export_downloads_csv_and_excel_from_the_drawer_and_the_stored_result(ct
 
 def test_a_rollup_suggestion_is_accepted_and_another_dismissed(ctx, stack):
     url, backend = stack
-    backend.suggestions[:] = [dict(s) for s in __import__("bi_runs_backend").SUGGESTIONS]
+    backend.suggestions[:] = [dict(s) for s in __import__("rupaka_runs_backend").SUGGESTIONS]
     page = open_page(ctx, stack, "/admin/bi/runs", '[data-sugg="sg-1"] [data-sugg-accept]')
     row = page.inner_text('[data-sugg="sg-1"]')
     assert "desk × month" in row and "37" in row and "4 min" in row and "asked 37 times this week" in row

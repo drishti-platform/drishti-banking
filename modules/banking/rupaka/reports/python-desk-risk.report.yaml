@@ -12,9 +12,9 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-# SAMPLE REPORT: Python in a report (docs/guides/bi/README.md). Over the trades-basic dataset, three python visuals on one page:
+# SAMPLE REPORT: Python in a report (docs/guides/rupaka/README.md). Over the trades-basic dataset, three python visuals on one page:
 # a Python MEASURE (Desk P&L volatility, declared in the dataset and shown as bars), a Python VISUAL (a P&L histogram) and a Python VISUAL that returns a Vega-Lite
-# specification; and a second page with a vega-lite visual written in the report itself (bi/REPORTS.md, "Vega-Lite visuals").
+# specification; and a second page with a vega-lite visual written in the report itself (rupaka/REPORTS.md, "Vega-Lite visuals").
 # Each visual runs on the server's compute pool python, over the rows the person looking may see (read on the server as them); format.run
 # (server, browser or auto) is read and runs there too.
 rachana: 2

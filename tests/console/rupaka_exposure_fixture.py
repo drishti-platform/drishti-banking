@@ -18,7 +18,7 @@ tools/packgen/banking/make_data.py --lake has netting sets but no exposure paths
 lake's last business date gets one row, and each counterparty one row of its own; the figures are illustrative (from the set's net MTM),
 deterministic, and only for tests that compare BI answers with each other.
 
-    python bi_exposure_fixture.py <lake>        (run with deltalake and pyarrow, as make_lake does)
+    python rupaka_exposure_fixture.py <lake>        (run with deltalake and pyarrow, as make_lake does)
 """
 from __future__ import annotations
 

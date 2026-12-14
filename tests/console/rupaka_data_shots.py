@@ -12,10 +12,10 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Makes the pictures and the captured output of docs/guides/bi/README.md and bi/README.md from the real stack (not a test: run it by hand).
+"""Makes the pictures and the captured output of docs/guides/rupaka/README.md and rupaka/README.md from the real stack (not a test: run it by hand).
 
     DRISHTI_RUPAKA_DELTA_ROOT=<a Delta lake made with tools/packgen/banking/make_data.py --lake <dir> --days 3> \\
-        python3 drishti-console/tests/bi_data_shots.py <pictures dir> <captures.json>
+        python3 drishti-console/tests/rupaka_data_shots.py <pictures dir> <captures.json>
 
 Ports 18989 (server) and 17989 (console), a scratch directory, the shipped sample datasets. Pictures are desktop (1600 px: the top bar needs it) and one phone (390 px)."""
 import json
@@ -25,14 +25,14 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-import bi_report_stack
-from bi_report_stack import PASSWORD, api
+import rupaka_report_stack
+from rupaka_report_stack import PASSWORD, api
 
 
 def sign_in(browser, user, **ctx):
     context = browser.new_context(**{"viewport": {"width": 1600, "height": 900}, **ctx})
     page = context.new_page()
-    page.goto(bi_report_stack.CONSOLE_URL + "/login?next=/bi/datasets")
+    page.goto(rupaka_report_stack.CONSOLE_URL + "/login?next=/bi/datasets")
     page.fill("#lu", user)
     page.fill("#lp", PASSWORD)
     page.click("button[type=submit]")
@@ -41,7 +41,7 @@ def sign_in(browser, user, **ctx):
 
 
 def preview(page, dataset, fields, measures, filt=None, dates=None):
-    page.goto(f"{bi_report_stack.CONSOLE_URL}/bi/d/{dataset}")
+    page.goto(f"{rupaka_report_stack.CONSOLE_URL}/bi/d/{dataset}")
     page.wait_for_selector("[data-fields] option", state="attached")
     page.select_option("[data-fields]", fields)
     page.select_option("[data-measures]", measures)
@@ -57,7 +57,7 @@ def main(out: Path, captures: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     got = {}
     with tempfile.TemporaryDirectory() as tmp:
-        stack = bi_report_stack.OwnReportStack(Path(tmp)).start()
+        stack = rupaka_report_stack.OwnReportStack(Path(tmp)).start()
         try:
             def q(user, roles, ds, body, explain=False):
                 s, r = api("POST", f"/bi/datasets/file:dataset:{ds}/query" + ("?explain=true" if explain else ""), user, roles, body)
@@ -103,14 +103,14 @@ def main(out: Path, captures: Path) -> None:
                 page.wait_for_selector("[data-draft-yaml]:not(:empty)")
                 page.locator("[data-start]").screenshot(path=str(out / "start-from-packs.png"))
 
-                page.goto(bi_report_stack.CONSOLE_URL + "/bi/d/file:dataset:trades-basic")
+                page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/d/file:dataset:trades-basic")
                 page.wait_for_selector("[data-measures-table] tbody tr")
                 page.screenshot(path=str(out / "dataset-basic.png"), full_page=True)
                 preview(page, "file:dataset:trades-basic", ["trade.desk"], ["Notional", "MTM", "Trades", "Average MTM per trade"])
                 page.locator('[data-preview]').scroll_into_view_if_needed()
                 page.locator("section", has=page.locator("[data-preview]")).first.screenshot(path=str(out / "preview-basic.png"))
 
-                page.goto(bi_report_stack.CONSOLE_URL + "/bi/d/file:dataset:trading-risk")
+                page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/d/file:dataset:trading-risk")
                 page.wait_for_selector("[data-relationships] tbody tr")
                 page.locator("details[data-table]").first.evaluate("e => e.open = true")
                 page.screenshot(path=str(out / "model-risk.png"), full_page=True)

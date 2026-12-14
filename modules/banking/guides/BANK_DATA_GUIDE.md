@@ -1008,15 +1008,23 @@ REDIS_CONNECTOR.md.
 
 ### 9.10 Aerospike
 
+An Aerospike lake is one namespace of an Aerospike server (Community Edition is enough): Drishti Lake's tables (the set `<domain>__<table>`, a record per row, partitioned by business date), written by the one loader like Delta and Iceberg.
+
 ```bash
 docker compose -f deploy/docker/compose.data.yaml up -d aerospike
-python tools/drishti.py data load --store aerospike localhost:3000 test                                  # the samples
-python tools/drishti.py data load --store aerospike localhost:3000 test --trades 10000                   # and a book
-DRISHTI_CONNECTORS_DIR=config/connectors.examples/aerospike DRISHTI_PACKS=market-risk,counterparty-risk java -jar lib/drishti-server-*-exec.jar
+python tools/drishti.py data load --store aerospike aerospike://localhost:3000/test                      # the samples
+python tools/drishti.py data load --store aerospike aerospike://localhost:3000/test --trades 10000       # and a book
+cp config/lakes.examples/aerospike/aerospike.yaml config/lakes/                                          # the lake file: cluster, namespace, tables
+cp modules/banking/examples/lakes/bank-aerospike.yaml config/lakes/                                      # the bank's risk, credit and collateral tables
+DRISHTI_AEROSPIKE_HOSTS=localhost:3000 DRISHTI_CONNECTORS_DIR=config/connectors.examples/aerospike DRISHTI_PACKS=market-risk,counterparty-risk java -jar lib/drishti-server-*-exec.jar
 ```
 
-`--ttl-days N` lets Aerospike expire each day after N days. The default namespace of the Docker image keeps data in memory and is too
-small for a million-trade book; see AEROSPIKE_CONNECTOR.md.
+The market-risk pack's `risk-store.yaml` and the counterparty-risk pack's `credit-store.yaml` and `collateral-store.yaml` (`packs/*/connectors/examples/aerospike/`) read the
+bank's domains from the lake file `bank-aerospike`; each names its lake and the tables it reads, and the hosts come from `DRISHTI_AEROSPIKE_HOSTS`. The root is
+`aerospike://host:port/namespace`; user and password are `--user` and the variable named by `--password-env` (`--set tls.enabled=true` and the lake file's other `database:` keys follow
+the same form). No record expires: a day leaves a table through the lake's row retention. A cluster of several nodes in the default (AP) mode is refused unless the lake file
+says `accept-ap-risk: true`. The default namespace of the Docker image keeps data in memory and is too small for a million-trade book. The tables and the commit
+rules: the framework's lake guide, section 2.9.
 
 ### 9.11 Apache Cassandra
 
@@ -1199,7 +1207,7 @@ a new connector adds can be loaded with the same demo data.
 | `python tools/drishti.py data load --store duckdb [database] [--trades N] [--days D] [--keep-days N] [--memory-limit M] [--parsers N] [--threads N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `DuckDbLoader` (samples with `--recreate`); each load builds `<database>.loading` and renames it over the database |
 | `python tools/drishti.py data load --store mongodb [uri] [db] [--trades N] [--days D] [--keep-days N \| --ttl-days N] [--doc-format string\|bson]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `MongoLoader` |
 | `python tools/drishti.py data load --store redis [uri] [--trades N] [--days D] [--ttl-days N] [--merge] [--publish] [--cluster]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `RedisLoader` |
-| `python tools/drishti.py data load --store aerospike [hosts] [namespace] [--trades N] [--days D] [--ttl-days N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `AerospikeLoader` |
+| `python tools/drishti.py data load --store aerospike [aerospike://host:port/namespace] [--trades N] [--days D] [--user U] [--password-env VAR] [--set k=v]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `samplegen/load_rows.py --format aerospike` (Drishti Lake's one loader, each business day replaced) |
 | `python tools/drishti.py data load --store cassandra [contact-points] [datacenter] [--create] [--create-keyspace RF] [--trades N] [--days D] [--ttl-days N] [--keep-days N]` | `samplegen/demo_rows.py` (one tar of loader rows under `<data>/build/loader-rows`), then `CassandraLoader` |
 | `tools/packgen/banking/make_data.py` | the samples, `--lake` (JSONL rows, then loaded; `--no-load`), `--jsonl FILE.tar` (loader rows), `--check` |
 | `tools/samplegen/load_rows.py --rows F --restated F --root R` | loads dated loader rows (JSONL) into the lake |

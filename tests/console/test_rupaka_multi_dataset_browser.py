@@ -12,8 +12,8 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""BI over several facts (2.2: docs/guides/bi/README.md, docs/guides/bi/README.md, docs/guides/USER_GUIDE.md › Analyse: slice, SQL and Python, section 2), in Chromium over the real server and console
-(tests/bi_report_stack.py on ports 18944 and 17944, security on, a small Delta lake: trades, counterparties and netting sets across three packs). The sample
+"""BI over several facts (2.2: docs/guides/rupaka/README.md, docs/guides/rupaka/README.md, docs/guides/USER_GUIDE.md › Analyse: slice, SQL and Python, section 2), in Chromium over the real server and console
+(tests/rupaka_report_stack.py on ports 18944 and 17944, security on, a small Delta lake: trades, counterparties and netting sets across three packs). The sample
 "Desk P&L vs counterparty exposure" is answered three ways that must agree with an independent join of two model queries: the model trading-risk (two facts,
 each aggregated alone and joined on the counterparty), the Python dataset desk-pnl-vs-exposure-py-result (a Transform over two model queries) and an Analyse
 notebook that joins two extracts in pandas. Each input is asked as the reader (a desk head sees fewer counterparties, an analyst sees the name masked); the
@@ -33,9 +33,9 @@ pytest.importorskip("pandas")
 pytest.importorskip("pyarrow")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
-from bi_report_stack import ROOT, api  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
+from rupaka_report_stack import ROOT, api  # noqa: E402
 
 REPORT = "file:report:pnl-vs-exposure"
 MODEL = "trading-risk@1"
@@ -46,7 +46,7 @@ PY_DATASET = "file:table:banking.desk_pnl_vs_exposure_py_result"   # the table t
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    s = bi_report_stack.ReportStack(tmp_path_factory).start()      # the shipped samples, Python on the compute pool and rex (risk, bi-writer) are the lane's
+    s = rupaka_report_stack.ReportStack(tmp_path_factory).start()      # the shipped samples, Python on the compute pool and rex (risk, bi-writer) are the lane's
     yield s
     s.close()
 
@@ -166,7 +166,7 @@ def test_a_click_on_the_donut_cross_filters_the_other_fact(stack, browser):
 
 def test_the_python_datasets_page_names_its_transform_and_its_inputs(stack, browser):
     page = sign_in(browser, "wes")
-    page.goto(f"{bi_report_stack.CONSOLE_URL}/bi/d/{PY_DATASET}")                                                         # the old link opens the dataset's own page (2.2)
+    page.goto(f"{rupaka_report_stack.CONSOLE_URL}/bi/d/{PY_DATASET}")                                                         # the old link opens the dataset's own page (2.2)
     page.wait_for_url("**/bi/ds/**")
     page.wait_for_selector("[data-layer-dataset][data-ready=yes]", timeout=30000)
     expect(page.locator('[data-fact="source"]')).to_contain_text("the Python Transform pnl-vs-exposure")
@@ -180,7 +180,7 @@ def test_the_python_datasets_page_names_its_transform_and_its_inputs(stack, brow
 
 def test_the_notebook_opens_two_extracts_and_its_join_cell_runs_on_the_compute_pool(stack, browser):
     page = sign_in(browser, "rex", "/bi/notebook")                                                         # rex reads every row and holds bi-author
-    page.goto(f"{bi_report_stack.CONSOLE_URL}/bi/notebook?item=file:notebook:pnl-vs-exposure-pandas")
+    page.goto(f"{rupaka_report_stack.CONSOLE_URL}/bi/notebook?item=file:notebook:pnl-vs-exposure-pandas")
     page.wait_for_selector("[data-extra='exposure']", timeout=60000)
     page.wait_for_function("() => /rows/.test(document.querySelector('[data-info]').textContent)", timeout=60000)        # the first extract is open
     page.click('[data-tab="python"]')

@@ -14,8 +14,8 @@
 
 # SAMPLE REPORT (streaming): "Live trading desk". Cards, a bar chart, a rolling line and two small tables that redraw in place as the trades tick, and two
 # Perspective pages: every trade in a grid, and a pivot of mark-to-market by desk and currency that the browser re-pivots as rows arrive.
-# It reads the live dataset live-trading (config/rupaka/datasets/live-trading.dataset.yaml). Tutorial: docs/guides/bi/README.md "A live desk".
-# Reference: docs/guides/bi/README.md (live visuals, Perspective).
+# It reads the live dataset live-trading (config/rupaka/datasets/live-trading.dataset.yaml). Tutorial: docs/guides/rupaka/README.md "A live desk".
+# Reference: docs/guides/rupaka/README.md (live visuals, Perspective).
 #
 # Nothing in a report says "live": a visual over a live table is live. The viewer opens one stream for the report, asks for each visual again when the
 # table changed (as the person looking: their row rules and masks apply to every update), and shows when the last update arrived.
@@ -35,7 +35,7 @@ theme: { palette: default }
 
 # On a phone (640 px and narrower) the Desk page shows net MTM and the trade count first, then the desk chart (5 rows tall), the worst trades, notional and P&L;
 # the rolling line, the losses card and the latest changes are left out. Without `layouts` a page is one column in the grid's reading order.
-# Reference: docs/guides/bi/README.md ("Phone layouts"). The designer's Phone tab writes this.
+# Reference: docs/guides/rupaka/README.md ("Phone layouts"). The designer's Phone tab writes this.
 layouts:
   phone:
     desk:

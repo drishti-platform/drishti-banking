@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Python in a report (docs/guides/bi/README.md), in Chromium over the real server and console (tests/bi_report_stack.py on ports 18955 and 17955, security on, a small
+"""Python in a report (docs/guides/rupaka/README.md), in Chromium over the real server and console (tests/rupaka_report_stack.py on ports 18955 and 17955, security on, a small
 file lake: two business days of 60 trades). The shipped sample report "Desk P&L risk (Python)" runs a Python measure (the standard deviation of one-day P&L per desk) and a
 Python histogram on the server's compute pool python (the strict sandbox); a 2.2 report that asks for the browser runs them there too with the same figures; the report page keeps the
 strict policy (no WebAssembly, no violation) and the designer offers the python visual. Every figure is computed here from the same trades.
@@ -33,8 +33,8 @@ pytest.importorskip("pandas")
 pytest.importorskip("pyarrow")
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import clean, open_report, sign_in  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import clean, open_report, sign_in  # noqa: E402
 
 DAY = os.environ.get("APP_TEST_LANE_AS_OF") or "2026-09-30"          # the lane's business date (conftest.py): a report cannot be pinned to a day after it
 TRADES = APP / "testdata/market-risk/trade-valuation" / f"trade-valuation.{DAY}.jsonl.gz"   # the kind trade-valuation of the business date: the rows the shipped trades-basic model reads (this application's lake is loaded from them)
@@ -48,7 +48,7 @@ def variant(run: str) -> str:
     return text.replace("format: { run: auto }", f"format: {{ run: {run} }}").replace("params: { bins: 24 }, run: auto", f"params: {{ bins: 24 }}, run: {run}")
 
 
-class Stack(bi_report_stack.ReportStack):
+class Stack(rupaka_report_stack.ReportStack):
     def prepare(self, work):
         # the shipped Python items and the shipped model trades-basic (with its Python measure) are this module's; this file's own: the sample pinned
         # to the lane's business date and to a place to run, over the application's own lake (the figures are the lake's rows)
@@ -82,7 +82,7 @@ HIST = """() => { const el = document.querySelector('[data-visual="histogram"] .
   const o = echarts.getInstanceByDom(el).getOption(); return { title: o.title[0].text, counts: o.series[0].data, labels: o.xAxis[0].data }; }"""
 
 
-ROW_LIMIT = 10_000      # the row limit of a Python visual's inputs: the first 10,000 rows of the day (docs/guides/bi/LIVE_REPORTS_AND_BOARDS.md: 10,000 of the 15,000)
+ROW_LIMIT = 10_000      # the row limit of a Python visual's inputs: the first 10,000 rows of the day (docs/guides/rupaka/LIVE_REPORTS_AND_BOARDS.md: 10,000 of the 15,000)
 
 
 def expected():
@@ -135,7 +135,7 @@ def test_the_sample_runs_on_the_server_sandboxed(stack, browser):
 
 def test_the_sample_as_shipped_asks_the_server_first(stack, browser):
     page = sign_in(browser, "wes", "/bi/catalogue")
-    page.goto(f"{bi_report_stack.CONSOLE_URL}/bi/r/file:report:python-desk-risk")
+    page.goto(f"{rupaka_report_stack.CONSOLE_URL}/bi/r/file:report:python-desk-risk")
     page.wait_for_selector("[data-ready=yes]", timeout=30000)
     settled(page)
     assert page.eval_on_selector_all(".bi-py-foot", "els => els.map(e => e.dataset.target)") == ["server", "server", "server"]
@@ -144,14 +144,14 @@ def test_the_sample_as_shipped_asks_the_server_first(stack, browser):
 
 
 def test_a_report_that_asks_for_the_browser_runs_on_the_console_under_the_strict_policy(stack, browser):
-    """2.3.0 (bi/NOTEBOOK_AND_PYTHON.md › Python in BI: measures, visuals and data prep written in Python, section 6): `run: browser` of a 2.2 report is read as `server` and runs on the server's compute pool; the page loads no WebAssembly."""
+    """2.3.0 (rupaka/NOTEBOOK_AND_PYTHON.md › Python in BI: measures, visuals and data prep written in Python, section 6): `run: browser` of a 2.2 report is read as `server` and runs on the server's compute pool; the page loads no WebAssembly."""
     page = sign_in(browser, "rita", "/bi/catalogue")
     wasm = []
     page.on("request", lambda r: wasm.append(r.url) if r.url.endswith(".wasm") or "pyodide" in r.url else None)
     open_report(page, "file:report:py-browser")
     settled(page)
     check_figures(page, "server")
-    policy = page.request.get(f"{bi_report_stack.CONSOLE_URL}/bi/r/file:report:py-browser").headers["content-security-policy"]
+    policy = page.request.get(f"{rupaka_report_stack.CONSOLE_URL}/bi/r/file:report:py-browser").headers["content-security-policy"]
     assert "wasm-unsafe-eval" not in policy and "unsafe-eval" not in policy
     assert wasm == [], wasm
     clean(page)
@@ -160,7 +160,7 @@ def test_a_report_that_asks_for_the_browser_runs_on_the_console_under_the_strict
 
 def test_the_designer_offers_the_python_visual(stack, browser):
     page = sign_in(browser, "wes", "/bi/catalogue")
-    cat = page.request.get(f"{bi_report_stack.CONSOLE_URL}/bi/api/reports/catalogue").json()
+    cat = page.request.get(f"{rupaka_report_stack.CONSOLE_URL}/bi/api/reports/catalogue").json()
     assert cat["visuals"]["python"]["group"] == "python" and "python" not in cat["reserved"]
     page.close()
 

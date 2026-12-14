@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 # Data contract of the equity-beta kind (command EQB): docs/contracts/README.md section 16; the measure is documented in
-# docs/guides/bi/README.md (section 17). Written by hand.
+# docs/guides/rupaka/README.md (section 17). Written by hand.
 kind: equity-beta
 mnemonic: EQB
 pack: market-risk

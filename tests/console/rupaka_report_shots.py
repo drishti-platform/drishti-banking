@@ -12,9 +12,9 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Makes the pictures and the captured output of docs/guides/bi/README.md, bi/README.md and bi/README.md from the real stack (not a test: run it by hand).
+"""Makes the pictures and the captured output of docs/guides/rupaka/README.md, rupaka/README.md and rupaka/README.md from the real stack (not a test: run it by hand).
 
-    python3 drishti-console/tests/bi_report_shots.py <pictures dir> <captures.json>
+    python3 drishti-console/tests/rupaka_report_shots.py <pictures dir> <captures.json>
 
 Ports 18990 (server) and 17990 (console), a scratch directory, the three sample datasets and the three sample reports over a small Delta lake (made with
 tools/packgen/banking/make_data.py --lake, or DRISHTI_RUPAKA_DELTA_ROOT). Pictures are desktop (1600 px: the top bar needs it) and the phone (390 px). It builds the tutorial's report
@@ -26,9 +26,9 @@ from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-import bi_report_stack
-from bi_report_helpers import chart, click_mark, open_report, settled, sign_in
-from bi_report_stack import CONSOLE_URL, api
+import rupaka_report_stack
+from rupaka_report_helpers import chart, click_mark, open_report, settled, sign_in
+from rupaka_report_stack import CONSOLE_URL, api
 from select_helpers import has_option
 
 OVERVIEW = "file:report:trades-overview"
@@ -63,9 +63,9 @@ def main(out: Path, captures: Path) -> None:
     got = {}
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
-        lake = bi_report_stack.make_lake(tmp / "lake")
+        lake = rupaka_report_stack.make_lake(tmp / "lake")
         assert lake, "needs a Delta lake: DRISHTI_RUPAKA_DELTA_ROOT, or uv with deltalake"
-        stack = bi_report_stack.OwnReportStack(tmp, delta_root=lake).start()
+        stack = rupaka_report_stack.OwnReportStack(tmp, delta_root=lake).start()
         try:
             with sync_playwright() as p:
                 browser = p.chromium.launch()

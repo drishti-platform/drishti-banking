@@ -32,8 +32,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from bi_report_stack import CONNECTOR, TRADE_CONNECTOR, write_lake
-from bi_stack import FORBIDDEN, listening, wait, wait_ready
+from rupaka_report_stack import CONNECTOR, TRADE_CONNECTOR, write_lake
+from rupaka_stack import FORBIDDEN, listening, wait, wait_ready
 from java_launch import java_cmd, server_jars
 from scratch_ports import worker_port
 from pack_views import with_source_packs  # noqa: E402  (kind trade's routes are the source-system packs')
