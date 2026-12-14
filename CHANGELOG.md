@@ -8,6 +8,7 @@
 ## Unreleased (i11)
 
 - **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks, the guards, and the merge and batch commands the gates and the drill chain run, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `merge`, `batch`, `doctor`, `list`). No suite is new; the file only names them.
+- **The framework's `drishti.py` is named in one place.** `tools/framework.py` `drishti_py()` is the framework's own `tools/drishti.py`; the tools that run `lake build` (pvgen, bench trades and VaR) used a path inside this repository, which has no such script. A guard test refuses the old form.
 
 ## 1.2.1 (2026-12-13; for Drishti framework i10b, `v2.9.11.i_10b`; Drishti Risk 0.2.6, Rūpaka 0.10.0)
 
