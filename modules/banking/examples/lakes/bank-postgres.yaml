@@ -20,7 +20,7 @@
 lake: bank-postgres
 format: postgres
 database:
-  url: ${DRISHTI_PG_URL:jdbc:postgresql://localhost:5432/drishti}
+  url: ${DRISHTI_PG_URL}                  # the JDBC URL of the database, from the environment: a module carries no host
   schema: ${DRISHTI_PG_SCHEMA:lake_bank}
   user: ${DRISHTI_PG_USER:drishti}
   password-env: DRISHTI_PG_PASSWORD
