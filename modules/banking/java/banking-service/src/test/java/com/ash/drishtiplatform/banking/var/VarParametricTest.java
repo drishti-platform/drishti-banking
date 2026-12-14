@@ -121,8 +121,8 @@ class VarParametricTest {
 
     @Test
     void badSettingsRefuseInWords() {
-        assertThatThrownBy(() -> new VarParametricProperties(true, "garch", null, null, null, null, null)).hasMessageContaining("equal or ewma");
-        assertThatThrownBy(() -> new VarParametricProperties(true, "ewma", 1.5, null, null, null, null)).hasMessageContaining("(0.5, 1)");
+        assertThatThrownBy(() -> new VarParametricProperties(true, "garch", null, null, null, null, null)).hasMessage("drishti.var.parametric.weighting is equal or ewma, not garch");
+        assertThatThrownBy(() -> new VarParametricProperties(true, "ewma", 1.5, null, null, null, null)).hasMessage("drishti.var.parametric.lambda must be in (0.5, 1), not 1.5");
         assertThatThrownBy(() -> new VarParametricProperties(true, null, null, "hourly", null, null, null)).hasMessageContaining("lens or square-root");
         assertThat(VarParametricProperties.defaults().describe()).containsEntry("weighting", "equal").containsEntry("official", false);
     }

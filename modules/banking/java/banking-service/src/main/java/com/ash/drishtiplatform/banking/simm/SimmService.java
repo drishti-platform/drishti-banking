@@ -226,6 +226,14 @@ public final class SimmService {
         return x;
     }
 
+    /** The count, the codes and the first twelve distinct texts of what the method left out ("0" when nothing). */
+    static String leftOut(Simm.Result c) {
+        Map<String, Integer> byCode = new TreeMap<>();
+        c.refusals().forEach(x -> byCode.merge(x.reason().length() > 8 ? x.reason().substring(0, 8) : x.reason(), 1, Integer::sum));
+        return c.refusals().size() + (byCode.isEmpty() ? "" : " " + byCode + ": "
+                + String.join("; ", c.refusals().stream().map(Simm.Refusal::reason).distinct().limit(12).toList()));
+    }
+
     /** The version of a run: a recipe's own file (its bytes, whether or not still installed), else the installed one asked for. */
     Version resolve(String asked, String nettingSet, byte[] bytes) {
         if (bytes == null) {
@@ -503,10 +511,7 @@ public final class SimmService {
         if (!prm.overrides.isEmpty()) {
             pv.put("Overrides (not the regulatory figure)", prm.overrides);
         }
-        Map<String, Integer> byCode = new TreeMap<>();
-        c.refusals().forEach(x -> byCode.merge(x.reason().length() > 8 ? x.reason().substring(0, 8) : x.reason(), 1, Integer::sum));
-        pv.put("Left out by the method", c.refusals().size() + (byCode.isEmpty() ? "" : " " + byCode + ": "
-                + String.join("; ", c.refusals().stream().map(Simm.Refusal::reason).distinct().limit(12).toList())));
+        pv.put("Left out by the method", leftOut(c));
         if (!c.notes().isEmpty()) {
             pv.put("Notes", c.notes());
         }
