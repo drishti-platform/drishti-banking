@@ -11,11 +11,13 @@
 # written permission of the copyright holder.
 #
 # See the LICENSE file in the root of this repository for the full terms.
-# Example: copy to config/connectors/risk-store.yaml to read the risk-store data from aerospike. It replaces the
-# connector file of the same name (settings are not merged). Credentials are ${ENV_VAR} references.
+# Example: copy to config/connectors/risk-store.yaml to read the risk domain from an Aerospike lake instead of Delta (Delta is the default;
+# Aerospike only by configuration). It replaces the market-risk pack's risk-store connector (settings are not merged), with the same
+# kinds and layouts: the P&L and scenario-PV vectors are list-of-double bins (layout.<kind>.vectors in the lake file).
+# The lake (the cluster, its namespace, the login, TLS and tables) is modules/banking/examples/lakes/bank-aerospike.yaml: copy it to
+# config/lakes/bank-aerospike.yaml beside this file (docs/guides/DATA_LAKE_GUIDE.md). This file keeps only what the connector reads.
 plugin: aerospike
-description: risk-store read from aerospike (the former application-aerospike.yaml profile)
+description: risk-store read from an Aerospike lake (the market-risk pack's risk domain; Delta stays the default)
 settings:
-  domain: risk
-  hosts: ${DRISHTI_AEROSPIKE_HOSTS:localhost:3000}
-  namespace: ${DRISHTI_AEROSPIKE_NAMESPACE:test}
+  lake: bank-aerospike
+  lake-tables: risk.stress-scenario,risk.stress-result,risk.frtb-sensitivity,risk.pnl-explain,risk.trade-valuation,risk.pnl-vector,risk.scenario-pv,risk.fx-scenario,risk.scenario-set,risk.var-limit,risk.pnl-history
