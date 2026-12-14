@@ -23,8 +23,8 @@ import sys
 import tempfile
 from pathlib import Path
 
-os.environ.setdefault("DRISHTI_BI_REPORT_SERVER_PORT", "18955")
-os.environ.setdefault("DRISHTI_BI_REPORT_CONSOLE_PORT", "17955")
+os.environ.setdefault("DRISHTI_RUPAKA_REPORT_SERVER_PORT", "18955")
+os.environ.setdefault("DRISHTI_RUPAKA_REPORT_CONSOLE_PORT", "17955")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 

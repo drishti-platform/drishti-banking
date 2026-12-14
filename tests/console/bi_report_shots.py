@@ -17,7 +17,7 @@
     python3 drishti-console/tests/bi_report_shots.py <pictures dir> <captures.json>
 
 Ports 18990 (server) and 17990 (console), a scratch directory, the three sample datasets and the three sample reports over a small Delta lake (made with
-tools/packgen/banking/make_data.py --lake, or DRISHTI_BI_DELTA_ROOT). Pictures are desktop (1600 px: the top bar needs it) and the phone (390 px). It builds the tutorial's report
+tools/packgen/banking/make_data.py --lake, or DRISHTI_RUPAKA_DELTA_ROOT). Pictures are desktop (1600 px: the top bar needs it) and the phone (390 px). It builds the tutorial's report
 from scratch with the designer, so the pictures show the real steps."""
 import json
 import sys
@@ -64,7 +64,7 @@ def main(out: Path, captures: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         lake = bi_report_stack.make_lake(tmp / "lake")
-        assert lake, "needs a Delta lake: DRISHTI_BI_DELTA_ROOT, or uv with deltalake"
+        assert lake, "needs a Delta lake: DRISHTI_RUPAKA_DELTA_ROOT, or uv with deltalake"
         stack = bi_report_stack.OwnReportStack(tmp, delta_root=lake).start()
         try:
             with sync_playwright() as p:

@@ -48,8 +48,8 @@ from pack_views import with_source_packs  # noqa: E402  (kind trade's routes are
 CONSOLE = ROOT / "drishti-console"
 # Each pytest-xdist worker collects every test file first, so the first file's setdefault of the ports wins on every worker:
 # without an offset two workers would start (or reuse) one server on the same ports. gw0 keeps the ports, gw1 adds 100, …
-SERVER_PORT = worker_port(int(os.environ.get("DRISHTI_BI_REPORT_SERVER_PORT", 18990)))     # an own stack's ports (OwnReportStack)
-CONSOLE_PORT = worker_port(int(os.environ.get("DRISHTI_BI_REPORT_CONSOLE_PORT", 17990)))
+SERVER_PORT = worker_port(int(os.environ.get("DRISHTI_RUPAKA_REPORT_SERVER_PORT", 18990)))     # an own stack's ports (OwnReportStack)
+CONSOLE_PORT = worker_port(int(os.environ.get("DRISHTI_RUPAKA_REPORT_CONSOLE_PORT", 17990)))
 #: the server and console the tests talk to: set by the stack's start (the lane's common server, or an own stack's ports)
 SERVER = f"http://127.0.0.1:{SERVER_PORT}"
 CONSOLE_URL = f"http://127.0.0.1:{CONSOLE_PORT}"
@@ -63,9 +63,9 @@ TABLE = lane_profile.FIXTURE_TABLE
 
 def make_lake(target: Path, days: int = 3) -> str | None:
     """A small Delta lake (a few thousand rows, never millions) made with ``tools/packgen/banking/make_data.py --lake``, which the cross-pack and the cashflow samples
-    read. ``DRISHTI_BI_DELTA_ROOT`` names one that exists; else it is made with this Python (needs deltalake, pyarrow, pyyaml); None when neither works.
+    read. ``DRISHTI_RUPAKA_DELTA_ROOT`` names one that exists; else it is made with this Python (needs deltalake, pyarrow, pyyaml); None when neither works.
     A lake of its own: the BI tests make it under their own mktemp folder; the docs' screenshots (bi_report_shots.py) still use it."""
-    have = os.environ.get("DRISHTI_BI_DELTA_ROOT")
+    have = os.environ.get("DRISHTI_RUPAKA_DELTA_ROOT")
     if have:
         return have
     py = sys.executable
@@ -212,7 +212,7 @@ class OwnReportStack:
     The data: a Delta lake (``delta_root``) or the fixture lake of JSON lines behind ``risk-store``, ``trading-store`` and ``trade-endur``."""
 
     def __init__(self, tmp: Path, delta_root: str | None = None):
-        self.tmp, self.procs, self.delta_root = tmp, {}, delta_root or os.environ.get("DRISHTI_BI_DELTA_ROOT")
+        self.tmp, self.procs, self.delta_root = tmp, {}, delta_root or os.environ.get("DRISHTI_RUPAKA_DELTA_ROOT")
         self.server_args: list = []                               # extra command-line settings for the server (a test adds its SMTP host here)
 
     def prepare(self, work: Path) -> None:

@@ -19,7 +19,7 @@ each aggregated alone and joined on the counterparty), the Python dataset desk-p
 notebook that joins two extracts in pandas. Each input is asked as the reader (a desk head sees fewer counterparties, an analyst sees the name masked); the
 sample report's sector slicer and donut filter every visual of the one model.
 
-Skipped when Playwright, Chromium, uv (to make the lake; or DRISHTI_BI_DELTA_ROOT), the built server jar or pandas and pyarrow are missing, or a scratch port is in use. Never run
+Skipped when Playwright, Chromium, uv (to make the lake; or DRISHTI_RUPAKA_DELTA_ROOT), the built server jar or pandas and pyarrow are missing, or a scratch port is in use. Never run
 with pytest -n (the ports are fixed)."""
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import os

@@ -18,7 +18,7 @@ its top-10 bar and its drill-through to a page about one counterparty; the same 
 their own that the model lets her read, are not cut by it) and for an analyst (the counterparty name is masked); the "Cashflow ladder" report over legs and cashflows that are arrays inside the
 trade documents, drilled from year to quarter.
 
-Skipped when Playwright, Chromium, uv (to make the lake; or DRISHTI_BI_DELTA_ROOT) or the built server jar is missing, or a scratch port is in use. Never run with pytest -n."""
+Skipped when Playwright, Chromium, uv (to make the lake; or DRISHTI_RUPAKA_DELTA_ROOT) or the built server jar is missing, or a scratch port is in use. Never run with pytest -n."""
 import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewhere (tools/testenv.py)
 import json
 import re
