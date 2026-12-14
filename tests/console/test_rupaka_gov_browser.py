@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Rupaka phase 4 in Chromium, over the real server and console (tests/bi_gov_stack.py: ports 18992 and 17992, security on, a small file lake): an author saves a dataset
+"""Rupaka phase 4 in Chromium, over the real server and console (tests/rupaka_gov_stack.py: ports 18992 and 17992, security on, a small file lake): an author saves a dataset
 twice, compares the saved states side by side and restores one; a steward reviews a proposal with its diff, Check and data preview and approves it; the certified badge
 shows in the catalogue; lineage shows where a dataset comes from and who reads it; a dataset change that would break a published report is refused, a bi-admin forces it and
 the certification falls with a warning; a bundle is exported and imported with a dry run first; a phone gets finger-sized controls; and nothing violates the page policy.
@@ -28,19 +28,19 @@ import pytest
 pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-import bi_gov_stack  # noqa: E402
-from bi_gov_stack import CONSOLE_URL, PASSWORD  # noqa: E402
-from bi_report_helpers import code_text, type_code  # noqa: E402
+import rupaka_gov_stack  # noqa: E402
+from rupaka_gov_stack import CONSOLE_URL, PASSWORD  # noqa: E402
+from rupaka_report_helpers import code_text, type_code  # noqa: E402
 from select_helpers import has_option
 
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    for port in (bi_gov_stack.SERVER_PORT, bi_gov_stack.CONSOLE_PORT):
-        if bi_gov_stack.listening(port):
+    for port in (rupaka_gov_stack.SERVER_PORT, rupaka_gov_stack.CONSOLE_PORT):
+        if rupaka_gov_stack.listening(port):
             pytest.skip(f"port {port} is in use: stop whatever listens there")
     try:
-        s = bi_gov_stack.Stack(tmp_path_factory.mktemp("bigov")).start()
+        s = rupaka_gov_stack.Stack(tmp_path_factory.mktemp("bigov")).start()
     except FileNotFoundError as e:
         pytest.skip(str(e))
     yield s
@@ -155,9 +155,9 @@ def test_a_steward_reviews_with_the_diff_check_and_preview_and_approves(stack, b
     # the author is told through the inbox; bob may not approve his own request (four-eyes)
     ann.goto(CONSOLE_URL + "/inbox")
     expect(ann.locator("body")).to_contain_text("approved model")
-    status, bob_item = bi_gov_stack.call("POST", "/bi/workspaces/rates-desk/items", "bob", ["bi-reviewer"], {"kind": "model", "title": "Bob's model", "body": "rachana: 3\nmodel: bobs\nversion: 1.0.0\ntables:\n  t: { table: bi.positions_model_trade, role: fact }\nmeasures:\n  Rows: { expr: \"count(t)\" }\n"})
+    status, bob_item = rupaka_gov_stack.call("POST", "/bi/workspaces/rates-desk/items", "bob", ["bi-reviewer"], {"kind": "model", "title": "Bob's model", "body": "rachana: 3\nmodel: bobs\nversion: 1.0.0\ntables:\n  t: { table: bi.positions_model_trade, role: fact }\nmeasures:\n  Rows: { expr: \"count(t)\" }\n"})
     assert status == 201
-    bi_gov_stack.call("POST", f"/bi/items/{bob_item['id']}/propose", "bob", ["bi-reviewer"], {})
+    rupaka_gov_stack.call("POST", f"/bi/items/{bob_item['id']}/propose", "bob", ["bi-reviewer"], {})
     bob = sign_in(browser, "bob")
     open_item(bob, bob_item["id"])
     expect(bob.get_by_role("link", name="Decide in Approvals")).to_have_count(0)
@@ -205,10 +205,10 @@ def test_a_model_change_that_breaks_its_contract_needs_a_new_major_version(stack
     ann = sign_in(browser, "ann")
     open_item(ann, stack.ids["model"])
     edit_body(ann, lambda t: re.sub(r"^  Notional:.*\n", "", t, flags=re.M), "drop the Notional measure")
-    status, r = bi_gov_stack.call("POST", f"/bi/items/{stack.ids['model']}/publish", "ann", ["bi-writer"], {"note": "drop Notional"})
+    status, r = rupaka_gov_stack.call("POST", f"/bi/items/{stack.ids['model']}/publish", "ann", ["bi-writer"], {"note": "drop Notional"})
     assert status == 409 and r["code"] == "DRS-9126" and "Notional" in r["detail"], r
     edit_body(ann, lambda t: re.sub(r"^version: .*$", "version: 2.0.0", t, flags=re.M), "a new major")
-    status, r = bi_gov_stack.call("POST", f"/bi/items/{stack.ids['model']}/publish", "ann", ["bi-writer"], {"note": "version 2"})
+    status, r = rupaka_gov_stack.call("POST", f"/bi/items/{stack.ids['model']}/publish", "ann", ["bi-writer"], {"note": "version 2"})
     assert status == 200, r
     clean(ann)
 
@@ -235,7 +235,7 @@ def test_a_bundle_is_exported_and_imported_with_a_dry_run_first(stack, browser, 
     expect(admin.locator("[data-plan] tbody tr")).to_have_count(len(bundle["items"]))
     assert all(a == "unchanged" for a in admin.locator("[data-plan] tbody tr").evaluate_all("rows => rows.map(r => r.dataset.action)"))
     # the content here moves on: the same bundle now conflicts, and overwrite resolves it
-    status, r = bi_gov_stack.call("PUT", f"/bi/items/{stack.ids['report']}", "ann", ["bi-writer"], {"description": "changed after the export", "body": bi_gov_stack.REPORT.replace("Notional by desk", "Notional per desk"), "message": "retitle"})
+    status, r = rupaka_gov_stack.call("PUT", f"/bi/items/{stack.ids['report']}", "ann", ["bi-writer"], {"description": "changed after the export", "body": rupaka_gov_stack.REPORT.replace("Notional by desk", "Notional per desk"), "message": "retitle"})
     assert status == 200, r
     admin.click("[data-dry]")
     expect(admin.locator("[data-plan] tbody tr[data-action=conflict]")).to_have_count(1)

@@ -323,7 +323,7 @@ class BiLiveApiTest {
     void aPerspectiveVisualOverTwoTablesAndAnUnknownAggregateAreRefused() throws Exception {
         String author = as("wes", "live-author");
         // the 2.1 copy keeps its Perspective pivot (config/rupaka has a matrix since 2.3.0, the browser computing nothing)
-        String yaml = Files.readString(Path.of(TestRoots.module(), "src", "test", "resources", "bi", "samples", "reports", "live-trading-desk.report.yaml")).replace("aggregates: { trade.MTM: sum, trade.NOTIONAL: sum }",
+        String yaml = Files.readString(Path.of(TestRoots.module(), "src", "test", "resources", "rupaka", "samples", "reports", "live-trading-desk.report.yaml")).replace("aggregates: { trade.MTM: sum, trade.NOTIONAL: sum }",
                 "aggregates: { trade.MTM: total }");
         JsonNode r = ok(call("POST", "/api/v1/bi/reports/validate", author, json.writeValueAsString(Map.of("yaml", yaml))));
         assertThat(r.path("valid").asBoolean()).isFalse();

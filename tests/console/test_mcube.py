@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """The MR cube in the console, the Pivot's preset mr (config/pivot-presets.yaml, routes/pivot_routes.py, plugins/banking/routes/mcube_routes.py;
-docs/guides/bi/README.md section 29, bi/PIVOT.md › Presets): MCUBE and its forms lead to /pivot?preset=mr, the pivot screen on source var with the MR
+docs/guides/rupaka/README.md section 29, rupaka/PIVOT.md › Presets): MCUBE and its forms lead to /pivot?preset=mr, the pivot screen on source var with the MR
 lens (landing A, tabs B and C; one pivot engine, no second grid), the typed view laid over the landing, /mcube kept as the older address, every MR
 answer the module's API (/m/banking/api/mr/..., tests/test_module_api_proxy.py). The
 parity of the preset with the cube it replaced is test_cube_presets.py; the figures themselves are the server's tests (VarMrCubeApiTest,

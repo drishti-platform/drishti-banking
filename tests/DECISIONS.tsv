@@ -113,8 +113,8 @@ b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/ser
 b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ViewModelSchemaTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
 b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ViewPipelineTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
 b-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/WorkspaceApiTest.java	stays in the framework; names the domain by main code or a guard (P9/P10)
-a-py	drishti-console/tests/test_bi_python_browser.py	tests/console/test_bi_python_browser.py
-a-py	drishti-console/tests/test_bi_wave_c_browser.py	tests/console/test_bi_wave_c_browser.py
+a-py	drishti-console/tests/test_rupaka_python_browser.py	tests/console/test_rupaka_python_browser.py
+a-py	drishti-console/tests/test_rupaka_wave_c_browser.py	tests/console/test_rupaka_wave_c_browser.py
 a-py	drishti-console/tests/test_calc_snippets_stats.py	tests/console/test_calc_snippets_stats.py
 a-py	drishti-console/tests/test_cube_presets.py	tests/console/test_cube_presets.py
 a-py	drishti-console/tests/test_deep_trade_browser.py	tests/console/test_deep_trade_browser.py
@@ -166,10 +166,10 @@ b-py	drishti-console/tests/test_admin_bindings.py	tests/console/test_admin_bindi
 b-py	drishti-console/tests/test_admin_compute.py	tests/console/test_admin_compute.py
 b-py	drishti-console/tests/test_admin_net_stack_browser.py	tests/console/test_admin_net_stack_browser.py
 b-py	drishti-console/tests/test_admin_ready_browser.py	tests/console/test_admin_ready_browser.py
-b-py	drishti-console/tests/test_arrow_bench_bi_browser.py	tests/console/test_arrow_bench_bi_browser.py
-b-py	drishti-console/tests/test_bi_gov_browser.py	tests/console/test_bi_gov_browser.py
-b-py	drishti-console/tests/test_bi_multi_dataset_browser.py	tests/console/test_bi_multi_dataset_browser.py
-b-py	drishti-console/tests/test_bi_runs_browser.py	tests/console/test_bi_runs_browser.py
+b-py	drishti-console/tests/test_arrow_bench_rupaka_browser.py	tests/console/test_arrow_bench_rupaka_browser.py
+b-py	drishti-console/tests/test_rupaka_gov_browser.py	tests/console/test_rupaka_gov_browser.py
+b-py	drishti-console/tests/test_rupaka_multi_dataset_browser.py	tests/console/test_rupaka_multi_dataset_browser.py
+b-py	drishti-console/tests/test_rupaka_runs_browser.py	tests/console/test_rupaka_runs_browser.py
 b-py	drishti-console/tests/test_build_designs_browser.py	tests/console/test_build_designs_browser.py
 b-py	drishti-console/tests/test_busy.py	tests/console/test_busy.py
 b-py	drishti-console/tests/test_busy_browser.py	tests/console/test_busy_browser.py
@@ -254,15 +254,15 @@ b-py	tools/test_entitypath.py	tests/tools/test_entitypath.py
 b-py	tools/test_knowledge_pages.py	tests/tools/test_knowledge_pages.py
 b-py	tools/test_pack_new_source.py	tests/tools/test_pack_new_source.py
 b-py	tools/test_sample_docs.py	tests/tools/test_sample_docs.py
-b-py	drishti-console/tests/bi_data_shots.py	tests/console/bi_data_shots.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_exposure_fixture.py	tests/console/bi_exposure_fixture.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_gov_stack.py	tests/console/bi_gov_stack.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_python_shots.py	tests/console/bi_python_shots.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_report_shots.py	tests/console/bi_report_shots.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_report_stack.py	tests/console/bi_report_stack.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/bi_visuals_shots.py	tests/console/bi_visuals_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_data_shots.py	tests/console/rupaka_data_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_exposure_fixture.py	tests/console/rupaka_exposure_fixture.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_gov_stack.py	tests/console/rupaka_gov_stack.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_python_shots.py	tests/console/rupaka_python_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_report_shots.py	tests/console/rupaka_report_shots.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_report_stack.py	tests/console/rupaka_report_stack.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/rupaka_visuals_shots.py	tests/console/rupaka_visuals_shots.py (the framework keeps a stock-pack stack of the same name)
 b-py	drishti-console/tests/embed_stack.py	tests/console/embed_stack.py (the framework keeps a stock-pack stack of the same name)
-b-py	drishti-console/tests/test_bi_reports_cross_browser.py	tests/console/test_bi_reports_cross_browser.py (the framework keeps a stock-pack stack of the same name)
+b-py	drishti-console/tests/test_rupaka_reports_cross_browser.py	tests/console/test_rupaka_reports_cross_browser.py (the framework keeps a stock-pack stack of the same name)
 b-py	drishti-console/tests/test_embed_controls_browser.py	tests/console/test_embed_controls_browser.py (the framework keeps a stock-pack stack of the same name)
 a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/ControlsApiTest.java	back to the framework side (i10 W2d: asserts a framework mechanism, an in-process Spring test Banking cannot host); Banking keeps tests/it PackSutrasCliTest and BankingPagesHttpTest
 a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/DraftsTest.java	back to the framework side (i10 W2d: asserts a framework mechanism, an in-process Spring test Banking cannot host); Banking keeps tests/it PackSutrasCliTest and BankingPagesHttpTest

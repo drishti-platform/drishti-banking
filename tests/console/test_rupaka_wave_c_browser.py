@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Wave C in Chromium over the real server and console (tests/bi_report_stack.py on ports 18948 and 17948, security on, a small file lake: two business days of 60 trades).
+"""Wave C in Chromium over the real server and console (tests/rupaka_report_stack.py on ports 18948 and 17948, security on, a small file lake: two business days of 60 trades).
 
 * Vega-Lite: a `vega-lite` report visual and a Python visual that returns a Vega-Lite specification are translated and drawn by drishti-chart under the strict policy (no violation, no eval, no
   WebAssembly), with a real canvas and the expression interpreter walking `datum.MTM < 0`.
@@ -34,9 +34,9 @@ pytest.importorskip("pandas")
 pytest.importorskip("pyarrow")
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import clean, sign_in  # noqa: E402
-from bi_report_stack import ROOT  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import clean, sign_in  # noqa: E402
+from rupaka_report_stack import ROOT  # noqa: E402
 from select_helpers import has_option
 
 CHART_REPORT = """rachana: 1
@@ -61,7 +61,7 @@ pages:
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    s = bi_report_stack.ReportStack(tmp_path_factory).start()      # the shipped Python items and reports are the lane's
+    s = rupaka_report_stack.ReportStack(tmp_path_factory).start()      # the shipped Python items and reports are the lane's
     yield s
     s.close()
 
@@ -78,7 +78,7 @@ def browser(stack):
 
 
 def api(page, method, path, body=None):
-    r = page.request.fetch(bi_report_stack.CONSOLE_URL + "/bi/api" + path, method=method, data=json.dumps(body) if body is not None else None, headers={"Content-Type": "application/json"})
+    r = page.request.fetch(rupaka_report_stack.CONSOLE_URL + "/bi/api" + path, method=method, data=json.dumps(body) if body is not None else None, headers={"Content-Type": "application/json"})
     return r.status, (r.json() if r.body() else {})
 
 
@@ -94,7 +94,7 @@ INK = """(sel) => { const c = document.querySelector(sel); if (!c) return -1; co
 
 def test_vega_lite_is_translated_and_drawn_by_drishti_chart_under_the_strict_policy(stack, browser):
     page = sign_in(browser, "wes", "/bi/catalogue")
-    resp = page.goto(bi_report_stack.CONSOLE_URL + "/bi/r/file:report:python-desk-risk/vega")
+    resp = page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/r/file:report:python-desk-risk/vega")
     csp = resp.headers["content-security-policy"]
     assert "unsafe-eval" not in csp and "wasm-unsafe-eval" not in csp and "unsafe-inline" not in csp
     page.wait_for_selector('[data-visual="mtm-by-desk"] [data-chart-from="vega-lite"][data-ready="1"] drishti-chart canvas', timeout=60000)
@@ -107,7 +107,7 @@ def test_vega_lite_is_translated_and_drawn_by_drishti_chart_under_the_strict_pol
     quiet(page)
     assert page.errors == []
     # the same report, a Python visual that returns a specification
-    page.goto(bi_report_stack.CONSOLE_URL + "/bi/r/file:report:python-desk-risk/risk")
+    page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/r/file:report:python-desk-risk/risk")
     page.wait_for_selector('[data-visual="strip"] [data-chart-from="vega-lite"][data-ready="1"] drishti-chart canvas', timeout=90000)
     assert page.evaluate(INK, '[data-visual="strip"] drishti-chart canvas') > 1000
     assert "Python" in page.locator('[data-visual="strip"] .bi-py-foot').inner_text() and "pnl-vega" in page.locator('[data-visual="strip"] .bi-py-foot').inner_text()
@@ -131,7 +131,7 @@ def test_a_specification_that_loads_a_url_is_not_drawn(stack, browser):
 # ---- boards ----------------------------------------------------------------------------------------------------------------------------
 def test_a_board_of_python_tiles_runs_them_for_the_person_looking(stack, browser):
     page = sign_in(browser, "wes", "/bi/catalogue")
-    page.goto(bi_report_stack.CONSOLE_URL + "/bi/r/file:report:python-wall")
+    page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/r/file:report:python-wall")
     page.wait_for_function("() => document.querySelectorAll('[data-tile] .bi-py-foot').length === 3", timeout=120000)
     assert page.locator('[data-tile="vol"] .bi-py-chart').count() == 1 and page.locator('[data-tile="hist"] .bi-py-chart').count() == 1
     page.wait_for_selector('[data-tile="strip"] [data-chart-from="vega-lite"][data-ready="1"] canvas', timeout=30000)   # drawn after the footer shows: wait for its ready mark
@@ -155,7 +155,7 @@ STYLES = """async () => {
 
 # ---- the Notebook ---------------------------------------------------------------------------------------------------------------------------
 def open_extract(page):
-    page.goto(bi_report_stack.CONSOLE_URL + "/bi/notebook")
+    page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/notebook")
     page.wait_for_function(has_option("[data-dataset]", ">1"), timeout=30000)
     page.select_option("[data-dataset]", "mq:test-trades-basic@1")
     page.wait_for_selector("[data-fields] input[name=f]", timeout=30000)
@@ -172,7 +172,7 @@ def test_a_sql_cell_runs_on_the_server_and_nothing_loads_webassembly(stack, brow
     page = sign_in(browser, "wes", "/bi/catalogue")
     wasm = []
     page.on("request", lambda r: wasm.append(r.url) if r.url.endswith(".wasm") or "pyodide" in r.url or "duckdb" in r.url else None)
-    resp = page.goto(bi_report_stack.CONSOLE_URL + "/bi/notebook")
+    resp = page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/notebook")
     csp = resp.headers["content-security-policy"]
     assert "unsafe-eval" not in csp and "unsafe-inline" not in csp and "wasm" not in csp
     open_extract(page)

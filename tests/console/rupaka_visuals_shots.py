@@ -12,11 +12,11 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Makes the pictures and the captured output of the wave 3 BI chapter (docs/guides/bi/README.md chapter 23, bi/README.md, bi/README.md) from the real stack (not a test: run it by hand).
+"""Makes the pictures and the captured output of the wave 3 BI chapter (docs/guides/rupaka/README.md chapter 23, rupaka/README.md, rupaka/README.md) from the real stack (not a test: run it by hand).
 
-    python3 drishti-console/tests/bi_visuals_shots.py <pictures dir> <captures.json>
+    python3 drishti-console/tests/rupaka_visuals_shots.py <pictures dir> <captures.json>
 
-Ports 18954 (server) and 17954 (console) and the stack and the demo report of tests/test_bi_new_visuals_browser.py: a map, a funnel, a histogram, a box plot and a bubble
+Ports 18954 (server) and 17954 (console) and the stack and the demo report of tests/test_rupaka_new_visuals_browser.py: a map, a funnel, a histogram, a box plot and a bubble
 over two days of 60 trades, a matrix and a table with true totals, a dataset with a daily refresh."""
 import json
 import os
@@ -29,10 +29,10 @@ os.environ.setdefault("DRISHTI_RUPAKA_REPORT_CONSOLE_PORT", "17954")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import open_report, settled, sign_in  # noqa: E402
-from bi_report_stack import CONSOLE_URL, api  # noqa: E402
-from test_bi_new_visuals_browser import DATASET, DATASET_YAML, REPORT, REPORT_YAML, Stack  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import open_report, settled, sign_in  # noqa: E402
+from rupaka_report_stack import CONSOLE_URL, api  # noqa: E402
+from test_rupaka_new_visuals_browser import DATASET, DATASET_YAML, REPORT, REPORT_YAML, Stack  # noqa: E402
 from select_helpers import has_option
 
 

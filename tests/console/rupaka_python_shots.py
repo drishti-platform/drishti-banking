@@ -12,11 +12,11 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Makes the pictures of the Python in BI chapter (docs/guides/bi/README.md chapter 24, bi/NOTEBOOK_AND_PYTHON.md) from the real stack (not a test: run it by hand).
+"""Makes the pictures of the Python in BI chapter (docs/guides/rupaka/README.md chapter 24, rupaka/NOTEBOOK_AND_PYTHON.md) from the real stack (not a test: run it by hand).
 
-    python3 drishti-console/tests/bi_python_shots.py <pictures dir>
+    python3 drishti-console/tests/rupaka_python_shots.py <pictures dir>
 
-Ports 18955 (server) and 17955 (console) and the stack of tests/test_bi_python_browser.py: the sample report "Desk P&L risk (Python)" run on the server, run in the browser
+Ports 18955 (server) and 17955 (console) and the stack of tests/test_rupaka_python_browser.py: the sample report "Desk P&L risk (Python)" run on the server, run in the browser
 (needs Pyodide: python tools/drishti.py calc install), and an item page with its Check."""
 import os
 import sys
@@ -28,9 +28,9 @@ os.environ.setdefault("DRISHTI_RUPAKA_REPORT_CONSOLE_PORT", "17955")
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
-from bi_report_helpers import open_report, sign_in  # noqa: E402
-from bi_report_stack import CONSOLE_URL  # noqa: E402
-from test_bi_python_browser import PYODIDE, Stack, settled  # noqa: E402
+from rupaka_report_helpers import open_report, sign_in  # noqa: E402
+from rupaka_report_stack import CONSOLE_URL  # noqa: E402
+from test_rupaka_python_browser import PYODIDE, Stack, settled  # noqa: E402
 
 
 def main(out: Path) -> None:

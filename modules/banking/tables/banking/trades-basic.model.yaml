@@ -27,6 +27,6 @@ measures:
   MTM:                   { expr: sum(trade.MTM), format: signed0, description: "Mark-to-market in USD, signed." }
   Trades:                { expr: count(trade), description: Number of trades. }
   Average MTM per trade: { expr: "measure('MTM') / measure('Trades')", format: signed0, description: MTM divided by the number of trades (a measure built from measures). }
-  Desk P&L volatility:   { python: desk-pnl-volatility, inputs: [trade.PNL_1D], by: [trade.DESK], description: "Standard deviation of the one-day P&L per desk, computed in Python. Shown by a python visual (docs/guides/bi/README.md); a query cannot use it." }
+  Desk P&L volatility:   { python: desk-pnl-volatility, inputs: [trade.PNL_1D], by: [trade.DESK], description: "Standard deviation of the one-day P&L per desk, computed in Python. Shown by a python visual (docs/guides/rupaka/README.md); a query cannot use it." }
 hierarchies:
   Desk and book: [trade.DESK, trade.PORTFOLIO]

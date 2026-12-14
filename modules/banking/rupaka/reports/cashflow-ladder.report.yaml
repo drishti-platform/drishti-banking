@@ -15,7 +15,7 @@
 # SAMPLE REPORT 3 of 3: "Cashflow ladder". Deep trades: each trade document holds a list of legs and a payment schedule, and the dataset trading-cashflows
 # makes both of them tables (`each: legs`, `each: schedule`). This report lays the scheduled cashflows out by pay date (click a column's drill button to go
 # from year to quarter to month to day) and shows the legs as a matrix.
-# Tutorial: docs/guides/bi/README.md. Reference: docs/guides/bi/README.md.
+# Tutorial: docs/guides/rupaka/README.md. Reference: docs/guides/rupaka/README.md.
 # EDITED AFTER CONVERSION (2.3.0, Wave B): trades a dimension, the relationships active (many-to-one), the payments table and the USD
 # equivalent measures; ConvertedSamplesTest leaves a file with this line to its author.
 

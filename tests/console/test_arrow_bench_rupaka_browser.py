@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """The BI measurements of "Arrow where it pays" (2.9.7, docs/guides/DATA_GUIDE.md › Data formats: JSON Lines is the standard, section 6), over the real server and console
-(tests/bi_report_stack.py on scratch ports, a scratch folder): a lake of DRISHTI_ARROW_BENCH_ROWS trades a day (default 50,000), and two
+(tests/rupaka_report_stack.py on scratch ports, a scratch folder): a lake of DRISHTI_ARROW_BENCH_ROWS trades a day (default 50,000), and two
 reports of one table visual each: the trade-level grid at the 5,000 rows an answer in JSON holds by default, and the same at 50,000 (the
 server started with json-max-rows raised so JSON can carry it, for the comparison). For each: payload bytes raw and gzip, the browser's parse
 time (Arrow JS and drishti_table.js added to the page for the measurement: the report page does not load them, as Arrow did not pay
@@ -32,9 +32,9 @@ pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install
 from playwright.sync_api import sync_playwright  # noqa: E402
 
 import arrow_bench  # noqa: E402
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import sign_in  # noqa: E402
-from bi_report_stack import CONSOLE_URL  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import sign_in  # noqa: E402
+from rupaka_report_stack import CONSOLE_URL  # noqa: E402
 
 ROWS = int(os.environ.get("DRISHTI_ARROW_BENCH_ROWS", "50000"))
 GRID = """rachana: 2
@@ -81,7 +81,7 @@ def realistic_lake(root, rows=ROWS, day="2026-10-08"):
     (root / "trade" / day / "trade.jsonl").write_text("")
 
 
-class BenchStack(bi_report_stack.OwnReportStack):
+class BenchStack(rupaka_report_stack.OwnReportStack):
     def prepare(self, work):
         for n in SIZES:
             (work / "config" / "rupaka" / "reports" / f"arrow-bench-{n}.report.yaml").write_text(GRID.format(n=n, limit=n + 1))
@@ -89,11 +89,11 @@ class BenchStack(bi_report_stack.OwnReportStack):
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    for port in (bi_report_stack.SERVER_PORT, bi_report_stack.CONSOLE_PORT):
-        if bi_report_stack.listening(port):
+    for port in (rupaka_report_stack.SERVER_PORT, rupaka_report_stack.CONSOLE_PORT):
+        if rupaka_report_stack.listening(port):
             pytest.skip(f"port {port} is in use: stop whatever listens there")
-    orig = bi_report_stack.write_lake
-    bi_report_stack.write_lake = lambda root: realistic_lake(root)
+    orig = rupaka_report_stack.write_lake
+    rupaka_report_stack.write_lake = lambda root: realistic_lake(root)
     s = BenchStack(tmp_path_factory.mktemp("arrowbench"), delta_root="")
     s.server_args = ["--drishti.analytics.query.json-max-rows=100000"]
     try:
@@ -101,7 +101,7 @@ def stack(tmp_path_factory):
     except FileNotFoundError as e:
         pytest.skip(str(e))
     finally:
-        bi_report_stack.write_lake = orig
+        rupaka_report_stack.write_lake = orig
     yield s
     s.close()
 

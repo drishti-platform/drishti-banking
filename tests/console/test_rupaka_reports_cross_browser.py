@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Rupaka phase 3 in Chromium over the cross-pack samples (tests/bi_report_stack.py: ports 18990 and 17990, security on, a small Delta lake made by
+"""Rupaka phase 3 in Chromium over the cross-pack samples (tests/rupaka_report_stack.py: ports 18990 and 17990, security on, a small Delta lake made by
 tools/packgen/banking/make_data.py: trades, counterparties, desks, books and netting sets across three packs): the "Counterparty risk" report with its slicers,
 its top-10 bar and its drill-through to a page about one counterparty; the same report for a desk head (her row rule shows only her desk's trades; the netting sets, a fact of
 their own that the model lets her read, are not cut by it) and for an analyst (the counterparty name is masked); the "Cashflow ladder" report over legs and cashflows that are arrays inside the
@@ -30,9 +30,9 @@ import pytest
 pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
-import bi_report_stack  # noqa: E402
-from bi_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
-from bi_report_stack import api  # noqa: E402
+import rupaka_report_stack  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
+from rupaka_report_stack import api  # noqa: E402
 
 COUNTERPARTY = "file:report:counterparty-risk"
 LADDER = "file:report:cashflow-ladder"
@@ -40,7 +40,7 @@ LADDER = "file:report:cashflow-ladder"
 
 @pytest.fixture(scope="module")
 def stack(tmp_path_factory):
-    s = bi_report_stack.ReportStack(tmp_path_factory).start()
+    s = rupaka_report_stack.ReportStack(tmp_path_factory).start()
     yield s
     s.close()
 
@@ -58,7 +58,7 @@ def browser(stack):
 
 def engine(user, roles, body, dataset="trading-risk"):
     """The engine's answer as ``user``: the 2.1 query body asked as one model query on the sample's model (2.2)."""
-    from bi_samples import as_mq
+    from rupaka_samples import as_mq
     s, r = api("POST", "/bi/mq", user, roles, as_mq(f"{dataset}@1", body))
     assert s == 200, r
     return r

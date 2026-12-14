@@ -29,9 +29,9 @@ CONSOLE = FW / "drishti-console"
 def _bi_frame() -> Path:
     """The BI frame script: the rupaka console part's (APP_TEST_RUPAKA), else where the console had it."""
     try:
-        return rupaka_asset("drishti_bi-frame.js")
+        return rupaka_asset("drishti_rupaka-frame.js")
     except BaseException:                                    # pytest's Skipped (no rupaka part found) or a missing file: the old place, and the test says it is not there
-        return CONSOLE / "web" / "static" / "js" / "drishti_bi-frame.js"
+        return CONSOLE / "web" / "static" / "js" / "drishti_rupaka-frame.js"
 
 
 JS = APP / "console-plugin" / "banking" / "static" / "js"

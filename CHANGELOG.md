@@ -7,6 +7,8 @@
 
 ## Unreleased (i11)
 
+- **Test helpers and tests are `rupaka_*` (A1 S6).** The console test stack files `tests/console/bi_*.py` and `test_bi_*.py` are `rupaka_*` and `test_rupaka_*`; the sample report resource is under `src/test/resources/rupaka/`.
+
 - **`BiLiveApiTest` reads the module's folders as A1 S5 left them.** Its tables come from `modules/banking/tables/banking` and its reports from `modules/banking/rupaka/reports` (it read `modules/banking/rupaka/tables`, which no longer exists).
 
 - **Test fixes after the A1 S5 and BLAS-seam moves.** The two official-BI tests copy the module's tables from `tables/banking/` and its reports from `rupaka/<kind>/` (they looked in the old `bi/` folder, which threw in a static initialiser and failed every test of the Exposure and VaR API classes); the module-reach list treats `com.ash.drishtiplatform.math.` (the kernel's drishti-math library, which every module is given) like tools, rachana and lake: not a kernel internal.

@@ -38,7 +38,7 @@ import framework  # noqa: E402 - tools/framework.py (conftest.py put it on the p
 APP = Path(__file__).resolve().parents[2]                                  # this repository
 ROOT = framework.root()                                                   # the framework: console, lane profile, fixtures
 sys.path.append(str(ROOT / "tools"))      # lane_profile
-from bi_stack import FORBIDDEN, call, listening, wait, wait_ready  # noqa: F401  (call is re-created below for this stack's port)
+from rupaka_stack import FORBIDDEN, call, listening, wait, wait_ready  # noqa: F401  (call is re-created below for this stack's port)
 import lane_profile  # noqa: E402 - tools/: the lane's one configuration
 from lane_profile import BOOKS, DESKS, trade, valuation, write_lake  # noqa: E402,F401 - the fixtures' data, one definition
 from java_launch import java_cmd, server_jars
@@ -64,7 +64,7 @@ TABLE = lane_profile.FIXTURE_TABLE
 def make_lake(target: Path, days: int = 3) -> str | None:
     """A small Delta lake (a few thousand rows, never millions) made with ``tools/packgen/banking/make_data.py --lake``, which the cross-pack and the cashflow samples
     read. ``DRISHTI_RUPAKA_DELTA_ROOT`` names one that exists; else it is made with this Python (needs deltalake, pyarrow, pyyaml); None when neither works.
-    A lake of its own: the BI tests make it under their own mktemp folder; the docs' screenshots (bi_report_shots.py) still use it."""
+    A lake of its own: the BI tests make it under their own mktemp folder; the docs' screenshots (rupaka_report_shots.py) still use it."""
     have = os.environ.get("DRISHTI_RUPAKA_DELTA_ROOT")
     if have:
         return have
@@ -84,8 +84,8 @@ def make_lake(target: Path, days: int = 3) -> str | None:
                               capture_output=True, text=True, timeout=600, cwd=ROOT)
     if done.returncode != 0 or not (target / "trading").exists():
         return None
-    # the published official exposure the BI samples read since 2.9.0 (the lake has netting sets but no exposure paths): tests/bi_exposure_fixture.py
-    pub = subprocess.run([py, str(APP / "tests" / "console" / "bi_exposure_fixture.py"), str(target)],
+    # the published official exposure the BI samples read since 2.9.0 (the lake has netting sets but no exposure paths): tests/rupaka_exposure_fixture.py
+    pub = subprocess.run([py, str(APP / "tests" / "console" / "rupaka_exposure_fixture.py"), str(target)],
                          capture_output=True, text=True, timeout=300, cwd=ROOT)
     return str(target) if pub.returncode == 0 else None
 
@@ -235,14 +235,14 @@ class OwnReportStack:
         if not jars or not Path(java).exists():
             raise FileNotFoundError("needs the built server: ./mvnw -o -q package -DskipTests -pl :drishti-app -am")
         work = self.tmp / "server"
-        from bi_samples import copy_samples, shipped
+        from rupaka_samples import copy_samples, shipped
         (work / "config" / "rupaka" / "datasets").mkdir(parents=True)
         copy_samples(work / "config" / "rupaka", ["trades-basic"] if not self.delta_root else ["trades-basic", "trading-risk", "trading-cashflows"])   # each model and its datasets
         reports = work / "config" / "rupaka" / "reports"
         reports.mkdir(parents=True)
         for name in ["trades-overview"] if not self.delta_root else ["trades-overview", "counterparty-risk", "cashflow-ladder"]:
             shutil.copy(shipped("reports", f"{name}.report.yaml"), reports)
-        shutil.copytree(ROOT / "kernel" / "drishti-server" / "src" / "test" / "resources" / "bi" / "samples" / "themes", work / "config" / "rupaka" / "themes")          # the shipped themes (2.4.0): Corporate and Print
+        shutil.copytree(ROOT / "kernel" / "drishti-server" / "src" / "test" / "resources" / "rupaka" / "samples" / "themes", work / "config" / "rupaka" / "themes")          # the shipped themes (2.4.0): Corporate and Print
         self.prepare(work)
         env = clean_env(DRISHTI_SECURITY_ENABLED="true", DRISHTI_TOKEN_SECRET=SECRET,
                    DRISHTI_ITEMS_DIR=str(work / "config" / "rupaka"), DRISHTI_DATA_DIR=str(work / "data"),

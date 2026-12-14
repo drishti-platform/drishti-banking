@@ -12,7 +12,7 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Pictures of the pivot tutorial, Part C, the MR cube on the pivot engine (docs/guides/bi/README.md), written to
+"""Pictures of the pivot tutorial, Part C, the MR cube on the pivot engine (docs/guides/rupaka/README.md), written to
 docs/tutorials/img/t38/, in the light theme. Run it on its own: it builds the VaR pictures' scratch lake from the committed test data
 (2026-09-30) and starts its own scratch server and console (tools/docs/shots/_var.py):
 

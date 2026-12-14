@@ -20,7 +20,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The market-risk cube's settings, {@code drishti.cube.mr} (bi/README.md#29-the-mr-cube-preset section 9; engine {@code mr-cube}, ADMIN_GUIDE.md: needs
+ * The market-risk cube's settings, {@code drishti.cube.mr} (rupaka/README.md#29-the-mr-cube-preset section 9; engine {@code mr-cube}, ADMIN_GUIDE.md: needs
  * {@code var} and {@code pivot}, uses {@code sensitivities} and {@code frtb-sa}). The cube is the pivot engine's VaR source with its MR
  * lens: the switch is {@code drishti.engines.mr-cube.enabled} ({@code config/engines/mr-cube.yaml}); the pivot engine's budget, busy
  * protection and partial-state cache ({@code drishti.pivot.*}) apply to it as to every source.
