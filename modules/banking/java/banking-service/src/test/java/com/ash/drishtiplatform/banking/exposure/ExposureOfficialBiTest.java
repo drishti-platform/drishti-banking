@@ -53,8 +53,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.packs.enabled=core,market_data,trading,market-risk,counterparty-risk",
         "drishti.sources.plugins.demo.enabled=false", "drishti.var.official.enabled=false", "drishti.var.official.on-start=false",
         "drishti.ccr.exposure.official.enabled=false", "drishti.ccr.exposure.official.on-start=false",
-        "drishti.bi.dir=${drishti.test.dir}/exposure-bi-folder", "drishti.tables.root=${drishti.test.dir}/exposure-bi-folder/tables", "drishti.bi.folder-refresh=1s",
-        "drishti.bi.query.store-dir=${drishti.test.dir}/exposure-bi-store/${random.uuid}",
+        "drishti.items.dir=${drishti.test.dir}/exposure-bi-folder", "drishti.tables.root=${drishti.test.dir}/exposure-bi-folder/tables", "drishti.items.folder-refresh=1s",
+        "drishti.analytics.query.store-dir=${drishti.test.dir}/exposure-bi-store/${random.uuid}",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/exposure-bi-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
 @Import(PinnedBusinessDate.class)

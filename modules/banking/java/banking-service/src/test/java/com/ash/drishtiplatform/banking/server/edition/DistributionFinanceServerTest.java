@@ -44,7 +44,7 @@ import org.springframework.test.web.servlet.MvcResult;
 // beans (FRTB's folder is banking's own, which the boot gives only a module in the set) are then not built, as BankingModuleOffTest proves
 @SpringBootTest(properties = {"drishti.distribution=finance", "drishti.modules.banking.enabled=false", "drishti.distributions-dir=${drishti.framework.distributions}", "drishti.packs.dir=../../../../config/packs",
         "drishti.packs.enabled=default", "drishti.rachana.hot-reload=false", "drishti.sources.plugins.demo.enabled=false",
-        "drishti.bi.dir=../../../../config/bi", "drishti.tables.root=../../../../config/tables", "drishti.bi.query.store-dir=${drishti.test.dir}/finance-bi-store/${random.uuid}",
+        "drishti.items.dir=../../../../config/bi", "drishti.tables.root=../../../../config/tables", "drishti.analytics.query.store-dir=${drishti.test.dir}/finance-bi-store/${random.uuid}",
         "drishti.identity.database-url=jdbc:sqlite:${drishti.test.dir}/finance-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
 class DistributionFinanceServerTest {
