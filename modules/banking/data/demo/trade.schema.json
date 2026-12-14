@@ -1,0 +1,390 @@
+{
+ "schema_format": 1,
+ "schema": "banking-demo-trade",
+ "copyright": "Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL: see the LICENSE file in the root of this repository.",
+ "description": "Banking's demo trades in the common UPPER_SNAKE trade shape of the trading pack's trade contract (TRD), booking system ENDUR: the header fields of a trade. data/demo/rows.py adds the nested LEGS and EVENTS, the option fields and the strategy fields, and files the rows by business day.",
+ "consts": {
+  "PRODUCTS": [
+   [
+    "ComSwap",
+    "ENGY-SWAP"
+   ],
+   [
+    "ComSwap",
+    "ENGY-B-SWAP"
+   ],
+   [
+    "ComFut",
+    "ENGY-EXCH-FUT"
+   ],
+   [
+    "Cash",
+    "CASH"
+   ],
+   [
+    "CallNot",
+    "NOSTRO"
+   ],
+   [
+    "Commodity",
+    "NGX-COMM-PHYS"
+   ]
+  ],
+  "CPS": [
+   [
+    "CP-HARBORPT",
+    "UEN0100259",
+    "US"
+   ],
+   [
+    "CP-LUMEN",
+    "UEN0100333",
+    "CH"
+   ],
+   [
+    "CP-CASCADIA",
+    "UEN0100148",
+    "CA"
+   ],
+   [
+    "CP-SOLARIS",
+    "UEN0100555",
+    "BR"
+   ],
+   [
+    "CP-VERDANT",
+    "UEN0100666",
+    "GB"
+   ],
+   [
+    "CP-HALCYON",
+    "UEN0100222",
+    "DE"
+   ],
+   [
+    "CP-BRAMBLE",
+    "UEN0100111",
+    "US"
+   ],
+   [
+    "CP-RHEINTAL",
+    "UEN0100518",
+    "DE"
+   ]
+  ],
+  "TRADERS": [
+   [
+    "TRDR-FROSSI",
+    "F.",
+    "Rossi"
+   ],
+   [
+    "TRDR-TBRENNAN",
+    "T.",
+    "Brennan"
+   ]
+  ],
+  "BOOKS": [
+   "BOOK-COMM-1",
+   "BOOK-COMM-2",
+   "BOOK-COMM-3"
+  ],
+  "CCYS": [
+   "USD",
+   "USD",
+   "USD",
+   "EUR",
+   "GBP"
+  ],
+  "STATUSES": [
+   "NEW",
+   "VALIDATED",
+   "VALIDATED",
+   "VALIDATED",
+   "AMENDED",
+   "MATURED"
+  ]
+ },
+ "kinds": {
+  "trade": {
+   "table": "trade",
+   "key": "TRADE_ID",
+   "daily": true,
+   "rows_per_day": 1000,
+   "vars": [
+    {
+     "name": "p",
+     "type": "int",
+     "gen": "randrange(len(PRODUCTS))"
+    },
+    {
+     "name": "cp",
+     "type": "int",
+     "gen": "randrange(len(CPS))"
+    },
+    {
+     "name": "tr",
+     "type": "int",
+     "gen": "randrange(len(TRADERS))"
+    },
+    {
+     "name": "ccy",
+     "type": "str",
+     "gen": "choice(CCYS)"
+    },
+    {
+     "name": "status",
+     "type": "str",
+     "gen": "choice(STATUSES)"
+    },
+    {
+     "name": "book",
+     "type": "int",
+     "gen": "randrange(len(BOOKS))"
+    },
+    {
+     "name": "qty",
+     "type": "float",
+     "gen": "round(10 ** uniform(2, 5), 1)"
+    },
+    {
+     "name": "px",
+     "type": "float",
+     "gen": "round(uniform(20, 3000), 4)"
+    },
+    {
+     "name": "trade_date",
+     "type": "date",
+     "gen": "add_days(day, -randrange(0, 720))"
+    },
+    {
+     "name": "tenor",
+     "type": "int",
+     "gen": "choice([30, 90, 180, 365, 730, 1095, 1825])"
+    },
+    {
+     "name": "ext",
+     "type": "bool",
+     "gen": "randrange(10) < 7"
+    }
+   ],
+   "columns": [
+    {
+     "name": "SOURCE_SYSTEM",
+     "type": "str",
+     "gen": "'ENDUR'"
+    },
+    {
+     "name": "SOURCE_UPDATE_TIME",
+     "type": "str",
+     "gen": "f'{add_days(trade_date, 1)}T18:30:00Z' if status == 'AMENDED' else ''"
+    },
+    {
+     "name": "UPDATED_BY",
+     "type": "str",
+     "gen": "TRADERS[tr][0] if status == 'AMENDED' else ''"
+    },
+    {
+     "name": "TRADE_DATE",
+     "type": "date",
+     "gen": "trade_date"
+    },
+    {
+     "name": "INPUT_DATE",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "TRADE_ID",
+     "type": "str",
+     "gen": "f'{8000000 + i}'"
+    },
+    {
+     "name": "TRADE_STATUS",
+     "type": "str",
+     "gen": "status"
+    },
+    {
+     "name": "TRADE_ACTION",
+     "type": "str",
+     "gen": "'AMEND' if status == 'AMENDED' else ''"
+    },
+    {
+     "name": "TRADE_VERSION",
+     "type": "str",
+     "gen": "'2' if status == 'AMENDED' else '1'"
+    },
+    {
+     "name": "TRANSACTION_ID",
+     "type": "str",
+     "gen": "f'{800000000 + i}'"
+    },
+    {
+     "name": "PACKAGE_ID",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "QUANTITY",
+     "type": "float",
+     "gen": "qty"
+    },
+    {
+     "name": "PRICE",
+     "type": "float",
+     "gen": "px"
+    },
+    {
+     "name": "BUY_SELL_CODE",
+     "type": "str",
+     "gen": "'B' if randrange(2) == 0 else 'S'"
+    },
+    {
+     "name": "PRODUCT_TYPE",
+     "type": "str",
+     "gen": "PRODUCTS[p][0]"
+    },
+    {
+     "name": "PRODUCT_SUB_TYPE",
+     "type": "str",
+     "gen": "PRODUCTS[p][1]"
+    },
+    {
+     "name": "PRODUCT_GROUP",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "PRODUCT_SUB_GROUP",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "COUNTERPARTY",
+     "type": "str",
+     "gen": "CPS[cp][0]"
+    },
+    {
+     "name": "COUNTERPARTY_UEN",
+     "type": "str",
+     "gen": "CPS[cp][1]"
+    },
+    {
+     "name": "COUNTERPARTY_COUNTRY_OF_RISK",
+     "type": "str",
+     "gen": "CPS[cp][2]"
+    },
+    {
+     "name": "ORIGINAL_COUNTERPARTY",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "ORIGINAL_COUNTERPARTY_UEN",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "INTERNAL_EXTERNAL_CODE",
+     "type": "str",
+     "gen": "'External' if ext else 'Portfolio'"
+    },
+    {
+     "name": "TRANSIT",
+     "type": "str",
+     "gen": "'00107'"
+    },
+    {
+     "name": "LEGAL_ENTITY",
+     "type": "str",
+     "gen": "'LE-NY'"
+    },
+    {
+     "name": "PORTFOLIO",
+     "type": "str",
+     "gen": "BOOKS[book]"
+    },
+    {
+     "name": "TRADER_ID",
+     "type": "str",
+     "gen": "TRADERS[tr][0]"
+    },
+    {
+     "name": "TRADER_FIRST_NAME",
+     "type": "str",
+     "gen": "TRADERS[tr][1]"
+    },
+    {
+     "name": "TRADER_LAST_NAME",
+     "type": "str",
+     "gen": "TRADERS[tr][2]"
+    },
+    {
+     "name": "START_DATE",
+     "type": "date",
+     "gen": "add_days(trade_date, 2)"
+    },
+    {
+     "name": "MATURITY_DATE",
+     "type": "date",
+     "gen": "add_days(trade_date, 2 + tenor)"
+    },
+    {
+     "name": "REGISTRY_DELIVERY_DATE",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "CURRENCY",
+     "type": "str",
+     "gen": "ccy"
+    },
+    {
+     "name": "DELIVERY_VERSUS_PAYMENT",
+     "type": "str",
+     "gen": "'YES' if randrange(3) == 0 else 'NO'"
+    },
+    {
+     "name": "INTERNAL_TRADING_STRATEGY",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "NY_CURVE_FLAG",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "VAULT_LOCATION_ALLOCATION",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "PRECIOUS_METAL_FLAG",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "TT_GROUP",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "TT_BOOK",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "LEASE_PERPETUITY_FLAG",
+     "type": "str",
+     "gen": "''"
+    },
+    {
+     "name": "SETTLEMENT_DATE",
+     "type": "str",
+     "gen": "''"
+    }
+   ]
+  }
+ }
+}

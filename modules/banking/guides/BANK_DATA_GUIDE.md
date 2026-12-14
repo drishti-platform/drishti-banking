@@ -908,13 +908,14 @@ BI answer the same whatever the storage. Every other dataset stays in Delta.
 | **samples** | none: the `demo` source serves them | the packs' samples (765 trades, 2,571 documents in the five banking packs), today only, ticking | a first look with no store, writing a pack |
 | **the demo lakes** | `drishti.py lake demo` | 15,000 trades a day and every other dataset, sixty business days | demos, QA, the tutorials |
 | **a store of your choice, small** | `drishti.py data load --store <store>` | the samples as ten business days ending 2026-09-30 | trying PostgreSQL, DuckDB, … with the same data |
-| **large** | `drishti.py data load --store <store> … --trades 1000000 --days 3`, or `tools/samplegen/bulk_trades.py` | a million trades a day for 3 days | scale tests, performance measurements |
+| **large** | `tools/samplegen/bulk_trades.py` (up to a million trades a day, one source system) | a million trades a day for 3 days | scale tests, performance measurements |
 
-`--trades N` (`drishti.py data load`) adds a book of N trades a day for `--days D` business days (default 3). The book's first trades
-are the samples; the rest are clones of them, numbered from a higher range of each system's ids (`MX-30000000` …, `CLY-4000000` …),
-keeping their template's product, portfolio, counterparty and legal entity (so every link opens) and scaling the amounts
-(`NOTIONAL`, `QUANTITY`, `AMOUNT` at every level) by a factor between 0.2 and 5. Every size is reproducible: the same command writes
-the same data. On a laptop keep books to about 10,000 trades; a million trades a day is for a server.
+`--trades N` (`drishti.py data load`) adds a book of N trades for `--days D` business days (default 10), written by the module's own
+generator, `modules/banking/data/demo/rows.py` (it ships in the Banking module, so a Banking-only install has it; with no module that brings a
+generator `--trades` is refused in words). The book is N ENDUR trades in the trade contract's UPPER_SNAKE shape (TRD: header, LEGS with cash
+flows, EVENTS), each with a product, portfolio, trader, counterparty and legal entity of the samples' (so every link opens). A day lists the
+trades booked by then, a trade has the same id on every day, and the same command writes the same data. The book is at most 10,000 trades
+unless `DRISHTI_DEMO_MAX_TRADES` names a higher limit; a million trades a day is for `tools/samplegen/bulk_trades.py` on a server.
 
 ### 9.4 Delta Lake
 
@@ -922,14 +923,15 @@ The demo lakes above are the normal way. `data load --store delta` writes the sa
 
 ```bash
 python tools/drishti.py data load --store delta                              # the samples as 10 business days: data/delta/demo
-python tools/drishti.py data load --store delta --trades 10000               # and 10,000 trades a day for 3 days
+python tools/drishti.py data load --store delta --trades 10000               # and a book of 10,000 trades over 10 days
 python tools/drishti.py data load --store delta /tmp/lake --trades 20000     # somewhere else
 ```
 
 It generates, then loads, in separate steps (DATA_GUIDE.md): `tools/samplegen/demo_rows.py` writes the
 history as one tar of JSON Lines loader rows (`<data>/build/loader-rows`), `tools/samplegen/load_rows.py`
-loads them (rewriting the whole lake the packs read, in the layout each declares; the restatement as a second commit); then
-`tools/samplegen/bulk_trades.py` writes the book as one JSONL file a day (`<data>/build/bulk/murex/trade_murex.<date>.jsonl.gz`, the load rules' name) and loads each
+loads them (rewriting the whole lake the packs read, in the layout each declares; the restatement as a second commit); with
+`--trades`, the book's rows are in the same tar. `tools/samplegen/bulk_trades.py` is the separate tool for large books: it writes one JSONL file a day
+(`<data>/build/bulk/murex/trade_murex.<date>.jsonl.gz`, the load rules' name) and loads each
 with `lake build`, replacing **one source system's** trade table (`trade_murex`, or `--system CALYPSO`) and leaving every other table as
 it is (`--no-lake` stops after the JSONL). Neither step rewrites the packs' samples, the Sutra tests or the feed. The server reads the demo lake, `data/delta/demo` (or `DRISHTI_DELTA_ROOT`), and
 picks a new load up within a minute; no restart is needed. The layout: DELTA_CONNECTOR.md.
@@ -1016,7 +1018,7 @@ Cassandra (or ScyllaDB) is yours to run; a single development node is enough for
 
 ```bash
 python tools/drishti.py data load --store cassandra localhost:9042 datacenter1 --create --create-keyspace 1                   # the samples, a keyspace per domain
-python tools/drishti.py data load --store cassandra localhost:9042 datacenter1 --create --create-keyspace 1 --trades 10000   # and a book of 10,000 trades a day
+python tools/drishti.py data load --store cassandra localhost:9042 datacenter1 --create --create-keyspace 1 --trades 10000   # and a book of 10,000 trades
 cp config/connectors.examples/cassandra/*.yaml config/connectors/                                  # read the domains from Cassandra
 ```
 
@@ -1027,7 +1029,7 @@ expires cells after N days; `--keep-days N` drops the older days. See CASSANDRA_
 
 ```bash
 python tools/drishti.py data load --store files                              # the samples: data/files
-python tools/drishti.py data load --store files --trades 10000               # and 10,000 trades a day for 3 days
+python tools/drishti.py data load --store files --trades 10000               # and a book of 10,000 trades over 10 days
 DRISHTI_CONNECTORS_DIR=config/connectors.examples/files DRISHTI_PACKS=market-risk,counterparty-risk java -jar lib/drishti-server-*-exec.jar
 ```
 
