@@ -41,6 +41,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
+import framework  # noqa: E402  (tools/framework.py: where the framework is, and its drishti.py)
+framework.reach()  # the framework folders resolved.py lives in
 from resolved import pack_dir  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
 SYSTEMS = {"endur": (lambda i: str(10_000_000 + i), "trade-endur", 0), "calypso": (lambda i: f"CLY-{30_000_000 + i}", "trade-calypso", 3),
            "murex": (lambda i: f"MX-{50_000_000 + i}", "trade-murex", 5)}
@@ -125,7 +127,7 @@ days_of: list[str] = []
 
 def build(a, src: Path, day: str, pack: str, connector: str, kind: str | None = None, key: str | None = None) -> None:
     # the layout (partitions, promoted columns) from the demo lake's file, config/lakes/demo.yaml; written under --lake as its root
-    argv = [sys.executable, str(ROOT / "tools" / "drishti.py"), "lake", "build", "--from", str(src), "--as-of", day,
+    argv = [sys.executable, str(framework.drishti_py()), "lake", "build", "--from", str(src), "--as-of", day,
             "--pack", str(pack_dir(pack)), "--connector", connector, "--mode", "overwrite-dates",
             "--lake", "demo", "--lake-root", a.lake, "-q"]
     argv += ["--kind", kind] if kind else []

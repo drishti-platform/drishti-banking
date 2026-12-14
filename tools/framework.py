@@ -35,6 +35,14 @@ def root() -> Path:
     return fw
 
 
+def drishti_py() -> Path:
+    """The framework's own ``tools/drishti.py``: this repository has none, so every tool that runs the command line (lake build) names it here."""
+    script = root() / "tools" / "drishti.py"
+    if not script.is_file():
+        raise SystemExit(f"{root()} has no tools/drishti.py: DRISHTI_FRAMEWORK must name the framework's folder (a checkout or an install)")
+    return script
+
+
 def reach() -> list[str]:
     """Appends the framework's shared folders (those that exist) to sys.path; returns what was added."""
     fw, added = named(), []
