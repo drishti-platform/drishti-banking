@@ -22,6 +22,7 @@ kernel: ">=2.9.11 <2.10"
 
 brand:
   product: Drishti Banking
+  product_short: Banking
   product_native: दृष्टि
   tagline: VaR, exposure and limits from your own pricing data
   owner: Ashutosh Sinha

@@ -478,6 +478,7 @@
       "owner": "Ashutosh Sinha",
       "product": "Drishti Risk",
       "product_native": "दृष्टि",
+      "product_short": "Risk",
       "tagline": "VaR, exposure and limits from your own pricing data"
     },
     "domains": {
@@ -979,7 +980,8 @@
           "default_mode": "dark",
           "default_theme": "terminal-blue",
           "help_title": "Drishti Risk Help",
-          "product_native": "दृष्टि"
+          "product_native": "दृष्टि",
+          "product_short": "Risk"
         }
       },
       "pinned": {
