@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.exposure;
 
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
+import com.ash.drishtiplatform.quant.exposure.ExposureMath;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;

@@ -17,12 +17,12 @@ package com.ash.drishtiplatform.banking.exposure;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.ash.drishtiplatform.banking.compute.ccr.CsaTerms;
+import com.ash.drishtiplatform.quant.exposure.CsaTerms;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid;
+import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureHotFile;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
+import com.ash.drishtiplatform.quant.exposure.ExposureMath;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureScopes;
 import java.io.IOException;
 import java.nio.file.Files;

@@ -81,7 +81,7 @@ java:
   jars:
   - drishti-banking.jar
   - drishti-compute-banking.jar
-  - risk-market.jar
+  - risk-quant.jar
   lib: []
   spring:
   - com.ash.drishtiplatform.banking.BankingAutoConfiguration

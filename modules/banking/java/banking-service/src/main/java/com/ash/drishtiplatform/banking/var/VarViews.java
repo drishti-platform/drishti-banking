@@ -17,14 +17,14 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.risk.market.calc.Backtest;
+import com.ash.drishtiplatform.quant.var.Backtest;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.CurrencyTotals;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.risk.market.calc.VarLens;
-import com.ash.drishtiplatform.risk.market.calc.VarMath;
+import com.ash.drishtiplatform.quant.var.VarCalc;
+import com.ash.drishtiplatform.quant.var.VarLens;
+import com.ash.drishtiplatform.quant.var.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;
@@ -108,7 +108,7 @@ final class VarViews {
     }
 
     /** The scope's parametric figures through its lens, or null when the measure is off or the scope has no scenario. */
-    com.ash.drishtiplatform.banking.compute.var.ParametricVar.Figures pFigures(VarService.Scoped s) {
+    com.ash.drishtiplatform.quant.var.ParametricVar.Figures pFigures(VarService.Scoped s) {
         return parametric == null || !parametric.enabled() || s.vector().length == 0 ? null
                 : parametric.figures(s.vector(), s.oneDay(), lens(s));
     }
@@ -240,9 +240,9 @@ final class VarViews {
         VarProperties pr = svc.props();
         double c = conf == null ? pr.confidence() : conf;
         double ec = esConf == null ? pr.esConfidence() : esConf;
-        com.ash.drishtiplatform.risk.market.calc.VarCalc calc = new com.ash.drishtiplatform.risk.market.calc.VarCalc(c, ec, svc.calc().rule(), svc.calc().window(),
+        com.ash.drishtiplatform.quant.var.VarCalc calc = new com.ash.drishtiplatform.quant.var.VarCalc(c, ec, svc.calc().rule(), svc.calc().window(),
                 svc.calc().scaleToVar());
-        com.ash.drishtiplatform.risk.market.calc.VarCalc.Measures m = calc.measures(v);
+        com.ash.drishtiplatform.quant.var.VarCalc.Measures m = calc.measures(v);
         List<LocalDate> days = s.date().book().scenarioDates();
         o.put("window", v.length);
         o.put("of", s.vector().length);
@@ -984,7 +984,7 @@ final class VarViews {
             VarCalc.Contribution c = cs.get(i);
             Map<String, Object> r = new LinkedHashMap<>();
             if (pf != null) {                                          // the parametric columns: Euler components that add up exactly
-                var pc = com.ash.drishtiplatform.banking.compute.var.ParametricVar.component(pt.vector(), s.vector(), pf);
+                var pc = com.ash.drishtiplatform.quant.var.ParametricVar.component(pt.vector(), s.vector(), pf);
                 r.putAll(parametric.row(pc, pf, pt.size(), pt.label(), s.label(), !ps.truncated(), parts.size()));
                 pComp += pc.componentVar();
                 pAlone += pc.standaloneVar();

@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.frtb;
 
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
-import com.ash.drishtiplatform.banking.compute.frtb.FactorDictionary;
+import com.ash.drishtiplatform.quant.frtb.FactorDictionary;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -154,7 +154,12 @@ public final class FrtbData {
                         list(n, "SOURCE_NAMES")));
             }
         });
-        FactorDictionary dict = new FactorDictionary(dedupe(factors), props.factorKind() + "@" + date);
+        FactorDictionary dict;
+        try {
+            dict = new FactorDictionary(dedupe(factors), props.factorKind() + "@" + date);
+        } catch (com.ash.drishtiplatform.quant.QuantException e) {
+            throw com.ash.drishtiplatform.banking.QuantCodes.coded(e);       // the refusal as it was told, with its code
+        }
         Map<String, Double> usdPer = new HashMap<>();
         usdPer.put("USD", 1.0);
         reader.documents("fx-spot", asOf, n -> {

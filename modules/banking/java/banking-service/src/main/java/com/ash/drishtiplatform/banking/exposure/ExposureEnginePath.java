@@ -875,7 +875,7 @@ public class ExposureEnginePath {
 
             @Override
             public String csa(int set) {
-                return ExposureExplorer.csaLabel(ref.terms().getOrDefault(setIds.get(set), com.ash.drishtiplatform.banking.compute.ccr.CsaTerms.NONE));
+                return ExposureExplorer.csaLabel(ref.terms().getOrDefault(setIds.get(set), com.ash.drishtiplatform.quant.exposure.CsaTerms.NONE));
             }
 
             @Override
@@ -1216,7 +1216,7 @@ public class ExposureEnginePath {
         java.util.Arrays.sort(order, java.util.Comparator.<Integer>comparingLong(i -> tee.integer("ORDER", i)).thenComparingLong(i -> tee.integer("POINT", i)));
         Map<String, Object> trades = new LinkedHashMap<>();
         List<String> tenors = new ArrayList<>();
-        com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid g = d.book().grid();
+        com.ash.drishtiplatform.quant.exposure.ExposureGrid g = d.book().grid();
         for (int i = 0; i < g.primaryCount(); i++) {
             tenors.add(g.tenor(g.primaryAt(i)));
         }
@@ -1880,7 +1880,7 @@ public class ExposureEnginePath {
             out.put("items", items);
             out.put("flags", List.of("exact"));
             out.put("note", "exact: each candidate's paths on the run " + b0.get("RUN_ID") + " added to its netting set path by path, collateral ("
-                    + com.ash.drishtiplatform.banking.compute.ccr.ExposureMath.Model.of(ask.collateral()).text() + ") and exposure computed again by the Java exposure engine");
+                    + com.ash.drishtiplatform.quant.exposure.ExposureMath.Model.of(ask.collateral()).text() + ") and exposure computed again by the Java exposure engine");
             out.put("engine", "ccr (" + Branding.current().feature("Risk") + ")");
         } else {
             out.put("flags", List.of("proxy"));

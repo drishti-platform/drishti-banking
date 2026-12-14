@@ -16,9 +16,9 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.risk.market.calc.Backtest;
+import com.ash.drishtiplatform.quant.var.Backtest;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.risk.market.calc.VarCalc;
+import com.ash.drishtiplatform.quant.var.VarCalc;
 import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -285,7 +285,7 @@ final class VarOfficial implements AutoCloseable {
         long version = prev == null ? 1 : ((Number) prev.get("resultVersion")).longValue() + 1;
         String computedAt = Instant.now().toString();
         // stressed VaR beside VaR (VAR_GUIDE.md section 18.8): the USD record, when the date has a stress set
-        com.ash.drishtiplatform.risk.market.calc.VarLens stressLens = null;
+        com.ash.drishtiplatform.quant.var.VarLens stressLens = null;
         String stressSet = null;
         String stressNote = null;
         if (VarDate.USD.equals(ccy) && svc.props().stress().enabled()) {
@@ -473,7 +473,7 @@ final class VarOfficial implements AutoCloseable {
 
     /** One node's official capture written, and its figures for the date's record. */
     private Map<String, Object> node(VarDate d, VarBook.Node n, long version, String membership, String computedAt, Map<String, Object> inputs,
-            com.ash.drishtiplatform.risk.market.calc.VarLens stressLens) {
+            com.ash.drishtiplatform.quant.var.VarLens stressLens) {
         LocalDate date = d.date();
         String ccy = d.currency();
         String scope = "NODE:" + n.id();
@@ -570,7 +570,7 @@ final class VarOfficial implements AutoCloseable {
         Map<String, Object> varAt = new LinkedHashMap<>();                // the backtest's other confidences, from the same vector
         for (double q : backtestConfidences) {
             if (Math.abs(q - svc.props().confidence()) > 1e-9) {
-                com.ash.drishtiplatform.risk.market.calc.VarLens at = com.ash.drishtiplatform.risk.market.calc.VarLens.oneDay(q, svc.props().esConfidence());
+                com.ash.drishtiplatform.quant.var.VarLens at = com.ash.drishtiplatform.quant.var.VarLens.oneDay(q, svc.props().esConfidence());
                 varAt.put(String.valueOf(q), ec != null ? at.measures(svc.calc(), oneDay, at.apply(oneDay)).var()   // the engine's vector
                         : svc.scoped(null, scope, date, ccy, at).measures().var());
             }

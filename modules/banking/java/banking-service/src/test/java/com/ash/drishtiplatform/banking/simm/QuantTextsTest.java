@@ -19,11 +19,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.banking.compute.simm.Simm;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
-import com.ash.drishtiplatform.banking.compute.simm.SimmExamples;
-import com.ash.drishtiplatform.banking.compute.simm.SimmInput;
-import com.ash.drishtiplatform.banking.compute.simm.SimmParams;
+import com.ash.drishtiplatform.quant.simm.Simm;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.SimmExamples;
+import com.ash.drishtiplatform.quant.simm.SimmInput;
+import com.ash.drishtiplatform.quant.simm.SimmParams;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.List;
@@ -40,7 +40,7 @@ class QuantTextsTest {
     private static final String PARAMETERS_REFUSED = "DRS-5333 SIMM X is refused: FX.high-volatility-currencies is missing; regimes is missing (the structure); InterestRate.tenors is missing (the structure); InterestRate.buckets is missing (the structure); CreditQ.tenors is missing (the structure); CreditQ.buckets is missing (the structure); CreditNonQ.buckets is missing (the structure); Equity.buckets is missing (the structure); Commodity.buckets is missing (the structure); risk-class-correlation.InterestRate.InterestRate is missing; risk-class-correlation.InterestRate.CreditQ is missing; risk-class-correlation.InterestRate.CreditNonQ is missing; risk-class-correlation.InterestRate.Equity is missing; risk-class-correlation.InterestRate.Commodity is missing; risk-class-correlation.InterestRate.FX is missing; risk-class-correlation.CreditQ.InterestRate is missing; risk-class-correlation.CreditQ.CreditQ is missing; risk-class-correlation.CreditQ.CreditNonQ is missing; risk-class-correlation.CreditQ.Equity is missing; risk-class-correlation.CreditQ.Commodity is missing; risk-class-correlation.CreditQ.FX is missing; risk-class-correlation.CreditNonQ.InterestRate is missing; risk-class-correlation.CreditNonQ.CreditQ is missing; risk-class-correlation.CreditNonQ.CreditNonQ is missing; risk-class-correlation.CreditNonQ.Equity is missing (and 74 more)";
 
     private static SimmParams toy() throws Exception {
-        return SimmParams.parse(Files.readAllBytes(SimmTestData.toyDir().resolve("simm-toy.yaml")), Map.of());
+        return SimmParams.parse(Files.readAllBytes(SimmTestData.toyDir().resolve("simm-toy.yaml")), Map.of(), com.ash.drishtiplatform.api.engine.text.StrictYaml::read);
     }
 
     @Test

@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.simm;
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
 import com.ash.drishtiplatform.banking.frtb.FrtbData;
 import com.ash.drishtiplatform.framework.common.Branding;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
@@ -320,9 +320,9 @@ public class SimmEnginePath {
                     curvature++;
                     continue;
                 }
-                com.ash.drishtiplatform.banking.compute.simm.SimmInput.Factor f = day.factors().get(e.factor());
-                if (f == null || f.riskClass() == null || !com.ash.drishtiplatform.banking.compute.simm.SimmParams.RISK_CLASSES.contains(f.riskClass())
-                        || !com.ash.drishtiplatform.banking.compute.simm.SimmParams.PRODUCT_CLASSES.contains(pc)) {
+                com.ash.drishtiplatform.quant.simm.SimmInput.Factor f = day.factors().get(e.factor());
+                if (f == null || f.riskClass() == null || !com.ash.drishtiplatform.quant.simm.SimmParams.RISK_CLASSES.contains(f.riskClass())
+                        || !com.ash.drishtiplatform.quant.simm.SimmParams.PRODUCT_CLASSES.contains(pc)) {
                     continue;
                 }
                 String type = f.type() == null ? "" : f.type().toUpperCase(Locale.ROOT);

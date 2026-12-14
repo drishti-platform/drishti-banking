@@ -38,6 +38,8 @@
     <dependency><groupId>com.ash.drishtiplatform.api</groupId><artifactId>drishti-analytics-api</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-compute-banking</artifactId><version>${project.version}</version></dependency>
+    <!-- the platform strict YAML reader the SIMM and FRTB parameter files are read with (Drishti Quant takes the reader as an argument); the server carries it -->
+    <dependency><groupId>com.ash.drishtiplatform.api.engine</groupId><artifactId>engine-api</artifactId><version>${drishti.engine.api.version}</version><scope>provided</scope></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId><type>test-jar</type><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-testkit</artifactId><scope>test</scope></dependency>
     <!-- banking requires the rupaka module (BI is rupaka's): the tests serve it beside the two of this application (its code here, its manifest linked below) -->

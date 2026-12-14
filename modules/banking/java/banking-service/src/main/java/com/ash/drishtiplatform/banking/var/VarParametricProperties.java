@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.banking.compute.var.ParametricVar;
+import com.ash.drishtiplatform.quant.var.ParametricVar;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -38,9 +38,13 @@ public record VarParametricProperties(Boolean enabled, String weighting, Double 
 
     public VarParametricProperties {
         enabled = enabled == null || enabled;
-        weighting = ParametricVar.Weighting.of(weighting).text();
+        weighting = weighting(weighting).text();
         lambda = lambda == null ? 0.94 : lambda;
-        new ParametricVar.Settings(ParametricVar.Weighting.of(weighting), lambda);       // a bad lambda refuses the start, in words
+        if (weighting.equals("ewma") && !(lambda > 0.5 && lambda < 1)) {
+            // the setting's own words (Drishti Quant's message is about the maths, not about this property)
+            throw new IllegalArgumentException("drishti.var.parametric.lambda must be in (0.5, 1), not " + lambda);
+        }
+        new ParametricVar.Settings(ParametricVar.Weighting.of(weighting), lambda);
         horizonRule = horizonRule == null || horizonRule.isBlank() ? "lens" : horizonRule.strip().toLowerCase(Locale.ROOT);
         if (!horizonRule.equals("lens") && !horizonRule.equals("square-root-of-time")) {
             throw new IllegalArgumentException("drishti.var.parametric.horizon-rule is lens or square-root-of-time, not " + horizonRule);
@@ -48,6 +52,15 @@ public record VarParametricProperties(Boolean enabled, String weighting, Double 
         curvePoints = curvePoints == null ? 121 : Math.max(21, Math.min(1001, curvePoints));
         matrixMaxParts = matrixMaxParts == null || matrixMaxParts < 2 ? 60 : matrixMaxParts;
         showCurve = showCurve == null || showCurve;
+    }
+
+    /** The weighting a setting names; anything but equal or ewma refuses the start, with the property's own name. */
+    private static ParametricVar.Weighting weighting(String s) {
+        try {
+            return ParametricVar.Weighting.of(s);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("drishti.var.parametric.weighting is equal or ewma, not " + s, e);
+        }
     }
 
     /** The defaults (tests). */

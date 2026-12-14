@@ -42,7 +42,7 @@ public class VarEnginePath extends VarEngineWhatIf {
 
     /** The decay a smoothed view starts with when it names none: {@code drishti.module.banking.var.tail-decay} (0.5). */
     double tailDecayDefault() {
-        return env.getProperty(VarTailRule.SETTING, Double.class, com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_DEFAULT);
+        return env.getProperty(VarTailRule.SETTING, Double.class, com.ash.drishtiplatform.quant.var.VarMath.DECAY_DEFAULT);
     }
 
     /**

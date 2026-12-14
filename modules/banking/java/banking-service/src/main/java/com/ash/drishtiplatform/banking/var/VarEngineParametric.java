@@ -44,14 +44,14 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * quantile's last bits; historical VaR and ES stay bit-exact): the figures as Drishti's {@code ParametricVar.Figures} (the block and
      * the tooltip are shaped by {@link VarParametric} as in-tree), the historical rank {@code k}, the scenario set and its newest day.
      */
-    record Parametric(com.ash.drishtiplatform.banking.compute.var.ParametricVar.Figures figures, int k, String set, String lastDay) {}
+    record Parametric(com.ash.drishtiplatform.quant.var.ParametricVar.Figures figures, int k, String set, String lastDay) {}
 
     /**
      * Every node's parametric figures on a window in a currency ({@code node-pvar}, one ask), keyed by node id; the fit's weights are
      * not carried (no block reads them). {@code confidence} and {@code esConfidence} are the lens's (the engine's configured ones).
      */
     Map<String, Parametric> parametric(Principal p, LocalDate date, String currency, int window, double confidence, double esConfidence,
-            com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings) {
+            com.ash.drishtiplatform.quant.var.ParametricVar.Settings settings) {
         return parametricRows(ask(p, List.of("node-pvar"), params(window, currency), Map.of("date", date.toString())), confidence, esConfidence,
                 settings);
     }
@@ -61,16 +61,16 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * kept with it in the host's answer cache (the same for every viewer of the answer: the figures and the configured settings only).
      */
     static Map<String, Parametric> parametricRows(EngineAnswer a, double confidence, double esConfidence,
-            com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings) {
+            com.ash.drishtiplatform.quant.var.ParametricVar.Settings settings) {
         return a.shaped("var.parametric|" + confidence + "|" + esConfidence + "|" + settings, x -> {
             Map<String, Parametric> out = new LinkedHashMap<>();
             EngineTable t = x.table("node-pvar");
             for (int r = 0; t != null && r < t.rows(); r++) {
                 double sigma = t.number("SIGMA", r);
                 double z = t.number("Z", r);
-                var fit = new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Fit((int) t.integer("SCENARIOS", r), t.number("MU", r), sigma,
+                var fit = new com.ash.drishtiplatform.quant.var.ParametricVar.Fit((int) t.integer("SCENARIOS", r), t.number("MU", r), sigma,
                         t.number("SKEW", r), t.number("EXCESS_KURTOSIS", r), new double[0], settings);
-                var f = new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Figures(fit, confidence, esConfidence, z, t.number("Z_ES", r),
+                var f = new com.ash.drishtiplatform.quant.var.ParametricVar.Figures(fit, confidence, esConfidence, z, t.number("Z_ES", r),
                         t.number("ES_FACTOR", r), t.number("PVAR", r), t.number("PES", r), z * sigma, (int) t.integer("BEYOND", r));
                 out.put(t.text("NODE_ID", r), new Parametric(f, (int) t.integer("K", r), String.valueOf(t.value("SCENARIO_SET", r)),
                         t.isNull("LAST_DAY", r) ? null : String.valueOf(t.value("LAST_DAY", r))));
@@ -92,12 +92,12 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * The parametric components of a node's children on the date's window in a currency ({@code node-pvar-components}), keyed by child id:
      * what the contributions' parametric columns are made of (the in-tree route's {@code ParametricVar.component} of each child in the node).
      */
-    Map<String, com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component> pComponents(Principal p, LocalDate date, String currency, String node) {
+    Map<String, com.ash.drishtiplatform.quant.var.ParametricVar.Component> pComponents(Principal p, LocalDate date, String currency, String node) {
         EngineAnswer a = ask(p, List.of("node-pvar-components"), params(dateWindow(), currency), Map.of("date", date.toString()));
-        Map<String, com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component> out = new LinkedHashMap<>();
+        Map<String, com.ash.drishtiplatform.quant.var.ParametricVar.Component> out = new LinkedHashMap<>();
         for (Map<String, Object> r : rows(a, "node-pvar-components")) {
             if (node.equals(String.valueOf(r.get("NODE_ID")))) {
-                out.put(String.valueOf(r.get("CHILD")), new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component(num(r.get("MU")),
+                out.put(String.valueOf(r.get("CHILD")), new com.ash.drishtiplatform.quant.var.ParametricVar.Component(num(r.get("MU")),
                         num(r.get("SIGMA")), num(r.get("COV")), num(r.get("RHO")), num(r.get("COMPONENT_PVAR")), num(r.get("COMPONENT_PES")),
                         num(r.get("STANDALONE_PVAR")), num(r.get("INCREMENTAL_PVAR"))));
             }
@@ -106,7 +106,7 @@ abstract class VarEngineParametric extends VarEngineHeadline {
     }
 
     /** A position part's parametric component from the engine and the host's size of it (its market value, NaN without one). */
-    record PositionComponent(com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component component, double size) {}
+    record PositionComponent(com.ash.drishtiplatform.quant.var.ParametricVar.Component component, double size) {}
 
     /**
      * The parametric components of a leaf node's positions (the contributions' parametric columns, R2 lane G part 6): the host's parts
@@ -135,7 +135,7 @@ abstract class VarEngineParametric extends VarEngineHeadline {
         params.put("parts", all);
         for (Map<String, Object> r : rows(ask(p, List.of("scope-pcomponents"), params, Map.of("date", date.toString())), "scope-pcomponents")) {
             VarViews.Part pt = hp.parts().get(((Number) r.get("PART")).intValue());
-            out.put(pt.key(), new PositionComponent(new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component(num(r.get("MU")),
+            out.put(pt.key(), new PositionComponent(new com.ash.drishtiplatform.quant.var.ParametricVar.Component(num(r.get("MU")),
                     num(r.get("SIGMA")), num(r.get("COV")), num(r.get("RHO")), num(r.get("COMPONENT_PVAR")), num(r.get("COMPONENT_PES")),
                     num(r.get("STANDALONE_PVAR")), num(r.get("INCREMENTAL_PVAR"))), pt.size()));
         }
@@ -145,14 +145,14 @@ abstract class VarEngineParametric extends VarEngineHeadline {
     /**
      * Every node's parametric figures through a lens (a horizon or the stress set: {@code node-pvar} on the lens's vectors, the configured
      * confidences, the date's window), keyed by node id; the 1-day normal lens is {@link #parametric(Principal, LocalDate, String, int,
-     * double, double, com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings)}.
+     * double, double, com.ash.drishtiplatform.quant.var.ParametricVar.Settings)}.
      */
-    Map<String, Parametric> parametric(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
-            com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings) {
+    Map<String, Parametric> parametric(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.quant.var.VarLens lens,
+            com.ash.drishtiplatform.quant.var.ParametricVar.Settings settings) {
         Map<String, Object> params = params(dateWindow(), currency);
         params.put("stressed", lens.stressed());
         params.put("horizon", lens.tenDay() ? "10d" : "1d");
-        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SUM ? "sum" : "sqrt10");
+        params.put("ten-day-method", lens.method() == com.ash.drishtiplatform.quant.var.VarLens.Method.SUM ? "sum" : "sqrt10");
         lensConfidences(params, lens);
         return parametricRows(ask(p, List.of("node-pvar"), params, Map.of("date", date.toString())), lens.confidence(), lens.esConfidence(),
                 settings);
@@ -167,11 +167,11 @@ abstract class VarEngineParametric extends VarEngineHeadline {
      * Every node's parametric figures of a basket's own tree ({@code node-pvar} with {@code within-rows}: the normal fit of each node's
      * part of the basket's rows, a node it is not in left out), through a lens ({@code null}: the offered one), keyed by node id.
      */
-    Map<String, Parametric> parametricWithin(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.risk.market.calc.VarLens lens,
-            com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings, List<Integer> within) {
+    Map<String, Parametric> parametricWithin(Principal p, LocalDate date, String currency, com.ash.drishtiplatform.quant.var.VarLens lens,
+            com.ash.drishtiplatform.quant.var.ParametricVar.Settings settings, List<Integer> within) {
         VarService svc = service.get();
-        com.ash.drishtiplatform.risk.market.calc.VarLens dl = svc.props().defaultLens();
-        com.ash.drishtiplatform.risk.market.calc.VarLens l = lens == null ? dl : lens;
+        com.ash.drishtiplatform.quant.var.VarLens dl = svc.props().defaultLens();
+        com.ash.drishtiplatform.quant.var.VarLens l = lens == null ? dl : lens;
         Map<String, Object> params = params(dateWindow(), currency);
         if (!l.equals(dl)) {
             lensParams(params, l);

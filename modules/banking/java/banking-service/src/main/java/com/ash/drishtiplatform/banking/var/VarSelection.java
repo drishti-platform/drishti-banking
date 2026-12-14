@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.banking.compute.var.ScopeExpr;
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.risk.market.calc.VarCalc;
+import com.ash.drishtiplatform.quant.var.VarCalc;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.util.ArrayList;
@@ -155,7 +155,7 @@ final class VarSelection {
             OrdinalSet mine = full.andNot(taken);
             taken = taken.or(full);
             // 2.9.7: the term alone through the answer's lens (its horizon, method and confidences), from its own 1-day vector
-            com.ash.drishtiplatform.risk.market.calc.VarLens lens = s.lens() == null ? svc.props().defaultLens() : s.lens();
+            com.ash.drishtiplatform.quant.var.VarLens lens = s.lens() == null ? svc.props().defaultLens() : s.lens();
             double[] fullDay = b.vector(full, svc.sums());
             VarCalc.Measures alone = lens.measures(svc.calc(), fullDay, lens.apply(fullDay));
             Map<String, Object> a = new LinkedHashMap<>();

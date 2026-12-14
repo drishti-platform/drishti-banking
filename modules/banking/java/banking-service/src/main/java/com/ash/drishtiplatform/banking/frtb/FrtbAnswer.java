@@ -15,13 +15,13 @@
  */
 package com.ash.drishtiplatform.banking.frtb;
 
-import com.ash.drishtiplatform.banking.compute.frtb.Drc;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbCompare;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
-import com.ash.drishtiplatform.banking.compute.frtb.Rrao;
-import com.ash.drishtiplatform.banking.compute.frtb.Sbm;
-import com.ash.drishtiplatform.banking.compute.frtb.SbmModel;
+import com.ash.drishtiplatform.quant.frtb.Drc;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbCompare;
+import com.ash.drishtiplatform.quant.frtb.FrtbSa;
+import com.ash.drishtiplatform.quant.frtb.Rrao;
+import com.ash.drishtiplatform.quant.frtb.Sbm;
+import com.ash.drishtiplatform.quant.frtb.SbmModel;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -85,8 +85,8 @@ final class FrtbAnswer {
         }
         m.put("classTotals", classTotals);
         m.put("sbm", Map.of("low", s.total[0], "medium", s.total[1], "high", s.total[2]));
-        m.put("binding", Sbm.SCENARIOS[s.binding]);
-        m.put("reported", Sbm.SCENARIOS[s.reported]);
+        m.put("binding", Sbm.SCENARIOS.get(s.binding));
+        m.put("reported", Sbm.SCENARIOS.get(s.reported));
         m.put("SBM", s.sbm());
         m.put("DRC", r.drc().delivered() ? r.drc().total() : null);
         m.put("RRAO", r.rrao().delivered() ? r.rrao().total() : null);
@@ -130,7 +130,7 @@ final class FrtbAnswer {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("scope", run.scope());
         m.put("date", run.date() == null ? null : run.date().toString());
-        m.put("reported", Sbm.SCENARIOS[r.sbm().reported]);
+        m.put("reported", Sbm.SCENARIOS.get(r.sbm().reported));
         List<Map<String, Object>> out = new ArrayList<>();
         int shown = 0;
         for (Sbm.ClassCharge c : r.sbm().charges) {
@@ -224,7 +224,7 @@ final class FrtbAnswer {
         m.put("sum", sum);
         m.put("addsUp", Math.abs(sum - total) < 0.005);
         m.put("rows", rows);
-        m.put("method", "SBM by Euler in the " + Sbm.SCENARIOS[run.result().sbm().reported] + " scenario, DRC by obligor share, RRAO as is");
+        m.put("method", "SBM by Euler in the " + Sbm.SCENARIOS.get(run.result().sbm().reported) + " scenario, DRC by obligor share, RRAO as is");
         return m;
     }
 

@@ -19,7 +19,7 @@ import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.risk.market.calc.VarLens;
+import com.ash.drishtiplatform.quant.var.VarLens;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
 import java.time.LocalDate;
@@ -373,7 +373,7 @@ final class VarEngineParts {
      * offered one.
      */
     VarEnginePath.Parametric scopeParametric(Principal p, String scope, LocalDate date, String ccy, VarLens lens,
-            com.ash.drishtiplatform.banking.compute.var.ParametricVar.Settings settings) {
+            com.ash.drishtiplatform.quant.var.ParametricVar.Settings settings) {
         VarLens l = lens == null ? svc.props().defaultLens() : lens;
         String currency = currencyOf(ccy, l);
         EngineScopeBook book = engine.index(p, date, currency);
@@ -388,9 +388,9 @@ final class VarEngineParts {
         Map<String, Object> r = rs.get(0);
         double z = VarEnginePath.num(r.get("Z"));
         double sigma = VarEnginePath.num(r.get("SIGMA"));
-        var fit = new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Fit(((Number) r.get("SCENARIOS")).intValue(), VarEnginePath.num(r.get("MU")),
+        var fit = new com.ash.drishtiplatform.quant.var.ParametricVar.Fit(((Number) r.get("SCENARIOS")).intValue(), VarEnginePath.num(r.get("MU")),
                 sigma, VarEnginePath.num(r.get("SKEW")), VarEnginePath.num(r.get("EXCESS_KURTOSIS")), new double[0], settings);
-        var f = new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Figures(fit, l.confidence(), l.esConfidence(), z,
+        var f = new com.ash.drishtiplatform.quant.var.ParametricVar.Figures(fit, l.confidence(), l.esConfidence(), z,
                 VarEnginePath.num(r.get("Z_ES")), VarEnginePath.num(r.get("ES_FACTOR")), VarEnginePath.num(r.get("PVAR")),
                 VarEnginePath.num(r.get("PES")), z * sigma, ((Number) r.get("BEYOND")).intValue());
         return new VarEnginePath.Parametric(f, ((Number) r.get("K")).intValue(), String.valueOf(r.get("SCENARIO_SET")),
@@ -1009,11 +1009,11 @@ final class VarEngineParts {
         return VarEnginePath.doubles(scopeVar.get("PNL")).length;
     }
 
-    private static com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component component(Map<String, Object> r) {
+    private static com.ash.drishtiplatform.quant.var.ParametricVar.Component component(Map<String, Object> r) {
         if (r == null) {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " measured no parametric component of a part");
         }
-        return new com.ash.drishtiplatform.banking.compute.var.ParametricVar.Component(VarEnginePath.num(r.get("MU")), VarEnginePath.num(r.get("SIGMA")),
+        return new com.ash.drishtiplatform.quant.var.ParametricVar.Component(VarEnginePath.num(r.get("MU")), VarEnginePath.num(r.get("SIGMA")),
                 VarEnginePath.num(r.get("COV")), VarEnginePath.num(r.get("RHO")), VarEnginePath.num(r.get("COMPONENT_PVAR")),
                 VarEnginePath.num(r.get("COMPONENT_PES")), VarEnginePath.num(r.get("STANDALONE_PVAR")), VarEnginePath.num(r.get("INCREMENTAL_PVAR")));
     }
