@@ -6,7 +6,7 @@
 # Changelog
 
 ## Unreleased (i11)
-
+- **`drishti.py data load --trades` works on a Banking-only install.** The module brings its own demo-rows generator, `modules/banking/data/demo/rows.py` (it ships in the .dmod with its `trade.schema.json`): ENDUR trades in the trade contract's UPPER_SNAKE shape (header, LEGS with cash flows, EVENTS), made by the framework's neutral generator, the same bytes for the same seed, at most 10,000 trades unless `DRISHTI_DEMO_MAX_TRADES` says more. BANK_DATA_GUIDE describes what `--trades` writes.
 - **`tools/gates.yaml` (the gate list of this repository).** The generators with their `--check` lines, the tier-0 commit checks, the guards, and the merge and batch commands the gates and the drill chain run, in one file read by `quick.py` of the index repository (`python3 quick.py commit`, `merge`, `batch`, `doctor`, `list`). No suite is new; the file only names them.
 - **The framework's `drishti.py` is named in one place.** `tools/framework.py` `drishti_py()` is the framework's own `tools/drishti.py`; the tools that run `lake build` (pvgen, bench trades and VaR) used a path inside this repository, which has no such script. A guard test refuses the old form.
 
