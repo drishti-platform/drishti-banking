@@ -7,6 +7,8 @@
 
 ## Unreleased (i11)
 
+- **`ParametricVar.matrix` takes drishti-math's `ArrayBlas`** (the framework's `LinearAlgebra` went with the one BLAS seam, so Banking did not compile against the i11 framework); the console's recorded answers are re-recorded from real servers (modules at 1.2.1).
+
 - **The module's items are in `modules/banking/rupaka/` and its tables in `modules/banking/tables/` (A1 S5).** The folder `bi/` is renamed (files unchanged); the test stacks write `config/rupaka`.
 
 - **The test stacks' variables are `DRISHTI_RUPAKA_*` (A1 S4).** `DRISHTI_BI_*_PORT` and `DRISHTI_BI_DELTA_ROOT` of the console test stacks and shot scripts become `DRISHTI_RUPAKA_*_PORT` and `DRISHTI_RUPAKA_DELTA_ROOT`.
