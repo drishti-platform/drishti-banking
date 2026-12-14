@@ -15,7 +15,8 @@
 
 """Records the Python exposure what-if engine's answers (drishti_compute.exposure.whatif, as of origin/develop 2.9.11.a) on a synthetic
 book for the Java parity test (modules/banking/java/banking-compute/src/test/resources/ccr/whatif-parity.json). Runs the real engine's compute() over Arrow
-inputs exactly as the reactive connector would give them. The engine is retired on this branch: run it from a checkout of 2.9.11.a,
+inputs exactly as the reactive connector would give them. The engine and its package (drishti_compute, deleted in i11 M6 for drishti_engine_python) exist only in the drishti repository at the release tag
+v2.9.11.a (older tags of the same line too): this is a historical recorder, run it from a checkout of that tag,
 
     PYTHONPATH=<2.9.11.a checkout>/drishti-compute/src/main/python python3 tools/ccr/record_whatif_parity.py <out.json>"""
 import datetime as dt
