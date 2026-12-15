@@ -48,7 +48,7 @@ def _guide_root() -> Path:
     base = _resolve_root()
     for page in [*(FW / "docs" / "contracts" / "packs").glob("*.md"), *(APP / "modules").glob("*/docs/contracts/packs/*.md")]:
         link(root / "docs" / "contracts" / "packs" / page.name, page)
-    link(root / "data" / "testdata", itlake.prepare(FW, Path(os.environ["APP_TEST_MODULES"]))[1])
+    link(root / "data" / "testdata", itlake.merge(FW, APP / "target" / "guide-root" / "testdata-merged"))   # the two data roots as one folder of links: no lake, no packaged module (a static test)
     return base, root
 
 
