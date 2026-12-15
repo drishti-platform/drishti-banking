@@ -278,3 +278,7 @@ a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/ser
 a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/net/NetSelectionTest.java	back to the framework side (i10 W2d: asserts a framework mechanism, an in-process Spring test Banking cannot host); Banking keeps tests/it PackSutrasCliTest and BankingPagesHttpTest
 a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/edit/NetPeerWritesApiTest.java	back to the framework side (i10 W2d)
 a-java	kernel/drishti-server/src/test/java/com/ash/drishtiplatform/framework/server/api/FormCheckControllerTest.java	back to the framework side (i10 W2d); the book desk's form is asserted by tests/it BankingPagesHttpTest
+a-py	drishti-console/tests/test_w1_qa_console_browser.py	tests/console/test_w1_qa_console_browser.py
+a-py	drishti-console/tests/test_wave_a_qa_console_browser.py	tests/console/test_wave_a_qa_console_browser.py
+a-py	drishti-console/tests/test_rupaka_languages_browser.py	tests/console/test_rupaka_languages_browser.py
+a-py	drishti-console/tests/test_rupaka_wave_b_browser.py	tests/console/test_rupaka_wave_b_browser.py

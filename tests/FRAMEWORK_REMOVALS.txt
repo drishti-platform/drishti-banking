@@ -191,3 +191,7 @@ drishti-console/tests/rupaka_report_shots.py
 drishti-console/tests/rupaka_visuals_shots.py
 drishti-console/tests/test_rupaka_reports_cross_browser.py
 drishti-console/tests/test_embed_controls_browser.py
+drishti-console/tests/test_w1_qa_console_browser.py
+drishti-console/tests/test_wave_a_qa_console_browser.py
+drishti-console/tests/test_rupaka_languages_browser.py
+drishti-console/tests/test_rupaka_wave_b_browser.py
