@@ -11,6 +11,8 @@
 
 - **Streamed kept-book builds (V2).** The market-risk ceiling's comment and the VaR guide (section 8.3) say what a build now reserves (16 MB + 1,536 bytes a position; its scenario rows stream to the kept disk); `memory-mb` is unchanged. `BuildQueueSpeedCheckTest` gains B5' (the heap peak of the first open, bytes a position) and B9 (the kept images of one date, each part's SHA-256, equal between the base and the lane run).
 
+- **One owner per mnemonic: the retired finance example pack's `IDX` (Rate index) is `RIX`.** `IDX` is the index-membership command of the us-equities pack (module external_data); with both packs loaded (the test contexts that load the example packs) the loader refused us-equities ("mnemonic IDX is defined by both pack finance and pack us-equities"), which failed every Banking context test that loads the packs of the site.
+
 - **Engine kept images: one host-wide cap and 60 dates (was 20 GB an engine); nightly pre-warm of the 5 newest dates.** `market-risk.yaml` and `ccr.yaml`: `limits.disk-gb` 20 to 0 (the node's `drishti.engine-lib.kept-max-gb` applies), `limits.disk-dates: 60`; market-risk gains the `schedule` trigger at 02:30 America/New_York with the asks `prewarm-index` and `prewarm-nodes` (`DRISHTI_MARKET_RISK_PREWARM_DATES`, `_CRON`, `_ZONE`; 0 dates turns it off). `BuildQueueSpeedCheckTest` measures the first open, concurrent opens, shared opens and a mixed load.
 
 - **Test helpers and tests are `rupaka_*` (A1 S6).** The console test stack files `tests/console/bi_*.py` and `test_bi_*.py` are `rupaka_*` and `test_rupaka_*`; the sample report resource is under `src/test/resources/rupaka/`.
