@@ -117,6 +117,25 @@ class RiskSpeedCheckTest {
                         "--connector", "risk-store", "--kind", "scenario-set", "--key", "SCENARIO_SET_ID", "--mode", "overwrite-dates", "--lake",
                         lake.resolve("delta").toString(), "--engine", "java", "-q");
             }
+            if (!others.isEmpty()) {
+                // the scenario FX of a date: the shared lake holds it for its last three dates only, so every other date gets the stock test data's rows (the same
+                // currencies and 509 scenarios) with its own business date, or the engine refuses the date ("not found: risk/fx-scenario@1")
+                Path fx = shared.resolve("vargen-fx");
+                String script = "import gzip,io,json,os,sys,tarfile\n"
+                        + "tar=tarfile.open(sys.argv[1]); rows=[json.loads(l) for l in gzip.decompress(tar.extractfile('fx-scenario/2026-09-30/cob.jsonl.gz').read()).decode().splitlines() if l]\n"
+                        + "for d in sys.argv[3:]:\n"
+                        + "    os.makedirs(sys.argv[2],exist_ok=True)\n"
+                        + "    with gzip.open(os.path.join(sys.argv[2],'fx-scenario.'+d+'.jsonl.gz'),'wt') as f:\n"
+                        + "        for r in rows: f.write(json.dumps(dict(r,BUSINESS_DATE=d))+'\\n')\n";
+                List<String> cmd = new ArrayList<>(List.of(System.getProperty("speed.python", PackagedServer.lakePython()), "-c", script,
+                        PackagedServer.REPO.resolve("testdata/market-risk/fx-scenario/fx-scenario.tar").toString(), fx.resolve("fx-scenario").toString()));
+                cmd.addAll(others);
+                run(folder.resolve("vargen-fx.log"), cmd.toArray(new String[0]));
+                run(folder.resolve("load-fx-scenario.log"), PackagedServer.lakePython(), PackagedServer.FW.resolve("tools/drishti.py").toString(), "lake",
+                        "build", "--from", fx.resolve("fx-scenario").toString(), "--pack", PackagedServer.REPO.resolve("modules/banking/packs/market-risk").toString(),
+                        "--connector", "risk-store", "--kind", "fx-scenario", "--key", "FX_SCENARIO_ID", "--mode", "overwrite-dates", "--lake",
+                        lake.resolve("delta").toString(), "--engine", "java", "-q");
+            }
             Files.writeString(vargen.resolve("LOADED"), "loaded\n");
         }
         return lake;
