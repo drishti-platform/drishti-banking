@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.compute.var;
 
-import com.ash.drishtiplatform.risk.market.calc.VarMath;
+import com.ash.drishtiplatform.quant.var.VarMath;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.compute.vector.ParallelSums;
 import com.ash.drishtiplatform.framework.compute.vector.Vectors;

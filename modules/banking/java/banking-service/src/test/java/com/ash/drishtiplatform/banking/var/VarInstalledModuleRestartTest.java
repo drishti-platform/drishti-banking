@@ -50,7 +50,12 @@ class VarInstalledModuleRestartTest {
     @Test
     void theInstalledModuleKeepsTheConnectorTemplatesOfItsPacksAndTheKernelTakesItAsFirstParty() throws Exception {
         Path repo = TestDataBook.root();
-        Path modules = install(repo.resolve("modules/banking"), work, "drishti-banking.jar", "drishti-compute-banking.jar", "risk-market.jar");
+        Path source = repo.resolve("modules/banking");
+        List<String> jars = new java.util.ArrayList<>();
+        new com.fasterxml.jackson.databind.ObjectMapper(new com.fasterxml.jackson.dataformat.yaml.YAMLFactory())
+                .readTree(source.resolve("module.yaml").toFile()).path("java").path("jars").forEach(j -> jars.add(j.asText()));
+        assertThat(jars).as("module.yaml java.jars").contains("drishti-banking.jar", "drishti-compute-banking.jar", "risk-quant.jar");
+        Path modules = install(source, work, jars.toArray(String[]::new));
         Path dmod;   // the package carries the module's version (module.yaml), not a literal here
         try (java.util.stream.Stream<Path> s = java.nio.file.Files.list(modules)) {
             dmod = s.filter(x -> x.getFileName().toString().matches("banking-[0-9][^/]*\\.dmod")).findFirst().orElse(modules.resolve("banking.dmod"));

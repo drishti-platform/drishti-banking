@@ -18,7 +18,7 @@ package com.ash.drishtiplatform.banking.simm;
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.NodeType;
-import com.ash.drishtiplatform.banking.compute.simm.SimmInput;
+import com.ash.drishtiplatform.quant.simm.SimmInput;
 import com.ash.drishtiplatform.banking.frtb.FrtbData;
 import java.time.Duration;
 import java.time.LocalDate;
@@ -268,7 +268,7 @@ public final class SimmData {
             String ns = text(n, "NETTING_SET");
             if (ns != null && "HEADER".equalsIgnoreCase(text(n, "ROW_TYPE"))) {
                 Map<String, Double> byRc = new LinkedHashMap<>();
-                for (String rc : com.ash.drishtiplatform.banking.compute.simm.SimmParams.RISK_CLASSES) {
+                for (String rc : com.ash.drishtiplatform.quant.simm.SimmParams.RISK_CLASSES) {
                     double v = num(n, "IM_" + rc.toUpperCase(Locale.ROOT), Double.NaN);
                     if (Double.isFinite(v)) {
                         byRc.put(rc, v);

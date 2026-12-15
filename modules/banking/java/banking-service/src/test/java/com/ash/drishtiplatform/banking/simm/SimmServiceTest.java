@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.banking.compute.simm.Simm;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.Simm;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
@@ -85,7 +85,7 @@ class SimmServiceTest {
         assertThat(r.provenance()).containsKey("Inputs");
         SimmService.Run on = svc.run(null, NS, COB, null, null, SimmChoices.defaults(), null);
         SimmService.Run off = svc.run(null, NS, COB, null, null, SimmChoices.defaults().with("hvr", "off"), null);
-        assertThat(com.ash.drishtiplatform.banking.compute.simm.SimmCompare.compare(on.collect(), off.collect(), "hvr: on → off").words())
+        assertThat(com.ash.drishtiplatform.quant.simm.SimmCompare.compare(on.collect(), off.collect(), "hvr: on → off").words())
                 .isEqualTo("hvr: on → off raises the margin by 5,633,711.74 (2.6%), most of it in Equity Equity vega, bucket 10, at the historical "
                         + "volatility ratio (the vega WS and its concentration factor) step.");
         assertThat(r.imCollect()).isCloseTo(1_231_385.86, offset(0.005));

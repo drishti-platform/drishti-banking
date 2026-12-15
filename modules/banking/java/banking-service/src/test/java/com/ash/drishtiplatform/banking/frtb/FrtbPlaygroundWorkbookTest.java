@@ -19,12 +19,12 @@ import com.ash.drishtiplatform.tools.xlsx.Formulas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.common.Branding;
-import com.ash.drishtiplatform.banking.compute.frtb.FactorDictionary;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbExamples;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbInput;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
-import com.ash.drishtiplatform.banking.compute.frtb.Sbm;
+import com.ash.drishtiplatform.quant.frtb.FactorDictionary;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbExamples;
+import com.ash.drishtiplatform.quant.frtb.FrtbInput;
+import com.ash.drishtiplatform.quant.frtb.FrtbSa;
+import com.ash.drishtiplatform.quant.frtb.Sbm;
 import com.ash.drishtiplatform.framework.server.playground.LibreOfficeRecalc;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundTemplate;
 import java.io.ByteArrayOutputStream;
@@ -111,7 +111,7 @@ class FrtbPlaygroundWorkbookTest {
         for (Sbm.ClassCharge cc : r.sbm().charges) {
             for (int s = 0; s < 3; s++) {
                 double sheet = (Double) main.get(String.valueOf((char) ('C' + s)) + row);
-                assertThat(Math.abs(sheet - cc.charge[s])).as(name + " " + cc.cls + " " + cc.measure + " " + Sbm.SCENARIOS[s]).isLessThan(0.005);
+                assertThat(Math.abs(sheet - cc.charge[s])).as(name + " " + cc.cls + " " + cc.measure + " " + Sbm.SCENARIOS.get(s)).isLessThan(0.005);
             }
             assertThat(main.get("I" + row)).isEqualTo(FrtbPlaygroundBook.PASS);
             row++;

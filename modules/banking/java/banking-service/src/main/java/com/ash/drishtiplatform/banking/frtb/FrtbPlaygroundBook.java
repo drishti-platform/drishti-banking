@@ -18,14 +18,14 @@ package com.ash.drishtiplatform.banking.frtb;
 import com.ash.drishtiplatform.tools.xlsx.Cells;
 import com.ash.drishtiplatform.tools.xlsx.Sheet;
 import com.ash.drishtiplatform.banking.PlaygroundSheets;
-import com.ash.drishtiplatform.banking.compute.frtb.Drc;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbInput;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbParams;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
-import com.ash.drishtiplatform.banking.compute.frtb.Rrao;
-import com.ash.drishtiplatform.banking.compute.frtb.Sbm;
-import com.ash.drishtiplatform.banking.compute.frtb.SbmModel;
+import com.ash.drishtiplatform.quant.frtb.Drc;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbInput;
+import com.ash.drishtiplatform.quant.frtb.FrtbParams;
+import com.ash.drishtiplatform.quant.frtb.FrtbSa;
+import com.ash.drishtiplatform.quant.frtb.Rrao;
+import com.ash.drishtiplatform.quant.frtb.Sbm;
+import com.ash.drishtiplatform.quant.frtb.SbmModel;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundTemplate;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundWorkbook;
 import java.io.OutputStream;
@@ -338,8 +338,8 @@ final class FrtbPlaygroundBook {
         String h = "E" + sbmRow;
         s.row(bindRow).text(0, "Binding scenario", "label").text(1, "the largest (MAR21.6)", "text");
         s.formulaText(2, "IF(AND(" + l + ">" + md + "," + l + ">=" + h + "),\"low\",IF(" + h + ">" + md + ",\"high\",\"medium\"))",
-                cached ? Sbm.SCENARIOS[r.sbm().binding] : null, "text");
-        s.text(5, Sbm.SCENARIOS[r.sbm().binding], "text");
+                cached ? Sbm.SCENARIOS.get(r.sbm().binding) : null, "text");
+        s.text(5, Sbm.SCENARIOS.get(r.sbm().binding), "text");
         s.formulaText(8, "IF(" + same + ",IF(C" + bindRow + "=F" + bindRow + ",\"" + PASS + "\",\"" + FAIL + "\"),\"changed\")", cached ? PASS : null, "check");
         String scn = sw("scenario");
         s.row(repRow).text(0, "SBM (reported)", "label").text(1, "the scenario switch", "text");
@@ -794,13 +794,13 @@ final class FrtbPlaygroundBook {
                 s.text(g0 + j, "γ with " + cc.buckets.get(j).bucket, "head");
             }
             for (int sc = 0; sc < 3; sc++) {                                  // the cells of a row in column order, as the file format wants
-                s.text(pt + sc, "Term " + Sbm.SCENARIOS[sc], "head");
+                s.text(pt + sc, "Term " + Sbm.SCENARIOS.get(sc), "head");
             }
             for (int sc = 0; sc < 3; sc++) {
-                s.text(cs + sc, "Capped S " + Sbm.SCENARIOS[sc], "head");
+                s.text(cs + sc, "Capped S " + Sbm.SCENARIOS.get(sc), "head");
             }
             for (int sc = 0; sc < 3; sc++) {
-                s.text(ct + sc, "Capped term " + Sbm.SCENARIOS[sc], "head");
+                s.text(ct + sc, "Capped term " + Sbm.SCENARIOS.get(sc), "head");
             }
             int first = top + 6;
             s.row(top + 2).text(0, "S across", "note");
@@ -808,7 +808,7 @@ final class FrtbPlaygroundBook {
                 s.formula(g0 + j, "$E$" + (first + j), c(cc.buckets.get(j).net), "money");
             }
             for (int sc = 0; sc < 3; sc++) {
-                s.row(top + 3 + sc).text(0, "Capped " + Sbm.SCENARIOS[sc], "note");
+                s.row(top + 3 + sc).text(0, "Capped " + Sbm.SCENARIOS.get(sc), "note");
                 for (int j = 0; j < nb; j++) {
                     s.formula(g0 + j, "$" + col(cs + sc) + "$" + (first + j), null, "money");
                 }
@@ -1032,7 +1032,7 @@ final class FrtbPlaygroundBook {
             s.text(r0 + j, "ρ² with " + (j + 1), "head");
         }
         for (int sc = 0; sc < 6; sc++) {                           // the cells of a row in column order, as the file format wants
-            s.text(tc + sc, (sc < 3 ? "+ term " : "− term ") + Sbm.SCENARIOS[sc % 3], "head");
+            s.text(tc + sc, (sc < 3 ? "+ term " : "− term ") + Sbm.SCENARIOS.get(sc % 3), "head");
         }
         int first = top + 4;
         s.row(top + 2).text(0, "CVR+ across", "note");
@@ -1119,11 +1119,11 @@ final class FrtbPlaygroundBook {
             s.text(g0 + j, "γ² with " + cc.buckets.get(j).bucket, "head");
         }
         for (int sc = 0; sc < 3; sc++) {
-            s.text(g0 + nb + sc, "Term " + Sbm.SCENARIOS[sc], "head");
+            s.text(g0 + nb + sc, "Term " + Sbm.SCENARIOS.get(sc), "head");
         }
         int first = top + 5;
         for (int sc = 0; sc < 3; sc++) {
-            s.row(top + 2 + sc).text(0, "S " + Sbm.SCENARIOS[sc] + " across", "note");
+            s.row(top + 2 + sc).text(0, "S " + Sbm.SCENARIOS.get(sc) + " across", "note");
             for (int j = 0; j < nb; j++) {
                 s.formula(g0 + j, "$" + col(4 + sc) + "$" + (first + j), null, "money");
             }

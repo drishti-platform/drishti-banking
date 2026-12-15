@@ -17,9 +17,9 @@ package com.ash.drishtiplatform.banking.frtb;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
-import com.ash.drishtiplatform.banking.compute.frtb.Sbm;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbSa;
+import com.ash.drishtiplatform.quant.frtb.Sbm;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
@@ -65,11 +65,11 @@ public final class FrtbRecipes {
     static Map<String, Double> figures(FrtbSa.Result r) {
         Map<String, Double> m = new LinkedHashMap<>();
         for (int s = 0; s < 3; s++) {
-            m.put("SBM " + Sbm.SCENARIOS[s], r.sbm().total[s]);
+            m.put("SBM " + Sbm.SCENARIOS.get(s), r.sbm().total[s]);
         }
         for (Sbm.ClassCharge c : r.sbm().charges) {
             for (int s = 0; s < 3; s++) {
-                m.put(c.cls + " " + c.measure + " " + Sbm.SCENARIOS[s], c.charge[s]);
+                m.put(c.cls + " " + c.measure + " " + Sbm.SCENARIOS.get(s), c.charge[s]);
             }
         }
         m.put("SBM", r.sbm().sbm());

@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.risk.market.calc.VarMath;
+import com.ash.drishtiplatform.quant.var.VarMath;
 import com.ash.drishtiplatform.tools.xlsx.Cells;
 import com.ash.drishtiplatform.tools.xlsx.Formulas;
 import com.ash.drishtiplatform.tools.xlsx.Sheet;
@@ -346,7 +346,7 @@ final class VarPlaygroundBook {
 
     private String lensLabel() {
         String h = "1D".equals(m.set.horizon()) ? "1-day" : "SUM".equals(m.set.method()) ? "10-day sum" : "10-day √10";
-        return h + " " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(m.set.confidence());
+        return h + " " + com.ash.drishtiplatform.quant.var.VarLens.pct(m.set.confidence());
     }
 
     /** The derived named cells: k, the component window, the scale, the interpolation's ranks, the headline 1-day and 10-day figures. */
@@ -456,7 +456,7 @@ final class VarPlaygroundBook {
         double eHeadEs = "1D".equals(m.set.horizon()) ? e.es1() : "SUM".equals(m.set.method()) ? e.es10sum() : e.es1() * VarPlaygroundModel.SQRT10;
         r = result(r, "VaR " + lensLabel() + " (the headline)", "IF(Horizon=\"1D\",VaROneDay,IF(TenDayMethod=\"SUM\",VaRTenSum,VaROneDay*SQRT(10)))",
                 head, eHead, "money.bold");
-        r = result(r, "ES " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(m.set.esConfidence()) + " (the headline's horizon)",
+        r = result(r, "ES " + com.ash.drishtiplatform.quant.var.VarLens.pct(m.set.esConfidence()) + " (the headline's horizon)",
                 "IF(Horizon=\"1D\",ESOneDay,IF(TenDayMethod=\"SUM\",ESTenSum,ESOneDay*SQRT(10)))", headEs, eHeadEs, "money.bold");
         r = result(r, "VaR 1-day", "VaROneDay", m.var1, e.var1(), "money");
         r = result(r, "ES 1-day", "ESOneDay", m.es1, e.es1(), "money");

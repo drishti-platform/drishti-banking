@@ -17,11 +17,11 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.analytics.preview.PivotView;
 import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.risk.market.calc.VarCalc;
-import com.ash.drishtiplatform.risk.market.calc.VarLens;
+import com.ash.drishtiplatform.quant.var.VarCalc;
+import com.ash.drishtiplatform.quant.var.VarLens;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
@@ -106,7 +106,7 @@ final class VarPivotLens {
             boolean any = List.of("horizon", "method", "confidence", "esConfidence", "set").stream().anyMatch(o::containsKey);
             lens = !any ? null : svc.props().lens(o.get("horizon"), o.get("method"), dbl(o.get("confidence")), dbl(o.get("esConfidence")),
                     set == null ? null : set.toLowerCase(Locale.ROOT));
-            double decay = VarTailRule.parse(o.get("rankRule"), o.get("tailDecay"), com.ash.drishtiplatform.risk.market.calc.VarMath.DECAY_DEFAULT);   // the smoothed tail rule: a per-view choice
+            double decay = VarTailRule.parse(o.get("rankRule"), o.get("tailDecay"), com.ash.drishtiplatform.quant.var.VarMath.DECAY_DEFAULT);   // the smoothed tail rule: a per-view choice
             if (!Double.isNaN(decay)) {
                 lens = (lens == null ? svc.props().defaultLens() : lens).withTailDecay(decay);
             }

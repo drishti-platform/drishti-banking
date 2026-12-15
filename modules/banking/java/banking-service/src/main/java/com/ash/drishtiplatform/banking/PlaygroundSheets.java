@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking;
 
 import com.ash.drishtiplatform.tools.xlsx.Sheet;
-import com.ash.drishtiplatform.banking.compute.MethodChoices;
+import com.ash.drishtiplatform.quant.method.MethodChoices;
 import java.util.List;
 import java.util.Map;
 

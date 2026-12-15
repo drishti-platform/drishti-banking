@@ -19,12 +19,13 @@ import com.ash.drishtiplatform.tools.codec.Hashes;
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.error.DrishtiException;
+import com.ash.drishtiplatform.banking.QuantCodes;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.simm.Simm;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
-import com.ash.drishtiplatform.banking.compute.simm.SimmExamples;
-import com.ash.drishtiplatform.banking.compute.simm.SimmInput;
-import com.ash.drishtiplatform.banking.compute.simm.SimmParams;
+import com.ash.drishtiplatform.quant.simm.Simm;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.SimmExamples;
+import com.ash.drishtiplatform.quant.simm.SimmInput;
+import com.ash.drishtiplatform.quant.simm.SimmParams;
 import com.ash.drishtiplatform.banking.frtb.FrtbData;
 import com.ash.drishtiplatform.banking.frtb.FrtbService;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
@@ -126,18 +127,18 @@ public final class SimmService {
         try {
             byte[] b = Files.readAllBytes(f);
             try {
-                SimmParams p = SimmParams.parse(b, Map.of());
+                SimmParams p = SimmParams.parse(b, Map.of(), com.ash.drishtiplatform.api.engine.text.StrictYaml::read);
                 versions.put(p.version, new Version(p.version, f.getFileName().toString(), b, p, null));
             } catch (IllegalArgumentException e) {
                 SimmParams l;
                 try {
-                    l = SimmParams.lenient(b);
+                    l = SimmParams.lenient(b, com.ash.drishtiplatform.api.engine.text.StrictYaml::read);
                 } catch (IllegalArgumentException x) {
                     l = null;
                 }
                 String v = l == null || l.version.isBlank() ? f.getFileName().toString() : l.version;
-                versions.put(v, new Version(v, f.getFileName().toString(), b, null, e.getMessage()));
-                org.slf4j.LoggerFactory.getLogger(SimmService.class).warn("SIMM parameter file {} refused: {}", f, e.getMessage());
+                versions.put(v, new Version(v, f.getFileName().toString(), b, null, QuantCodes.message(e)));
+                org.slf4j.LoggerFactory.getLogger(SimmService.class).warn("SIMM parameter file {} refused: {}", f, QuantCodes.message(e));
             }
         } catch (IOException e) {
             versions.put(f.getFileName().toString(), new Version(f.getFileName().toString(), f.getFileName().toString(), new byte[0], null, "DRS-5333 not read: "
@@ -165,7 +166,7 @@ public final class SimmService {
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
-        SimmParams empty = SimmParams.lenient(b);
+        SimmParams empty = SimmParams.lenient(b, com.ash.drishtiplatform.api.engine.text.StrictYaml::read);
         Version v = new Version("(empty: licensed)", "parameters.yaml", b, empty, null);
         return assemble(EXAMPLE, EXAMPLE, null, null, null, null, v, empty, SimmChoices.defaults(), SimmExamples.together(), List.of("NONE"), List.of("NONE"), null, 0,
                 0);
@@ -226,16 +227,24 @@ public final class SimmService {
         return x;
     }
 
+    /** The count, the codes and the first twelve distinct texts of what the method left out ("0" when nothing). */
+    static String leftOut(Simm.Result c) {
+        Map<String, Integer> byCode = new TreeMap<>();
+        c.refusals().forEach(x -> byCode.merge(QuantCodes.code(x.kind()), 1, Integer::sum));
+        return c.refusals().size() + (byCode.isEmpty() ? "" : " " + byCode + ": "
+                + String.join("; ", c.refusals().stream().map(QuantCodes::text).distinct().limit(12).toList()));
+    }
+
     /** The version of a run: a recipe's own file (its bytes, whether or not still installed), else the installed one asked for. */
     Version resolve(String asked, String nettingSet, byte[] bytes) {
         if (bytes == null) {
             return version(asked, nettingSet);
         }
         try {
-            SimmParams p = SimmParams.parse(bytes, Map.of());
+            SimmParams p = SimmParams.parse(bytes, Map.of(), com.ash.drishtiplatform.api.engine.text.StrictYaml::read);
             return new Version(p.version, "the recipe's parameter file", bytes, p, null);
         } catch (IllegalArgumentException e) {
-            throw new DrishtiException(ErrorCode.SOURCE_FAILED, e.getMessage());
+            throw new DrishtiException(ErrorCode.SOURCE_FAILED, QuantCodes.message(e));
         }
     }
 
@@ -247,9 +256,9 @@ public final class SimmService {
         byte[] b = bytes != null ? bytes : v.bytes();
         String key = java.util.Arrays.hashCode(b) + "|" + c.overrides();
         try {
-            return overridden.computeIfAbsent(key, k -> SimmParams.parse(b, c.overrides()));
+            return overridden.computeIfAbsent(key, k -> SimmParams.parse(b, c.overrides(), com.ash.drishtiplatform.api.engine.text.StrictYaml::read));
         } catch (IllegalArgumentException e) {
-            throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, QuantCodes.message(e));
         }
     }
 
@@ -461,7 +470,7 @@ public final class SimmService {
             c = Simm.run(in, prm, ch, false);
             po = Simm.run(in, prm, ch, true);
         } catch (IllegalArgumentException e) {
-            throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, QuantCodes.message(e));
         }
         List<String> unknown = new ArrayList<>();
         for (String r : Stream.concat(collect.stream(), post.stream()).distinct().toList()) {
@@ -503,10 +512,7 @@ public final class SimmService {
         if (!prm.overrides.isEmpty()) {
             pv.put("Overrides (not the regulatory figure)", prm.overrides);
         }
-        Map<String, Integer> byCode = new TreeMap<>();
-        c.refusals().forEach(x -> byCode.merge(x.reason().length() > 8 ? x.reason().substring(0, 8) : x.reason(), 1, Integer::sum));
-        pv.put("Left out by the method", c.refusals().size() + (byCode.isEmpty() ? "" : " " + byCode + ": "
-                + String.join("; ", c.refusals().stream().map(Simm.Refusal::reason).distinct().limit(12).toList())));
+        pv.put("Left out by the method", leftOut(c));
         if (!c.notes().isEmpty()) {
             pv.put("Notes", c.notes());
         }

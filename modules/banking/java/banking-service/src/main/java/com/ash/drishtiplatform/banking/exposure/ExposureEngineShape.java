@@ -15,9 +15,9 @@
  */
 package com.ash.drishtiplatform.banking.exposure;
 
-import com.ash.drishtiplatform.banking.compute.ccr.CsaTerms;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
+import com.ash.drishtiplatform.quant.exposure.CsaTerms;
+import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
+import com.ash.drishtiplatform.quant.exposure.ExposureMath;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.Instant;
 import java.util.ArrayList;

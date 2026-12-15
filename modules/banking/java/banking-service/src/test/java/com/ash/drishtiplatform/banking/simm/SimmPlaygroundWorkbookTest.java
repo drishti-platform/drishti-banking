@@ -19,10 +19,10 @@ import com.ash.drishtiplatform.tools.xlsx.Formulas;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.common.Branding;
-import com.ash.drishtiplatform.banking.compute.simm.Simm;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
-import com.ash.drishtiplatform.banking.compute.simm.SimmExamples;
-import com.ash.drishtiplatform.banking.compute.simm.SimmInput;
+import com.ash.drishtiplatform.quant.simm.Simm;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.SimmExamples;
+import com.ash.drishtiplatform.quant.simm.SimmInput;
 import com.ash.drishtiplatform.framework.server.playground.LibreOfficeRecalc;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundTemplate;
 import java.io.ByteArrayOutputStream;

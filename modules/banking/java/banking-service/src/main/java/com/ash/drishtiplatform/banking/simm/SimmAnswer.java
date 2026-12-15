@@ -15,10 +15,10 @@
  */
 package com.ash.drishtiplatform.banking.simm;
 
-import com.ash.drishtiplatform.banking.compute.simm.Simm;
-import com.ash.drishtiplatform.banking.compute.simm.SimmChoices;
-import com.ash.drishtiplatform.banking.compute.simm.SimmCompare;
-import com.ash.drishtiplatform.banking.compute.simm.SimmParams;
+import com.ash.drishtiplatform.quant.simm.Simm;
+import com.ash.drishtiplatform.quant.simm.SimmChoices;
+import com.ash.drishtiplatform.quant.simm.SimmCompare;
+import com.ash.drishtiplatform.quant.simm.SimmParams;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;

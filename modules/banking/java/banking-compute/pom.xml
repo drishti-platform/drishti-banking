@@ -28,10 +28,10 @@
   <name>drishti-compute-banking</name>
   <description>The banking domain's compute (docs/architecture/KERNEL_AND_MODULES.md): pure maths, no Spring, testable alone. VaR and ES (historical,
     parametric, components, backtesting, the scope algebra, the scenario book), exposure (EE, PFE, EPE, EEPE), FRTB-SA, ISDA SIMM and the
-    equity analytics (beta, correlation), over the generic compute of drishti-compute (the vector store, parallel sums, sharding)</description>
+    equity analytics (beta, correlation), over Drishti Quant's maths (risk-quant) and the generic compute of drishti-compute (the vector store, parallel sums, sharding)</description>
   <dependencies>
     <dependency><groupId>com.ash.drishtiplatform.tools</groupId><artifactId>tools-codec</artifactId></dependency>
-    <dependency><groupId>com.ash.drishtiplatform.risk</groupId><artifactId>risk-market</artifactId><version>${drishti.risk.version}</version></dependency>
+    <dependency><groupId>com.ash.drishtiplatform.risk</groupId><artifactId>risk-quant</artifactId><version>${drishti.risk.version}</version></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-compute</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-common</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.api</groupId><artifactId>drishti-plugin-api</artifactId></dependency>

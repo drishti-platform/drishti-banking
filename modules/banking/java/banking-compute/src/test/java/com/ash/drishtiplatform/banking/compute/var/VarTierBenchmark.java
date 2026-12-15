@@ -15,7 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.compute.var;
 
-import com.ash.drishtiplatform.risk.market.calc.VarCalc;
+import com.ash.drishtiplatform.quant.var.VarCalc;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;

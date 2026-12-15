@@ -20,8 +20,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.data.Offset.offset;
 
 import com.ash.drishtiplatform.api.AsOf;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbCompare;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbCompare;
 import com.ash.drishtiplatform.banking.var.VarService;
 import java.nio.file.Path;
 import java.time.LocalDate;

@@ -16,7 +16,7 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.tools.xlsx.Sheet;
-import com.ash.drishtiplatform.banking.compute.var.ParametricVar;
+import com.ash.drishtiplatform.quant.var.ParametricVar;
 import com.ash.drishtiplatform.framework.server.playground.PlaygroundWorkbook;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -127,7 +127,7 @@ final class VarPlaygroundParametric {
         }
         steps.add("8 · The components add up to the VaR: Σ = " + VarParametric.money(sum) + " = " + VarParametric.money(f.var()) + ".");
         m.put("steps", steps);
-        m.put("describe", describe == null ? List.of() : describe.describe(f, com.ash.drishtiplatform.risk.market.calc.VarLens.oneDay(f.confidence(), f.esConfidence()),
+        m.put("describe", describe == null ? List.of() : describe.describe(f, com.ash.drishtiplatform.quant.var.VarLens.oneDay(f.confidence(), f.esConfidence()),
                 "the playground's portfolio", "the date's set", null, Double.NaN, 0));
         return m;
     }

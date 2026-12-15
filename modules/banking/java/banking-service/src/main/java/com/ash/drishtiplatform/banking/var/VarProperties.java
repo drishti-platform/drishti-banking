@@ -433,8 +433,8 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         viewCacheMb = viewCacheMb == null || viewCacheMb <= 0 ? 64 : viewCacheMb;
         versionCheck = versionCheck == null || versionCheck.isNegative() ? java.time.Duration.ofSeconds(30) : versionCheck;
         loadThreads = loadThreads == null || loadThreads <= 0 ? 2 : loadThreads;
-        tenDayMethod = (tenDayMethod == null || tenDayMethod.isBlank() ? com.ash.drishtiplatform.risk.market.calc.VarLens.Method.SQRT
-                : com.ash.drishtiplatform.risk.market.calc.VarLens.Method.parse(tenDayMethod)).word();
+        tenDayMethod = (tenDayMethod == null || tenDayMethod.isBlank() ? com.ash.drishtiplatform.quant.var.VarLens.Method.SQRT
+                : com.ash.drishtiplatform.quant.var.VarLens.Method.parse(tenDayMethod)).word();
         confidences = confidenceList(confidences, List.of(0.95, 0.975, 0.99, 0.995), confidence, "drishti.var.confidences");
         esConfidences = confidenceList(esConfidences, List.of(0.95, 0.975, 0.99), esConfidence, "drishti.var.es-confidences");
         stress = stress == null ? new Stress(null, null, null) : stress;
@@ -466,20 +466,20 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
     }
 
     /** The default 10-day method. */
-    public com.ash.drishtiplatform.risk.market.calc.VarLens.Method defaultTenDayMethod() {
-        return com.ash.drishtiplatform.risk.market.calc.VarLens.Method.parse(tenDayMethod);
+    public com.ash.drishtiplatform.quant.var.VarLens.Method defaultTenDayMethod() {
+        return com.ash.drishtiplatform.quant.var.VarLens.Method.parse(tenDayMethod);
     }
 
     /** The default lens: 1 day at the configured confidences (what official records and every answer without a choice use). */
-    public com.ash.drishtiplatform.risk.market.calc.VarLens defaultLens() {
-        return com.ash.drishtiplatform.risk.market.calc.VarLens.oneDay(confidence, esConfidence);
+    public com.ash.drishtiplatform.quant.var.VarLens defaultLens() {
+        return com.ash.drishtiplatform.quant.var.VarLens.oneDay(confidence, esConfidence);
     }
 
     /**
      * A lens asked for (any part null: the default's): {@code horizon} 1d or 10d, {@code method} sqrt10 or sum (10d only; none: the
      * {@code ten-day-method}), the confidences from the configured lists. Throws IllegalArgumentException in words when not allowed.
      */
-    public com.ash.drishtiplatform.risk.market.calc.VarLens lens(String horizon, String method, Double conf, Double esConf) {
+    public com.ash.drishtiplatform.quant.var.VarLens lens(String horizon, String method, Double conf, Double esConf) {
         return lens(horizon, method, conf, esConf, null);
     }
 
@@ -487,7 +487,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
      * The same on a scenario set: {@code set} {@code normal} (null, blank) or {@code stressed} ({@code stress}, {@code svar}); refused in
      * words when it is neither, or stressed VaR is switched off.
      */
-    public com.ash.drishtiplatform.risk.market.calc.VarLens lens(String horizon, String method, Double conf, Double esConf, String set) {
+    public com.ash.drishtiplatform.quant.var.VarLens lens(String horizon, String method, Double conf, Double esConf, String set) {
         boolean stressed = stressed(set);
         if (stressed && !stress.enabled()) {
             throw new IllegalArgumentException("stressed VaR is switched off on this server (drishti.var.stress.enabled)");
@@ -505,13 +505,13 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         };
     }
 
-    private com.ash.drishtiplatform.risk.market.calc.VarLens lens1(String horizon, String method, Double conf, Double esConf) {
-        int days = com.ash.drishtiplatform.risk.market.calc.VarLens.parseHorizon(horizon);
-        com.ash.drishtiplatform.risk.market.calc.VarLens.Method m = com.ash.drishtiplatform.risk.market.calc.VarLens.Method.NONE;
+    private com.ash.drishtiplatform.quant.var.VarLens lens1(String horizon, String method, Double conf, Double esConf) {
+        int days = com.ash.drishtiplatform.quant.var.VarLens.parseHorizon(horizon);
+        com.ash.drishtiplatform.quant.var.VarLens.Method m = com.ash.drishtiplatform.quant.var.VarLens.Method.NONE;
         if (method != null && !method.isBlank()) {
-            m = com.ash.drishtiplatform.risk.market.calc.VarLens.Method.parse(method);
+            m = com.ash.drishtiplatform.quant.var.VarLens.Method.parse(method);
             if (days == 1 && (horizon == null || horizon.isBlank())) {
-                days = com.ash.drishtiplatform.risk.market.calc.VarLens.TEN;             // a method alone implies 10 days
+                days = com.ash.drishtiplatform.quant.var.VarLens.TEN;             // a method alone implies 10 days
             } else if (days == 1) {
                 throw new IllegalArgumentException("method " + method + " is for the 10-day horizon (horizon=10d)");
             }
@@ -520,7 +520,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         }
         double c = conf == null ? confidence : allowed(conf, confidences, "confidence");
         double ec = esConf == null ? esConfidence : allowed(esConf, esConfidences, "esConfidence");
-        return new com.ash.drishtiplatform.risk.market.calc.VarLens(days, m, c, ec);
+        return new com.ash.drishtiplatform.quant.var.VarLens(days, m, c, ec);
     }
 
     /** {@code c} (a fraction, or a percentage above 1: 99 is 0.99) when it is one of {@code list}, else refused in words. */
@@ -532,7 +532,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
             }
         }
         throw new IllegalArgumentException(what + " " + c + " is not offered; the configured ones: " + list.stream()
-                .map(com.ash.drishtiplatform.risk.market.calc.VarLens::pct).toList());
+                .map(com.ash.drishtiplatform.quant.var.VarLens::pct).toList());
     }
 
     /** ISO codes in upper case, USD first and once, the rest in the order given (duplicates and blanks dropped). */
@@ -547,12 +547,12 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         return List.copyOf(c);
     }
 
-    public com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule rule() {
-        return rankRule.startsWith("interp") ? com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.INTERPOLATED
-                : com.ash.drishtiplatform.risk.market.calc.VarMath.RankRule.KTH_WORST;
+    public com.ash.drishtiplatform.quant.var.VarMath.RankRule rule() {
+        return rankRule.startsWith("interp") ? com.ash.drishtiplatform.quant.var.VarMath.RankRule.INTERPOLATED
+                : com.ash.drishtiplatform.quant.var.VarMath.RankRule.KTH_WORST;
     }
 
-    public com.ash.drishtiplatform.risk.market.calc.VarCalc calc() {
-        return new com.ash.drishtiplatform.risk.market.calc.VarCalc(confidence, esConfidence, rule(), componentWindow, componentScaleToVar);
+    public com.ash.drishtiplatform.quant.var.VarCalc calc() {
+        return new com.ash.drishtiplatform.quant.var.VarCalc(confidence, esConfidence, rule(), componentWindow, componentScaleToVar);
     }
 }

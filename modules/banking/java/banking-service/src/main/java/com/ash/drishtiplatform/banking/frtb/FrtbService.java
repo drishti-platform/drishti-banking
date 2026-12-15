@@ -20,12 +20,12 @@ import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.banking.compute.frtb.FactorDictionary;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbChoices;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbExamples;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbInput;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbParams;
-import com.ash.drishtiplatform.banking.compute.frtb.FrtbSa;
+import com.ash.drishtiplatform.quant.frtb.FactorDictionary;
+import com.ash.drishtiplatform.quant.frtb.FrtbChoices;
+import com.ash.drishtiplatform.quant.frtb.FrtbExamples;
+import com.ash.drishtiplatform.quant.frtb.FrtbInput;
+import com.ash.drishtiplatform.quant.frtb.FrtbParams;
+import com.ash.drishtiplatform.quant.frtb.FrtbSa;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.banking.var.VarService;
 import java.io.IOException;
@@ -96,7 +96,7 @@ public final class FrtbService {
         try {
             s = Files.readAllBytes(dir.resolve("frtb-sa-sbm.yaml"));
             d = Files.readAllBytes(dir.resolve("frtb-sa-drc-rrao.yaml"));
-            prm = FrtbParams.parse(s, d, Map.of());
+            prm = FrtbParams.parse(s, d, Map.of(), com.ash.drishtiplatform.api.engine.text.StrictYaml::readMap);
         } catch (IOException e) {
             why = "DRS-5329 the FRTB-SA parameter files are not in " + dir.toAbsolutePath() + " (drishti.module.banking.frtb.parameters-dir)";
         } catch (IllegalArgumentException e) {
@@ -181,7 +181,7 @@ public final class FrtbService {
             return params;
         }
         try {
-            return FrtbParams.parse(sbm, drc, c.overrides());
+            return FrtbParams.parse(sbm, drc, c.overrides(), com.ash.drishtiplatform.api.engine.text.StrictYaml::readMap);
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
         }

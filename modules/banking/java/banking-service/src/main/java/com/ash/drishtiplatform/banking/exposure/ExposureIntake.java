@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.exposure;
 
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureGrid;
+import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;

@@ -856,14 +856,14 @@ final class VarLoader {
 
         static final LimitBasis DEFAULT = new LimitBasis(1, 0.99);
 
-        boolean matches(com.ash.drishtiplatform.risk.market.calc.VarLens lens) {
+        boolean matches(com.ash.drishtiplatform.quant.var.VarLens lens) {
             // a VaR limit is set against VaR on the normal scenario set: stressed VaR is never compared with it
             return !lens.stressed() && lens.days() == days && Math.abs(lens.confidence() - confidence) < 1e-9;
         }
 
         /** {@code 1-day 99%}. */
         String label() {
-            return days + "-day " + com.ash.drishtiplatform.risk.market.calc.VarLens.pct(confidence);
+            return days + "-day " + com.ash.drishtiplatform.quant.var.VarLens.pct(confidence);
         }
 
         Map<String, Object> describe() {
@@ -878,7 +878,7 @@ final class VarLoader {
         static LimitBasis of(String horizon, String confidence) {
             int d = 1;
             try {
-                d = com.ash.drishtiplatform.risk.market.calc.VarLens.parseHorizon(horizon);
+                d = com.ash.drishtiplatform.quant.var.VarLens.parseHorizon(horizon);
             } catch (IllegalArgumentException e) {
                 // unreadable: the default horizon
             }

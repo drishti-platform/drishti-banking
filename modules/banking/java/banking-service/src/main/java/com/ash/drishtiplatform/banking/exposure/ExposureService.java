@@ -20,7 +20,7 @@ import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc;
-import com.ash.drishtiplatform.banking.compute.ccr.ExposureMath;
+import com.ash.drishtiplatform.quant.exposure.ExposureMath;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureScopes;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.identity.AuditLog;

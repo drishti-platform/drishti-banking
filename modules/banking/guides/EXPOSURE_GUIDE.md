@@ -639,8 +639,7 @@ any confidence, peaks, contributions, incremental figures before dealing) for an
 `simulation-run` and `exposure-path`, which CVA, limits, groups and wrong-way risk read too. Sections marked **Implementation** are checked against the code and the committed test data.
 
 **Sources of truth checked (1.2):** `tools/packgen/ccr/` (`paths.py`, `ccrmath.py`, `make_ccr_data.py`); `drishti-compute`
-(`com.ash.drishtiplatform.banking.compute.ccr`: `ExposureGrid`, `CsaTerms`, `ExposureMath`, `ExposureBook`, `ExposureHotFile`, `ExposureScopes`,
-`ExposureCalc`, `ExposureWhatIfMath`); `drishti-banking` (`com.ash.drishtiplatform.banking.exposure`, `ExposureWhatIf`, `ExposureWhatIfPaths`);
+(`com.ash.drishtiplatform.banking.compute.ccr`: `ExposureBook`, `ExposureHotFile`, `ExposureScopes`, `ExposureCalc`; the formulas `ExposureGrid`, `CsaTerms`, `ExposureMath` and `ExposureWhatIfMath` are Drishti Quant's, `com.ash.drishtiplatform.quant.exposure`); `drishti-banking` (`com.ash.drishtiplatform.banking.exposure`, `ExposureWhatIf`, `ExposureWhatIfPaths`);
 `drishti.ccr.exposure` in `config/engines/exposure.yaml`; the counterparty-risk pack's `pack.yaml` (`exposure-store`, `exposure-engine`);
 `data/testdata/counterparty-risk/{simulation-run,exposure-path}`.
 
@@ -965,7 +964,7 @@ uncollateralised; a `nettingSet` the scope does not cover whole is `400 DRS-5440
 | Statistics of a scope (sum of matrices, means, quantiles) | Java | per request: sum of the scope's set matrices (P × G), then a sort of P values per date |
 | What-if with candidate paths, other collateral models | Java, the same engine | the scope's and the joined sets' matrices are in memory already; one implementation of the maths |
 
-**Implementation:** everything in Java on one node: the maths in `drishti-compute-banking` (`com.ash.drishtiplatform.banking.compute.ccr`: `ExposureMath`,
+**Implementation:** everything in Java on one node: the formulas in Drishti Quant (`com.ash.drishtiplatform.quant.exposure`: `ExposureMath`, `ExposureGrid`, `CsaTerms`, `ExposureWhatIfMath`) and the books in `drishti-compute-banking` (`com.ash.drishtiplatform.banking.compute.ccr`:
 `ExposureBook`, `ExposureCalc`, `ExposureScopes`, `ExposureHotFile`), the service in `drishti-banking` (`com.ash.drishtiplatform.banking.exposure`).
 Other collateral models (`collateral=current|none`) are computed in Java from the value matrices. The exact what-if runs in the same
 engine (`ExposureWhatIfMath`, §19.5).
@@ -1366,7 +1365,8 @@ largest value). `lake demo` moves the run id, the rows' ids and the grid dates w
 
 | Piece | Where | What |
 |---|---|---|
-| the maths | `drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (`banking-service` tests, §27.4) |
+| the formulas | Drishti Quant (`risk-quant`), `com.ash.drishtiplatform.quant.exposure` | `ExposureGrid` (the grid, roles, look-back map, Δt), `CsaTerms` (thresholds, MTA, IA, rounding, called collateral), `ExposureMath` (E, N, EE, ENE, EEE, PFE, EPE, EEPE, contributions), `ExposureWhatIfMath` |
+| the books | `drishti-compute-banking`, `com.ash.drishtiplatform.banking.compute.ccr` | `ExposureBook` (a date's netting sets and trades), `ExposureHotFile` (`DRSHEXP1`), `ExposureScopes` (the scope words), `ExposureCalc`; the benchmark `ExposureTierBenchmark` (`banking-service` tests, §27.4) |
 | the service | `drishti-banking`, `com.ash.drishtiplatform.banking.exposure` | `ExposureLoader` and `ExposureIntake` (a date from the lake, checks), `ExposureTier` (the hot files, eviction), `ExposureService` (scopes as the viewer, answers, cache), `ExposureViews` and `ExposureExplorer` (profile, distribution and fan, contributions, tree, ancestors, collateral), `ExposureCaptures`, `ExposureWhatIf` (addon) and `ExposureWhatIfPaths` (the exact method, with `ExposureWhatIfMath`), `ExposureOfficial`, `ExposureOfficialStore`, `ExposurePublisher`, `ExposureRetention`, `ExposureAccess`, `ExposureResultEngine` (the kind), `ExposureFigures` (the netting-set and counterparty pages), `ExposureController` |
 | the console | `drishti-console` | `drishti-console/plugins/banking/routes/exposure_routes.py` (`EXP` and `/exposure`, stored-profile ids), `drishti-console/plugins/banking/templates/terminal/exposure.html`, `drishti-console/plugins/banking/static/js/drishti_exposure-explorer.js`, drishti-risk's grid and chart presets (Drishti Elements, `static/elements/drishti-risk/`), `drishti-console/plugins/banking/static/css/drishti_exposure.css`; tests `tests/console/test_exposure_routes.py`, `tests/console/test_exposure_explorer_browser.py` (the explorer in a browser) |
 | the CLI | `modules/banking/cli/expcli.py` (`drishti.py exposure`) | tests `modules/banking/tools/test_expcli.py` |

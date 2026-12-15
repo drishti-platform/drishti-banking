@@ -15,6 +15,9 @@
  */
 package com.ash.drishtiplatform.banking.compute.ccr;
 
+import com.ash.drishtiplatform.quant.exposure.CsaTerms;
+import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
+import com.ash.drishtiplatform.quant.exposure.ExposureMath;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.within;
