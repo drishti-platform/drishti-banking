@@ -18,7 +18,6 @@ from __future__ import annotations
 
 from conftest import FW  # the framework's and this repository's folders (tests/console/conftest.py)
 import importlib.util
-import os
 from pathlib import Path
 
 import pytest
