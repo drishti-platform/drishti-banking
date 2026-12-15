@@ -74,6 +74,7 @@ drishti:
         request-seconds: 300   # the longest one request may take
         open-wait-seconds: 2   # an interactive ask waits at most this for an opening date, then "preparing" (ENG-5025)
         stuck-requests: 2   # requests that did not stop after cancel and interrupt (their caller has left) that quarantine the engine, ENG-5026; one stuck for 60 s does too
-        disk-gb: ${DRISHTI_CCR_KEPT_GB:20}   # the paths kept on disk (a number: block style, so the placeholder stays unquoted and reads as a number)
+        disk-gb: ${DRISHTI_CCR_KEPT_GB:0}   # the paths' bytes kept on disk (GB; a number: block style, so the placeholder stays unquoted); 0: no bound of its own: the node's kept-images cap applies (drishti.engine-lib.kept-max-gb)
+        disk-dates: 60   # the most business dates of paths kept on disk; the least recently used beyond are deleted, never one in use
       access:
         visibility: row-rules   # who sees which rows: row-rules (the row rules of the person)

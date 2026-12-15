@@ -1824,6 +1824,8 @@ line only show what the server answers.
 What the engine does not do yet (pricing an amended or new trade from its terms, methods beyond equal-weight historical, ES backtests) is
 listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
 
+**The nightly pre-warm.** At 02:30 New York time the engine route opens the 5 newest business dates, newest first, so each date's kept images are built or mapped and its headline answers cached before the first person asks. `DRISHTI_MARKET_RISK_PREWARM_DATES` sets how many dates (`0` turns the pre-warm off), `DRISHTI_MARKET_RISK_PREWARM_CRON` the time and `DRISHTI_MARKET_RISK_PREWARM_ZONE` its zone. The kept images are bounded by `limits.disk-dates` (60 dates) and the node's one cap; the framework's section "Kept images and builds" (docs/architecture/ENGINES_IN_DRISHTI.md) describes the folder, the caps, the build queue and its health figure.
+
 ### 8.4 What-if pricing and intraday recomputes
 
 What-if pricing is not built: a what-if trade is a copy of a booked trade or scope scaled by a factor, or a vector priced elsewhere
