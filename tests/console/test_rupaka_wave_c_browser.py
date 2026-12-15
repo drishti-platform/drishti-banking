@@ -87,6 +87,17 @@ def quiet(page):
     assert page.evaluate("window.__csp") == []
 
 
+def wait_drawn(page, scope, selector, timeout):
+    """Waits for the chart under `scope`; when it never shows, the failure says what the tile held (the dump separates the causes:
+    p.dc-refused = the specification was refused or the Python answer was not one; data-chart-from without data-ready = the chart never became ready;
+    neither = the draw was never called)."""
+    try:
+        page.wait_for_selector(selector, timeout=timeout)
+    except Exception as e:
+        dump = page.evaluate("(sel) => { const t = document.querySelector(sel); return t ? t.outerHTML.slice(0, 3000) : '(no element for ' + sel + ')'; }", scope)
+        raise AssertionError("the chart of " + scope + " was never drawn (" + str(e).splitlines()[0] + "); its DOM: " + dump) from e
+
+
 # ---- Vega-Lite -------------------------------------------------------------------------------------------------------------------------
 INK = """(sel) => { const c = document.querySelector(sel); if (!c) return -1; const g = c.getContext('2d'); const d = g.getImageData(0, 0, c.width, c.height).data;
   let n = 0; for (let i = 3; i < d.length; i += 4) { if (d[i] > 0) n++; } return n; }"""
@@ -108,7 +119,7 @@ def test_vega_lite_is_translated_and_drawn_by_drishti_chart_under_the_strict_pol
     assert page.errors == []
     # the same report, a Python visual that returns a specification
     page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/r/file:report:python-desk-risk/risk")
-    page.wait_for_selector('[data-visual="strip"] [data-chart-from="vega-lite"][data-ready="1"] drishti-chart canvas', timeout=90000)
+    wait_drawn(page, '[data-visual="strip"]', '[data-visual="strip"] [data-chart-from="vega-lite"][data-ready="1"] drishti-chart canvas', 90000)
     assert page.evaluate(INK, '[data-visual="strip"] drishti-chart canvas') > 1000
     assert "Python" in page.locator('[data-visual="strip"] .bi-py-foot').inner_text() and "pnl-vega" in page.locator('[data-visual="strip"] .bi-py-foot').inner_text()
     quiet(page)
@@ -134,7 +145,7 @@ def test_a_board_of_python_tiles_runs_them_for_the_person_looking(stack, browser
     page.goto(rupaka_report_stack.CONSOLE_URL + "/bi/r/file:report:python-wall")
     page.wait_for_function("() => document.querySelectorAll('[data-tile] .bi-py-foot').length === 3", timeout=120000)
     assert page.locator('[data-tile="vol"] .bi-py-chart').count() == 1 and page.locator('[data-tile="hist"] .bi-py-chart').count() == 1
-    page.wait_for_selector('[data-tile="strip"] [data-chart-from="vega-lite"][data-ready="1"] canvas', timeout=30000)   # drawn after the footer shows: wait for its ready mark
+    wait_drawn(page, '[data-tile="strip"]', '[data-tile="strip"] [data-chart-from="vega-lite"][data-ready="1"] canvas', 30000)   # drawn after the footer shows: wait for its ready mark
     assert page.locator('[data-tile="strip"] [data-chart-from="vega-lite"][data-ready="1"] drishti-chart').count() == 1
     assert "desk-pnl-volatility" in page.locator('[data-tile="vol"] .bi-py-foot').inner_text()
     quiet(page)
