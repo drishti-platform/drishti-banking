@@ -34,6 +34,16 @@ _ns = globals()
 _ns["__file__"] = str(_FWT / "conftest.py")                  # the framework's own paths (CONSOLE, FIXTURES, the tools folder) follow from it
 exec(compile((_FWT / "conftest.py").read_text(encoding="utf-8"), str(_FWT / "conftest.py"), "exec"), _ns)
 _ns["__file__"] = str(APP / "tests" / "console" / "conftest.py")
+# two framework folders hold a module named engines_home: tools/engines_home.py (home(): the engines checkout's folders) and drishti-console/tests/engines_home.py
+# (put_on_path(), which test_transform_editor, test_help_developer and test_rupaka_notebook call). Pytest and the framework's conftest put several folders first,
+# so which one `import engines_home` finds depends on the order of the run; the console tests need their own, so it is the one loaded here, by path, under that name
+import importlib.util as _ilu  # noqa: E402
+
+_eh_spec = _ilu.spec_from_file_location("engines_home", _FWT / "engines_home.py")
+if _eh_spec is not None and (_FWT / "engines_home.py").is_file():
+    _eh = _ilu.module_from_spec(_eh_spec)
+    sys.modules["engines_home"] = _eh
+    _eh_spec.loader.exec_module(_eh)
 #: the version of the Elements library the framework console serves (vendor/drishti-elements/<version>/ of the framework, served at /static/vendor/drishti-elements/<version>/): the tests that name its files follow it
 ELEMENTS = sorted(p.name for p in (FW / "vendor" / "drishti-elements").iterdir() if p.is_dir())[-1]
 

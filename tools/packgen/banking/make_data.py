@@ -55,7 +55,7 @@ import ccr_kinds as XK  # noqa: E402  (the exposure engine's inputs: their sampl
 import convert as TC  # noqa: E402  (tools/packgen/trades: the common trade schema every source system writes)
 import endur as TE  # noqa: E402
 import schema as TSCHEMA  # noqa: E402
-import tests as TT  # noqa: E402  (the trading pack's Sutra tests, one sample per deal Sutra)
+import sutra_tests as TT  # noqa: E402  (the trading pack's Sutra tests, one sample per deal Sutra)
 
 ROOT = Path(__file__).resolve().parents[3]
 if str(ROOT / "tools") not in sys.path:
