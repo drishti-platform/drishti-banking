@@ -80,13 +80,21 @@ class RiskSpeedCheckTest {
      * and stamps (PreparedDateTest builds it through this too, in its own folder). {@code shared}: the folder holding the built lake/ and vargen/ (-Dspeed.lake: one shared copy).
      */
     static Path buildSpeedLake(Path folder, Path shared, int positions) throws Exception {
+        return buildSpeedLake(folder, shared, positions, List.of(DATE));
+    }
+
+    /**
+     * The same lake over several business dates ({@code dates}, comma joined to vargen's {@code --dates}; the shared lake's own {@link #DATE}
+     * keeps its scenario set and stress set, the other dates get vargen's HS-509 scenario set from a run of their own).
+     */
+    static Path buildSpeedLake(Path folder, Path shared, int positions, List<String> dates) throws Exception {
         // -Dspeed.lake: a folder holding a built lake/ and vargen/ (one shared copy, read only: lake data is data); none: built here once
         Path lake = shared.resolve("lake");
         PackagedServer.buildLake(lake);
         Path vargen = shared.resolve("vargen");
         if (!Files.exists(vargen.resolve("LOADED"))) {
             run(folder.resolve("vargen.log"), System.getProperty("speed.python", PackagedServer.lakePython()), PackagedServer.REPO.resolve("tools/bench/vargen.py").toString(),
-                    "--out", vargen.toString(), "--positions", Integer.toString(positions), "--portfolios", "300", "--dates", DATE, "--big-baskets", "0",
+                    "--out", vargen.toString(), "--positions", Integer.toString(positions), "--portfolios", "300", "--dates", String.join(",", dates), "--big-baskets", "0",
                     "--kinds", "pnl-vector,var-limit");
             // the date's scenario sets stay the shared lake's (its HS-509 of 509 days, the vectors' length, and its stress set): a load of
             // scenario-set replaces the whole date and dropped the stress set whose scenario-PV rows the date keeps, a date the host
@@ -96,6 +104,17 @@ class RiskSpeedCheckTest {
                 run(folder.resolve("load-" + kind + ".log"), PackagedServer.lakePython(), PackagedServer.FW.resolve("tools/drishti.py").toString(), "lake",
                         "build", "--from", vargen.resolve(kind).toString(), "--pack", PackagedServer.REPO.resolve("modules/banking/packs/market-risk").toString(),
                         "--connector", "risk-store", "--kind", kind, "--key", keys.get(kind), "--mode", "overwrite-dates", "--lake",
+                        lake.resolve("delta").toString(), "--engine", "java", "-q");
+            }
+            List<String> others = dates.stream().filter(d -> !d.equals(DATE)).toList();
+            if (!others.isEmpty()) {
+                Path extra = shared.resolve("vargen-scenarios");
+                run(folder.resolve("vargen-scenarios.log"), System.getProperty("speed.python", PackagedServer.lakePython()), PackagedServer.REPO.resolve("tools/bench/vargen.py").toString(),
+                        "--out", extra.toString(), "--positions", Integer.toString(positions), "--portfolios", "300", "--dates", String.join(",", others), "--big-baskets", "0",
+                        "--kinds", "scenario-set");
+                run(folder.resolve("load-scenario-set.log"), PackagedServer.lakePython(), PackagedServer.FW.resolve("tools/drishti.py").toString(), "lake",
+                        "build", "--from", extra.resolve("scenario-set").toString(), "--pack", PackagedServer.REPO.resolve("modules/banking/packs/market-risk").toString(),
+                        "--connector", "risk-store", "--kind", "scenario-set", "--key", "SCENARIO_SET_ID", "--mode", "overwrite-dates", "--lake",
                         lake.resolve("delta").toString(), "--engine", "java", "-q");
             }
             Files.writeString(vargen.resolve("LOADED"), "loaded\n");

@@ -7,6 +7,8 @@
 
 ## Unreleased (i11)
 
+- **Engine kept images: one host-wide cap and 60 dates (was 20 GB an engine); nightly pre-warm of the 5 newest dates.** `market-risk.yaml` and `ccr.yaml`: `limits.disk-gb` 20 to 0 (the node's `drishti.engine-lib.kept-max-gb` applies), `limits.disk-dates: 60`; market-risk gains the `schedule` trigger at 02:30 America/New_York with the asks `prewarm-index` and `prewarm-nodes` (`DRISHTI_MARKET_RISK_PREWARM_DATES`, `_CRON`, `_ZONE`; 0 dates turns it off). `BuildQueueSpeedCheckTest` measures the first open, concurrent opens, shared opens and a mixed load.
+
 - **Test helpers and tests are `rupaka_*` (A1 S6).** The console test stack files `tests/console/bi_*.py` and `test_bi_*.py` are `rupaka_*` and `test_rupaka_*`; the sample report resource is under `src/test/resources/rupaka/`.
 
 - **`BiLiveApiTest` reads the module's folders as A1 S5 left them.** Its tables come from `modules/banking/tables/banking` and its reports from `modules/banking/rupaka/reports` (it read `modules/banking/rupaka/tables`, which no longer exists).
