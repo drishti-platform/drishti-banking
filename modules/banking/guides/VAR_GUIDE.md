@@ -1826,6 +1826,8 @@ listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
 
 **The nightly pre-warm.** At 02:30 New York time the engine route opens the 5 newest business dates, newest first, so each date's kept images are built or mapped and its headline answers cached before the first person asks. `DRISHTI_MARKET_RISK_PREWARM_DATES` sets how many dates (`0` turns the pre-warm off), `DRISHTI_MARKET_RISK_PREWARM_CRON` the time and `DRISHTI_MARKET_RISK_PREWARM_ZONE` its zone. The kept images are bounded by `limits.disk-dates` (60 dates) and the node's one cap; the framework's section "Kept images and builds" (docs/architecture/ENGINES_IN_DRISHTI.md) describes the folder, the caps, the build queue and its health figure.
 
+**What a date's build needs.** A build streams its scenario rows to the kept disk as it goes, about 8 bytes x scenarios x positions of scratch (about 40 MB at 10,000 positions and 509 scenarios) beside the image and deleted when the build ends, so the heap holds one build's reservation only (16 MB plus 1,536 bytes a position) and a date's size is no longer a heap size. A disk too full for the scratch refuses that ask in words (`ENG-5003`); the health card shows the live `scratchBytes`.
+
 ### 8.4 What-if pricing and intraday recomputes
 
 What-if pricing is not built: a what-if trade is a copy of a booked trade or scope scaled by a factor, or a vector priced elsewhere

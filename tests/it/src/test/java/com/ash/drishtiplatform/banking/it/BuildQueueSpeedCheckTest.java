@@ -40,6 +40,9 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.security.MessageDigest;
+import java.util.HexFormat;
+import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
@@ -57,6 +60,11 @@ import org.junit.jupiter.api.Test;
  * <p>B5 the first open of one date at 2,500, 5,000 and 10,000 positions (and a straight line to 1,200,000, EXTRAPOLATED). B6 six threads open six
  * different dates at one instant. B7 two viewers, then two sessions of one person, ask one new date at once. B8 sixteen users clicking nodes
  * across the six dates, 80 % on the two newest (warm) and 20 % on the other four.
+ *
+ * <p>V2 additions. B5' (inside B5): the heap in use sampled every 100 ms during the first open ({@code jcmd GC.heap_info}), its peak above the
+ * start, and the bytes a row (the streamed build keeps the scenario rows on the host's scratch, off the heap). B9: the kept images of one date
+ * at {@code -Dspeed.positions}, each part's SHA-256 (the HEAD part's write time, bytes 168 to 175, zeroed) written to {@code B9-<label>.jsonl};
+ * the lane run compares them with the base run's line when it is in the folder: every part equal.
  */
 @Tag("timing")
 @Tag("module")
@@ -186,6 +194,22 @@ class BuildQueueSpeedCheckTest {
             }
         }
 
+        /** The heap in use now, in bytes, from {@code jcmd GC.heap_info} (no collection forced), or -1 when it was not read. */
+        long heapUsed() {
+            try {
+                Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd").toString(), Long.toString(server.pid()), "GC.heap_info")
+                        .redirectErrorStream(true).start();
+                String text = new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("used (\\d+)K").matcher(text);
+                return p.waitFor(30, java.util.concurrent.TimeUnit.SECONDS) && m.find() ? Long.parseLong(m.group(1)) * 1024 : -1;
+            } catch (IOException | RuntimeException e) {
+                return -1;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return -1;
+            }
+        }
+
         double cpuSeconds() throws IOException {
             String[] f = Files.readString(Path.of("/proc/" + server.pid() + "/stat")).replaceAll("^.*\\) ", "").split(" ");
             return (Long.parseLong(f[11]) + Long.parseLong(f[12])) / 100.0;
@@ -260,7 +284,23 @@ class BuildQueueSpeedCheckTest {
                 continue;
             }
             try (Run run = new Run(n, "b5")) {
+                long heap0 = run.heapUsed();
+                AtomicLong heapPeak = new AtomicLong(heap0);
+                Thread sampler = new Thread(() -> {
+                    while (!Thread.currentThread().isInterrupted()) {
+                        heapPeak.accumulateAndGet(run.heapUsed(), Math::max);
+                        try {
+                            Thread.sleep(100);
+                        } catch (InterruptedException e) {
+                            Thread.currentThread().interrupt();
+                        }
+                    }
+                }, "heap-sampler");
+                sampler.setDaemon(true);
+                sampler.start();
                 Ask a = run.ask(DATES.get(1), "MGMT~BANK", run.admin);
+                sampler.interrupt();
+                sampler.join(5_000);
                 Map<String, Object> m = new LinkedHashMap<>();
                 m.put("positions", n);
                 m.put("first_open_ms", a.ms());
@@ -269,6 +309,11 @@ class BuildQueueSpeedCheckTest {
                 m.put("card", run.card());
                 m.put("reservation_asked_bytes", 16L * 1024 * 1024 + 2L * 8 * 509 * n);
                 m.put("kept_bytes_files", run.kept());
+                long rise = heap0 < 0 ? -1 : Math.max(0, heapPeak.get() - heap0);   // B5': the heap above the start, sampled every 100 ms
+                m.put("heap_start_bytes", heap0);
+                m.put("heap_peak_bytes", heapPeak.get());
+                m.put("heap_rise_bytes", rise);
+                m.put("heap_rise_bytes_per_row", rise < 0 ? -1 : rise / (double) n);
                 figures(m, run.figure());
                 points.add(m);
             }
@@ -279,6 +324,11 @@ class BuildQueueSpeedCheckTest {
             double[] xs = points.stream().mapToDouble(p -> ((Number) p.get("positions")).doubleValue()).toArray();
             double[] ys = points.stream().mapToDouble(p -> ((Number) p.get("first_open_ms")).doubleValue() / 1000.0).toArray();
             out.put("EXTRAPOLATED_first_open_seconds_at_1200000", line(xs, ys, 1_200_000));
+            double[] hs = points.stream().mapToDouble(p -> ((Number) p.get("heap_rise_bytes")).doubleValue()).toArray();
+            if (java.util.Arrays.stream(hs).allMatch(h -> h >= 0)) {   // B5': the slope of the heap rise in bytes a position, and its value at 1,200,000 x 509 (labelled)
+                out.put("heap_rise_slope_bytes_per_position", line(xs, hs, 1) - line(xs, hs, 0));
+                out.put("EXTRAPOLATED_heap_rise_bytes_at_1200000", line(xs, hs, 1_200_000));
+            }
         }
         report("B5", out);
     }
@@ -472,5 +522,59 @@ class BuildQueueSpeedCheckTest {
             figures(out, run.figure());
             report("B8", out);
         }
+    }
+
+    /** B9: the kept images of one date, each part's SHA-256 (the HEAD part's write time zeroed); the lane run is compared with the base run's. */
+    @Test
+    void b9KeptImagesEqualBase() throws Exception {
+        need();
+        try (Run run = new Run(MAX, "b9")) {
+            run.ask(DATES.get(1), "MGMT~BANK", run.admin);
+            run.ask(DATES.get(1), "MGMT~BANK", run.admin);
+            Map<String, String> shas = new TreeMap<>();
+            try (Stream<Path> s = Files.walk(run.work)) {
+                for (Path f : s.filter(p -> p.getFileName().toString().endsWith(".kept")).toList()) {
+                    shas.put(f.getFileName().toString(), imageSha(f));
+                }
+            }
+            assertThat(shas).as("the kept images of %s", DATES.get(1)).isNotEmpty();
+            Map<String, Object> out = new LinkedHashMap<>();
+            out.put("positions", MAX);
+            out.put("images", shas);
+            Path other = OUT.resolve("B9-" + (LABEL.equals("lane") ? "base" : "lane") + ".jsonl");
+            report("B9", out);
+            if (LABEL.equals("lane") && Files.exists(other)) {
+                String[] lines = Files.readString(other).strip().split("\n");
+                JsonNode base = PackagedServer.JSON.readTree(lines[lines.length - 1]).path("images");
+                for (Map.Entry<String, String> e : shas.entrySet()) {
+                    if (base.has(e.getKey())) {
+                        assertThat(e.getValue()).as("the kept image %s equals the base's", e.getKey()).isEqualTo(base.get(e.getKey()).asText());
+                    }
+                }
+            }
+        }
+    }
+
+    /** The SHA-256 of an image's parts (each part's name, length and bytes in order), the HEAD part's write time (bytes 168 to 175) set to zero. */
+    static String imageSha(Path f) throws Exception {
+        byte[] all = Files.readAllBytes(f);
+        java.nio.ByteBuffer prefix = java.nio.ByteBuffer.wrap(all, 0, 24).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+        prefix.position(8);
+        long at = prefix.getLong();
+        long len = prefix.getLong();
+        JsonNode header = PackagedServer.JSON.readTree(new String(all, (int) at, (int) len, StandardCharsets.UTF_8));
+        MessageDigest d = MessageDigest.getInstance("SHA-256");
+        for (JsonNode p : header.path("parts")) {
+            int off = p.path("offset").asInt();
+            int n = p.path("length").asInt();
+            if ("HEAD".equals(p.path("name").asText())) {
+                for (int i = 168; i < 176; i++) {
+                    all[off + i] = 0;
+                }
+            }
+            d.update((p.path("name").asText() + ":" + n + ":").getBytes(StandardCharsets.UTF_8));
+            d.update(all, off, n);
+        }
+        return HexFormat.of().formatHex(d.digest());
     }
 }
