@@ -66,18 +66,35 @@ _modules.configure(PLUGIN_ROOT)
 import itlake  # noqa: E402
 import var_stack  # noqa: E402
 
-_modules_home = Path(os.environ.get("APP_TEST_MODULES") or FW / "modules")
-os.environ["APP_TEST_MODULES"] = str(_modules_home)
-_key, _td, _ini = itlake.prepare(FW, _modules_home)
-var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--settings", str(_ini))
+#: the quick file checks (-m static: tools/gates.yaml static-tests) start no server and need no lake or packaged module: APP_TEST_STATIC_ONLY=1 skips the lake preparation (and
+#: collection refuses any test that is not static), so a bare checkout runs them (test-kit review 2026-12-15: its conftest demanded a banking package at import)
+STATIC_ONLY = os.environ.get("APP_TEST_STATIC_ONLY") == "1"
+if not STATIC_ONLY:
+    _modules_home = Path(os.environ.get("APP_TEST_MODULES") or FW / "modules")
+    os.environ["APP_TEST_MODULES"] = str(_modules_home)
+    _key, _td, _ini = itlake.prepare(FW, _modules_home)
+    var_stack.SHARED_EXTRA = (*var_stack.SHARED_EXTRA, "--testdata", str(_td), "--settings", str(_ini))
 
-# the servers the tests start: this application's own settings file (the distribution named by path, its two modules switched on) goes to every
-# JVM through the framework's launch helper (-Ddrishti.settings.file), so the framework's folders are written nowhere
-import java_launch  # noqa: E402
+    # the servers the tests start: this application's own settings file (the distribution named by path, its two modules switched on) goes to every
+    # JVM through the framework's launch helper (-Ddrishti.settings.file), so the framework's folders are written nowhere
+    import java_launch  # noqa: E402
 
-_server_ini = itlake.server_ini(_ini.parent)
-# the keys the file sets go with it: a launch root it names (drishti.modules.home) is then not added again as a -D that would beat it
-java_launch._mod.set_settings(str(_server_ini), dict(line.split("=", 1) for line in _server_ini.read_text(encoding="utf-8").splitlines() if "=" in line))
+    _server_ini = itlake.server_ini(_ini.parent)
+    # the keys the file sets go with it: a launch root it names (drishti.modules.home) is then not added again as a -D that would beat it
+    java_launch._mod.set_settings(str(_server_ini), dict(line.split("=", 1) for line in _server_ini.read_text(encoding="utf-8").splitlines() if "=" in line))
+
+
+
+import pytest as _pt  # noqa: E402
+
+
+@_pt.hookimpl(trylast=True)         # after -m has deselected: what is left must all be static
+def pytest_collection_modifyitems(config, items):
+    if STATIC_ONLY:
+        bad = [i.nodeid for i in items if i.get_closest_marker("static") is None]
+        if bad:
+            raise _pt.UsageError(f"APP_TEST_STATIC_ONLY=1 runs only tests marked static; {len(bad)} are not, e.g. {bad[0]}: select them with -m static")
+
 
 # the application whose lane servers the framework's profiles start: banking (its system baskets seed, the VaR window of the var-all profile)
 import lane_profile  # noqa: E402

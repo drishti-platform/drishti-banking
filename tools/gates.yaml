@@ -5,6 +5,9 @@
 # Read by quick.py of the index repository (python3 <index>/quick.py list|commit|doctor). Subset of YAML (see guards/guard_lib.py there).
 # Every line below comes from a command this repository already has (its own gate, its tools' --check lines, its documented test commands);
 # a suite that is not named here is not run by quick.py. Nothing in this file runs a JVM at tier 0.
+# needs: framework env:DRISHTI_ITLAKE_MODULES (test-kit review 2026-12-15): these generators resolve the packs of this repository through the PACKAGED modules and read the merged
+# test data (the framework's data/testdata and testdata/ here, tools/itlake.py): a bare checkout has neither, so tier 0 names them as skipped (never a pass) and the run that has
+# built the packages (DRISHTI_ITLAKE_MODULES = the folder of banking-*.dmod) runs them.
 # Source: tools/app.py (check, build --tests, pack, test), tools/check_docs.py, the --check line of each generator under tools/.
 repo: drishti-banking
 generators:
@@ -15,40 +18,40 @@ generators:
     needs: framework
   - name: packgen-banking-docs
     run: python3 tools/packgen/banking/make_docs.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-banking-sutras
     run: python3 tools/packgen/banking/make_sutras.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-banking-packs
     run: python3 tools/packgen/banking/make_packs.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-banking-data
     run: python3 tools/packgen/banking/make_data.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-liquidity
     run: python3 tools/packgen/liquidity/make.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-climate
     run: python3 tools/packgen/climate/make.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-oprisk
     run: python3 tools/packgen/oprisk/make.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-retail
     run: python3 tools/packgen/retail/make.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-var
     run: python3 tools/packgen/var/make_var_data.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-ccr
     run: python3 tools/packgen/ccr/make_ccr_data.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-sensitivity
     run: python3 tools/packgen/sensitivity/make_sensitivity_data.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: testdata
     run: python3 tools/testdata/make_testdata.py --check
-    needs: framework
+    needs: framework env:DRISHTI_ITLAKE_MODULES
 commit:
   - name: guard-sutra-levels
     run: guard sutra-levels
@@ -68,7 +71,7 @@ commit:
     run: python3 tools/check_docs.py
     paths: ["**/*.md", docs/**]
   - name: static-tests
-    run: python3 -m pytest -q -rs -p no:cacheprovider -m static tools tests
+    run: env APP_TEST_STATIC_ONLY=1 python3 -m pytest -q -rs -p no:cacheprovider -m static tools tests
     needs: framework
     paths: [tools/**, tests/**]
 merge:
