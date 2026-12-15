@@ -24,6 +24,7 @@ time the block names it, as the guide's other generated sections do. Text outsid
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 from collections import defaultdict
 from pathlib import Path
@@ -39,7 +40,11 @@ import trade_shape as S  # noqa: E402
 GUIDE = ROOT / "modules" / "banking" / "guides" / "BANK_DATA_GUIDE.md"
 BEGIN = "<!-- trading-products:begin -->"
 END = "<!-- trading-products:end -->"
-REL = "../docs/"
+
+
+def inside(path: Path) -> bool:
+    """True when the file is in this repository: a guide links its own repository's pages only (a link into a sibling checkout is a link on a disk, a rot)."""
+    return ROOT in Path(path).resolve().parents
 
 
 def table(head: list[str], rows: list[list]) -> list[str]:
@@ -54,7 +59,8 @@ def example_link(kind: str) -> str | None:
     for page in sorted(GD.PACK_PAGES.glob("*.md")):
         for line in page.read_text(encoding="utf-8").splitlines():
             if line.startswith(tag) and line.rstrip().endswith(f'-{kind}"></a>'):
-                return f"{REL}contracts/packs/{page.name}#" + line[len('<a id="'):line.index('"></a>')]
+                if inside(page):
+                    return os.path.relpath(page, GUIDE.parent).replace(os.sep, "/") + "#" + line[len('<a id="'):line.index('"></a>')]
     return None
 
 
@@ -67,7 +73,9 @@ def block() -> str:
             return f"`{kind}`"
         seen.add(kind)
         ex, con = example_link(kind), cons.get(kind)
-        cl = GD.contract_link(con, REL) if con else None
+        cl = GD.contract_link(con, GUIDE.parent) if con else None
+        if cl and not inside((GUIDE.parent / cl.split("#")[0]).resolve()):
+            cl = None
         if not ex:
             return f"`{kind}`"
         return f"[`{kind}`]({ex})" + (f" ([contract]({cl}))" if cl else "")

@@ -54,27 +54,27 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
-| Interest rate swap (fixed/float) | `IRS_FIXFLOAT` | swap | cashflows | `ir-curve` (contract), `ir-curve`, `rate-fixing` (contract) | DV01 |
+| Interest rate swap (fixed/float) | `IRS_FIXFLOAT` | swap | cashflows | `ir-curve`, `ir-curve`, `rate-fixing` | DV01 |
 | Overnight index swap | `OIS` | swap | cashflows | `ir-curve`, `rate-fixing` | DV01 |
 | Basis swap (float/float) | `BASIS_SWAP` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-curve` | DV01 |
-| Cross-currency swap (non-MtM) | `XCCY_SWAP` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-curve`, `fx-spot` (contract) | DV01, FX delta |
+| Cross-currency swap (non-MtM) | `XCCY_SWAP` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-curve`, `fx-spot` | DV01, FX delta |
 | Cross-currency swap (MtM resetting) | `XCCY_SWAP_MTM` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-curve`, `fx-spot` | DV01, FX delta |
 | Zero-coupon swap | `ZC_SWAP` | swap | cashflows | `ir-curve`, `ir-curve` | DV01 |
 | Amortising swap | `AMORT_SWAP` | swap | amortization | `ir-curve`, `ir-curve` | DV01 |
 | Accreting swap | `ACCRETING_SWAP` | swap | amortization | `ir-curve`, `ir-curve` | DV01 |
 | Forward-starting swap | `FWD_START_SWAP` | swap | cashflows | `ir-curve`, `ir-curve` | DV01 |
-| Constant maturity swap | `CMS_SWAP` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-vol-cube` (contract) | DV01, Vega |
+| Constant maturity swap | `CMS_SWAP` | swap | cashflows | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
 | Forward rate agreement | `FRA` | linear | fixings | `ir-curve`, `ir-curve` | DV01 |
 | Short-term interest rate future | `STIR_FUTURE` | future | — | `ir-curve` | DV01 |
-| Government bond future | `BOND_FUTURE` | future | — | `ir-curve`, `bond` (contract), `repo-curve` (contract) | DV01 |
-| Interest rate cap | `CAP` | option | fixings | `ir-curve`, `ir-curve`, `cap-vol-surface` (contract) | DV01, Vega |
+| Government bond future | `BOND_FUTURE` | future | — | `ir-curve`, `bond`, `repo-curve` | DV01 |
+| Interest rate cap | `CAP` | option | fixings | `ir-curve`, `ir-curve`, `cap-vol-surface` | DV01, Vega |
 | Interest rate floor | `FLOOR` | option | fixings | `ir-curve`, `ir-curve`, `cap-vol-surface` | DV01, Vega |
 | Interest rate collar | `COLLAR` | option | fixings | `ir-curve`, `ir-curve`, `cap-vol-surface` | DV01, Vega |
 | European swaption | `SWAPTION_EUR` | option | — | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
 | Bermudan swaption | `SWAPTION_BERM` | option | exercise | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
 | American swaption | `SWAPTION_AMER` | option | — | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
 | CMS cap / floor | `CMS_CAP` | option | fixings | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
-| CMS spread option | `CMS_SPREAD_OPT` | option | fixings | `ir-curve`, `ir-curve`, `ir-vol-cube`, `correlation-matrix` (contract) | DV01, Vega |
+| CMS spread option | `CMS_SPREAD_OPT` | option | fixings | `ir-curve`, `ir-curve`, `ir-vol-cube`, `correlation-matrix` | DV01, Vega |
 | STIR future option | `STIR_FUT_OPT` | option | — | `ir-curve`, `cap-vol-surface` | DV01, Vega |
 | Callable swap | `CALLABLE_SWAP` | exotic | exercise | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
 | Range accrual swap | `RANGE_ACCRUAL_SWAP` | exotic | observations | `ir-curve`, `ir-curve`, `ir-vol-cube` | DV01, Vega |
@@ -138,10 +138,10 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
 | FX spot | `FX_SPOT` | linear | — | `fx-spot` | FX delta |
-| FX forward | `FX_FORWARD` | linear | — | `fx-spot`, `fx-forward-curve` (contract), `ir-curve` | FX delta, DV01 |
+| FX forward | `FX_FORWARD` | linear | — | `fx-spot`, `fx-forward-curve`, `ir-curve` | FX delta, DV01 |
 | Non-deliverable forward | `FX_NDF` | linear | — | `fx-spot`, `fx-forward-curve`, `ir-curve` | FX delta |
 | FX swap | `FX_SWAP` | swap | cashflows | `fx-spot`, `fx-forward-curve`, `ir-curve` | FX delta, DV01 |
-| FX vanilla option | `FX_OPTION` | option | — | `fx-spot`, `fx-forward-curve`, `fx-vol-surface` (contract) | FX delta, Vega, Gamma |
+| FX vanilla option | `FX_OPTION` | option | — | `fx-spot`, `fx-forward-curve`, `fx-vol-surface` | FX delta, Vega, Gamma |
 | FX digital option | `FX_DIGITAL` | option | — | `fx-spot`, `fx-vol-surface` | FX delta, Vega |
 | FX barrier option | `FX_BARRIER` | exotic | observations | `fx-spot`, `fx-vol-surface` | FX delta, Vega, Gamma |
 | FX double-barrier option | `FX_DOUBLE_BARRIER` | exotic | observations | `fx-spot`, `fx-vol-surface` | FX delta, Vega |
@@ -184,7 +184,7 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
-| Single-name CDS | `CDS_SINGLE` | cds | cashflows | `credit-curve` (contract), `ir-curve` | CS01, Jump to default |
+| Single-name CDS | `CDS_SINGLE` | cds | cashflows | `credit-curve`, `ir-curve` | CS01, Jump to default |
 | CDS index (CDX / iTraxx) | `CDS_INDEX` | cds | cashflows | `credit-curve`, `ir-curve` | CS01, Jump to default |
 | Index tranche | `CDS_TRANCHE` | cds | cashflows | `credit-curve`, `ir-curve`, `correlation-matrix` | CS01, Jump to default |
 | CDS index option | `CDS_SWAPTION` | option | — | `credit-curve`, `ir-curve` | CS01, Vega |
@@ -225,11 +225,11 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
-| Equity position | `EQ_CASH` | position | — | `equity` (contract), `dividend-curve` (contract) | Delta |
+| Equity position | `EQ_CASH` | position | — | `equity`, `dividend-curve` | Delta |
 | Equity forward | `EQ_FORWARD` | linear | — | `equity`, `dividend-curve`, `ir-curve` | Delta |
 | Single-stock future | `EQ_FUTURE_SINGLE` | future | — | `equity`, `dividend-curve` | Delta |
-| Equity index future | `EQ_INDEX_FUTURE` | future | — | `equity-index` (contract), `dividend-curve` | Delta |
-| Listed equity option | `EQ_OPTION_LISTED` | option | — | `equity`, `equity-vol-surface` (contract), `dividend-curve` | Delta, Gamma, Vega, Theta |
+| Equity index future | `EQ_INDEX_FUTURE` | future | — | `equity-index`, `dividend-curve` | Delta |
+| Listed equity option | `EQ_OPTION_LISTED` | option | — | `equity`, `equity-vol-surface`, `dividend-curve` | Delta, Gamma, Vega, Theta |
 | OTC equity option | `EQ_OPTION_OTC` | option | — | `equity`, `equity-vol-surface`, `dividend-curve`, `ir-curve` | Delta, Gamma, Vega, Theta |
 | Index option | `EQ_INDEX_OPTION` | option | — | `equity-index`, `equity-vol-surface` | Delta, Gamma, Vega, Theta |
 | Equity barrier option | `EQ_BARRIER` | exotic | observations | `equity`, `equity-vol-surface`, `dividend-curve` | Delta, Gamma, Vega |
@@ -296,11 +296,11 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
-| Commodity future | `CMD_FUTURE` | future | — | `commodity-curve` (contract) | Delta |
+| Commodity future | `CMD_FUTURE` | future | — | `commodity-curve` | Delta |
 | Commodity forward | `CMD_FORWARD` | linear | — | `commodity-curve`, `ir-curve` | Delta |
 | Commodity swap | `CMD_SWAP` | swap | cashflows | `commodity-curve`, `ir-curve` | Delta |
 | Commodity basis swap | `CMD_BASIS_SWAP` | swap | fixings | `commodity-curve`, `ir-curve` | Delta |
-| Option on commodity future | `CMD_FUT_OPTION` | option | — | `commodity-curve`, `commodity-vol-surface` (contract) | Delta, Gamma, Vega |
+| Option on commodity future | `CMD_FUT_OPTION` | option | — | `commodity-curve`, `commodity-vol-surface` | Delta, Gamma, Vega |
 | Average price option (APO) | `CMD_APO` | exotic | fixings | `commodity-curve`, `commodity-vol-surface` | Delta, Vega |
 | Commodity swaption | `CMD_SWAPTION` | option | — | `commodity-curve`, `commodity-vol-surface` | Delta, Vega |
 | Commodity spread option | `CMD_SPREAD_OPT` | exotic | — | `commodity-curve`, `commodity-vol-surface`, `correlation-matrix` | Delta, Vega |
@@ -346,7 +346,7 @@ The trading pack covers **125 products** in ten asset classes. Each has its own 
 
 | Product | PRODUCT_TYPE | Family | Schedule | Market data | Risk |
 |---|---|---|---|---|---|
-| Zero-coupon inflation swap | `ZC_INFL_SWAP` | swap | cashflows | `ir-curve`, `inflation-curve` (contract), `inflation-index` (contract) | IE01, DV01 |
+| Zero-coupon inflation swap | `ZC_INFL_SWAP` | swap | cashflows | `ir-curve`, `inflation-curve`, `inflation-index` | IE01, DV01 |
 | Year-on-year inflation swap | `YOY_INFL_SWAP` | swap | cashflows | `ir-curve`, `inflation-curve`, `inflation-index` | IE01, DV01 |
 | Inflation cap / floor | `INFL_CAP_FLOOR` | option | fixings | `ir-curve`, `inflation-curve`, `inflation-index` | IE01, Vega |
 | Inflation-linked bond | `INFL_LINKED_BOND` | bond | coupons | `ir-curve`, `inflation-curve`, `inflation-index` | IE01, DV01 |
