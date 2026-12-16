@@ -90,11 +90,14 @@ def quiet(page):
 def wait_drawn(page, scope, selector, timeout):
     """Waits for the chart under `scope`; when it never shows, the failure says what the tile held (the dump separates the causes:
     p.dc-refused = the specification was refused or the Python answer was not one; data-chart-from without data-ready = the chart never became ready;
-    neither = the draw was never called)."""
+    a chart element but no data-chart-from = the painter never stamped the host, as when the element mounted after the panel was attached)."""
     try:
         page.wait_for_selector(selector, timeout=timeout)
     except Exception as e:
-        dump = page.evaluate("(sel) => { const t = document.querySelector(sel); return t ? t.outerHTML.slice(0, 3000) : '(no element for ' + sel + ')'; }", scope)
+        dump = page.evaluate("""(sel) => { const t = document.querySelector(sel); if (!t) { return '(no element for ' + sel + ')'; }
+            const from = t.querySelector('[data-chart-from]'); const refused = t.querySelector('p.dc-refused'); const chart = t.querySelector('drishti-chart');
+            return 'refused=' + (refused ? refused.textContent : 'none') + '; chart-from=' + (from ? from.getAttribute('data-chart-from') + ' ready=' + from.getAttribute('data-ready') : 'none')
+                + '; chart element=' + (chart ? chart.parentElement.outerHTML.slice(0, 160) : 'none') + '; canvases=' + t.querySelectorAll('canvas').length; }""", scope)
         raise AssertionError("the chart of " + scope + " was never drawn (" + str(e).splitlines()[0] + "); its DOM: " + dump) from e
 
 
