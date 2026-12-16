@@ -110,7 +110,7 @@
     <drishti-switch class="vx-matured" data-vx-matured label="Include matured items" help="Adds back the items that matured before the business date, at the input's grain. This view only: the official record, captures and limit use leave them out."></drishti-switch>
     <a class="vx-link vx-backtest" data-vx-backtest href="{{ BASE }}/var/backtesting?scope={{ (scope or 'BANK')|urlencode }}" title="This scope's backtest: its VaR against the P&amp;L of the last 250 business days, the exceptions and the zone (VAR &lt;scope&gt; BACKTEST)">Backtest ›</a>
     {% if mr_cube %}<a class="vx-link vx-cube" data-vx-cube href="{{ BASE }}/pivot?preset=mr&amp;text={{ (scope or 'BANK')|urlencode }}" title="This scope in the MR cube: the Pivot's market-risk preset, by desk and risk class with the right totals (MCUBE &lt;scope&gt;)">MR cube ›</a>{% endif %}
-    <button type="button" class="vx-how" data-vx-explain data-explain-primary aria-keyshortcuts="E" title="Explain the VaR: the formula with its values, the inputs and lineage, why it moved, the workbook (E)">Explain ›</button>
+    <button type="button" class="vx-how" data-vx-explain data-explain-primary aria-keyshortcuts="E" title="Explain the VaR: the formula with its values, the inputs and lineage, why it moved (E)">Explain ›</button>
   </div>
   <div class="vx-matured-band" data-vx-matured-band role="status" hidden><span class="vx-matured-chip">INCLUDES MATURED</span>
     <span data-vx-matured-text></span><button type="button" class="vx-how" data-vx-matured-off>Back to official</button></div>

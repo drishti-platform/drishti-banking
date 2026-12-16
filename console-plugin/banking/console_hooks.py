@@ -44,7 +44,7 @@ plugins.phone_page("var", {"tiles": ("must", "Headline VaR, ES and limit use"), 
                            "path-series": ("more", "P&L by scenario date"), "path-table": ("more", "The P&L path, scenario by scenario"),
                            "hist": ("more", "VaR / ES history"), "contrib": ("more", "Contributions"), "captures": ("more", "Captured results"),
                            "ccy": ("more", "In other currencies"), "tree": ("more", "Scopes"),
-                           "whatif": ("desk", "What-if"), "basket": ("desk", "Construct your basket")})
+                           "basket": ("desk", "Construct your basket")})
 plugins.phone_page("exposure", {"tiles": ("must", "CE, EPE and peak PFE"), "chart": ("glance", "Profile"), "tabs": ("more", "Netting sets, trades and limits"),
                                 "tree": ("more", "Scopes"), "fan": ("desk", "Paths")})
 

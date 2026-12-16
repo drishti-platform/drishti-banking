@@ -8,6 +8,7 @@
 Release date: 2026-12-16. A patch of 1.3.0 (framework i11, Drishti Risk 0.3.0, Rūpaka 0.11.0); no figure changes, no upgrade steps beyond rebuilding and installing the module.
 
 - **The VaR Explain Workbook download works again, from the card.** The old link pointed at a console route retired in i9e and answered 404. The VaR and ES cards now carry one row of actions: What if, Explain, Playground, Scenario matrix and Download XLSX (the module proxy path `/m/banking/api/var/explain.xlsx`). Playground and Scenario matrix moved from the page's header strip, What-if from the toolbar; the Explain panel no longer lists the workbook item. The matured-items "more" link had the same retired-route fault and is fixed.
+- Download XLSX is the VaR workbook of the scope on the page's date and confidence; on the ES card its title says so. The underlined Explain links come with framework i11.2; 1.3.1 also runs on i11 and i11.1.
 
 # Drishti Banking 1.3.0: release notes
 

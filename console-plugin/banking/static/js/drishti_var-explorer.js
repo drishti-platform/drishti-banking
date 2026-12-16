@@ -466,16 +466,18 @@
   function workbookHref() {
     var q = new URLSearchParams({ scope: S.scope });
     if (S.asOf) q.set("to", S.asOf);
+    if (S.q) q.set("confidence", S.q);
     return drishti_url("/m/banking/api/var/explain.xlsx?" + q.toString());
   }
 
-  function xlsxLink() {
+  function xlsxLink(measure) {
     var a = document.createElement("a");
     a.className = "dx-link vx-tile-link";
     a.setAttribute("data-vx-xlsx", "");
     a.setAttribute("download", "");
     a.textContent = "⤓ Download XLSX";
-    a.title = "Download the Why-it-moved workbook (.xlsx): every state and step as an Excel formula";
+    a.title = measure === "es" ? "Download the Why-VaR-moved workbook of this scope (.xlsx); the ES working is in the Playground's export"
+                               : "Download the Why-VaR-moved workbook of this scope (.xlsx): every state and step as an Excel formula";
     return a;
   }
 
@@ -512,7 +514,7 @@
         w.title = "Pre-deal what-if: add a copy of a booked trade, scaled, to this scope's basket";
         cardAdd(tile, w, 10);
       }
-      var xl = tile.querySelector("[data-vx-xlsx]") || cardAdd(tile, xlsxLink(), 50);
+      var xl = tile.querySelector("[data-vx-xlsx]") || cardAdd(tile, xlsxLink(x[1]), 50);
       xl.href = workbookHref();                                  // a card that stays across a date or scope change keeps the page's current workbook
     });
     document.dispatchEvent(new CustomEvent("drishti:vx-cards"));   // the cards are drawn: the Playground and Scenario matrix links (drishti_play-link.js, drishti_smat-link.js) join them

@@ -789,6 +789,21 @@ def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xls
     pg.close()
 
 
+def test_download_xlsx_carries_the_pages_confidence_and_is_a_valid_workbook(stack, browser):
+    """The card's workbook link carries the page's confidence (?q=0.95) and the route answers a valid xlsx for it; the ES card says the workbook is VaR's."""
+    import zipfile
+    pg = open_var(browser, str(stack), "/var?scope=BANK&q=0.95", SIZES[0])
+    painted(pg, "BANK")
+    _cards(pg)
+    assert "confidence=0.95" in _action(pg, "data-vx-xlsx").get_attribute("href")
+    assert "ES working is in the Playground" in _action(pg, "data-vx-xlsx", 1).get_attribute("title")
+    with pg.expect_download(timeout=90000) as dl:
+        _action(pg, "data-vx-xlsx").click()
+    with zipfile.ZipFile(dl.value.path()) as z:
+        assert "xl/workbook.xml" in z.namelist()
+    pg.close()
+
+
 # --- test tags (tools/test_tags.py) ---
 import pytest as _tag_pytest  # noqa: E402
 _TAGGED = ['module', 'module_banking']
