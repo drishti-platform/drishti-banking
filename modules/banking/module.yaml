@@ -36,6 +36,7 @@ requires:
   reference_data: '>=1.0 <2'
   trading_systems: '>=1.0 <2'
   rupaka: '>=0.9 <2'     # Banking's reports, boards and Python visuals (modules/banking/rupaka) need the Rūpaka module
+libraries: [finance@1, market-risk@1, credit-risk@1, liquidity@1, treasury@1, regulatory@1]   # the fragment libraries Banking's people are offered (trading_systems names none)
 provides:
   kinds:
     market-risk:
