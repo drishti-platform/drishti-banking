@@ -3,6 +3,58 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Drishti Banking 1.3.0: release notes
+
+Release date: 2026-12-15.
+
+Drishti Banking 1.3.0 runs on Drishti framework i11 (`v2.9.11.i_11`) with Drishti Risk 0.3.0, Drishti Rūpaka 0.11.0 and Elements 4.1.0. The Standard figures are unchanged: every finance formula now comes from Drishti Quant (Risk's `risk-quant`), and the golden cross-check held on every vector before Banking's own copies were removed.
+
+## Upgrade from 1.2.1
+
+Three renames reach an existing install. The release gate proves the upgrade on a copy of an i10b install with no manual step.
+
+- **IDX is RIX.** The rate index mnemonic of the example finance pack is now `RIX`. `IDX` stays the index-membership command of the us-equities pack, so with both packs loaded there is no longer a clash.
+- **`bi/` is `rupaka/`.** The module's folders called `bi/` are `rupaka/` (the files are unchanged); its tables are under `modules/banking/tables/`.
+- **The Aerospike record layout is retired.** The Aerospike examples are a Drishti Lake: `risk-store.yaml` (market risk) and the new `credit-store.yaml` and `collateral-store.yaml` (counterparty risk) use `plugin: aerospike` and the lake file `modules/banking/examples/lakes/bank-aerospike.yaml`, with the hosts from `DRISHTI_AEROSPIKE_HOSTS`. Reload those examples through the Lake loader; the old loader and `--ttl-days` are gone (retention is the lake's row retention).
+
+Rebuild, pack and install the module as for any Banking version; a 1.2.1 package does not load on i11.
+
+## What changes for users
+
+- Every figure of the VaR, expected shortfall, exposure, SIMM and FRTB pages is as in 1.2.1; the refusals keep their codes and words.
+- The PostgreSQL examples are a Drishti Lake too (`connectors/examples/postgres/`, lake file `bank-postgres.yaml`), loaded by the Lake loader.
+- `drishti.py data load --trades` works on a Banking-only install: the module brings its own demo-rows generator (at most 10,000 trades unless `DRISHTI_DEMO_MAX_TRADES` says more).
+
+## What changes for operators
+
+- Kept images of the market-risk and counterparty engines follow one host-wide cap with 60 dates; the market-risk engine pre-warms the five newest dates nightly at 02:30 America/New_York (`DRISHTI_MARKET_RISK_PREWARM_DATES`, `_CRON`, `_ZONE`; 0 dates turns it off). A build streams its rows to the kept disk, so a large book no longer needs the heap.
+- The console test stacks' variables are `DRISHTI_RUPAKA_*` (were `DRISHTI_BI_*`).
+
+## Known issues
+
+- **Fourteen framework-mechanism tests left Banking in i10a, and still do** (list: `tests/DECISIONS.tsv`); twelve are covered only through Banking's packaged server.
+- **Two currencies at once on the VaR and market-risk pages:** the second request is refused with HTTP 503 (`DRS-1022`) while the 256 MB market-risk budget is full; retry.
+- **The first VaR backtest of the whole bank can take over 20 s** on a busy server.
+
+The versions that go together:
+
+| Product | Version | Tag |
+|---|---|---|
+| Drishti (framework) | i11 | `v2.9.11.i_11` |
+| Drishti API | 0.11.0 | `v0.11.0` |
+| Drishti AI | 0.9.1 | `v0.9.1` |
+| Drishti Platform Engines | 0.4.0 | `v0.4.0` |
+| Drishti Math | 0.2.0 | `v0.2.0` |
+| Rachana | 1.9.0 | `v1.9.0` |
+| Drishti Elements | 4.1.0 | `v4.1.0` |
+| Drishti Lake | 0.10.0 | `v0.10.0` |
+| Drishti Tools | 1.2.0 | `v1.2.0` |
+| GenUI sample | 1.4.0 | `v1.4.0` |
+| Drishti Rūpaka | 0.11.0 | `v0.11.0` |
+| Drishti Banking | 1.3.0 | `v1.3.0` |
+| Drishti Risk | 0.3.0 | `v0.3.0` |
+| Drishti Genomics | 0.1.4 | `v0.1.4` |
+
 # Drishti Banking 1.2.1: release notes
 
 Release date: 2026-12-13.
