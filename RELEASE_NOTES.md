@@ -32,6 +32,7 @@ Rebuild, pack and install the module as for any Banking version; a 1.2.1 package
 
 ## Known issues
 
+- Known issue: on a Banking checkout the demo data tools `tools/pvgen/morning.py`, `intraday.py` and `publish_kafka.py` stop with "No such file or directory: .../data/testdata/testdata.yaml" unless `--testdata` names the application's test data folder (`<app-home>/testdata`, made by `python3 tools/app.py install`). Servers, loads and the VaR screens are not affected. The default is corrected in the next release.
 - **Fourteen framework-mechanism tests left Banking in i10a, and still do** (list: `tests/DECISIONS.tsv`); twelve are covered only through Banking's packaged server.
 - **Two currencies at once on the VaR and market-risk pages:** the second request is refused with HTTP 503 (`DRS-1022`) while the 256 MB market-risk budget is full; retry.
 - **The first VaR backtest of the whole bank can take over 20 s** on a busy server.
