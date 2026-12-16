@@ -69,8 +69,11 @@ def _settle(pg, by):
         wait(pg, "!!document.querySelector('[data-var]').dataset.painted", 120)
         if by:
             pg.locator(f'.vx-segb[data-by="{by}"]').click()
-            word = {"position": "POS:", "trade": "TRD:"}[by]
-            wait(pg, "!!document.querySelector('[data-vx-ctable] [data-scope^=\"%s\"]')" % word, 120)
+            if by == "trade":
+                # this file reads the shared demo lake (position grain: its rows are POS:, the trade grain is the explorer file's own lake): the by-trade view is on, and its table holds rows
+                wait(pg, "document.querySelector('.vx-segb[data-by=\"trade\"]').getAttribute('aria-pressed') === 'true' && document.querySelectorAll('[data-vx-ctable] .dg-row').length > 0", 120)
+            else:
+                wait(pg, "!!document.querySelector('[data-vx-ctable] [data-scope^=\"POS:\"]')", 120)
     # every screen: no panel still computing or loading (a live connection keeps the network busy, so not networkidle)
     wait(pg, "!/computing|loading…|reading …/i.test(document.body.innerText)", 120)
 
