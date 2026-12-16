@@ -61,7 +61,7 @@ import org.junit.jupiter.api.Test;
  * different dates at one instant. B7 two viewers, then two sessions of one person, ask one new date at once. B8 sixteen users clicking nodes
  * across the six dates, 80 % on the two newest (warm) and 20 % on the other four.
  *
- * <p>V2 additions. B5' (inside B5): the heap in use sampled every 100 ms during the first open ({@code jcmd GC.heap_info}), its peak above the
+ * <p>V2 additions. B5' (inside B5): the heap in use sampled every 100 ms during the first open ({@code jcmd GC.heap_info}; one {@code GC.run} before the start sample), its peak above the
  * start, and the bytes a row (the streamed build keeps the scenario rows on the host's scratch, off the heap). B9: the kept images of one date
  * at {@code -Dspeed.positions}, each part's SHA-256 (the HEAD part's write time, bytes 168 to 175, zeroed) written to {@code B9-<label>.jsonl};
  * the lane run compares them with the base run's line when it is in the folder: every part equal.
@@ -210,6 +210,20 @@ class BuildQueueSpeedCheckTest {
             }
         }
 
+        /** A full collection in the server ({@code jcmd GC.run}), so the heap in use that follows is what is live, not what is waiting to be collected. */
+        void collect() {
+            try {
+                Process p = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "jcmd").toString(), Long.toString(server.pid()), "GC.run")
+                        .redirectErrorStream(true).start();
+                p.getInputStream().readAllBytes();
+                p.waitFor(60, java.util.concurrent.TimeUnit.SECONDS);
+            } catch (IOException | RuntimeException e) {
+                // the sample that follows is then taken without it
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
         double cpuSeconds() throws IOException {
             String[] f = Files.readString(Path.of("/proc/" + server.pid() + "/stat")).replaceAll("^.*\\) ", "").split(" ");
             return (Long.parseLong(f[11]) + Long.parseLong(f[12])) / 100.0;
@@ -284,6 +298,7 @@ class BuildQueueSpeedCheckTest {
                 continue;
             }
             try (Run run = new Run(n, "b5")) {
+                run.collect();                                  // the start sample is the live heap: the rise per size does not carry garbage of the start-up
                 long heap0 = run.heapUsed();
                 AtomicLong heapPeak = new AtomicLong(heap0);
                 Thread sampler = new Thread(() -> {
