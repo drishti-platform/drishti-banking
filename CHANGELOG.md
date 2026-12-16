@@ -5,7 +5,9 @@
 
 # Changelog
 
-## Unreleased (i11)
+## 1.3.0 (2026-12-15; for Drishti framework i11, `v2.9.11.i_11`; Drishti Risk 0.3.0, Rūpaka 0.11.0)
+
+**Upgrade from 1.2.1.** Three renames reach existing installs, and the release gate proves the upgrade on a copy of an i10b install with no manual step: the rate index mnemonic of the example finance pack, `IDX`, is `RIX` (`IDX` stays the index-membership command of the us-equities pack); the module's `bi/` folders are `rupaka/`; and the Aerospike record layout of the example connectors is retired, so those examples are reloaded through the Lake loader.
 
 - **BuildQueueSpeedCheckTest forces one collection before B5's start sample (last-fix lane).** `jcmd GC.run` runs in the server before the heap-in-use start sample, so the rise per size is the live heap above its start, not the garbage of the start-up (the three-point slope is not a limit).
 - **The Rūpaka browser test says what a missing chart held (last-fix lane).** `test_rupaka_wave_c_browser.py` waits for the strip's chart through one helper; when the chart never shows, the failure carries the tile's refusal paragraph, its chart stamps and its chart element, which separate a refused specification from a chart that was never stamped. The strip's stamps themselves were Rūpaka's (a chart drawn into a panel body not yet attached).
