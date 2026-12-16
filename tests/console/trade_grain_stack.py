@@ -20,8 +20,6 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 from var_stack import _lake_cache      # the framework's console tests (tests/console/conftest.py puts them on sys.path)
 
 #: this repository (tools/pvgen/morning.py is Banking's own tool: the trade-grain morning writer)
@@ -51,11 +49,13 @@ def trade_grain(lake: Path, budget: int = 40) -> None:
     """A small trade-grain morning on the lake's newest date, replacing its position records: each trade its own record, Endur as
     scenario PVs, Calypso and Murex as P&L vectors, at most ``budget`` trades a book. Writes into ``lake`` (a copy), nowhere else."""
     import subprocess
+    from conftest import FW, itlake      # the framework's folder and the merge tool (tests/console/conftest.py), as test_guide_data.py reads them
+    testdata = itlake.merge(FW, lake.parent / "testdata-merged")     # the framework's stock test data and this application's, as one folder (this repository has no data/testdata)
     day = max(p.name.split("=")[1] for p in (lake / "risk" / "scenario-pv").iterdir() if p.name.startswith("business_date="))
     r = subprocess.run([sys.executable, str(ROOT / "tools" / "pvgen" / "morning.py"), "--grain", "trade", "--pv-systems", "ENDUR", "--budget", str(budget), "--date", day,
-                        "--out", str(lake.parent / "morning"), "--lake", str(lake)], capture_output=True, text=True, cwd=ROOT, timeout=900)
+                        "--out", str(lake.parent / "morning"), "--lake", str(lake), "--testdata", str(testdata)], capture_output=True, text=True, cwd=ROOT, timeout=900)
     if r.returncode != 0:
-        raise RuntimeError("could not write the trade-grain morning: " + (r.stderr or r.stdout)[-400:])
+        raise RuntimeError("could not write the trade-grain morning: " + (r.stderr or r.stdout)[-4000:])
 
 
 def trade_grain_lake(lake: Path, budget: int = 40) -> Path:
@@ -66,10 +66,7 @@ def trade_grain_lake(lake: Path, budget: int = 40) -> Path:
     def build(work: Path) -> None:
         trade_grain(lake_copy(lake, work), budget)
 
-    try:
-        return lake_cache.cached("trade-grain|" + str(lake) + "|" + str(budget), build) / "delta"
-    except RuntimeError as e:
-        pytest.skip(str(e))
+    return lake_cache.cached("trade-grain|" + str(lake) + "|" + str(budget), build) / "delta"
 
 
 #: the xdist group of the files that read the trade-grain lake: one own server for them on one worker (wb_live.own_group_stack)

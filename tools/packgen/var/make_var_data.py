@@ -68,7 +68,15 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import framework  # noqa: E402  (the framework's config/license-header.txt: this repository holds none)
 framework.reach()                                       # the framework's tools (resolved, feedfiles ...) on the path
-from resolved import pack_dir  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
+from resolved import pack_dir as _resolved_pack_dir, repository as _repository  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
+
+
+def pack_dir(pack: str) -> Path:
+    """A pack's folder: this checkout's own modules first (modules/*/packs: Banking's packs are not in the framework checkout the resolver answers for with no root), else the resolver's."""
+    own = _repository(ROOT).packs.find(pack)
+    return own.folder if own is not None else _resolved_pack_dir(pack)
+
+
 import feedfiles as FF  # noqa: E402  (tools/lake/feedfiles.py: our dated feed files)
 import factors as F  # noqa: E402
 import scenario_fx as SFX  # noqa: E402

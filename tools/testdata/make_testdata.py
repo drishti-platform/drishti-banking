@@ -46,12 +46,16 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import framework  # noqa: E402  (the framework's shared tool folders: resolved.py, the launch helpers)
 framework.reach()
-from resolved import pack_dir as _resolved_pack_dir, pack_dirs  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
+from resolved import pack_dir as _resolved_pack_dir, pack_dirs, repository as _repository  # noqa: E402  (where a pack is: the Java resolver's answer, tools/resolved.py)
 
 
 def pack_dir(pack: str, root=None) -> Path:
     """A pack's folder: the resolver's, else an example pack (examples/packs/<pack>: compute-demo belongs to no module)."""
     example = ROOT / "examples" / "packs" / pack
+    if root is None:
+        own = _repository(ROOT).packs.find(pack)         # this checkout's own modules (modules/*/packs): the framework's answer for no root is the framework checkout, which has none of Banking's packs
+        if own is not None:
+            return own.folder
     try:
         found = _resolved_pack_dir(pack, root) if root is not None else _resolved_pack_dir(pack)
     except Exception:
