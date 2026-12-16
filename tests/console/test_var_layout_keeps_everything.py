@@ -81,7 +81,7 @@ PAGE_INVENTORY = [
     ("the currencies note", "data-vx-ccy-note"), ("the currencies table", "data-vx-ccytable"),
     ("the currencies table's ES", '"VaR in " + d.currency + " at today\'s rate"'),
     # the one Explain (the drawer: How this number was built and Why it moved), What-if in the toolbar
-    ("Explain › (E)", "data-vx-explain data-explain-primary"), ("its key", 'aria-keyshortcuts="E"'), ("What-if…", "data-vx-whatif"),
+    ("Explain › (E)", "data-vx-explain data-explain-primary"), ("its key", 'aria-keyshortcuts="E"'), ("What if › on the cards", "data-vx-whatif"),
 ]
 
 #: the scripts the page loads, in order
@@ -246,9 +246,7 @@ class LayoutBackend(FakeBackend):
                           "panels": [{"id": "answer", "kind": "markdown", "title": "The answer", "area": "main", "span": 12, "inferred": False,
                                       "empty": False, "data": {"text": "VaR rose by 1,000 (" + view + ")."}}]}
         if part in ("all", "workbook"):
-            out["workbook"] = {"available": True, "links": [
-                {"label": "Why it moved: every state and step as an Excel formula (.xlsx)", "href": "/m/banking/api/var/explain.xlsx?scope=" + h["canonical"], "note": "checked"},
-                {"label": "Worked in the playground: the grid and its formula workbook", "href": "/play?scope=" + h["canonical"], "note": ""}]}
+            out["workbook"] = {"available": True, "links": []}                       # the download is the card's button (VarNumberExplainer emits no item)
         if part != "preview":
             out["checks"] = [{"ok": True, "text": "inputs complete (120 of 120 trades with a vector)"}]
             out["links"] = [{"label": "Guide: VaR", "href": "/help/context/var"}]
@@ -365,7 +363,7 @@ def test_the_drawn_screen_keeps_every_figure_and_the_explanation_is_the_one_expl
         for line in ("Scope", "Reporting currency", "Scenario set", "Method", "ES", "Components", "Engine", "Computed"):
             assert line in text, line
         assert PROV["es"] in text and PROV["method"] in text and PROV["engine"] in text   # the server's text, as sent
-        assert pg.locator("[data-vx-whatif]").is_visible()
+        assert pg.locator("[data-vx-whatif]").first.is_visible()
         box = drawer.bounding_box()
         assert box["x"] + box["width"] >= 1499 and box["width"] < 700                  # over the right of the screen
         # below the console's top bar: the bar (command line, date, its icons) stays visible and clickable

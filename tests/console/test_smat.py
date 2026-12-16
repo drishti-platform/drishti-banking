@@ -159,7 +159,7 @@ def test_the_links_follow_the_distribution_and_the_word_switch(backend, monkeypa
     app, c = _app(backend, monkeypatch, RISK_ABOUT)
     view = c.get("/v/trade/IRS-48213").text
     assert 'data-smat-link href="/smat?id=IRS-48213"' in view
-    assert "drishti_smat-link.js" in c.get("/var?scope=DESK:RATES").text                      # the VaR page's link, added to its header strip
+    assert "drishti_smat-link.js" in c.get("/var?scope=DESK:RATES").text                      # the VaR page's link, added beside Explain › on its VaR and ES cards
     s = [x for x in c.get("/api/search", params={"in": "command", "q": "SMAT DESK RATES 20"}).json()["items"] if x.get("mnemonic") == "SMAT"]
     assert s and s[0]["href"] == "/smat?id=DESK%3ARATES&days=20"
     # the same instance with the word switched off (a site's drishti.edition-spec.commands.words.SMAT: off): no link, no script, the word refused

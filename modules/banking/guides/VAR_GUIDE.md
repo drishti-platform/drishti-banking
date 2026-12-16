@@ -356,7 +356,7 @@ Two columns and a toolbar, as the approved mock-ups (`docs/lenses/mockups/var/va
 - **The status line** names the command, the business date and the scenario set; the long data-version text is behind **ⓘ data
   versions** (click it to read the versions the figures were computed from).
 - **The toolbar**, one row: two searchable drop-downs for the baskets, **+ New basket**, **Include matured items**, **Backtest ›**,
-  **MR cube ›**, **What-if…** and **Explain ›**.
+  **MR cube ›** and **Explain ›**. The **VaR** and **ES** cards carry one row of actions: **What if ›**, **Explain ›**, **Playground ›**, **Scenario matrix ›** and **⤓ Download XLSX**.
   - **Backtest ›** opens the regulatory backtest of the scope in view, on the date in view (the same page as `VAR <scope> BACKTEST`,
     [REGULATORY_VAR_REPORTING.md section 4.6](REGULATORY_VAR_REPORTING.md#46-backtesting)): its VaR against the P&L of the last 250
     business days, the exceptions and the zone.
@@ -673,7 +673,7 @@ the book changed or because the window rolled?* and *which days did this trade's
 | `SMAT DESK RATES 20 IN EUR <GO>` | any of these in a reporting currency |
 
 The page is `/smat?id=<id>&days=N`. A **Scenario matrix** link opens it from a trade's, a position's, a P&L vector's (`PNLV`) and a
-scenario PV's (`SPV`) page (beside Compare), and from the VaR explorer's header strip for the scope on screen. `FUNC` lists `SMAT` with
+scenario PV's (`SPV`) page (beside Compare), and from the VaR and ES cards of the explorer for the scope on screen. `FUNC` lists `SMAT` with
 the market-risk pack's commands; the type-ahead offers it as you type `SMAT`.
 
 **The matrix.** Each column header is a business date (`MM-DD`) with, under it, where its numbers came from (below). The cells are
@@ -771,7 +771,7 @@ figure moves; the check cells say whether the sheet still equals the engine. The
 
 **Open it.** `PLAY VAR <scope> <GO>` in the VaR explorer's words (`PLAY VAR DESK RATES`, `PLAY VAR BANK 10D SUM`,
 `PLAY VAR DESK:DESK-RATES-NY IN EUR`), or `PLAY VAR <id> <id> ...` with up to 50 positions or trades (`PLAY VAR POS-10442 MX-20000274`);
-or **Playground** in the VaR page's header strip, which opens the scope on screen on the page's date, with its currency, measure, horizon, confidences and scenario set.
+or **Playground ›** on the VaR and ES cards, which opens the scope on screen on the page's date, with its currency, measure, horizon, confidences and scenario set.
 
 **The screen** (option A):
 
@@ -1004,8 +1004,8 @@ VaR 2026-09-30                         55
 change                                +35  the steps add up: yes
 ```
 
-**The working as a workbook.** The Explain drawer's **Workbook** tab (`drishti.py var explain <scope> --xlsx FILE`, `GET
-/api/v1/risk/var/explain.xlsx`) writes the explanation on the VaR Playground's frame ([section 3.10](#310-the-var-playground-play-var)): **Main**
+**The working as a workbook.** The **⤓ Download XLSX** button on the VaR and ES cards (`drishti.py var explain <scope> --xlsx FILE`, `GET
+/api/v1/risk/var/explain.xlsx`; the Explain drawer has no workbook item) writes the explanation on the VaR Playground's frame ([section 3.10](#310-the-var-playground-play-var)): **Main**
 (the inputs Confidence and RankRule; each state's VaR worked from its column, N, k, the VaR scenario's date, the engine's VaR beside it and
 a check; each step as the difference of two state cells beside the engine's; the add-up check; the last state checked against the later
 date's scope; the order), **Data** (values only: the two dates' scope P&L by scenario day on one axis of both sets' days, and the churn's
@@ -1044,7 +1044,7 @@ with the scope's numbers, ES, historical VaR beside it and the gap with its read
 computes nothing); on a phone the drawer is a bottom sheet.
 
 **The Normal curve toggle** (key **N**) hides the curve, the parametric marker, its tail and the gap bracket; the choice is remembered
-for you and in the link (`nc=0`). **Worked in the playground** (and the Explain drawer's Workbook tab) opens the VaR Playground's **Parametric tab**
+for you and in the link (`nc=0`). **Worked in the playground** opens the VaR Playground's **Parametric tab**
 on the scope ([section 3.10](#310-the-var-playground-play-var)): the figures, the steps, each position's μᵢ, σᵢ, cov(Pᵢ, P), ρᵢ and the
 Euler components that add up to the parametric VaR, and the workbook's Parametric tab. The MR cube and the pivot offer `pvar()` beside
 `var()` and `comp_var()`. [The VaR tutorial, Part B](VAR_GUIDE.md#part-b--parametric-var-beside-historical-the-fat-tail-gap) walks through it on the demo data.
@@ -1973,8 +1973,8 @@ data loaded as one run to the cent in USD, EUR and CAD, and the topic replayed a
 
 ### 8.5 The pre-deal what-if under the basket's sheet
 
-The what-if is the basket's ([section 3.5](#35-construct-your-basket)), under its sheet: **+ What-if trade** (or **What-if…** in the
-explorer's right column, which puts the scope you are on in the sheet) takes a booked trade (or any scope) and a factor; the hypothetical trade is a
+The what-if is the basket's ([section 3.5](#35-construct-your-basket)), under its sheet: **+ What-if trade** (or **What if ›** on the
+VaR card, which puts the scope you are on in the sheet) takes a booked trade (or any scope) and a factor; the hypothetical trade is a
 **copy of that trade's P&L vector scaled by the factor** (1 the same again, −1 its unwind, 0.5 half), added to the basket. It shows the basket's
 VaR 99% and ES 97.5% **before → after** and the **incremental** change, and each hypothetical trade's standalone VaR, its incremental VaR
 in the order listed and its component in the basket after. Several may be added; **×** removes one. Good for pre-deal (*what does this
@@ -6021,7 +6021,7 @@ The hedge alone has a VaR of 34,296,045; its incremental VaR is the change; its 
 hedge's is. A trade priced elsewhere goes in a file (`--trades new-swap.json`: `[{"LABEL": "new swap", "PNL": [509 numbers],
 "FACTOR": 1}]`).
 
-**In the UI.** Open `VAR DESK RATES <GO>`, then **What-if…** in the toolbar (the desk goes into the basket's sheet), then
+**In the UI.** Open `VAR DESK RATES <GO>`, then **What if ›** on the VaR card (the desk goes into the basket's sheet), then
 **+ What-if trade**: a trade id and a factor (−1: its unwind); the sheet shows VaR and ES before → after and each trade's figures.
 
 **In YAML.** Nothing: the what-if has no connector or setting of its own; it uses the VaR engine's confidence, rank rule and component
@@ -6332,7 +6332,7 @@ $ python3 tools/drishti.py lake demo --as-of 2026-09-25 --keep-other-dates -q \
 ```
 
 **In the UI**, type `SMAT BOOK BOOK-RATES-1 5 <GO>` (or open a book, a position or a trade in the explorer and click **Scenario
-matrix** in its header strip; a trade's, position's, `PNLV` or `SPV` page has the same link beside Compare):
+matrix ›** on its VaR and ES cards; a trade's, position's, `PNLV` or `SPV` page has the same link beside Compare):
 
 ![SMAT BOOK BOOK-RATES-1 5: the book's scenarios across five business dates, each date's VaR scenario (V) and ES tail (E) outlined, a scenario charted against −VaR with its details](../../../docs/tutorials/img/t25/20-scenario-matrix.jpg)
 
@@ -6449,7 +6449,7 @@ maker is refused (*one person signs one step*).
 Every figure so far came from the engine. The **VaR Playground** (`PLAY VAR`) shows how each one is worked out, cell by cell, and exports
 the same calculation as an Excel workbook of real formulas that you can recalculate, change and check offline.
 
-**In the UI**, open a book in the explorer and click **Playground** in its header strip, or type `PLAY VAR BOOK BOOK-RATES-1 <GO>`:
+**In the UI**, open a book in the explorer and click **Playground ›** on its VaR card, or type `PLAY VAR BOOK BOOK-RATES-1 <GO>`:
 
 - The **grid** looks like the workbook: the book's positions across (the largest by |component VaR| first), the 509 scenarios down.
   Rows 1 to 6 are each position's id, kind, currency, base PV, base FX and input form (tinted: inputs); at the right of each scenario

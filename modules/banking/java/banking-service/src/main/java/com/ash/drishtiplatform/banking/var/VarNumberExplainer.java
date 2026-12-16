@@ -171,7 +171,6 @@ final class VarNumberExplainer implements Explainer {
                 x.unbuilt("why", "explain-why-es-parametric");
             }
         }
-        workbook(x, measure, scope, r);
         x.link("The VaR page of this scope", "/var?scope=" + enc(scope));
         x.link("Guide: VaR", parametric ? "/help/var-parametric" : "/help/context/var");
         return x;
@@ -349,7 +348,7 @@ final class VarNumberExplainer implements Explainer {
             list.put("columns", List.of("Position", "Matured trades (maturity)"));
             list.put("rows", shown);
             if (Boolean.TRUE.equals(in.get("more"))) {
-                list.put("moreHref", "/api/var/scope/matured?scope=" + enc(str(h.get("canonical"))) + "&asOf=" + enc(str(h.get("businessDate"))));
+                list.put("moreHref", BankingPublicPaths.maturedScope("scope=" + enc(str(h.get("canonical"))) + "&asOf=" + enc(str(h.get("businessDate")))));
             }
         }
         for (int i = 0; i < sentences.size(); i++) {
@@ -413,22 +412,6 @@ final class VarNumberExplainer implements Explainer {
         VarWhyPanels panels = new VarWhyPanels(a);
         x.why(str(a.get("from")), str(a.get("to")), num(a.get("change")), Boolean.TRUE.equals(a.get("addsUp")), VarWhyPanels.VIEWS, view,
                 panels.view(view, matrix), matrix == null ? a : Map.of("explain", a, "matrix", matrix));
-    }
-
-    private static void workbook(Explanation x, String measure, String scope, ExplainRequest r) {
-        StringBuilder q = new StringBuilder("scope=" + enc(scope));
-        for (String k : List.of("from", "to")) {
-            if (r.text(k) != null) {
-                q.append('&').append(k).append('=').append(enc(r.text(k)));
-            }
-        }
-        if ("var".equals(measure)) {
-            x.workbook("Why it moved: every state and step as an Excel formula (.xlsx)", "/api/var/explain.xlsx?" + q, "/api/v1/risk/var/explain.xlsx?" + q,
-                    "checked against the engine to the cent");
-        }
-        boolean pm = measure.startsWith("p");
-        x.workbook("Worked in the playground: the grid and its formula workbook", "/play?scope=" + enc(scope) + (pm ? "&measure=parametric" : ""), null,
-                "VaR Playground" + (pm ? ", Parametric tab" : "") + ": the export is an .xlsx with live formulas");
     }
 
     private static List<String> strings(Object o) {

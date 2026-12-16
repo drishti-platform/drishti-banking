@@ -472,7 +472,8 @@ class VarExplainApiTest {
                 assertThat(steps.get(i + 1).get("value").asDouble()).isEqualTo(a.get("lines").get(i).get("effect").asDouble());
             }
             // the workbook: the explanation's .xlsx and the playground
-            assertThat(x.at("/workbook/links/0/api").asText()).startsWith("/api/v1/risk/var/explain.xlsx?scope=");
+            // the workbook download is the VaR card's button, not an item of the explanation
+            assertThat(x.at("/workbook/links").size()).isZero();
             assertThat(x.at("/checks/0/ok").asBoolean()).isTrue();
             assertThat(x.at("/underConstruction/0/id").asText()).isEqualTo("explain-official-check");
         }

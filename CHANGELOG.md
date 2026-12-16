@@ -5,6 +5,11 @@
 
 # Changelog
 
+## 1.3.1 (2026-12-16; for Drishti framework i11, `v2.9.11.i_11`; Drishti Risk 0.3.0, Rūpaka 0.11.0)
+
+- **The VaR Explain Workbook download works again, from the card.** The explainer's workbook link was `/api/var/explain.xlsx`, a console route retired in i9e (404 DRS-1001). The VaR and ES cards now carry one row of actions: **What if ›**, **Explain ›**, **Playground ›**, **Scenario matrix ›** and **⤓ Download XLSX** (the module proxy's `/m/banking/api/var/explain.xlsx`, the page's scope and date). The Playground and Scenario matrix links moved there from the page's header strip and What-if… from the toolbar; the Explain panel no longer lists the xlsx or the "Worked in the playground" item (`VarNumberExplainer` emits no workbook links; the Playground page keeps its own Export to Excel).
+- **One public base path.** `BankingPublicPaths` holds the module proxy prefix (`/m/banking`); the matured-items "more" link of the explanation (`/api/var/scope/matured`, the same retired route) uses it. `BankingPublicPathsTest` and `VarExplainApiTest` assert it. Browser tests (`test_var_explorer_browser.py`) cover the five actions in order, the Playground grid and Scenario matrix opening, the xlsx download and the Explain panel at desktop and 390 x 844.
+
 ## 1.3.0 (2026-12-15; for Drishti framework i11, `v2.9.11.i_11`; Drishti Risk 0.3.0, Rūpaka 0.11.0)
 
 **Upgrade from 1.2.1.** Three renames reach existing installs, and the release gate proves the upgrade on a copy of an i10b install with no manual step: the rate index mnemonic of the example finance pack, `IDX`, is `RIX` (`IDX` stays the index-membership command of the us-equities pack); the module's `bi/` folders are `rupaka/`; and the Aerospike record layout of the example connectors is retired, so those examples are reloaded through the Lake loader.

@@ -473,7 +473,7 @@ def test_the_pre_deal_what_if_under_the_sheet(trade_stack, browser):
     pg.reload()
     painted(pg, "DESK:DESK-FX")
     trd = pg.evaluate("fetch('/m/banking/api/var/scope/contributions?scope=DESK:DESK-FX&by=trade').then(r => r.json()).then(d => d.rows[0].key)")
-    pg.locator("[data-vx-whatif]").click()                                   # What-if… in the toolbar: the desk into the sheet
+    pg.locator("[data-vx-whatif]").first.click()                             # What if › on the VaR card: the desk into the sheet
     wait(pg, "!document.querySelector('[data-vx-basket]').hidden && window.Drishti.VarBasket.parts() === 1")
     pg.locator("[data-vb-whatif-trade]").fill(trd)
     pg.locator("[data-vb-whatif-factor]").fill("-1")
@@ -689,6 +689,103 @@ def test_the_matured_items_switch_is_off_on_open_labels_every_figure_and_goes_ba
     pg.reload()                                                       # never kept: off again on the next open
     painted(pg, "BANK")
     assert pg.locator("drishti-switch[data-vx-matured] [role=switch]").get_attribute("aria-checked") == "false"
+    pg.close()
+
+
+SIZES = [{"width": 1600, "height": 1000}, {"width": 390, "height": 844}]
+#: the actions on a VaR or ES card, in order (the owner's layout): What if, Explain, Playground, Scenario matrix, Download XLSX
+ACTIONS = ["data-vx-whatif", "data-explain-link", "data-play-link", "data-smat-link", "data-vx-xlsx"]
+
+
+def _cards(pg):
+    wait(pg, "document.querySelectorAll('[data-vx-tiles] [data-vx-xlsx]').length === 2 && document.querySelectorAll('[data-vx-tiles] [data-smat-link]').length === 2 "
+             "&& document.querySelectorAll('[data-vx-tiles] [data-play-link]').length === 2")
+
+
+def _action(pg, key, card=0):
+    return pg.locator("[data-vx-tiles] .vx-tile").nth(card).locator("[%s]" % key).first
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
+def test_each_card_has_its_five_actions_in_order_and_the_header_strip_has_none_of_them(stack, browser, size):
+    """On the VaR and ES cards: What if ›, Explain ›, Playground ›, Scenario matrix ›, Download XLSX, in that order, each a visible button; the
+    Playground and Scenario matrix links are gone from the header strip."""
+    pg = open_var(browser, str(stack), "/var?scope=BANK", size)
+    painted(pg, "BANK")
+    _cards(pg)
+    assert pg.locator(".vx-status [data-play-link], .vx-status [data-smat-link]").count() == 0
+    for card in (0, 1):
+        order = pg.evaluate("(i) => [...document.querySelectorAll('[data-vx-tiles] .vx-tile')[i].querySelectorAll('[data-vx-order]')].map((e) => e.getAttribute('data-vx-whatif') !== null ? 'data-vx-whatif' : "
+                            "e.hasAttribute('data-explain-link') ? 'data-explain-link' : e.hasAttribute('data-play-link') ? 'data-play-link' : e.hasAttribute('data-smat-link') ? 'data-smat-link' : 'data-vx-xlsx')", card)
+        assert order == ACTIONS, order
+        for key in ACTIONS:
+            e = _action(pg, key, card)
+            assert e.is_visible(), key
+            assert e.evaluate("e => getComputedStyle(e).borderTopWidth") == "1px", key        # a button, not plain text
+    assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
+    pg.close()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
+def test_playground_beside_explain_opens_the_grid_with_values(stack, browser, size):
+    pg = open_var(browser, str(stack), "/var?scope=BANK", size)
+    painted(pg, "BANK")
+    _cards(pg)
+    _action(pg, "data-play-link").click()
+    pg.wait_for_url("**/play?scope=BANK*", timeout=30000)
+    wait(pg, "document.querySelectorAll('[data-pg-canvas] .pg-c').length > 10", 90)
+    cells = pg.evaluate("[...document.querySelectorAll('[data-pg-canvas] .pg-c')].map((e) => e.textContent.trim()).filter((t) => /[0-9]/.test(t)).length")
+    assert cells > 10, cells
+    meta = pg.locator("[data-pg-meta]").inner_text()
+    assert "position" in meta and "loading" not in meta and "error" not in meta.lower(), meta
+    assert pg.locator("[data-pg-export], a[href*='export.xlsx'], button:has-text('xlsx')").count() >= 1      # the playground keeps its own Download as .xlsx
+    pg.close()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
+def test_scenario_matrix_beside_explain_opens_its_matrix(stack, browser, size):
+    pg = open_var(browser, str(stack), "/var?scope=BANK", size)
+    painted(pg, "BANK")
+    _cards(pg)
+    _action(pg, "data-smat-link").click()
+    pg.wait_for_url("**/smat?id=BANK*", timeout=30000)
+    wait(pg, "document.querySelectorAll('[data-sm-scroll] .dg-cell').length > 10", 90)
+    assert pg.locator("[data-sm-scroll] .dg-cell").first.inner_text().strip() != ""
+    pg.close()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
+def test_what_if_beside_explain_opens_the_sheet_s_what_if(stack, browser, size):
+    pg = open_var(browser, str(stack), "/var?scope=DESK:DESK-FX", size)
+    painted(pg, "DESK:DESK-FX")
+    _cards(pg)
+    _action(pg, "data-vx-whatif").click()
+    pg.locator("[data-vb-whatif-trade]").wait_for(state="visible", timeout=30000)
+    pg.close()
+
+
+@pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
+def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xlsx_item(stack, browser, size):
+    """The card's Download XLSX is the module proxy's /m/banking/api/var/explain.xlsx (the console's /api/var routes are retired): a valid xlsx
+    (a zip with xl/workbook.xml). The Explain panel's Workbook tab carries no xlsx item; its links look like links."""
+    import zipfile
+    pg = open_var(browser, str(stack), "/var?scope=BANK", size)
+    painted(pg, "BANK")
+    _cards(pg)
+    link = _action(pg, "data-vx-xlsx")
+    href = link.get_attribute("href")
+    assert "/m/banking/api/var/explain.xlsx?scope=BANK" in href, href
+    with pg.expect_download(timeout=90000) as dl:
+        link.click()
+    assert dl.value.suggested_filename.endswith(".xlsx"), dl.value.suggested_filename
+    with zipfile.ZipFile(dl.value.path()) as z:
+        assert "xl/workbook.xml" in z.namelist()
+    _action(pg, "data-explain-link").click()
+    wait(pg, "(() => { const d = document.querySelector('[data-explain-drawer]'); return d && !d.hidden && d.dataset.state === 'ready'; })()", 90)
+    drawer = pg.locator("[data-explain-drawer]")
+    drawer.locator("[data-dx-tab='workbook']").click()
+    wait(pg, "document.querySelector('[data-explain-drawer]').dataset.tab === 'workbook' && document.querySelector('[data-explain-drawer]').dataset.state === 'ready'", 60)
+    assert drawer.locator("a.dx-wb[href*='.xlsx'], a.dx-wb[href*='explain.xlsx']").count() == 0
     pg.close()
 
 
