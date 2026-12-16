@@ -31,7 +31,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 | Java 21 | the JDK the framework names; `JAVA_HOME` points at it | distribution package, e.g. `/usr/lib/jvm/java-21-openjdk-amd64` | `C:\jdk-21` | `/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home` |
 | Maven | on the path (the application has no wrapper; the framework's `mvnw` also works for the framework itself) | package manager | unzip, add `bin` to `PATH` | as Linux |
 | Python 3.11 or newer (tested on 3.13) | runs `tools/app.py`, `tools/drill.py` and the framework's `tools/drishti.py`. The libraries the console needs are **checked, never installed**: the tool prints the command for you to run. Drishti makes no virtual environment | `python3` | `py -3.13` | `python3` |
-| Drishti Lake wheel 0.9.5 | installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
+| Drishti Lake wheel | the one in the framework's `lib/wheels`, installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
 | Drishti Risk of the pin | the two engine JARs of `drishti.risk.version` in `pom.xml`, built in `<risk>` from the Risk tag that the index repository's COMPATIBILITY.md names for this framework | | | |
 | Rūpaka, packed | `<rupaka>/target/dmod/rupaka-*.dmod`, made by `tools/app.py build` and `pack` in the Rūpaka checkout against the same framework ([section 3](#3-build-against-the-framework-sdk)); named by `DRISHTI_RUPAKA_HOME` | | | |
 | A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO` | | | |
@@ -39,12 +39,12 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 **The Lake wheel.** Install it from the framework's `lib/wheels`, offline, into the Python that runs the console (never from a public index):
 
 ```
-python3 -m pip install --no-index --no-deps --force-reinstall <framework>/lib/wheels/drishti_lake-0.9.5-py3-none-any.whl
+python3 -m pip install --no-index --no-deps --force-reinstall <framework>/lib/wheels/drishti_lake-<version>-py3-none-any.whl
 python3 <framework>/tools/lake/lakewheel.py              # prints the pin and "(ok)" for the wheel
-python3 -c "import drishti_lake; print(drishti_lake.__version__)"      # 0.9.5
+python3 -c "import drishti_lake; print(drishti_lake.__version__)"      # the version the pin names
 ```
 
-Windows: `py -3.13 -m pip install --no-index --no-deps --force-reinstall <framework>\lib\wheels\drishti_lake-0.9.5-py3-none-any.whl`. Use the interpreter of
+Windows: `py -3.13 -m pip install --no-index --no-deps --force-reinstall <framework>\lib\wheels\drishti_lake-<version>-py3-none-any.whl`. Use the interpreter of
 the console's environment when it is not the system one. Prepare the framework's own environment first by its guide
 (`python3 tools/drishti.py setup`, which checks and prints the missing pieces).
 
@@ -97,7 +97,7 @@ python3 tools/app.py --framework <framework> --risk-home <risk> --maven-repo <ma
 |---|---|---|
 | `check` | the tools, the pin in `.mvn/maven.config`, the framework's SDK and exec jar | no failure line; a revision other than the pin is refused with both names |
 | `build` | `mvn package` of both modules against `<framework>/sdk` (`--offline` passes Maven's offline switch; `--tail <folder>` names a read-only second repository) | `BUILD SUCCESS` for both modules |
-| `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks beside the stock packages and Rūpaka's | two files, `banking-*.dmod` and `trading_systems-*.dmod`, and `all 18 conformance checks passed` for each; a failed check fails the step |
+| `pack` | the two `.dmod` files in `target/dmod`, each stamped with the exec jar it will run on, then the conformance checks beside the stock packages and Rūpaka's | two files, `banking-*.dmod` and `trading_systems-*.dmod`, and `all <n> conformance checks passed` for each; a failed check fails the step |
 
 `build --tests` also runs the modules' unit tests (the drill's `build` part does this). Run `pack` again after any change of the framework jar: a `.dmod`
 packed against another jar is refused at start. Stop the framework before a build or install on Windows, which locks the jars it runs.
@@ -146,7 +146,7 @@ The application brings its settings with it; you choose three things.
    ```
 
 2. **The distribution.** `banking.ini` already names `<app-home>/distribution/drishti.banking.yaml`: the brand,
-   the modules `banking, market_data, reference_data, trading_systems` and the Risk, Trading and Market lenses.
+   the modules `banking, market_data, reference_data, trading_systems, rupaka` and the Risk, Trading and Market lenses.
 3. **The module switch.** `config/modules/banking.yaml` holds the site default (`enabled: true`); **Admin -> Modules** records a switch that wins over the file;
    the setting `drishti.modules.banking.enabled` given at launch wins over both. A change takes effect at the next start; off, nothing of the module loads
    and its API answers `404 DRS-1025`.
@@ -282,7 +282,7 @@ framework with `--settings <settings>/base.ini` alone. Rolling back to the singl
 
 | Done | Check |
 |---|---|
-| [ ] | Java 21, Python 3.11+, Maven answer; the Lake wheel prints `0.9.5`; Rūpaka is built and packed (`DRISHTI_RUPAKA_HOME`) |
+| [ ] | Java 21, Python 3.11+, Maven answer; the Lake wheel prints the version its pin names; Rūpaka is built and packed (`DRISHTI_RUPAKA_HOME`) |
 | [ ] | `app.py check` clean; `build` and `pack` finish; two `.dmod` files in `target/dmod` |
 | [ ] | `install` finished; `<app-home>/modules` (banking, trading_systems, rupaka), `engines` and `console-plugins` (banking, rupaka) hold the application's files and `<settings>/banking.ini` exists; `demo-lake` finished |
 | [ ] | `plugins.dirs` is set; no `DRISHTI_VAR_*` variable remains |

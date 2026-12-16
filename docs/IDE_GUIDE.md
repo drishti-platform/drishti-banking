@@ -51,7 +51,7 @@ Nothing here writes a machine path, creates an environment or installs a library
 
 In IntelliJ and PyCharm set them under **Run, Edit Configurations, Edit configuration templates** (Python, Maven), or in the environment you start the IDE from; in VS Code in
 the environment you start it from (Windows: user environment variables, then restart VS Code). The Python the launchers use is the interpreter you choose: Python 3.11
-or newer with the libraries of the framework's console environment and the Lake wheel 0.9.5 ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#1-what-you-need)).
+or newer with the libraries of the framework's console environment and the Lake wheel of the framework's `lib/wheels` ([DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md#1-what-you-need)).
 Drishti makes no virtual environment; if you made your own, choose it.
 
 ## 2. IntelliJ IDEA (Java)
@@ -91,7 +91,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 
 1. Install the extensions the workspace recommends (Python, Python Debugger, Extension Pack for Java, YAML).
 2. **File, Open Workspace from File:** `drishti-banking.code-workspace` (a visible file at the root; a copy for yourself is fine, a pull overwrites the shipped one).
-3. Set `JAVA_HOME` to JDK 21 and the three environment variables of section 1 *before* starting VS Code; choose the interpreter with **Python: Select Interpreter**.
+3. Set `JAVA_HOME` to JDK 21 and the environment variables of section 1 *before* starting VS Code; choose the interpreter with **Python: Select Interpreter**.
 4. **Terminal, Run Task** lists the tasks under the standard names: `Drishti Banking: check`, `build`, `build modules`, `unit tests`, `pack`, `install`, `test`, `drill list`, `drill dry run`, `drill goldens`, `check docs`, `check settings`.
    The default build task (Ctrl+Shift+B) is `Drishti Banking: build`; the default test task is `Drishti Banking: test`.
 5. **Run and Debug** (Ctrl+Shift+D) lists the launch entries with the same names: F5 on a Python tool debugs it; `Drishti Banking: attach to server (port 5005)` attaches the Java debugger as in section 2, step 5.

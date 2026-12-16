@@ -6,7 +6,7 @@
 # Drishti Banking: documents
 
 The documents of the application. The framework's documents (architecture, the framework guides, its settings) are the framework's own;
-this repository holds everything about banking and trading. The module's Help (the six guides below)
+this repository holds everything about banking and trading. The module's Help (the guides below)
 reaches the framework's Help at run time, through the module, and shows only where the module is installed and on.
 
 ## Install and operate
@@ -32,6 +32,8 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [EXPOSURE_GUIDE.md](../modules/banking/guides/EXPOSURE_GUIDE.md) | counterparty exposure, netting sets, collateral, the pre-deal check |
 | [FRTB_SA_GUIDE.md](../modules/banking/guides/FRTB_SA_GUIDE.md) | the FRTB standardised approach |
 | [SIMM_GUIDE.md](../modules/banking/guides/SIMM_GUIDE.md) | initial margin, SIMM |
+| [CORRELATION_AND_BETA_GUIDE.md](../modules/banking/guides/CORRELATION_AND_BETA_GUIDE.md) | correlations (`CORRC`) and equity beta (`EQB`) computed from price history |
+| [BRING_YOUR_EXTRACT.md](../modules/banking/guides/BRING_YOUR_EXTRACT.md) | from a CSV extract to the JSON Lines kinds: the target, the mapping table |
 
 ## Loading data
 

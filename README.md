@@ -10,10 +10,24 @@
 
 # Drishti Banking
 
-The banking application of Drishti: market risk (VaR with an optional smoothed tail rule, expected shortfall, FRTB SA, SIMM), counterparty exposure,
-trading-system source modules (Endur, Calypso, Murex, WSS, SwapOne, ICI), a console plugin, and the pin of the Drishti Risk engines. It is two
-modules on the one Drishti framework (one server, one console); its reports, boards and Python visuals run on the Rūpaka module. Dependencies run
-one way: this repository needs a pinned release of the framework; the framework names nothing here.
+The banking application of the Drishti platform: **market risk** (historical and parametric VaR with an optional smoothed tail rule, expected shortfall, FRTB standardised approach,
+ISDA SIMM, sensitivities, the market-risk cube, regulatory VaR reporting), **counterparty exposure** (EE, EPE, PFE, netting sets, collateral, the pre-deal check) and **trading-system source modules** (Endur, Calypso, Murex, WSS,
+SwapOne, ICI) with a live blotter. The numbers are computed on the server by the Drishti Risk engines; the console shows them.
+
+It is two modules on the one Drishti framework (one server, one console): `banking` and `trading_systems`. Its reports, boards and Python visuals run on the
+[Rūpaka](https://github.com/drishti-platform/drishti-rupaka) module, which Banking requires and installs with itself. Dependencies run one way: this repository needs a pinned release of
+the framework, the Drishti Risk engines and Rūpaka; the framework names nothing here.
+
+## What is in it
+
+| Part | What |
+|---|---|
+| `banking` module | the risk engines (`var`, `exposure`, `ccr`, `sensitivities`, `frtb-sa`, `simm`, `mr-cube`, `market-risk`: one YAML each in `modules/banking/engines/`), the `/api/v1/risk/` API, the `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, role homes, a page per function under `/m/banking/`, the playgrounds, Help and eight guides |
+| `trading_systems` module | the trade kind, the live blotter, the six source-system packs (`endur`, `calypso`, `murex`, `wss`, `swapone`, `ici`), the trading home |
+| Console part | `console-plugin/banking/`, a console plugin loaded from the install folder, with the domain Elements library `drishti-risk` |
+| Drishti Risk engines | the two engine JARs of the pin, built from the Drishti Risk checkout and installed into the application's folder |
+| Command line tools | `modules/banking/cli/` (`varcli.py`, `expcli.py`, `frtbcli.py`, `simmcli.py`) |
+| Test data | `testdata/` (synthetic): market risk, trades and counterparty risk, with `testdata/CHECKSUMS.sha256` |
 
 ## Compatibility
 
@@ -23,71 +37,72 @@ one way: this repository needs a pinned release of the framework; the framework 
 | Drishti Risk | `drishti.risk.version` in `pom.xml` |
 | Drishti Rūpaka | `requires:` in `modules/banking/module.yaml` |
 | Drishti Elements | `elements:` in both `module.yaml` files |
-| Drishti Lake (Python wheel) | the framework's `lib/wheels` |
+| Drishti Lake (Python wheel) | the framework's `lib/wheels` (its `lib/lake-wheel.pin` names it) |
 
-The module versions are the `version:` lines of `modules/banking/module.yaml` and `modules/trading_systems/module.yaml`. The versions that go together are in
-the index repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md).
+The module versions are the `version:` lines of `modules/banking/module.yaml` and `modules/trading_systems/module.yaml`. The versions that go together are in the index
+repository's [COMPATIBILITY.md](https://github.com/drishti-platform/drishti-platform/blob/main/COMPATIBILITY.md). History: [CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
 
-## Install, build, run, test
+## Build, install and run
 
-You need a built Drishti framework folder at the revision named in `.mvn/maven.config`, the JDK and Maven it names, Python 3, and the two Drishti Risk
-engine JARs of the pin (`drishti.risk.version` in `pom.xml`). Nothing is installed for you: the tools check and print the command to run.
-
-```
-python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> check      # the pin, the framework's SDK and exec jar
-python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> build      # both modules against the framework's SDK
-python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> pack       # the two .dmod files, stamped with that exec jar
-python3 tools/app.py --framework <framework-folder> --risk-home <risk-folder> --maven-repo <maven-repo> --app-home <app-folder> --envs <settings-folder> install    # the application's own folder and banking.ini
-```
-
-`--maven-repo` (or `DRISHTI_LOCAL_MAVEN_REPO`) names the Maven local repository (`build` stops without one; Maven's default repository is never used); `--risk-home` (or
-`DRISHTI_RISK_HOME`; one of them is required) the built Drishti Risk of the pin. The framework's Lake Python wheel is installed by you, offline, from
-its `lib/wheels` (`<python> -m pip install --no-index --no-deps --force-reinstall <framework-folder>/lib/wheels/drishti_lake-*-py3-none-any.whl`).
-
-> **What the install touches.** The application's own folder (`--app-home`, else `DRISHTI_APP_HOME`: the `.dmod` files in `modules/`, the distribution in
-> `distribution/`, the Drishti Risk engine JARs in `engines/`, the console part in `console-plugins/`) and **one file of the settings folder (`--envs`, else
-> `DRISHTI_ENVS`), `banking.ini`**. The framework install, `base.ini` and `secrets.ini` are never written. Removing the application is deleting its folder and `banking.ini`.
-
-Then name the console plugin folder with `plugins.dirs` (`DRISHTI_CONSOLE__PLUGINS__DIRS`; the install prints the line; the folder is `<app folder>/console-plugins`) and start the
-framework's cluster with the application's layered settings: `python tools/drishti.py --settings $DRISHTI_ENVS/base.ini,$DRISHTI_ENVS/banking.ini start cluster` (absolute paths, the later file wins;
-`banking.ini` names `distribution/drishti.banking.yaml`; a cluster takes `--settings`, not `--app`). To check it:
-`python tools/drishti.py --app banking doctor --acceptance` must print VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
+You need a built Drishti framework folder at the revision named in `.mvn/maven.config`, the JDK and Maven it names, Python 3.11 or newer, a built and packed Rūpaka (`DRISHTI_RUPAKA_HOME`) and the two Drishti Risk engine
+JARs of the pin (`DRISHTI_RISK_HOME`). Nothing is installed for you: the tools check, and print the command to run. Name the folders once
+(`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_RUPAKA_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`) or pass the flags (`python3 tools/app.py --help`).
 
 ```
-python3 tools/app.py --framework <framework-folder> test           # the start test: the framework install plus the two .dmod files
-python3 tools/drill.py --framework <framework-folder> --list       # the application's own proof set, in parts (goldens, side by sides, it)
+python3 tools/app.py check          # the pin: .mvn/maven.config, the framework's SDK and exec jar
+python3 tools/app.py build          # both modules against the framework's SDK (--tests also runs their unit tests)
+python3 tools/app.py pack           # the two .dmod files, stamped with the exec jar they will run on, then the conformance checks
+python3 tools/app.py install        # the application's own folder (--app-home) and one file of the settings folder, banking.ini
+python3 tools/app.py demo-lake      # the demo lake with Banking's data, which the acceptance figures read (framework stopped)
+python3 tools/app.py test           # the start test: the framework install plus the .dmod files
 ```
 
-An application release is source: the `.dmod` files are packed on the install against that install's exec jar, never shipped pre-packed. Moving a
-running single install: [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). History:
-[CHANGELOG.md](CHANGELOG.md) and [RELEASE_NOTES.md](RELEASE_NOTES.md).
+> **What the install touches.** The application's own folder (`--app-home`: the `.dmod` files in `modules/`, the distribution in `distribution/`, the Drishti Risk JARs in `engines/`, the console parts of
+> Banking and Rūpaka in `console-plugins/`) and **one file of the settings folder, `banking.ini`**. The framework folder, `base.ini` and `secrets.ini` are never written. Removing the application is deleting its folder and `banking.ini`.
+
+Then name the console plugin folder (`plugins.dirs`, environment form `DRISHTI_CONSOLE__PLUGINS__DIRS`, the folder `<app-home>/console-plugins`) and start the framework with the application:
+`python3 tools/drishti.py --app banking start all --demo` for one server and one console, or the layered settings and `deploy/stack/banking-stack.yaml` for a cluster. Check it with
+`python3 tools/drishti.py --app banking doctor --acceptance` (with `DRISHTI_TOKEN_SECRET` set), which must read VaR 99% 167,372,692 and expected shortfall 97.5% 210,131,972 on the stack's data.
+An application release is source: the `.dmod` files are packed on the install against that install's exec jar, never shipped pre-packed. Every step, on Linux, Windows and macOS: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md).
+
+## Test
+
+| What | Command |
+|---|---|
+| unit tests of the two modules | `python3 tools/app.py build --tests` |
+| the start test | `python3 tools/app.py test` |
+| the proof set in parts (goldens, side by sides, integration, console, browser) | `python3 tools/drill.py --framework <framework> --list`, then `--parts ...` or all |
+| the docs guards | `python3 tools/check_docs.py` and `python3 tools/settings_reference.py --check` |
+
+What each suite proves, the golden figures and how to report a failure: [docs/QA_GUIDE.md](docs/QA_GUIDE.md).
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk` (the domain Elements library), tools (`varcli`, `expcli`, `frtbcli`, `simmcli`) |
-| `modules/trading_systems/` | the `trading_systems` module: manifest, `java/trading-service`, the source-system packs, blotters, homes, console part |
-| `console-plugin/banking/` | the format-1 console plugin (the console bridge), loaded from an install folder |
+| `modules/banking/` | the `banking` module: manifest, `java/` (compute, service), packs, BI, engines, lakes, lenses, homes, reports, data, guides, `elements/drishti-risk`, `cli/` |
+| `modules/trading_systems/` | the `trading_systems` module: manifest, `java/` (trading service), the source-system packs, blotters, homes, console part |
+| `console-plugin/banking/` | the console plugin (the console bridge), loaded from an install folder |
 | `distribution/` | `drishti.banking.yaml`, the application's distribution, and `drishti.risk.yaml` |
-| `testdata/` | market-risk, trades, counterparty-risk and their `testdata.yaml` rows; `testdata/CHECKSUMS.sha256` |
-| `tools/` | the docs guards (`check_docs.py`, `test_docs_guards.py`), the generated settings reference (`settings_reference.py`), generators (`packgen/{banking,var,ccr,sensitivity,trades}`, `pvgen`, `samplegen`, `ccr`), bench and doc-shot helpers |
-| `tests/it/`, `tests/console/`, `tests/tools/`, `tests/test_*.py`, `testing/connectors/` | the banking-tagged tests cut from the framework, the goldens and their harness, console tests and snapshots |
+| `deploy/stack/` | `banking-stack.yaml` and its two settings files: the local cluster whose members read the demo lake |
+| `testdata/`, `examples/` | the synthetic data and its rows; example packs |
+| `tools/` | `app.py` (build, pack, install, test), `drill.py` (the proof set), the docs guards (`check_docs.py`, `test_docs_guards.py`), `settings_reference.py`, and the generators (`packgen/`, `pvgen`, `samplegen`, `testdata`, `bench`) |
+| `tests/` | `it/` (the Maven integration tests), `console/` (console and browser tests), `tools/`, and the start, pin, acceptance and drill tests; `DECISIONS.tsv` records where each test belongs |
 | `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
-| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the load pages, contracts, lens documents and mock-ups, tutorial data (index: [docs/README.md](docs/README.md)) |
+| `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the data loading pages, contracts, lens documents and tutorials (index: [docs/README.md](docs/README.md)) |
 | `checksums/` | SHA-256 files of the shipped content (see `MIGRATION.md`) |
 
-The three test-data folders (157 MB) are synthetic.
+The three test-data folders are synthetic.
 
 ## Documents
 
-Deploy: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md) (prerequisites, build, install, configure, start, verify, upgrade, roll back; Linux, Windows, macOS).
-Test: [docs/QA_GUIDE.md](docs/QA_GUIDE.md) (the suites, the drill, the golden figures, reporting a failure). Develop: [docs/IDE_GUIDE.md](docs/IDE_GUIDE.md)
-(IntelliJ IDEA, PyCharm, VS Code; the launchers in `run-configs/` and `drishti-banking.code-workspace`). Install, short form: [docs/INSTALL.md](docs/INSTALL.md). Moving a running single install to the framework plus this application:
-[docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md). Every setting the application brings: [docs/SETTINGS.md](docs/SETTINGS.md)
-(generated). The guides of the two modules are in `modules/banking/guides/`; the module's Help reaches the framework's Help at run time.
-
-```
-python3 tools/check_docs.py              # links, copyright headers, documentation rot
-python3 tools/settings_reference.py      # rewrite docs/SETTINGS.md (--check: fail when it is stale)
-```
+| For | Read |
+|---|---|
+| Deploying (prerequisites, build, install, configure, start, verify, upgrade, roll back) | [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md); short form [docs/INSTALL.md](docs/INSTALL.md); Windows, numbered: [docs/WINDOWS_DEPLOYMENT.md](docs/WINDOWS_DEPLOYMENT.md) |
+| Testing | [docs/QA_GUIDE.md](docs/QA_GUIDE.md) |
+| Developing (IntelliJ IDEA, PyCharm, VS Code) | [docs/IDE_GUIDE.md](docs/IDE_GUIDE.md) |
+| Moving a running single install to the framework plus this application | [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md) |
+| Every setting the application brings | [docs/SETTINGS.md](docs/SETTINGS.md) (generated) |
+| Using the product | the guides in `modules/banking/guides/` (VaR, regulatory reporting, exposure, FRTB SA, SIMM, correlations and beta, bank data, bring your extract); the module's Help reaches the framework's Help at run time |
+| What is not built yet | [docs/UNDER_CONSTRUCTION.md](docs/UNDER_CONSTRUCTION.md) |
+| All of it, indexed | [docs/README.md](docs/README.md) |

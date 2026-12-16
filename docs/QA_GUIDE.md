@@ -21,7 +21,7 @@ else a run left in your temp folder.
 | Unit | `modules/banking/java`, `modules/trading_systems/java` (`src/test`) | the Java of both modules, no server | `python3 tools/app.py ... build --tests` |
 | Start | `tests/test_start.py`, `tests/test_pin.py` | the framework install plus the two `.dmod` files start in one JVM, every module loads, the catalogue does not leak the other application; the pin names one revision | `python3 tools/app.py --framework <framework> test` |
 | Goldens | `tests/it` (Maven): `PackagedVarGoldenTest` | the packaged VaR and ES figures on the stack's data | `python3 tools/drill.py --framework <framework> --parts goldens` |
-| Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the September 29 and 30 goldens, the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
+| Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the 29 and 30 September goldens (`PackagedVarGoldenSept29Test`, `PackagedVarGoldenSept30Test`), the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
 | Integration (`it`) | the rest of `tests/it` | routes, homes, engines, packs, readers on an engine over the application's packages | `python3 tools/drill.py --framework <framework> --parts it` |
 | Console | `tests/console`, `tests/tools`, the files marked class `a-py` in `tests/DECISIONS.tsv` | the console part, the generated pages, tools and contracts, no browser | `--parts console` |
 | Browser | the `*_browser.py` files of `tests/console` | the banking pages in a browser: VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB | `--parts browser` |
@@ -32,7 +32,7 @@ else a run left in your temp folder.
 
 ## 2. Prepare
 
-Install as the deployment guide says (section 4 there; Rūpaka built and packed first, `DRISHTI_RUPAKA_HOME`), with the Lake wheel 0.9.5 in the Python you test with. The browser tests need Playwright's Chromium
+Install as the deployment guide says (section 4 there; Rūpaka built and packed first, `DRISHTI_RUPAKA_HOME`), with the framework's Lake wheel in the Python you test with. The browser tests need Playwright's Chromium
 installed by you into that Python (you install it; nothing is installed for you). Name the framework, the Maven repository, the Risk
 home, the Rūpaka checkout, the application folder and the settings folder once (`DRISHTI_FRAMEWORK`, `DRISHTI_LOCAL_MAVEN_REPO`, `DRISHTI_RISK_HOME`, `DRISHTI_RUPAKA_HOME`, `DRISHTI_APP_HOME`, `DRISHTI_ENVS`), or pass the flags. For the side-by-side tests the recorded results of Drishti Risk
 (`tck/recorded/ccr/recorder-<date>.yaml`) are named with `--risk-recorded` (or `DRISHTI_RISK_RECORDED`).
@@ -45,7 +45,7 @@ home, the Rūpaka checkout, the application folder and the settings folder once 
 python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --list        # parts and budgets, runs nothing
 python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --dry         # the command of each part, runs nothing
 python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --risk-recorded <recorder.yaml>     # all parts
-python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --parts goldens,it --heavy          # chosen parts, through the machine's heavy-job slots
+python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --parts goldens,it --heavy          # chosen parts, through the machine's heavy-job slots (`DRISHTI_HEAVY` names the slot script; `--heavy` stops without it)
 python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resume                            # after a failure
 ```
 
@@ -62,7 +62,7 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | `browser` | 14 | pytest, the `a-py` files named `*_browser` | the banking pages in a browser |
 
 About 110 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
-`tests/it`, default the framework install's `lib/engines`), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
+`tests/it`, default `<app-home>/engines`, where `install` put them), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
 
 How it behaves:
 
