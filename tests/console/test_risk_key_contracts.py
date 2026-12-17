@@ -19,7 +19,7 @@ the pages, the command-line tools and the server-side readers read (section 2 of
   the i8 packaged server's ``path=in-tree`` answers): a key a reader needs and no recorded answer carries is a mistake of the list;
 * (b) each reader file is scanned for answer-key reads: one that is not in its ``reads`` list is a *new read* and must be declared (add it to the
   file's list and to the answer's keys: the review sees it); a reader file of the risk pages that the list does not name fails too;
-* (c) no key is listed for an answer that has no recorded shape: the recorder (VarRouteShapeTest, ExposureRouteShapeTest, SimmRouteShapeTest) is the
+* (c) no key is listed for an answer that has no recorded shape: the recorder (VarRouteShapeTest, ExposureRouteShapeTest) is the
   source.
 
 Green on in-tree; the guard of the lanes that put the engine behind the pages (the one headline shaper, B, keeps every key listed here).
@@ -39,7 +39,7 @@ CONTRACT = Path(__file__).resolve().parent / "contracts" / "risk_keys.yaml"
 SHAPES = APP / "tests" / "it" / "src" / "test" / "resources" / "shapes" / "i7n"      # this repository's recorded answers
 JS = APP / "console-plugin" / "banking" / "static" / "js"
 #: the page scripts and the command-line tools that read the risk answers: every one is named in the contract
-RISK_PAGES = ("drishti_var-", "drishti_exposure-", "drishti_simm", "drishti_scenario-matrix")
+RISK_PAGES = ("drishti_var-", "drishti_exposure-", "drishti_scenario-matrix")
 
 
 def load() -> dict:
@@ -79,7 +79,7 @@ def test_the_contract_names_every_risk_reader():
     assert pages - named == set(), f"a risk page script the key contract does not name (add it to contracts/risk_keys.yaml): {sorted(pages - named)}"
     for r in named:
         assert (JS / r).is_file() or (APP / r).is_file(), f"{r}: no such reader file"
-    for tool in ("modules/banking/cli/varcli.py", "modules/banking/cli/expcli.py", "modules/banking/cli/simmcli.py"):
+    for tool in ("modules/banking/cli/varcli.py", "modules/banking/cli/expcli.py"):
         assert tool in named, tool
 
 

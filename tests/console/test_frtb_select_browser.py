@@ -12,8 +12,8 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""The FRTB-SA and SIMM playgrounds' choices on drishti-inputs' Select (Drishti Elements' docs/DESIGN.md): a method switch, the
-Compare with list (refilled from the server's switches, the choice kept) and SIMM's side are <drishti-select>s, and picking one asks
+"""The FRTB-SA playground's choices on drishti-inputs' Select (Drishti Elements' docs/DESIGN.md): a method switch and the
+Compare with list (refilled from the server's switches, the choice kept) are <drishti-select>s, and picking one asks
 the server again with the choice. The engine is stood in for by the browser's routes; skipped when Playwright or its Chromium is
 missing."""
 import json
@@ -41,7 +41,7 @@ def _answer(asked):
     return handle
 
 
-@pytest.mark.parametrize("which,prefix", [("frtb", "fr"), ("simm", "sm")])
+@pytest.mark.parametrize("which,prefix", [("frtb", "fr")])
 def test_the_switches_and_compare_are_selects_that_ask_again(browser, console, which, prefix):
     url, _ = console
     page = browser.new_page()
@@ -60,10 +60,6 @@ def test_the_switches_and_compare_are_selects_that_ask_again(browser, console, w
     with page.expect_response(lambda r: "/playground" in r.url):
         S.choose(page, f"[data-{prefix}-compare]", "curvature-floor=on")
     assert asked[-1].get("compare") == ["curvature-floor=on"]
-    if which == "simm":
-        with page.expect_response(lambda r: "/playground" in r.url):
-            S.choose(page, "[data-sm-side]", "post")
-        assert asked[-1].get("side") == ["post"]
     assert errors == [], errors
     page.close()
 

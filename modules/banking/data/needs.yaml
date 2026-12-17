@@ -110,9 +110,6 @@ needs:
 - kind: margin-call
   contract: '>=1.0 <2'
   required: false
-- kind: simm
-  contract: '>=1.0 <2'
-  required: false
 - kind: simulation-run
   contract: '>=1.0 <2'
   required: false

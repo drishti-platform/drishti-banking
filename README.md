@@ -11,7 +11,7 @@
 # Drishti Banking
 
 The banking application of the Drishti platform: **market risk** (historical and parametric VaR with an optional smoothed tail rule, expected shortfall, FRTB standardised approach,
-ISDA SIMM, sensitivities, the market-risk cube, regulatory VaR reporting), **counterparty exposure** (EE, EPE, PFE, netting sets, collateral, the pre-deal check) and **trading-system source modules** (Endur, Calypso, Murex, WSS,
+sensitivities, the market-risk cube, regulatory VaR reporting), **counterparty exposure** (EE, EPE, PFE, netting sets, collateral, the pre-deal check) and **trading-system source modules** (Endur, Calypso, Murex, WSS,
 SwapOne, ICI) with a live blotter. The numbers are computed on the server by the Drishti Risk engines; the console shows them.
 
 It is two modules on the one Drishti framework (one server, one console): `banking` and `trading_systems`. Its reports, boards and Python visuals run on the
@@ -22,11 +22,11 @@ the framework, the Drishti Risk engines and Rūpaka; the framework names nothing
 
 | Part | What |
 |---|---|
-| `banking` module | the risk engines (`var`, `exposure`, `ccr`, `sensitivities`, `frtb-sa`, `simm`, `mr-cube`, `market-risk`: one YAML each in `modules/banking/engines/`), the `/api/v1/risk/` API, the `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, role homes, a page per function under `/m/banking/`, the playgrounds, Help and eight guides |
+| `banking` module | the risk engines (`var`, `exposure`, `ccr`, `sensitivities`, `frtb-sa`, `mr-cube`, `market-risk`: one YAML each in `modules/banking/engines/`), the `/api/v1/risk/` API, the `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, role homes, a page per function under `/m/banking/`, the playgrounds, Help and eight guides |
 | `trading_systems` module | the trade kind, the live blotter, the six source-system packs (`endur`, `calypso`, `murex`, `wss`, `swapone`, `ici`), the trading home |
 | Console part | `console-plugin/banking/`, a console plugin loaded from the install folder, with the domain Elements library `drishti-risk` |
 | Drishti Risk engines | the two engine JARs of the pin, built from the Drishti Risk checkout and installed into the application's folder |
-| Command line tools | `modules/banking/cli/` (`varcli.py`, `expcli.py`, `frtbcli.py`, `simmcli.py`) |
+| Command line tools | `modules/banking/cli/` (`varcli.py`, `expcli.py`, `frtbcli.py`) |
 | Test data | `testdata/` (synthetic): market risk, trades and counterparty risk, with `testdata/CHECKSUMS.sha256` |
 
 ## Compatibility
@@ -103,6 +103,6 @@ The three test-data folders are synthetic.
 | Developing (IntelliJ IDEA, PyCharm, VS Code) | [docs/IDE_GUIDE.md](docs/IDE_GUIDE.md) |
 | Moving a running single install to the framework plus this application | [docs/UPGRADE_FROM_SINGLE_INSTALL.md](docs/UPGRADE_FROM_SINGLE_INSTALL.md) |
 | Every setting the application brings | [docs/SETTINGS.md](docs/SETTINGS.md) (generated) |
-| Using the product | the guides in `modules/banking/guides/` (VaR, regulatory reporting, exposure, FRTB SA, SIMM, correlations and beta, bank data, bring your extract); the module's Help reaches the framework's Help at run time |
+| Using the product | the guides in `modules/banking/guides/` (VaR, regulatory reporting, exposure, FRTB SA, correlations and beta, bank data, bring your extract); the module's Help reaches the framework's Help at run time |
 | What is not built yet | [docs/UNDER_CONSTRUCTION.md](docs/UNDER_CONSTRUCTION.md) |
 | All of it, indexed | [docs/README.md](docs/README.md) |

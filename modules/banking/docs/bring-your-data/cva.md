@@ -37,7 +37,7 @@ Your credit, debit and funding valuation adjustments (CVA, DVA, FVA) with their 
 | Class | fundamental |
 | Lake table | `credit.cva` in lake `demo` |
 | Read by | connector `credit-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#cva)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#cva)) |
 
 ## 2. The JSONL shape
 

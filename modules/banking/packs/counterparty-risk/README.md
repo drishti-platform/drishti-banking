@@ -20,7 +20,7 @@ module: banking
 version: 1.0.0
 code: CCR
 title: Counterparty credit risk
-summary: ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.
+summary: ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls.
 kinds:
 - agreement
 - csa
@@ -30,8 +30,6 @@ kinds:
 - sa-ccr
 - collateral-balance
 - margin-call
-- simm
-- simm-parameters
 - simulation-run
 - exposure-path
 - exposure-result
@@ -47,8 +45,6 @@ commands:
   SACCR: sa-ccr
   COLL: collateral-balance
   MC: margin-call
-  SIMM: simm
-  SIMMP: simm-parameters
   XRUN: simulation-run
   XPATH: exposure-path
   EXP: exposure-result
@@ -90,7 +86,7 @@ generated-by: tools/packgen/banking/make_docs.py
 ## What it is
 
 Counterparty credit risk over the trading pack's trades: master agreements and CSAs, netting sets, credit limits, CVA, SA-CCR,
-collateral balances, margin calls and SIMM initial margin, and the **exposure engine's inputs**: an upstream simulation run
+collateral balances, margin calls, and the **exposure engine's inputs**: an upstream simulation run
 (`simulation-run`) and every trade's mark to market on every path of its grid (`exposure-path`). Exposure is never stored: `EXP
 NSET:NS-ALDERSHOT-FRA <GO>` (the computed kind `exposure-result`, [EXPOSURE_GUIDE.md Part II](../../guides/EXPOSURE_GUIDE.md#14-the-contract-at-a-glance)) nets the paths per
 netting set, applies each CSA's collateral path by path with the margin period of risk, and reads EE, ENE, EEE, PFE 95% and 99%, EPE
@@ -192,7 +188,6 @@ Fields, from 66 sample documents:
 | `CREDIT_LIMIT` | string | `LIM-ALDERSHOT` | link to `credit-limit` |
 | `CVA_RESULT` | string | `CVA-ALDERSHOT-FRA` | link to `cva` |
 | `SACCR` | string | `SACCR-ALDERSHOT-FRA` | link to `sa-ccr` |
-| `SIMM` | string | `SIMM-ALDERSHOT` | link to `simm` |
 | `COLLATERAL_BALANCE` | string | `COLL-ALDERSHOT-FRA` | link to `collateral-balance` |
 | `LEGAL_ENTITY` | string | `LE-FRA` | The bank's legal entity |
 | `NETTING_ENFORCEABLE` | boolean | `true` | Whether close-out netting is enforceable |
@@ -204,7 +199,7 @@ Nested structures:
 | `TRADES[]` | `TRADE_ID` (string): The member trade., `STATUS` (string), `PRODUCT` (string): The kind of instrument the trade is., `ASSET_CLASS` (string), `CURRENCY` (string), `BOOK` (string), `NOTIONAL` (number): The reference amount of the trade, in the trade's own currency. (trade currency), `MATURITY` (date): The date the trade ends., `MATURITY_BUCKET` (string), `MTM` (integer): The trade's current value, from the bank's side. (USD) |
 | `BY_ASSET[]` | `ASSET` (string), `MTM` (integer) |
 
-Links: `AGREEMENT` → `agreement`, `COLLATERAL_BALANCE` → `collateral-balance`, `CREDIT_LIMIT` → `credit-limit`, `CSA` → `csa`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`, `SIMM` → `simm`.
+Links: `AGREEMENT` → `agreement`, `COLLATERAL_BALANCE` → `collateral-balance`, `CREDIT_LIMIT` → `credit-limit`, `CSA` → `csa`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`.
 
 ### `credit-limit`
 
@@ -354,45 +349,6 @@ Nested structures:
 | `EVENTS[]` | `AT` (string): When the step happened., `EVENT` (string): The stage of the call, from issue to agreement and settlement., `BY` (string): The party or system that took the step. |
 
 Links: `CSA` → `csa`, `NETTING_SET` → `netting-set`.
-
-### `simm`
-
-**ISDA SIMM initial margin** · mnemonic `SIMM` · read through connector `collateral-store`.
-
-About: Initial margin (SIMM).
-
-**Id:** field `CALC_ID`; pattern `^SIMM-`; for example `SIMM-ALDERSHOT`.
-
-Fields, from 18 sample documents:
-
-| Field | Type | Example | Description |
-|---|---|---|---|
-| `CALC_ID` | string | `SIMM-ALDERSHOT` | The document's id |
-| `TOTAL` | integer | `7068571` | The margin the ISDA SIMM model requires, built from the sensitivities of the trades by risk class and product class. (USD) |
-| `POSTED` | integer | `6856514` | The initial margin the bank has delivered to the counterparty or a custodian. (USD) |
-| `RECEIVED` | integer | `7209942` | The initial margin the counterparty has delivered to the bank. (USD) |
-| `VERSION` | string | `ISDA SIMM 2.7` | The version of the ISDA Standard Initial Margin Model the calculation used; the model is recalibrated each year. |
-| `RISK_CLASSES` | list of objects |  | Initial margin by risk class |
-| `NETTING_SET` | string | `NS-ALDERSHOT-FRA` | link to `netting-set` |
-| `COUNTERPARTY` | string | `CP-ALDERSHOT` | The counterparty's id |
-
-Nested structures:
-
-| Path | Fields |
-|---|---|
-| `RISK_CLASSES[]` | `RISK_CLASS` (string), `IM` (integer): The initial margin of one SIMM risk class: interest rate, credit qualifying, credit non-qualifying, equity, commodity or FX. (USD) |
-
-Links: `NETTING_SET` → `netting-set`.
-
-### `simm-parameters`
-
-**ISDA SIMM parameter files** · mnemonic `SIMMP` · read through connector `collateral-store`.
-
-About: ISDA SIMM parameter file.
-
-**Id:** set by its connector (no samples ship).
-
-No samples ship: documents are read live from its connector `collateral-store` (plugin `delta`).
 
 ### `simulation-run`
 
@@ -557,8 +513,6 @@ No samples ship: documents are read live from its connector `ccr-derived` (plugi
 | `SACCR` | `sa-ccr` | SA-CCR exposure |
 | `COLL` | `collateral-balance` | Collateral balance |
 | `MC` | `margin-call` | Margin call |
-| `SIMM` | `simm` | ISDA SIMM initial margin |
-| `SIMMP` | `simm-parameters` | ISDA SIMM parameter files |
 | `XRUN` | `simulation-run` | Exposure simulation run |
 | `XPATH` | `exposure-path` | Exposure path (a trade's MtM on every path at a grid date) |
 | `EXP` | `exposure-result` | Exposure profile of a scope (computed) |
@@ -586,7 +540,6 @@ Screens (Sutras):
 | `collateral-balance` | `collateral-balance` | Collateral held and posted under a CSA, by asset, after haircuts. |
 | `csa` | `csa` | Collateral terms: thresholds, minimum transfer, eligible collateral and haircuts. |
 | `margin-call` | `margin-call` | A variation or initial margin call and its settlement status. |
-| `simm` | `simm` | Initial margin by risk class and product class. |
 | `agreement` | `agreement` | ISDA, GMRA or GMSLA master agreement with its key elections. |
 | `credit-limit` | `credit-limit` | PFE limit by tenor bucket for a counterparty, with utilisation. |
 | `cva` | `cva` | Credit, debit and funding valuation adjustments with sensitivities. |
@@ -612,7 +565,7 @@ The connectors it brings (written once to `config/connectors/<name>.yaml`, then 
 |---|---|---|---|
 | `legal-store` | `delta` | `agreement`, `csa` | `${DRISHTI_LAKE_ENABLED:true}` |
 | `credit-store` | `delta` | `netting-set`, `credit-limit`, `cva`, `sa-ccr` | `${DRISHTI_LAKE_ENABLED:true}` |
-| `collateral-store` | `delta` | `collateral-balance`, `margin-call`, `simm`, `simm-parameters` | `${DRISHTI_LAKE_ENABLED:true}` |
+| `collateral-store` | `delta` | `collateral-balance`, `margin-call` | `${DRISHTI_LAKE_ENABLED:true}` |
 | `ccr-derived` | `derived` | `nset-mtm`, `cpty-mtm` | `${DRISHTI_CCR_DERIVED_ENABLED:true}` |
 | `exposure-results` | `delta` | `exposure-official-cpty` | `${DRISHTI_EXPOSURE_ENABLED:true}` |
 | `exposure-store` | `delta` | `simulation-run`, `exposure-path` | `${DRISHTI_LAKE_ENABLED:true}` |
@@ -638,8 +591,6 @@ Every kind of the pack has a data contract: a YAML file beside the pack (`module
 | `SACCR` | `sa-ccr` | fundamental | `CALC_ID` | One row per sa-ccr exposure per business date, keyed by CALC_ID. | [SACCR: SA-CCR exposure](../../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr) (`contracts/sa-ccr.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `COLL` | `collateral-balance` | fundamental | `BALANCE_ID` | One row per collateral balance per business date, keyed by BALANCE_ID. | [COLL: Collateral balance](../../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance) (`contracts/collateral-balance.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `MC` | `margin-call` | fundamental | `CALL_ID` | One row per margin call per business date, keyed by CALL_ID. | [MC: Margin call](../../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call) (`contracts/margin-call.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
-| `SIMM` | `simm` | fundamental | `CALC_ID` | One row per isda simm initial margin per business date, keyed by CALC_ID. | [SIMM: ISDA SIMM initial margin](../../docs/contracts/packs/counterparty-risk.md#simm-isda-simm-initial-margin-simm) (`contracts/simm.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
-| `SIMMP` | `simm-parameters` | input | `VERSION` | One row per SIMM version, keyed by VERSION; a version is reference data, read on every date. | [SIMMP: ISDA SIMM parameter files](../../docs/contracts/packs/counterparty-risk.md#simmp-isda-simm-parameter-files-simm-parameters) (`contracts/simm-parameters.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `XRUN` | `simulation-run` | input | `RUN_ID` | One row per simulation run and business date, keyed by RUN_ID; the newest complete run of a date answers. | [XRUN: Exposure simulation run](../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run) (`contracts/simulation-run.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `XPATH` | `exposure-path` | input | `PATH_ROW_ID` | One row per trade, grid date and run per business date, keyed by PATH_ROW_ID (<run>~<trade>~<grid index>); sparse by maturity. | [XPATH: Exposure path (a trade's MtM on every path at a grid date)](../../docs/contracts/packs/counterparty-risk.md#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path) (`contracts/exposure-path.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `EXP` | `exposure-result` | computed | — | One answer per question (the scope asked for, its parameters q, collateral and run, and the business date), computed when asked. | [EXP: Exposure profile of a scope (computed)](../../docs/contracts/packs/counterparty-risk.md#exp-exposure-profile-of-a-scope-computed-exposure-result) (`contracts/exposure-result.contract.yaml`) | — (computed when asked) |
@@ -663,8 +614,6 @@ Where each kind's data comes from, how it reaches the lake and how to check it. 
 | `SACCR` | `sa-ccr` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/sa-ccr/` → `lake demo` → connector `credit-store` |
 | `COLL` | `collateral-balance` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/collateral-balance/` → `lake demo` → connector `collateral-store` |
 | `MC` | `margin-call` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/margin-call/` → `lake demo` → connector `collateral-store` |
-| `SIMM` | `simm` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/simm/` → `lake demo` → connector `collateral-store` |
-| `SIMMP` | `simm-parameters` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/simm-parameters/` → `lake demo` → connector `collateral-store` |
 | `XRUN` | `simulation-run` | synthetic: `python3 tools/packgen/ccr/make_ccr_data.py` | `data/testdata/counterparty-risk/simulation-run/` → `lake demo` → connector `exposure-store` |
 | `XPATH` | `exposure-path` | synthetic: `python3 tools/packgen/ccr/make_ccr_data.py` | `data/testdata/counterparty-risk/exposure-path/` → `lake demo` → connector `exposure-store` |
 | `EXP` | `exposure-result` | computed by Drishti: the reactive connector exposure-engine (java engine com.ash.drishtiplatform.banking.exposure.ExposureResultEngine); see the [Exposure guide](../../guides/EXPOSURE_GUIDE.md) | nothing to load: computed from its inputs when asked |

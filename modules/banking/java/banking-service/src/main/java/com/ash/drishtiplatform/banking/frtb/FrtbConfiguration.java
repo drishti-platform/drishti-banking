@@ -69,7 +69,7 @@ public class FrtbConfiguration {
 
     /**
      * The position sensitivities as a compute engine (docs/guides/ADMIN_GUIDE.md): the SENS sums and the factor dictionary
-     * (/api/v1/risk/sensitivities, /api/v1/risk/risk-factors), read by FRTB-SA and SIMM, which need it on the same node. Off: the dates read are released.
+     * (/api/v1/risk/sensitivities, /api/v1/risk/risk-factors), read by FRTB-SA, which needs it on the same node. Off: the dates read are released.
      */
     @Bean
     public com.ash.drishtiplatform.framework.server.engines.BasicEngine sensitivitiesComputeEngine(FrtbService svc) {

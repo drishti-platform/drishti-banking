@@ -12,20 +12,18 @@
 #
 # See the LICENSE file in the root of this repository for the full terms.
 
-"""Shared pieces of the capital and margin pictures (the FRTB-SA tutorial, FRTB-SA, module t30; the SIMM tutorial, SIMM, module t32): the VaR pictures'
+"""Shared pieces of the capital and margin pictures (the FRTB-SA tutorial, FRTB-SA, module t30): the VaR pictures'
 scratch lake (see _var.py) with the position sensitivities, the factor dictionary and the counterparty-risk pack's netting sets and CSAs
-added, and the toy SIMM parameter file of the tests installed as a version (round illustrative numbers, never ISDA's)."""
+added."""
 from __future__ import annotations
 
-import os
-import shutil
 import time
 import urllib.error
 import urllib.request
 
 import _var
 from shotlib import DEMO_ROOT_ENV
-from shotlib import CONSOLE_PORT, ROOT, Ctx
+from shotlib import CONSOLE_PORT, Ctx
 from shotlib import start_servers as _start
 
 MORE_DATA = ["market-risk/position-sensitivity", "market-risk/risk-factor", "counterparty-risk/netting-set", "counterparty-risk/csa",
@@ -34,11 +32,7 @@ SERVER_ENV = {"DRISHTI_SECURITY_ENABLED": "false"}   # marks the guide as one th
 
 
 def start_servers(work) -> list:
-    """The toy SIMM version in the scratch folder's simm/, then the VaR scratch stack over the larger lake."""
-    simm = work / "simm"
-    simm.mkdir(parents=True, exist_ok=True)
-    shutil.copy(ROOT / "modules" / "banking" / "java" / "banking-compute" / "src" / "test" / "resources" / "simm" / "simm-toy.yaml", simm / "simm-toy.yaml")
-    os.environ["DRISHTI_SIMM_PARAMETERS"] = str(simm)          # read by the scratch server started below (it inherits the environment)
+    """The VaR scratch stack over the larger lake."""
     lake = work / "delta"
     if (lake / "risk" / "position-sensitivity").is_dir():       # a kept scratch folder (DRISHTI_SHOTS_WORK) already holds the lake: start on it
         _var.LAKE[:] = [lake]
@@ -54,7 +48,7 @@ def start_servers(work) -> list:
                 pass
             time.sleep(1)
         return procs
-    _var.VAR_DATA = ",".join([_var.VAR_DATA] + MORE_DATA)       # only when this guide runs on its own (--guide t30 or t32)
+    _var.VAR_DATA = ",".join([_var.VAR_DATA] + MORE_DATA)       # only when this guide runs on its own (--guide t30)
     return _var.start_servers(work)
 
 

@@ -1188,7 +1188,7 @@ branding configuration; one file for Excel, LibreOffice and Google Sheets; a tes
 metric's core is a large simulation (exposure paths, projected IM or capital), the simulation's output is **data** and everything after it
 is **formulas**, and the sheet says so on Main and in Explain; VaR's core is a sum and a rank, so every step after the scenario PVs is a
 formula. Critique and reproduce (a Choices panel of named method switches, compare, saved recipes) are part of the frame as the FRTB-SA
-and SIMM playgrounds use them ([FRTB_SA_GUIDE.md section 8](FRTB_SA_GUIDE.md#8-the-frtb-sa-playground-play-frtb)).
+playground uses them ([FRTB_SA_GUIDE.md section 8](FRTB_SA_GUIDE.md#8-the-frtb-sa-playground-play-frtb)).
 
 **How a metric plugs in.** In `drishti-server`:
 
@@ -1210,7 +1210,6 @@ A metric adds its model (the formulas' arithmetic, for the cached values: VaR's 
 |---|---|---|
 | VaR (`PLAY VAR`) | VaR, ES, components, incremental, 10-day, stressed; parametric on its Parametric tab | built |
 | FRTB SA (`PLAY FRTB`) | SBM, DRC, RRAO ([FRTB_SA_GUIDE.md section 8](FRTB_SA_GUIDE.md#8-the-frtb-sa-playground-play-frtb)) | built |
-| SIMM (`PLAY SIMM`) | IM per netting set and regime ([SIMM_GUIDE.md section 8](SIMM_GUIDE.md#8-the-simm-playground-play-simm)) | built |
 
 The playgrounds of the exposure, SA-CCR, FVA, CVA, FRTB IMA and MVA/KVA metrics are not built ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)).
 

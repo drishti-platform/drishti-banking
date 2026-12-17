@@ -37,7 +37,7 @@ Your margin calls: each variation or initial margin call with its direction and 
 | Class | fundamental |
 | Lake table | `collateral.margin-call` in lake `demo` |
 | Read by | connector `collateral-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#margin-call)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#margin-call)) |
 
 ## 2. The JSONL shape
 

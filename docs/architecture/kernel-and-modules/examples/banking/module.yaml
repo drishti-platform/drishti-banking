@@ -22,7 +22,7 @@ version: 3.0.0
 title: Banking and risk
 about: >-
   VaR and ES (historical, parametric, regulatory), backtesting and the stress window, exposure and CCR (EE, PFE, EEPE, pre-deal),
-  FRTB-SA and sensitivities, ISDA SIMM, the MR and CCR cubes, the official end-of-day risk results, and their playgrounds.
+  FRTB-SA and sensitivities, the MR and CCR cubes, the official end-of-day risk results, and their playgrounds.
 domain: banking
 publisher: { id: drishti, name: "Drishti modules", contact: "modules@drishti.example" }
 
@@ -57,7 +57,6 @@ compute:
     - { id: exposure,      required: true, version: '>=1.0', words: [EXP, PREDEAL],          pool: compute, switch: true }
     - { id: sensitivities, required: true, version: '>=1.0', words: [SENS, RFAC],            pool: compute, switch: true }
     - { id: frtb-sa,       required: true, version: '>=1.0', words: [FRSA],                  pool: compute, switch: true }
-    - { id: simm,          required: true, version: '>=1.0', words: [SIMM],                  pool: compute, switch: true }
     - { id: mr-cube,       required: true, version: '>=1.0', words: [MCUBE],                 pool: compute, switch: true }
 
 python:
@@ -77,7 +76,7 @@ provides:
     market-risk: [stress-scenario, stress-result, frtb-sensitivity, pnl-explain, trade-valuation, portfolio, pnl-vector, scenario-pv,
                   fx-scenario, scenario-set, var-limit, desk-pnl, pnl-history, position-sensitivity, risk-factor,
                   var-official, stress-scenario-pnl]
-    counterparty-risk: [agreement, csa, netting-set, credit-limit, cva, sa-ccr, collateral-balance, margin-call, simm, simulation-run,
+    counterparty-risk: [agreement, csa, netting-set, credit-limit, cva, sa-ccr, collateral-balance, margin-call, simulation-run,
                         exposure-path, exposure-official-cpty, nset-mtm, cpty-mtm]
   computed:                               # KindProviders: never bindable, always the module's
     - { kind: position,        by: com.ash.drishtiplatform.banking.var.PositionKind }       # was the var-positions connector plugin

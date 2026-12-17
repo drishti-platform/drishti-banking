@@ -27,7 +27,7 @@
   <artifactId>drishti-banking</artifactId>
   <name>drishti-banking</name>
   <description>The banking domain's services (docs/architecture/KERNEL_AND_MODULES.md): VaR and ES with regulatory VaR, exposure and CCR, FRTB-SA,
-    ISDA SIMM, sensitivities, the MR cube and the official risk results; their storage, engine switches and Spring wiring, and their API under
+    sensitivities, the MR cube and the official risk results; their storage, engine switches and Spring wiring, and their API under
     /api/v1/risk (the old paths answered for one release). A module: its manifest (META-INF/drishti/module.yaml) declares what it brings, and
     its auto-configuration loads only while the access registry says it is on (installed, licensed, enabled)</description>
   <dependencies>
@@ -38,7 +38,7 @@
     <dependency><groupId>com.ash.drishtiplatform.api</groupId><artifactId>drishti-analytics-api</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-compute-banking</artifactId><version>${project.version}</version></dependency>
-    <!-- the platform strict YAML reader the SIMM and FRTB parameter files are read with (Drishti Quant takes the reader as an argument); the server carries it -->
+    <!-- the platform strict YAML reader the FRTB parameter files are read with (Drishti Quant takes the reader as an argument); the server carries it -->
     <dependency><groupId>com.ash.drishtiplatform.api.engine</groupId><artifactId>engine-api</artifactId><version>${drishti.engine.api.version}</version><scope>provided</scope></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-server</artifactId><type>test-jar</type><scope>test</scope></dependency>
     <dependency><groupId>com.ash.drishtiplatform.framework</groupId><artifactId>drishti-testkit</artifactId><scope>test</scope></dependency>
@@ -128,7 +128,6 @@
             <drishti.module.banking.var.route>in-tree</drishti.module.banking.var.route>
             <drishti.module.banking.var.consumers.route>in-tree</drishti.module.banking.var.consumers.route>
             <drishti.module.banking.exposure.route>in-tree</drishti.module.banking.exposure.route>
-            <drishti.module.banking.simm.route>in-tree</drishti.module.banking.simm.route>
             <!-- the tests' scratch may sit on a RAM disk beside other suites: a free-space guard of 1 GB and 1%, not the site's 20 GB and 10% -->
             <drishti.disk.min-free-gb>1</drishti.disk.min-free-gb>
             <drishti.disk.min-free-percent>1</drishti.disk.min-free-percent>

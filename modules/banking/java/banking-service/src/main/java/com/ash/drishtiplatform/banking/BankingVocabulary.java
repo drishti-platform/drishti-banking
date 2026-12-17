@@ -26,7 +26,7 @@ public final class BankingVocabulary implements DomainVocabulary {
 
     @Override
     public Set<String> reservedFunctionNames() {
-        return Set.of("var", "es", "svar", "stressed_var", "expected_shortfall", "frtb", "frtb_sa", "simm", "saccr", "sa_ccr", "ead", "pfe", "ee",
+        return Set.of("var", "es", "svar", "stressed_var", "expected_shortfall", "frtb", "frtb_sa", "saccr", "sa_ccr", "ead", "pfe", "ee",
                 "epe", "eepe", "exposure", "cva", "irc", "drc", "rrao", "ima", "official");
     }
 
@@ -42,8 +42,7 @@ public final class BankingVocabulary implements DomainVocabulary {
 
     @Override
     public Map<String, String> engineDependencyNotes() {
-        return Map.of("frtb-sa", ": its scopes (desks, books, limit letters) are VaR's and its inputs are the position sensitivities",
-                "simm", ": it reads the position sensitivities and the factor dictionary");
+        return Map.of("frtb-sa", ": its scopes (desks, books, limit letters) are VaR's and its inputs are the position sensitivities");
     }
 
     @Override

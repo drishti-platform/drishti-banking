@@ -37,14 +37,12 @@ import org.junit.jupiter.api.Test;
  * R2 speed check of the exposure family (R2_ENGINE_SPEED_DESIGN, lane S3: the {@code ccr} engine as {@link RiskSpeedCheckTest} is for
  * {@code market-risk}): one packaged server with Drishti Risk's JARs in {@code lib/engines}, every figure asked in-tree and through the
  * {@code ccr} engine in the same run: the cold open of the date on each path (the bank's scope, nothing opened before: the in-tree official
- * capture at start off), the exposure tree (three rounds, warm), every netting set with paths (two rounds, warm), the SIMM total of every
- * netting set (the first ask of each path apart, then two rounds); p50 and p99 per path, the host's engine asks and cache misses per ask
+ * capture at start off), the exposure tree (three rounds, warm), every netting set with paths (two rounds, warm); p50 and p99 per path, the host's engine asks and cache misses per ask
  * of each phase (Admin, Caches: {@code engines.answers}), the engine's card, the server's resident memory, and the figures compared
  * (whole units as the routes give them; the side-by-side tests compare every double to the bit).
  *
  * <p>The lake: the exposure inputs are not in the shared 100,000-position VaR lake, and a local run holds at most 10,000 trades; so the
- * check reads the counterparty-risk sample day the SIMM side by side builds (one folder, built once, read only: the same lake both tests
- * read), or {@code -Dspeed.ccr-lake=<folder>}: a built lake (its {@code BUILT} stamp, {@code delta/}, {@code connectors/}) holding the
+ * check reads the shared lake (read only), or {@code -Dspeed.ccr-lake=<folder>}: a built lake (its {@code BUILT} stamp, {@code delta/}, {@code connectors/}) holding the
  * exposure inputs (10,000 trades: {@code python tools/drishti.py lake demo --exposure ten-thousand --only counterparty-risk --lake <folder>/delta
  * --data-dir <folder>/data --connectors-dir <folder>/connectors --as-of data --no-signal}, then a {@code BUILT} file). Gated on {@code -Dspeed.exposure=true}; the tier as the side by side ({@code -Dsbs.tier=heap}; default mapped).
  */
@@ -53,7 +51,7 @@ import org.junit.jupiter.api.Test;
 @Tag("module-banking")
 class ExposureSpeedCheckTest {
 
-    static final String DATE = SimmSideBySideTest.DATE;
+    static final String DATE = "2026-09-30";
     static PackagedServer server;
     static Path work0;
     static Path folder;
@@ -76,11 +74,7 @@ class ExposureSpeedCheckTest {
         Path work = folder.resolve("server-" + (tier.isBlank() ? "mapped" : tier));
         RiskSideBySideTest.deleteTree(work);
         SideBySide.dropJars(Path.of(jars), work);
-        Path params = Files.createDirectories(folder.resolve("simm-parameters"));   // the in-tree path's SIMM file: the lake's TOY file
-        Files.copy(PackagedServer.REPO.resolve("modules/banking/java/banking-compute/src/test/resources/simm/simm-toy.yaml"), params.resolve("simm-toy.yaml"),
-                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
         Map<String, String> env = new LinkedHashMap<>();
-        env.put("DRISHTI_SIMM_PARAMETERS", params.toString());
         if (!tier.isBlank()) {
             env.put("DRISHTI_EXPOSURE_TIER", tier);
         }
@@ -188,58 +182,6 @@ class ExposureSpeedCheckTest {
             out.put("nset_p50_ms_" + path, pct(nset.get(path), 0.50));
             out.put("nset_p99_ms_" + path, pct(nset.get(path), 0.99));
         }
-        // the SIMM total of every netting set: the first ask of each path apart (SIMM's inputs read), then two rounds. Only an answered ask
-        // (status 200 on both paths) is timed: a refusal is not a SIMM figure, and a bar over refusals would be vacuous (C22).
-        Map<String, List<Long>> simm = new LinkedHashMap<>();
-        int simmAnswered = 0;
-        String simmWhy = null;
-        before = answers();
-        for (int round = 0; round < 2; round++) {
-            for (String s : sets) {
-                String[] text = new String[2];
-                long[] ms = new long[2];
-                int i = 0;
-                for (String path : List.of("in-tree", "engine")) {
-                    long t1 = System.nanoTime();
-                    PackagedServer.Answer r = server.send("GET", "/api/v1/risk/simm?asOf=" + DATE + "&nettingSet=" + enc(s) + "&path=" + path);
-                    ms[i] = (System.nanoTime() - t1) / 1_000_000;
-                    text[i] = r.status() == 200 ? r.json().path("IM_COLLECT").asText() + "/" + r.json().path("IM_POST").asText()
-                            : "status " + r.status() + " " + r.text().substring(0, Math.min(120, r.text().length()));
-                    i++;
-                }
-                boolean answered = !text[0].startsWith("status") && !text[1].startsWith("status");
-                if (!answered && simmWhy == null) {
-                    simmWhy = s + ": in-tree " + text[0] + "; engine " + text[1];
-                }
-                if (!answered) {
-                    continue;
-                }
-                i = 0;
-                for (String path : List.of("in-tree", "engine")) {
-                    if (!out.containsKey("simm_first_ms_" + path)) {
-                        out.put("simm_first_ms_" + path, ms[i]);
-                    } else {
-                        simm.computeIfAbsent(path, x -> new ArrayList<>()).add(ms[i]);
-                    }
-                    i++;
-                }
-                if (round == 0) {
-                    simmAnswered++;
-                    if (!text[0].equals(text[1])) {
-                        differ.add("SIMM " + s + ": in-tree " + text[0] + ", engine " + text[1]);
-                    }
-                }
-            }
-        }
-        perAsk(out, "simm", before, 2 * Math.max(1, sets.size()));
-        out.put("simm_answered", simmAnswered);
-        if (simmWhy != null) {
-            out.put("simm_first_refusal", simmWhy);
-        }
-        for (String path : List.of("in-tree", "engine")) {
-            out.put("simm_p50_ms_" + path, pct(simm.get(path), 0.50));
-            out.put("simm_p99_ms_" + path, pct(simm.get(path), 0.99));
-        }
         List<String> missed = bars(out);
         out.put("bars_missed", missed);
         out.put("bars_met", missed.isEmpty());
@@ -257,7 +199,7 @@ class ExposureSpeedCheckTest {
         assertThat(sets).as("netting sets with paths").isNotEmpty();
         assertThat(differ).as("figures that differ between the paths").isEmpty();
         if (Boolean.parseBoolean(System.getProperty("speed.bars", "true"))) {
-            assertThat(missed).as("the D3 bars (owner 2026-11-29; missed: the exposure and SIMM routes are engine by default in config/engines/*.yaml, CCR's other outputs stay in-tree)").isEmpty();
+            assertThat(missed).as("the D3 bars (owner 2026-11-29; missed: the exposure routes are engine by default in config/engines/*.yaml, CCR's other outputs stay in-tree)").isEmpty();
         }
     }
 
@@ -267,15 +209,9 @@ class ExposureSpeedCheckTest {
     static final long BAR_TREE_MS = Long.getLong("speed.bar.tree-ms", 500);
     /** D3 bar: the first ask of the date after the prepare, ms ({@code -Dspeed.bar.first-ms}). */
     static final long BAR_FIRST_MS = Long.getLong("speed.bar.first-ms", 1000);
-    /** D3: warm asks (netting set and SIMM, p50) accepted up to this many times in-tree ({@code -Dspeed.bar.ratio}), with a small slack for a 1 ms in-tree. */
+    /** D3: warm asks (netting set, p50) accepted up to this many times in-tree ({@code -Dspeed.bar.ratio}), with a small slack for a 1 ms in-tree. */
     static final double BAR_RATIO = Double.parseDouble(System.getProperty("speed.bar.ratio", "2.0"));
 
-    /**
-     * The SIMM total p50 the owner accepted on the engine, as an absolute ceiling whatever the in-tree time (2026-11-30, i9a: 20 ms at the
-     * 10K lake; 2026-12-04, i9c: the engine route's 31 to 38 ms against in-tree 11 to 12 ms). It replaces the 2x bar for SIMM.
-     * owner 2026-12-04: SIMM engine p50 <= 45 ms accepted (quiet 31-38 ms); speed work in i9d
-     */
-    static final long SIMM_ACCEPTED_MS = Long.getLong("speed.simm.accepted-ms", 45);
     static final long BAR_SLACK_MS = 5;
 
     /** The bars (plan I9A_ANALYSIS section 4, decision D3) against the numbers the run put in {@code out}; the words of each bar missed. */
@@ -285,13 +221,6 @@ class ExposureSpeedCheckTest {
         bar(missed, "warm netting set p99 (nset_p99_ms_engine)", num(out, "nset_p99_ms_engine"), BAR_NSET_P99_MS);
         bar(missed, "tree (tree_p50_ms_engine, the warm rounds' median)", num(out, "tree_p50_ms_engine"), BAR_TREE_MS);
         ratio(missed, "netting set p50", num(out, "nset_p50_ms_engine"), num(out, "nset_p50_ms_in-tree"));
-        if (num(out, "simm_answered") <= 0) {                           // C22: no SIMM figure was answered, so no SIMM bar was measured: say it
-            missed.add("SIMM total p50 not measured: no netting set answered SIMM on both paths (the lake needs the sensitivities and DRISHTI_SIMM_PARAMETERS; first "
-                    + "refusal " + out.get("simm_first_refusal") + ")");
-        } else {
-            long simm = num(out, "simm_p50_ms_engine");
-            bar(missed, "SIMM total p50 (simm_p50_ms_engine, the accepted ceiling)", simm, SIMM_ACCEPTED_MS);
-        }
         return missed;
     }
 

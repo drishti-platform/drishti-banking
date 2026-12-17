@@ -1404,7 +1404,7 @@ A real record, the most complete of the first rows (the one with the most non-em
 
 ## SENS: Position sensitivities (`position-sensitivity`)
 
-The first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as the bank's pricing or risk system computes them after the close: rate, inflation and credit-spread sensitivities per basis point, spot and price deltas per one per cent, vegas per volatility point, and the curvature results of the regulatory shocks. One table feeds the FRTB standardised approach (the sensitivities-based method, Basel MAR21), ISDA SIMM, the MR cube's ladders and heat maps, sensitivity limits and P&L explain. Read by the server's FRTB-SA engine (modules/banking/guides/FRTB_SA_GUIDE.md); SENS <scope> sums it by factor or bucket.
+The first-order and curvature sensitivities of each position (or trade) to the standard risk factors, as the bank's pricing or risk system computes them after the close: rate, inflation and credit-spread sensitivities per basis point, spot and price deltas per one per cent, vegas per volatility point, and the curvature results of the regulatory shocks. One table feeds the FRTB standardised approach (the sensitivities-based method, Basel MAR21), the MR cube's ladders and heat maps, sensitivity limits and P&L explain. Read by the server's FRTB-SA engine (modules/banking/guides/FRTB_SA_GUIDE.md); SENS <scope> sums it by factor or bucket.
 
 |  |  |
 |---|---|
@@ -1459,13 +1459,13 @@ The first-order and curvature sensitivities of each position (or trade) to the s
 | Field | Type | Presence | Unit | Description | Example or values | Link |
 |---|---|---|---|---|---|---|
 | `RISK_FACTOR` | id | required |  | The risk factor by the naming standard (the risk-factor dictionary): IR/CURVE/<ccy>/<curve>/<tenor>, IR/BASIS/<ccy>, INF/<index>[/<tenor>], CR/SPREAD/<issuer>/<BOND or CDS>/<tenor>, FX/SPOT/<ccy>, EQ/SPOT/<underlying>, EQ/REPO/<name>, CM/PRICE/<underlying>/<location>/<tenor>, VOL/<class>/<underlying>/<expiry>[/<underlying tenor>]; a curvature element names the curvature factor: IR/CURVE/<ccy> (the currency), CR/SPREAD/<issuer>, EQ/SPOT/<underlying>, CM/PRICE/<underlying> (the commodity), FX/SPOT/<ccy>. A bank's own names are mapped to these by the dictionary's SOURCE_NAMES; a name that is not mapped is refused, never guessed. | `IR/CURVE/USD/SOFR/10Y` | `risk-factor` |
-| `MEASURE` | text | required |  | What VALUE measures: DV01, CS01, IE01 (P&L for +1 basis point of the rate, spread or inflation rate); DELTA (P&L for a +1% relative move of the spot or price, and for an equity repo, EQ/REPO, the P&L for +1 basis point of the repo rate, MAR21.20); VEGA (P&L for +1 volatility point: 0.01 of lognormal implied volatility, or 1 basis point of normal volatility for a source whose record declares VOL_CONVENTION NORMAL); CURVATURE_UP and CURVATURE_DOWN (the change in value for the regulatory curvature shock up and down, SHOCK_SIZE, delta included: V(x+shock) − V(x) and V(x−shock) − V(x), MAR21.5); GAMMA (decisions 2 and 7: from a source that cannot revalue, the second derivative of the position's value to a parallel shift of the curvature factor, per basis point squared for a curve (IR/CURVE/<ccy> or a curve point, per currency; CR/SPREAD/<issuer>) and per (1%) squared for a spot or price; Drishti estimates curvature from it as −½ · Γ · h², labelled an estimate). BETA and BASE_CORR are reserved for SIMM. | `DV01`, `CS01`, `IE01`, `DELTA`, `VEGA`, `CURVATURE_UP`, `CURVATURE_DOWN`, `GAMMA`, `BETA`, `BASE_CORR` |  |
+| `MEASURE` | text | required |  | What VALUE measures: DV01, CS01, IE01 (P&L for +1 basis point of the rate, spread or inflation rate); DELTA (P&L for a +1% relative move of the spot or price, and for an equity repo, EQ/REPO, the P&L for +1 basis point of the repo rate, MAR21.20); VEGA (P&L for +1 volatility point: 0.01 of lognormal implied volatility, or 1 basis point of normal volatility for a source whose record declares VOL_CONVENTION NORMAL); CURVATURE_UP and CURVATURE_DOWN (the change in value for the regulatory curvature shock up and down, SHOCK_SIZE, delta included: V(x+shock) − V(x) and V(x−shock) − V(x), MAR21.5); GAMMA (decisions 2 and 7: from a source that cannot revalue, the second derivative of the position's value to a parallel shift of the curvature factor, per basis point squared for a curve (IR/CURVE/<ccy> or a curve point, per currency; CR/SPREAD/<issuer>) and per (1%) squared for a spot or price; Drishti estimates curvature from it as −½ · Γ · h², labelled an estimate). BETA and BASE_CORR are reserved. | `DV01`, `CS01`, `IE01`, `DELTA`, `VEGA`, `CURVATURE_UP`, `CURVATURE_DOWN`, `GAMMA`, `BETA`, `BASE_CORR` |  |
 | `VALUE` | amount | required | the element's CURRENCY | The sensitivity, in the element's currency, signed from the bank's point of view (a gain positive). Finite; a factor that could not be computed fails the record, never a zero. | `-19565.62` |  |
 | `CURRENCY` | text | required |  | The currency of VALUE (ISO 4217), converted to the reporting currency at the date's FX when summed. | `USD` |  |
 | `RISK_CLASS` | text | optional |  | The FRTB risk class of the factor (GIRR, CSR_NS, CSR_SEC_NCTP, CSR_SEC_CTP, EQ, COMM, FX); derived from the dictionary when absent, and the dictionary wins when they differ (a warning). | `GIRR`, `CSR_NS`, `CSR_SEC_NCTP`, `CSR_SEC_CTP`, `EQ`, `COMM`, `FX` |  |
 | `FRTB_BUCKET` | text | optional |  | The FRTB bucket (MAR21.39 to MAR21.89; the currency for GIRR and FX); the dictionary wins when they differ (a warning). | `EUR` |  |
 | `TENOR` | text | optional |  | The factor's tenor or option expiry (MAR21.8's vertices); empty on a curvature, spot or price factor without one. | `5Y` |  |
-| `SIMM_BUCKET` | text | optional |  | The ISDA SIMM bucket of the factor (Residual when none applies); the dictionary wins when they differ (a warning). | `1` |  |
+| `SIMM_BUCKET` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `1` |  |
 | `SHOCK_SIZE` | rate | optional | basis points (rates and spreads) or a fraction of the spot or price | The curvature shock applied (required on CURVATURE_UP and CURVATURE_DOWN), checked against the risk weight of the factor's bucket (MAR21.5, MAR21.98 to MAR21.101); a different shock is a warning. | `170` |  |
 | `IMPLIED_VOL` | rate | optional | fraction | The implied volatility of a VEGA element, for the vega risk sensitivity (vega × implied volatility, MAR21.25). | `0.28` |  |
 
@@ -1496,7 +1496,7 @@ The first-order and curvature sensitivities of each position (or trade) to the s
 - Refusals, each counted per source: a factor name not in the dictionary or not mapped (the element); VALUE null, NaN or infinite (the element); a currency without FX on the date (the element); the same factor and measure twice (the record); a second full run of a source on a date (the run). Warnings: a curvature without SHOCK_SIZE or with a shock other than the bucket's; a position with vectors and no sensitivities, or the reverse (completeness, by desk); a bucket that differs from the dictionary's.
 - Decided (2026-11-01, decision 3): rates vega in lognormal volatility points by default; a source sending normal volatility declares VOL_CONVENTION NORMAL on its records (VEGA per basis point of normal volatility, IMPLIED_VOL in basis points) and is converted on load: the vega risk sensitivity is VEGA × IMPLIED_VOL.
 - Decided (2026-11-01 and 2026-11-02, decisions 2 and 7): curvature is revalued (CURVATURE_UP and CURVATURE_DOWN) where the source can; a source that cannot sends GAMMA and the curvature Drishti derives is an estimate, an analysis figure until the supervisor accepts it.
-- Conventions turned into the regulatory sensitivities by Drishti (modules/banking/guides/FRTB_SA_GUIDE.md section 2.3): FRTB s_k = DV01 × 10,000 (MAR21.8's per-unit definition), s_k = DELTA × 100, the vega risk sensitivity VEGA × 100 × IMPLIED_VOL; SIMM takes DV01 and CS01 per basis point and DELTA per one per cent as delivered.
+- Conventions turned into the regulatory sensitivities by Drishti (modules/banking/guides/FRTB_SA_GUIDE.md section 2.3): FRTB s_k = DV01 × 10,000 (MAR21.8's per-unit definition), s_k = DELTA × 100, the vega risk sensitivity VEGA × 100 × IMPLIED_VOL.
 
 **To review (1)**
 
@@ -1568,7 +1568,7 @@ A real record, the most complete of the first rows (the one with the most non-em
 
 ## RFAC: Risk factor dictionary (`risk-factor`)
 
-Every risk factor the bank's sensitivities use, named by the factor naming standard, with its parts (class, qualifier, curve, underlying, tenor), its FRTB standardised mapping (risk class and bucket, Basel MAR21), its ISDA SIMM mapping (risk class, bucket and labels), its liquidity horizon (MAR33.12) and the names the source systems give it. A sensitivity whose factor is not here, or whose source name maps to no factor, is refused. Read by the server's FRTB-SA engine with the sensitivities (modules/banking/guides/FRTB_SA_GUIDE.md).
+Every risk factor the bank's sensitivities use, named by the factor naming standard, with its parts (class, qualifier, curve, underlying, tenor), its FRTB standardised mapping (risk class and bucket, Basel MAR21), its liquidity horizon (MAR33.12) and the names the source systems give it. A sensitivity whose factor is not here, or whose source name maps to no factor, is refused. Read by the server's FRTB-SA engine with the sensitivities (modules/banking/guides/FRTB_SA_GUIDE.md).
 
 |  |  |
 |---|---|
@@ -1598,13 +1598,13 @@ Every risk factor the bank's sensitivities use, named by the factor naming stand
 | `TENOR` | text | optional |  | The tenor (curve point) or the option expiry (a volatility); empty for a spot or a whole curve. | `10Y` |  |
 | `UNDERLYING_TENOR` | text | optional |  | The tenor of the underlying swap of an interest-rate volatility (a swaption's 10Y). | `10Y` |  |
 | `FRTB_BUCKET` | text | required |  | The FRTB bucket: the currency for GIRR and FX (MAR21.39, MAR21.86), 1 to 18 for CSR non-securitisation (MAR21.51), 1 to 13 for equity (MAR21.72), 1 to 11 for commodity (MAR21.82). | `USD` |  |
-| `SIMM_RISK_CLASS` | text | required |  | The ISDA SIMM risk class: InterestRate, CreditQ, CreditNonQ, Equity, Commodity or FX. | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX` |  |
-| `SIMM_BUCKET` | text | required |  | The SIMM bucket (the currency's volatility group for interest rates, the sector and quality for credit and equity, the commodity group); Residual when none applies. | `1` |  |
-| `SIMM_LABEL1` | text | optional |  | SIMM's Label1: the tenor (2w … 30y) of a rate or credit factor, the expiry of a volatility; Inf for inflation. | `10y` |  |
-| `SIMM_LABEL2` | text | optional |  | SIMM's Label2: the sub-curve of a rate (OIS, Libor3m, Prime) or the credit instrument (BOND, CDS). | `OIS` |  |
+| `SIMM_RISK_CLASS` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX` |  |
+| `SIMM_BUCKET` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `1` |  |
+| `SIMM_LABEL1` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `10y` |  |
+| `SIMM_LABEL2` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `OIS` |  |
 | `SECTOR` | text | optional |  | The sector of a credit issuer or equity name, as the bucket grids use it. | `Financials including government-backed financials` |  |
 | `CREDIT_QUALITY` | text | optional |  | IG (investment grade) or HY (high yield and not rated) for a credit factor. | `IG`, `HY` |  |
-| `SENIORITY` | text | optional |  | The seniority of a credit factor's curve (SIMM credit qualifiers and the CRIF are per issuer and seniority; the DRC nets by seniority, MAR22.19). SENIOR in the demo. | `COVERED`, `SENIOR`, `NON_SENIOR` |  |
+| `SENIORITY` | text | optional |  | The seniority of a credit factor's curve (the DRC nets by seniority, MAR22.19). SENIOR in the demo. | `COVERED`, `SENIOR`, `NON_SENIOR` |  |
 | `MARKET_CAP` | text | optional |  | LARGE or SMALL for an equity (MAR21.72's market capitalisation test). | `LARGE`, `SMALL` |  |
 | `ECONOMY` | text | optional |  | ADVANCED or EMERGING for an equity (MAR21.72). | `ADVANCED`, `EMERGING` | `economy` |
 | `LIQUIDITY_HORIZON` | integer | required | business days | The liquidity horizon of the factor (MAR33.12), 10, 20, 40, 60 or 120; the vega risk weights scale with it (MAR21.92). | `10`, `20`, `40`, `60`, `120` |  |
@@ -1619,7 +1619,7 @@ Every risk factor the bank's sensitivities use, named by the factor naming stand
 
 **Validation**
 
-- required: fields `RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `SIMM_RISK_CLASS`, `SIMM_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE`
+- required: fields `RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE`
 - unique: key `RISK_FACTOR`; per BUSINESS_DATE
 - pattern: field RISK_FACTOR; pattern ^(IR|INF|CR|FX|EQ|CM|VOL)/
 - enum: field FACTOR_TYPE; values `CURVE`, `BASIS`, `INFLATION`, `SPREAD`, `SPOT`, `REPO`, `PRICE`, `VOL`
@@ -1636,8 +1636,7 @@ Every risk factor the bank's sensitivities use, named by the factor naming stand
 
 - JSON Lines, one row per line (UTF-8, gzip). Example line: {"RISK_FACTOR":"IR/CURVE/USD/SOFR/10Y","FACTOR_TYPE":"CURVE","RISK_CLASS":"GIRR","QUALIFIER":"USD","CURVE":"SOFR","TENOR":"10Y","FRTB_BUCKET":"USD","SIMM_RISK_CLASS":"InterestRate","SIMM_BUCKET":"1","SIMM_LABEL1":"10y","SIMM_LABEL2":"OIS","LIQUIDITY_HORIZON":10,"MARKET_DATA_REF":"CRV-USD-SOFR#10Y","SOURCE_NAMES":["MX:IR:CURVE-USD-SOFR-10Y","IR.CURVE.USD.SOFR.10Y","10Y_SOFR_USD_CURVE_IR"],"VALID_FROM":"2026-01-02","BUSINESS_DATE":"2026-09-30","SOURCE":"demo-factor-master"}
 - LIQUIDITY_HORIZON of a volatility factor is the vega liquidity horizon of MAR21.92 (GIRR 60, CSR 120, equity large-cap and index 20, small-cap and other 60, commodity 120, FX 40); of the other factors the IMA horizon of MAR33.12.
-- Decided (2026-11-01, decision 5): a credit index is one SIMM qualifier now (Residual in the demo); look-through to the constituents later.
-- The bucket here is the default; the bucket grids of the configuration (FRTB, SIMM and the bank's own limit grids) decide, and a factor falls in exactly one bucket of each grid (checked at start, overlaps refused).
+- The bucket here is the default; the bucket grids of the configuration (FRTB and the bank's own limit grids) decide, and a factor falls in exactly one bucket of each grid (checked at start, overlaps refused).
 
 **To review (1)**
 

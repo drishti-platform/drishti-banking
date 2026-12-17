@@ -16,9 +16,9 @@
 # modules/banking/java/banking-service and banking-compute, packed by the one packer (module pack, Java) into banking-<version>.dmod in the normal build.
 format: 1
 id: banking
-version: 1.3.1
+version: 1.4.0
 title: Risk
-about: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, ISDA SIMM, sensitivities, the MR cube, the official risk results
+about: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, sensitivities, the MR cube, the official risk results
 domain: banking
 origin: first-party
 publisher:
@@ -70,7 +70,6 @@ provides:
     - sa-ccr
     - collateral-balance
     - margin-call
-    - simm
     - simulation-run
     - exposure-path
     - exposure-result
@@ -93,7 +92,6 @@ compute:
   - {id: exposure, required: true, version: '>=1.0'}
   - {id: sensitivities, required: true, version: '>=1.0'}
   - {id: frtb-sa, required: true, version: '>=1.0'}
-  - {id: simm, required: true, version: '>=1.0'}
   - {id: mr-cube, required: true, version: '>=1.0'}
   connectors:
   - var-engine
@@ -293,7 +291,7 @@ console:
         label: A netting set
         desc: Type the netting set's id after the words
         requires: ['engine:exposure', 'word:EXP']
-    - title: Capital and margin
+    - title: Capital
       items:
       - id: frsa
         cmd: FRSA BANK
@@ -309,20 +307,6 @@ console:
         desc: Every method choice a switch, compared
         match: /play/frtb
         requires: ['engine:frtb-sa', 'word:VAR', 'word:PLAY', 'route:/play/frtb']
-      - id: simm
-        cmd: SIMM
-        icon: shield-lock
-        label: SIMM by netting set
-        desc: Initial margin per netting set, collect and post
-        match: /simm
-        requires: ['engine:simm', 'word:SIMM', 'route:/simm']
-      - id: play-simm
-        cmd: PLAY SIMM EXAMPLE
-        icon: calculator
-        label: SIMM Playground
-        desc: Every SIMM figure worked in a grid and a workbook of formulas
-        match: /play/simm
-        requires: ['engine:simm', 'word:PLAY', 'route:/play/simm']
   - id: counterparties
     domain: banking
     label: Counterparties
@@ -375,7 +359,6 @@ cli:                                    # the command groups drishti.py loads fr
 - cli/varcli.py                         # var show|parts|path|whatif ...
 - cli/expcli.py                         # exposure
 - cli/frtbcli.py                        # sens, frtb, play frtb
-- cli/simmcli.py                        # simm, play simm
 functions:
 - word: VAR
   api:
@@ -392,9 +375,6 @@ functions:
 - word: FRSA
   api:
   - /api/v1/risk/frtb
-- word: SIMM
-  api:
-  - /api/v1/risk/simm
 - word: MCUBE
   api:
   - /api/v1/risk/mr
@@ -460,9 +440,6 @@ settings:                               # read as drishti.module.banking.<key> (
   - { key: exposure.rank-rule, type: string, retired: drishti.ccr.exposure.rank-rule, group: Exposure, meaning: "kth or interpolated" }
   - { key: exposure.route, type: string, retired: drishti.module.banking.exposure.path, group: Exposure, meaning: "engine (the shipped default: the exposure routes asked of Drishti Risk's ccr engine through the host), or in-tree (the rollback)" }
   - { key: frtb.parameters-dir, type: string, retired: drishti.frtb.parameters-dir, group: FRTB-SA, meaning: "The folder of the FRTB-SA parameter files" }
-  - { key: simm.route, type: string, group: SIMM, meaning: "engine (the shipped default: GET /api/v1/risk/simm asked of Drishti Risk's ccr engine through the host, the SIMM inputs as lake tables), or in-tree (the rollback)" }
-  - { key: simm.parameters-dir, type: string, retired: drishti.simm.parameters-dir, group: SIMM, meaning: "The bank's licensed SIMM parameter files" }
-  - { key: simm.default-version, type: string, retired: drishti.simm.default-version, group: SIMM, meaning: "The SIMM version for a CSA naming none" }
   - { key: sensitivities.cache-minutes, type: int, retired: drishti.sensitivities.cache-minutes, group: Sensitivities, meaning: "How long a date's sensitivities stay in memory" }
   - { key: mr-cube.sbm-max-cells, type: int, retired: drishti.cube.mr.sbm-max-cells, group: MR cube, meaning: "The most cells whose FRTB-SA SBM one view computes" }
   production-off:                       # switches a production server refuses (the framework's ProductionProfile reads them from here)
@@ -483,7 +460,6 @@ parts:                                  # what the deployer places, part by part
     - /var
     - /exposure
     - /frtb
-    - /simm
     - /sensitivities
     - /mr
   feeds:
@@ -499,12 +475,10 @@ docs:
   - guides/VAR_GUIDE.md
   - guides/EXPOSURE_GUIDE.md
   - guides/FRTB_SA_GUIDE.md
-  - guides/SIMM_GUIDE.md
   tutorials:
   - guides/VAR_GUIDE.md
   - guides/EXPOSURE_GUIDE.md
   - guides/FRTB_SA_GUIDE.md
-  - guides/SIMM_GUIDE.md
 resources:
   memory-mb: 2048
 # The kernel internals banking still reaches (KERNEL_AND_MODULES.md section 3.3): the packer writes the list here from the file, and

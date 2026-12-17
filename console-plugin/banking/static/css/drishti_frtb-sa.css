@@ -13,7 +13,7 @@
  *
  * See the LICENSE file in the root of this repository for the full terms.
  */
-/* FRTB-SA (terminal/frtb.html, drishti_frtb-sa.js; terminal/simm.html, drishti_simm.js): the capital stack of mock-up B, the scenarios of A, the playground's Choices panel and the
+/* FRTB-SA (terminal/frtb.html, drishti_frtb-sa.js): the capital stack of mock-up B, the scenarios of A, the playground's Choices panel and the
    comparison, on the VaR Playground's frame (drishti_var-playground.css). The theme's variables only: dark by default, light with the theme. */
 .fr-tabs { display: flex; gap: var(--d-sp-4); margin: var(--d-sp-8) 0; }
 .fr-tab { padding: var(--d-sp-5) var(--d-sp-12); border: 1px solid var(--d-frtb-line); border-radius: var(--d-radius-6); background: transparent; color: inherit; cursor: pointer; }

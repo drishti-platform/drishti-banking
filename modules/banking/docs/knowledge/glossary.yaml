@@ -250,7 +250,7 @@ terms:
     synonyms: [im]
     domain: risk
     meaning: "Collateral held against how much the value could move before a defaulted counterparty is closed out. Usually segregated; the bank keeps what it receives on every path."
-    command: SIMM SIMM-ALDERSHOT
+    command: CSA CSA-ALDERSHOT-FRA
   - term: MPOR
     name: margin period of risk
     synonyms: [margin period of risk, look-back, lookback]
@@ -385,12 +385,6 @@ terms:
     domain: risk
     meaning: "Basel's formula for EAD without a model: 1.4 times (replacement cost plus multiplier times add-ons by asset class). Stored from an upstream engine; Drishti does not compute it."
     command: SACCR SACCR-ALDERSHOT-FRA
-  - term: SIMM
-    name: ISDA Standard Initial Margin Model
-    synonyms: [isda simm]
-    domain: risk
-    meaning: "The industry model for initial margin on uncleared derivatives, from sensitivities by risk class. Stored, with IM posted and received."
-    command: SIMM SIMM-ALDERSHOT
   - term: CCP
     name: central counterparty
     synonyms: [central counterparty, clearing house, ccp]

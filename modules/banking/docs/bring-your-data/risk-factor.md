@@ -54,8 +54,8 @@ A file is **JSON Lines**: one JSON object per line, one line per record, `UPPER_
 | `TENOR` | text | optional |  |
 | `UNDERLYING_TENOR` | text | optional |  |
 | `FRTB_BUCKET` | text | required |  |
-| `SIMM_RISK_CLASS` | text | required |  |
-| `SIMM_BUCKET` | text | required |  |
+| `SIMM_RISK_CLASS` | text | optional |  |
+| `SIMM_BUCKET` | text | optional |  |
 | `SIMM_LABEL1` | text | optional |  |
 | `SIMM_LABEL2` | text | optional |  |
 | `SECTOR` | text | optional |  |
@@ -135,7 +135,7 @@ A loaded file moves to `outbox/<day>/<run>/` with its report (`<file>.loaded.jso
 1. **The file.** Drop it on the page (or pick one already in the inbox).
 2. **Table.** `risk-factor` (kind `risk-factor`), filled from the file's name when it can be; the pack, kind and connector it resolves to show beside it.
 3. **Lake and mode.** Lake `demo`; mode **replace** for a full day's file (the page starts on append).
-4. **Checks.** A sample of the rows is checked: the required fields (`RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `SIMM_RISK_CLASS`, `SIMM_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE`), the key `RISK_FACTOR` on every row, the rows the table already holds for the date. A refusal blocks Push; replacing a date that has rows asks you to tick that you mean it.
+4. **Checks.** A sample of the rows is checked: the required fields (`RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE`), the key `RISK_FACTOR` on every row, the rows the table already holds for the date. A refusal blocks Push; replacing a date that has rows asks you to tick that you mean it.
 5. **Push.** The file goes to the inbox, its `.ready` last; the next cycle (or Load now) loads it as in 4a.
 
 The same from the command line (the same checks, the same endpoints):
@@ -238,7 +238,7 @@ Send it when it changes, before the first business date a new factor or mapping 
 | rejected: *no id (field 'RISK_FACTOR' is missing or empty)* | a line has no key | fill `RISK_FACTOR` on every line |
 | rejected: *the id field 'RISK_FACTOR' is not a single value* | the key holds a list or an object | write one value |
 | rejected: *no business date ...* | neither the name, the `.ready` nor the rows give a date | put the date in the name |
-| Upload refuses: required fields missing | a line lacks `RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `SIMM_RISK_CLASS`, `SIMM_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE` | fill them (the contract says what each holds) |
+| Upload refuses: required fields missing | a line lacks `RISK_FACTOR`, `FACTOR_TYPE`, `RISK_CLASS`, `QUALIFIER`, `FRTB_BUCKET`, `LIQUIDITY_HORIZON`, `SOURCE_NAMES`, `VALID_FROM`, `BUSINESS_DATE`, `SOURCE` | fill them (the contract says what each holds) |
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
 

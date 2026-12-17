@@ -5641,420 +5641,420 @@ datasets:
     total: 76
     files:
     - netting-set.2026-07-08.jsonl.gz
-    bytes: 249665
+    bytes: 249291
   - day: '2026-07-09'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-09.jsonl.gz
-    bytes: 250048
+    bytes: 249685
   - day: '2026-07-10'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-10.jsonl.gz
-    bytes: 250781
+    bytes: 250455
   - day: '2026-07-13'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-13.jsonl.gz
-    bytes: 251715
+    bytes: 251229
   - day: '2026-07-14'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-14.jsonl.gz
-    bytes: 251832
+    bytes: 251495
   - day: '2026-07-15'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-15.jsonl.gz
-    bytes: 252388
+    bytes: 252023
   - day: '2026-07-16'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-16.jsonl.gz
-    bytes: 252453
+    bytes: 252108
   - day: '2026-07-17'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-17.jsonl.gz
-    bytes: 252954
+    bytes: 252590
   - day: '2026-07-20'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-20.jsonl.gz
-    bytes: 253354
+    bytes: 252875
   - day: '2026-07-21'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-21.jsonl.gz
-    bytes: 253801
+    bytes: 253485
   - day: '2026-07-22'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-22.jsonl.gz
-    bytes: 254365
+    bytes: 253874
   - day: '2026-07-23'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-23.jsonl.gz
-    bytes: 254400
+    bytes: 253924
   - day: '2026-07-24'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-24.jsonl.gz
-    bytes: 256518
+    bytes: 256132
   - day: '2026-07-27'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-27.jsonl.gz
-    bytes: 256928
+    bytes: 256539
   - day: '2026-07-28'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-28.jsonl.gz
-    bytes: 257551
+    bytes: 257174
   - day: '2026-07-29'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-29.jsonl.gz
-    bytes: 258536
+    bytes: 258164
   - day: '2026-07-30'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-30.jsonl.gz
-    bytes: 258682
+    bytes: 258304
   - day: '2026-07-31'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-07-31.jsonl.gz
-    bytes: 264270
+    bytes: 263883
   - day: '2026-08-03'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-03.jsonl.gz
-    bytes: 266581
+    bytes: 266211
   - day: '2026-08-04'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-04.jsonl.gz
-    bytes: 267131
+    bytes: 266760
   - day: '2026-08-05'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-05.jsonl.gz
-    bytes: 267839
+    bytes: 267483
   - day: '2026-08-06'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-06.jsonl.gz
-    bytes: 270184
+    bytes: 269841
   - day: '2026-08-07'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-07.jsonl.gz
-    bytes: 271707
+    bytes: 271351
   - day: '2026-08-10'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-10.jsonl.gz
-    bytes: 272786
+    bytes: 272405
   - day: '2026-08-11'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-11.jsonl.gz
-    bytes: 275355
+    bytes: 274970
   - day: '2026-08-12'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-12.jsonl.gz
-    bytes: 276052
+    bytes: 275670
   - day: '2026-08-13'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-13.jsonl.gz
-    bytes: 277033
+    bytes: 276666
   - day: '2026-08-14'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-14.jsonl.gz
-    bytes: 279555
+    bytes: 279171
   - day: '2026-08-17'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-17.jsonl.gz
-    bytes: 280346
+    bytes: 279974
   - day: '2026-08-18'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-18.jsonl.gz
-    bytes: 281880
+    bytes: 281562
   - day: '2026-08-19'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-19.jsonl.gz
-    bytes: 282950
+    bytes: 282577
   - day: '2026-08-20'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-20.jsonl.gz
-    bytes: 285260
+    bytes: 284866
   - day: '2026-08-21'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-21.jsonl.gz
-    bytes: 288763
+    bytes: 288371
   - day: '2026-08-24'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-24.jsonl.gz
-    bytes: 291178
+    bytes: 290799
   - day: '2026-08-25'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-25.jsonl.gz
-    bytes: 291108
+    bytes: 290721
   - day: '2026-08-26'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-26.jsonl.gz
-    bytes: 291358
+    bytes: 290969
   - day: '2026-08-27'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-27.jsonl.gz
-    bytes: 292667
+    bytes: 292279
   - day: '2026-08-28'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-28.jsonl.gz
-    bytes: 294543
+    bytes: 294151
   - day: '2026-08-31'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-08-31.jsonl.gz
-    bytes: 296847
+    bytes: 296451
   - day: '2026-09-01'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-01.jsonl.gz
-    bytes: 298265
+    bytes: 297887
   - day: '2026-09-02'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-02.jsonl.gz
-    bytes: 298971
+    bytes: 298574
   - day: '2026-09-03'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-03.jsonl.gz
-    bytes: 299504
+    bytes: 299130
   - day: '2026-09-04'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-04.jsonl.gz
-    bytes: 302926
+    bytes: 302540
   - day: '2026-09-08'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-08.jsonl.gz
-    bytes: 305817
+    bytes: 305376
   - day: '2026-09-09'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-09.jsonl.gz
-    bytes: 308173
+    bytes: 307766
   - day: '2026-09-10'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-10.jsonl.gz
-    bytes: 309407
+    bytes: 309060
   - day: '2026-09-11'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-11.jsonl.gz
-    bytes: 314175
+    bytes: 313755
   - day: '2026-09-14'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-14.jsonl.gz
-    bytes: 315836
+    bytes: 315335
   - day: '2026-09-15'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-15.jsonl.gz
-    bytes: 316702
+    bytes: 316255
   - day: '2026-09-16'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-16.jsonl.gz
-    bytes: 317106
+    bytes: 316716
   - day: '2026-09-17'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-17.jsonl.gz
-    bytes: 317508
+    bytes: 317125
   - day: '2026-09-18'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-18.jsonl.gz
-    bytes: 320069
+    bytes: 319678
   - day: '2026-09-21'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-21.jsonl.gz
-    bytes: 320835
+    bytes: 320440
   - day: '2026-09-22'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-22.jsonl.gz
-    bytes: 321922
+    bytes: 321496
   - day: '2026-09-23'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-23.jsonl.gz
-    bytes: 322301
+    bytes: 321886
   - day: '2026-09-24'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-24.jsonl.gz
-    bytes: 323698
+    bytes: 323271
   - day: '2026-09-25'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-25.jsonl.gz
-    bytes: 326169
+    bytes: 325739
   - day: '2026-09-28'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-28.jsonl.gz
-    bytes: 326071
+    bytes: 325629
   - day: '2026-09-29'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-29.jsonl.gz
-    bytes: 326032
+    bytes: 325617
   - day: '2026-09-30'
     kind: changes
     documents: 76
     total: 76
     files:
     - netting-set.2026-09-30.jsonl.gz
-    bytes: 306157
+    bytes: 305738
 - folder: market-risk/pnl-explain
   pack: market-risk
   kind: pnl-explain
@@ -6906,432 +6906,6 @@ datasets:
     total: 76
     files:
     - sa-ccr.2026-09-30.jsonl.gz
-    bytes: 20
-- folder: counterparty-risk/simm
-  pack: counterparty-risk
-  kind: simm
-  connector: collateral-store
-  key: CALC_ID
-  days:
-  - day: '2026-07-08'
-    kind: snapshot
-    documents: 24
-    total: 24
-    files:
-    - simm.2026-07-08.jsonl.gz
-    bytes: 1891
-  - day: '2026-07-09'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-09.jsonl.gz
-    bytes: 20
-  - day: '2026-07-10'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-10.jsonl.gz
-    bytes: 20
-  - day: '2026-07-13'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-13.jsonl.gz
-    bytes: 20
-  - day: '2026-07-14'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-14.jsonl.gz
-    bytes: 20
-  - day: '2026-07-15'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-15.jsonl.gz
-    bytes: 20
-  - day: '2026-07-16'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-16.jsonl.gz
-    bytes: 20
-  - day: '2026-07-17'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-17.jsonl.gz
-    bytes: 20
-  - day: '2026-07-20'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-20.jsonl.gz
-    bytes: 20
-  - day: '2026-07-21'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-21.jsonl.gz
-    bytes: 20
-  - day: '2026-07-22'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-22.jsonl.gz
-    bytes: 20
-  - day: '2026-07-23'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-23.jsonl.gz
-    bytes: 20
-  - day: '2026-07-24'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-24.jsonl.gz
-    bytes: 20
-  - day: '2026-07-27'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-27.jsonl.gz
-    bytes: 20
-  - day: '2026-07-28'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-28.jsonl.gz
-    bytes: 20
-  - day: '2026-07-29'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-29.jsonl.gz
-    bytes: 20
-  - day: '2026-07-30'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-30.jsonl.gz
-    bytes: 20
-  - day: '2026-07-31'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-07-31.jsonl.gz
-    bytes: 20
-  - day: '2026-08-03'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-03.jsonl.gz
-    bytes: 20
-  - day: '2026-08-04'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-04.jsonl.gz
-    bytes: 20
-  - day: '2026-08-05'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-05.jsonl.gz
-    bytes: 20
-  - day: '2026-08-06'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-06.jsonl.gz
-    bytes: 20
-  - day: '2026-08-07'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-07.jsonl.gz
-    bytes: 20
-  - day: '2026-08-10'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-10.jsonl.gz
-    bytes: 20
-  - day: '2026-08-11'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-11.jsonl.gz
-    bytes: 20
-  - day: '2026-08-12'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-12.jsonl.gz
-    bytes: 20
-  - day: '2026-08-13'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-13.jsonl.gz
-    bytes: 20
-  - day: '2026-08-14'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-14.jsonl.gz
-    bytes: 20
-  - day: '2026-08-17'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-17.jsonl.gz
-    bytes: 20
-  - day: '2026-08-18'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-18.jsonl.gz
-    bytes: 20
-  - day: '2026-08-19'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-19.jsonl.gz
-    bytes: 20
-  - day: '2026-08-20'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-20.jsonl.gz
-    bytes: 20
-  - day: '2026-08-21'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-21.jsonl.gz
-    bytes: 20
-  - day: '2026-08-24'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-24.jsonl.gz
-    bytes: 20
-  - day: '2026-08-25'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-25.jsonl.gz
-    bytes: 20
-  - day: '2026-08-26'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-26.jsonl.gz
-    bytes: 20
-  - day: '2026-08-27'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-27.jsonl.gz
-    bytes: 20
-  - day: '2026-08-28'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-28.jsonl.gz
-    bytes: 20
-  - day: '2026-08-31'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-08-31.jsonl.gz
-    bytes: 20
-  - day: '2026-09-01'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-01.jsonl.gz
-    bytes: 20
-  - day: '2026-09-02'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-02.jsonl.gz
-    bytes: 20
-  - day: '2026-09-03'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-03.jsonl.gz
-    bytes: 20
-  - day: '2026-09-04'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-04.jsonl.gz
-    bytes: 20
-  - day: '2026-09-08'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-08.jsonl.gz
-    bytes: 20
-  - day: '2026-09-09'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-09.jsonl.gz
-    bytes: 20
-  - day: '2026-09-10'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-10.jsonl.gz
-    bytes: 20
-  - day: '2026-09-11'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-11.jsonl.gz
-    bytes: 20
-  - day: '2026-09-14'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-14.jsonl.gz
-    bytes: 20
-  - day: '2026-09-15'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-15.jsonl.gz
-    bytes: 20
-  - day: '2026-09-16'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-16.jsonl.gz
-    bytes: 20
-  - day: '2026-09-17'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-17.jsonl.gz
-    bytes: 20
-  - day: '2026-09-18'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-18.jsonl.gz
-    bytes: 20
-  - day: '2026-09-21'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-21.jsonl.gz
-    bytes: 20
-  - day: '2026-09-22'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-22.jsonl.gz
-    bytes: 20
-  - day: '2026-09-23'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-23.jsonl.gz
-    bytes: 20
-  - day: '2026-09-24'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-24.jsonl.gz
-    bytes: 20
-  - day: '2026-09-25'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-25.jsonl.gz
-    bytes: 20
-  - day: '2026-09-28'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-28.jsonl.gz
-    bytes: 20
-  - day: '2026-09-29'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-29.jsonl.gz
-    bytes: 20
-  - day: '2026-09-30'
-    kind: changes
-    documents: 0
-    total: 24
-    files:
-    - simm.2026-09-30.jsonl.gz
     bytes: 20
 - folder: market-risk/stress-result
   pack: market-risk
@@ -8735,15 +8309,3 @@ datasets:
   files:
   - risk-factor.2026-09-30.jsonl.gz
   bytes: 21745
-- folder: counterparty-risk/simm-parameters
-  pack: counterparty-risk
-  kind: simm-parameters
-  connector: collateral-store
-  key: VERSION
-  dated-by: BUSINESS_DATE
-  first-date: '2026-09-30'
-  last-date: '2026-09-30'
-  documents: 1
-  files:
-  - simm-parameters.2026-09-30.jsonl.gz
-  bytes: 3093

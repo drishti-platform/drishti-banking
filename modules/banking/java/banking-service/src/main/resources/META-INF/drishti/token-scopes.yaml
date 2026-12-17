@@ -55,7 +55,6 @@ scopes:
     allow:
       - POST /api/v1/risk/var/baskets
       - POST /api/v1/risk/frtb/playground/recipes   # save a FRTB-SA playground recipe (yours, replayable)
-      - POST /api/v1/risk/simm/playground/recipes   # save a SIMM playground recipe
       - DELETE /api/v1/risk/var/baskets/*/*
       - DELETE /api/v1/risk/var/baskets/*
       - POST /api/v1/risk/var/captures

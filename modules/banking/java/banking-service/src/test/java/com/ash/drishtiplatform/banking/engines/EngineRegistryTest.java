@@ -166,7 +166,7 @@ class EngineRegistryTest {
     final List<Fake> made = new ArrayList<>();
 
     Fake[] all() {
-        Fake[] f = {new Fake("var"), new Fake("exposure"), new Fake("sensitivities"), new Fake("frtb-sa"), new Fake("simm"), new Fake("memory-lake")};
+        Fake[] f = {new Fake("var"), new Fake("exposure"), new Fake("sensitivities"), new Fake("frtb-sa"), new Fake("memory-lake")};
         made.addAll(List.of(f));
         return f;
     }
@@ -202,7 +202,7 @@ class EngineRegistryTest {
         assertThatThrownBy(() -> r.apply(List.of(new EngineRegistry.Change("var", false)), "market-risk elsewhere", "ann", false, false))
                 .isInstanceOf(DrishtiException.class).extracting(e -> ((DrishtiException) e).errorCode()).isEqualTo(ErrorCode.ENGINE_DEPENDENCY);
         assertThatThrownBy(() -> r.apply(List.of(new EngineRegistry.Change("sensitivities", false)), "x", "ann", false, false))
-                .hasMessageContaining("Sensitivities is needed by FRTB-SA and SIMM on this server. Turn them off first, or all three together.");
+                .hasMessageContaining("Sensitivities is needed by FRTB-SA on this server. Turn it off first, or both together.");
         assertThat(r.running("var")).as("nothing changed").isTrue();
         // FRTB-SA off, then VaR off: allowed; FRTB-SA on again is refused while VaR is off
         r.apply(List.of(new EngineRegistry.Change("frtb-sa", false), new EngineRegistry.Change("var", false)), "capital on node b", "ann", false, false);
@@ -213,7 +213,7 @@ class EngineRegistryTest {
         assertThat(out).extracting(EngineRegistry.Outcome::engine).containsExactly("var", "frtb-sa");
         assertThat(r.running("frtb-sa")).isTrue();
         out = r.apply(List.of(new EngineRegistry.Change("sensitivities", false)), "x", "ann", false, true);
-        assertThat(out).extracting(EngineRegistry.Outcome::engine).containsExactly("simm", "frtb-sa", "sensitivities");
+        assertThat(out).extracting(EngineRegistry.Outcome::engine).containsExactly("frtb-sa", "sensitivities");
         assertThat(r.history().newestFirst(50)).anyMatch(c -> "refused".equals(c.outcome()) && c.detail().contains("needed by"));
         assertThat(audited).anyMatch(a -> a.startsWith("engine-refused engine/var"));
         assertThat(audited).anyMatch(a -> a.startsWith("engine-disabled engine/sensitivities ann"));
@@ -228,7 +228,7 @@ class EngineRegistryTest {
         assertThat(r.state("frtb-sa")).isEqualTo(EngineRegistry.State.BLOCKED);
         assertThat(r.reason("frtb-sa")).isEqualTo("FRTB-SA needs VaR on this server, which is off");
         assertThat(f[3].starts).isZero();
-        assertThat(r.running()).containsExactly("exposure", "sensitivities", "simm");
+        assertThat(r.running()).containsExactly("exposure", "sensitivities");
     }
 
     @Test
@@ -271,29 +271,29 @@ class EngineRegistryTest {
     void anEditByHandTakesEffectWithoutALedgerEntryAndIsRecordedButNotAppliedUnderOne() throws Exception {
         Fake[] f = all();
         EngineRegistry r = registry(Map.of(), f);
-        String shipped = Files.readString(Path.of(com.ash.drishtiplatform.lake.tck.TestRoots.repo(), "modules/banking/engines/simm.yaml"), StandardCharsets.UTF_8);   // the module's default
-        Path file = Files.createDirectories(dir.resolve("engines")).resolve("simm.yaml");
-        Files.writeString(file, shipped.replace("${DRISHTI_SIMM_ENABLED:true}", "${DRISHTI_SIMM_ENABLED:false}"));
+        String shipped = Files.readString(Path.of(com.ash.drishtiplatform.lake.tck.TestRoots.repo(), "modules/banking/engines/exposure.yaml"), StandardCharsets.UTF_8);   // the module's default
+        Path file = Files.createDirectories(dir.resolve("engines")).resolve("exposure.yaml");
+        Files.writeString(file, shipped.replace("${DRISHTI_EXPOSURE_ENABLED:true}", "${DRISHTI_EXPOSURE_ENABLED:false}"));
         r.scan();
-        assertThat(r.running("simm")).as("no ledger entry: the file's edit takes effect").isFalse();
+        assertThat(r.running("exposure")).as("no ledger entry: the file's edit takes effect").isFalse();
         var last = r.history().newestFirst(1).get(0);
         assertThat(last.change()).isEqualTo("edited in the file (off)");
         assertThat(last.who()).isEmpty();
         assertThat(last.why()).isEmpty();
         assertThat(last.outcome()).isEqualTo("live");
 
-        r.apply(List.of(new EngineRegistry.Change("simm", true)), "IM back on this node", "ann", false, false);
-        ledger.put("simm", new com.ash.drishtiplatform.framework.identity.SwitchLedger.Entry("engine", "simm", "n-aaaaaaaaaa", true, "IM back on this node", "ann", 1,
+        r.apply(List.of(new EngineRegistry.Change("exposure", true)), "exposure back on this node", "ann", false, false);
+        ledger.put("exposure", new com.ash.drishtiplatform.framework.identity.SwitchLedger.Entry("engine", "exposure", "n-aaaaaaaaaa", true, "exposure back on this node", "ann", 1,
                 "n-aaaaaaaaaa", java.time.Instant.now()));                      // what Admin records after the apply
-        assertThat(r.running("simm")).isTrue();
-        Files.writeString(file, shipped.replace("${DRISHTI_SIMM_ENABLED:true}", "${DRISHTI_SIMM_ENABLED:false}") + "# off again by hand\n");
+        assertThat(r.running("exposure")).isTrue();
+        Files.writeString(file, shipped.replace("${DRISHTI_EXPOSURE_ENABLED:true}", "${DRISHTI_EXPOSURE_ENABLED:false}") + "# off again by hand\n");
         r.scan();
-        assertThat(r.running("simm")).as("the ledger's entry stays in force").isTrue();
+        assertThat(r.running("exposure")).as("the ledger's entry stays in force").isTrue();
         last = r.history().newestFirst(1).get(0);
         assertThat(last.change()).isEqualTo("edited in the file (off)");
         assertThat(last.outcome()).isEqualTo("not applied");
         assertThat(last.detail()).contains("the switch ledger's entry (on, by ann").contains("stays in force");
-        assertThat(audited).anyMatch(a -> a.startsWith("engine-file-edited engine/simm"));
+        assertThat(audited).anyMatch(a -> a.startsWith("engine-file-edited engine/exposure"));
     }
 
     /** Admin -> Engines' answer within its budget (owner 2026-11-09: the page took "forever"): one engine's figures slow on purpose. */

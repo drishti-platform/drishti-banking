@@ -3,6 +3,10 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Upgrading to 1.4.0 (SIMM removed)
+
+Rebuild, pack and install the module with Drishti Risk 0.4.0 on framework i11.3 or later (an older framework still loads the `simm` contracts of the demo lake). Nothing else is needed: the `simm` engine, routes, words, menu items and settings are gone, and a setting `drishti.module.banking.simm.*` left in a settings file is ignored. The market-risk columns `SIMM_*`, the API field `simmBucket` and the codes DRS-5331, DRS-5333 and DRS-5336 are retired (accepted, ignored, removed in i12).
+
 # Moved from the framework (i9e package P3)
 
 Source: framework branch `i9e/genomics-out` (worktree `i9e/banking-out`), `modules/banking`, `modules/trading-systems`, `drishti-console/plugins/banking` and the

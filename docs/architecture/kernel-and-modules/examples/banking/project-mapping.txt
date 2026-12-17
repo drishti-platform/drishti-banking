@@ -10,7 +10,7 @@ modules/banking/
 ├── data/needs.yaml                 the kinds it reads and writes                                                → data/
 ├── docs/                           README.md, help.yaml                                                         → docs/
 ├── java/
-│   ├── banking-compute/            artifact drishti-compute-banking: VaR, exposure, FRTB-SA, SIMM, sensitivities → java/drishti-compute-banking.jar
+│   ├── banking-compute/            artifact drishti-compute-banking: VaR, exposure, FRTB-SA, sensitivities → java/drishti-compute-banking.jar
 │   ├── banking-service/            artifact drishti-banking: BankingModule, services, storage, API              → java/drishti-banking.jar
 │   └── kernel-internals.txt        the kernel packages banking still reaches (BankingReachTest: true, only shrinking)
 └── pom.xml                         aggregates java/banking-compute and java/banking-service                       never packed

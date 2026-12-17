@@ -15,7 +15,7 @@
 # About this module's docs/README.md: its text. tools/packgen/module_readme.py writes the README from this and module.yaml; edit here, not there.
 readme: 1
 front: |
-  summary: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, ISDA SIMM, sensitivities, the MR cube and the official risk results.
+  summary: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, sensitivities, the MR cube and the official risk results.
   packs: [trading, market-risk, counterparty-risk]
   distributions: [drishti.risk, drishti.all]
   uses: [market_data]
@@ -25,7 +25,7 @@ body: '
   # The banking module
 
 
-  The first module with code: the risk engines (VaR, exposure, sensitivities, FRTB-SA, SIMM, the MR cube) and their REST API under
+  The first module with code: the risk engines (VaR, exposure, sensitivities, FRTB-SA, the MR cube) and their REST API under
 
   `/api/v1/risk/`, the `trading`, `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, a page per function under
 
@@ -44,7 +44,7 @@ body: '
 
   | Lenses | `lenses/risk.yaml`, `lenses/trading.yaml` |
 
-  | Help | `docs/help.yaml`: the packs'' guides and the VaR, exposure, FRTB-SA and SIMM tutorials |
+  | Help | `docs/help.yaml`: the packs'' guides and the VaR, exposure and FRTB-SA tutorials |
 
   | Data it needs | `data/needs.yaml`: every kind, bound by the site to its own connectors |
 

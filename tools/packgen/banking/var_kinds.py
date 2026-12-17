@@ -60,7 +60,7 @@ KINDS = {
     # 2.9.11: the positions' sensitivities to the standard risk factors and the factor dictionary (modules/banking/guides/FRTB_SA_GUIDE.md sections 2
     # and 3), read by the server's FRTB-SA engine; a factor's id is its standard name (IR/CURVE/USD/SOFR/10Y)
     "position-sensitivity": ("SENS", "Position sensitivities (delta, vega, curvature by risk factor)", "^SENS-", "SENSITIVITY_ID"),
-    "risk-factor": ("RFAC", "Risk factor (the factor dictionary: FRTB and SIMM mapping, source names)", "^(IR|INF|CR|FX|EQ|CM|VOL)/",
+    "risk-factor": ("RFAC", "Risk factor (the factor dictionary: FRTB mapping, source names)", "^(IR|INF|CR|FX|EQ|CM|VOL)/",
                     "RISK_FACTOR"),
     # the computed kinds: the id is a scope (DESK:RATES), so no id pattern claims them
     "var-result": ("VRES", "VaR of a scope (computed)", None, None),

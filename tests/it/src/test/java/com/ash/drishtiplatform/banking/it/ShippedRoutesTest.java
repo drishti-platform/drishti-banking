@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The shipped route defaults (R2, i9a): every risk family asks Drishti Risk's engines ({@code engine}): the VaR routes and what reads VaR
- * inside Drishti (the role Homes, the report runs) the market-risk engine, exposure and SIMM the ccr engine; {@code in-tree} is the
+ * inside Drishti (the role Homes, the report runs) the market-risk engine, exposure the ccr engine; {@code in-tree} is the
  * rollback ({@code DRISHTI_*_ROUTE=in-tree}). The two engine files (the repository's {@code config/engines}
  * and the banking module's copy) say the same.
  */
@@ -52,7 +52,6 @@ class ShippedRoutesTest {
             assertThat(defaultOf(dir.resolve("var.yaml"), "DRISHTI_VAR_ROUTE")).as("var.route in " + dir).isEqualTo("engine");
             assertThat(defaultOf(dir.resolve("var.yaml"), "DRISHTI_VAR_CONSUMERS_ROUTE")).as("var.consumers.route in " + dir).isEqualTo("engine");
             assertThat(defaultOf(dir.resolve("exposure.yaml"), "DRISHTI_EXPOSURE_ROUTE")).as("exposure.route in " + dir).isEqualTo("engine");
-            assertThat(defaultOf(dir.resolve("simm.yaml"), "DRISHTI_SIMM_ROUTE")).as("simm.route in " + dir).isEqualTo("engine");
         }
     }
 }

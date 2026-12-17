@@ -25,9 +25,9 @@ menus:                                   # by id, per menu: the order this lens 
   top: [views, markets, blotter, positions, risk, counterparties, help]
   markets: [crv, repo, fix, irv, cpv, fxv, fx-spot, fxf, cds, bnd, eq, eqx, cmd, cmdc]   # the one Markets menu: rates, vols, FX, credit, equities and commodities
   views: [terminal, search, functions, data, reports, workspaces, monitors, alerts]
-  # the Risk menu's items by id: the book's risk, then the VaR, exposure, FRTB-SA and SIMM engines' pages (switches and status: Admin -> Engines)
+  # the Risk menu's items by id: the book's risk, then the VaR, exposure and FRTB-SA engines' pages (switches and status: Admin -> Engines)
   risk: [my-var, vlim, tval, pnlv, dpnl, pnl, sens, var-explorer, var-explain, play-var, smat, var-reports, backtesting, stress-window, var-results,
-         exp-explorer, exp-cpty, exp-nset, frsa, play-frtb, simm, play-simm]
+         exp-explorer, exp-cpty, exp-nset, frsa, play-frtb]
   help: [help-centre, knowledge, install, about]
   footer: [help, about, release-notes]
   placeholder: "TRD 1000001, BOOK BOOK-RATES-1, VAR BOOK BOOK-RATES-1, EXP CPTY:CP-ALDERSHOT, CTRD CP-ALDERSHOT …  then <GO>"

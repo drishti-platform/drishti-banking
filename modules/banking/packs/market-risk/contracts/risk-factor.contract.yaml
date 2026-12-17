@@ -22,8 +22,7 @@ class: fundamental
 status: active
 title: 'Risk factor dictionary'
 description: 'Every risk factor the bank''s sensitivities use, named by the factor naming standard, with its parts (class, qualifier,
-  curve, underlying, tenor), its FRTB standardised mapping (risk class and bucket, Basel MAR21), its ISDA SIMM mapping (risk class,
-  bucket and labels), its liquidity horizon (MAR33.12) and the names the source systems give it. A sensitivity whose factor is not
+  curve, underlying, tenor), its FRTB standardised mapping (risk class and bucket, Basel MAR21), its liquidity horizon (MAR33.12) and the names the source systems give it. A sensitivity whose factor is not
   here, or whose source name maps to no factor, is refused. Read by the server''s FRTB-SA engine with the sensitivities
   (modules/banking/guides/FRTB_SA_GUIDE.md).'
 source: The bank's risk-factor master (often kept in the market_data system or the FRTB engine)
@@ -124,8 +123,8 @@ fields:
   example: USD
 - name: SIMM_RISK_CLASS
   type: text
-  presence: required
-  description: 'The ISDA SIMM risk class: InterestRate, CreditQ, CreditNonQ, Equity, Commodity or FX.'
+  presence: optional
+  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
   example: InterestRate
   enum:
   - InterestRate
@@ -136,19 +135,18 @@ fields:
   - FX
 - name: SIMM_BUCKET
   type: text
-  presence: required
-  description: 'The SIMM bucket (the currency''s volatility group for interest rates, the sector and quality for credit and equity,
-    the commodity group); Residual when none applies.'
+  presence: optional
+  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
   example: '1'
 - name: SIMM_LABEL1
   type: text
   presence: optional
-  description: 'SIMM''s Label1: the tenor (2w … 30y) of a rate or credit factor, the expiry of a volatility; Inf for inflation.'
+  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
   example: 10y
 - name: SIMM_LABEL2
   type: text
   presence: optional
-  description: 'SIMM''s Label2: the sub-curve of a rate (OIS, Libor3m, Prime) or the credit instrument (BOND, CDS).'
+  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
   example: OIS
 - name: SECTOR
   type: text
@@ -166,8 +164,7 @@ fields:
 - name: SENIORITY
   type: text
   presence: optional
-  description: The seniority of a credit factor's curve (SIMM credit qualifiers and the CRIF are per issuer and seniority; the DRC nets by
-    seniority, MAR22.19). SENIOR in the demo.
+  description: The seniority of a credit factor's curve (the DRC nets by seniority, MAR22.19). SENIOR in the demo.
   example: SENIOR
   enum:
   - COVERED
@@ -250,8 +247,6 @@ validation:
   - RISK_CLASS
   - QUALIFIER
   - FRTB_BUCKET
-  - SIMM_RISK_CLASS
-  - SIMM_BUCKET
   - LIQUIDITY_HORIZON
   - SOURCE_NAMES
   - VALID_FROM
@@ -330,8 +325,7 @@ notes:
 - 'JSON Lines, one row per line (UTF-8, gzip). Example line: {"RISK_FACTOR":"IR/CURVE/USD/SOFR/10Y","FACTOR_TYPE":"CURVE","RISK_CLASS":"GIRR","QUALIFIER":"USD","CURVE":"SOFR","TENOR":"10Y","FRTB_BUCKET":"USD","SIMM_RISK_CLASS":"InterestRate","SIMM_BUCKET":"1","SIMM_LABEL1":"10y","SIMM_LABEL2":"OIS","LIQUIDITY_HORIZON":10,"MARKET_DATA_REF":"CRV-USD-SOFR#10Y","SOURCE_NAMES":["MX:IR:CURVE-USD-SOFR-10Y","IR.CURVE.USD.SOFR.10Y","10Y_SOFR_USD_CURVE_IR"],"VALID_FROM":"2026-01-02","BUSINESS_DATE":"2026-09-30","SOURCE":"demo-factor-master"}'
 - 'LIQUIDITY_HORIZON of a volatility factor is the vega liquidity horizon of MAR21.92 (GIRR 60, CSR 120, equity large-cap and index 20,
   small-cap and other 60, commodity 120, FX 40); of the other factors the IMA horizon of MAR33.12.'
-- 'Decided (2026-11-01, decision 5): a credit index is one SIMM qualifier now (Residual in the demo); look-through to the constituents later.'
-- 'The bucket here is the default; the bucket grids of the configuration (FRTB, SIMM and the bank''s own limit grids) decide, and a
+- 'The bucket here is the default; the bucket grids of the configuration (FRTB and the bank''s own limit grids) decide, and a
   factor falls in exactly one bucket of each grid (checked at start, overlaps refused).'
 review:
 - 'Whether the bank keeps the mapping from its system names in this table (SOURCE_NAMES) or in a separate mapping file per source.'

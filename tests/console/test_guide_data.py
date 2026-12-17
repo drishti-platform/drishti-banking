@@ -66,7 +66,7 @@ def test_every_guide_data_section_is_current_and_in_its_contract():
     tool = _tool()
     assert tool.run(check=True) == 0, "stale or invalid: run python3 tools/docs/guide_data.py (the errors are on stderr)"
     ids = {g["id"] for g in tool.load()}
-    # the framework's spec lists the framework guides only; the banking guides' data sections (var, exposure, frtb-sa, simm) have no spec since the split
+    # the framework's spec lists the framework guides only; the banking guides' data sections (var, exposure, frtb-sa) have no spec since the split
     assert {"funds", "groupings", "pivot"} <= ids
 
 

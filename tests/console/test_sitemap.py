@@ -33,7 +33,7 @@ import server_answers
 
 SPEC = menus.spec_of(CONSOLE, server_answers.installed())   # the kernel's pages (config/sitemap.yaml) with the modules' menus from the server's installation answer
 HELP = yaml.safe_load((CONSOLE / "config" / "help.yaml").read_text(encoding="utf-8"))
-BANKING_WORDS = {"VAR", "EXP", "FRSA", "SIMM", "SMAT", "MCUBE", "SWIN", "VRES", "VOFF", "VLIM", "TVAL", "PNLV", "DPNL", "PNL",
+BANKING_WORDS = {"VAR", "EXP", "FRSA", "SMAT", "MCUBE", "SWIN", "VRES", "VOFF", "VLIM", "TVAL", "PNLV", "DPNL", "PNL",
                  "SENS", "CPTY", "NSET", "LIM", "XWIF", "CCUBE", "TRD", "CTRD", "PTRD", "LTRD", "BOOK", "DESK", "TRDR", "POS"}
 
 

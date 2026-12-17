@@ -96,7 +96,7 @@ mnemonics:
     label: Position sensitivities (delta, vega, curvature by risk factor)
   RFAC:
     kind: risk-factor
-    label: 'Risk factor (the factor dictionary: FRTB and SIMM mapping, source names)'
+    label: 'Risk factor (the factor dictionary: FRTB mapping, source names)'
   VRES:
     kind: var-result
     label: VaR of a scope (computed)

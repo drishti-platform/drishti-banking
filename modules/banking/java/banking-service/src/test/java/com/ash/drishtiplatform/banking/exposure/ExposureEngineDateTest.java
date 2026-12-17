@@ -90,7 +90,7 @@ class ExposureEngineDateTest {
         assertThatThrownBy(() -> path.dateOf(LocalDate.of(2026, 11, 30))).hasMessageContaining("no exposure paths in any connector");
     }
 
-    /** RiskOffTest (the SimmRouteShapeTest rule): without the engine its absence is named first, before the lake's dates are looked at. */
+    /** RiskOffTest: without the engine its absence is named first, before the lake's dates are looked at. */
     @Test
     void theEnginesAbsenceIsNamedBeforeTheDate() {
         ExposureService es = mock(ExposureService.class);

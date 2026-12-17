@@ -19,4 +19,4 @@ plugin: postgres
 description: collateral-store read from a PostgreSQL lake (the counterparty-risk pack's collateral domain; Delta stays the default)
 settings:
   lake: bank-postgres
-  lake-tables: collateral.collateral-balance,collateral.margin-call,collateral.simm
+  lake-tables: collateral.collateral-balance,collateral.margin-call

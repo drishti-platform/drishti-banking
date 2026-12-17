@@ -31,7 +31,6 @@ reaches the framework's Help at run time, through the module, and shows only whe
 | [REGULATORY_VAR_REPORTING.md](../modules/banking/guides/REGULATORY_VAR_REPORTING.md) | regulatory reporting of VaR to cell level |
 | [EXPOSURE_GUIDE.md](../modules/banking/guides/EXPOSURE_GUIDE.md) | counterparty exposure, netting sets, collateral, the pre-deal check |
 | [FRTB_SA_GUIDE.md](../modules/banking/guides/FRTB_SA_GUIDE.md) | the FRTB standardised approach |
-| [SIMM_GUIDE.md](../modules/banking/guides/SIMM_GUIDE.md) | initial margin, SIMM |
 | [CORRELATION_AND_BETA_GUIDE.md](../modules/banking/guides/CORRELATION_AND_BETA_GUIDE.md) | correlations (`CORRC`) and equity beta (`EQB`) computed from price history |
 | [BRING_YOUR_EXTRACT.md](../modules/banking/guides/BRING_YOUR_EXTRACT.md) | from a CSV extract to the JSON Lines kinds: the target, the mapping table |
 
@@ -46,7 +45,7 @@ reaches the framework's Help at run time, through the module, and shows only whe
 
 | Document | What it is |
 |---|---|
-| [FRTB.md](../modules/banking/docs/contracts/FRTB.md), [SIMM.md](../modules/banking/docs/contracts/SIMM.md) | the data contracts of the two capital measures |
+| [FRTB.md](../modules/banking/docs/contracts/FRTB.md) | the data contract of the FRTB standardised approach |
 | [risk.md](../modules/banking/docs/knowledge/risk.md) | the risk knowledge pages the assistant reads |
 | [23-the-risk-lake-on-iceberg.md](tutorials/23-the-risk-lake-on-iceberg.md) | tutorial: the risk lake on Iceberg |
 

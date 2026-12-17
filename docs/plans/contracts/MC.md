@@ -14,8 +14,8 @@ may change before the release, and each change will be recorded in [section 16](
 
 This is the contract of **margin calls**: Drishti keeps the **actual calls** and their events (a workflow the collateral system owns)
 and computes the **expected call** of each CSA from the netting set's MtM, the collateral balance and the CSA's terms, shown beside the
-actual call with the difference explained. Variation margin is computed here; initial margin comes from ISDA SIMM, whose contract is
-[SIMM.md](../../../modules/banking/docs/contracts/SIMM.md) (written beside this one).
+actual call with the difference explained. Variation margin is computed here; initial margin comes from an upstream IM figure (Drishti computes no
+initial margin).
 
 ## Contents
 
@@ -49,7 +49,7 @@ removed from it; it moves to the risk lake and its text values become enums (§3
 |---|---|
 | `margin-call` moved to the risk lake, enums, amounts signed by direction | PLANNED |
 | Expected VM call per CSA (credit support amount, delivery and return amounts, thresholds, MTA, IA, rounding) | PLANNED |
-| Expected IM call from SIMM ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)) with the IM threshold | PLANNED |
+| Expected IM call from an upstream IM figure with the IM threshold | PLANNED |
 | Actual against expected: match, difference, not called, unexpected, direction mismatch; dispute analysis | PLANNED |
 | Computed kind `margin-expected`, reactive connector `mc-engine` (Python) | PLANNED |
 
@@ -62,7 +62,7 @@ expect, which disputes are about valuation), for credit risk (under-collateralis
 amounts, less the counterparty's threshold when positive (or plus the bank's threshold when negative), floored at zero on each side. The
 difference between it and the **collateral balance** (COLL.md's contractual value, held − posted) is what must move: a **delivery amount**
 when the receiving side's collateral must rise, a **return amount** when it must fall. Nothing moves below the minimum transfer amount;
-amounts are rounded, deliveries up and returns down. IM: the SIMM requirement less the IM threshold, against the IM held.
+amounts are rounded, deliveries up and returns down. IM: the upstream IM requirement less the IM threshold, against the IM held.
 
 ## 3. Inputs from upstream engines
 
@@ -110,7 +110,7 @@ Load signal reloads the date (product owner, 2026-10-25); kept 7 years.
 | `csa` (NSET.md) | `THRESHOLD_US`, `THRESHOLD_THEM`, `MTA_US`, `MTA_THEM`, `INDEPENDENT_AMOUNT`, `ROUNDING`, `ROUNDING_METHOD`, `MARGIN_FREQUENCY_DAYS`, `IM_THRESHOLD`, `CSA_CURRENCY` |
 | `valuation` ([TVAL.md](TVAL.md)) | the netting set's MtM at the valuation date |
 | `coll-valuation` (COLL.md) | VM and IM balances (contractual values) at the valuation date, plus pending transfers |
-| `simm-margin` ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)) | `IM_COLLECT` and `IM_POST` per netting set |
+| `im-margin` (an upstream IM figure) | `IM_COLLECT` and `IM_POST` per netting set |
 | `fx-spot` | the CSA currency |
 
 ## 5. Conventions specific to margin calls
@@ -132,7 +132,7 @@ Load signal reloads the date (product owner, 2026-10-25); kept 7 years.
 | `valuation-lag-days` | `1` | §5 |
 | `tolerance-rel`, `tolerance-rounding-units` | `0.005`, `1` | §5 |
 | `combined-mta` | `false` | under the uncleared-margin rules VM and IM share one MTA (true: the MTA applies to VM + IM together) |
-| `im-source` | `simm` | `simm` ([SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)), `none` |
+| `im-source` | `upstream` | `upstream` (an upstream IM figure), `none` |
 
 ### 6.2 Expected VM call
 
@@ -156,7 +156,7 @@ Rounding to `ROUNDING` with `ROUNDING_METHOD` (`DELIVERY_UP_RETURN_DOWN` as abov
 ### 6.3 Expected IM call
 
 ```
-IM_REQUIRED_THEM = max(IM_COLLECT − IM_THRESHOLD, 0)        (simm-margin's IM_COLLECT, SIMM.md section 9)
+IM_REQUIRED_THEM = max(IM_COLLECT − IM_THRESHOLD, 0)        (im-margin's IM_COLLECT)
 IM_CALL          = IM_REQUIRED_THEM − IM_HELD                     + : we call;  − : we return IM
 IM_REQUIRED_US   = max(IM_POST − IM_THRESHOLD, 0);  expected IM the counterparty calls = IM_REQUIRED_US − IM_POSTED
 MTA: the CSA's, alone or combined with VM (combined-mta); rounding as VM
@@ -202,7 +202,7 @@ its CSAs → the day's calls.
 | `EXPECTED_IM_WE_CALL`, `EXPECTED_IM_THEY_CALL`, `ACTUAL_IM_WE_CALL`, `ACTUAL_IM_THEY_CALL` | amount | USD | |
 | `MATCHED`, `DIFFERENCES`, `NOT_CALLED`, `UNEXPECTED`, `DIRECTION_MISMATCH`, `DISPUTED` | integer | | counts |
 | `BY_CSA` | record list | | `CSA`, `NETTING_SETS`, `EXPOSURE`, `IA`, `BALANCE`, `THRESHOLD`, `MTA`, `CSA_AMOUNT`, `DELTA`, `DELIVERY`, `RETURN`, `EXPECTED`, `DIRECTION`, `IM_REQUIRED`, `IM_HELD`, `IM_EXPECTED`, `ACTUAL_CALLS` (ids), `ACTUAL`, `STATUS`, `DIFFERENCE`, `CAUSE` |
-| `PROVENANCE` | record | | NSET's (`INPUTS[]`: `KIND`, `DATA_VERSION`, `BATCH_ID`; `UNVALUED`, `UNMAPPED`, `STANDALONE`, `PARTIAL`, `HIDDEN`), plus the valuation date used (`VALUATION_DATE`) and the SIMM run (`SIMM_RUN`) |
+| `PROVENANCE` | record | | NSET's (`INPUTS[]`: `KIND`, `DATA_VERSION`, `BATCH_ID`; `UNVALUED`, `UNMAPPED`, `STANDALONE`, `PARTIAL`, `HIDDEN`), plus the valuation date used (`VALUATION_DATE`) and the IM run (`IM_RUN`) |
 
 The `margin-call` page (`MC <call id>`) shows its call with the `BY_CSA` row of its CSA.
 
@@ -230,7 +230,7 @@ and `EXPECTED_WE_CALL`, `EXPECTED_THEY_CALL`, `ACTUAL_WE_CALL`, `ACTUAL_THEY_CAL
 # config/connectors/mc-engine.yaml                              (planned)
 plugin: reactive
 mode: reactive
-description: Expected margin calls (VM from the CSA, IM from SIMM) beside the actual calls
+description: Expected margin calls (VM from the CSA, IM from an upstream figure) beside the actual calls
 kinds:
   margin-expected:
     compute: margin
@@ -242,7 +242,7 @@ reads:
   - { kind: csa, as: csas, all: true }
   - { kind: nset-figures, as: sets, id: "{id}" }          # E per netting set (NSET.md)
   - { kind: coll-valuation, as: collateral, id: "{id}" }  # balances (COLL.md)
-  - { kind: simm-margin, as: im, id: "{id}" }             # IM_COLLECT, IM_POST (SIMM.md)
+  - { kind: im-margin, as: im, id: "{id}" }               # IM_COLLECT, IM_POST (upstream)
 engine:
   type: python
   entry: drishti_ccr.margin:MarginEngine
@@ -326,7 +326,7 @@ held (contractual value).
 7,500) = 100,000 → **`MATCH`** (the counterparty rounded to the nearest 50,000). Case B with an actual *We call 300,000* → **`UNEXPECTED`**
 (below the MTA).
 
-**IM:** SIMM IM the counterparty must post 60,000,000, IM threshold 50,000,000 → required 10,000,000; IM held 8,200,000 → expected **we
+**IM:** the IM the counterparty must post 60,000,000, IM threshold 50,000,000 → required 10,000,000; IM held 8,200,000 → expected **we
 call 1,800,000** (rounded up: 1,800,000).
 
 ## 16. Open questions and the change table
@@ -365,11 +365,11 @@ the worked example's (thresholds 2,000,000, MTA 500,000, rounding 100,000). Each
 ```
 
 **margin-expected: the answer for `CSA:CSA-ALDERSHOT-NY`** with the first two calls (the computed kind's record; `GET /api/v1/margin/scope` answers the same fields in camelCase): VM expected 1,500,000
-against 1,450,000 actual, inside the 100,000 tolerance; IM expected 1,800,000 (SIMM IM 60,000,000 less the 50,000,000 IM threshold, less
+against 1,450,000 actual, inside the 100,000 tolerance; IM expected 1,800,000 (IM 60,000,000 less the 50,000,000 IM threshold, less
 8,200,000 held):
 
 ```json
-{"SCOPE":"CSA:CSA-ALDERSHOT-NY","CANONICAL":"CSA:CSA-ALDERSHOT-NY","SCOPE_KIND":"csa","LABEL":"Aldershot, New York CSA","BUSINESS_DATE":"2026-09-30","VALUATION_DATE":"2026-09-29","CSAS":1,"EXPECTED_WE_CALL":1500000.0,"EXPECTED_THEY_CALL":0.0,"ACTUAL_WE_CALL":1450000.0,"ACTUAL_THEY_CALL":0.0,"EXPECTED_IM_WE_CALL":1800000.0,"EXPECTED_IM_THEY_CALL":0.0,"ACTUAL_IM_WE_CALL":1800000.0,"ACTUAL_IM_THEY_CALL":0.0,"MATCHED":2,"DIFFERENCES":0,"NOT_CALLED":0,"UNEXPECTED":0,"DIRECTION_MISMATCH":0,"DISPUTED":0,"BY_CSA":[{"CSA":"CSA-ALDERSHOT-NY","NETTING_SETS":["NS-ALDERSHOT-NY"],"EXPOSURE":12430000.0,"IA":0.0,"BALANCE":9000000.0,"THRESHOLD":2000000.0,"MTA":500000.0,"CSA_AMOUNT":10430000.0,"DELTA":1430000.0,"DELIVERY":1500000.0,"RETURN":0.0,"EXPECTED":1500000.0,"DIRECTION":"WE_CALL","IM_REQUIRED":10000000.0,"IM_HELD":8200000.0,"IM_EXPECTED":1800000.0,"ACTUAL_CALLS":["MC-ALDERSHOT-NY-1","MC-ALDERSHOT-NY-2"],"ACTUAL":1450000.0,"STATUS":"MATCH","DIFFERENCE":-50000.0,"CAUSE":null}],"PROVENANCE":{"INPUTS":[{"KIND":"margin-call","DATA_VERSION":96,"BATCH_ID":"B-2026-09-30-01"},{"KIND":"csa","DATA_VERSION":41,"BATCH_ID":"B-2026-09-30-01"},{"KIND":"valuation","DATA_VERSION":233,"BATCH_ID":"B-2026-09-29-01"}],"UNVALUED":0,"UNMAPPED":0,"STANDALONE":0,"PARTIAL":0,"HIDDEN":0,"VALUATION_DATE":"2026-09-29","SIMM_RUN":"SIMM-2026-09-29-01"}}
+{"SCOPE":"CSA:CSA-ALDERSHOT-NY","CANONICAL":"CSA:CSA-ALDERSHOT-NY","SCOPE_KIND":"csa","LABEL":"Aldershot, New York CSA","BUSINESS_DATE":"2026-09-30","VALUATION_DATE":"2026-09-29","CSAS":1,"EXPECTED_WE_CALL":1500000.0,"EXPECTED_THEY_CALL":0.0,"ACTUAL_WE_CALL":1450000.0,"ACTUAL_THEY_CALL":0.0,"EXPECTED_IM_WE_CALL":1800000.0,"EXPECTED_IM_THEY_CALL":0.0,"ACTUAL_IM_WE_CALL":1800000.0,"ACTUAL_IM_THEY_CALL":0.0,"MATCHED":2,"DIFFERENCES":0,"NOT_CALLED":0,"UNEXPECTED":0,"DIRECTION_MISMATCH":0,"DISPUTED":0,"BY_CSA":[{"CSA":"CSA-ALDERSHOT-NY","NETTING_SETS":["NS-ALDERSHOT-NY"],"EXPOSURE":12430000.0,"IA":0.0,"BALANCE":9000000.0,"THRESHOLD":2000000.0,"MTA":500000.0,"CSA_AMOUNT":10430000.0,"DELTA":1430000.0,"DELIVERY":1500000.0,"RETURN":0.0,"EXPECTED":1500000.0,"DIRECTION":"WE_CALL","IM_REQUIRED":10000000.0,"IM_HELD":8200000.0,"IM_EXPECTED":1800000.0,"ACTUAL_CALLS":["MC-ALDERSHOT-NY-1","MC-ALDERSHOT-NY-2"],"ACTUAL":1450000.0,"STATUS":"MATCH","DIFFERENCE":-50000.0,"CAUSE":null}],"PROVENANCE":{"INPUTS":[{"KIND":"margin-call","DATA_VERSION":96,"BATCH_ID":"B-2026-09-30-01"},{"KIND":"csa","DATA_VERSION":41,"BATCH_ID":"B-2026-09-30-01"},{"KIND":"valuation","DATA_VERSION":233,"BATCH_ID":"B-2026-09-29-01"}],"UNVALUED":0,"UNMAPPED":0,"STANDALONE":0,"PARTIAL":0,"HIDDEN":0,"VALUATION_DATE":"2026-09-29","IM_RUN":"IM-2026-09-29-01"}}
 ```
 
 `THRESHOLD` and `MTA` in `BY_CSA` are the transferor's for the expected direction (the counterparty's here).

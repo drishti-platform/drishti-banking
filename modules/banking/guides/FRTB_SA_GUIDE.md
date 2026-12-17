@@ -80,7 +80,7 @@ YAML contracts are in `modules/banking/packs/market-risk/contracts/`. In short:
 | Kind (command) | What | Grain | Required |
 |---|---|---|---|
 | [`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
-| [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
+| [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB bucket, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
 | `default-risk` (DRCI) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
 | `residual-risk` (RRAI) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
 
@@ -279,8 +279,7 @@ then its text; `#` lines are comments), read by the playground frame's `Playgrou
 answers, why a bank must hold it, the tabs, signs and units, the regime and its parameters; 18 steps from the delivered sensitivity to the
 total and the contributions, each worked with the hand-built cases (cases 1 to 5 with the published table: GIRR delta 110,555.42, the
 index's own delta charge 150,000 and its curvature 30,000 give SBM 290,555.42 on the low scenario and a total of 566,732.73); and every
-term of every tab with its MAR paragraph. The SIMM playground's `playground/simm/template/explain.txt` does the same with the toy
-parameter set, so no licensed number appears.
+term of every tab with its MAR paragraph.
 
 ## 9. API, command line and settings
 
@@ -320,8 +319,6 @@ the hand-built cases' workbook (whose recalculation by LibreOffice equals the en
 | 7 | two GIRR buckets whose nets oppose more than their charges (curve, basis and inflation each WS ±100,000) | the alternative specification in the medium and high scenarios: K = S_capped = 100,000·√3.8, charge 194,935.89 (medium) |
 | 9 | two names in equity bucket 5 (ρ 25%, ρ² 6.25%): A CVR+ 40,000 / CVR− −10,000, B −25,000 / 30,000 | K+ 38,810.44 low, 38,405.73 medium, 37,996.71 high (ρ² scaled after squaring); the upward side, S_b 15,000 |
 | 10 | case 3's index sent with GAMMA −200 per (1%)², h = 15 | CVR± = −½ × (−200) × 225 = 22,500, an estimate, beside the revalued 30,000 |
-
-Cases 6 and 11 prove SIMM's aggregation with toy parameters (K 34,000 and SIMM_p 65,574.39; the per-issuer concentration K 786,129.76).
 
 ## 11. Refusals and error codes
 
@@ -377,7 +374,7 @@ defines.
 
 ### 13.3 `risk-factor`: the factor dictionary
 
-One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB and SIMM buckets,
+One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB bucket,
 seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own name to it.
 
 - **Data contract:** [`risk-factor`](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file [`risk-factor.contract.yaml`](../packs/market-risk/contracts/risk-factor.contract.yaml).
@@ -414,7 +411,7 @@ each position's `PRODUCT_TYPE` and its notional from the VaR book.
 Every answer carries a provenance record: the data versions of each input table, the batches, the parameter files and their SHA-256,
 refusals and proxies counted. A scope's netted sensitivities are a sparse sum, so in a cluster each owner sums its shards' positions per
 factor and the coordinator adds the partial sums in shard order before the formula runs once: the bank's SBM on a sharded date equals one
-server's, bit for bit. The same position sensitivities and factor dictionary feed SIMM ([SIMM_GUIDE.md](SIMM_GUIDE.md)), the MR cube's
+server's, bit for bit. The same position sensitivities and factor dictionary feed the MR cube's
 ladders and heat maps, sensitivity limits, sensitivity-based stress and P&L explain: a bank delivers one sensitivity batch, not one per
 consumer.
 
@@ -422,24 +419,22 @@ consumer.
 
 | # | Decision |
 |---|---|
-| 1 | **The screens:** the FRTB-SA capital screen is the capital stack with the three scenarios as a second tab; SIMM is the netting-set list with margin against the counterparty as a second tab; the factor dictionary is the searchable table with the load's quality as a second tab |
+| 1 | **The screens:** the FRTB-SA capital screen is the capital stack with the three scenarios as a second tab; the factor dictionary is the searchable table with the load's quality as a second tab |
 | 2 | **Curvature from gamma** is accepted from a source that cannot revalue, computed by the second-order expansion ([section 4.7](#47-curvature-from-gamma-the-expansion-and-its-limits)) and labelled an estimate on every screen and export |
 | 3 | **Rates vega convention:** lognormal volatility points by default; a source sending normal volatility in basis points declares it and is converted on load |
 | 4 | **The regime:** Basel MAR21 to MAR23 as the reference; another jurisdiction is a second copy of the parameter files |
-| 5 | **SIMM indices:** a credit index is one qualifier; look-through to the constituents is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) |
+| 5 | **Credit indices:** a credit index is one qualifier; look-through to the constituents is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) |
 | 6 | **FX curvature ÷ 1.5** (MAR21.98): on by default for FX options that do not reference the reporting currency; extending it to every FX instrument is a second setting, off, for a bank with the supervisor's approval |
 | 7 | A curvature **estimated from gamma is an analysis figure** until the supervisor accepts it for the filing (MAR21.17 and its FAQ); the playground shows it beside the revalued figure whenever both exist |
 | 8 | **The GIRR curvature shock** where the bank uses the √2 reduction: the undivided 1.7% until a regulator says otherwise; 1.7%/√2 is a switch |
 | 9 | FX ÷ 1.5 only where the rules allow it by default (as 6) |
 | 10 | **GIRR correlations:** MAR21.46's published table (rounded to 0.1%) by default, so the bank's figures match what its regulator expects; the exact formula is a switch |
-| 11 | **SIMM numbers** ship empty; the bank loads its licensed ISDA file, whose version is recorded on every figure and export |
 
 The screen options, three each, are self-contained mock-ups (dark by default, `#light` for the light theme):
 
 | Screen | A | B | C |
 |---|---|---|---|
 | FRTB-SA capital | [scenarios first](../../../docs/lenses/mockups/frtb-sa/A.html): the three scenarios side by side by risk class (the Scenarios tab) | [the capital stack](../../../docs/lenses/mockups/frtb-sa/B.html): the waterfall from delta to the total, the class × measure grid, the bucket drill (chosen) | [desk by class pivot](../../../docs/lenses/mockups/frtb-sa/C.html): the MR cube's pivot with the SBM measure |
-| SIMM | [netting-set list](../../../docs/lenses/mockups/simm/A.html) (chosen) | [one netting set](../../../docs/lenses/mockups/simm/B.html): the product-class tree and the concentration factors | [margin against the counterparty](../../../docs/lenses/mockups/simm/C.html) (the second tab) |
 | Factor dictionary | [the dictionary](../../../docs/lenses/mockups/risk-factors/A.html) (chosen) | [the load's quality](../../../docs/lenses/mockups/risk-factors/B.html): coverage by desk, refusals by reason, unmapped names (the second tab) | [the factor's page](../../../docs/lenses/mockups/risk-factors/C.html): its mapping, its exposure by desk, its move against VaR |
 
 The consistency check of sensitivities against VaR, the bank's own limit grids and the official FRTB-SA captures are listed in the under-construction list.
@@ -452,7 +447,7 @@ the `EXAMPLE` scope. Besides them:
 
 | Area | What the tests prove |
 |---|---|
-| Parameter files | every value present and in range; every bucket's correlations a valid matrix (symmetric, unit diagonal, positive semi-definite in each scenario); the paragraph references present; a missing SIMM parameter refuses the version |
+| Parameter files | every value present and in range; every bucket's correlations a valid matrix (symmetric, unit diagonal, positive semi-definite in each scenario); the paragraph references present |
 | Grids | every dictionary factor in exactly one bucket of each grid; a source name under two factors refuses the dictionary |
 | Loader | each refusal class of [section 11](#11-refusals-and-error-codes) with its code and count; a proxied record counted; an intraday record replacing a record whole |
 | Scopes | a desk's charge equals its positions' charge as a basket; the bank's equals the re-aggregated figure, not the sum of desks; contributions add up to the charge to the cent |
@@ -461,8 +456,7 @@ the `EXAMPLE` scope. Besides them:
 | Playground | every check cell passes after recalculation; the formula scanner finds no function outside the common set; a saved recipe replayed gives byte-equal figures; an override never reaches an official record |
 
 The method (sections 4 to 6, the hand-built cases and the parameter files) was checked paragraph by paragraph against the Basel
-Framework's MAR21, MAR22 and MAR23 (the version effective 1 January 2023, [bis.org](https://www.bis.org/basel_framework/chapter/MAR/21.htm))
-and ISDA's SIMM methodology 2.8+2512 ([isda.org](https://www.isda.org/2026/06/12/isda-publishes-isda-simm-methodology-version-2-8-2512/)),
+Framework's MAR21, MAR22 and MAR23 (the version effective 1 January 2023, [bis.org](https://www.bis.org/basel_framework/chapter/MAR/21.htm)),
 and every hand-built case was recomputed. The points that a reader most often gets wrong are stated where they apply: one CVR+ and one
 CVR− per factor with the side chosen per bucket and per scenario (MAR21.5); curvature across buckets floored at zero, never capped at ±K_b
 (MAR21.5(4)); curvature correlations squared first, then the scenario applied (MAR21.100, MAR21.101); the other-sector buckets summed in
@@ -730,7 +724,6 @@ drishti:
 
 - The [FRTB-SA guide](FRTB_SA_GUIDE.md): every formula, rule and setting.
 - The data contract: [FRTB.md](../docs/contracts/FRTB.md).
-- [The SIMM tutorial](SIMM_GUIDE.md): SIMM from the same sensitivities.
 
 ### If something goes wrong
 

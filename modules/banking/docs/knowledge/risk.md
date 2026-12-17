@@ -360,7 +360,6 @@ counterparty        CPTY CP-<name>            rating, sector, country of risk, L
                         │  COLLATERAL_BALANCE ─► collateral-balance COLL COLL-<name>-<legal entity>  held, posted, net
                         │  ◄─ margin-call MC MC-<name>-<legal entity>-<n>
                         │  CVA_RESULT ─► cva CVA-<name>-<legal entity>    SACCR ─► sa-ccr SACCR-<name>-<legal entity>
-                        │  SIMM ─► simm SIMM-<name>                        (stored results from upstream engines)
                         │  TRADE_IDS ─► trade TRD <id>
                         ▼
 simulation-run   XRUN XR-<date>-<nn>        paths, grid of dates, look-back (MPOR)
@@ -375,7 +374,7 @@ any scope text  (BANK, LE:LE-LDN, GROUP:GRP-ALDERSHOT, CPTY:CP-ALDERSHOT, NSET:N
 
 The links are the contract link columns of `modules/banking/packs/counterparty-risk/contracts/` and `modules/reference_data/packs/core/contracts/`:
 `netting-set.COUNTERPARTY → counterparty`, `AGREEMENT → agreement`, `CSA → csa`, `CREDIT_LIMIT → credit-limit`,
-`CVA_RESULT → cva`, `SACCR → sa-ccr`, `SIMM → simm`, `COLLATERAL_BALANCE → collateral-balance`, `LEGAL_ENTITY → legal-entity`,
+`CVA_RESULT → cva`, `SACCR → sa-ccr`, `COLLATERAL_BALANCE → collateral-balance`, `LEGAL_ENTITY → legal-entity`,
 `TRADE_IDS → trade`; `counterparty.NETTING_SETS → netting-set`, `GROUP → counterparty-group`, `CREDIT_LIMIT → credit-limit`,
 `CREDIT_CURVE → credit-curve`, `LEGAL_ENTITY → legal-entity`, `ECONOMY → economy`; `csa.AGREEMENT → agreement`,
 `NETTING_SETS → netting-set`; `exposure-path.RUN_ID → simulation-run`, `TRADE_ID → trade`, `NETTING_SET → netting-set`.
@@ -486,8 +485,8 @@ without it. Collateral the bank *holds* always lowers exposure.
 have a large PFE in a month.
 
 **Stored or computed?** Drishti stores no exposure profile per netting set made elsewhere. `EXP` is
-computed from the trades' paths when asked, for any scope. **CVA, SA-CCR and SIMM** are still **stored** results from upstream
-engines: Drishti shows them (`CVA`, `SACCR`, `SIMM`) but does not compute them. Wrong-way risk is designed in the contracts and not
+computed from the trades' paths when asked, for any scope. **CVA and SA-CCR** are still **stored** results from upstream
+engines: Drishti shows them (`CVA`, `SACCR`) but does not compute them. Wrong-way risk is designed in the contracts and not
 computed yet.
 
 **EAD is informational.** Drishti shows alpha (1.4) × EEPE as EAD under the internal model method. It is not a regulatory capital
@@ -667,7 +666,7 @@ booked the trade. See Entities and ownership.
 | <a id="term-mta"></a>**MTA** (minimum transfer amount) | The smallest collateral movement either side may call; smaller changes wait. | `CSA CSA-ALDERSHOT-FRA <GO>` |
 | <a id="term-independent-amount"></a>**Independent amount** | Collateral posted up front whatever the exposure, a cushion on top of variation margin. | `CSA CSA-ALDERSHOT-FRA <GO>` |
 | <a id="term-variation-margin"></a>**Variation margin** | Collateral that follows today's value of the trades, called as it changes (daily under most CSAs). | `MC MC-ALDERSHOT-FRA-1 <GO>` |
-| <a id="term-initial-margin"></a>**Initial margin** | Collateral held against how much the value could move before a defaulted counterparty is closed out. Usually segregated; the bank keeps what it receives on every path. | `SIMM SIMM-ALDERSHOT <GO>` |
+| <a id="term-initial-margin"></a>**Initial margin** | Collateral held against how much the value could move before a defaulted counterparty is closed out. Usually segregated; the bank keeps what it receives on every path. | `CSA CSA-ALDERSHOT-FRA <GO>` |
 | <a id="term-mpor"></a>**MPOR** (margin period of risk) | The time between the last collateral received and closing out a defaulted counterparty (10 business days in the demo). Exposure is measured over it. | `CSA CSA-ALDERSHOT-FRA <GO>` |
 | <a id="term-collateral-balance"></a>**Collateral balance** | The collateral held from, and posted to, a counterparty under a CSA for one netting set, after haircuts. Net = held minus posted. | `COLL COLL-ALDERSHOT-LDN <GO>` |
 | <a id="term-margin-call"></a>**Margin call** | A demand for collateral under a CSA, its amount, who calls whom, its status and any disputed part. | `MC MC-ALDERSHOT-FRA-1 <GO>` |
@@ -692,7 +691,6 @@ booked the trade. See Entities and ownership.
 | <a id="term-cva"></a>**CVA** (credit valuation adjustment) | The market price of the counterparty's possible default, taken off the trades' value: roughly loss given default times EE weighted by default probability. Stored from an upstream XVA engine; Drishti does not compute it yet. | `CVA CVA-ALDERSHOT-FRA <GO>` |
 | <a id="term-dva"></a>**DVA** (debit valuation adjustment) | CVA's mirror: the value of the bank's own possible default. FVA prices funding and KVA the cost of capital. All stored on the CVA record; not computed by Drishti. | `CVA CVA-ALDERSHOT-FRA <GO>` |
 | <a id="term-sa-ccr"></a>**SA-CCR** (standardised approach for counterparty credit risk) | Basel's formula for EAD without a model: 1.4 times (replacement cost plus multiplier times add-ons by asset class). Stored from an upstream engine; Drishti does not compute it. | `SACCR SACCR-ALDERSHOT-FRA <GO>` |
-| <a id="term-simm"></a>**SIMM** (ISDA Standard Initial Margin Model) | The industry model for initial margin on uncleared derivatives, from sensitivities by risk class. Stored, with IM posted and received. | `SIMM SIMM-ALDERSHOT <GO>` |
 | <a id="term-ccp"></a>**CCP** (central counterparty) | A clearing house that steps between the two sides of a cleared trade, with its own margin model and default fund. | `CCP CCP-CME <GO>` |
 | <a id="term-wrong-way-risk"></a>**Wrong-way risk** | When exposure to a counterparty rises as its credit worsens (it sold you protection on itself, or on its own country). Designed in the contracts; not computed by Drishti yet. |  |
 | <a id="term-trade"></a>**Trade** | One deal as the booking system holds it: who, what, how much, when, in which book and legal entity, with its legs and cash-flow events. | `TRD 1000001 <GO>` |
@@ -727,7 +725,7 @@ booked the trade. See Entities and ownership.
 - Tutorial 1, Part E: an entity over time (`TRD 1000015 30 <GO>`).
 - Groupings and analytics guide.
 - The stored results' contracts: NSET, CVA, SA-CCR,
-  SIMM, collateral, margin calls, limits,
+  collateral, margin calls, limits,
   groups, wrong-way risk; the trading groupings contract
   (CTRD, LTRD, PTRD, ITRD) and trade valuations.
 - Data: entities and ownership (who the counterparties and the bank's legal entities
