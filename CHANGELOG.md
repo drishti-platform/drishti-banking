@@ -5,7 +5,7 @@
 
 # Changelog
 
-## Unreleased
+## 1.4.0 (2026-12-17; for Drishti framework i11.3 (`v2.9.11.i_11.3`) or later; Drishti Risk 0.4.0, Rūpaka 0.11.0)
 
 - **ISDA SIMM is removed (owner 2026-12-17).** The `simm` engine, its API (`/api/v1/risk/simm`), the SIMM and PLAY SIMM pages, menus, command words and Help, the `simm` and `simm-parameters` kinds of the counterparty-risk pack (contracts, Sutra, samples, test data), the netting set's `SIMM` link, the CCR engine's SIMM inputs and prepare asks, the SIMM guide, contract, CLI and tests are gone; the risk-factor dictionary keeps its `SIMM_*` mapping columns.
 

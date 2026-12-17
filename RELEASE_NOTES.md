@@ -3,6 +3,14 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Drishti Banking 1.4.0: release notes
+
+Release date: 2026-12-17. ISDA SIMM is removed from the platform (owner decision). Pairs: Banking 1.4.0 needs **Drishti Risk 0.4.0** (`v0.4.0`, pinned in `pom.xml`) and **Drishti framework i11.3 (`v2.9.11.i_11.3`) or later**, because the demo lake and the pack drop the SIMM contracts together. Rūpaka 0.11.0 and Elements 4.1.0 are unchanged.
+
+**Removed.** The `simm` engine (`DRISHTI_SIMM_ENABLED`), the routes `/simm`, `/play/simm`, `/api/v1/risk/simm*` and `/api/v1/simm`, the words SIMM, SIMMP and PLAY SIMM, their menu items, Help pages and the SIMM guide, the settings `drishti.module.banking.simm.*`, the kinds `simm` and `simm-parameters` of the counterparty-risk pack and the lake tables `collateral.simm*`, the netting-set field `SIMM`. The engine count is 5 and the Risk menu column "Capital and margin" is "Capital". Help slugs are renumbered (`module-banking-6` is the correlations guide). Exposure, pre-deal, what-if, VaR, ES and FRTB-SA are unchanged; the acceptance figures (VaR 167,372,692 and ES 210,131,972) are unchanged.
+
+**Retired, kept for compatibility, removed in i12.** The market-risk columns `SIMM_RISK_CLASS`, `SIMM_BUCKET`, `SIMM_LABEL1` and `SIMM_LABEL2` (now optional: accepted, ignored), the API field `simmBucket` of `/api/v1/risk/risk-factors` (always null), and the error codes DRS-5331, DRS-5333 and DRS-5336 (no longer raised; no Drishti API release in this patch). Existing lake folders `collateral/simm*` stay where they are (a lake is never deleted); nothing reads them.
+
 # Drishti Banking 1.3.1: release notes
 
 Release date: 2026-12-16. A patch of 1.3.0 (framework i11, Drishti Risk 0.3.0, Rūpaka 0.11.0); no figure changes, no upgrade steps beyond rebuilding and installing the module.
