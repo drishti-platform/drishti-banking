@@ -5,6 +5,10 @@
 
 # Changelog
 
+## Unreleased (i12 hybrid memory)
+
+- **VaR hot files live in the node's hot memory (H8).** `VarTier` keeps the `DRSHVAR1` file (`VarHotFile`) as the builder of the hot target `var` of module `banking` (`<hot.dir>/banking/var/<date>[/<variant>]/DRSHVAR1-<digest>.hot`); a currency or shard book is a variant of its date (`eur`, `shard-3`, `eur-shard-3`). Window, tiers, disk cap, clean-up and delete are the hot memory's: `disk-dates`, `close-grace-seconds` and "0 = half the disk" are gone, `drishti.var.tier.dir`, `max-disk-gb` and `keep-on-shutdown` are read as aliases and logged once. Currency retention stays Banking policy, run as `HotMemory.delete` with the variant. VaR numbers are unchanged.
+
 ## 1.4.0 (2026-12-17; for Drishti framework i11.3 (`v2.9.11.i_11.3`) or later; Drishti Risk 0.4.0, Rūpaka 0.11.0)
 
 - **ISDA SIMM is removed (owner 2026-12-17).** The `simm` engine, its API (`/api/v1/risk/simm`), the SIMM and PLAY SIMM pages, menus, command words and Help, the `simm` and `simm-parameters` kinds of the counterparty-risk pack (contracts, Sutra, samples, test data), the netting set's `SIMM` link, the CCR engine's SIMM inputs and prepare asks, the SIMM guide, contract, CLI and tests are gone; the risk-factor dictionary keeps its `SIMM_*` mapping columns.

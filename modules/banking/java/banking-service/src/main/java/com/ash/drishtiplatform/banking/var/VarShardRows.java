@@ -491,7 +491,7 @@ final class VarShardRows {
                         why.add(node + ": HTTP " + res.statusCode() + " " + PeerHttp.brief(new String(in.readNBytes(2000), java.nio.charset.StandardCharsets.UTF_8)));
                         continue;
                     }
-                    Path dir = Files.createDirectories(shards.loader().tier().folder(date, ccy, index));
+                    Path dir = shards.loader().tier().scratchDir();
                     tmp = com.ash.drishtiplatform.framework.common.TempFiles.createFile(dir, "skeleton-", ".part");
                     Files.copy(in, tmp, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
                 }

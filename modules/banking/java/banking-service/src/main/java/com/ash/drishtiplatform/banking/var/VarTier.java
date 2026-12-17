@@ -15,64 +15,108 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
-import com.ash.drishtiplatform.tools.codec.Hashes;
-import com.ash.drishtiplatform.framework.common.TempFiles;
+import com.ash.drishtiplatform.api.error.DrishtiException;
+import com.ash.drishtiplatform.api.error.ErrorCode;
+import com.ash.drishtiplatform.api.hot.HotBuilder;
+import com.ash.drishtiplatform.api.hot.HotInputs;
+import com.ash.drishtiplatform.api.hot.HotMapper;
+import com.ash.drishtiplatform.api.hot.HotStamping;
+import com.ash.drishtiplatform.api.hot.HotView;
+import java.nio.file.StandardCopyOption;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Function;
+import com.ash.drishtiplatform.api.hot.HotLease;
+import com.ash.drishtiplatform.api.hot.HotSpec;
+import com.ash.drishtiplatform.api.hot.Tier;
+import com.ash.drishtiplatform.api.kernel.hot.HotFilter;
+import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
+import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.banking.compute.var.VarHotFile;
+import com.ash.drishtiplatform.framework.common.TempFiles;
+import com.ash.drishtiplatform.tools.codec.Hashes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.Deque;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
+import java.util.OptionalInt;
+import java.util.Set;
+import java.util.TreeMap;
+import java.util.concurrent.CompletionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The tiered memory's files (VAR_GUIDE.md section 26): one hot file per loaded business date under {@code <data folder>/var/hot/<date>/},
- * named by the digest of the inputs it was built from ({@code inputs-<16 hex>.vhot}). A date is <em>open</em> (mapped, its aggregates
- * and columns on the heap) while it is among the hot dates; evicted, it is unmapped after a grace for the requests still reading it, and
- * its file stays on disk, so the date opens again by mapping, without the lake (a history date opened lazily). At most
- * {@code disk-dates} files are kept (the least recently used beyond are deleted); a file built from inputs that have since changed is
- * deleted once no request uses it. At shutdown every date is unmapped and, unless {@code keep-on-shutdown}, the files deleted; at start
- * the files a stopped server left are deleted too (or, kept, reused when their digest still matches). No hidden files: visible names
- * only, everything under the data folder; the load's spill and the file being written are temporary files of this folder
- * ({@link TempFiles}).
+ * The VaR engine's side of the node's hot memory (i12 H8, VAR_GUIDE.md section 26): one hot file per loaded business date, and per currency
+ * and shard book as a variant of the date, are the entries of the target {@code var} of the module {@code banking}; the
+ * {@link Hot} builds and opens the {@code DRSHVAR1} file, the hot memory owns its folder, window, tiers, clean-up, disk cap and
+ * delete. What stays here is the engine's: the plan of a build (the digest of its inputs, {@link #digest}), the refusal of a build that cannot
+ * fit ({@code DRS-5218} before it, {@code DRS-5204} while its rows stream in), the pins of the pinned dates, the currency retention and the
+ * hand-over of an evicted book to the requests still reading it (a lease released after {@link #HANDOVER_SECONDS}).
  */
 final class VarTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(VarTier.class);
     static final String PREFIX = "inputs-";
+    /** The target and the module of the VaR hot files. */
+    static final String TARGET = "var";
+    static final String MODULE = "banking";
+    /** How long an evicted book's lease is kept for the requests that were reading it (the hot memory unmaps once the last lease is released). */
+    static final long HANDOVER_SECONDS = 60;
 
     private final VarProperties.Tier settings;
     private final Path root;
+    private final HotMemory hot;
+    private final Hot builder = new Hot(this);
     private final ReentrantLock lock = new ReentrantLock();
-    /** Open dates' books by their file (one request may open the file another evicted: each book is closed on its own). */
-    private final Map<Path, List<VarBook>> open = new LinkedHashMap<>();
-    /** When each file was last used (milliseconds), for the disk tier's least-recently-used eviction. */
-    private final Map<Path, Long> used = new LinkedHashMap<>();
+    /** The leases the open books hold (a book may be leased more than once: each lease is released on its own). */
+    private final Map<VarBook, Deque<Held>> held = new IdentityHashMap<>();
     private final java.util.concurrent.atomic.AtomicLong built = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
     private final ScheduledExecutorService later;
+    private final ThreadLocal<Path> scratch = new ThreadLocal<>();
+    private final List<String> tables;
 
-    VarTier(VarProperties.Tier settings, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+    private record Held(HotLease lease, LocalDate date, String variant, String digest) {
+    }
+
+    /** What a request got: the book, and whether this very call built it (else it was found, or built by another request). */
+    record Acquired(VarBook book, boolean built) {
+    }
+
+    /**
+     * @param hot  the node's hot memory
+     * @param root the hot folder of the node ({@code drishti.hot.dir}): the scratch of a build is made in its {@code building} folder
+     * @param tables the symbolic tables the files are built from
+     */
+    VarTier(VarProperties.Tier settings, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors, HotMemory hot, Path root,
+            List<String> tables) {
         this.settings = settings;
         this.later = executors.scheduler("var-tier");
-        this.root = Path.of(settings.dir()).toAbsolutePath().normalize();
+        this.hot = hot;
+        this.root = root.toAbsolutePath().normalize();
+        this.tables = List.copyOf(tables);
     }
 
     /** The disk budget the tier registers with and reserves from (2.9.7); none in tests that make the tier alone. */
     private volatile com.ash.drishtiplatform.framework.server.disk.DiskBudget budget;
 
-    /** Registers the hot files as the folder {@code var/hot} of the disk budget: capped, freed least recently used first. */
+    /** Registers the hot files as the folder {@code var/hot} of the disk budget (the hot memory frees them, by its own cap and floor). */
     VarTier budget(com.ash.drishtiplatform.framework.server.disk.DiskBudget b) {
         this.budget = b;
         if (b != null) {
@@ -86,7 +130,7 @@ final class VarTier implements AutoCloseable {
                 }
 
                 public long limitBytes() {
-                    return maxDiskBytes();
+                    return 0;
                 }
 
                 public long usedBytes() {
@@ -94,11 +138,11 @@ final class VarTier implements AutoCloseable {
                 }
 
                 public long free(long target) {
-                    return trimTo(target, null);
+                    return 0;
                 }
 
                 public String oldest() {
-                    return oldestFile();
+                    return "";
                 }
             });
         }
@@ -108,14 +152,8 @@ final class VarTier implements AutoCloseable {
     /** The folder's name in the disk budget. */
     static final String FOLDER = "var/hot";
 
-    /** The cap in bytes: {@code tier.max-disk-gb}, or half the disk when 0 (PO-4). */
-    long maxDiskBytes() {
-        return settings.maxDiskGb() > 0 ? (long) (settings.maxDiskGb() * (1L << 30))
-                : com.ash.drishtiplatform.framework.server.disk.DiskBudget.shareOfDisk(root, 0.5);
-    }
-
     /**
-     * Before a date (or a currency's or shard's book) is built: {@code bytes} reserved under the cap and the free-space guard; refused with
+     * Before a date (or a currency's or shard's book) is built: {@code bytes} reserved under the free-space guard; refused with
      * {@code DRS-5218} when even freeing every folder would leave the disk under the guard. No budget (a test): always fits.
      */
     void reserve(LocalDate date, long bytes, String what) {
@@ -129,17 +167,17 @@ final class VarTier implements AutoCloseable {
     static final long FIRST_BUILD_BYTES = 256L << 20;
 
     /**
-     * What a build will write, estimated before its rows are read: three times the largest hot file on disk (the float64 spill is twice
+     * What a build will write, estimated before its rows are read: three times the largest hot file of the target (the float64 spill is twice
      * the float32 file), at least {@link #FIRST_BUILD_BYTES} (no file yet: the disk is checked again every 64 MB while the rows stream in,
      * {@link #spillRoom}).
      */
     long estimate() {
-        lock.lock();
-        try {
-            return Math.max(FIRST_BUILD_BYTES, 3 * com.ash.drishtiplatform.framework.server.disk.HotFiles.largest(used.keySet()));
-        } finally {
-            lock.unlock();
-        }
+        return estimate(entries().stream().mapToLong(HotStatus.Entry::bytes).max().orElse(0));
+    }
+
+    /** {@link #estimate()} for a largest file of {@code largestBytes}. */
+    static long estimate(long largestBytes) {
+        return Math.max(FIRST_BUILD_BYTES, 3 * largestBytes);
     }
 
     /**
@@ -155,130 +193,88 @@ final class VarTier implements AutoCloseable {
         long need = written / 2 + (64L << 20);
         if (!b.fits(root, need)) {
             long free = b.usableBytes(root);
-            throw new com.ash.drishtiplatform.api.error.DrishtiException(com.ash.drishtiplatform.api.error.ErrorCode.VAR_CAPACITY, String.format(java.util.Locale.ROOT,
+            throw new DrishtiException(ErrorCode.VAR_CAPACITY, String.format(java.util.Locale.ROOT,
                     "the VaR hot file of %s needs about %.2f GB more, %.2f GB free in %s (guard %.2f GB, drishti.disk.min-free-percent and "
-                            + "min-free-gb): free disk there, lower drishti.var.tier.max-disk-gb for other files, or purge a date in Admin > Caches",
+                            + "min-free-gb): free disk there, lower drishti.hot.disk.max-gb for other files, or purge a date in Admin > Caches",
                     date, need / 1e9, free / 1e9, root, b.guardBytes(root) / 1e9));
         }
     }
 
-    /** The pinned dates (VAR_GUIDE.md section 26.8): their hot files (the date's own folder) are never trimmed. */
-    private volatile java.util.function.Supplier<java.util.Set<LocalDate>> pinned = java.util.Set::of;
+    /** The pinned dates (VAR_GUIDE.md section 26.8): their hot files are pinned in the hot memory (never cleaned up). */
+    private volatile Supplier<Set<LocalDate>> pinned = Set::of;
+    private final Set<LocalDate> pinsHeld = new java.util.TreeSet<>();
 
-    VarTier pinned(java.util.function.Supplier<java.util.Set<LocalDate>> dates) {
-        this.pinned = dates == null ? java.util.Set::of : dates;
+    VarTier pinned(Supplier<Set<LocalDate>> dates) {
+        this.pinned = dates == null ? Set::of : dates;
         return this;
     }
 
-    /** True when a hot file of the date (USD) is on disk, whatever its inputs. */
-    boolean hasFile(LocalDate date) {
-        Path dir = folder(date, VarDate.USD);
-        if (!Files.isDirectory(dir)) {
-            return false;
+    /** Pins the pinned dates and unpins the ones no rule names any more (the keeper's {@code pin()}); called before a date is leased. */
+    private void syncPins() {
+        Set<LocalDate> now;
+        try {
+            now = pinned.get();
+        } catch (RuntimeException e) {
+            return;                                                       // the lake not readable now: the pins stay as they are
         }
-        try (Stream<Path> s = Files.list(dir)) {
-            return s.anyMatch(p -> p.getFileName().toString().endsWith(VarHotFile.SUFFIX));
-        } catch (IOException e) {
-            return false;
-        }
-    }
-
-    /** The files no trim may delete: those open, and the pinned dates' (computed before the lock: the pins read the lake's dates). */
-    private java.util.Set<Path> kept(java.util.Set<LocalDate> pins) {
-        java.util.Set<Path> k = new java.util.HashSet<>(open.keySet());
-        if (!pins.isEmpty()) {
-            for (Path p : used.keySet()) {
-                Path dir = p.getParent();
-                if (dir != null && pins.stream().anyMatch(d -> dir.getFileName().toString().equals(d.toString()))) {
-                    k.add(p);
+        synchronized (pinsHeld) {
+            for (LocalDate d : now) {
+                if (pinsHeld.add(d)) {
+                    hot.pin(TARGET, d, Tier.MAPPED);
+                }
+            }
+            for (LocalDate d : new ArrayList<>(pinsHeld)) {
+                if (!now.contains(d)) {
+                    pinsHeld.remove(d);
+                    hot.unpin(TARGET, d);
                 }
             }
         }
-        return k;
     }
 
-    private java.util.Set<LocalDate> pinsNow() {
-        try {
-            return pinned.get();
-        } catch (RuntimeException e) {
-            return java.util.Set.of();                                   // the lake not readable now: nothing pinned this pass
-        }
+    private List<HotStatus.Entry> entries() {
+        return hot.status(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.empty())).entries();
     }
 
-    /** Every hot file's bytes (open or not). */
+    /** True when a hot file of the date's base book (USD) is on disk, whatever its inputs. */
+    boolean hasFile(LocalDate date) {
+        return entries().stream().anyMatch(e -> e.date().equals(date) && e.variant().isEmpty() && !"DELETED".equals(e.state()));
+    }
+
+    /** Every hot file's bytes of the target (open or not). */
     long diskBytes() {
-        lock.lock();
-        try {
-            return com.ash.drishtiplatform.framework.server.disk.HotFiles.bytes(used.keySet());
-        } finally {
-            lock.unlock();
-        }
+        return entries().stream().mapToLong(HotStatus.Entry::bytes).sum();
     }
 
-    private String oldestFile() {
-        lock.lock();
-        try {
-            return com.ash.drishtiplatform.framework.server.disk.HotFiles.oldest(used, root);
-        } finally {
-            lock.unlock();
-        }
-    }
-
-    /** Deletes the least recently used files nobody has open until the folder is at most {@code target} bytes; returns the bytes freed. */
-    long trimTo(long target, Path keep) {
-        List<Path> gone;
-        java.util.Set<LocalDate> pins = pinsNow();
-        lock.lock();
-        try {
-            gone = com.ash.drishtiplatform.framework.server.disk.HotFiles.beyond(used, kept(pins), target, keep);
-            gone.forEach(used::remove);
-        } finally {
-            lock.unlock();
-        }
-        long freed = com.ash.drishtiplatform.framework.server.disk.HotFiles.bytes(gone);
-        gone.forEach(this::delete);
-        if (!gone.isEmpty()) {
-            LOG.info("VaR hot files: {} least recently used files deleted ({} MB) to keep {} under its cap", gone.size(), freed >> 20, root);
-            removeEmptyFolders();
-        }
-        return freed;
-    }
-
-    /**
-     * Purges one business date's hot files (every currency and shard) that nobody has open (O2, Admin, Caches, "Purge a date"); an open
-     * one goes when its date is retired. Returns the files deleted.
-     */
+    /** Purges one business date's hot files (every currency and shard): leased ones are removed when released. Returns the files and marks. */
     int purgeDate(LocalDate date) {
-        List<Path> gone;
-        lock.lock();
-        try {
-            gone = com.ash.drishtiplatform.framework.server.disk.HotFiles.ofDate(used.keySet(), open.keySet(), date);
-            gone.forEach(used::remove);
-        } finally {
-            lock.unlock();
-        }
-        gone.forEach(this::delete);
-        removeEmptyFolders();
-        return gone.size();
+        var r = hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(date)));
+        return r.deleted() + r.marked();
     }
 
-    /**
-     * Purges a date's files now (those nobody has open) and again once a date just retired is unmapped (its grace, plus a second): a purge
-     * from Admin, Caches retires the open date first, then deletes its files.
-     */
+    /** Purges a date's files (Admin, Caches, "Purge a date"): leased ones go once the readers release them. */
     void purgeDateLater(LocalDate date) {
         purgeDate(date);
-        later.schedule(() -> purgeDate(date), settings.closeGraceSeconds() + 1L, TimeUnit.SECONDS);
     }
 
     /** Per business date: its files, bytes, open or on disk, when last used, its digest (Admin, Caches, the drill-down). */
     List<Map<String, Object>> dates() {
-        lock.lock();
-        try {
-            return com.ash.drishtiplatform.framework.server.disk.HotFiles.dates(used, open.keySet(), PREFIX, VarHotFile.SUFFIX);
-        } finally {
-            lock.unlock();
+        Map<LocalDate, List<HotStatus.Entry>> by = new TreeMap<>(Comparator.reverseOrder());
+        for (HotStatus.Entry e : entries()) {
+            by.computeIfAbsent(e.date(), d -> new ArrayList<>()).add(e);
         }
+        List<Map<String, Object>> out = new ArrayList<>();
+        by.forEach((d, es) -> {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("date", d.toString());
+            m.put("state", es.stream().anyMatch(e -> e.leases() > 0) ? "open" : "disk");
+            m.put("files", es.size());
+            m.put("sizeBytes", es.stream().mapToLong(HotStatus.Entry::bytes).sum());
+            es.stream().filter(e -> e.variant().isEmpty() && e.stamp() != null).findFirst()
+                    .ifPresent(e -> m.put("digest", e.stamp().inputsDigest().substring(0, Math.min(16, e.stamp().inputsDigest().length()))));
+            out.add(m);
+        });
+        return out;
     }
 
     boolean mapped() {
@@ -293,31 +289,55 @@ final class VarTier implements AutoCloseable {
         return settings;
     }
 
-    /** At start: the temporary files a stopped server left are deleted, and its hot files unless they are kept. */
+    /** At start: the VaR target is declared to the hot memory; the files the old tier folder left are removed once. */
     VarTier start() {
-        if (!Files.isDirectory(root)) {
-            return this;
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), OptionalInt.empty(), false));
+        removeOldFolder();
+        return this;
+    }
+
+    /** The loader's plan of the base book of a date, for the builds the hot memory starts itself (warm-up, refresh). */
+    void defaults(java.util.function.Function<LocalDate, Hot.Plan> plans) {
+        builder.defaults(plans);
+    }
+
+    /**
+     * The old tier folder (the default {@code <data>/var/hot}): its files of the old layout are removed once (HM section 11.2); a folder a site
+     * set is logged and kept. The old key names and their replacements are read and logged once by the hot memory ({@code HotKeyAliases}).
+     */
+    private void removeOldFolder() {
+        Path old = Path.of(settings.dir()).toAbsolutePath().normalize();
+        if (old.equals(root) || !Files.isDirectory(old)) {
+            return;
         }
-        int removed = 0;
-        try (Stream<Path> s = Files.walk(root, 2)) {
+        if (!old.equals(Path.of(com.ash.drishtiplatform.api.pluginkit.DataDir.under("var/hot")).toAbsolutePath().normalize())) {
+            LOG.info("VaR hot files: the old folder {} (drishti.var.tier.dir) is no longer used; its files are kept, delete it when ready", old);
+            return;
+        }
+        int[] n = {0};
+        try (Stream<Path> s = Files.walk(old)) {
             for (Path p : s.filter(Files::isRegularFile).toList()) {
-                String n = p.getFileName().toString();
-                boolean temporary = n.endsWith(".part") || n.endsWith(".f64");
-                if (temporary || n.endsWith(VarHotFile.SUFFIX) && !settings.keepOnShutdown()) {
+                String f = p.getFileName().toString();
+                if (f.endsWith(VarHotFile.SUFFIX) || f.endsWith(".part") || f.endsWith(".f64")) {
                     Files.deleteIfExists(p);
-                    removed++;
-                } else if (n.endsWith(VarHotFile.SUFFIX)) {
-                    used.put(p, Files.getLastModifiedTime(p).toMillis());
+                    n[0]++;
+                }
+            }
+            try (Stream<Path> d = Files.walk(old)) {
+                for (Path p : d.filter(Files::isDirectory).sorted(Comparator.reverseOrder()).toList()) {
+                    try (Stream<Path> in = Files.list(p)) {
+                        if (in.findAny().isEmpty()) {
+                            Files.deleteIfExists(p);
+                        }
+                    }
                 }
             }
         } catch (IOException e) {
-            LOG.warn("VaR hot files: cannot tidy {}: {}", root, e.toString());
+            LOG.warn("VaR hot files: the old folder {} could not be tidied: {}", old, e.toString());
         }
-        removeEmptyFolders();
-        if (removed > 0) {
-            LOG.info("VaR hot files: removed {} files a stopped server left in {}", removed, root);
+        if (n[0] > 0) {
+            LOG.info("VaR hot files: {} files of the old folder {} removed (the files live in {} now)", n[0], old, root);
         }
-        return this;
     }
 
     /**
@@ -333,245 +353,183 @@ final class VarTier implements AutoCloseable {
         return Hashes.sha256Hex(key);
     }
 
-    Path folder(LocalDate date) {
-        return folder(date, VarDate.USD);
+    /** The variant of a date's file: {@code ""} for its USD book, a lower-case currency (or {@code stress}), and {@code shard-<i>} for a shard ({@code eur-shard-3}). */
+    static String variant(String currency, int shard) {
+        String c = VarDate.USD.equals(currency) ? "" : currency.toLowerCase(java.util.Locale.ROOT);
+        return shard < 0 ? c : c.isEmpty() ? "shard-" + shard : c + "-shard-" + shard;
     }
 
-    /**
-     * A date's folder: {@code <date>} for its USD book, {@code <date>-<CCY>} for a reporting currency's (VAR_GUIDE.md section 26: each its
-     * own folder, so the date's other currency is never taken for an older build of it).
-     */
-    Path folder(LocalDate date, String currency) {
-        return root.resolve(VarDate.USD.equals(currency) ? date.toString() : date + "-" + currency);
-    }
-
-    /**
-     * A shard's folder (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): {@code <date>-shard-<i>} (USD) or {@code <date>-<CCY>-shard-<i>}, each its own, so a shard's file
-     * is never taken for another's or the whole date's older build.
-     */
-    Path folder(LocalDate date, String currency, int shard) {
-        return root.resolve(folder(date, currency).getFileName() + "-shard-" + shard);
-    }
-
-    /** A shard's hot file built from exactly these inputs, if one is on disk and whole. */
-    Optional<Path> existing(LocalDate date, String currency, int shard, String digest) {
-        if (digest.isEmpty()) {
-            return Optional.empty();
-        }
-        Path f = folder(date, currency, shard).resolve(PREFIX + digest.substring(0, 16) + VarHotFile.SUFFIX);
-        VarHotFile.Header h = Files.isRegularFile(f) ? VarHotFile.header(f) : null;
-        return h != null && h.digest().equals(digest) && h.businessDate().equals(date) ? Optional.of(f) : Optional.empty();
-    }
-
-    /** Where a shard's book writes (its own folder). */
-    VarBook.HotTarget target(LocalDate date, String currency, int shard, String digest) {
-        reserve(date, estimate(), "the VaR shard book S" + shard + (VarDate.USD.equals(currency) ? "" : " in " + currency));
-        built.incrementAndGet();
-        Path dir = folder(date, currency, shard);
-        try {
-            Files.createDirectories(dir);
-            Path spill = TempFiles.createFile(dir, "spill-", ".f64");
-            Path part = TempFiles.createFile(dir, "build-", ".part");
-            String d = digest.isEmpty() ? "unversioned-" + System.nanoTime() : digest;
-            Path file = dir.resolve(PREFIX + (digest.isEmpty() ? d : digest.substring(0, 16)) + VarHotFile.SUFFIX);
-            return new VarBook.HotTarget(spill, part, file, d, written -> spillRoom(date, written));
-        } catch (IOException e) {
-            throw new UncheckedIOException("the VaR hot folder " + dir + " cannot be written: " + e.getMessage(), e);
-        }
-    }
-
-    Path file(LocalDate date, String digest) {
-        return file(date, VarDate.USD, digest);
-    }
-
-    Path file(LocalDate date, String currency, String digest) {
-        return folder(date, currency).resolve(PREFIX + digest.substring(0, 16) + VarHotFile.SUFFIX);
-    }
-
-    /** The hot file built from exactly these inputs, if one is on disk and whole. */
-    Optional<Path> existing(LocalDate date, String digest) {
-        return existing(date, VarDate.USD, digest);
-    }
-
-    /** The hot file of a date's book in a currency built from exactly these inputs, if one is on disk and whole. */
-    Optional<Path> existing(LocalDate date, String currency, String digest) {
-        if (digest.isEmpty()) {
-            return Optional.empty();
-        }
-        Path f = file(date, currency, digest);
-        VarHotFile.Header h = Files.isRegularFile(f) ? VarHotFile.header(f) : null;
-        return h != null && h.digest().equals(digest) && h.businessDate().equals(date) ? Optional.of(f) : Optional.empty();
-    }
-
-    /** Where a new load of the date writes: its spill and its part file made in the date's folder, and the final name. */
+    /** Where a date's USD book writes. */
     VarBook.HotTarget target(LocalDate date, String digest) {
         return target(date, VarDate.USD, digest);
     }
 
-    /** Where a date's book in a currency writes (its own folder). */
+    /** Where a shard's book writes (a scratch folder of the hot folder; the hot memory takes the finished file). */
+    VarBook.HotTarget target(LocalDate date, String currency, int shard, String digest) {
+        return scratchTarget(date, digest, "the VaR shard book S" + shard + (VarDate.USD.equals(currency) ? "" : " in " + currency));
+    }
+
+    /** Where a date's book in a currency writes. */
     VarBook.HotTarget target(LocalDate date, String currency, String digest) {
-        reserve(date, estimate(), VarDate.USD.equals(currency) ? "the VaR hot file" : "the VaR book in " + currency);
+        return scratchTarget(date, digest, VarDate.USD.equals(currency) ? "the VaR hot file" : "the VaR book in " + currency);
+    }
+
+    private VarBook.HotTarget scratchTarget(LocalDate date, String digest, String what) {
+        reserve(date, estimate(), what);
         built.incrementAndGet();
         try {
-            Path dir = Files.createDirectories(folder(date, currency));
+            Path dir = Files.createDirectories(root.resolve("building").resolve("banking-var-" + java.util.UUID.randomUUID()));
+            scratch.set(dir);
             String d = digest.isEmpty() ? "unversioned-" + System.nanoTime() : digest;
             Path spill = TempFiles.createFile(dir, "spill-", ".f64");
-            Path part = TempFiles.createFile(dir, "build-", ".part");
-            Path file = digest.isEmpty() ? dir.resolve(PREFIX + "unversioned-" + System.nanoTime() + VarHotFile.SUFFIX) : file(date, currency, digest);
+            Path part = TempFiles.createFile(dir, "build-", ".w");
+            Path file = dir.resolve(PREFIX + (digest.isEmpty() ? d : digest.substring(0, 16)) + VarHotFile.SUFFIX);
             return new VarBook.HotTarget(spill, part, file, d, written -> spillRoom(date, written));
         } catch (IOException e) {
-            throw new UncheckedIOException("the VaR hot folder " + folder(date, currency) + " cannot be written: " + e.getMessage(), e);
+            throw new UncheckedIOException("the VaR hot folder " + root + " cannot be written: " + e.getMessage(), e);
         }
     }
 
-    /** Opens a date's hot file (a history date: mapped, no lake read). */
-    VarBook open(Path file, long t0) {
-        try {
-            VarBook b = VarHotFile.open(file, (System.nanoTime() - t0) / 1_000_000);
-            reopened.incrementAndGet();
-            return b;
-        } catch (IOException e) {
-            throw new UncheckedIOException("the VaR hot file " + file + " cannot be opened: " + e.getMessage(), e);
-        }
+    /** A scratch folder of the hot folder (a shard skeleton fetched from a peer is written there, then read and deleted). */
+    Path scratchDir() throws IOException {
+        return Files.createDirectories(root.resolve("building").resolve("banking-var-skeleton"));
     }
 
-    /**
-     * A mapped date is open: remembered, its use stamped; the date's other files (older inputs) are deleted once unused, and the disk
-     * tier is trimmed to {@code disk-dates} files.
-     */
-    void opened(VarBook book) {
-        if (book.hot() == null) {
+    /** Removes the scratch folder of the build this thread ran (its spill and part are gone with the build; a failed build leaves nothing). */
+    void cleanScratch() {
+        Path dir = scratch.get();
+        scratch.remove();
+        if (dir == null) {
             return;
         }
-        Path f = book.hot().file();
-        List<Path> stale = new ArrayList<>();
-        java.util.Set<LocalDate> pins = pinsNow();
-        lock.lock();
-        try {
-            open.computeIfAbsent(f, k -> new ArrayList<>()).add(book);
-            java.util.Set<Path> keptNow = kept(pins);
-            used.put(f, System.currentTimeMillis());
-            try (Stream<Path> s = Files.list(f.getParent())) {
-                s.filter(p -> p.getFileName().toString().endsWith(VarHotFile.SUFFIX) && !p.equals(f) && !open.containsKey(p)).forEach(stale::add);
-            } catch (IOException e) {
-                // nothing to compare against
+        try (Stream<Path> s = Files.walk(dir)) {
+            for (Path p : s.sorted(Comparator.reverseOrder()).toList()) {
+                Files.deleteIfExists(p);
             }
-            List<Path> byAge = new ArrayList<>(used.keySet());
-            byAge.sort((a, b) -> Long.compare(used.get(a), used.get(b)));
-            int over = byAge.size() - settings.diskDates();
-            for (Path p : byAge) {
-                if (over <= 0) {
-                    break;
-                }
-                if (!keptNow.contains(p)) {                                 // never an open file, never a pinned date's
-                    stale.add(p);
-                    over--;
-                }
-            }
-            stale.forEach(used::remove);
-            for (Path p : stale) {
-                delete(p);
-            }
-        } finally {
-            lock.unlock();
+        } catch (IOException e) {
+            LOG.debug("VaR hot files: scratch {} not removed now ({})", dir, e.toString());
         }
-        trimTo(maxDiskBytes(), f);                                      // and in bytes (2.9.7): disk-dates stays a second bound
+    }
+
+    /** The plan a book is built by, with the scratch cleaned when the build ends (also on a refusal that wrote nothing). */
+    Hot.Plan plan(String digest, Supplier<VarBook> build) {
+        return new Hot.Plan(digest.isEmpty() ? "unversioned-" + System.nanoTime() : digest, build);
     }
 
     /**
-     * A date leaves the open tier (evicted, reloaded, restated): it is unmapped after the grace (requests still reading it finish),
-     * and its file deleted when {@code delete} or when nothing else keeps it.
+     * The book of a date's variant for these inputs: the hot memory finds the file built from them (opened by mapping, no lake read) or runs
+     * {@code build} once (the engine's load, writing through {@link #target}); a request that comes while it builds joins it. The book is
+     * leased until it is {@link #retire retired}. Failures reach the caller as they are ({@code DRS-5218}, {@code DRS-5204}, the intake's).
+     */
+    Acquired book(LocalDate date, String variant, String digest, Supplier<VarBook> build) {
+        boolean[] mine = {false};
+        Hot.Plan p = plan(digest, () -> {
+            mine[0] = true;
+            return build.get();
+        });
+        builder.register(date, variant, p);
+        try {
+            syncPins();
+            try {
+                hot.warm(TARGET, date, variant).join();
+            } catch (CompletionException e) {
+                throw failure(e.getCause() == null ? e : e.getCause(), date);
+            }
+            HotLease lease = hot.lease(TARGET, date, variant);
+            VarBook book = lease.view(Hot.View.class).book();
+            lock.lock();
+            try {
+                held.computeIfAbsent(book, k -> new ArrayDeque<>()).add(new Held(lease, date, variant, book.hot() == null ? "" : book.hot().digest()));
+            } finally {
+                lock.unlock();
+            }
+            if (!mine[0]) {
+                reopened.incrementAndGet();
+            }
+            return new Acquired(book, mine[0]);
+        } catch (IOException e) {
+            throw failure(e, date);
+        } finally {
+            builder.unregister(date, variant, p);
+        }
+    }
+
+    private static RuntimeException failure(Throwable t, LocalDate date) {
+        if (t instanceof RuntimeException r && !(t instanceof com.ash.drishtiplatform.framework.server.hot.HotUnavailable)) {
+            return r;
+        }
+        return new DrishtiException(ErrorCode.VAR_CAPACITY, "the VaR hot file of " + date + " cannot be built or opened: " + t.getMessage());
+    }
+
+    /**
+     * A date leaves the open tier (evicted, reloaded, restated): its lease is released after the hand-over, so the requests still reading it
+     * finish; the hot memory unmaps the file when its entry is retired and the last lease is gone. With {@code delete} the file is deleted too
+     * when the entry still is the one this book was opened from.
      */
     void retire(VarBook book, boolean delete) {
         if (book.hot() == null) {
             return;
         }
-        Runnable close = () -> {
-            Path f = book.hot().file();
+        Runnable release = () -> {
+            Held h;
             lock.lock();
             try {
-                List<VarBook> l = open.get(f);
-                if (l != null) {
-                    l.remove(book);
-                    if (l.isEmpty()) {
-                        open.remove(f);
-                    }
-                }
-                if (delete && !open.containsKey(f)) {
-                    used.remove(f);
-                    book.closeAndDelete();
-                } else {
-                    book.close();
+                Deque<Held> q = held.get(book);
+                h = q == null ? null : q.poll();
+                if (q != null && q.isEmpty()) {
+                    held.remove(book);
                 }
             } finally {
                 lock.unlock();
             }
+            if (h == null) {
+                return;
+            }
+            h.lease().close();
+            if (delete && entries().stream().anyMatch(e -> e.date().equals(h.date()) && e.variant().equals(h.variant()) && e.stamp() != null
+                    && e.stamp().inputsDigest().equals(h.digest()))) {
+                hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(h.date()),
+                        java.util.Optional.of(h.variant())));
+            }
         };
-        if (settings.closeGraceSeconds() == 0) {
-            close.run();
+        if (HANDOVER_SECONDS == 0) {
+            release.run();
         } else {
-            later.schedule(close, settings.closeGraceSeconds(), TimeUnit.SECONDS);
+            try {
+                later.schedule(release, HANDOVER_SECONDS, TimeUnit.SECONDS);
+            } catch (java.util.concurrent.RejectedExecutionException e) {
+                release.run();                                           // shut down: nothing reads any more
+            }
         }
     }
 
     /**
-     * The retention of the currencies built ahead (VAR_GUIDE.md section 15.11): the hot files of {@code currencies} (not USD) of every date
-     * not in {@code keep} are deleted, unless a request has them open (then they go when retired, or at the next pass). Returns the files
-     * deleted.
+     * The retention of the currencies built ahead (VAR_GUIDE.md section 15.11), Banking's policy executed through the hot memory: the files of
+     * {@code currencies} (not USD) of every date not in {@code keep} are deleted ({@code HotMemory.delete} with the variant), a leased one when
+     * released. Returns the files deleted or marked.
      */
-    int pruneCurrencies(java.util.Set<LocalDate> keep, java.util.Collection<String> currencies) {
-        if (!Files.isDirectory(root)) {
-            return 0;
-        }
-        List<Path> gone = new ArrayList<>();
-        lock.lock();
-        try (Stream<Path> s = Files.list(root)) {
-            for (Path dir : s.filter(Files::isDirectory).toList()) {
-                String n = dir.getFileName().toString();
-                if (n.length() != 14 || n.charAt(10) != '-' || !currencies.contains(n.substring(11)) || VarDate.USD.equals(n.substring(11))) {
-                    continue;
-                }
-                LocalDate d;
-                try {
-                    d = LocalDate.parse(n.substring(0, 10));
-                } catch (java.time.format.DateTimeParseException e) {
-                    continue;
-                }
-                if (keep.contains(d)) {
-                    continue;
-                }
-                try (Stream<Path> in = Files.list(dir)) {
-                    in.filter(p -> p.getFileName().toString().endsWith(VarHotFile.SUFFIX) && !open.containsKey(p)).forEach(gone::add);
-                }
+    int pruneCurrencies(Set<LocalDate> keep, Collection<String> currencies) {
+        int n = 0;
+        for (HotStatus.Entry e : entries()) {
+            boolean ccy = !e.variant().isEmpty() && !e.variant().startsWith("shard-") && currencies.contains(e.variant().toUpperCase(java.util.Locale.ROOT))
+                    && !VarDate.USD.equals(e.variant().toUpperCase(java.util.Locale.ROOT));
+            if (ccy && !keep.contains(e.date())) {
+                var r = hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(e.date()),
+                        java.util.Optional.of(e.variant())));
+                n += r.deleted() + r.marked();
             }
-            gone.forEach(used::remove);
-        } catch (IOException e) {
-            LOG.debug("VaR hot files: currency retention not applied now: {}", e.toString());
-        } finally {
-            lock.unlock();
         }
-        gone.forEach(this::delete);
-        if (!gone.isEmpty()) {
-            removeEmptyFolders();
-        }
-        return gone.size();
+        return n;
     }
 
-    /** The bytes and files a date's books in other currencies take on disk ({@code <date>-<CCY>} folders), for the status answer. */
+    /** The bytes and files a date's books in other currencies take on disk, for the status answer. */
     Map<String, Object> currencyFiles() {
         long bytes = 0;
         int files = 0;
-        if (Files.isDirectory(root)) {
-            try (Stream<Path> s = Files.walk(root, 2)) {
-                for (Path p : s.filter(Files::isRegularFile).toList()) {
-                    String dir = p.getParent().getFileName().toString();
-                    if (dir.length() == 14 && dir.charAt(10) == '-' && p.getFileName().toString().endsWith(VarHotFile.SUFFIX)) {
-                        bytes += Files.size(p);
-                        files++;
-                    }
-                }
-            } catch (IOException e) {
-                // gone meanwhile
+        for (HotStatus.Entry e : entries()) {
+            if (!e.variant().isEmpty() && !e.variant().startsWith("shard-") && !"DELETED".equals(e.state())) {
+                bytes += e.bytes();
+                files++;
             }
         }
         Map<String, Object> m = new LinkedHashMap<>();
@@ -582,83 +540,150 @@ final class VarTier implements AutoCloseable {
 
     /** The files on disk and the dates open, for the status answer. */
     Map<String, Object> describe() {
+        Map<String, Object> m = new LinkedHashMap<>();
+        List<HotStatus.Entry> es = entries();
+        m.put("mode", settings.mode());
+        m.put("keepOnShutdown", settings.keepOnShutdown());
+        m.put("mapping", com.ash.drishtiplatform.framework.compute.vector.MappedMatrix.mappingMethod());
+        m.put("built", built.get());
+        m.put("reopened", reopened.get());
+        m.put("files", es.size());
         lock.lock();
         try {
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("mode", settings.mode());
-            m.put("diskDates", settings.diskDates());
-            m.put("keepOnShutdown", settings.keepOnShutdown());
-            m.put("closeGraceSeconds", settings.closeGraceSeconds());
-            m.put("mapping", com.ash.drishtiplatform.framework.compute.vector.MappedMatrix.mappingMethod());
-            m.put("built", built.get());
-            m.put("reopened", reopened.get());
-            m.put("files", used.size());
-            m.put("open", open.size());
-            long bytes = 0;
-            for (Path p : used.keySet()) {
-                try {
-                    bytes += Files.size(p);
-                } catch (IOException e) {
-                    // gone meanwhile
-                }
-            }
-            m.put("diskBytes", bytes);
-            m.put("maxDiskBytes", maxDiskBytes());
-            m.put("currencies", currencyFiles());
-            return m;
+            m.put("open", held.size());
         } finally {
             lock.unlock();
         }
+        m.put("diskBytes", es.stream().mapToLong(HotStatus.Entry::bytes).sum());
+        m.put("currencies", currencyFiles());
+        m.put("hotMemory", "drishti.hot.* (Admin, Caches, Hot memory)");
+        return m;
     }
 
-    private void delete(Path p) {
-        try {
-            Files.deleteIfExists(p);
-        } catch (IOException e) {
-            LOG.debug("VaR hot files: {} not deleted now ({}); removed at the next start", p, e.toString());
-        }
-    }
-
-    private void removeEmptyFolders() {
-        if (!Files.isDirectory(root)) {
-            return;
-        }
-        try (Stream<Path> s = Files.list(root)) {
-            for (Path d : s.filter(Files::isDirectory).toList()) {
-                try (Stream<Path> in = Files.list(d)) {
-                    if (in.findAny().isEmpty()) {
-                        Files.deleteIfExists(d);
-                    }
-                }
-            }
-        } catch (IOException e) {
-            // left for the next start
-        }
-    }
-
-    /** At shutdown: every open date unmapped now; the files deleted unless they are kept. */
+    /** At shutdown: every lease released; the files stay (drishti.hot.keep-on-shutdown) and are reused at the next start when their digest matches. */
     @Override
     public void close() {
         later.shutdownNow();
+        List<Held> all = new ArrayList<>();
         lock.lock();
         try {
-            for (List<VarBook> l : open.values()) {
-                for (VarBook b : l) {
-                    if (settings.keepOnShutdown()) {
-                        b.close();
-                    } else {
-                        b.closeAndDelete();
-                    }
-                }
-            }
-            open.clear();
-            if (!settings.keepOnShutdown()) {
-                used.keySet().forEach(this::delete);
-                used.clear();
-            }
+            held.values().forEach(all::addAll);
+            held.clear();
         } finally {
             lock.unlock();
         }
-        removeEmptyFolders();
+        all.forEach(h -> h.lease().close());
+    }
+
+    /**
+     * The VaR hot file ({@code DRSHVAR1}, banking-compute {@link VarHotFile}) as a {@link HotBuilder} of the node's hot memory (i12 H8): the
+     * build is the engine's own load (the intake streaming the lake's rows into the file, VAR_GUIDE.md section 26), so a request that asks for a
+     * date registers its {@link Plan} (the digest of the inputs and the way to build) before it leases; a build the hot memory starts itself (the
+     * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
+     */
+    static final class Hot implements HotBuilder, HotStamping {
+
+        static final String FORMAT = "DRSHVAR1";
+
+        /** What one date's book is built from: the digest of its inputs and the build (returns the finished book, its file in a scratch folder). */
+        record Plan(String digest, Supplier<VarBook> build) {
+        }
+
+        private record Key(LocalDate date, String variant) {
+        }
+
+        private final VarTier tier;
+        private final ConcurrentHashMap<Key, Plan> plans = new ConcurrentHashMap<>();
+        private volatile Function<LocalDate, Plan> defaults = d -> null;
+
+        Hot(VarTier tier) {
+            this.tier = tier;
+        }
+
+        /** The plan of the base book the hot memory builds on its own (warm-up, refresh); the loader sets it. */
+        void defaults(Function<LocalDate, Plan> d) {
+            this.defaults = d == null ? x -> null : d;
+        }
+
+        void register(LocalDate date, String variant, Plan plan) {
+            plans.put(new Key(date, variant), plan);
+        }
+
+        void unregister(LocalDate date, String variant, Plan plan) {
+            plans.remove(new Key(date, variant), plan);
+        }
+
+        private Plan plan(LocalDate date, String variant) throws IOException {
+            Plan p = plans.get(new Key(date, variant));
+            if (p == null && variant.isEmpty()) {
+                p = defaults.apply(date);
+            }
+            if (p == null) {
+                throw new IOException("the VaR book of " + date + (variant.isEmpty() ? "" : " (" + variant + ")") + " is built by the request that asks for it");
+            }
+            return p;
+        }
+
+        @Override
+        public String formatId() {
+            return FORMAT;
+        }
+
+        @Override
+        public String inputsDigest(HotInputs in) {
+            try {
+                return plan(in.date(), in.variant()).digest();
+            } catch (IOException e) {
+                throw new UncheckedIOException(e);
+            }
+        }
+
+        @Override
+        public Map<String, String> dayStamps(LocalDate date) throws IOException {
+            Plan p = defaults.apply(date);
+            return p == null ? Map.of() : Map.of("var-inputs", p.digest());
+        }
+
+        @Override
+        public void build(HotInputs in, Path out) throws IOException {
+            Plan p = plan(in.date(), in.variant());
+            try {
+                VarBook book = p.build().get();
+                Path built = book.hot().file();
+                book.close();                                       // the hot memory opens the finished file itself
+                try {
+                    Files.move(built, out, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+                    Files.move(built, out, StandardCopyOption.REPLACE_EXISTING);
+                }
+            } catch (UncheckedIOException e) {
+                throw e.getCause();                                  // a full disk reaches the hot memory as the IOException it is (one clean-up, one retry)
+            } finally {
+                tier.cleanScratch();
+            }
+        }
+
+        @Override
+        public HotView open(Path file, HotMapper mapper) throws IOException {
+            return new View(VarHotFile.open(file, 0));
+        }
+
+        /** The opened book, closed (unmapped) by the hot memory once the entry is retired and its last lease is released. */
+        static final class View implements HotView {
+            private final VarBook book;
+
+            View(VarBook book) {
+                this.book = book;
+            }
+
+            VarBook book() {
+                return book;
+            }
+
+            @Override
+            public void close() {
+                book.close();
+            }
+        }
     }
 }

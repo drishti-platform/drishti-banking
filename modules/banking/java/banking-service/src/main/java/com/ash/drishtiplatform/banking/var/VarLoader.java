@@ -62,6 +62,7 @@ final class VarLoader {
         this.rules = rules;
         this.tier = tier;
         this.hierarchies = hierarchies;
+        tier.defaults(this::warmPlan);                                   // the hot memory builds a date's base book itself (warm-up, refresh) by the loader's plan
     }
 
     /** How the vector files of a load decode: several at once, delivered in file order ({@code drishti.var.read}, VAR_GUIDE.md 27a.6). */
@@ -302,10 +303,25 @@ final class VarLoader {
         return loadsBegun.get();
     }
 
-    private VarDate load(LocalDate date, VarShardScope shard, boolean stress) {
-        loadsBegun.incrementAndGet();
-        long t0 = System.nanoTime();
-        VarProperties.Kinds k = props.kinds();
+    /** What a build of a date's book leaves for the rest of its load: the intake's own counts, read only by the request that built it. */
+    private static final class Built {
+        VarIntake intake;
+        VarIntake.Summary sum;
+        List<LocalDate> days;
+        long tVectors;
+        Map<String, Double> portfolios;
+    }
+
+    /** What a load reads before it builds: the inputs' versions, hierarchies, rules, scenario set and the digest of all of them. */
+    private record Prep(LocalDate date, VarShardScope shard, boolean stress, AsOf asOf, Map<String, String> versions, PositionRules pr,
+            Hierarchies hs, String trades, DataNode set, String setId, String folder, String digest) {
+        /** The variant of the date's hot file this book is (USD base, currency, stress, shard). */
+        String variant() {
+            return VarTier.variant(stress ? STRESS_FOLDER : VarDate.USD, shard == null ? -1 : shard.index());
+        }
+    }
+
+    private Prep prepare(LocalDate date, VarShardScope shard, boolean stress) {
         AsOf asOf = AsOf.of(date);
         Map<String, String> versions = versions(date);                // the 2.9.4 kinds only when a connector holds them (records stay comparable)
         PositionRules pr = rules.get();
@@ -318,15 +334,73 @@ final class VarLoader {
         String setId = text(set, "SCENARIO_SET_ID");
         String folder = stress ? STRESS_FOLDER : VarDate.USD;
         String digest = tier.mapped() ? digest(date, versions, hs, pr, shard, stress ? setId : null) : "";
-        java.util.Optional<java.nio.file.Path> hot = !tier.mapped() ? java.util.Optional.empty()
-                : shard == null ? tier.existing(date, folder, digest) : tier.existing(date, VarDate.USD, shard.index(), digest);
-        if (hot.isPresent()) {
-            VarDate reopened = reopen(date, hot.get(), versions, t0, shard == null && !stress);
-            if (reopened != null) {
-                return stress ? stressDate(reopened, set) : reopened;
-            }
+        return new Prep(date, shard, stress, asOf, versions, pr, hs, trades, set, setId, folder, digest);
+    }
+
+    /** The plan of a date's base book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one). */
+    private VarTier.Hot.Plan warmPlan(LocalDate date) {
+        Prep p = prepare(date, null, false);
+        return tier.plan(p.digest(), () -> build(p, new Built()));
+    }
+
+    private VarDate load(LocalDate date, VarShardScope shard, boolean stress) {
+        loadsBegun.incrementAndGet();
+        long t0 = System.nanoTime();
+        Prep p = prepare(date, shard, stress);
+        if (shard != null && !tier.mapped()) {
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, "a sharded date needs the tiered memory (drishti.var.tier.mode: mapped)");
         }
-        List<LocalDate> fullSet = scenarioDates(date, setId, set);
+        Built out = new Built();
+        VarBook book;
+        if (tier.mapped()) {
+            VarTier.Acquired a = tier.book(date, p.variant(), p.digest(), () -> build(p, out));
+            if (!a.built()) {                                           // found in the hot memory (or built by the request that came first)
+                VarDate reopened = reopen(date, a.book(), p.versions(), t0, shard == null && !stress);
+                if (reopened != null) {
+                    return stress ? stressDate(reopened, p.set()) : reopened;
+                }
+                tier.retire(a.book(), true);                            // not usable: its file is deleted and the date is built from the lake
+                a = tier.book(date, p.variant(), p.digest(), () -> build(p, out));
+            }
+            book = a.book();
+        } else {
+            book = build(p, out);
+        }
+        Map<String, String> versions = p.versions();
+        long ms = (System.nanoTime() - t0) / 1_000_000;
+        VarIntake intake = out.intake;
+        if (intake == null) {
+            throw new DrishtiException(ErrorCode.VAR_CAPACITY, "the VaR hot file of " + date + " changed under the request: asked again it will answer");
+        }
+        VarDate vd = new VarDate(date, book, out.portfolios, p.trades(), java.time.Instant.now(), ms, (out.tVectors - t0) / 1_000_000, out.sum,
+                versions, List.of(), VarDate.USD, intake.fx());
+        if (shard != null) {
+            return vd;                                                 // a shard: the morning run only
+        }
+        if (stress) {
+            return stressDate(vd, p.set());                            // the stress set: the morning run only
+        }
+        limitsWithoutNodes(date, book, p.hs());
+        blanks(date, book, p.hs(), out.sum);
+        return withIntraday(vd, intake, out.days);
+    }
+
+    /**
+     * Builds a date's book from the lake: the intake streams the rows into the builder (mapped: through a spill into the hot file of a scratch
+     * folder, which the hot memory takes and maps), and what the intake counted is left in {@code out}.
+     */
+    private VarBook build(Prep p, Built out) {
+        LocalDate date = p.date();
+        VarShardScope shard = p.shard();
+        boolean stress = p.stress();
+        AsOf asOf = p.asOf();
+        Hierarchies hs = p.hs();
+        PositionRules pr = p.pr();
+        Map<String, String> versions = p.versions();
+        String setId = p.setId();
+        String digest = p.digest();
+        Sets sets = sets(date, asOf);
+        List<LocalDate> fullSet = scenarioDates(date, setId, p.set());
         // the scenario window (drishti.module.banking.var.window, VAR_GUIDE.md section 18.5): the newest N scenarios of the set, every row cut
         // to them at load (P&L vectors and scenario PVs alike); a set shorter than N is used whole (said in the provenance). The stress set
         // is the stress window itself: used whole
@@ -335,11 +409,8 @@ final class VarLoader {
         // the heap tier's vectors are bounded by memory-budget-mb; the mapped tier's rows are on disk: bounded by the disk (a hard limit,
         // checked before the build and while the rows stream in) and the page cache (advisory), never by a share of the heap
         long budget = tier.mapped() ? Long.MAX_VALUE : props.memoryBudgetMb() * 1024 * 1024;
-        if (shard != null && !tier.mapped()) {
-            throw new DrishtiException(ErrorCode.BAD_REQUEST, "a sharded date needs the tiered memory (drishti.var.tier.mode: mapped)");
-        }
         VarBook.Builder b = tier.mapped() ? new VarBook.Builder(date, setId, scenarioDates, budget,
-                shard == null ? tier.target(date, folder, digest) : tier.target(date, VarDate.USD, shard.index(), digest))
+                shard == null ? tier.target(date, p.folder(), digest) : tier.target(date, VarDate.USD, shard.index(), digest))
                 : new VarBook.Builder(date, setId, scenarioDates, props.rowsPerChunk(), budget);
         if (shard != null) {
             b.range(shard.json(digest));
@@ -354,7 +425,6 @@ final class VarLoader {
         try {
             VarIntake intake = intake(date, asOf, b, pr, setId, scenarioDates, fullSet.size(), hs, shard, stress ? keepOnly(setId)
                     : keepNormal(sets.stressIds()), fxSet);
-            List<LocalDate> days = scenarioDates;
             VarIntake.Summary sum = intake.summary();
             if (!stress) {                                             // the maturity of the trades inside positions: once, at the load (a flag only)
                 sum = sum.withMatured(sum.matured().checked(intake.liveNamedPositions(), date, VarMatured.feed(router, asOf)));
@@ -369,19 +439,12 @@ final class VarLoader {
             } catch (IllegalStateException e) {
                 throw new DrishtiException(ErrorCode.VAR_HIERARCHY_INVALID, "the VaR inputs of " + date + " are not loaded: " + e.getMessage());
             }
-            tier.opened(book);
-            long ms = (System.nanoTime() - t0) / 1_000_000;
-            VarDate vd = new VarDate(date, book, portfolios, trades, java.time.Instant.now(), ms, (tVectors - t0) / 1_000_000, sum,
-                    versions, List.of(), VarDate.USD, intake.fx());
-            if (shard != null) {
-                return vd;                                             // a shard: the morning run only
-            }
-            if (stress) {
-                return stressDate(vd, set);                            // the stress set: the morning run only
-            }
-            limitsWithoutNodes(date, book, hs);
-            blanks(date, book, hs, sum);
-            return withIntraday(vd, intake, days);
+            out.intake = intake;
+            out.sum = sum;
+            out.days = scenarioDates;
+            out.tVectors = tVectors;
+            out.portfolios = portfolios;
+            return book;
         } catch (RuntimeException e) {
             b.discard();
             throw e;
@@ -1016,15 +1079,7 @@ final class VarLoader {
      * A date opened from its hot file (built from the same inputs): mapped, its intake and versions from the file, its portfolios read
      * again (they are not in the file's digest). Null when the file cannot be used (then the date is built from the lake).
      */
-    private VarDate reopen(LocalDate date, java.nio.file.Path file, Map<String, String> versions, long t0, boolean withDay) {
-        VarBook book;
-        try {
-            book = tier.open(file, t0);
-        } catch (RuntimeException e) {
-            org.slf4j.LoggerFactory.getLogger(VarLoader.class).warn("VaR: the hot file {} is not usable ({}); the date is read from the lake", file,
-                    e.getMessage());
-            return null;
-        }
+    private VarDate reopen(LocalDate date, VarBook book, Map<String, String> versions, long t0, boolean withDay) {
         VarIntake.Summary sum;
         Map<String, String> v = new LinkedHashMap<>(versions);
         Map<String, Object> fx = new LinkedHashMap<>();
@@ -1036,12 +1091,12 @@ final class VarLoader {
                 fx.putAll(JSON.convertValue(m.get("fx"), Map.class));
             }
         } catch (Exception e) {
-            book.close();
+            org.slf4j.LoggerFactory.getLogger(VarLoader.class).warn("VaR: the hot file of {} is not usable ({}); the date is read from the lake", date,
+                    e.getMessage());
             return null;
         }
         v.put("scenarioSet", book.scenarioSet());
         Map<String, Double> portfolios = portfolioLimits(AsOf.of(date));
-        tier.opened(book);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         VarDate vd = new VarDate(date, book, portfolios, version(date), java.time.Instant.now(), ms, 0, sum, v, List.of(), VarDate.USD, fx);
         if (!withDay) {

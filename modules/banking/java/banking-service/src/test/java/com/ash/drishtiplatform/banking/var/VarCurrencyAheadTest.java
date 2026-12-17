@@ -139,8 +139,8 @@ class VarCurrencyAheadTest {
         assertThat(ahead.get(day + "|JPY")).startsWith("not built: ").contains("no JPY FX");
         // each its own hot file, beside the USD book's
         for (String c : List.of("EUR", "CAD")) {
-            try (Stream<Path> s = Files.list(hot.resolve(day + "-" + c))) {
-                assertThat(s.anyMatch(p -> p.getFileName().toString().endsWith(".vhot"))).as(c).isTrue();
+            try (Stream<Path> s = Files.list(svc.loader().tier().root().resolve("banking/var").resolve(day).resolve(c.toLowerCase()))) {
+                assertThat(s.anyMatch(p -> p.getFileName().toString().endsWith(".hot"))).as(c).isTrue();
             }
         }
         assertThat(Files.exists(hot.resolve(day + "-JPY"))).isFalse();

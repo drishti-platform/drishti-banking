@@ -85,7 +85,7 @@ public final class VarCaches implements com.ash.drishtiplatform.framework.server
         VarTier tier = svc.loader().tier();
         Map<String, Object> t = tier.describe();
         out.add(new CacheReport(HOT, "var", "VaR hot files (dates, listed currencies, shard books)", "disk", tier.root().toString(), tier.diskBytes(),
-                tier.maxDiskBytes(), num(t.get("files")), (long) tier.settings().diskDates(), null, null, null, null, "data-version (inputs digest)",
+                null, num(t.get("files")), null, null, null, null, null, "data-version (inputs digest); the node's hot memory (drishti.hot.*) caps and cleans it",
                 true, Map.of("open", t.get("open"), "built", t.get("built"), "reopened", t.get("reopened"), "pinned", svc.pins().all().size())));
         out.add(CacheReport.of(VIEWS, "var", "Viewers' views per date, version, currency and role set", "heap", svc.access().cache(),
                 (long) svc.props().viewCacheMb() << 20, null, 3600L, "data-version", true));

@@ -30,9 +30,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
- * An evicted date's hot file is deleted only once every mapping of it is released (Windows refuses to delete a mapped file): the
- * positions', the trades' and the aggregates' matrices, each through {@code FileMaps}' reader counting. Requests reading while the date
- * leaves finish or are told to ask again, never crash; then the file is gone and nothing of it stays mapped.
+ * An evicted date's book is unmapped through every mapping of it: the positions', the trades' and the aggregates' matrices, each through
+ * {@code FileMaps}' reader counting. Requests reading while the date leaves finish or are told to ask again, never crash; then nothing of
+ * the file stays mapped. Deleting the file is the hot memory's, only once the last lease is released (HotEvictDeleteTest, the
+ * VarHotEvictDeleteTest of banking-service).
  */
 @Tag("module")
 @Tag("module-banking")
@@ -46,7 +47,7 @@ class VarEvictDeleteTest {
     }
 
     @Test
-    void theFileIsDeletedAfterEveryMappingIsReleased(@TempDir Path dir) throws Exception {
+    void theFileIsUnmappedThroughEveryMapping(@TempDir Path dir) throws Exception {
         VarBook b = VarHotFileTest.BANK.buildMapped(3, SUMS, Long.MAX_VALUE, dir);
         Path file = b.hot().file();
         OrdinalSet all = b.all();
@@ -73,7 +74,7 @@ class VarEvictDeleteTest {
         while (read.get() < 3) {
             Thread.onSpinWait();
         }
-        b.closeAndDelete();
+        b.close();
         for (Thread t : readers) {
             t.join(10_000);
         }
@@ -82,7 +83,6 @@ class VarEvictDeleteTest {
         assertThat(b.hot().positions().unmapped()).isTrue();
         assertThat(b.hot().aggregates().unmapped()).isTrue();
         assertThat(b.hot().trades() == null || b.hot().trades().unmapped()).isTrue();
-        assertThat(file).as("deleted once unmapped").doesNotExist();
         Path maps = Path.of("/proc/self/maps");
         if (Files.isReadable(maps)) {
             String name = file.getFileName().toString();

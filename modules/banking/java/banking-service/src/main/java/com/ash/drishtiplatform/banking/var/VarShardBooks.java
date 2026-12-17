@@ -215,32 +215,22 @@ final class VarShardBooks {
                 + date + "; the currencies with FX on the date: " + String.join(", ", fx.currencies())));
         VarTier tier = loader.tier();
         String digest = VarTier.digest(date, usd.hot().digest() + "|ccy=" + ccy + "|fx=" + loader.fxVersions(date), "", "", "");
-        Optional<java.nio.file.Path> hot = tier.existing(date, ccy, scope.index(), digest);
-        if (hot.isPresent()) {
-            try {
-                VarBook b = tier.open(hot.get(), System.nanoTime());
-                tier.opened(b);
-                return b;
-            } catch (RuntimeException e) {
-                // built again below
+        return tier.book(date, VarTier.variant(ccy, scope.index()), digest, () -> {
+            int withoutPv = 0;
+            for (int o = 0; o < usd.tradeCount(); o++) {
+                withoutPv += Double.isNaN(usd.trades().number("PV", o)) ? 1 : 0;
             }
-        }
-        int withoutPv = 0;
-        for (int o = 0; o < usd.tradeCount(); o++) {
-            withoutPv += Double.isNaN(usd.trades().number("PV", o)) ? 1 : 0;
-        }
-        VarBook.Builder b = new VarBook.Builder(date, usd.scenarioSet(), usd.scenarioDates(), Long.MAX_VALUE,   // mapped: bounded by the disk
-                tier.target(date, ccy, scope.index(), digest));
-        b.batchId(batchOf(usd)).range(usd.hot().range());
-        try {
-            b.meta(JSON.writeValueAsString(Map.of("currency", ccy, "withoutPv", withoutPv)));
-            VarBook out = CurrencyBook.convert(usd, rep, b, sums).book();
-            tier.opened(out);
-            return out;
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            b.discard();
-            throw e instanceof RuntimeException re ? re : new IllegalStateException(e);
-        }
+            VarBook.Builder b = new VarBook.Builder(date, usd.scenarioSet(), usd.scenarioDates(), Long.MAX_VALUE,   // mapped: bounded by the disk
+                    tier.target(date, ccy, scope.index(), digest));
+            b.batchId(batchOf(usd)).range(usd.hot().range());
+            try {
+                b.meta(JSON.writeValueAsString(Map.of("currency", ccy, "withoutPv", withoutPv)));
+                return CurrencyBook.convert(usd, rep, b, sums).book();
+            } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+                b.discard();
+                throw e instanceof RuntimeException re ? re : new IllegalStateException(e);
+            }
+        }).book();
     }
 
     private static String batchOf(VarBook usd) {
