@@ -585,7 +585,7 @@ No samples ship: documents are read live from its connector `risk-store` (plugin
 
 ### `risk-factor`
 
-**Risk factor (the factor dictionary: FRTB and SIMM mapping, source names)** · mnemonic `RFAC` · read through connector `risk-store`.
+**Risk factor (the factor dictionary: FRTB mapping, source names)** · mnemonic `RFAC` · read through connector `risk-store`.
 
 About: Risk factor.
 
@@ -652,7 +652,7 @@ No samples ship: documents are read live from its connector `mr-derived` (plugin
 | `DPNL` | `desk-pnl` | Desk P&L: actual and hypothetical (daily) |
 | `PNLH` | `pnl-history` | Long-history P&L of a hierarchy node (stress window selection) |
 | `SENS` | `position-sensitivity` | Position sensitivities (delta, vega, curvature by risk factor) |
-| `RFAC` | `risk-factor` | Risk factor (the factor dictionary: FRTB and SIMM mapping, source names) |
+| `RFAC` | `risk-factor` | Risk factor (the factor dictionary: FRTB mapping, source names) |
 | `VRES` | `var-result` | VaR of a scope (computed) |
 | `VOFF` | `var-official` | VaR official results (published) |
 | `VOFS` | `var-official-synthetic` | VaR synthetic demo history (published; demo servers only) |

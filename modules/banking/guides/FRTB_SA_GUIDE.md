@@ -80,7 +80,7 @@ YAML contracts are in `modules/banking/packs/market-risk/contracts/`. In short:
 | Kind (command) | What | Grain | Required |
 |---|---|---|---|
 | [`position-sensitivity`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity)) (SENS) | each position's sensitivities: DV01, CS01, IE01 per bp; DELTA per 1% (equity repo per bp); VEGA per vol point with `IMPLIED_VOL`; CURVATURE_UP and CURVATURE_DOWN with `SHOCK_SIZE`; or GAMMA for a source that cannot revalue | one record per position (or trade), date and batch, a sparse `SENSITIVITIES[]` list | yes |
-| [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB and SIMM buckets, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
+| [`risk-factor`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor)) (RFAC) | the factor dictionary: the standard name, class, type, qualifier, curve, tenor, FRTB bucket, seniority, liquidity horizon, the source systems' names | one row per factor and date | yes |
 | `default-risk` (DRCI) | obligor, DRC bucket, seniority, credit quality, bond-equivalent notional and market value, maturity, cash-equity maturity, recovery independence | one row per position (or trade), obligor and date | for the DRC |
 | `residual-risk` (RRAI) | RRAO class (exotic, other, none), gross notional, back-to-back and listed-or-clearable flags | one row per trade and date | optional |
 
@@ -374,7 +374,7 @@ defines.
 
 ### 13.3 `risk-factor`: the factor dictionary
 
-One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB and SIMM buckets,
+One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB bucket,
 seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own name to it.
 
 - **Data contract:** [`risk-factor`](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file [`risk-factor.contract.yaml`](../packs/market-risk/contracts/risk-factor.contract.yaml).

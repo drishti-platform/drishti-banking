@@ -82,7 +82,7 @@ SBM and DRC of securitisations and the correlation trading portfolio (their inpu
 | Part | Status | Where |
 |---|---|---|
 | `position-sensitivity` (SENS): the shared input, one record per position or trade with a sparse list of sensitivities | contract `active`, demo data loaded | sections 3.2, 20 |
-| `risk-factor` (RFAC): the factor dictionary, its FRTB and SIMM mapping and the bank's own names | contract `active`, demo data loaded | sections 4.1, 21 |
+| `risk-factor` (RFAC): the factor dictionary, its FRTB mapping and the bank's own names | contract `active`, demo data loaded | sections 4.1, 21 |
 | `default-risk` (DRCI): obligor, seniority, rating, notional, market value, maturity | contract `planned`; no demo data | sections 3.3, 22 |
 | `residual-risk` (RRAI): RRAO class overrides, gross notional, exclusion flags | contract `planned`; no demo data | sections 3.4, 23 |
 | `capital-input` (CAPI): the bank's own charges per filer, read for comparison only | contract `planned` | section 3.5 |
@@ -162,10 +162,10 @@ In groups:
 | Audit | `PRICER`, `MODEL_VERSION` | no | the pricing library and model version |
 | Placement | `LEGAL_ENTITY`, `DIVISION`, `DESK`, `TT_BOOK`, `LIMIT_LETTER`, `FRTB_DESK` | yes except `LIMIT_LETTER`, `FRTB_DESK` | as on the P&L vectors; `FRTB_DESK` the regulatory trading desk when it differs from the management desk |
 | Terms | `PRODUCT_GROUP`, `PRODUCT_TYPE`, `TRADE_STATUS`, `MATURITY_DATE`, `CURRENCY` | yes | the live rule, the RRAO's product classes, the DRC's maturity |
-| `SENSITIVITIES[]` | `RISK_FACTOR`, `MEASURE`, `VALUE`, `CURRENCY` (required); `RISK_CLASS`, `FRTB_BUCKET`, `TENOR`, `SIMM_BUCKET`, `SHOCK_SIZE`, `IMPLIED_VOL` (optional) | as stated | one element per factor and measure |
+| `SENSITIVITIES[]` | `RISK_FACTOR`, `MEASURE`, `VALUE`, `CURRENCY` (required); `RISK_CLASS`, `FRTB_BUCKET`, `TENOR`, `SHOCK_SIZE`, `IMPLIED_VOL` (optional; a retired `SIMM_BUCKET` is accepted and ignored) | as stated | one element per factor and measure |
 
 `SENSITIVITIES` is empty only when `TRADE_STATUS` is `CANCELLED`, and null (never zeros) when `STATUS` is `failed`. `RISK_CLASS`,
-`FRTB_BUCKET`, `TENOR` and `SIMM_BUCKET` on an element are the source's view: the dictionary is the authority, and a difference is a
+`FRTB_BUCKET` and `TENOR` on an element are the source's view: the dictionary is the authority, and a difference is a
 warning (section 10).
 
 #### 3.2.2 Units and signs
@@ -314,12 +314,11 @@ One row per risk factor, slowly changing (`VALID_FROM`, `VALID_TO`), keyed by `R
 ([contract](../../packs/market-risk/contracts/risk-factor.contract.yaml); every field in
 [section 21](#21-risk-factor-rfac-every-field)). It holds the factor's parts (`FACTOR_TYPE`,
 `QUALIFIER`, `CURVE`, `UNDERLYING`, `TENOR`, `UNDERLYING_TENOR`), its FRTB mapping (`RISK_CLASS`, `FRTB_BUCKET`, and for the bucket tests
-`SECTOR`, `CREDIT_QUALITY`, `MARKET_CAP`, `ECONOMY`), its SIMM mapping (`SIMM_RISK_CLASS`, `SIMM_BUCKET`, `SIMM_LABEL1`, `SIMM_LABEL2`),
-its liquidity horizon, and `SOURCE_NAMES`: the names each source system gives the factor.
+`SECTOR`, `CREDIT_QUALITY`, `MARKET_CAP`, `ECONOMY`), its liquidity horizon, and `SOURCE_NAMES`: the names each source system gives the factor.
 
 - **A source name maps to exactly one factor.** A name listed under two factors refuses the dictionary of that date; a sensitivity
   delivered under a name in no list is refused and counted. A new factor is added to the dictionary, never guessed from its name.
-- **The grids decide.** `FRTB_BUCKET` and `SIMM_BUCKET` are defaults; the bucket grids of the configuration (FRTB, SIMM and the bank's
+- **The grids decide.** `FRTB_BUCKET` is a default; the bucket grids of the configuration (FRTB and the bank's
   limit grids) decide, and a factor falls in exactly one bucket of each grid (an overlap or a gap refuses the grid at start).
 - **The vega liquidity horizon** of FRTB-SA is the class's (MAR21.92: GIRR 60, CSR 120, commodity 120, FX 40, equity 20 or 60 by bucket)
   and comes from the parameter file; the dictionary's `LIQUIDITY_HORIZON` (MAR33.12) is for the internal models approach.
@@ -463,7 +462,7 @@ A figure computed with any non-default switch or any override carries *not the r
 ### 7.1 The factor dictionary (shared)
 
 The dictionary of the date in memory: every `RISK_FACTOR` → an int **factor ordinal**, with its attributes as int codes (class, FRTB
-bucket, SIMM bucket and labels, tenor in years, underlying tenor, unit, curvature parent: the curve, issuer, commodity or spot a tenor
+bucket, tenor in years, underlying tenor, unit, curvature parent: the curve, issuer, commodity or spot a tenor
 factor belongs to) and a hash map from every source name to its ordinal. Shared by FRTB-SA, sensitivity-based stress and P&L
 explain. About 100,000 to 250,000 factors in a large bank (30 currencies × 3 curves × 10 vertices; 5,000 issuers × 5 vertices × 2 curves;
 5,000 equity names with repo and 5 vega expiries; 200 commodities × 11 vertices; their volatility grids): 20 to 50 MB with the names.
@@ -745,7 +744,7 @@ approval (6, 9); the GIRR curvature shock 1.7 % undivided (8); the published MAR
 | 2 | The default-risk and residual-risk inputs: delivered as the drafts of sections 3.3 and 3.4 (then each gets a YAML contract), or always derived from the trade and issuer masters | sections 3.3, 3.4 |
 | 3 | The GIRR curvature factor is a **currency** (MAR21.8: every curve of the currency shifted together), while the naming standard names a curvature element per curve (`IR/CURVE/<ccy>/<curve>`); the same question for a commodity traded at several locations | section 3.2.4 |
 | 4 | Cross-currency basis (GIRR, MAR21.8) has no name in the naming standard yet | section 3.2.4 |
-| 5 | SIMM-only vertices (2W, 1M) and FRTB-only vertices: one dictionary row per factor with both mappings, or a factor at a SIMM-only vertex with no FRTB vertex | section 21 |
+| 5 | Vertices that only some sources deliver (2W, 1M) and FRTB-only vertices: one dictionary row per factor, or a factor at a vertex with no FRTB vertex | section 21 |
 | 6 | CSR securitisations and the correlation trading portfolio: parameters and DRC tables, now or later | section 1 |
 | 7 | The reporting currency per filer, when not USD | section 5 |
 
@@ -919,7 +918,7 @@ Each element of `SENSITIVITIES[]`:
 | `RISK_CLASS` | text | optional | `GIRR`, `CSR_NS`, `CSR_SEC_NCTP`, `CSR_SEC_CTP`, `EQ`, `COMM`, `FX`; the dictionary's wins | `GIRR` |
 | `FRTB_BUCKET` | text | optional | the source's FRTB bucket; the dictionary's wins | `USD` |
 | `TENOR` | text | optional | the vertex or the option expiry; null on a curvature or spot factor | `10Y` |
-| `SIMM_BUCKET` | text | optional | the source's SIMM bucket; the dictionary's wins | `1` |
+| `SIMM_BUCKET` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `1` |
 | `SHOCK_SIZE` | rate | conditional: on `CURVATURE_UP` and `CURVATURE_DOWN` | bp for rates and spreads; a fraction for spot and price | `170` |
 | `IMPLIED_VOL` | rate | conditional: on `VEGA` | the implied volatility, a fraction | `0.28` |
 
@@ -941,10 +940,10 @@ delivery date; a date without a delivery keeps the last; a row applies from `VAL
 | `TENOR` | text | optional | the vertex or the option expiry; null for a spot or a whole curve | `10Y` |
 | `UNDERLYING_TENOR` | text | optional | the underlying swap's tenor of a rates volatility | `10Y` |
 | `FRTB_BUCKET` | text | required | the currency (GIRR, FX), 1 to 18 (CSR), 1 to 13 (equity), 1 to 11 (commodity) | `USD` |
-| `SIMM_RISK_CLASS` | text | required | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX` | `InterestRate` |
-| `SIMM_BUCKET` | text | required | the SIMM bucket; `Residual` when none applies | `1` |
-| `SIMM_LABEL1` | text | optional | SIMM's tenor (`2w` … `30y`) or expiry; `Inf` for inflation | `10y` |
-| `SIMM_LABEL2` | text | optional | the rate sub-curve (`OIS`, `Libor3m`, `Prime`) or the credit instrument | `OIS` |
+| `SIMM_RISK_CLASS` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `InterestRate` |
+| `SIMM_BUCKET` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `1` |
+| `SIMM_LABEL1` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `10y` |
+| `SIMM_LABEL2` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `OIS` |
 | `SECTOR` | text | optional | the issuer's or name's sector, as the grids use it | `Financials including government-backed financials` |
 | `CREDIT_QUALITY` | text | optional | `IG` or `HY` (credit) | `IG` |
 | `MARKET_CAP`, `ECONOMY` | text | optional | `LARGE` or `SMALL`; `ADVANCED` or `EMERGING` (equity) | `LARGE`, `ADVANCED` |
@@ -1154,7 +1153,7 @@ one trade into one `GRAIN` `TRADE` record:
 | `PortfolioID` | not on SENS | the netting set comes from the netting-set master |
 | `ProductClass` | not on SENS | not read |
 | `RiskType`, `Qualifier`, `Label1`, `Label2` | `SENSITIVITIES[].RISK_FACTOR`, `MEASURE` | the table below; `Label1` upper-cased to a tenor code (`10y` → `10Y`); `Label2` through the bank's sub-curve map (`OIS` → the currency's curve) |
-| `Bucket` | `SENSITIVITIES[].SIMM_BUCKET` | a difference from the dictionary is a warning |
+| `Bucket` | none | not read (the dictionary's FRTB bucket decides) |
 | `Amount`, `AmountCurrency` | `VALUE`, `CURRENCY` | as is for delta (CRIF's sign is the same: gain for the up-move) |
 | `AmountUSD` | none | checked against `Amount` at the date's FX |
 | `CollectRegulations`, `PostRegulations` | not on SENS | not read |

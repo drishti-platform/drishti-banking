@@ -232,7 +232,7 @@ guides:
         for: each factor's class, type, buckets, tenor and the source systems' names
         guide: "[3](#3-the-inputs-and-their-data-contract)"
         about: |
-          One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB and SIMM buckets,
+          One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB bucket,
           seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own name to it.
       - kind: default-risk
         title: the DRC inputs
