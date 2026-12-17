@@ -69,7 +69,7 @@ netting-set figures of a counterparty, and every other scope the same way. The A
 **What is retired (same release).** The computed fields on the stored `netting-set` record (`NET_MTM`, `COLLATERAL`, `EE_PEAK`,
 `PFE_PEAK`, `UTILISATION`, `CVA`, `PROFILE[]`, `BY_ASSET[]`), the copied membership rows `TRADES[]` (with each trade's MtM),
 `TRADE_COUNT`, the copied `LIMIT`, and the links to stored results (`EXPOSURE_PROFILE`, `CVA_RESULT`, `SACCR`, `COLLATERAL_BALANCE`,
-`CREDIT_LIMIT`, `SIMM`). Also the computed figures on the **counterparty master**: `NET_MTM`, `PFE_PEAK` and `NETTING_SETS[].NET_MTM`
+`CREDIT_LIMIT`). Also the computed figures on the **counterparty master**: `NET_MTM`, `PFE_PEAK` and `NETTING_SETS[].NET_MTM`
 (section 14). The `netting-set` kind stays (terms); its mnemonic `NSET` stays.
 
 | Part | Status |
@@ -154,7 +154,7 @@ a large bank about 100,000). **Source:** the legal or collateral system that map
 
 **Removed from today's record (section 14):** `TRADE_COUNT`, `NET_MTM`, `COLLATERAL`, `EE_PEAK`, `PFE_PEAK`, `LIMIT`, `UTILISATION`,
 `CVA`, `PROFILE[]`, `TRADES[]`, `BY_ASSET[]`, `TRADE_IDS`, and the result links `CREDIT_LIMIT`, `EXPOSURE_PROFILE`, `CVA_RESULT`,
-`SACCR`, `SIMM`, `COLLATERAL_BALANCE` (the page opens the computed measures by scope instead).
+`SACCR`, `COLLATERAL_BALANCE` (the page opens the computed measures by scope instead).
 
 ### 3.3 `netting-set-member`: which trade is in which netting set (kept, new)
 
@@ -213,7 +213,7 @@ haircuts), MC (the call), EXP (collateral on each path) and CVA (via EXP). Today
 | `MPOR_DAYS` | integer | DOUBLE | required | R | business days | | margin period of risk the bank assumes, **excluding the remargining period** (SA-CCR adds F − 1 after the floor; product owner, 2026-11-02) (today text) | `10` |
 | `DISPUTES_LAST_2Q` | integer | DOUBLE | optional | R | | | margin disputes longer than the MPOR in the last two quarters (SA-CCR doubles the MPOR above 2) | `0` |
 | `ILLIQUID_COLLATERAL` | boolean | STRING | optional | R | | | illiquid collateral or hard-to-replace trades in the set (MPOR floor 20 days) | `false` |
-| `IM_MODEL` | text | STRING | optional | R | | | `SIMM`, `SCHEDULE`, `NONE` (IM is [SIMM.md](../../../modules/banking/docs/contracts/SIMM.md)'s) | `NONE` |
+| `IM_MODEL` | text | STRING | optional | R | | | `SCHEDULE`, `NONE` (IM from an upstream figure) | `NONE` |
 | `IM_THRESHOLD` | amount | doc | optional | R | CSA ccy | | IM threshold under the uncleared-margin rules | `50000000` |
 | `SEGREGATED_IM` | boolean | doc | optional | R | | | IM held in a bankruptcy-remote account (excluded from NICA in SA-CCR) | `true` |
 | `ELIGIBLE[]` | record list | doc | required | R | | | the eligibility schedule, below | |
@@ -255,9 +255,9 @@ The netting engine reads, per member trade and date: `TRADE_ID`, `SOURCE_SYSTEM`
 must have a valuation on the date** (a missing one is counted as `unvalued` in provenance and the set's figures are marked incomplete,
 never taken as 0).
 
-**Alignment with TVAL.md and SIMM.md:** both derive a trade's netting set from `netting-set.TRADE_IDS` (TVAL.md section 4, SIMM.md
-section 4). With this contract `TRADE_IDS` leaves the netting-set record and the membership is `netting-set-member` (§3.3): their derivation reads
-that table instead (one change in each engine's loader; open question 9).
+**Alignment with TVAL.md:** it derives a trade's netting set from `netting-set.TRADE_IDS` (TVAL.md section 4). With this
+contract `TRADE_IDS` leaves the netting-set record and the membership is `netting-set-member` (§3.3): its derivation reads
+that table instead (one change in the engine's loader; open question 9).
 
 ### 3.7 Cadence, due time and delivery
 
@@ -567,7 +567,7 @@ Memory: about 80 MB per date at a large bank (§7.1), shared by every counterpar
 | `netting-set` | `NET_MTM`, `COLLATERAL`, `EE_PEAK`, `PFE_PEAK`, `UTILISATION`, `CVA`, `PROFILE[]`, `BY_ASSET[]` | `nset-figures`, `exposure-result` (EXP), `limit-usage` (LIM), `cva-result` (CVA) at `NSET:<id>` |
 | `netting-set` | `TRADE_COUNT`, `TRADES[]`, `TRADE_IDS` | `netting-set-member`; the page's trade list is `GET /api/v1/nset/scope/trades` |
 | `netting-set` | `LIMIT` (a copy of a limit, 5m to 15m, unrelated to the counterparty's `credit-limit`) | `credit-limit` rows (LIM.md), with an optional netting-set scope |
-| `netting-set` | `CREDIT_LIMIT`, `EXPOSURE_PROFILE`, `CVA_RESULT`, `SACCR`, `SIMM`, `COLLATERAL_BALANCE` (links to stored results) | the page's measure links (`MEASURES` of §9.1) |
+| `netting-set` | `CREDIT_LIMIT`, `EXPOSURE_PROFILE`, `CVA_RESULT`, `SACCR`, `COLLATERAL_BALANCE` (links to stored results) | the page's measure links (`MEASURES` of §9.1) |
 | `counterparty` (core) | `NET_MTM`, `PFE_PEAK`, `NETTING_SETS[].NET_MTM`, `NETTING_SETS[].TRADES` | `nset-figures` and `exposure-result` at `CPTY:<id>`; `NETTING_SETS[]` keeps `ID` and `AGREEMENT` (navigation) |
 
 Old links keep working: `/v/netting-set/NS-ALDERSHOT-FRA` opens the kept record with its computed panels. The Sutra
@@ -639,7 +639,7 @@ gives 0; `PARTIAL_SETS` = 2 and, with `partial-collateral: none`, `CE` = 9.0m.
 | 6 | Counterparty coverage model for entitlements: by counterparty, group, sector, country, legal entity, or all of them; and where the restricted list comes from | §11 |
 | 7 | Retention: inputs 7 years (decided); captures of NSET answers the same? | §3.7 |
 | 8 | Published counterparty-level official results: a separate restricted `<measure>-official-cpty` table (proposed) or counterparty rows in the one `<measure>-official` table; and which levels (netting set, counterparty, group) | §9.5 |
-| 9 | TVAL and SIMM read membership from `netting-set.TRADE_IDS`; move both to `netting-set-member` (proposed), or keep `TRADE_IDS` on the netting-set record as a derived list? | §3.6 |
+| 9 | TVAL reads membership from `netting-set.TRADE_IDS`; move it to `netting-set-member` (proposed), or keep `TRADE_IDS` on the netting-set record as a derived list? | §3.6 |
 
 ### 16.2 The change table
 

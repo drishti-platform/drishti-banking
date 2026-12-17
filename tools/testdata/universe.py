@@ -22,7 +22,7 @@ about them, consistent with one another on the last business day.
     look-alikes   six fictitious counterparties mirroring the roles of a real Endur book's counterparties (custodian vault, nostro bank,
                   the bank itself, a futures exchange, a gas exchange, an energy corporate): never the real names
     risk          the banking generator's results (tools/packgen/banking/data_results.py) computed over the whole book: netting sets with
-                  their trades (TRADE_IDS, all of them), exposure, CVA, SA-CCR, SIMM, limits, collateral, margin calls, books, desks,
+                  their trades (TRADE_IDS, all of them), exposure, CVA, SA-CCR, limits, collateral, margin calls, books, desks,
                   traders, counterparties with UEN, COUNTRY_OF_RISK and LEGAL_ENTITY; market data; the risk engine's trade valuations
 
 Everything is deterministic and UPPER_SNAKE (the documents a pack reads); nothing here reads a real extract.

@@ -269,30 +269,7 @@ def manifest(name: str) -> dict:
         m["roles"] = ROLES[name]
     if not m["graph"]["badges"]:
         del m["graph"]["badges"]
-    if name == "counterparty-risk":
-        add_simm_parameters(m)
     return m
-
-
-def _after(d: dict, key: str, new_key: str, value) -> dict:
-    """``d`` with ``new_key: value`` placed right after ``key``."""
-    out = {}
-    for k, v in d.items():
-        out[k] = v
-        if k == key:
-            out[new_key] = value
-    return out
-
-
-def add_simm_parameters(m: dict) -> None:
-    """SIMM's licensed parameter files (an R2 addition beside the restructuring): the kind simm-parameters beside simm, its word SIMMP,
-    served by the collateral store with the version and the date it applies from promoted."""
-    m["kinds"].insert(m["kinds"].index("simm") + 1, "simm-parameters")
-    m["mnemonics"] = _after(m["mnemonics"], "SIMM", "SIMMP", {"kind": "simm-parameters", "label": "ISDA SIMM parameter files"})
-    store = m["connectors"]["collateral-store"]
-    store["kinds"].insert(store["kinds"].index("simm") + 1, "simm-parameters")
-    store["settings"]["layout"] = {**store["settings"].get("layout", {}), "simm-parameters": {"columns": ["VERSION", "EFFECTIVE_FROM"]}}
-    m["routes"] = _after(m["routes"], "simm", "simm-parameters", "collateral-store")
 
 
 def add_var_kinds(m: dict) -> None:

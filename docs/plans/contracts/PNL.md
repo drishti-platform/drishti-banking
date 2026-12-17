@@ -132,7 +132,7 @@ conventions; open question 1). **Rows:** every factor present in the T−1 sensi
 | Table | Needed for P&L explain |
 |---|---|
 | `valuation` (T−1 and T) | `MTM` of every trade alive on either date; `TRADE_VERSION` (amendment detection); `PREMIUM_SETTLED` (upfront cash, if not in `pnl-event`) |
-| `sensitivity` (T−1) | `delta`, `gamma`, `vega` rows on one complete grid (`drishti.pnl.grid`, default `COMMON` + `SIMM`: the finer IR grid), and one `theta` row per trade: the P&L of time passing from T−1 to the **next business date**, markets unchanged, carry and accrual included |
+| `sensitivity` (T−1) | `delta`, `gamma`, `vega` rows on one complete grid (`drishti.pnl.grid`, default `COMMON` + `FINE`: the finer IR grid), and one `theta` row per trade: the P&L of time passing from T−1 to the **next business date**, markets unchanged, carry and accrual included |
 
 ### 3.5 Delivery and completeness
 
@@ -220,7 +220,7 @@ trades under today's market, no new trades, no amendments, no fees: the input Va
 | Setting | Default | Meaning |
 |---|---|---|
 | `drishti.pnl.enabled` | `true` | |
-| `drishti.pnl.grid` | `SIMM` | the sensitivity rows used: `COMMON` + `SIMM` (finer IR tenors) or `COMMON` + `FRTB` |
+| `drishti.pnl.grid` | `FINE` | the sensitivity rows used: `COMMON` + `FINE` (finer IR tenors) or `COMMON` + `FRTB` |
 | `drishti.pnl.gamma` | `true` | include ½γx² |
 | `drishti.pnl.abs-tolerance` | `10000` | USD |
 | `drishti.pnl.rel-tolerance` | `0.10` | of \|actual\| |

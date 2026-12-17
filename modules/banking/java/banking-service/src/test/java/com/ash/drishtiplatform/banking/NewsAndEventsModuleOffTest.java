@@ -96,6 +96,6 @@ class NewsAndEventsModuleOffTest {
         assertThat(registry.moduleOn("banking")).isTrue();
         assertThat(engines.state("var")).isNotEqualTo(EngineRegistry.State.NOT_INSTALLED);
         String auth = "Bearer " + tokens.mint("rita", List.of("admin"), 300);
-        assertThat(mvc.perform(get("/api/v1/risk/simm/versions").header("Authorization", auth)).andReturn().getResponse().getStatus()).isEqualTo(200);
+        assertThat(mvc.perform(get("/api/v1/risk/exposure/status").header("Authorization", auth)).andReturn().getResponse().getStatus()).isEqualTo(200);
     }
 }

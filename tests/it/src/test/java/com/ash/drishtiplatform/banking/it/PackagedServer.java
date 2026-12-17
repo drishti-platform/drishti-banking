@@ -571,7 +571,7 @@ final class PackagedServer implements AutoCloseable {
 
     /**
      * A lane server's configuration: a name and the settings beside the common ones (the shared lake, demo off, offline, the lake's
-     * business today, system baskets, the whole scenario window, the SIMM parameters of the test data, its official-result roots in its
+     * business today, system baskets, the whole scenario window, its official-result roots in its
      * own folder, the role Homes every side by side reads). The Java profiles of the drill's servers (I9B_DRILL_DESIGN, S1 and S2):
      * {@link #ENGINE} (sign-in off, the release default routes: every risk route and the VaR consumers on the engine) and {@link #IN_TREE}
      * (all four routes in-tree); a pair class asks both and compares (engine against in-tree), never a server of its own. The registry keys a
@@ -580,7 +580,7 @@ final class PackagedServer implements AutoCloseable {
     record Profile(String name, Map<String, String> env) {
 
         static final Profile ENGINE = new Profile("engine", Map.of());
-        static final Profile IN_TREE = new Profile("in-tree", routes("in-tree", "in-tree", "in-tree", "in-tree"));
+        static final Profile IN_TREE = new Profile("in-tree", routes("in-tree", "in-tree", "in-tree"));
 
         /**
          * This profile on the tier {@code -Dsbs.tier} names (the side-by-side classes' switch: the VaR and exposure tiers, with the heap tier's
@@ -714,8 +714,6 @@ final class PackagedServer implements AutoCloseable {
                 }
             }
         }
-        // the in-tree SIMM's parameter folder: the same TOY file the lake's simm-parameters row holds (data/testdata/counterparty-risk/simm-parameters)
-        copies.add(List.of("simm-parameters/simm-toy.yaml", REPO.resolve("modules/banking/java/banking-compute/src/test/resources/simm/simm-toy.yaml").toString()));
         Map<String, String> env = new java.util.TreeMap<>(System.getenv());
         isolate(env, Path.of("{work}", "home"), Set.of());
         env.put("HOME", "{work}/home");
@@ -733,7 +731,6 @@ final class PackagedServer implements AutoCloseable {
         env.put("DRISHTI_CCR_EXPOSURE_OFFICIAL_ROOT", "{work}/ccr-official");
         env.put("LAKE_CCR_OFFICIAL_ROOT", "{work}/ccr-official");
         env.put("DRISHTI_MARKET_RISK_REQUEST_SECONDS", "300");
-        env.put("DRISHTI_SIMM_PARAMETERS", "{work}/simm-parameters");
         // the role Homes the pair classes read (HomesSideBySideTest, ExposureHomesSideBySide): a caller of any role opens them (homes.roles is
         // the site's map of role to Homes, read at the start; it changes which Homes a person is offered, never a figure)
         env.put("DRISHTI_HOMES_ROLES_*", String.join(",", HOMES));
@@ -746,7 +743,7 @@ final class PackagedServer implements AutoCloseable {
                 "-Djava.io.tmpdir={work}/jvm-tmp", "-Ddrishti.home={work}", "-Ddrishti.data.dir={work}/data", "-Ddrishti.modules.home={work}/modules",
                 "-jar", execJar().toString()));
         spec.put("env", env);
-        spec.put("dirs", List.of("jvm-tmp", "home", "config/connectors", "modules", "simm-parameters"));
+        spec.put("dirs", List.of("jvm-tmp", "home", "config/connectors", "modules"));
         spec.put("links", links);
         spec.put("copies", copies);
         spec.put("log", "server.log");
@@ -842,7 +839,7 @@ final class PackagedServer implements AutoCloseable {
         }
         StringBuilder y = new StringBuilder("format: 1\ndistribution: drishti.lean\nversion: 1.0.0\nkernel: \">=2.9.11 <2.10\"\n"
                 + "brand: { product: Drishti Lean, owner: test }\nmodules: []\nkernel-packs: []\nfeatures:\n");
-        for (String f : List.of("bi", "calc", "layouts", "pivot", "reports", "collaboration", "var", "exposure", "frtb-sa", "simm", "governance", "ai", "mcp",
+        for (String f : List.of("bi", "calc", "layouts", "pivot", "reports", "collaboration", "var", "exposure", "frtb-sa", "governance", "ai", "mcp",
                 "embed", "python", "data")) {
             y.append("  ").append(f).append(": off\n");
         }
@@ -1124,7 +1121,7 @@ final class PackagedServer implements AutoCloseable {
      * The route switches of a server (T13, i9a): {@code engine} or {@code in-tree} for each family, as the settings the shipped
      * {@code config/engines/*.yaml} read ({@code null}: the shipped default stays). For {@link #start(Path, Path, String, Map)}'s overrides.
      */
-    static Map<String, String> routes(String var, String consumers, String exposure, String simm) {
+    static Map<String, String> routes(String var, String consumers, String exposure) {
         Map<String, String> m = new java.util.LinkedHashMap<>();
         if (var != null) {
             m.put("DRISHTI_VAR_ROUTE", var);
@@ -1134,9 +1131,6 @@ final class PackagedServer implements AutoCloseable {
         }
         if (exposure != null) {
             m.put("DRISHTI_EXPOSURE_ROUTE", exposure);
-        }
-        if (simm != null) {
-            m.put("DRISHTI_SIMM_ROUTE", simm);
         }
         return m;
     }

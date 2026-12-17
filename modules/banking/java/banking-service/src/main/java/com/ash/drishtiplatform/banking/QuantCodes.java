@@ -16,11 +16,10 @@
 package com.ash.drishtiplatform.banking;
 
 import com.ash.drishtiplatform.quant.QuantException;
-import com.ash.drishtiplatform.quant.simm.Simm;
 
 /**
  * Banking's one table from Drishti Quant's neutral refusals to the platform's DRS- codes. Quant names a cause
- * ({@link QuantException.Reason}) and a detail; the texts the SIMM and FRTB services have always shown, and the guides quote, start with
+ * ({@link QuantException.Reason}) and a detail; the texts the FRTB services have always shown, and the guides quote, start with
  * the code. Every site that tells a Quant refusal goes through here, so the text is the one of the releases before Drishti Quant, byte
  * for byte (the same table as Drishti Risk's {@code QuantCodes}, which Banking cannot see).
  */
@@ -32,9 +31,7 @@ public final class QuantCodes {
     public static String code(QuantException.Reason r) {
         return switch (r) {
             case FACTOR_DICTIONARY -> "DRS-5322";
-            case SIMM_PARAMETERS -> "DRS-5333";
-            case SIMM_LEFT_OUT -> "DRS-5331";
-            case SIMM_NEEDS_IMPLIED_VOL -> "DRS-5336";
+            default -> throw new IllegalArgumentException("no Banking code for the Quant refusal " + r);   // Banking reads no other Quant refusal
         };
     }
 
@@ -51,10 +48,5 @@ public final class QuantCodes {
     /** The same refusal as the plain argument error it was before Drishti Quant, with the coded text. */
     public static IllegalArgumentException coded(QuantException e) {
         return new IllegalArgumentException(message(e), e);
-    }
-
-    /** The text of an element SIMM left out: its code, a space, the reason. */
-    public static String text(Simm.Refusal r) {
-        return code(r.kind()) + " " + r.reason();
     }
 }

@@ -39,11 +39,10 @@ class BankingEngineCatalogueTest {
     @Test
     void theModulesEnginesComeFirstWithTheirNeedsAndPaths() {
         EngineCatalogue c = EngineCatalogue.load();
-        assertThat(c.all()).extracting(EngineCatalogue.Entry::id).containsExactly("var", "exposure", "sensitivities", "frtb-sa", "simm",
+        assertThat(c.all()).extracting(EngineCatalogue.Entry::id).containsExactly("var", "exposure", "sensitivities", "frtb-sa",
                 "mr-cube", "memory-lake", "dataload", "pivot", "flight", "openblas");
         assertThat(c.neededBy("pivot")).containsExactly("mr-cube");
         assertThat(c.get("frtb-sa").orElseThrow().needs()).containsExactly("var", "sensitivities");
-        assertThat(c.get("simm").orElseThrow().needs()).containsExactly("sensitivities");
         assertThat(c.neededBy("exposure")).isEmpty();
         assertThat(c.forPath("/api/v1/risk/frtb/sa").orElseThrow().id()).isEqualTo("frtb-sa");
         assertThat(c.forPath("/api/v1/risk/sensitivities").orElseThrow().id()).isEqualTo("sensitivities");
@@ -56,7 +55,7 @@ class BankingEngineCatalogueTest {
         Path jar = REPO.resolve("modules/banking/java/banking-service/src/main/resources");
         ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
         var catalogue = yaml.readTree(jar.resolve(EngineCatalogue.MODULE_RESOURCE).toFile()).path("engines");
-        assertThat(catalogue.size()).isEqualTo(6);
+        assertThat(catalogue.size()).isEqualTo(5);
         for (var n : catalogue) {
             String id = n.path("id").asText();
             String file = n.path("file").asText(id + ".yaml");

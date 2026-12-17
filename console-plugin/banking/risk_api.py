@@ -36,7 +36,7 @@ async def exposure(backend, method: str, path: str, ident, /, body=None, raw: bo
 
 
 async def risk(backend, method: str, path: str, ident, /, body=None, **params) -> Any:
-    """FRTB-SA, the sensitivities, the risk factors and SIMM (``/api/v1/risk/frtb``, ``/sensitivities``, ``/risk-factors``, ``/simm``);
+    """FRTB-SA, the sensitivities, and the risk factors (``/api/v1/risk/frtb``, ``/sensitivities``, ``/risk-factors``);
     ``path`` after /api/v1/risk (``/frtb/sa``); a list value is a repeated parameter (``override``)."""
     return await backend.engine(method, ROOT + path, ident, body=body, timeout=60.0, **params)
 

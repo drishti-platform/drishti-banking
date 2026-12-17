@@ -53,11 +53,6 @@ routes:
   sutra: banking/frsa
   function: FRSA
   title: FRTB standardised approach
-- id: simm
-  path: /counterparty-risk/simm/{id}
-  sutra: counterparty-risk/simm
-  function: SIMM
-  title: ISDA SIMM
 - id: mcube
   path: /mcube
   sutra: banking/mcube
@@ -348,17 +343,6 @@ api:
     - GET /frtb/playground/recipes/{id}
     - GET /sensitivities
     - GET /risk-factors
-    # ISDA SIMM
-    - GET /simm
-    - GET /simm/netting-sets
-    - GET /simm/explain
-    - GET /simm/against
-    - GET /simm/versions
-    - GET /simm/playground
-    - GET /simm/playground.xlsx
-    - GET /simm/playground/template
-    - POST /simm/playground/recipes
-    - GET /simm/playground/recipes/{id}
     # the MR cube beside the pivot
     - GET /mr/versions
     - {method: GET, path: /mr/sensitivities, timeout: 120}

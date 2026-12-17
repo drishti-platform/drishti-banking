@@ -41,9 +41,8 @@ from core import plugins as _plugins
 router = APIRouter(include_in_schema=False)
 
 WORD = "PLAY"
-#: the metric after PLAY: each metric's playground adds its word here (modules/banking/guides/VAR_GUIDE.md section 13); FRTB: plugins/banking/routes/frtb_routes.py; SIMM:
-#: plugins/banking/routes/simm_routes.py
-METRICS = ("VAR", "FRTB", "SIMM")
+#: the metric after PLAY: each metric's playground adds its word here (modules/banking/guides/VAR_GUIDE.md section 13); FRTB: plugins/banking/routes/frtb_routes.py
+METRICS = ("VAR", "FRTB")
 #: the link's lens words and the engine's names for them
 LENS = {"h": "horizon", "m": "method", "q": "confidence", "esq": "esConfidence", "set": "set"}
 
@@ -61,9 +60,6 @@ def play_command(words: list[str], user: str) -> str | None:
     if words[1].upper() == "FRTB":                            # PLAY FRTB <scope>, PLAY FRTB RUN <id>: the FRTB-SA Playground
         from plugins.banking.routes.frtb_routes import play_frtb_command
         return play_frtb_command(rest)
-    if words[1].upper() == "SIMM":                            # PLAY SIMM <netting set>, PLAY SIMM RUN <id>: the SIMM Playground
-        from plugins.banking.routes.simm_routes import play_simm_command
-        return play_simm_command(rest)
     if not rest:
         return "/play"
     where = var_routes.var_command(["VAR"] + rest, user)

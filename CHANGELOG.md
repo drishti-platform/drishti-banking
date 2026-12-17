@@ -5,6 +5,10 @@
 
 # Changelog
 
+## Unreleased
+
+- **ISDA SIMM is removed (owner 2026-12-17).** The `simm` engine, its API (`/api/v1/risk/simm`), the SIMM and PLAY SIMM pages, menus, command words and Help, the `simm` and `simm-parameters` kinds of the counterparty-risk pack (contracts, Sutra, samples, test data), the netting set's `SIMM` link, the CCR engine's SIMM inputs and prepare asks, the SIMM guide, contract, CLI and tests are gone; the risk-factor dictionary keeps its `SIMM_*` mapping columns.
+
 ## 1.3.1 (2026-12-16; for Drishti framework i11, `v2.9.11.i_11`; Drishti Risk 0.3.0, Rūpaka 0.11.0)
 
 - **The VaR Explain Workbook download works again, from the card.** The explainer's workbook link was `/api/var/explain.xlsx`, a console route retired in i9e (404 DRS-1001). The VaR and ES cards now carry one row of actions: **What if ›**, **Explain ›**, **Playground ›**, **Scenario matrix ›** and **⤓ Download XLSX** (the module proxy's `/m/banking/api/var/explain.xlsx`, the page's scope and date). The Playground and Scenario matrix links moved there from the page's header strip and What-if… from the toolbar; the Explain panel no longer lists the xlsx or the "Worked in the playground" item (`VarNumberExplainer` emits no workbook links; the Playground page keeps its own Export to Excel).

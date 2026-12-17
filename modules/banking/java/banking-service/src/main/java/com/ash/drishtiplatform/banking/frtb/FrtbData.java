@@ -86,7 +86,7 @@ public final class FrtbData {
         cache.clear();
     }
 
-    /** The kind of the factor dictionary (SIMM reads its SIMM columns). */
+    /** The kind of the factor dictionary. */
     public String factorKind() {
         return props.factorKind();
     }

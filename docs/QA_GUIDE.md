@@ -24,7 +24,7 @@ else a run left in your temp folder.
 | Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the 29 and 30 September goldens (`PackagedVarGoldenSept29Test`, `PackagedVarGoldenSept30Test`), the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
 | Integration (`it`) | the rest of `tests/it` | routes, homes, engines, packs, readers on an engine over the application's packages | `python3 tools/drill.py --framework <framework> --parts it` |
 | Console | `tests/console`, `tests/tools`, the files marked class `a-py` in `tests/DECISIONS.tsv` | the console part, the generated pages, tools and contracts, no browser | `--parts console` |
-| Browser | the `*_browser.py` files of `tests/console` | the banking pages in a browser: VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB | `--parts browser` |
+| Browser | the `*_browser.py` files of `tests/console` | the banking pages in a browser: VaR explorer, regulatory, exposure, cube, play, FRTB | `--parts browser` |
 | Docs guards | `tools/test_docs_guards.py`, `tools/check_docs.py` | links, copyright headers, no unfinished markers, `SETTINGS.md` current | `python3 tools/check_docs.py` |
 | Acceptance and drill | `tests/test_acceptance.py`, `tests/test_drill.py`, `tests/test_itlake.py` | the golden figures' file, the drill's own logic, the lake the `it` parts build | `python3 -m pytest -q tests/test_acceptance.py` |
 
@@ -94,7 +94,7 @@ changes a model changes the file, the tests and the deck of figures together, wi
   install (`DRISHTI_HOME` not set; `tests/test_start.py` skips without it) has not run at all.
 
 The manual checks of a release, by a person in the console (sign in as the framework's guide says): open `VAR BANK` and read the figures; open the VaR explorer, a
-playground, the exposure and the counterparty pages, SIMM and FRTB; open the trading home and one source system's deal page (Endur, Calypso, Murex, WSS, SwapOne, ICI);
+playground, the exposure and the counterparty pages and FRTB; open the trading home and one source system's deal page (Endur, Calypso, Murex, WSS, SwapOne, ICI);
 switch the lens between Risk, Trading and Market; change the theme. Pages must show data, no error banner, no empty chart.
 
 ## 6. Reporting a failure

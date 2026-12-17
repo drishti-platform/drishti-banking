@@ -92,7 +92,7 @@ class DistributionsTest {
         for (String c : List.of("VRES", "VOFF", "PNLV", "SPV", "EXP", "XPATH", "FRTB", "SACCR", "TRD", "POS")) {
             assertThat(e.commandShown(c)).as(c).isFalse();
         }
-        for (String w : List.of("VAR", "EXP", "SMAT", "PLAY", "FRSA", "SIMM", "MCUBE")) {
+        for (String w : List.of("VAR", "EXP", "SMAT", "PLAY", "FRSA", "MCUBE")) {
             assertThat(e.wordOn(w)).as(w).isFalse();
         }
         assertThat(e.commandShown("USEQ")).isTrue();
@@ -100,7 +100,7 @@ class DistributionsTest {
         assertThat(e.wordOn("PIVOT")).isTrue();
         assertThat(env.getProperty("drishti.engines.var.enabled")).as("the VaR engine is the banking module's: Finance has no such module, so the kernel has no such switch").isNull();
         assertThat(PackPaths.enabled(env)).doesNotContain("market-risk").contains("market_data", "us-equities", "world-economy");
-        assertThat(read("finance").featuresOff()).contains("var", "exposure", "frtb-sa", "simm", "sensitivities", "mr-cube");
+        assertThat(read("finance").featuresOff()).contains("var", "exposure", "frtb-sa", "sensitivities", "mr-cube");
         assertThat(env.getProperty("drishti.lenses")).isEqualTo("markets,world");          // the Markets lens: capital-markets' own
         assertThat(Editions.lensNames(env)).containsExactly("markets", "world");
     }

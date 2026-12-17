@@ -125,13 +125,13 @@ def test_the_front_door_and_a_section(browser, console_url, theme):
         page.locator("[data-help-tiles] a[data-section='module-banking']").click()
         page.wait_for_url("**/help/section/module-banking")
         assert page.locator("[data-help-group]").count() == 1                   # the module's one group (its Help file's section)
-        assert page.locator("[data-help-row]").count() >= 6                     # its guides, tutorials and the correlations guide
+        assert page.locator("[data-help-row]").count() >= 5                     # its guides, tutorials and the correlations guide
         _shot(page, f"02-help-section-{theme}")
         box = page.locator("[data-help-filter]")
-        box.fill("simm")
+        box.fill("exposure")
         page.wait_for_timeout(100)
         rows = page.locator("[data-help-row]:visible")
-        assert rows.count() == 1 and "simm" in rows.first.inner_text().lower()
+        assert rows.count() == 1 and "exposure" in rows.first.inner_text().lower()
         assert page.locator("[data-help-group]:visible").count() == 1            # the other groups fold away
         box.fill("nothing matches this at all")
         page.wait_for_timeout(100)

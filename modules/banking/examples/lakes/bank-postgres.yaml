@@ -28,7 +28,6 @@ database:
 tables:
   collateral.collateral-balance: null
   collateral.margin-call: null
-  collateral.simm: null
   credit.netting-set: null
   credit.credit-limit: null
   credit.cva: null

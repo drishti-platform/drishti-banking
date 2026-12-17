@@ -19,7 +19,7 @@ server and console, the engines' folder a temporary one:
   "not installed"; the Engines tab is the current one;
 - flipping FRTB-SA stages it (nothing changes yet); the review panel names what disappears (FRSA, PLAY FRTB) and what happens on the
   server; Apply waits for a reason; applied, the row says off, History says live, and FRSA typed on the command line answers DRS-1020;
-- a refused change is said in words before it is sent (Sensitivities is needed by FRTB-SA and SIMM), with the button that adds them;
+- a refused change is said in words before it is sent (VaR is needed by the MR cube), with the button that adds them;
 - the in-memory lake turned on says "restart needed";
 - FRTB-SA back on; no page error.
 
@@ -102,9 +102,9 @@ def test_the_engines_page_stages_reviews_and_applies(browser, stack):
     assert go.status == 303 and "DRS-1020" in unquote(go.headers["location"])
 
     # a refusal is said before anything is sent, with the button that adds what is needed
-    pg.click("[data-eng-switch='sensitivities']")
+    pg.click("[data-eng-switch='var']")
     refusal = pg.inner_text("[data-eng-deps]")
-    assert "Sensitivities is needed by SIMM on this server" in refusal and "DRS-1021" in refusal
+    assert "VaR is needed by MR cube on this server" in refusal and "DRS-1021" in refusal
     pg.fill("[data-eng-reason]", "trying")
     assert not pg.is_enabled("[data-eng-apply]")
     shot(pg, "refused", full=True)

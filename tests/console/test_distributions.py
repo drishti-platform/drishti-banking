@@ -109,7 +109,7 @@ def test_finance_has_the_markets_lens_and_market_data_and_no_risk_number(backend
     markets = eds.for_request("markets")
     for c in ("USEQ", "FUND", "IDX", "CRV", "FX", "FXV", "CDS"):
         assert markets.command_shown(c), c
-    for typed in ("VAR BANK", "VRES DESK:RATES", "EXP CPTY:CP-ALDERSHOT", "PLAY VAR", "FRTB", "SIMM", "SENS"):
+    for typed in ("VAR BANK", "VRES DESK:RATES", "EXP CPTY:CP-ALDERSHOT", "PLAY VAR", "FRTB", "SENS"):
         assert not markets.typed_shown(typed) and not eds.instance.typed_shown(typed), typed
     d = eds.distribution
     assert {"external_data", "news_and_events", "market_data"} <= set(d.modules) and "banking" not in d.modules

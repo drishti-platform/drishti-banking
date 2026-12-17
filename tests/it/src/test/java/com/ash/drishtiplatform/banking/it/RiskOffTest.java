@@ -37,8 +37,7 @@ class RiskOffTest {
     @Test
     void withNoRiskEngineTheServerStartsAndEveryRiskRouteSaysSo() throws Exception {
         Path lake = PackagedServer.sharedLake();   // the ONE shared lake, read only
-        Map<String, String> env = Map.of("DRISHTI_VAR_ROUTE", "engine", "DRISHTI_VAR_CONSUMERS_ROUTE", "engine", "DRISHTI_EXPOSURE_ROUTE", "engine",
-                "DRISHTI_SIMM_ROUTE", "engine");
+        Map<String, String> env = Map.of("DRISHTI_VAR_ROUTE", "engine", "DRISHTI_VAR_CONSUMERS_ROUTE", "engine", "DRISHTI_EXPOSURE_ROUTE", "engine");
         RiskSideBySideTest.deleteTree(FOLDER.resolve("server"));      // a server folder of an earlier run: started afresh
         try (PackagedServer server = PackagedServer.start(FOLDER.resolve("server"), lake, "2026-09-30", env, null, false)) {   // no dropJars: lib/engines is empty
             assertThat(server.send("GET", "/actuator/health/readiness").status()).as("the server is up").isEqualTo(200);
@@ -55,11 +54,6 @@ class RiskOffTest {
                 assertThat(a.text()).as(route).containsPattern("DRS-10(20|22)");
                 assertThat(a.text()).as(route + " names the engine").containsPattern("(?i)engine");
             }
-            // SIMM on the engine route checks its inputs first: this VaR lake holds no position sensitivities, so it refuses on them
-            // (DRS-1002, naming the kind) before it would name the missing engine; a refusal in words either way, never a figure or a 500
-            PackagedServer.Answer simm = server.send("GET", "/api/v1/risk/simm?asOf=2026-09-30&scope=BANK");
-            assertThat(simm.status()).as("simm must be a refusal").isIn(404, 503);
-            assertThat(simm.text()).as("simm").containsPattern("DRS-10(02|20|22)");
         }
     }
 }

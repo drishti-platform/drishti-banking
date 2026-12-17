@@ -20,7 +20,7 @@ lenses:
     title: Risk
     modules: [banking]
     functions: [CPTY, GRP, LE, BOOK, DESK, TRDR, CCP, TRD, CTRD, PTRD, LTRD, FX, PORT, POS, PNLV, SPV, FXS, SSET, VLIM, VRES, VOFF, AGR, CSA,
-      NSET, LIM, COLL, MC, XRUN, XPATH, EXP, PREDEAL, XOFC, NSMTM, CPMTM, VAR, PVAR, SMAT, SWIN, FRSA, SIMM, MCUBE]
+      NSET, LIM, COLL, MC, XRUN, XPATH, EXP, PREDEAL, XOFC, NSMTM, CPMTM, VAR, PVAR, SMAT, SWIN, FRSA, MCUBE]
     cards:                               # Home's quick cards: each opens its command; one whose function is off is not shown
       - { title: VaR of the bank, cmd: VAR BANK, icon: shield-check }
       - { title: VaR of the rates desk, cmd: VAR DESK RATES, icon: bar-chart-line }
@@ -51,7 +51,7 @@ lenses:
   - id: cro
     title: Chief risk officer
     modules: [banking]
-    functions: [VAR, PVAR, EXP, FRSA, SIMM, MCUBE, VRES, VOFF, LIM, VLIM]
+    functions: [VAR, PVAR, EXP, FRSA, MCUBE, VRES, VOFF, LIM, VLIM]
   - id: mr-cube
     title: MR cube
     modules: [banking]
@@ -59,4 +59,4 @@ lenses:
   - id: ccr-cube
     title: CCR cube
     modules: [banking]
-    functions: [EXP, PREDEAL, NSET, CPTY, CSA, COLL, SIMM]
+    functions: [EXP, PREDEAL, NSET, CPTY, CSA, COLL]

@@ -19,7 +19,7 @@ domain: banking
 version: 1.0.0
 code: CCR
 title: Counterparty credit risk
-description: ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.
+description: ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls.
 extends:
 - trading
 kinds:
@@ -31,8 +31,6 @@ kinds:
 - sa-ccr
 - collateral-balance
 - margin-call
-- simm
-- simm-parameters
 - simulation-run
 - exposure-path
 - exposure-result
@@ -66,12 +64,6 @@ mnemonics:
   MC:
     kind: margin-call
     label: Margin call
-  SIMM:
-    kind: simm
-    label: ISDA SIMM initial margin
-  SIMMP:
-    kind: simm-parameters
-    label: ISDA SIMM parameter files
   XRUN:
     kind: simulation-run
     label: Exposure simulation run
@@ -108,8 +100,6 @@ graph:
     kind: collateral-balance
   - pattern: ^MC-
     kind: margin-call
-  - pattern: ^SIMM-
-    kind: simm
   - pattern: ^XR-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]+$
     kind: simulation-run
   - pattern: ^XR-[^~]+~.+~[0-9]+$
@@ -151,9 +141,6 @@ graph:
     SACCR:
       kind: sa-ccr
       label: SA-CCR
-    SIMM:
-      kind: simm
-      label: SIMM
   badges:
     csa: '''threshold '' + fmt($.THRESHOLD_THEM, ''compact'')'
     netting-set: '''net '' + fmt($.NET_MTM, ''compact'')'
@@ -211,19 +198,13 @@ connectors:
     kinds:
     - collateral-balance
     - margin-call
-    - simm
-    - simm-parameters
     settings:
       lake: demo
-      lake-tables: collateral.collateral-balance,collateral.margin-call,collateral.simm,collateral.simm-parameters
+      lake-tables: collateral.collateral-balance,collateral.margin-call
       layout:
         collateral-balance:
           search: true
         margin-call:
-          search: true
-        simm:
-          search: true
-        simm-parameters:
           search: true
   ccr-derived:
     plugin: derived
@@ -404,8 +385,6 @@ routes:
   sa-ccr: credit-store
   collateral-balance: collateral-store
   margin-call: collateral-store
-  simm: collateral-store
-  simm-parameters: collateral-store
   simulation-run: exposure-store
   exposure-path: exposure-store
   exposure-result: exposure-engine
@@ -574,22 +553,6 @@ form:
   - path: DISPUTE_AMOUNT
     label: Dispute amount
     type: amount
-  simm:
-  - path: CALC_ID
-    label: Calc id
-    type: id
-  - path: TOTAL
-    label: Total
-    type: text
-  - path: POSTED
-    label: Posted
-    type: text
-  - path: RECEIVED
-    label: Received
-    type: text
-  - path: VERSION
-    label: Version
-    type: text
   simulation-run:
   - path: RUN_ID
     label: Run id
@@ -707,11 +670,6 @@ lake:
     credit.sa-ccr: null
     collateral.collateral-balance: null
     collateral.margin-call: null
-    collateral.simm: null
-    collateral.simm-parameters:
-      promote:
-      - VERSION
-      - EFFECTIVE_FROM
     risk-results.exposure-official-cpty:
       promote:
       - HIERARCHY

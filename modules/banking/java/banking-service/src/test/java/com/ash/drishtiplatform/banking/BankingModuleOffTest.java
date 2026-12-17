@@ -83,7 +83,7 @@ class BankingModuleOffTest {
 
     @Test
     void noEngineAndEachSaysWhy() {
-        for (String id : List.of("var", "exposure", "sensitivities", "frtb-sa", "simm", "mr-cube")) {
+        for (String id : List.of("var", "exposure", "sensitivities", "frtb-sa", "mr-cube")) {
             assertThat(engines.state(id)).as(id).isEqualTo(EngineRegistry.State.NOT_INSTALLED);
             assertThat(engines.reason(id)).as(id).contains("the module 'banking' is off");
             assertThat(engines.engine(id)).as(id).isNull();
@@ -103,7 +103,7 @@ class BankingModuleOffTest {
     void noApiNewOrOld() throws Exception {
         String auth = "Bearer " + tokens.mint("rita", List.of("admin"), 300);
         for (String path : List.of("/api/v1/risk/var/status", "/api/v1/var/status", "/api/v1/risk/exposure/status", "/api/v1/exposure/status",
-                "/api/v1/risk/frtb/sa", "/api/v1/frtb/sa", "/api/v1/risk/simm/versions", "/api/v1/simm/versions", "/api/v1/risk/sensitivities",
+                "/api/v1/risk/frtb/sa", "/api/v1/frtb/sa", "/api/v1/risk/sensitivities",
                 "/api/v1/risk-factors", "/api/v1/pivot/mr/versions", "/api/v1/risk/mr/versions")) {
             MvcResult r = mvc.perform(get(path).header("Authorization", auth)).andReturn();
             assertThat(r.getResponse().getStatus()).as(path).isEqualTo(404);
@@ -126,7 +126,7 @@ class BankingModuleOffTest {
 
     @Test
     void noFunction() {
-        for (String w : List.of("VAR", "EXP", "TRD", "FRSA", "SIMM", "MCUBE", "VRES")) {
+        for (String w : List.of("VAR", "EXP", "TRD", "FRSA", "MCUBE", "VRES")) {
             assertThat(registry.functionOn(w)).as(w).isFalse();
         }
         assertThat(registry.functionOn("BI")).isTrue();

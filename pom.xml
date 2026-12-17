@@ -29,7 +29,7 @@
   <version>${revision}</version>
   <packaging>pom</packaging>
   <name>drishti-banking-app</name>
-  <description>Drishti Banking: market risk (VaR, ES, FRTB-SA, SIMM), counterparty exposure and the trading-system source modules, as two modules on the Drishti framework.</description>
+  <description>Drishti Banking: market risk (VaR, ES, FRTB-SA), counterparty exposure and the trading-system source modules, as two modules on the Drishti framework.</description>
   <properties>
     <!-- Drishti Risk (github.com/drishti-platform/drishti-risk): the market-risk and ccr engine JARs this application's install places in <home>/lib/engines
          (tools/app.py install-risk-engines), the ones the default route (var.route = engine; in-tree asks the in-tree path) asks. Pinned to one exact version.

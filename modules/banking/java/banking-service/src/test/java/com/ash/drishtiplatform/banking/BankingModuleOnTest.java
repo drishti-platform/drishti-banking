@@ -55,7 +55,7 @@ class BankingModuleOnTest {
         assertThat(registry.moduleOn("banking")).isTrue();
         MvcResult m = mvc.perform(get("/api/v1/admin/modules").header("Authorization", auth())).andReturn();
         assertThat(m.getResponse().getContentAsString()).contains("\"id\":\"banking\"").contains("\"loaded\":true").contains("development");
-        MvcResult now = mvc.perform(get("/api/v1/risk/simm/versions").header("Authorization", auth())).andReturn();
+        MvcResult now = mvc.perform(get("/api/v1/risk/exposure/status").header("Authorization", auth())).andReturn();
         assertThat(now.getResponse().getStatus()).as(now.getResponse().getContentAsString()).isEqualTo(200);
         assertThat(now.getResponse().getHeader("Deprecation")).isNull();
     }
@@ -63,21 +63,21 @@ class BankingModuleOnTest {
     @Test
     void aFunctionOffIsGoneFromTheApi() throws Exception {
         try {
-            registry.functionSwitches(w -> "SIMM".equals(w) ? Boolean.FALSE : null);
-            MvcResult r = mvc.perform(get("/api/v1/risk/simm/versions").header("Authorization", auth())).andReturn();
+            registry.functionSwitches(w -> "EXP".equals(w) ? Boolean.FALSE : null);
+            MvcResult r = mvc.perform(get("/api/v1/risk/exposure/status").header("Authorization", auth())).andReturn();
             assertThat(r.getResponse().getStatus()).isEqualTo(404);
-            assertThat(r.getResponse().getContentAsString()).contains("DRS-1026").contains("SIMM");
-            MvcResult old = mvc.perform(get("/api/v1/simm/versions").header("Authorization", auth())).andReturn();
+            assertThat(r.getResponse().getContentAsString()).contains("DRS-1026").contains("EXP");
+            MvcResult old = mvc.perform(get("/api/v1/exposure/status").header("Authorization", auth())).andReturn();
             assertThat(old.getResponse().getStatus()).isEqualTo(404);
-            assertThat(registry.functionOn("SIMM")).isFalse();
+            assertThat(registry.functionOn("EXP")).isFalse();
             assertThat(registry.functionOn("VAR")).isTrue();
-            // the console is told, as the person: SIMM not available, with its module and the words to say; VAR still is
+            // the console is told, as the person: EXP not available, with its module and the words to say; VAR still is
             String me = mvc.perform(get("/api/v1/modules").header("Authorization", auth())).andReturn().getResponse().getContentAsString();
-            assertThat(me).contains("{\"word\":\"SIMM\",\"module\":\"banking\"").contains("SIMM is not available to you: ask your administrator")
+            assertThat(me).contains("{\"word\":\"EXP\",\"module\":\"banking\"").contains("EXP is not available to you: ask your administrator")
                     .doesNotContain("\"word\":\"VAR\"").contains("\"off\":[]");
         } finally {
             registry.functionSwitches(null);
         }
-        assertThat(mvc.perform(get("/api/v1/risk/simm/versions").header("Authorization", auth())).andReturn().getResponse().getStatus()).isEqualTo(200);
+        assertThat(mvc.perform(get("/api/v1/risk/exposure/status").header("Authorization", auth())).andReturn().getResponse().getStatus()).isEqualTo(200);
     }
 }

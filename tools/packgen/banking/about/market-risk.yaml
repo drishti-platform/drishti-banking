@@ -444,7 +444,7 @@ kinds:
       ${$.NAME} (${$.MATRIX_ID}): the ${$.ESTIMATOR} correlations of ${size($.FACTORS)} factors over ${$.WINDOW} daily returns, average
       ${fmt($.AVERAGE, '0.00')}, lowest ${fmt($.MIN_RHO, '0.00')}, highest ${fmt($.MAX_RHO, '0.00')}: computed when asked from the factors' closes,
       never stored.
-    guide: module-banking-7
+    guide: module-banking-6
     glossary:
       ESTIMATOR: { term: "Estimator", means: "How the correlations are estimated: Pearson (the sample correlations) or Ledoit-Wolf (shrunk toward none by the intensity that minimises the expected error)." }
       WINDOW: { term: "Window", means: "The number of daily returns used: every return the history holds, or the last N." }
@@ -455,7 +455,7 @@ kinds:
     about: >-
       ${$.EQUITY} against ${$.INDEX}: beta ${fmt($.BETA, '0.00')}, correlation ${fmt($.CORRELATION, '0.00')} over ${$.WINDOW} daily returns:
       computed when asked from the two price histories, never stored.
-    guide: module-banking-7
+    guide: module-banking-6
     glossary:
       BETA: { term: "Beta", means: "How much the equity moves for a 1% move in its index, from the regression of daily log returns on the dates both have." }
       ALPHA: { term: "Alpha", means: "The equity's mean daily log return not explained by its beta times the index's." }

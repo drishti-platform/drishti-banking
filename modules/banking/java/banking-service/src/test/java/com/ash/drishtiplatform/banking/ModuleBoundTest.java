@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.banking.exposure.ExposureProperties;
 import com.ash.drishtiplatform.banking.frtb.FrtbProperties;
-import com.ash.drishtiplatform.banking.simm.SimmProperties;
 import com.ash.drishtiplatform.banking.var.MrCubeProperties;
 import com.ash.drishtiplatform.banking.var.VarConfiguration;
 import com.ash.drishtiplatform.banking.var.VarProperties;
@@ -73,10 +72,6 @@ class ModuleBoundTest {
                 "drishti.module.banking.sensitivities.cache-minutes", "25"));
         assertThat(f.cacheMinutes()).isEqualTo(25);
         assertThat(f.parametersDir()).isEqualTo("/srv/frtb");
-        SimmProperties s = new com.ash.drishtiplatform.banking.simm.SimmConfiguration().simmProperties(env(
-                "drishti.module.banking.simm.parameters-dir", "/srv/simm", "drishti.module.banking.simm.default-version", "2.6"));
-        assertThat(s.parametersDir()).isEqualTo("/srv/simm");
-        assertThat(s.defaultVersion()).isEqualTo("2.6");
         MrCubeProperties m = new com.ash.drishtiplatform.banking.var.MrCubeConfiguration().mrCubeProperties(env("drishti.module.banking.mr-cube.sbm-max-cells", "7"));
         assertThat(m.sbmMaxCells()).isEqualTo(7);
     }

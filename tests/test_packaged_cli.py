@@ -2,7 +2,7 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 """The banking command groups on a PACKAGED install (the owner's stack after the upgrade): the .dmod carries the files module.yaml's `cli:`
 declares, `module install` places the package in <home>/modules, and the framework's drishti.py loads them from there
-(`var`, `exposure`, `sens`, `frtb`, `simm`, `play`), with no banking source folder anywhere.
+(`var`, `exposure`, `sens`, `frtb`, `play`), with no banking source folder anywhere.
 
 Needs DRISHTI_HOME: a framework with lib/drishti-server-<revision>-exec.jar and tools/drishti.py, and Java (no Maven build: the packer is given
 stand-in jars, the commands read none). Light: one short JVM for the pack and one for the install."""
@@ -23,7 +23,7 @@ MODULE = ROOT / "modules" / "banking"
 HOME = Path(os.environ["DRISHTI_HOME"]) if os.environ.get("DRISHTI_HOME") else None
 REVISION = next(iter(__import__("re").findall(r"-Drevision=(\S+)", (ROOT / ".mvn" / "maven.config").read_text(encoding="utf-8"))), "")
 EXEC = HOME / "lib" / f"drishti-server-{REVISION}-exec.jar" if HOME else None
-GROUPS = {"var": "show", "exposure": "show", "sens": "show", "frtb": "show", "simm": "show", "play": "frtb"}
+GROUPS = {"var": "show", "exposure": "show", "sens": "show", "frtb": "show", "play": "frtb"}
 
 pytestmark = [pytest.mark.module_banking,
               pytest.mark.skipif(EXEC is None or not EXEC.is_file() or not (HOME / "tools" / "drishti.py").is_file() or not shutil.which("java"),

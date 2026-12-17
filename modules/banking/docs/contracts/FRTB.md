@@ -10,7 +10,7 @@
 engine (SBM, DRC, RRAO), the capital screen `FRSA`, the playground and its recipes are built; the `default-risk` and `residual-risk`
 contracts are `planned`; the computed kind `frtb-sa-result`, the reactive connectors and the official captures are design · Method and
 use: [FRTB_SA_GUIDE.md](../../guides/FRTB_SA_GUIDE.md) · Every field, every bucket grid and the worked records: sections 17 to 27 ·
-Shared rules: README.md · The same sensitivities feed [SIMM.md](SIMM.md), STR.md and PNL.md*
+Shared rules: README.md · The same sensitivities feed STR.md and PNL.md*
 
 This is the data contract of Drishti's **FRTB standardised approach** (FRTB-SA): the sensitivities-based method (SBM, Basel MAR21), the
 default risk charge for non-securitisations (DRC, MAR22) and the residual risk add-on (RRAO, MAR23). It says what an upstream team
@@ -22,7 +22,7 @@ that the contract can be read on its own, and holds every field of every record 
 **Who reads this.** The teams that run the pricing and risk systems (what to send, in which unit and sign, by when), the market-risk and
 capital teams (what Drishti computes and how it is checked), and auditors and validators (how to reproduce a figure months later).
 
-**This document also defines the shared sensitivity table** (section 3.2) and **the sensitivity store** in memory (section 7): SIMM,
+**This document also defines the shared sensitivity table** (section 3.2) and **the sensitivity store** in memory (section 7):
 sensitivity-based stress and P&L explain read the same records and refer here.
 
 ## Contents
@@ -142,7 +142,7 @@ page: [position-sensitivity](packs/market-risk.md) and
 `SENS-<POSITION_ID or TRADE_ID>-<BATCH_ID>`, unique per business date. **The sensitivities** are a sparse list in the record, one element
 per risk factor and measure, never the same pair twice. **Partition:** `BUSINESS_DATE`. **Promoted columns** (read without parsing the
 document): `SENSITIVITY_ID`, `GRAIN`, `POSITION_ID`, `TRADE_ID`, `SOURCE_SYSTEM`, `BATCH_ID`, `STATUS`, `DESK`, `TT_BOOK`, `PRODUCT_TYPE`,
-`CURRENCY`. **Readers:** FRTB-SA (this document), SIMM ([SIMM.md](SIMM.md#3-inputs-from-upstream-engines)), the MR cube's ladders and
+`CURRENCY`. **Readers:** FRTB-SA (this document), the MR cube's ladders and
 heat maps, sensitivity limits, sensitivity-based stress (STR.md) and P&L explain (PNL.md). A bank delivers one
 sensitivity batch, not one per consumer.
 
@@ -183,7 +183,7 @@ bond has a negative DV01, a bought payer swaption a positive vega.
 | `VEGA` | `VOL/...` | V(σ + 0.01) − V(σ) | per volatility point; lognormal (relative) volatility for every class by default (decision 3) |
 | `CURVATURE_UP`, `CURVATURE_DOWN` | the curve, issuer, commodity or spot without a tenor | V(x shocked up) − V(x) and V(x shocked down) − V(x), the full revaluation, delta included | currency, with `SHOCK_SIZE` |
 | `GAMMA` | the factor or the whole curve | the second derivative in the delta's unit: per (1 bp)² or per (1 %)² | only from a source that cannot revalue for curvature (decision 2) |
-| `BASE_CORR`, `BETA` | reserved | SIMM's base-correlation and equity-beta inputs | not read by FRTB-SA |
+| `BASE_CORR`, `BETA` | reserved | base-correlation and equity-beta inputs | not read by FRTB-SA |
 
 **`SHOCK_SIZE`** on a curvature element: basis points for rates and spreads (GIRR 170, the 1.7 % weight of MAR21.99 undivided,
 decision 8; CSR the bucket's risk weight, 500 for bucket 3), a fraction of the spot or price for equity, FX and commodity (the bucket's
@@ -221,7 +221,7 @@ before delivery (linear in time), never by Drishti.
 Every class: `CURRENCY` on every element; `SHOCK_SIZE` on every curvature element; `IMPLIED_VOL` on every vega element. A source that
 cannot revalue sends `GAMMA` on the curvature factor's name instead of the two curvature elements: the gamma of the parallel shift of
 every tenor of every curve of the factor; per-tenor gammas are accepted and summed as a second approximation (section 6.4). Inflation is
-delivered per tenor (SIMM and the limits use the ladder); FRTB adds a currency's inflation sensitivities into one factor, as MAR21.8 treats
+delivered per tenor (the limits use the ladder); FRTB adds a currency's inflation sensitivities into one factor, as MAR21.8 treats
 inflation as a flat curve.
 
 #### 3.2.5 Rows per position (typical)
@@ -464,7 +464,7 @@ A figure computed with any non-default switch or any override carries *not the r
 
 The dictionary of the date in memory: every `RISK_FACTOR` → an int **factor ordinal**, with its attributes as int codes (class, FRTB
 bucket, SIMM bucket and labels, tenor in years, underlying tenor, unit, curvature parent: the curve, issuer, commodity or spot a tenor
-factor belongs to) and a hash map from every source name to its ordinal. Shared by FRTB-SA, SIMM, sensitivity-based stress and P&L
+factor belongs to) and a hash map from every source name to its ordinal. Shared by FRTB-SA, sensitivity-based stress and P&L
 explain. About 100,000 to 250,000 factors in a large bank (30 currencies × 3 curves × 10 vertices; 5,000 issuers × 5 vertices × 2 curves;
 5,000 equity names with repo and 5 vega expiries; 200 commodities × 11 vertices; their volatility grids): 20 to 50 MB with the names.
 
@@ -734,9 +734,8 @@ The input records of this example, as an upstream team would send them, are in
 **Decided** (product owner; the list with reasons: [FRTB_SA_GUIDE.md section 15](../../guides/FRTB_SA_GUIDE.md#15-decisions-and-the-screens-chosen)):
 curvature from gamma accepted and labelled an estimate, an analysis figure until the supervisor accepts it (2, 7); rates vega in
 lognormal points by default, normal declared per source (3); Basel MAR21 to MAR23 first, then OSFI CAR chapter 9 (4); credit indices one
-SIMM qualifier (5); FX curvature ÷ 1.5 on by default for options not referencing the reporting currency, every FX instrument only with
-approval (6, 9); the GIRR curvature shock 1.7 % undivided (8); the published MAR21.46 table for GIRR correlations (10); SIMM parameters
-shipped empty (11).
+qualifier (5); FX curvature ÷ 1.5 on by default for options not referencing the reporting currency, every FX instrument only with
+approval (6, 9); the GIRR curvature shock 1.7 % undivided (8); the published MAR21.46 table for GIRR correlations (10).
 
 **Open:**
 
@@ -746,7 +745,7 @@ shipped empty (11).
 | 2 | The default-risk and residual-risk inputs: delivered as the drafts of sections 3.3 and 3.4 (then each gets a YAML contract), or always derived from the trade and issuer masters | sections 3.3, 3.4 |
 | 3 | The GIRR curvature factor is a **currency** (MAR21.8: every curve of the currency shifted together), while the naming standard names a curvature element per curve (`IR/CURVE/<ccy>/<curve>`); the same question for a commodity traded at several locations | section 3.2.4 |
 | 4 | Cross-currency basis (GIRR, MAR21.8) has no name in the naming standard yet | section 3.2.4 |
-| 5 | SIMM-only vertices (2W, 1M) and FRTB-only vertices: one dictionary row per factor with both mappings, or a factor at a SIMM-only vertex with no FRTB vertex | [SIMM.md](SIMM.md) |
+| 5 | SIMM-only vertices (2W, 1M) and FRTB-only vertices: one dictionary row per factor with both mappings, or a factor at a SIMM-only vertex with no FRTB vertex | section 21 |
 | 6 | CSR securitisations and the correlation trading portfolio: parameters and DRC tables, now or later | section 1 |
 | 7 | The reporting currency per filer, when not USD | section 5 |
 
@@ -795,8 +794,7 @@ a name in no list is refused.
 
 ## 19. The bucket grids
 
-A **grid** maps each factor to one bucket. The FRTB grids are those of MAR21; the SIMM grid is that of the SIMM version
-([SIMM.md section 6](SIMM.md#6-the-computation)); a bank may add its own (for example a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
+A **grid** maps each factor to one bucket. The FRTB grids are those of MAR21; a bank may add its own (for example a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
 for sensitivity limits). The values below are the Basel figures in the parameter file
 [`frtb-sa-sbm.yaml`](../../packs/market-risk/capital/frtb-sa-sbm.yaml); the file, not this page, is what the engine reads.
 
@@ -904,7 +902,7 @@ Contract: [`position-sensitivity.contract.yaml`](../../packs/market-risk/contrac
 | `TT_BOOK` | id | required | the trading book | `BOOK-RATES-1` |
 | `LIMIT_LETTER` | id | optional | the limit letter of authority | `LL-0001` |
 | `FRTB_DESK` | id | optional | the regulatory trading desk, when it differs from the management desk | `FD-USD-RATES` |
-| `PRODUCT_GROUP`, `PRODUCT_TYPE` | text | required | the product; `PRODUCT_TYPE` decides the RRAO class and the SIMM product class mapping | `Rates`, `IRS_FIXFLOAT` |
+| `PRODUCT_GROUP`, `PRODUCT_TYPE` | text | required | the product; `PRODUCT_TYPE` decides the RRAO class | `Rates`, `IRS_FIXFLOAT` |
 | `TRADE_STATUS` | text | required | the trades' status; `CANCELLED` carries an empty list | `NEW` |
 | `MATURITY_DATE` | date | required | the position's last maturity | `2031-04-15` |
 | `CURRENCY` | text | required | the position's own currency | `EUR` |
@@ -915,7 +913,7 @@ Each element of `SENSITIVITIES[]`:
 | Field | Type | Presence | Meaning | Example |
 |---|---|---|---|---|
 | `RISK_FACTOR` | id | required | the factor's standard name or a source name in the dictionary ([section 18](#18-the-factor-naming-standard)) | `IR/CURVE/USD/SOFR/10Y` |
-| `MEASURE` | text | required | `DV01`, `CS01`, `IE01`, `DELTA`, `VEGA`, `CURVATURE_UP`, `CURVATURE_DOWN`, `GAMMA`; `BETA` and `BASE_CORR` reserved for SIMM | `DV01` |
+| `MEASURE` | text | required | `DV01`, `CS01`, `IE01`, `DELTA`, `VEGA`, `CURVATURE_UP`, `CURVATURE_DOWN`, `GAMMA`; `BETA` and `BASE_CORR` reserved | `DV01` |
 | `VALUE` | amount | required | the change in value for the measure's move, in `CURRENCY`, gain positive; finite | `-19565.62` |
 | `CURRENCY` | text | required | the currency of `VALUE` | `USD` |
 | `RISK_CLASS` | text | optional | `GIRR`, `CSR_NS`, `CSR_SEC_NCTP`, `CSR_SEC_CTP`, `EQ`, `COMM`, `FX`; the dictionary's wins | `GIRR` |
@@ -1017,7 +1015,6 @@ business date.
 |---|---|---|
 | [`frtb-sa-sbm.yaml`](../../packs/market-risk/capital/frtb-sa-sbm.yaml) | `regime`, `source`, `scenarios` (`medium`, `high`, `low` formulas) | `GIRR`, `CSR_NS`, `EQ`, `COMM`, `FX`, each with `delta` (`tenors`, `risk-weights`, `within-bucket`, `across-buckets`), `vega` (`risk-weight`, correlations) and `curvature` (`factor`, `shock`, `correlation`; FX `divisor`, `divisor-all-fx-instruments`) |
 | [`frtb-sa-drc-rrao.yaml`](../../packs/market-risk/capital/frtb-sa-drc-rrao.yaml) | `regime`, `sources` | `drc` (`lgd`, `maturity`, `buckets`, `risk-weights`, `netting`, `hedge-benefit-ratio`, `bucket-charge`, `total`); `rrao` (`exotic-underlying-weight`, `other-residual-risk-weight`, `exotic-underlyings`, `other-residual-risks`, `exclusions`, `product-types`) |
-| `simm.yaml` | `version`, `effective-from`, `source`, `holding-period-days`, `product-classes`, `risk-classes`, `risk-class-correlation`, `curvature`, `add-ons` | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX`: risk weights, correlations, concentration thresholds, HVR; every number `null` as shipped |
 
 Every value names its paragraph in a comment. The bank's copy of each file is the one the engine reads; its SHA-256 identifies it in
 every answer, recipe and capture (the rules: [section 6.1](#61-parameters-the-files-their-versions-and-their-hash)).
@@ -1050,13 +1047,12 @@ gradient was one-sided and the contributions were scaled to add up).
 
 ### 25.3 Playground recipe
 
-The parts of [section 9.7](#97-the-playground-recipes-and-the-workbook) as fields; the SIMM playground's recipes have the same structure
-with the netting set and the SIMM version in place of the filer and regime.
+The parts of [section 9.7](#97-the-playground-recipes-and-the-workbook) as fields.
 
 | Field | Type | Meaning |
 |---|---|---|
-| `RECIPE_ID` | id | `RCP-FRTB-<yyyymmdd>-<n>` or `RCP-SIMM-…` |
-| `KIND` | text | `FRTB-SA` or `SIMM` |
+| `RECIPE_ID` | id | `RCP-FRTB-<yyyymmdd>-<n>` |
+| `KIND` | text | `FRTB-SA` |
 | `CREATED_BY`, `CREATED_AT` | text, timestamp | |
 | `SCOPE`, `BUSINESS_DATE`, `FILER` or `NETTING_SET` | text, date | |
 | `INPUTS[]` | record list | `TABLE`, `FORMAT` (`delta`, `iceberg`), `VERSION`, `BATCH_IDS[]` |
@@ -1147,21 +1143,21 @@ charge (abbreviated: the factor and bucket tables carry one row each here):
 
 ### 27.1 From ISDA CRIF rows
 
-Many banks already produce the Common Risk Interchange Format for SIMM. A CRIF file carries delta and vega at SIMM's grid; it does not
-carry FRTB curvature, the commodity tenors, or the record-level fields of SENS, so a CRIF feed alone covers SIMM and most FRTB delta and
+Many banks already produce ISDA's Common Risk Interchange Format (CRIF). A CRIF file carries delta and vega at ISDA's grid; it does not
+carry FRTB curvature, the commodity tenors, or the record-level fields of SENS, so a CRIF feed alone covers most FRTB delta and
 vega, and FRTB curvature needs `CURVATURE_UP` and `CURVATURE_DOWN` (or `GAMMA`) from the same source. The loader groups the CRIF lines of
 one trade into one `GRAIN` `TRADE` record:
 
 | CRIF field | SENS field | Rule |
 |---|---|---|
 | `TradeID` | `TRADE_ID`, `SENSITIVITY_ID` | `GRAIN` `TRADE` |
-| `PortfolioID` | not on SENS | the netting set comes from the netting-set master; kept for the SIMM reconciliation |
-| `ProductClass` | not on SENS | checked against the product-class mapping of `PRODUCT_GROUP` ([SIMM.md](SIMM.md#62-product-classes)) |
+| `PortfolioID` | not on SENS | the netting set comes from the netting-set master |
+| `ProductClass` | not on SENS | not read |
 | `RiskType`, `Qualifier`, `Label1`, `Label2` | `SENSITIVITIES[].RISK_FACTOR`, `MEASURE` | the table below; `Label1` upper-cased to a tenor code (`10y` → `10Y`); `Label2` through the bank's sub-curve map (`OIS` → the currency's curve) |
 | `Bucket` | `SENSITIVITIES[].SIMM_BUCKET` | a difference from the dictionary is a warning |
 | `Amount`, `AmountCurrency` | `VALUE`, `CURRENCY` | as is for delta (CRIF's sign is the same: gain for the up-move) |
 | `AmountUSD` | none | checked against `Amount` at the date's FX |
-| `CollectRegulations`, `PostRegulations` | not on SENS | the regimes come from the CSA ([SIMM.md](SIMM.md#4-reference-and-master-data-read)) |
+| `CollectRegulations`, `PostRegulations` | not on SENS | not read |
 | `EndDate` | `MATURITY_DATE` | the trade's |
 | (not in CRIF) | `BUSINESS_DATE`, `BATCH_ID`, `RUN_KIND`, `COMPUTED_AT`, `SOURCE_SYSTEM` | from the file's load configuration |
 | (not in CRIF) | placement, `PRODUCT_GROUP`, `PRODUCT_TYPE`, `TRADE_STATUS`, `CURRENCY` | from the trade master |
@@ -1175,13 +1171,13 @@ one trade into one `GRAIN` `TRADE` record:
 | `Risk_CreditNonQ` | `CR/SPREAD/<tranche>/<BOND or CDS>/<Label1>`, class `CSR_SEC_NCTP` | `CS01` |
 | `Risk_BaseCorr` | `CR/SPREAD/<index family>` | `BASE_CORR` |
 | `Risk_Equity` | `EQ/SPOT/<Qualifier>` | `DELTA` |
-| `Risk_Commodity` | `CM/PRICE/<Qualifier>/<location>` (CRIF has no tenor: SIMM only) | `DELTA` |
+| `Risk_Commodity` | `CM/PRICE/<Qualifier>/<location>` (CRIF has no tenor) | `DELTA` |
 | `Risk_FX` | `FX/SPOT/<Qualifier>` | `DELTA` |
 | `Risk_IRVol`, `Risk_InflationVol`, `Risk_CreditVol`, `Risk_CreditVolNonQ`, `Risk_EquityVol`, `Risk_CommodityVol`, `Risk_FXVol` | `VOL/<class>/<underlying>/<Label1>[/<underlying tenor>]` | `VEGA`, with `IMPLIED_VOL` |
 
-**Vega from CRIF.** The CRIF specification of the SIMM version defines each volatility row's `Amount` per risk type; the loader turns it
+**Vega from CRIF.** The CRIF specification defines each volatility row's `Amount` per risk type; the loader turns it
 into `VEGA` per volatility point (and needs the implied volatility for that) by a rule configured per risk type and confirmed with the
-bank, never assumed ([SIMM.md](SIMM.md#16-open-questions-and-decisions), open question 3).
+bank, never assumed.
 
 ### 27.2 From a front-office bump report
 

@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """The engines' pages in their task's menu, without a browser (the Engines menu removed, owner 2026-11-09): VaR, Why it moved, exposure,
-FRTB-SA, SIMM and their playgrounds are under Risk (config/sitemap.yaml, ``requires: engine:<id>``), drawn when the engine runs in the
+FRTB-SA and their playgrounds are under Risk (config/sitemap.yaml, ``requires: engine:<id>``), drawn when the engine runs in the
 cluster and the person's role opens it (the catalogue's ``opens:``, the banking jar's engines.yaml sent in the server's installation answer; administrators open all); the same rule
 refuses an engine's command words in words and drops them from the type-ahead; switches and status are Admin -> Engines only. Help shows
 every running engine's pages to anyone who can open Help and leaves out an engine that runs nowhere (an administrator sees those greyed).
@@ -32,7 +32,7 @@ from test_edition import RISK_ABOUT, _app, _client
 
 CATALOGUE = server_answers.bootstrap("all")["engines"]     # the server's catalogue (recorded)
 ROLES = {"alice": ("*",), "mira": ("market-risk",), "cole": ("credit-risk",), "bea": ("bi-analyst",)}
-PAGES = {"var": "VAR BANK", "exposure": "/exposure", "frtb-sa": "FRSA BANK", "simm": "SIMM"}     # one page of each engine, as linked
+PAGES = {"var": "VAR BANK", "exposure": "/exposure", "frtb-sa": "FRSA BANK"}     # one page of each engine, as linked
 
 
 def _people(app, monkeypatch):
@@ -64,7 +64,7 @@ def test_no_engines_menu_and_each_engine_page_lives_under_risk_with_its_engine_r
     assert not [m for m in spec["menus"] if m.get("engines") or m["id"] == "engines"]
     risk = next(m for m in spec["menus"] if m["id"] == "risk")
     titles = [c["title"] for c in risk["columns"]]
-    assert titles == ["Risk on my book", "VaR", "Exposure", "Capital and margin"]
+    assert titles == ["Risk on my book", "VaR", "Exposure", "Capital"]
     known = {e["id"] for e in CATALOGUE}
     ids = []
     for col in risk["columns"][1:]:
@@ -72,7 +72,7 @@ def test_no_engines_menu_and_each_engine_page_lives_under_risk_with_its_engine_r
             eng = [r.split(":", 1)[1] for r in it["requires"] if r.startswith("engine:")]
             assert len(eng) == 1 and eng[0] in known, it["id"]
             ids.append(it["id"])
-    for want in ("var-explorer", "var-explain", "play-var", "smat", "backtesting", "exp-explorer", "frsa", "play-frtb", "simm", "play-simm"):
+    for want in ("var-explorer", "var-explain", "play-var", "smat", "backtesting", "exp-explorer", "frsa", "play-frtb"):
         assert want in ids, want
     for e in CATALOGUE:
         assert all(str(r).split(":", 1)[0] in ("role", "pack") for r in e.get("opens") or []), e["id"]
@@ -96,15 +96,15 @@ def test_an_administrator_has_every_running_engines_pages_under_risk_and_no_engi
     app = _app(backend, monkeypatch)
     page = _client(app).get("/t").text
     assert "Engines" not in _top(page) and "Domains" in _top(page) and "data-engines" not in page
-    assert _linked(page) == {"var", "exposure", "frtb-sa", "simm"}
+    assert _linked(page) == {"var", "exposure", "frtb-sa"}
 
 
 def test_a_role_sees_only_the_pages_of_the_engines_it_opens(backend, monkeypatch):
     engines.reset()
     app = _app(backend, monkeypatch)
     _people(app, monkeypatch)
-    assert _linked(_client(app, "mira").get("/t").text) == {"var", "frtb-sa", "simm"}
-    assert _linked(_client(app, "cole").get("/t").text) == {"exposure", "simm"}
+    assert _linked(_client(app, "mira").get("/t").text) == {"var", "frtb-sa"}
+    assert _linked(_client(app, "cole").get("/t").text) == {"exposure"}
 
 
 def test_a_role_that_opens_no_engine_has_no_engine_page_but_reads_every_running_engines_help(backend, monkeypatch):
@@ -146,13 +146,12 @@ def test_an_engines_commands_follow_the_same_rule_as_its_pages_in_the_menus(back
     engines.reset()
     app = _app(backend, monkeypatch)
     _people(app, monkeypatch)
-    mira = _client(app, "mira")                                                         # market risk: VaR, FRTB-SA, SIMM; not Exposure
+    mira = _client(app, "mira")                                                         # market risk: VaR, FRTB-SA; not Exposure
     for typed in ("EXP CPTY:CP-ALDERSHOT", "PLAY EXP", "exp bank"):
         r = mira.get("/go", params={"q": typed + " <GO>"}, follow_redirects=False)
         assert r.status_code == 303 and "Exposure is not opened for your role; ask an administrator." in unquote(r.headers["location"]), typed
     bea = _client(app, "bea")
-    for typed, title in (("VAR BANK", "VaR"), ("PLAY VAR BANK", "VaR"), ("SMAT DESK:RATES 20", "VaR"), ("FRSA BANK", "FRTB-SA"),
-                         ("PLAY SIMM EXAMPLE", "SIMM")):
+    for typed, title in (("VAR BANK", "VaR"), ("PLAY VAR BANK", "VaR"), ("SMAT DESK:RATES 20", "VaR"), ("FRSA BANK", "FRTB-SA")):
         r = bea.get("/go", params={"q": typed + " <GO>"}, follow_redirects=False)
         assert f"{title} is not opened for your role" in unquote(r.headers.get("location", "")), typed
     r = mira.get("/go", params={"q": "VAR BANK <GO>"}, follow_redirects=False)
@@ -165,7 +164,7 @@ def test_an_engines_commands_follow_the_same_rule_as_its_pages_in_the_menus(back
 
     class _Req:                                                                         # the suggestions filter: one rule, by word
         state = type("S", (), {"identity": Identity("mira", "Mira", "", ("market-risk",)), "pack_switcher": [],
-                               "person": {"engines-opened": ["var", "frtb-sa", "simm", "sensitivities", "mr-cube"]}})()   # the server's decisions
+                               "person": {"engines-opened": ["var", "frtb-sa", "sensitivities", "mr-cube"]}})()   # the server's decisions
         app = None
     _Req.app = app
     kept = menus.suggestions_opened(_Req(), [{"mnemonic": "EXP", "complete": "EXP "}, {"mnemonic": "VAR", "complete": "VAR "},
@@ -175,12 +174,12 @@ def test_an_engines_commands_follow_the_same_rule_as_its_pages_in_the_menus(back
 
 def test_an_engine_running_nowhere_leaves_the_menus_and_an_administrator_sees_its_help_greyed(backend, monkeypatch):
     app = _app(backend, monkeypatch)
-    engines.learn(_about({"simm"}))
+    engines.learn(_about({"frtb-sa"}))
     try:
         page = _client(app).get("/t").text
-        assert _linked(page) == {"var", "exposure", "frtb-sa"} and 'href="/go?q=SIMM' not in page
+        assert _linked(page) == {"var", "exposure"} and 'href="/go?q=FRSA' not in page
         risk = _client(app).get("/help/section/module-banking").text
-        assert "data-help-off" in risk and 'href="/help/module-banking-6"' not in risk and "SIMM is off" in risk
+        assert "data-help-off" in risk and 'href="/help/module-banking-5"' not in risk and "FRTB-SA is off" in risk
         _people(app, monkeypatch)
         assert "data-help-off" not in _client(app, "mira").get("/help/section/module-banking").text  # not an administrator: left out, not greyed
     finally:

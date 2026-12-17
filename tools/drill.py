@@ -17,7 +17,7 @@ in order, with the minutes each is budgeted (about 110 minutes in all; the golde
   goldens    30  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework (measured 29 min, 2 forks)
   it         40  the rest of tests/it
   console     8  the banking console tests that need no browser (tests/DECISIONS.tsv, class a-py)
-  browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, SIMM, FRTB ... (a-py files named *_browser)
+  browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, FRTB ... (a-py files named *_browser)
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
 jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test

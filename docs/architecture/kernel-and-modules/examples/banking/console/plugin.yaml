@@ -18,9 +18,9 @@
 # One way: format 1 is read for one release with a deprecation line in Health, then refused (plugin-api >=2).
 #
 # What happens to today's nine route files (drishti-console/plugins/banking/routes/*.py, about 60 handlers):
-#   * the ~35 /api/var/**, /api/exposure/**, /api/frtb/**, /api/simm/**, /api/smat/**, /api/play/** pass-throughs -> `api.proxy` entries
+#   * the ~35 /api/var/**, /api/exposure/**, /api/frtb/**, /api/smat/**, /api/play/** pass-throughs -> `api.proxy` entries
 #     (no Python at all: the kernel's proxy forwards as the person; streamed workbooks and Arrow answers keep their media types);
-#   * the ~20 pages (/var, /exposure, /frtb, /simm, /smat, /play, /mcube, /predeal, /var/backtesting ...) -> `routes` entries, each a
+#   * the ~20 pages (/var, /exposure, /frtb, /smat, /play, /mcube, /predeal, /var/backtesting ...) -> `routes` entries, each a
 #     composed page (page:), declarative only (KERNEL_AND_MODULES.md section 4.7): no console handler, the page's data comes from the
 #     module's API through the proxy, and scope words (VAR DESK RATES) are parsed by the module's REST API on the kernel, so the same file
 #     is hosted by the console without a change;
@@ -33,7 +33,7 @@ title: Banking and risk
 templates: templates            # namespace "banking:" (banking:var_explorer.html)
 static: static                  # /m/banking/static/3.0.0/... (Q3)
 i18n: i18n
-engines: [var, exposure, sensitivities, frtb-sa, simm, mr-cube]
+engines: [var, exposure, sensitivities, frtb-sa, mr-cube]
 
 routes:                         # under /m/banking; `alias:` keeps today's addresses (Drishti-signed module: aliases allowed, Q15)
   - { id: var-explorer,     path: "/var/{scope...}",          page: var_explorer.html,     function: VAR,
@@ -45,7 +45,6 @@ routes:                         # under /m/banking; `alias:` keeps today's addre
   - { id: exposure,         path: "/exposure/{scope...}",     page: exposure.html,         function: EXP,  alias: /exposure }
   - { id: predeal,          path: /predeal,                   page: predeal.html,          function: PREDEAL, alias: /predeal }
   - { id: frtb,             path: /frtb,                      page: frtb.html,             function: FRSA, alias: /frtb }
-  - { id: simm,             path: /simm,                      page: simm.html,             function: SIMM, alias: /simm }
   - { id: smat,             path: /smat,                      page: smat.html,             function: SMAT, alias: /smat }
   - { id: play,             path: "/play/{metric?}",          page: play.html,             function: PLAY, alias: /play }
   - { id: mcube,            path: /mcube,                     sutra: market-risk/mr-cube,                               function: MCUBE, alias: /mcube }
@@ -54,7 +53,7 @@ routes:                         # under /m/banking; `alias:` keeps today's addre
 
 api:                            # /m/banking/api/** -> /api/v1/risk/** as the person; today's /api/var/... console paths kept as aliases
   aliases: { /api/var: /m/banking/api/var, /api/exposure: /m/banking/api/exposure, /api/frtb: /m/banking/api/frtb,
-             /api/simm: /m/banking/api/simm, /api/smat: /m/banking/api/smat, /api/play: /m/banking/api/play, /api/pivot/mr: /m/banking/api/mr }
+             /api/smat: /m/banking/api/smat, /api/play: /m/banking/api/play, /api/pivot/mr: /m/banking/api/mr }
   proxy:
     - { method: GET,    path: "/var/**" }
     - { method: POST,   path: "/var/**",             permission: risk:write }
@@ -64,7 +63,6 @@ api:                            # /m/banking/api/** -> /api/v1/risk/** as the pe
     - { method: POST,   path: "/exposure/**",        permission: risk:write }
     - { method: GET,    path: "/frtb/**" }
     - { method: POST,   path: /frtb/recipes,         permission: risk:write }
-    - { method: GET,    path: "/simm/**" }
     - { method: GET,    path: "/smat/matrix{.arrow,.csv,.jsonl,}", stream: true }
     - { method: GET,    path: "/play/**" }
     - { method: GET,    path: "/mr/**" }
@@ -75,7 +73,6 @@ words:                          # 60 words in functions.yaml; the ones that open
   - { word: VAR,   route: var-explorer,  grammar: "VAR {scope...}",  example: "VAR DESK RATES" }
   - { word: EXP,   route: exposure,      grammar: "EXP {scope...}",  example: "EXP CPTY:CP-ALDERSHOT" }
   - { word: FRSA,  route: frtb }
-  - { word: SIMM,  route: simm }
   - { word: SMAT,  route: smat }
   - { word: SWIN,  route: stress-window }
   - { word: PLAY,  route: play,          grammar: "PLAY {metric?}",  example: "PLAY FRTB" }
@@ -87,7 +84,6 @@ menus:                          # entries of the sitemap's menus, tagged domain:
   - { menu: risk, column: Market risk, id: var-backtesting, route: var-backtesting, icon: activity, label: Backtesting }
   - { menu: risk, column: Market risk, id: frtb, route: frtb, icon: calculator, label: FRTB-SA }
   - { menu: risk, column: Counterparty, id: exposure, route: exposure, params: { scope: BANK }, icon: graph-up, label: Exposure }
-  - { menu: risk, column: Counterparty, id: simm, route: simm, icon: diagram-2, label: ISDA SIMM }
   - { menu: build, column: Playgrounds, id: play, route: play, icon: easel, label: Playgrounds }
 
 home:                           # module.yaml's Home cards, now pointing at routes, not raw paths

@@ -74,12 +74,12 @@ def test_banking_off_is_gone_from_every_door(backend, monkeypatch):
     assert "/var" not in links and "/exposure" not in links      # Risk (the engines' pages): banking's menu gone
     assert "/admin/scopes" not in t                                                                   # the Admin strip's Saved VaR baskets
     assert '<meta name="drishti-modules" content="external_data news_and_events trading_systems">' in t                                                                # only the hosted module that is on (external_data: its console part): the Elements loader refuses drishti-risk
-    for page in ("/var", "/var/reports", "/exposure", "/predeal", "/frtb", "/simm", "/smat", "/play", "/mcube", "/admin/scopes"):
+    for page in ("/var", "/var/reports", "/exposure", "/predeal", "/frtb", "/smat", "/play", "/mcube", "/admin/scopes"):
         assert c.get(page, follow_redirects=False).status_code == 404, page
     for api in ("/m/banking/api/var/scope?scope=BANK", "/m/banking/api/exposure/scope?scope=BANK", "/m/banking/api/frtb/sa/explain",
-                "/m/banking/api/simm/versions", "/m/banking/api/mr/versions", "/api/home/trading/me", "/api/home/market/desk"):
+                "/m/banking/api/mr/versions", "/api/home/trading/me", "/api/home/market/desk"):
         assert c.get(api).status_code == 404, api
-    for typed in ("VAR BANK", "SMAT DESK:RATES", "PLAY VAR BANK", "FRSA BANK", "SIMM", "MCUBE", "EXP CPTY CP-X", "PREDEAL CP-X LIKE T1 5M"):
+    for typed in ("VAR BANK", "SMAT DESK:RATES", "PLAY VAR BANK", "FRSA BANK", "MCUBE", "EXP CPTY CP-X", "PREDEAL CP-X LIKE T1 5M"):
         said = _refusal(c.get("/go", params={"q": typed + " <GO>"}, follow_redirects=False))
         assert said.startswith(f"/t?error={typed.split()[0]}") and "is not available to you: ask your administrator" in said, typed
     ahead = c.get("/api/search", params={"q": "SMAT", "in": "command"}).json()

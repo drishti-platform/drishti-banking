@@ -5,7 +5,7 @@
 module: banking
 title: Risk
 domain: banking
-summary: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, ISDA SIMM, sensitivities, the MR cube and the official risk results.
+summary: VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, sensitivities, the MR cube and the official risk results.
 packs: [market-risk, counterparty-risk]
 distributions: [drishti.risk, drishti.all]
 uses: [market_data]
@@ -14,7 +14,7 @@ origin: first-party
 
 # The banking module
 
-The risk engines (VaR, exposure, sensitivities, FRTB-SA, SIMM, the MR cube) and their REST API under
+The risk engines (VaR, exposure, sensitivities, FRTB-SA, the MR cube) and their REST API under
 `/api/v1/risk/`, the `market-risk` and `counterparty-risk` packs (the `trading` pack belongs to the `trading_systems` module), the Risk and Trading lenses, a page per function under
 `/m/banking/`, and its Help. It requires the `market_data` module (the engines read its curves and surfaces).
 

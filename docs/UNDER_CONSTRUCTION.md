@@ -41,15 +41,6 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Official FRTB-SA captures** per filer and date.
 - **Other regimes** (OSFI CAR chapter 9, EU CRR3): no parameter files beyond the Basel MAR21 to MAR23 copy.
 
-## SIMM ([SIMM_GUIDE.md](../modules/banking/guides/SIMM_GUIDE.md))
-
-- **Contributions and incremental IM**: the marginal IM of each trade and of a candidate trade.
-- **Regime eligibility per trade**: cleared and schedule-IM trades are not told apart on the trade master; a schedule-IM netting set is refused as a whole.
-- **The CRIF export** of a netting set and the line-level comparison with the counterparty's CRIF (the comparison by risk class is built).
-- **CSA SIMM terms in the `csa` contract**: they are read when the records carry them.
-- **Equity repo, SIMM-only vertices (`2w`, `1m`) as their own factors and credit look-through of indices.**
-- **The official SIMM capture** (a daily `simm-result` per netting set).
-
 ## Regulatory VaR reporting ([REGULATORY_VAR_REPORTING.md](../modules/banking/guides/REGULATORY_VAR_REPORTING.md))
 
 - **Capital totals and RWA** for the US market-risk rule and FFIEC 102 (VaR and stressed VaR terms, specific risk add-ons, incremental risk, comprehensive risk, de minimis), needing the capital inputs (`capital-input`).

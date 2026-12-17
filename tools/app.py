@@ -150,7 +150,7 @@ def rupaka_dmod() -> Path:
 
 
 def risk_quant_jar(a) -> Path:
-    """The risk-quant jar (Drishti Quant) of the pinned Drishti Risk (drishti.risk.version), from the Maven repository the build resolved it from: the VaR, exposure, FRTB-SA and SIMM maths Banking compiles against."""
+    """The risk-quant jar (Drishti Quant) of the pinned Drishti Risk (drishti.risk.version), from the Maven repository the build resolved it from: the VaR, exposure and FRTB-SA maths Banking compiles against."""
     repo = a.maven_repo or os.environ.get("DRISHTI_LOCAL_MAVEN_REPO") or die("name the Maven local repository: --maven-repo or DRISHTI_LOCAL_MAVEN_REPO")
     ver = risk_pin()
     return Path(repo).expanduser() / "com" / "ash" / "drishtiplatform" / "risk" / "risk-quant" / ver / f"risk-quant-{ver}.jar"

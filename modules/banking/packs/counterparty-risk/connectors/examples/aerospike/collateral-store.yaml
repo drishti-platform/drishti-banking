@@ -19,4 +19,4 @@ plugin: aerospike
 description: collateral-store read from an Aerospike lake (the counterparty-risk pack's collateral domain; Delta stays the default)
 settings:
   lake: bank-aerospike
-  lake-tables: collateral.collateral-balance,collateral.margin-call,collateral.simm
+  lake-tables: collateral.collateral-balance,collateral.margin-call

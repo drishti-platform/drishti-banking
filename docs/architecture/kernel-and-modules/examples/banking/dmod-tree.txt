@@ -9,7 +9,7 @@ banking-3.0.0.dmod                                         a zip; module.yaml st
 │   └── publisher.pem                                      publisher certificate (chained to the Drishti module root)
 ├── java/
 │   ├── drishti-banking-3.0.0.jar                          services, API /api/v1/risk, Spring auto-config   <- drishti-banking
-│   ├── drishti-compute-banking-3.0.0.jar                  VaR/ES, CCR, FRTB, SIMM maths (no Spring)       <- drishti-compute-banking
+│   ├── drishti-compute-banking-3.0.0.jar                  VaR/ES, CCR, FRTB maths (no Spring)             <- drishti-compute-banking
 │   └── lib/commons-math3-3.6.1.jar                        private third-party (child-first)
 ├── python/
 │   ├── requirements.txt                                   numpy, pandas, scipy, pyarrow (within the kernel's lock)
@@ -34,8 +34,8 @@ banking-3.0.0.dmod                                         a zip; module.yaml st
 │   │   ├── samples/  python/  guides/  config/  tests/
 │   └── counterparty-risk/                                 <- modules/banking/packs/counterparty-risk
 ├── engines/
-│   ├── engines.yaml                                       var, exposure, sensitivities, frtb-sa, simm, mr-cube  <- META-INF/drishti/engines.yaml
-│   └── var.yaml exposure.yaml frtb-sa.yaml simm.yaml mr-cube.yaml sensitivities.yaml   engine defaults
+│   ├── engines.yaml                                       var, exposure, sensitivities, frtb-sa, mr-cube  <- META-INF/drishti/engines.yaml
+│   └── var.yaml exposure.yaml frtb-sa.yaml mr-cube.yaml sensitivities.yaml   engine defaults
 ├── lakes/
 │   ├── var-official.yaml                                  table forms only, no root     <- modules/banking/lakes/var-official.yaml
 │   └── ccr-official.yaml                                                                <- modules/banking/lakes/ccr-official.yaml
@@ -54,11 +54,11 @@ banking-3.0.0.dmod                                         a zip; module.yaml st
 │   ├── plugin.yaml                                        routers, registers, words, paths, assets, screens   <- drishti-console/plugins/banking
 │   ├── help.yaml                                          Help's "Risk measures" section
 │   ├── __init__.py  build_types.py  risk_api.py
-│   ├── routes/      var_routes.py var_regulatory_routes.py exposure_routes.py frtb_routes.py simm_routes.py smat_routes.py
+│   ├── routes/      var_routes.py var_regulatory_routes.py exposure_routes.py frtb_routes.py smat_routes.py
 │   │                play_routes.py mcube_routes.py trading_routes.py
-│   ├── templates/   terminal/var.html var_backtesting.html exposure.html frtb.html simm.html smat.html play.html …
+│   ├── templates/   terminal/var.html var_backtesting.html exposure.html frtb.html smat.html play.html …
 │   │                admin/scopes.html
-│   └── static/      js/drishti_var-*.js drishti_exposure-*.js drishti_frtb-sa.js drishti_simm.js …  css/drishti_var*.css …
+│   └── static/      js/drishti_var-*.js drishti_exposure-*.js drishti_frtb-sa.js …  css/drishti_var*.css …
 ├── elements/
 │   └── drishti-risk/                                      the banking Elements library     <- drishti-console/web/static/elements/drishti-risk
 │       ├── drishti_risk.js  src/*.js  drishti_risk.css (theme tokens only)
@@ -71,9 +71,9 @@ banking-3.0.0.dmod                                         a zip; module.yaml st
 ├── docs/
 │   ├── README.md                                          front matter + data structures (the README standard)
 │   ├── features.yaml                                      its rows of the docs register
-│   ├── glossary.yaml                                      VaR, ES, EEPE, PFE, SIMM, FRTB-SA, component VaR …
-│   ├── guides/      VAR_GUIDE.md REGULATORY_VAR_REPORTING.md EXPOSURE_GUIDE.md FRTB_SA_GUIDE.md SIMM_GUIDE.md MR_CUBE_GUIDE.md WORLD_DATA_GUIDE.md
-│   ├── tutorials/   VAR_GUIDE.md 03-exposure-… FRTB_SA_GUIDE.md SIMM_GUIDE.md 24- 25- 26- 28- … (nine)
+│   ├── glossary.yaml                                      VaR, ES, EEPE, PFE, FRTB-SA, component VaR …
+│   ├── guides/      VAR_GUIDE.md REGULATORY_VAR_REPORTING.md EXPOSURE_GUIDE.md FRTB_SA_GUIDE.md MR_CUBE_GUIDE.md WORLD_DATA_GUIDE.md
+│   ├── tutorials/   VAR_GUIDE.md 03-exposure-… FRTB_SA_GUIDE.md 24- 25- 26- 28- … (nine)
 │   ├── help/        var-in-five-minutes.md …
 │   ├── lenses/      RISK_LENS.md CRO_LENS.md TRADING_LENS.md MARKET_LENS.md MR_CUBE_LENS.md CCR_CUBE_LENS.md
 │   ├── contracts/   generated contract pages of its kinds

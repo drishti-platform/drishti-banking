@@ -23,14 +23,12 @@ One section per command of the pack: the shape of its data, how it is stored and
 |---|---|---|---|---|---|
 | [AGR](#agr-master-agreement-agreement) | `agreement` | fundamental | active | 9 | 4 |
 | [CSA](#csa-credit-support-annex-csa) | `csa` | fundamental | active | 18 | 5 |
-| [NSET](#nset-netting-set-netting-set) | `netting-set` | fundamental | active | 19 | 9 |
+| [NSET](#nset-netting-set-netting-set) | `netting-set` | fundamental | active | 18 | 9 |
 | [LIM](#lim-credit-limit-credit-limit) | `credit-limit` | fundamental | active | 11 | 5 |
 | [CVA](#cva-cva--xva-cva) | `cva` | fundamental | active | 10 | 6 |
 | [SACCR](#saccr-sa-ccr-exposure-sa-ccr) | `sa-ccr` | fundamental | active | 10 | 8 |
 | [COLL](#coll-collateral-balance-collateral-balance) | `collateral-balance` | fundamental | active | 8 | 5 |
 | [MC](#mc-margin-call-margin-call) | `margin-call` | fundamental | active | 11 | 6 |
-| [SIMM](#simm-isda-simm-initial-margin-simm) | `simm` | fundamental | active | 8 | 4 |
-| [SIMMP](#simmp-isda-simm-parameter-files-simm-parameters) | `simm-parameters` | input | active | 3 | 1 |
 | [XRUN](#xrun-exposure-simulation-run-simulation-run) | `simulation-run` | input | active | 24 | 3 |
 | [XPATH](#xpath-exposure-path-a-trades-mtm-on-every-path-at-a-grid-date-exposure-path) | `exposure-path` | input | active | 22 | 6 |
 | [EXP](#exp-exposure-profile-of-a-scope-computed-exposure-result) | `exposure-result` | computed | active | 27 | 0 |
@@ -285,7 +283,6 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 | `CREDIT_LIMIT` | id | optional |  | The counterparty's credit limit: a LIMIT_ID of the credit-limit kind (LIM-…). | `LIM-ALDERSHOT` (pattern `^LIM-`) | `credit-limit` |
 | `CVA_RESULT` | id | optional |  | The set's valuation adjustments: a RESULT_ID of the cva kind (CVA-<counterparty>-<legal entity>). | `CVA-ALDERSHOT-FRA` (pattern `^CVA-`) | `cva` |
 | `SACCR` | id | optional |  | The set's SA-CCR exposure calculation: a CALC_ID of the sa-ccr kind (SACCR-…). | `SACCR-ALDERSHOT-FRA` (pattern `^SACCR-`) | `sa-ccr` |
-| `SIMM` | id | optional |  | The counterparty's SIMM initial-margin calculation: a CALC_ID of the simm kind (SIMM-…). | `SIMM-ALDERSHOT` (pattern `^SIMM-`) | `simm` |
 | `COLLATERAL_BALANCE` | id | optional |  | The set's collateral balance: a BALANCE_ID of the collateral-balance kind (COLL-…). | `COLL-ALDERSHOT-FRA` (pattern `^COLL-`) | `collateral-balance` |
 | `LEGAL_ENTITY` | id | required |  | The bank's legal entity on the bank's side of the set: an ENTITY_ID of the core pack's legal-entity kind (LE-…). | `LE-FRA` (pattern `^LE-`) | `legal-entity` |
 | `NETTING_ENFORCEABLE` | boolean | required |  | true when a legal opinion confirms close-out netting is enforceable for the set; false treats the trades gross. | `True` |  |
@@ -313,7 +310,7 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 | `ASSET` | text | required |  | An asset class of the set's trades. | `Securities financing` |  |
 | `MTM` | amount | required | USD | The net mark to market of the set's trades in that asset class, from the bank's side. | `-339550` |  |
 
-**Links:** `COUNTERPARTY` → `counterparty`, `AGREEMENT` → `agreement`, `CSA` → `csa`, `CREDIT_LIMIT` → `credit-limit`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`, `SIMM` → `simm`, `COLLATERAL_BALANCE` → `collateral-balance`, `LEGAL_ENTITY` → `legal-entity`, `TRADE_IDS` → `trade`, `TRADES[].TRADE_ID` → `trade`, `TRADES[].BOOK` → `book`.
+**Links:** `COUNTERPARTY` → `counterparty`, `AGREEMENT` → `agreement`, `CSA` → `csa`, `CREDIT_LIMIT` → `credit-limit`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`, `COLLATERAL_BALANCE` → `collateral-balance`, `LEGAL_ENTITY` → `legal-entity`, `TRADE_IDS` → `trade`, `TRADES[].TRADE_ID` → `trade`, `TRADES[].BOOK` → `book`.
 
 **Validation**
 
@@ -327,7 +324,6 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 - link: field CREDIT_LIMIT; kind credit-limit
 - link: field CVA_RESULT; kind cva
 - link: field SACCR; kind sa-ccr
-- link: field SIMM; kind simm
 - link: field COLLATERAL_BALANCE; kind collateral-balance
 - link: field LEGAL_ENTITY; kind legal-entity
 - link: field TRADE_IDS; kind trade
@@ -410,7 +406,6 @@ A real record, the most complete of the first rows (the one with the most non-em
   "CREDIT_LIMIT": "LIM-ALDERSHOT",
   "CVA_RESULT": "CVA-ALDERSHOT-LDN",
   "SACCR": "SACCR-ALDERSHOT-LDN",
-  "SIMM": "SIMM-ALDERSHOT",
   "COLLATERAL_BALANCE": "COLL-ALDERSHOT-LDN",
   "LEGAL_ENTITY": "LE-LDN",
   "NETTING_ENFORCEABLE": true,
@@ -958,146 +953,6 @@ A real record, the most complete of the first rows (the one with the most non-em
   "NETTING_SET": "NS-ALDERSHOT-FRA",
   "CSA": "CSA-ALDERSHOT-FRA",
   "CURRENCY": "USD"
-}
-```
-
-## SIMM: ISDA SIMM initial margin (`simm`)
-
-Initial margin by risk class and product class.
-
-|  |  |
-|---|---|
-| Contract | [simm.contract.yaml](../../../packs/counterparty-risk/contracts/simm.contract.yaml) · version 1.0 |
-| Class | fundamental |
-| Status | active |
-| Source | margin-engine |
-| Grain | One row per isda simm initial margin per business date, keyed by CALC_ID. |
-| Key | `CALC_ID` |
-| Id pattern | `^SIMM-` |
-| Dated by | `business_date` |
-| Cadence | daily (due: to be confirmed) |
-| Binding hint | lake table `collateral.simm`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Test data | data/testdata/counterparty-risk/simm |
-
-**Fields**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `CALC_ID` | id | required |  | The record's id (the business key) | `SIMM-ALDERSHOT` (pattern `^SIMM-`) |  |
-| `TOTAL` | amount | required | USD | The margin the ISDA SIMM model requires, built from the sensitivities of the trades by risk class and product class. | `7068571` |  |
-| `POSTED` | amount | required | USD | The initial margin the bank has delivered to the counterparty or a custodian. | `6856514` |  |
-| `RECEIVED` | amount | required | USD | The initial margin the counterparty has delivered to the bank. | `7209942` |  |
-| `VERSION` | text | required |  | The version of the ISDA Standard Initial Margin Model the calculation used; the model is recalibrated each year. | `ISDA SIMM 2.7` |  |
-| `RISK_CLASSES` | record list | required |  | The initial margin by SIMM risk class, one element per class (Interest rate, Credit qualifying, Equity, Commodity, FX): RISK_CLASS and IM in USD. |  |  |
-| `NETTING_SET` | id | required |  | The netting set the initial margin is exchanged for: a NETTING_SET_ID of the netting-set kind (NS-<counterparty>-<legal entity>). | `NS-ALDERSHOT-FRA` (pattern `^NS-`) | `netting-set` |
-| `COUNTERPARTY` | id | required |  | The counterparty the initial margin is calculated with: a COUNTERPARTY_ID of the core pack's counterparty kind (CP-…). | `CP-ALDERSHOT` (pattern `^CP-`) | `counterparty` |
-
-**Nested `RISK_CLASSES[]`**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `RISK_CLASS` | text | required |  | The ISDA SIMM risk class: Interest rate, Credit qualifying, Credit non-qualifying, Equity, Commodity or FX. | `Commodity`, `Credit qualifying`, `Equity`, `FX`, `Interest rate` |  |
-| `IM` | amount | required | USD | The initial margin of one SIMM risk class: interest rate, credit qualifying, credit non-qualifying, equity, commodity or FX. | `3180857` |  |
-
-**Links:** `NETTING_SET` → `netting-set`, `COUNTERPARTY` → `counterparty`.
-
-**Validation**
-
-- required: fields `CALC_ID`, `TOTAL`, `POSTED`, `RECEIVED`, `VERSION`, `RISK_CLASSES`, `NETTING_SET`, `COUNTERPARTY`
-- unique: key `CALC_ID`; per business_date
-- pattern: field CALC_ID; pattern ^SIMM-
-- link: field NETTING_SET; kind netting-set
-- link: field COUNTERPARTY; kind counterparty
-- enum: field RISK_CLASSES[].RISK_CLASS; values `Commodity`, `Credit qualifying`, `Equity`, `FX`, `Interest rate`
-
-**Notes**
-
-- Dated by the lake's business_date partition: `drishti.py lake build` writes each test-data file's day into it; the documents carry no date field of their own.
-
-**To review (4)**
-
-- required inferred from 100% coverage in 42 documents (18 samples and 24 test-data documents (data/testdata/counterparty-risk/simm/simm.2026-07-08.jsonl.gz, data/testdata/counterparty-risk/simm/simm.2026-09-30.jsonl.gz)): confirm each required field is mandatory upstream, and each optional one may be empty.
-- source 'margin-engine' is the test data's _meta.source (synthetic): name the production system that delivers it.
-- due time of each business date is not known: state it (for example, by 06:00 New York the next business day).
-- enum values inferred from the data, not from a glossary: RISK_CLASSES[].RISK_CLASS: confirm they are closed lists.
-
-<a id="example-counterparty-risk-simm"></a>
-**Example: `data/testdata/counterparty-risk/simm`**
-
-A real record, the most complete of the first rows (the one with the most non-empty fields), two-space indents. A string such as `"… 506 more numbers"` inside an array marks a fold: it stands for the elements left out and is not part of the data.
-
-```json
-{
-  "CALC_ID": "SIMM-ALDERSHOT",
-  "TOTAL": 230875368,
-  "POSTED": 223949107,
-  "RECEIVED": 235492875,
-  "VERSION": "ISDA SIMM 2.7",
-  "RISK_CLASSES": [
-    {
-      "RISK_CLASS": "Interest rate",
-      "IM": 103893916
-    },
-    {
-      "RISK_CLASS": "Credit qualifying",
-      "IM": 27705044
-    },
-    "… 3 more elements of the same shape"
-  ],
-  "NETTING_SET": "NS-ALDERSHOT-FRA",
-  "COUNTERPARTY": "CP-ALDERSHOT"
-}
-```
-
-## SIMMP: ISDA SIMM parameter files (`simm-parameters`)
-
-The bank's licensed ISDA SIMM parameter files, one row a version, the file as delivered; the ccr engine reads them as a lake table (R2), never from a host folder.
-
-|  |  |
-|---|---|
-| Contract | [simm-parameters.contract.yaml](../../../packs/counterparty-risk/contracts/simm-parameters.contract.yaml) · version 1.0 |
-| Class | input |
-| Status | active |
-| Source | the bank's ISDA SIMM licence (the calibration ISDA publishes for each version) |
-| Grain | One row per SIMM version, keyed by VERSION; a version is reference data, read on every date. |
-| Key | `VERSION` |
-| Id pattern | — |
-| Dated by | `business_date` |
-| Cadence | on change (due: before the version's effective date (ISDA publishes a version about twice a year)) |
-| Binding hint | lake table `collateral.simm-parameters`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Test data | data/testdata/counterparty-risk/simm-parameters |
-
-**Fields**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `VERSION` | id | required |  | The SIMM version as the file names it (its version key). | `TOY-1` |  |
-| `EFFECTIVE_FROM` | date | optional |  | The first date the version applies to, as the file states it. | `2026-01-01` |  |
-| `TEXT` | text | required |  | The parameter file as delivered (YAML, the structure of docs/architecture/capital-parameters/simm.yaml); its SHA-256 is the provenance of every SIMM figure. |  |  |
-
-**Validation**
-
-- required: fields `VERSION`, `TEXT`
-- unique: key `VERSION`; per business_date
-
-**Notes**
-
-- The test data holds the TOY file of the SIMM tests (round illustrative numbers, NOT ISDA's): it proves the formulas, never a margin. A bank loads its own licensed files.
-
-**To review (1)**
-
-- source: name the system that delivers the licensed files (the bank's ISDA SIMM licence) and who loads a new version.
-
-<a id="example-counterparty-risk-simm-parameters"></a>
-**Example: `data/testdata/counterparty-risk/simm-parameters`**
-
-A real record, the most complete of the first rows (the one with the most non-empty fields), two-space indents. A string such as `"… 506 more numbers"` inside an array marks a fold: it stands for the elements left out and is not part of the data.
-
-```json
-{
-  "VERSION": "TOY-1",
-  "EFFECTIVE_FROM": "2026-01-01",
-  "TEXT": "# Project Drishti · Any data. Any domain. One grammar.\n#\n# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.\n# All rights reserved.\n#\n# PROPRIETARY AND CONFIDENTIAL.\n#\n# This file is the confidential and proprietary property of Ashutosh Sinha.\n# Unauthorised copying, use, modification, distribution or disclosure of this\n# file, via any medium, is strictly prohibited except with the express prior\n# written permission of the copyright holder.\n#\n# See the LICENSE file in the root of this repository for the full terms.\n\n# TOY SIMM PARAMETERS: NOT ISDA'S. Round illustrative numbers invented for Drishti's tests and the worked examples of\n# modules/banking/guides/FRTB_SA_GUIDE.md (section 13.1, cases 6 and 11) and docs/contracts/SIMM.md (section 15). They prove the\n# engine's formulas, never the licensed values: no figure computed with this file is an initial margin. The structure is\n# docs/architecture/capital-parameters/simm.yaml (shipped with every number empty); a bank loads its own licensed file per version.\n\nversion: TOY-1\neffective-from: 2026-01-01\nsource: \"TOY parameters for Drishti's tests and worked examples: round illustrative numbers, NOT ISDA's (no licensed value)\"\nholding-period-days: 10\ncalculation-currency: USD        # the currency the thresholds are set in (converted at the date's FX for another calculation currency)\nregimes: [CFTC, SEC, PRA, EMIR, FINMA, JFSA, OSFI, APRA, MAS, HKMA, KFSC, BACEN, NONE]   # the regime codes the version recognises\nproduct-classes: [RatesFX, Credit, Equity, Commodity]\nrisk-classes: [InterestRate, CreditQ, CreditNonQ, Equity, Commodity, FX]\n# psi: across the six risk classes, within a product class (rows and columns in the order of risk-classes); the four product\n# classes are added, with no correlation between them\nrisk-class-correlation:\n  - [1, 0.3, 0.25, 0.25, 0.25, 0.25]\n  - [0.3, 1, 0.25, 0.25, 0.25, 0.25]\n  - [0.25, 0.25, 1, 0.25, 0.25, 0.25]\n  - [0.25, 0.25, 0.25, 1, 0.25, 0.25]\n  - [0.25, 0.25, 0.25, 0.25, 1, 0.25]\n  - [0.25, 0.25, 0.25, 0.25, 0.25, 1]\n\nInterestRate:\n  tenors: [2w, 1m, 3m, 6m, 1y, 2y, 3y, 5y, 10y, 15y, 20y, 30y]\n  buckets: [1, 2, 3]            # the currency's volatility group: 1 regular, 2 low, 3 high (the factor dictionary's SIMM_BUCKET)\n  delta-risk-weights:           # per bucket, one per tenor (per bp)\n    1: [100, 90, 80, 70, 60, 54, 52, 50, 51, 52, 53, 55]\n    2: [20, 18, 16, 15, 14, 13, 13, 12, 12, 12, 12, 13]\n    3: [150, 140, 130, 120, 110, 100, 100, 100, 100, 100, 100, 100]\n  inflation-risk-weight: 50\n  cross-currency-basis-risk-weight: 20\n  tenor-correlation:\n    - [1, 0.91, 0.78, 0.69, 0.61, 0.53, 0.48, 0.42, 0.33, 0.3, 0.3, 0.3]\n    - [0.91, 1, 0.87, 0.78, 0.7, 0.62, 0.57, 0.51, 0.43, 0.38, 0.34, 0.3]\n    - [0.78, 0.87, 1, 0.92, 0.83, 0.75, 0.7, 0.64, 0.56, 0.51, 0.47, 0.43]\n    - [0.69, 0.78, 0.92, 1, 0.92, 0.83, 0.78, 0.72, 0.64, 0.59, 0.56, 0.51]\n    - [0.61, 0.7, 0.83, 0.92, 1, 0.92, 0.87, 0.8, 0.72, 0.68, 0.64, 0.59]\n    - [0.53, 0.62, 0.75, 0.83, 0.92, 1, 0.95, 0.89, 0.81, 0.76, 0.72, 0.68]\n    - [0.48, 0.57, 0.7, 0.78, 0.87, 0.95, 1, 0.94, 0.86, 0.81, 0.77, 0.72]\n    - [0.42, 0.51, 0.64, 0.72, 0.8, 0.89, 0.94, 1, 0.94, 0.87, 0.83, 0.78]\n    - [0.33, 0.43, 0.56, 0.64, 0.72, 0.81, 0.86, 0.94, 1, 0.95, 0.92, 0.87]\n    - [0.3, 0.38, 0.51, 0.59, 0.68, 0.76, 0.81, 0.87, 0.95, 1, 0.97, 0.92]\n    - [0.3, 0.34, 0.47, 0.56, 0.64, 0.72, 0.77, 0.83, 0.92, 0.97, 1, 0.95]\n    - [0.3, 0.3, 0.43, 0.51, 0.59, 0.68, 0.72, 0.78, 0.87, 0.92, 0.95, 1]\n  sub-curve-correlation: 0.98     # phi: two sub-curves of one currency\n  inflation-correlation: 0.3      # inflation to a curve of its currency\n  cross-currency-basis-correlation: 0.2   # the basis to anything of its currency\n  across-currencies: 0.3          # gamma\n  vega-risk-weight: 0.3\n  historical-volatility-ratio: 0.8   # HVR_IR: the curvature margin is multiplied by HVR_IR^-2\n  threshold-groups: {1: [USD], 2: [EUR, GBP]}   # the currencies of each concentration group; any other currency: other\n  concentration-thresholds:      # per group, per bp (delta) and in the currency (vega)\n    delta: {1: 1000000, 2: 1000000, other: 20000}\n    vega: {1: 1000000000, 2: 1000000000, other: 50000000}\n\nCreditQ:\n  tenors: [1y, 2y, 3y, 5y, 10y]\n  buckets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]     # 1-6 investment grade by sector, 7-12 high yield and not rated; plus Residual\n  delta-risk-weights: {1: 100, 2: 80, 3: 80, 4: 80, 5: 80, 6: 80, 7: 300, 8: 300, 9: 300, 10: 300, 11: 300, 12: 300, Residual: 400}\n  correlation: {same-issuer: 0.9, different-issuer: 0.4, residual-same-issuer: 0.5, residual-different-issuer: 0.5}\n  across-buckets:\n    - [1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1, 0.3]\n    - [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 1]\n  base-correlation-risk-weight: 10\n  base-correlation-correlation: 0.5\n  vega-risk-weight: 0.3\n  concentration-thresholds:      # per bucket; the factor per issuer and seniority over all its tenors\n    delta: {1: 1000, 2: 1000, 3: 1000, 4: 1000, 5: 1000, 6: 1000, 7: 500, 8: 500, 9: 500, 10: 500, 11: 500, 12: 500, Residual: 1000}\n    vega: {1: 1000000, 2: 1000000, 3: 1000000, 4: 1000000, 5: 1000000, 6: 1000000, 7: 1000000, 8: 1000000, 9: 1000000, 10: 1000000, 11: 1000000, 12: 1000000, Residual: 1000000}\n\nCreditNonQ:\n  tenors: [1y, 2y, 3y, 5y, 10y]\n  buckets: [1, 2]               # investment grade RMBS and CMBS; high yield and not rated; plus Residual\n  delta-risk-weights: {1: 200, 2: 500, Residual: 600}\n  correlation: {same-issuer: 0.6, different-issuer: 0.2, residual-same-issuer: 0.5, residual-different-issuer: 0.5}\n  across-buckets: 0.5\n  vega-risk-weight: 0.3\n  concentration-thresholds:\n    delta: {1: 500, 2: 500, Residual: 500}\n    vega: {1: 1000000, 2: 1000000, Residual: 1000000}\n\nEquity:\n  buckets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]     # 1-8 large cap by economy and sector, 9-10 small cap, 11 indices, funds and ETFs, 12 volatility indices; plus Residual\n  delta-risk-weights: {1: 25, 2: 25, 3: 25, 4: 25, 5: 20, 6: 20, 7: 20, 8: 20, 9: 30, 10: 30, 11: 15, 12: 15, Residual: 35}\n  correlation: {1: 0.2, 2: 0.2, 3: 0.2, 4: 0.2, 5: 0.2, 6: 0.2, 7: 0.2, 8: 0.2, 9: 0.2, 10: 0.2, 11: 0.6, 12: 0.6, Residual: 0}\n  across-buckets:\n    - [1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1]\n  vega-risk-weight: 0.25\n  historical-volatility-ratio: 0.6\n  zero-curvature-buckets: [12]  # volatility indices: no curvature (a methodology rule)\n  concentration-thresholds:      # per bucket, per 1 % (delta) and in the currency (vega); the factor per name\n    delta: {1: 20000, 2: 20000, 3: 20000, 4: 20000, 5: 20000, 6: 20000, 7: 20000, 8: 20000, 9: 20000, 10: 20000, 11: 20000, 12: 20000, Residual: 20000}\n    vega: {1: 10000000, 2: 10000000, 3: 10000000, 4: 10000000, 5: 10000000, 6: 10000000, 7: 10000000, 8: 10000000, 9: 10000000, 10: 10000000, 11: 10000000, 12: 10000000, Residual: 10000000}\n\nCommodity:\n  buckets: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17]\n  delta-risk-weights: {1: 11, 2: 12, 3: 13, 4: 14, 5: 15, 6: 16, 7: 17, 8: 18, 9: 19, 10: 20, 11: 21, 12: 22, 13: 23, 14: 24, 15: 25, 16: 26, 17: 27}\n  correlation: {1: 0.5, 2: 0.5, 3: 0.5, 4: 0.5, 5: 0.5, 6: 0.5, 7: 0.5, 8: 0.5, 9: 0.5, 10: 0.5, 11: 0.5, 12: 0.5, 13: 0.5, 14: 0.5, 15: 0.5, 16: 0.5, 17: 0.5}\n  across-buckets:\n    - [1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1, 0.2]\n    - [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 1]\n  vega-risk-weight: 0.3\n  historical-volatility-ratio: 0.7\n  concentration-thresholds:      # per bucket; the factor per commodity (its tenors added)\n    delta: {1: 50000, 2: 50000, 3: 50000, 4: 50000, 5: 50000, 6: 50000, 7: 50000, 8: 50000, 9: 50000, 10: 50000, 11: 50000, 12: 50000, 13: 50000, 14: 50000, 15: 50000, 16: 50000, 17: 50000}\n    vega: {1: 10000000, 2: 10000000, 3: 10000000, 4: 10000000, 5: 10000000, 6: 10000000, 7: 10000000, 8: 10000000, 9: 10000000, 10: 10000000, 11: 10000000, 12: 10000000, 13: 10000000, 14: 10000000, 15: 10000000, 16: 10000000, 17: 10000000}\n\nFX:\n  high-volatility-currencies: [BRL, TRY, ZAR, ARS]\n  delta-risk-weights: {regular-regular: 8, regular-high: 12, high-regular: 12, high-high: 16}\n  correlation:                  # by the calculation currency's group, then the two currencies' groups\n    regular: {regular-regular: 0.5, regular-high: 0.3, high-high: 0.4}\n    high: {regular-regular: 0.6, regular-high: 0.4, high-high: 0.5}\n  vega-correlation: 0.5\n  vega-risk-weight: 0.3\n  historical-volatility-ratio: 0.6\n  threshold-groups: {1: [USD, EUR, JPY, GBP], 2: [AUD, CAD, CHF, CNH]}   # any other currency: other\n  concentration-thresholds:      # per group; the factor per currency\n    delta: {1: 100000, 2: 50000, other: 20000}\n    vega: {1: 100000000, 2: 50000000, other: 20000000}\n"
 }
 ```
 

@@ -496,21 +496,3 @@
 {"kind":"sa-ccr","id":"SACCR-VERDANT-LDN","title":"SACCR-VERDANT-LDN","subtitle":"SA-CCR exposure"}
 {"kind":"sa-ccr","id":"SACCR-VERDANT-NY","title":"SACCR-VERDANT-NY","subtitle":"SA-CCR exposure"}
 {"kind":"sa-ccr","id":"SACCR-VERDANT-TKY","title":"SACCR-VERDANT-TKY","subtitle":"SA-CCR exposure"}
-{"kind":"simm","id":"SIMM-ALDERSHOT","title":"SIMM-ALDERSHOT","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-AURORA","title":"SIMM-AURORA","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-BRAMBLE","title":"SIMM-BRAMBLE","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-CASCADIA","title":"SIMM-CASCADIA","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-CORAL","title":"SIMM-CORAL","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-HALCYON","title":"SIMM-HALCYON","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-HARBORPT","title":"SIMM-HARBORPT","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-KESTREL","title":"SIMM-KESTREL","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-LUMEN","title":"SIMM-LUMEN","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-MERIDIAN","title":"SIMM-MERIDIAN","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-MERIDIAN-RE","title":"SIMM-MERIDIAN-RE","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-NORTHBRIDGE","title":"SIMM-NORTHBRIDGE","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-PINNACLE","title":"SIMM-PINNACLE","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-RHEINTAL","title":"SIMM-RHEINTAL","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-SOLARIS","title":"SIMM-SOLARIS","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-SUMMIT","title":"SIMM-SUMMIT","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-TOKAI","title":"SIMM-TOKAI","subtitle":"ISDA SIMM initial margin"}
-{"kind":"simm","id":"SIMM-VERDANT","title":"SIMM-VERDANT","subtitle":"ISDA SIMM initial margin"}

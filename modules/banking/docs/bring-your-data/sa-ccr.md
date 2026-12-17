@@ -19,7 +19,7 @@
 
 [Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › SA-CCR exposure
 
-Previous: [Netting set](netting-set.md) · Next: [ISDA SIMM parameter files](simm-parameters.md) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Netting set](netting-set.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)
 
 Your own sa-ccr exposure data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `SACCR` · kind `sa-ccr` · pack `counterparty-risk` · module `banking`.
 
@@ -37,7 +37,7 @@ Your SA-CCR results: the regulatory exposure at default of a netting set (replac
 | Class | fundamental |
 | Lake table | `credit.sa-ccr` in lake `demo` |
 | Read by | connector `credit-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#sa-ccr)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#sa-ccr)) |
 
 ## 2. The JSONL shape
 
@@ -261,4 +261,4 @@ schtasks /Create /F /TN "Drishti load sa-ccr" /SC WEEKLY /D MON,TUE,WED,THU,FRI 
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
 
-Previous: [Netting set](netting-set.md) · Next: [ISDA SIMM parameter files](simm-parameters.md) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Netting set](netting-set.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)

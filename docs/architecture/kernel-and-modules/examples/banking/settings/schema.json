@@ -68,18 +68,6 @@
           "type": "string", "title": "Pre-deal method", "enum": ["exact", "proxy"], "default": "exact", "x-hot": true
         }
       }
-    },
-    "simm": {
-      "type": "object",
-      "title": "ISDA SIMM",
-      "additionalProperties": false,
-      "properties": {
-        "parameter-file": {
-          "type": "string", "title": "The bank's licensed SIMM parameter file",
-          "description": "A file under the module's data folder; none is shipped (ISDA's parameters are licensed to the bank).",
-          "format": "uri-reference", "x-hot": false
-        }
-      }
     }
   }
 }

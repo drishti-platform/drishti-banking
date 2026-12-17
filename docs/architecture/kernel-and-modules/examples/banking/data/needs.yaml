@@ -58,14 +58,14 @@ needs:
   - { kind: desk-pnl,       contract: ">=1.0 <2", use: [read], required: false, demo: true, used-by: [DPNL, "VAR backtesting"] }
   - { kind: pnl-history,    contract: ">=1.0 <2", use: [read], required: false, demo: true, used-by: [SWIN, PNLH] }
 
-  # ---- sensitivities, FRTB-SA, SIMM
-  - { kind: position-sensitivity, contract: ">=1.0 <2", use: [read], required: { for: [FRSA, SIMM, SENS] }, demo: true, used-by: [FRSA, SIMM, SENS] }
-  - { kind: risk-factor,          contract: ">=1.0 <2", use: [read], required: { for: [FRSA, SIMM] }, demo: true, used-by: [RFAC, FRSA, SIMM] }
+  # ---- sensitivities, FRTB-SA
+  - { kind: position-sensitivity, contract: ">=1.0 <2", use: [read], required: { for: [FRSA, SENS] }, demo: true, used-by: [FRSA, SENS] }
+  - { kind: risk-factor,          contract: ">=1.0 <2", use: [read], required: { for: [FRSA] }, demo: true, used-by: [RFAC, FRSA] }
 
   # ---- counterparty credit: netting, collateral, limits
   - { kind: agreement,          contract: ">=1.0 <2", use: [read], required: { for: [EXP, PREDEAL] }, demo: true, used-by: [AGR, EXP] }
-  - { kind: csa,                contract: ">=1.0 <2", use: [read], required: { for: [EXP, PREDEAL, SIMM] }, demo: true, used-by: [CSA, EXP, SIMM] }
-  - { kind: netting-set,        contract: ">=1.0 <2", use: [read], required: { for: [EXP, PREDEAL, SIMM] }, demo: true, used-by: [NSET, EXP] }
+  - { kind: csa,                contract: ">=1.0 <2", use: [read], required: { for: [EXP, PREDEAL] }, demo: true, used-by: [CSA, EXP] }
+  - { kind: netting-set,        contract: ">=1.0 <2", use: [read], required: { for: [EXP, PREDEAL] }, demo: true, used-by: [NSET, EXP] }
   - { kind: collateral-balance, contract: ">=1.0 <2", use: [read], required: false, demo: true, used-by: [COLL, EXP] }
   - { kind: credit-limit,       contract: ">=1.0 <2", use: [read], required: false, demo: true, used-by: [LIM, PREDEAL] }
 

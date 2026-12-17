@@ -90,7 +90,7 @@ def test_an_engine_off_everywhere_is_gone_from_every_place(entry, monkeypatch):
         assert c.get(f"/help/{slug}").status_code == 200, slug
 
 
-RISK_ENGINES = {"var", "exposure", "sensitivities", "frtb-sa", "simm", "mr-cube"}     # the banking module's engines: Drishti Risk's JARs absent
+RISK_ENGINES = {"var", "exposure", "sensitivities", "frtb-sa", "mr-cube"}     # the banking module's engines: Drishti Risk's JARs absent
 
 
 def test_with_the_risk_engines_all_off_the_rest_of_the_console_still_works(monkeypatch):

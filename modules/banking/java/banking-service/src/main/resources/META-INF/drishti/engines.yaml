@@ -131,35 +131,6 @@ engines:
     kinds: []
     inputs: [default-risk, residual-risk]
     ai-tools: []
-  - id: simm
-    title: SIMM
-    opens: [role:credit-risk, role:market-risk, pack:counterparty-risk, pack:market-risk]  # who opens its pages and command words: role:<name>, pack:<name> (assigned); an administrator always; none: everyone
-    about: "ISDA SIMM initial margin per netting set and regime, collect and post, and its playground"
-    file: simm.yaml
-    switch: drishti.engines.simm.enabled
-    env: DRISHTI_SIMM_ENABLED
-    retired: [drishti.simm.enabled]
-    shipped: true
-    installed: true
-    live-on: true
-    prefixes: [drishti.simm]
-    needs: [sensitivities]
-    uses: [exposure]
-    api: [/api/v1/risk/simm]
-    console: [/simm, /play/simm]
-    words: [SIMM, "PLAY SIMM"]
-    menus: [simm, play-simm]
-    help: [docs-guides-simm-guide, docs-tutorials-05-simm]
-    landings: []
-    tiles: []
-    lenses: []
-    bi: []
-    cli: [simm, play simm]
-    playgrounds: [simm]
-    connectors: []
-    kinds: []
-    inputs: [simm-addon, crif-external]
-    ai-tools: []
   - id: mr-cube
     title: MR cube
     about: "The market-risk cube on the pivot engine: VaR by hierarchy and risk class, components, ladders, heat map, what-if, explain the move"

@@ -37,7 +37,7 @@ Your credit limits: the PFE limit of a counterparty by tenor bucket, one line ea
 | Class | fundamental |
 | Lake table | `credit.credit-limit` in lake `demo` |
 | Read by | connector `credit-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#credit-limit)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#credit-limit)) |
 
 ## 2. The JSONL shape
 

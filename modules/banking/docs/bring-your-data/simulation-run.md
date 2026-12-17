@@ -19,7 +19,7 @@
 
 [Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Exposure simulation run
 
-Previous: [ISDA SIMM initial margin](simm.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [SA-CCR exposure](sa-ccr.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
 
 Your own exposure simulation run data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `XRUN` · kind `simulation-run` · pack `counterparty-risk` · module `banking`.
 
@@ -37,7 +37,7 @@ Your upstream exposure simulation of a business date: its paths, its grid of fut
 | Class | input |
 | Lake table | `risk.simulation-run` in lake `demo` |
 | Read by | connector `exposure-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#simulation-run)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#simulation-run)) |
 
 ## 2. The JSONL shape
 
@@ -283,4 +283,4 @@ schtasks /Create /F /TN "Drishti load simulation-run" /SC WEEKLY /D MON,TUE,WED,
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
 
-Previous: [ISDA SIMM initial margin](simm.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [SA-CCR exposure](sa-ccr.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)

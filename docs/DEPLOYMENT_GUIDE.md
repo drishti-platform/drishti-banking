@@ -152,7 +152,7 @@ The application brings its settings with it; you choose three things.
    and its API answers `404 DRS-1025`.
 
 **Engine files.** The application's compute engines are configured by one YAML each, shipped inside the module: `ccr`, `exposure`, `frtb-sa`, `market-risk`,
-`mr-cube`, `sensitivities`, `simm` and `var` (`modules/banking/engines/<name>.yaml`). Each has `drishti.engines.<name>.enabled` (**Admin -> Engines**: off, the engine
+`mr-cube`, `sensitivities` and `var` (`modules/banking/engines/<name>.yaml`). Each has `drishti.engines.<name>.enabled` (**Admin -> Engines**: off, the engine
 is gone everywhere), its inputs (the kinds it reads), limits (memory, request time, disk) and access (`row-rules`). **Never edit the shipped file.** Put a site
 change in the override folder (`drishti.overrides.dir`, an absolute folder) at `banking/<kind>/<path>`. [SETTINGS.md](SETTINGS.md) lists every setting with its
 default and meaning; it is generated (`python3 tools/settings_reference.py`).

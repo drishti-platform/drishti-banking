@@ -15,7 +15,7 @@
  */
 /**
  * The banking domain module (docs/architecture/KERNEL_AND_MODULES.md): VaR and ES with regulatory VaR ({@code var}), exposure and CCR
- * ({@code exposure}), FRTB-SA and sensitivities ({@code frtb}), ISDA SIMM ({@code simm}) and the official end-of-day results
+ * ({@code exposure}), FRTB-SA and sensitivities ({@code frtb}) and the official end-of-day results
  * ({@code official}); their maths is in drishti-compute-banking ({@code com.ash.drishtiplatform.banking.compute}).
  *
  * <p>The rules (ArchitectureRulesTest): the core never imports this package; this module reaches the core through its SPIs and public

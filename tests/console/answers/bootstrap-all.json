@@ -540,16 +540,6 @@
       "module": "external_data",
       "pack": "us-equities"
     },
-    "SIMM": {
-      "loaded": true,
-      "module": "banking",
-      "pack": "counterparty-risk"
-    },
-    "SIMMP": {
-      "loaded": true,
-      "module": "banking",
-      "pack": "counterparty-risk"
-    },
     "SOCI": {
       "loaded": true,
       "module": "external_data",
@@ -958,9 +948,7 @@
               "exp-cpty",
               "exp-nset",
               "frsa",
-              "play-frtb",
-              "simm",
-              "play-simm"
+              "play-frtb"
             ],
             "top": [
               "views",
@@ -1377,43 +1365,6 @@
       "words": [
         "FRSA",
         "PLAY FRTB"
-      ]
-    },
-    {
-      "api": [
-        "/api/v1/risk/simm"
-      ],
-      "cluster": true,
-      "console": [
-        "/simm",
-        "/play/simm"
-      ],
-      "help": [
-        "docs-guides-simm-guide",
-        "docs-tutorials-05-simm"
-      ],
-      "here": true,
-      "id": "simm",
-      "landings": [],
-      "lenses": [],
-      "menus": [
-        "simm",
-        "play-simm"
-      ],
-      "opens": [
-        "role:credit-risk",
-        "role:market-risk",
-        "pack:counterparty-risk",
-        "pack:market-risk"
-      ],
-      "playgrounds": [
-        "simm"
-      ],
-      "tiles": [],
-      "title": "SIMM",
-      "words": [
-        "SIMM",
-        "PLAY SIMM"
       ]
     },
     {
@@ -2289,35 +2240,9 @@
                     "word:PLAY",
                     "route:/play/frtb"
                   ]
-                },
-                {
-                  "cmd": "SIMM",
-                  "desc": "Initial margin per netting set, collect and post",
-                  "icon": "shield-lock",
-                  "id": "simm",
-                  "label": "SIMM by netting set",
-                  "match": "/simm",
-                  "requires": [
-                    "engine:simm",
-                    "word:SIMM",
-                    "route:/simm"
-                  ]
-                },
-                {
-                  "cmd": "PLAY SIMM EXAMPLE",
-                  "desc": "Every SIMM figure worked in a grid and a workbook of formulas",
-                  "icon": "calculator",
-                  "id": "play-simm",
-                  "label": "SIMM Playground",
-                  "match": "/play/simm",
-                  "requires": [
-                    "engine:simm",
-                    "word:PLAY",
-                    "route:/play/simm"
-                  ]
                 }
               ],
-              "title": "Capital and margin"
+              "title": "Capital"
             }
           ],
           "domain": "banking",
@@ -2417,7 +2342,6 @@
         "exposure",
         "sensitivities",
         "frtb-sa",
-        "simm",
         "mr-cube"
       ],
       "id": "banking",
@@ -2448,7 +2372,6 @@
         "PREDEAL",
         "EXP",
         "FRSA",
-        "SIMM",
         "MCUBE",
         "SENS",
         "RFAC",

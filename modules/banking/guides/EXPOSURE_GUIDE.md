@@ -2163,9 +2163,9 @@ published tables in the lake.
 
 ## Counterparty credit risk pack
 
-ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM.
+ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls.
 
-**Extends:** `trading` · **Extended by:** none · **Kinds:** 9
+**Extends:** `trading` · **Extended by:** none · **Kinds:** 8
 
 Enable it with `DRISHTI_PACKS=counterparty-risk` (the packs it extends come with it; where they differ, the more specific wins).
 
@@ -2190,7 +2190,7 @@ Each kind is read from the Delta Lake folder of its **data domain** (`data/delta
 |---|---|---|---|---|
 | `legal-store` | `data/delta/demo/legal/` | Legal agreements: ISDA masters and credit support annexes | effective (a row when an entity changes) | `agreement`, `csa` |
 | `credit-store` | `data/delta/demo/credit/` | Counterparty-credit results: exposure, CVA, SA-CCR, limits | snapshot (every business date) | `netting-set`, `credit-limit`, `cva`, [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) |
-| `collateral-store` | `data/delta/demo/collateral/` | Collateral and margin: balances, calls, SIMM | snapshot (every business date) | `collateral-balance`, [`margin-call`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call)), `simm` |
+| `collateral-store` | `data/delta/demo/collateral/` | Collateral and margin: balances, calls | snapshot (every business date) | `collateral-balance`, [`margin-call`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call)) |
 
 #### Exposure: the exposure engine
 
@@ -2212,7 +2212,6 @@ Load real data into each domain's folder, or point a domain at a database instea
 | `sa-ccr` | SA-CCR exposure | `SACCR` | `SACCR-…` | `CALC_ID` | Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier. |
 | `collateral-balance` | Collateral balance | `COLL` | `COLL-…` | `BALANCE_ID` | Collateral held and posted under a CSA, by asset, after haircuts. |
 | `margin-call` | Margin call | `MC` | `MC-…` | `CALL_ID` | A variation or initial margin call and its settlement status. |
-| `simm` | ISDA SIMM initial margin | `SIMM` | `SIMM-…` | `CALC_ID` | Initial margin by risk class and product class. |
 
 #### Master agreement (`agreement`)
 
@@ -2236,7 +2235,7 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 
 **Fields its Sutra reads:** `TRADE_COUNT`, `NET_MTM`, `COLLATERAL`, `EXPOSURE_ENGINE`, `LIMIT`, `CVA`, `TRADES`, `BY_ASSET`.
 
-**Links:** `COUNTERPARTY` → Counterparty (`counterparty`), `AGREEMENT` → Agreement (`agreement`), `CSA` → CSA (`csa`), `CREDIT_LIMIT` → Credit limit (`credit-limit`), `CVA_RESULT` → CVA (`cva`), `SACCR` → SA-CCR (`sa-ccr`), `SIMM` → SIMM (`simm`), `COLLATERAL_BALANCE` → Collateral (`collateral-balance`).
+**Links:** `COUNTERPARTY` → Counterparty (`counterparty`), `AGREEMENT` → Agreement (`agreement`), `CSA` → CSA (`csa`), `CREDIT_LIMIT` → Credit limit (`credit-limit`), `CVA_RESULT` → CVA (`cva`), `SACCR` → SA-CCR (`sa-ccr`), `COLLATERAL_BALANCE` → Collateral (`collateral-balance`).
 
 #### Credit limit (`credit-limit`)
 
@@ -2277,14 +2276,6 @@ A variation or initial margin call and its settlement status.
 **Fields its Sutra reads:** `CALL_DATE`, `MARGIN_TYPE`, `DIRECTION`, `AMOUNT`, `STATUS`, `DISPUTE_AMOUNT`, `EVENTS`.
 
 **Links:** `NETTING_SET` → Netting set (`netting-set`), `CSA` → CSA (`csa`).
-
-#### ISDA SIMM initial margin (`simm`)
-
-Initial margin by risk class and product class.
-
-**Fields its Sutra reads:** `TOTAL`, `POSTED`, `RECEIVED`, `VERSION`, `RISK_CLASSES`.
-
-**Links:** `NETTING_SET` → Netting set (`netting-set`).
 
 ### Who can see it
 

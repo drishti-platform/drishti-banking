@@ -37,7 +37,7 @@ Your netting sets: the trades that net on close-out under one agreement and CSA,
 | Class | fundamental |
 | Lake table | `credit.netting-set` in lake `demo` |
 | Read by | connector `credit-store` |
-| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral, margin calls and SIMM. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#netting-set)) |
+| The pack | ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral and margin calls. ([the counterparty-risk pack's README](../../packs/counterparty-risk/README.md#netting-set)) |
 
 ## 2. The JSONL shape
 
@@ -59,7 +59,6 @@ A file is **JSON Lines**: one JSON object per line, one line per record, `UPPER_
 | `CREDIT_LIMIT` | id | optional | `credit-limit` |
 | `CVA_RESULT` | id | optional | `cva` |
 | `SACCR` | id | optional | `sa-ccr` |
-| `SIMM` | id | optional | `simm` |
 | `COLLATERAL_BALANCE` | id | optional | `collateral-balance` |
 | `LEGAL_ENTITY` | id | required | `legal-entity` |
 | `NETTING_ENFORCEABLE` | boolean | required |  |
@@ -72,7 +71,7 @@ Nested parts (their fields are in the contract): `TRADES[]` (10 fields), `BY_ASS
 The first record of the pack's sample file `modules/banking/packs/counterparty-risk/samples/netting-set.jsonl` (66 records), as you would send it: the fields Drishti computes and the `_` fields left out, each list cut to two elements (a string `"… N more"` stands for the rest and is not data). A complete record from the test data is [its example](../contracts/packs/counterparty-risk.md#example-counterparty-risk-netting-set) in the contract.
 
 ```json
-{"NETTING_SET_ID": "NS-ALDERSHOT-FRA", "COUNTERPARTY": "CP-ALDERSHOT", "AGREEMENT": "AGR-ALDERSHOT-ISDA", "CSA": "CSA-ALDERSHOT-FRA", "CREDIT_LIMIT": "LIM-ALDERSHOT", "CVA_RESULT": "CVA-ALDERSHOT-FRA", "SACCR": "SACCR-ALDERSHOT-FRA", "SIMM": "SIMM-ALDERSHOT", "COLLATERAL_BALANCE": "COLL-ALDERSHOT-FRA", "LEGAL_ENTITY": "LE-FRA", "NETTING_ENFORCEABLE": true}
+{"NETTING_SET_ID": "NS-ALDERSHOT-FRA", "COUNTERPARTY": "CP-ALDERSHOT", "AGREEMENT": "AGR-ALDERSHOT-ISDA", "CSA": "CSA-ALDERSHOT-FRA", "CREDIT_LIMIT": "LIM-ALDERSHOT", "CVA_RESULT": "CVA-ALDERSHOT-FRA", "SACCR": "SACCR-ALDERSHOT-FRA", "COLLATERAL_BALANCE": "COLL-ALDERSHOT-FRA", "LEGAL_ENTITY": "LE-FRA", "NETTING_ENFORCEABLE": true}
 ```
 
 **Worked example.**

@@ -642,7 +642,7 @@ How the five banking packs' entities refer to each other. Every arrow is a refer
 legal entity ─► desk ─► book ─► trade ◄─ trader
                                  │
 counterparty ─► agreement ─► CSA  ├─► netting set ─► exposure (computed), CVA, SA-CCR, collateral, margin calls
-      │                          │        └─► credit limit (per counterparty), SIMM
+      │                          │        └─► credit limit (per counterparty)
       └─► group, credit curve    └─► market data: curves, surfaces, spots, equities, credit, inflation, commodities
 desk ─► VaR ─► stress results ◄─ stress scenario        book ─► FRTB sensitivities, P&L explain
 ```
@@ -696,7 +696,6 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market_data` | `market` |
 | `SACCR` | SA-CCR | [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) | `counterparty-risk` | `credit` |
 | `SCENARIO` | Scenario | [`stress-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
-| `SIMM` | SIMM | `simm` | `counterparty-risk` | `collateral` |
 | `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market_data` | `market` |
 | `TRADER` | Trader | `trader` | `core` | `reference` |
 | `TRADER_ID` | Trader | `trader` | `core` | `reference` |

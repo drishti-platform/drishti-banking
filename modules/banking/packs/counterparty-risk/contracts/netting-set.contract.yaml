@@ -132,13 +132,6 @@ fields:
   example: SACCR-ALDERSHOT-FRA
   pattern: ^SACCR-
   link: sa-ccr
-- name: SIMM
-  type: id
-  presence: optional
-  description: 'The counterparty''s SIMM initial-margin calculation: a CALC_ID of the simm kind (SIMM-…).'
-  example: SIMM-ALDERSHOT
-  pattern: ^SIMM-
-  link: simm
 - name: COLLATERAL_BALANCE
   type: id
   presence: optional
@@ -245,8 +238,6 @@ links:
   kind: cva
 - field: SACCR
   kind: sa-ccr
-- field: SIMM
-  kind: simm
 - field: COLLATERAL_BALANCE
   kind: collateral-balance
 - field: LEGAL_ENTITY
@@ -293,9 +284,6 @@ validation:
 - rule: link
   field: SACCR
   kind: sa-ccr
-- rule: link
-  field: SIMM
-  kind: simm
 - rule: link
   field: COLLATERAL_BALANCE
   kind: collateral-balance

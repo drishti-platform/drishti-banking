@@ -13,7 +13,7 @@
 # See the LICENSE file in the root of this repository for the full terms.
 
 """The browser files' servers with the risk routes on the engines (docs/plans/I9A_ANALYSIS.md, section 6, T7 and T8; i9a lane T): the one place a
-file asks for ``var.route``, ``var.consumers.route``, ``exposure.route`` and ``simm.route`` set to ``engine`` (the shipped defaults are
+file asks for ``var.route``, ``var.consumers.route`` and ``exposure.route`` set to ``engine`` (the shipped defaults are
 ``in-tree``), so the harness cases of T13 are one function. The environment is the settings the shipped ``config/engines/*.yaml`` read; nothing else
 is overridden and no shipped default is changed to make a test pass.
 
@@ -25,12 +25,12 @@ import pytest
 from var_stack import shared_lake, var_server
 
 #: every family of the risk routes on the engine
-ENGINE_ROUTES = {"DRISHTI_VAR_ROUTE": "engine", "DRISHTI_VAR_CONSUMERS_ROUTE": "engine", "DRISHTI_EXPOSURE_ROUTE": "engine", "DRISHTI_SIMM_ROUTE": "engine"}
+ENGINE_ROUTES = {"DRISHTI_VAR_ROUTE": "engine", "DRISHTI_VAR_CONSUMERS_ROUTE": "engine", "DRISHTI_EXPOSURE_ROUTE": "engine"}
 
 
 def routes(**families: str) -> dict[str, str]:
-    """The settings of the route switches: ``routes(var="engine", simm="engine")``; the others keep the shipped default."""
-    names = {"var": "DRISHTI_VAR_ROUTE", "consumers": "DRISHTI_VAR_CONSUMERS_ROUTE", "exposure": "DRISHTI_EXPOSURE_ROUTE", "simm": "DRISHTI_SIMM_ROUTE"}
+    """The settings of the route switches: ``routes(var="engine", exposure="engine")``; the others keep the shipped default."""
+    names = {"var": "DRISHTI_VAR_ROUTE", "consumers": "DRISHTI_VAR_CONSUMERS_ROUTE", "exposure": "DRISHTI_EXPOSURE_ROUTE"}
     return {names[k]: v for k, v in families.items()}
 
 
