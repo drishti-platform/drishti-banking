@@ -28,13 +28,13 @@ import java.util.Map;
 import java.util.concurrent.Executors;
 
 /** A hot memory of its own in a folder, as the node makes it (the builders run inline), and a VaR tier over it, for the tests that make the tier alone. */
-final class VarHotNode {
+public final class VarHotNode {
 
     private VarHotNode() {
     }
 
     /** The hot memory over {@code hotDir}. */
-    static HotMemoryService service(Path hotDir) {
+    public static HotMemoryService service(Path hotDir) {
         try {
             Map<String, String> cfg = Map.of("drishti.hot.dir", hotDir.toString());
             return new HotMemoryService(HotConfig.from(cfg::get, hotDir.getParent()), new HotPaths(hotDir, List.of()), HotMappers.files(),

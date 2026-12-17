@@ -169,20 +169,8 @@ final class ExposureLoader {
         List<String> levels = levels();
         String digest = ExposureTier.digest(date, versions, runId, props.collateralModel(), props.imModel()
                 + (levels.isEmpty() ? "" : "|levels=" + levels));
-        Optional<Path> hot = props.mapped() ? tier.existing(date, digest) : Optional.empty();
-        ExposureBook book = null;
-        if (hot.isPresent()) {
-            try {
-                book = tier.open(hot.get());
-            } catch (RuntimeException e) {
-                org.slf4j.LoggerFactory.getLogger(ExposureLoader.class).warn("exposure: the hot file {} is not usable ({}); the date is read from the lake",
-                        hot.get(), e.getMessage());
-            }
-        }
-        if (book == null) {
-            book = build(date, asOf, run, ref, digest);
-        }
-        tier.opened(book);
+        ExposureBook book = props.mapped() ? tier.book(date, digest, () -> build(date, asOf, run, ref, digest)).book()   // the hot memory finds the file or runs the build once
+                : build(date, asOf, run, ref, digest);
         versions.put("runId", runId);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         return new ExposureDate(date, book, ref.known, ref.names, ref.groups, ref.limits, versions.get(k.paths()), java.time.Instant.now(), ms, book.intake(),

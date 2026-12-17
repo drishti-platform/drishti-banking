@@ -45,8 +45,10 @@ public class ExposureConfiguration {
     ExposureService exposureService(ExposureProperties props, SourceRouter router, Entitlements entitlements, ContentStore store,
             ObjectProvider<AuditLog> audit, ObjectProvider<com.ash.drishtiplatform.banking.var.VarProperties> varProps,
             ObjectProvider<com.ash.drishtiplatform.framework.packs.PackRegistry> packs, ObjectProvider<com.ash.drishtiplatform.framework.server.disk.DiskBudget> disk,
-            ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
-        ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, executors).start().budget(disk.getIfAvailable()));
+            ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot, org.springframework.core.env.Environment env) {
+        ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, executors, hot.getObject(), com.ash.drishtiplatform.banking.var.VarConfiguration.hotRoot(env),
+                java.util.List.copyOf(props.kinds().all())).start().budget(disk.getIfAvailable()));
         com.ash.drishtiplatform.banking.var.VarProperties vp = varProps.getIfAvailable();
         if (vp != null) {                                               // the hierarchies VaR builds (2.9.5): the same nodes here
             loader.hierarchies(com.ash.drishtiplatform.banking.var.Hierarchies.of(vp, packs::getIfAvailable));

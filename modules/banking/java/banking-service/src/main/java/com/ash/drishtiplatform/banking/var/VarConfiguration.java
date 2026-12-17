@@ -89,7 +89,7 @@ public class VarConfiguration {
     }
 
     /** The node's hot folder ({@code drishti.hot.dir}, else {@code <data>/hot}), as the hot memory resolves it (old keys through its alias table). */
-    static Path hotRoot(org.springframework.core.env.Environment env) {
+    public static Path hotRoot(org.springframework.core.env.Environment env) {
         Path data = Path.of(env.getProperty("drishti.data.dir", com.ash.drishtiplatform.api.pluginkit.Roots.data()));
         return com.ash.drishtiplatform.framework.server.hot.HotConfig.from(
                 com.ash.drishtiplatform.framework.server.hot.HotKeyAliases.apply(env::getProperty, m -> { }), data).dir();
