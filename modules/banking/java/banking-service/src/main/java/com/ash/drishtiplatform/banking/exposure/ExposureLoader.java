@@ -62,6 +62,7 @@ final class ExposureLoader {
         this.router = router;
         this.props = props;
         this.tier = tier;
+        tier.defaults(this::warmPlan);                                   // the hot memory builds a date's book itself by the loader's plan
     }
 
     ExposureTier tier() {
@@ -155,8 +156,11 @@ final class ExposureLoader {
         return router.dataVersion(props.kinds().paths(), AsOf.of(date)).orElse("");
     }
 
-    ExposureDate load(LocalDate date) {
-        long t0 = System.nanoTime();
+    /** What a date's book is built from: its asOf, the data versions of its inputs, the run, the reference and the digest of all of them. */
+    private record Prep(AsOf asOf, Map<String, String> versions, DataNode run, Reference ref, String runId, String digest) {
+    }
+
+    private Prep prepare(LocalDate date) {
         ExposureProperties.Kinds k = props.kinds();
         AsOf asOf = AsOf.of(date);
         Map<String, String> versions = new LinkedHashMap<>();
@@ -169,6 +173,28 @@ final class ExposureLoader {
         List<String> levels = levels();
         String digest = ExposureTier.digest(date, versions, runId, props.collateralModel(), props.imModel()
                 + (levels.isEmpty() ? "" : "|levels=" + levels));
+        return new Prep(asOf, versions, run, ref, runId, digest);
+    }
+
+    /** The plan of a date's book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one); none for a date no connector holds. */
+    ExposureTier.Hot.Plan warmPlan(LocalDate date) {
+        if (!holds(date)) {
+            return null;
+        }
+        Prep p = prepare(date);
+        return new ExposureTier.Hot.Plan(p.digest(), () -> build(date, p.asOf(), p.run(), p.ref(), p.digest()));
+    }
+
+    ExposureDate load(LocalDate date) {
+        long t0 = System.nanoTime();
+        ExposureProperties.Kinds k = props.kinds();
+        Prep p = prepare(date);
+        AsOf asOf = p.asOf();
+        Map<String, String> versions = p.versions();
+        DataNode run = p.run();
+        Reference ref = p.ref();
+        String runId = p.runId();
+        String digest = p.digest();
         ExposureBook book = props.mapped() ? tier.book(date, digest, () -> build(date, asOf, run, ref, digest)).book()   // the hot memory finds the file or runs the build once
                 : build(date, asOf, run, ref, digest);
         versions.put("runId", runId);

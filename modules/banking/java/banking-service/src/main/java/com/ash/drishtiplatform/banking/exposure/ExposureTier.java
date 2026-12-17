@@ -272,6 +272,11 @@ final class ExposureTier implements AutoCloseable {
         }
     }
 
+    /** The loader's plan of a date's book, for the builds the hot memory starts itself (warm-up, refresh). */
+    void defaults(java.util.function.Function<LocalDate, Hot.Plan> plans) {
+        builder.defaults(plans);
+    }
+
     /**
      * The book of a date for these inputs: the hot memory finds the file built from them (opened by mapping, no lake read) or runs
      * {@code build} once (the engine's load, writing through {@link #target}); a request that comes while it builds joins it. The book is
@@ -443,9 +448,14 @@ final class ExposureTier implements AutoCloseable {
 
         private final ExposureTier tier;
         private final ConcurrentHashMap<LocalDate, Plan> plans = new ConcurrentHashMap<>();
+        private volatile java.util.function.Function<LocalDate, Plan> defaults = d -> null;
 
         Hot(ExposureTier tier) {
             this.tier = tier;
+        }
+
+        void defaults(java.util.function.Function<LocalDate, Plan> d) {
+            this.defaults = d == null ? x -> null : d;
         }
 
         void register(LocalDate date, Plan plan) {
@@ -458,6 +468,9 @@ final class ExposureTier implements AutoCloseable {
 
         private Plan plan(LocalDate date) throws IOException {
             Plan p = plans.get(date);
+            if (p == null) {
+                p = defaults.apply(date);
+            }
             if (p == null) {
                 throw new IOException("the exposure book of " + date + " is built by the request that asks for it");
             }
@@ -480,7 +493,7 @@ final class ExposureTier implements AutoCloseable {
 
         @Override
         public Map<String, String> dayStamps(LocalDate date) {
-            Plan p = plans.get(date);
+            Plan p = defaults.apply(date);
             return p == null ? Map.of() : Map.of("exposure-inputs", p.digest());
         }
 

@@ -57,4 +57,21 @@ class ExposureTierHotTest {
                 .isNotEqualTo(ExposureTier.digest(LocalDate.of(2026, 9, 30), Map.of("k", "2"), "R1", "c", "i"));
         tier.close();
     }
+
+    @Test
+    void aDefaultPlanLetsTheHotMemoryBuildADateItself() {
+        var hot = VarHotNode.service(dir);
+        ExposureTier tier = new ExposureTier(props(dir), new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"),
+                hot, dir, List.of("exposure-paths")).start();
+        LocalDate held = LocalDate.of(2026, 9, 30);
+        tier.defaults(d -> d.equals(held) ? new ExposureTier.Hot.Plan("d1", () -> {
+            throw new IllegalStateException("default plan ran for " + d);
+        }) : null);
+        var planned = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class, () -> hot.warm(ExposureTier.TARGET, held, "").join());
+        assertThat(planned.toString()).contains("default plan ran for " + held).doesNotContain("built by the request that asks for it");
+        var other = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
+                () -> hot.warm(ExposureTier.TARGET, held.minusDays(1), "").join());
+        assertThat(other.toString()).contains("built by the request that asks for it");
+        tier.close();
+    }
 }
