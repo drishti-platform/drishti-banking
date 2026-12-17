@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **Exposure hot files live in the node's hot memory (H9).** `ExposureTier` is the builder of the hot target `exposure` of module `banking` (files under `<hot.dir>/banking/exposure/<date>/`); leases with a hand-over, pins through `pin()`, the old `ccr/hot` folder removed once. `disk-dates`, `close-grace-seconds`, `version-check`, `hot-folder` are ignored and logged by the hot memory.
+
 - **VaR hot files live in the node's hot memory (H8).** `VarTier` keeps the `DRSHVAR1` file (`VarHotFile`) as the builder of the hot target `var` of module `banking` (`<hot.dir>/banking/var/<date>[/<variant>]/DRSHVAR1-<digest>.hot`); a currency or shard book is a variant of its date (`eur`, `shard-3`, `eur-shard-3`). Window, tiers, disk cap, clean-up and delete are the hot memory's: `disk-dates`, `close-grace-seconds` and "0 = half the disk" are gone, `drishti.var.tier.dir`, `max-disk-gb` and `keep-on-shutdown` are read as aliases and logged once. Currency retention stays Banking policy, run as `HotMemory.delete` with the variant. VaR numbers are unchanged.
 
 ## 1.4.0 (2026-12-17; for Drishti framework i11.3 (`v2.9.11.i_11.3`) or later; Drishti Risk 0.4.0, Rūpaka 0.11.0)
