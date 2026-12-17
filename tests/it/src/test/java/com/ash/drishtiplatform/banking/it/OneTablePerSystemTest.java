@@ -24,7 +24,7 @@ import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
 import com.ash.drishtiplatform.framework.engine.source.SourceSystems;
 import com.ash.drishtiplatform.framework.engine.source.SourcesProperties;
 import com.ash.drishtiplatform.lake.load.LakeLoad;
-import com.ash.drishtiplatform.framework.plugin.delta.DeltaSourcePlugin;
+import com.ash.drishtiplatform.framework.plugin.lake.LakeSourcePlugin;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.dataformat.yaml.YAMLMapper;
 import java.io.ByteArrayOutputStream;
@@ -143,7 +143,7 @@ class OneTablePerSystemTest {
         }
 
         var props = new SourcesProperties(Map.of(), null, Map.of(), Duration.ofSeconds(5), null, cfgs, tmp.toString(), null, null, null);
-        SourceRegistry registry = new SourceRegistry(List.of(new DeltaSourcePlugin()), props, new JsonCodec());
+        SourceRegistry registry = new SourceRegistry(List.of(LakeSourcePlugin.of("delta")), props, new JsonCodec());
         registry.systems().installed(installed);
         SourceRouter router = new SourceRouter(registry, props, Executors.newVirtualThreadPerTaskExecutor());
         router.bind(Map.of("trade", List.copyOf(cfgs.keySet())));

@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.official;
 
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.SourcePlugin;
-import com.ash.drishtiplatform.framework.plugin.delta.DeltaSourcePlugin;
+import com.ash.drishtiplatform.framework.plugin.lake.LakeSourcePlugin;
 import com.ash.drishtiplatform.framework.plugin.iceberg.IcebergSourcePlugin;
 import com.ash.drishtiplatform.framework.testkit.DatedSourceContract;
 import java.time.LocalDate;
@@ -79,7 +79,7 @@ final class OfficialTables {
         s.put("refresh-seconds", "3600");
         s.put("id-map-disk.enabled", "false");
         s.put("doc-disk-cache.enabled", "false");
-        SourcePlugin p = "iceberg".equals(format) ? new IcebergSourcePlugin() : new DeltaSourcePlugin();
+        SourcePlugin p = "iceberg".equals(format) ? new IcebergSourcePlugin() : LakeSourcePlugin.of("delta");
         p.start(DatedSourceContract.context(s));
         try {
             Map<String, Map<String, Object>> out = new TreeMap<>();
