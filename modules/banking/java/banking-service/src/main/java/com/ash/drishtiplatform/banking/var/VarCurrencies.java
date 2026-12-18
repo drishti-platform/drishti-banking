@@ -26,7 +26,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * A business date in another reporting currency (VAR_GUIDE.md section 15.10): built from the date's USD book the first time the currency
