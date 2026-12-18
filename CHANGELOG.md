@@ -19,6 +19,7 @@
   `TestReaderScope` fails the run when strict scopes are off (it would hide every unscoped read). The test sites that needed it are listed by
   class in the H8-4 evidence note. `HotEntryPointsStrictTest` and `ApprovalSourcesBareThreadTest` (no test scope) drive a measure source
   through the home snapshot job, a fact source through the Home facts and the approval sources from a bare thread on a mapped date.
+  `kernel-internals.txt` records `framework.server.hot` (the tiers use the hot memory service), which `BankingReachTest` had been failing on.
 
 - **Exposure date unmaps safely under readers (H8).** `ExposureBook.closeThen` runs the hot memory's release hook after the value, exposure and negative-exposure matrices are all unmapped; `ExposureTier`'s view passes it on, the same way as `VarTier`.
 

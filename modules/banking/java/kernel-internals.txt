@@ -35,6 +35,8 @@ com.ash.drishtiplatform.framework.server.dist
 com.ash.drishtiplatform.framework.server.engines
 com.ash.drishtiplatform.framework.server.explain
 com.ash.drishtiplatform.framework.server.flight
+# i12 H8/H9: the hot memory's service (the node's hot folder, HotUnavailable): the tiers of VaR and exposure sit on it
+com.ash.drishtiplatform.framework.server.hot
 com.ash.drishtiplatform.framework.server.loads
 com.ash.drishtiplatform.framework.server.nativelib
 com.ash.drishtiplatform.framework.server.net
