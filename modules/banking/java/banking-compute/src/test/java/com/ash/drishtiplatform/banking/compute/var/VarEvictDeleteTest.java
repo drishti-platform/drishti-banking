@@ -89,4 +89,18 @@ class VarEvictDeleteTest {
             assertThat(Files.readAllLines(maps).stream().filter(l -> l.contains(name)).toList()).as("nothing of it stays mapped").isEmpty();
         }
     }
+
+    @Test
+    void closeThenRunsOnceAfterEveryMatrixIsUnmapped(@TempDir Path dir) throws Exception {
+        VarBook b = VarHotFileTest.BANK.buildMapped(3, SUMS, Long.MAX_VALUE, dir);
+        AtomicInteger ran = new AtomicInteger();
+        b.closeThen(() -> {
+            assertThat(b.hot().positions().unmapped()).as("run only after the unmap").isTrue();
+            assertThat(b.hot().aggregates().unmapped()).isTrue();
+            ran.incrementAndGet();
+        });
+        assertThat(ran.get()).isEqualTo(1);
+        b.closeThen(ran::incrementAndGet);
+        assertThat(ran.get()).as("a later call still runs its hook").isEqualTo(2);
+    }
 }

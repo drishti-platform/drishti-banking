@@ -439,6 +439,25 @@ public final class VarBook {
         }
     }
 
+    /** As {@link #close}, then runs {@code then} once every matrix is unmapped (when the last reader leaves, if one is inside); at once for a heap date. */
+    public void closeThen(Runnable then) {
+        if (hot == null) {
+            then.run();
+            return;
+        }
+        List<MappedMatrix> all = hot.matrices();
+        java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(all.size());
+        if (all.isEmpty()) {
+            then.run();
+            return;
+        }
+        all.forEach(m -> m.closeThen(() -> {
+            if (left.decrementAndGet() == 0) {
+                then.run();
+            }
+        }));
+    }
+
     public int width() {
         return store.width();
     }

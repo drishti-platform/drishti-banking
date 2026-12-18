@@ -684,6 +684,11 @@ final class VarTier implements AutoCloseable {
             public void close() {
                 book.close();
             }
+
+            @Override
+            public void closeThen(Runnable afterUnmap) {
+                book.closeThen(afterUnmap);
+            }
         }
     }
 }
