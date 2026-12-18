@@ -320,11 +320,11 @@ final class ExposureService implements AutoCloseable {
         LocalDate d = asked == null || asked.isAfter(latest) ? latest : asked;
         CompletableFuture<ExposureDate> f = dates.get(d);
         if (f != null && f.isDone() && !f.isCompletedExceptionally()) {
-            return java.util.Optional.of(f.join());
+            return enter(f.join(), "ExposureService.loadedDate") ? java.util.Optional.of(f.join()) : java.util.Optional.empty();
         }
         if (f == null) {
             executors.perTask("exposure-open").execute(() -> {   // it waits for the load: never on the load pool itself
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("exposure-open " + d)) {
                     date(d);
                 } catch (RuntimeException e) {
                     // the page says the run is not loaded; the explorer says why
@@ -334,8 +334,27 @@ final class ExposureService implements AutoCloseable {
         return java.util.Optional.empty();
     }
 
-    /** The date a request reads: the one asked when it has paths, else the newest on or before it. */
+    /** The date a request reads: the one asked when it has paths, else the newest on or before it. Its open book counts the reader. */
     ExposureDate date(LocalDate asked, boolean strict) {
+        for (int i = 0; i < RESOLVE_TRIES; i++) {
+            ExposureDate xd = resolve(asked, strict);
+            if (enter(xd, "ExposureService.date")) {
+                return xd;
+            }
+        }
+        throw new DrishtiException(ErrorCode.EXPOSURE_CAPACITY, "the exposure data asked for was replaced " + RESOLVE_TRIES
+                + " times while it was being opened (reloads in quick succession): ask again");
+    }
+
+    /** How often a hand-out resolves again when the book it found was retired before its reader was counted (i12 H8-4). */
+    static final int RESOLVE_TRIES = 3;
+
+    /** Counts this thread's reader scope on the date's open book; false when it was retired in between (a heap book is not counted). */
+    private boolean enter(ExposureDate xd, String site) {
+        return xd.book().hot() == null || loader.tier().enter(xd.book(), site);
+    }
+
+    private ExposureDate resolve(LocalDate asked, boolean strict) {
         if (!running()) {
             throw new com.ash.drishtiplatform.framework.server.engines.EngineOffException("exposure", "Exposure");
         }

@@ -51,7 +51,7 @@ public final class VarHotNode {
 
     /** A VaR tier over a hot memory in {@code hotDir}. */
     static VarTier tier(VarProperties.Tier settings, Path hotDir) {
-        return new VarTier(settings, new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"), service(hotDir), hotDir,
+        return new VarTier(settings, service(hotDir), hotDir,
                 List.of("var-test"));
     }
 }

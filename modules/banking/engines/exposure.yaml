@@ -53,7 +53,6 @@ drishti:
       disk-dates: 60                 # hot files kept on disk (least recently used beyond are deleted, unless the retention keeps them)
       max-disk-gb: ${DRISHTI_EXPOSURE_MAX_DISK_GB:0}   # most disk the hot files take; 0: a quarter of the disk; it wins over the retention (PO-3)
       keep-on-shutdown: ${DRISHTI_EXPOSURE_KEEP_HOT_FILES:false}   # false: deleted at shutdown; the server images set true (PO-10)
-      close-grace-seconds: 60        # an evicted date stays mapped this long for the requests still reading it
       max-scope-netting-sets: 20000  # the most whole netting sets an interactive answer sums (more: 503 DRS-5443; the official capture computes it)
       max-parts: 5000                # most parts a contribution table computes at once
       histogram-bins: 42             # bins of an exposure distribution

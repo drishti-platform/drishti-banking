@@ -32,6 +32,7 @@ import com.ash.drishtiplatform.api.kernel.hot.HotFilter;
 import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
 import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
+import com.ash.drishtiplatform.banking.hot.OpenBooks;
 import com.ash.drishtiplatform.banking.compute.var.VarHotFile;
 import com.ash.drishtiplatform.framework.common.TempFiles;
 import com.ash.drishtiplatform.tools.codec.Hashes;
@@ -40,12 +41,9 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
-import java.util.Deque;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,9 +51,6 @@ import java.util.OptionalInt;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletionException;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
@@ -67,7 +62,8 @@ import org.slf4j.LoggerFactory;
  * {@link Hot} builds and opens the {@code DRSHVAR1} file, the hot memory owns its folder, window, tiers, clean-up, disk cap and
  * delete. What stays here is the engine's: the plan of a build (the digest of its inputs, {@link #digest}), the refusal of a build that cannot
  * fit ({@code DRS-5218} before it, {@code DRS-5204} while its rows stream in), the pins of the pinned dates, the currency retention and the
- * hand-over of an evicted book to the requests still reading it (a lease released after {@link #HANDOVER_SECONDS}).
+ * open books with their readers ({@link OpenBooks}, i12 H8-4): an evicted book's lease is released at once when nobody reads it, else by the
+ * last reader leaving; no timer.
  */
 final class VarTier implements AutoCloseable {
 
@@ -76,24 +72,17 @@ final class VarTier implements AutoCloseable {
     /** The target and the module of the VaR hot files. */
     static final String TARGET = "var";
     static final String MODULE = "banking";
-    /** How long an evicted book's lease is kept for the requests that were reading it (the hot memory unmaps once the last lease is released). */
-    static final long HANDOVER_SECONDS = 60;
 
     private final VarProperties.Tier settings;
     private final Path root;
     private final HotMemory hot;
     private final Hot builder = new Hot(this);
-    private final ReentrantLock lock = new ReentrantLock();
-    /** The leases the open books hold (a book may be leased more than once: each lease is released on its own). */
-    private final Map<VarBook, Deque<Held>> held = new IdentityHashMap<>();
+    /** The leases the open books hold (a book may be leased more than once: each is released on its own) and the readers on each. */
+    private final OpenBooks<VarBook> open = new OpenBooks<>("VaR", this::deleteIfSame);
     private final java.util.concurrent.atomic.AtomicLong built = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
-    private final ScheduledExecutorService later;
     private final ThreadLocal<Path> scratch = new ThreadLocal<>();
     private final List<String> tables;
-
-    private record Held(HotLease lease, LocalDate date, String variant, String digest) {
-    }
 
     /** What a request got: the book, and whether this very call built it (else it was found, or built by another request). */
     record Acquired(VarBook book, boolean built) {
@@ -104,10 +93,9 @@ final class VarTier implements AutoCloseable {
      * @param root the hot folder of the node ({@code drishti.hot.dir}): the scratch of a build is made in its {@code building} folder
      * @param tables the symbolic tables the files are built from
      */
-    VarTier(VarProperties.Tier settings, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors, HotMemory hot, Path root,
+    VarTier(VarProperties.Tier settings, HotMemory hot, Path root,
             List<String> tables) {
         this.settings = settings;
-        this.later = executors.scheduler("var-tier");
         this.hot = hot;
         this.root = root.toAbsolutePath().normalize();
         this.tables = List.copyOf(tables);
@@ -437,12 +425,7 @@ final class VarTier implements AutoCloseable {
             }
             HotLease lease = hot.lease(TARGET, date, variant);
             VarBook book = lease.view(Hot.View.class).book();
-            lock.lock();
-            try {
-                held.computeIfAbsent(book, k -> new ArrayDeque<>()).add(new Held(lease, date, variant, book.hot() == null ? "" : book.hot().digest()));
-            } finally {
-                lock.unlock();
-            }
+            open.add(book, lease.view(HotView.class), new OpenBooks.Held(lease, date, variant, book.hot() == null ? "" : book.hot().digest()));
             if (!mine[0]) {
                 reopened.incrementAndGet();
             }
@@ -462,44 +445,35 @@ final class VarTier implements AutoCloseable {
     }
 
     /**
-     * A date leaves the open tier (evicted, reloaded, restated): its lease is released after the hand-over, so the requests still reading it
-     * finish; the hot memory unmaps the file when its entry is retired and the last lease is gone. With {@code delete} the file is deleted too
-     * when the entry still is the one this book was opened from.
+     * A date leaves the open tier (evicted, reloaded, restated): its lease is released now when no reader scope reads the book, else when the
+     * last one leaves (H8-4, no timer); the hot memory unmaps the file when its entry is retired and the last lease is gone. With
+     * {@code delete} the file is deleted too when the entry still is the one this book was opened from.
      */
     void retire(VarBook book, boolean delete) {
         if (book.hot() == null) {
             return;
         }
-        Runnable release = () -> {
-            Held h;
-            lock.lock();
-            try {
-                Deque<Held> q = held.get(book);
-                h = q == null ? null : q.poll();
-                if (q != null && q.isEmpty()) {
-                    held.remove(book);
-                }
-            } finally {
-                lock.unlock();
-            }
-            if (h == null) {
-                return;
-            }
-            h.lease().close();
-            if (delete && entries().stream().anyMatch(e -> e.date().equals(h.date()) && e.variant().equals(h.variant()) && e.stamp() != null
-                    && e.stamp().inputsDigest().equals(h.digest()))) {
-                hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(h.date()),
-                        java.util.Optional.of(h.variant())));
-            }
-        };
-        if (HANDOVER_SECONDS == 0) {
-            release.run();
-        } else {
-            try {
-                later.schedule(release, HANDOVER_SECONDS, TimeUnit.SECONDS);
-            } catch (java.util.concurrent.RejectedExecutionException e) {
-                release.run();                                           // shut down: nothing reads any more
-            }
+        open.retire(book, delete);
+    }
+
+    /**
+     * Counts this thread's reader scope on an open book (at a hand-out: {@code VarService.date}, the shard books): false when it was retired
+     * between its lookup and now (the caller resolves again). A heap book is not managed: always true.
+     */
+    boolean enter(VarBook book, String site) {
+        return book.hot() == null || open.enter(book, site);
+    }
+
+    /** The open books and their readers (tests, status). */
+    OpenBooks<VarBook> openBooks() {
+        return open;
+    }
+
+    private void deleteIfSame(OpenBooks.Held h) {
+        if (entries().stream().anyMatch(e -> e.date().equals(h.date()) && e.variant().equals(h.variant()) && e.stamp() != null
+                && e.stamp().inputsDigest().equals(h.digest()))) {
+            hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(h.date()),
+                    java.util.Optional.of(h.variant())));
         }
     }
 
@@ -547,12 +521,7 @@ final class VarTier implements AutoCloseable {
         m.put("built", built.get());
         m.put("reopened", reopened.get());
         m.put("files", es.size());
-        lock.lock();
-        try {
-            m.put("open", held.size());
-        } finally {
-            lock.unlock();
-        }
+        m.put("open", open.open());
         m.put("diskBytes", es.stream().mapToLong(HotStatus.Entry::bytes).sum());
         m.put("currencies", currencyFiles());
         m.put("hotMemory", "drishti.hot.* (Admin, Caches, Hot memory)");
@@ -562,16 +531,7 @@ final class VarTier implements AutoCloseable {
     /** At shutdown: every lease released; the files stay (drishti.hot.keep-on-shutdown) and are reused at the next start when their digest matches. */
     @Override
     public void close() {
-        later.shutdownNow();
-        List<Held> all = new ArrayList<>();
-        lock.lock();
-        try {
-            held.values().forEach(all::addAll);
-            held.clear();
-        } finally {
-            lock.unlock();
-        }
-        all.forEach(h -> h.lease().close());
+        open.close();
     }
 
     /**

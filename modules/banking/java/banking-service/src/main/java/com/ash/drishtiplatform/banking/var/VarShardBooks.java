@@ -88,10 +88,31 @@ final class VarShardBooks {
      * its hot file when not held yet; the caller waits for it.
      */
     VarBook book(VarShardScope scope, String ccy, String digest) {
+        for (int i = 0; i < VarService.RESOLVE_TRIES; i++) {
+            // a book in a currency is converted from the USD book: that one is counted on this thread too (the conversion reads it)
+            if (!VarDate.USD.equals(ccy) && !enter(resolve(scope, VarDate.USD, digest))) {
+                continue;
+            }
+            VarBook b = resolve(scope, ccy, digest);
+            if (enter(b)) {
+                return b;
+            }
+        }
+        throw new DrishtiException(ErrorCode.VAR_CAPACITY, "shard " + scope.shard().id() + " of " + scope.map().date() + " was replaced "
+                + VarService.RESOLVE_TRIES + " times while it was being opened: ask again");
+    }
+
+    /** Counts this thread's reader scope on a shard book (i12 H8-4); false when it was retired in between. A heap book: always true. */
+    private boolean enter(VarBook b) {
+        return b.hot() == null || loader.tier().enter(b, "VarShardBooks.book");
+    }
+
+    /** {@link #book} resolved, its reader not counted (the conversion's own read of the USD book, on the load pool). */
+    private VarBook resolve(VarShardScope scope, String ccy, String digest) {
         Key k = new Key(scope.map().date(), ccy, scope.map().digest(), scope.index(), digest);
         used.put(k, System.currentTimeMillis());
         CompletableFuture<VarBook> f = books.computeIfAbsent(k, x -> new CompletableFuture<VarBook>().completeAsync(() -> VarDate.USD.equals(ccy)
-                ? loader.loadShard(scope.map().date(), scope).book() : convert(book(scope, VarDate.USD, digest), ccy, scope), loads));
+                ? loader.loadShard(scope.map().date(), scope).book() : convert(resolve(scope, VarDate.USD, digest), ccy, scope), loads));
         try {
             VarBook b = f.join();
             builtAt.putIfAbsent(k, System.currentTimeMillis());
@@ -113,7 +134,7 @@ final class VarShardBooks {
             return Optional.empty();
         }
         used.put(k, System.currentTimeMillis());
-        return Optional.of(f.join());
+        return enter(f.join()) ? Optional.of(f.join()) : Optional.empty();
     }
 
     /** True when the book is built here. */

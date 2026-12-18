@@ -7,6 +7,15 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
+  counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
+  it, else by the last reader leaving. The 60-second hand-over and the tiers' schedulers are gone, and the shipped engine files no longer
+  set `close-grace-seconds`. The hand-outs (`VarService.date`, in a currency, stressed, matured, held and loaded dates, the shard books,
+  `ExposureService.date`) count the reader and resolve again (at most 3 times) when the book was retired in between. Background work runs
+  in its own scope per unit (shard rounds and rebuilds, each PV poll, official captures, currencies built ahead); the scenario matrix
+  carries the request's scope onto its workers. Tests run with `drishti.hot.strict-scopes` on; each test method of
+  banking-service is one reader scope (`TestReaderScope`, JUnit service loader), set-up and workers stay unscoped.
+
 - **Exposure date unmaps safely under readers (H8).** `ExposureBook.closeThen` runs the hot memory's release hook after the value, exposure and negative-exposure matrices are all unmapped; `ExposureTier`'s view passes it on, the same way as `VarTier`.
 
 - **VaR date unmaps safely under readers (H8).** `VarBook.closeThen` runs the hot memory's release hook after every matrix is unmapped; `VarTier`'s view passes it on, so the file's mappings are never released while a request still reads the date.

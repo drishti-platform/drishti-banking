@@ -128,7 +128,11 @@ final class VarOfficial implements AutoCloseable {
      */
     /** Runs {@code work} on the capture's own thread once what is queued there (the capture at start) is done. */
     void then(Runnable work) {
-        runner.execute(work);
+        runner.execute(() -> {
+            try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-official")) {          // one unit of work, one reader scope (i12 H8-4)
+                work.run();
+            }
+        });
     }
 
     void later(java.util.function.Supplier<java.time.LocalDate> date) {
@@ -136,7 +140,7 @@ final class VarOfficial implements AutoCloseable {
             long until = System.nanoTime() + START_WAIT.toNanos();
             String last = "no business date with P&L vectors yet";
             while (System.nanoTime() < until && !Thread.currentThread().isInterrupted()) {
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-official at start")) {     // one attempt, one reader scope (i12 H8-4)
                     LocalDate d = date.get();
                     if (d != null) {
                         if (svc.props().official().currencies().stream().anyMatch(c -> svc.official().index(d, c).isEmpty())) {
@@ -208,7 +212,7 @@ final class VarOfficial implements AutoCloseable {
     private void runCapture(LocalDate date, VarProperties p) {
         if (p.official().enabled()) {
             runner.execute(() -> {                                     // after the reload: the date is read again from the lake
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-official " + date)) {
                     capture(date);
                 } catch (RuntimeException e) {
                     LOG.warn("the official VaR capture of {} failed: {}", date, e.getMessage());

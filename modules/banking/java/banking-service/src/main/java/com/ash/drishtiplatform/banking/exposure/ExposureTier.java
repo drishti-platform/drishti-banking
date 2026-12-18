@@ -30,6 +30,7 @@ import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
 import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureHotFile;
+import com.ash.drishtiplatform.banking.hot.OpenBooks;
 import com.ash.drishtiplatform.tools.codec.Hashes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -37,11 +38,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.Deque;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -50,9 +48,6 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 import org.slf4j.Logger;
@@ -62,8 +57,9 @@ import org.slf4j.LoggerFactory;
  * The exposure engine's hot files (EXPOSURE_GUIDE.md section 26.2) on the node's hot memory (i12 H9), as VaR's {@link com.ash.drishtiplatform.banking.var.VarTier}:
  * the target {@code exposure} of the module {@code banking}, one file per loaded business date named by the digest of the inputs it was built
  * from, under {@code <hot.dir>/banking/exposure/<date>/}. The hot memory opens, caps, cleans up, pins and deletes the files; this class keeps
- * the leases of the open books (released after a hand-over, so the requests still reading a date finish) and the build the engine's load makes.
- * The old {@code disk-dates}, {@code close-grace-seconds} and {@code version-check} keys are ignored and logged by the hot memory's alias table.
+ * the open books with their readers ({@link OpenBooks}, i12 H8-4: a retired book's lease is released at once when nobody reads it, else by the
+ * last reader leaving; no timer) and the build the engine's load makes.
+ * The old per-module hot keys are mapped or ignored, and logged, by the hot memory's alias table (CONFIGURATION.md, old hot memory keys).
  */
 final class ExposureTier implements AutoCloseable {
 
@@ -72,8 +68,6 @@ final class ExposureTier implements AutoCloseable {
     /** The target and the module of the exposure hot files. */
     static final String TARGET = "exposure";
     static final String MODULE = "banking";
-    /** How long a retired book's lease is kept for the requests that were reading it. */
-    static final long HANDOVER_SECONDS = 60;
     /** The folder's name in the disk budget. */
     static final String FOLDER = "ccr/hot";
     /** What a build reserves when no hot file is on disk yet to measure by. */
@@ -84,18 +78,13 @@ final class ExposureTier implements AutoCloseable {
     private final HotMemory hot;
     private final List<String> tables;
     private final Hot builder = new Hot(this);
-    private final ReentrantLock lock = new ReentrantLock();
-    private final Map<ExposureBook, Deque<Held>> held = new IdentityHashMap<>();
+    private final OpenBooks<ExposureBook> open = new OpenBooks<>("exposure", this::deleteIfSame);
     private final java.util.concurrent.atomic.AtomicLong built = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
-    private final ScheduledExecutorService later;
     private final ThreadLocal<Path> scratch = new ThreadLocal<>();
     private volatile com.ash.drishtiplatform.framework.server.disk.DiskBudget budget;
     private volatile Supplier<Set<LocalDate>> pinned = Set::of;
     private final Set<LocalDate> pinsHeld = new java.util.TreeSet<>();
-
-    private record Held(HotLease lease, LocalDate date, String digest) {
-    }
 
     /** What a request got: the book, and whether this very call built it. */
     record Acquired(ExposureBook book, boolean built) {
@@ -106,10 +95,9 @@ final class ExposureTier implements AutoCloseable {
      * @param root   the hot folder of the node ({@code drishti.hot.dir}): the scratch of a build is made in its {@code building} folder
      * @param tables the symbolic tables the files are built from
      */
-    ExposureTier(ExposureProperties props, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors, HotMemory hot, Path root,
+    ExposureTier(ExposureProperties props, HotMemory hot, Path root,
             List<String> tables) {
         this.props = props;
-        this.later = executors.scheduler("exposure-tier");
         this.hot = hot;
         this.root = root.toAbsolutePath().normalize();
         this.tables = List.copyOf(tables);
@@ -298,12 +286,7 @@ final class ExposureTier implements AutoCloseable {
             }
             HotLease lease = hot.lease(TARGET, date, "");
             ExposureBook book = lease.view(Hot.View.class).book();
-            lock.lock();
-            try {
-                held.computeIfAbsent(book, k -> new ArrayDeque<>()).add(new Held(lease, date, book.hot() == null ? "" : book.hot().header().digest()));
-            } finally {
-                lock.unlock();
-            }
+            open.add(book, lease.view(HotView.class), new OpenBooks.Held(lease, date, "", book.hot() == null ? "" : book.hot().header().digest()));
             if (!mine[0]) {
                 reopened.incrementAndGet();
             }
@@ -323,42 +306,30 @@ final class ExposureTier implements AutoCloseable {
     }
 
     /**
-     * A date leaves the open tier: its lease is released after the hand-over, so the requests still reading it finish; the hot memory unmaps
-     * the file when its entry is retired and the last lease is gone. With {@code delete} the entry is deleted too when it still is the one
-     * this book was opened from.
+     * A date leaves the open tier: its lease is released now when no reader scope reads the book, else when the last one leaves (H8-4, no
+     * timer); the hot memory unmaps the file when its entry is retired and the last lease is gone. With {@code delete} the entry is deleted
+     * too when it still is the one this book was opened from.
      */
     void retire(ExposureBook book, boolean delete) {
         if (book.hot() == null) {
             return;
         }
-        Runnable release = () -> {
-            Held h;
-            lock.lock();
-            try {
-                Deque<Held> q = held.get(book);
-                h = q == null ? null : q.poll();
-                if (q != null && q.isEmpty()) {
-                    held.remove(book);
-                }
-            } finally {
-                lock.unlock();
-            }
-            if (h == null) {
-                return;
-            }
-            h.lease().close();
-            if (delete && entries().stream().anyMatch(e -> e.date().equals(h.date()) && e.stamp() != null && e.stamp().inputsDigest().equals(h.digest()))) {
-                hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(h.date())));
-            }
-        };
-        if (HANDOVER_SECONDS == 0) {
-            release.run();
-        } else {
-            try {
-                later.schedule(release, HANDOVER_SECONDS, TimeUnit.SECONDS);
-            } catch (java.util.concurrent.RejectedExecutionException e) {
-                release.run();                                           // shut down: nothing reads any more
-            }
+        open.retire(book, delete);
+    }
+
+    /** Counts this thread's reader scope on an open book (at {@code ExposureService.date}): false when retired in between. Heap: always true. */
+    boolean enter(ExposureBook book, String site) {
+        return book.hot() == null || open.enter(book, site);
+    }
+
+    /** The open books and their readers (tests, status). */
+    OpenBooks<ExposureBook> openBooks() {
+        return open;
+    }
+
+    private void deleteIfSame(OpenBooks.Held h) {
+        if (entries().stream().anyMatch(e -> e.date().equals(h.date()) && e.stamp() != null && e.stamp().inputsDigest().equals(h.digest()))) {
+            hot.delete(new HotFilter(java.util.Optional.of(MODULE), java.util.Optional.of(TARGET), java.util.Optional.of(h.date())));
         }
     }
 
@@ -372,12 +343,7 @@ final class ExposureTier implements AutoCloseable {
         m.put("built", built.get());
         m.put("reopened", reopened.get());
         m.put("files", es.size());
-        lock.lock();
-        try {
-            m.put("open", held.size());
-        } finally {
-            lock.unlock();
-        }
+        m.put("open", open.open());
         m.put("diskBytes", es.stream().mapToLong(HotStatus.Entry::bytes).sum());
         m.put("hotMemory", "drishti.hot.* (Admin, Caches, Hot memory)");
         return m;
@@ -422,16 +388,7 @@ final class ExposureTier implements AutoCloseable {
     /** At shutdown: every lease released; the files stay (drishti.hot.keep-on-shutdown) and are reused at the next start when their digest matches. */
     @Override
     public void close() {
-        later.shutdownNow();
-        List<Held> all = new ArrayList<>();
-        lock.lock();
-        try {
-            held.values().forEach(all::addAll);
-            held.clear();
-        } finally {
-            lock.unlock();
-        }
-        all.forEach(h -> h.lease().close());
+        open.close();
     }
 
     /**

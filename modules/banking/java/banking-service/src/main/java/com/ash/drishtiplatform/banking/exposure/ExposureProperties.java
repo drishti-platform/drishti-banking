@@ -40,7 +40,7 @@ import java.util.Map;
  * @param tier {@code mapped} (each date a float32 hot file, memory-mapped) or {@code heap} (float64 on the heap)
  * @param diskDates the most hot files kept on disk (the least recently used beyond are deleted, unless retention keeps them)
  * @param keepOnShutdown keep the hot files when the server stops
- * @param closeGraceSeconds how long an evicted date stays mapped for the requests still reading it
+ * @param closeGraceSeconds not used (i12 H8-4): an evicted date stays mapped until its last reader leaves; the old key is logged by the hot memory
  * @param maxScopeNettingSets the most whole netting sets an interactive answer sums (more: 503 DRS-5443, the official capture computes it)
  * @param maxParts the most parts a contribution table computes at once
  * @param histogramBins the bins of an exposure distribution

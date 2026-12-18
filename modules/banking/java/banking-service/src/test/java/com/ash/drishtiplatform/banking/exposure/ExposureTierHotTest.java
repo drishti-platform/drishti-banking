@@ -43,7 +43,7 @@ class ExposureTierHotTest {
     @Test
     void theTargetIsDeclaredAndAnUnplannedDateIsRefusedInWords() {
         var hot = VarHotNode.service(dir);
-        ExposureTier tier = new ExposureTier(props(dir), new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"),
+        ExposureTier tier = new ExposureTier(props(dir),
                 hot, dir, List.of("exposure-paths")).start();
         assertThat(tier.dates()).isEmpty();
         assertThat(tier.purgeDate(LocalDate.of(2026, 9, 30))).isZero();
@@ -61,7 +61,7 @@ class ExposureTierHotTest {
     @Test
     void aDefaultPlanLetsTheHotMemoryBuildADateItself() {
         var hot = VarHotNode.service(dir);
-        ExposureTier tier = new ExposureTier(props(dir), new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"),
+        ExposureTier tier = new ExposureTier(props(dir),
                 hot, dir, List.of("exposure-paths")).start();
         LocalDate held = LocalDate.of(2026, 9, 30);
         tier.defaults(d -> d.equals(held) ? new ExposureTier.Hot.Plan("d1", () -> {

@@ -331,10 +331,37 @@ public final class VarService implements AutoCloseable {
 
     // ---------------------------------------------------------------------------------------------------------------------- dates
 
-    /** The date a request reads: the one asked when it has vectors, else the newest on or before it. */
+    /** The date a request reads: the one asked when it has vectors, else the newest on or before it. Its open book counts the reader. */
     VarDate date(LocalDate asked) {
-        VarDate vd = live(asked);
-        return MORNING.get() ? vd.morning() : vd;
+        return counted("VarService.date", () -> {
+            VarDate vd = live(asked);
+            return MORNING.get() ? vd.morning() : vd;
+        });
+    }
+
+    /** How often a hand-out resolves again when the book it found was retired before its reader was counted. */
+    static final int RESOLVE_TRIES = 3;
+
+    /**
+     * The hand-out's one choke point (i12 H8-4): the date resolved, and this thread's reader scope counted on its open book (a heap book
+     * is not counted); when the book was retired between the two, resolved again, at most {@link #RESOLVE_TRIES} times, then refused with
+     * {@code DRS-5204} in words. {@code resolve} answering null asks again too (a book it read was retired).
+     */
+    private VarDate counted(String site, java.util.function.Supplier<VarDate> resolve) {
+        for (int i = 0; i < RESOLVE_TRIES; i++) {
+            VarDate vd = resolve.get();
+            if (vd != null && enter(vd, site)) {
+                return vd;
+            }
+        }
+        throw new DrishtiException(ErrorCode.VAR_CAPACITY, "the VaR data asked for was replaced " + RESOLVE_TRIES
+                + " times while it was being opened (reloads in quick succession): ask again");
+    }
+
+    /** Counts this thread's reader scope on the date's open book (the book the tier opened: a layer shares it); false when retired in between. */
+    private boolean enter(VarDate vd, String site) {
+        VarBook b = vd.book().morning();
+        return (b.hot() == null || loader.tier().enter(b, site)) && (shards == null || shards.enterParts(b, site));   // a sharded date: its shards too
     }
 
     /** The date asked (or the newest before it) with its intraday layer, whatever the thread. */
@@ -407,10 +434,18 @@ public final class VarService implements AutoCloseable {
      * so the official capture (which reads the morning run) never leaves a currency without the day's updates for everyone else.
      */
     VarDate date(LocalDate asked, String ccy) {
+        return counted("VarService.date(currency)", () -> inCurrency(asked, ccy));
+    }
+
+    /** {@link #date(LocalDate, String)} resolved; null when the USD book it converts from was retired before its reader was counted. */
+    private VarDate inCurrency(LocalDate asked, String ccy) {
         String c = VarCurrencies.normalise(ccy);
         VarDate usd = live(asked);
         if (c.equals(VarDate.USD)) {
             return MORNING.get() ? usd.morning() : usd;
+        }
+        if (!enter(usd, "VarService.date(currency)")) {
+            return null;                                                // the USD book (read by the conversion) was retired: ask again
         }
         String key = usd.date() + "|" + c + "|" + usd.version();
         CompletableFuture<VarDate> f = inCurrency.computeIfAbsent(key, k -> new CompletableFuture<VarDate>().completeAsync(() -> convertMorning(usd, c), loads));
@@ -434,7 +469,8 @@ public final class VarService implements AutoCloseable {
     /** The USD date {@code d} when it is open now (loaded, not failed); never starts a load (R2 zero copy: the rows the engine may read). */
     Optional<VarDate> heldDate(LocalDate d) {
         CompletableFuture<VarDate> f = d == null ? null : dates.get(d);
-        return f != null && f.isDone() && !f.isCompletedExceptionally() ? Optional.of(f.join()) : Optional.empty();
+        return f != null && f.isDone() && !f.isCompletedExceptionally() && enter(f.join(), "VarService.heldDate") ? Optional.of(f.join())
+                : Optional.empty();
     }
 
     /**
@@ -449,11 +485,11 @@ public final class VarService implements AutoCloseable {
         LocalDate d = asked == null || asked.isAfter(latest) ? latest : asked;
         CompletableFuture<VarDate> f = dates.get(d);
         if (f != null && f.isDone() && !f.isCompletedExceptionally()) {
-            return Optional.of(f.join());
+            return enter(f.join(), "VarService.loadedDate") ? Optional.of(f.join()) : Optional.empty();
         }
         if (f == null) {
             executors.perTask("var-open").execute(() -> {     // it waits for the load: never on the load pool itself
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-open " + d)) {
                     date(d);
                 } catch (RuntimeException e) {
                     // the page says the date is not loaded; the explorer says why
@@ -594,9 +630,14 @@ public final class VarService implements AutoCloseable {
             }
         }
         ahead.submit(() -> {
-            for (String c : props.currencies()) {
-                if (!c.equals(VarDate.USD) && dates.containsKey(usd.date())) {
-                    buildOne(usd, c);
+            // one unit of work, one reader scope (i12 H8-4): the USD book the conversions read is counted, unless retired meanwhile
+            try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-ahead " + usd.date())) {
+                if (enter(usd, "VarService.ahead")) {
+                    for (String c : props.currencies()) {
+                        if (!c.equals(VarDate.USD) && dates.containsKey(usd.date())) {
+                            buildOne(usd, c);
+                        }
+                    }
                 }
             }
             int pruned = loader.tier().pruneCurrencies(keep, props.currencies());
@@ -705,6 +746,11 @@ public final class VarService implements AutoCloseable {
 
     /** The date's matured records as a date of their own (their book, the date's hierarchies), or empty when it kept none. */
     java.util.Optional<VarDate> maturedDate(VarDate usd) {
+        java.util.Optional<VarDate> out = maturedBook(usd);
+        return out.isEmpty() || enter(out.get(), "VarService.maturedDate") ? out : java.util.Optional.empty();
+    }
+
+    private java.util.Optional<VarDate> maturedBook(VarDate usd) {
         String key = usd.date() + "|" + usd.version();
         java.util.Optional<VarDate> hit = matured.get(key);
         if (hit != null) {
@@ -1147,17 +1193,20 @@ public final class VarService implements AutoCloseable {
         }
         VarDate vd = loader.load(d);
         if (!dates.containsKey(d)) {
-            loader.tier().retire(vd.book().morning(), false);           // unmapped after the grace; the file stays, never trimmed
+            loader.tier().retire(vd.book().morning(), false);           // unmapped once its readers are gone; the file stays, never trimmed
         }
     }
 
     /**
-     * A date leaves memory: a mapped one is unmapped once the requests still reading it are done (drishti.var.tier.close-grace-seconds);
+     * A date leaves memory: a mapped one is unmapped once the reader scopes still reading it are done (H8-4, no timer);
      * its hot file stays for the next request of the date (a history date opens from it) unless it is {@code stale}.
      */
     private void retire(CompletableFuture<VarDate> f, boolean stale) {
         if (f != null) {
-            f.thenAccept(vd -> loader.tier().retire(vd.book().morning(), stale));      // the book the tier opened (a layer shares its file)
+            f.thenAccept(vd -> {
+                partTotals.cache().invalidate(vd.book());               // heap results of the book leave with it (never a matrix read later)
+                loader.tier().retire(vd.book().morning(), stale);       // the book the tier opened (a layer shares its file)
+            });
         }
     }
 
@@ -1190,6 +1239,10 @@ public final class VarService implements AutoCloseable {
         if (!props.stress().enabled()) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "stressed VaR is switched off on this server (drishti.var.stress.enabled)");
         }
+        return counted("VarService.stressed", () -> stressedBook(asked));
+    }
+
+    private VarDate stressedBook(LocalDate asked) {
         VarDate normal = live(asked);
         LocalDate d = normal.date();
         String expected = normal.version() + "|set=";

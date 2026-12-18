@@ -124,12 +124,14 @@ class VarResourcesSoakTest {
     /** O8 (short form): many dates and versions; every holder stays bounded, the heap after a collection does not grow with the dates. */
     @Test
     @Order(2)
+    @com.ash.drishtiplatform.banking.hot.TestReaderScope.Off           // each date asked is its own request (scope) below, as a server sees it
     void manyDatesAndVersionsKeepMemoryAndDiskFlat() throws Exception {
         List<Long> heaps = new ArrayList<>();
         int maxFiles = 0;
         for (int round = 0; round < VERSIONS; round++) {
             for (int i = DATES - 1; i >= 0; i--) {
                 LocalDate d = VarLakeFixture.DAY.minusDays(i);
+                try (com.ash.drishtiplatform.api.hot.HotScope request = com.ash.drishtiplatform.api.hot.HotScope.open("soak " + d)) {
                 if (round > 0) {
                     VarLakeFixture.write(lake, d, 1.0 + round * 0.1, false, false);   // a restatement: a new version of the date
                     svc.reload(d);                                                  // as its data-load signal does
@@ -142,6 +144,7 @@ class VarResourcesSoakTest {
                 maxFiles = Math.max(maxFiles, ((Number) svc.loader().tier().describe().get("files")).intValue());
                 assertThat(svc.answers().asMap().keySet().stream().map(k -> k.substring(0, 10)).distinct().count())
                         .as("answers of open dates only").isLessThanOrEqualTo(3);
+                }
             }
             heaps.add(heapAfterGc());
         }

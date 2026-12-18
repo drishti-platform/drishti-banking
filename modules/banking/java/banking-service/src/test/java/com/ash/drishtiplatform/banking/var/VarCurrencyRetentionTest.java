@@ -90,7 +90,7 @@ class VarCurrencyRetentionTest {
         HotMemoryService hot = VarHotNode.service(dir.resolve("hot"));
         hot.register(new HotSpec(VarTier.TARGET, VarTier.MODULE, List.of("t"), new TextBuilder(), OptionalInt.empty(), OptionalInt.empty(), false));
         VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()),
-                new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"), hot, dir.resolve("hot"), List.of("t"));
+                hot, dir.resolve("hot"), List.of("t"));
         Path oldEur = file(hot, "2026-09-28", "eur");
         Path oldCad = file(hot, "2026-09-28", "cad");
         Path oldUsd = file(hot, "2026-09-28", "");
@@ -114,7 +114,7 @@ class VarCurrencyRetentionTest {
         HotMemoryService hot = VarHotNode.service(dir.resolve("hot"));
         hot.register(new HotSpec(VarTier.TARGET, VarTier.MODULE, List.of("t"), new TextBuilder(), OptionalInt.empty(), OptionalInt.empty(), false));
         VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()),
-                new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"), hot, dir.resolve("hot"), List.of("t"));
+                hot, dir.resolve("hot"), List.of("t"));
         Path eur = file(hot, "2026-09-28", "eur");
         HotLease lease = hot.lease(VarTier.TARGET, LocalDate.of(2026, 9, 28), "eur");
         assertThat(tier.pruneCurrencies(Set.of(LocalDate.of(2026, 9, 30)), List.of("USD", "EUR"))).isEqualTo(1);

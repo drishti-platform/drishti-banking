@@ -273,7 +273,9 @@ final class VarMatrix {
                 if (open.contains(d) || d.equals(t.anchor().date().date())) {
                     engine.add(i);                                            // open: computed in memory, no read
                 } else if (entity || node) {
-                    reads.add(pool.submit(() -> entity ? fromLake(p, t, d, ccy) : fromOfficial(t, d, ccy)));
+                    // the request's reader scope carried onto the worker (i12 H8-4): what it opens is the request's, given back with it
+                    reads.add(pool.submit(com.ash.drishtiplatform.api.hot.HotScope.carry(
+                            (java.util.concurrent.Callable<Col>) () -> entity ? fromLake(p, t, d, ccy) : fromOfficial(t, d, ccy))));
                     readAt.add(i);
                 } else {
                     engine.add(i);
