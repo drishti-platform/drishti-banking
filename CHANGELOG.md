@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **Exposure date unmaps safely under readers (H8).** `ExposureBook.closeThen` runs the hot memory's release hook after the value, exposure and negative-exposure matrices are all unmapped; `ExposureTier`'s view passes it on, the same way as `VarTier`.
+
 - **VaR date unmaps safely under readers (H8).** `VarBook.closeThen` runs the hot memory's release hook after every matrix is unmapped; `VarTier`'s view passes it on, so the file's mappings are never released while a request still reads the date.
 
 - **Exposure hot files live in the node's hot memory (H9).** `ExposureTier` is the builder of the hot target `exposure` of module `banking` (files under `<hot.dir>/banking/exposure/<date>/`); leases with a hand-over, pins through `pin()`, the old `ccr/hot` folder removed once. `disk-dates`, `close-grace-seconds`, `version-check`, `hot-folder` are ignored and logged by the hot memory.

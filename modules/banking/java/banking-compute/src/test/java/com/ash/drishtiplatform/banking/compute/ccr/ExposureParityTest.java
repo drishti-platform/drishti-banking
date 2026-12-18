@@ -196,6 +196,22 @@ class ExposureParityTest {
     }
 
     @Test
+    void closeThenRunsOnceAfterEveryMatrixIsUnmapped() throws IOException {
+        Path f = mapped.hot().file();
+        ExposureBook again = ExposureBook.open(f);
+        java.util.concurrent.atomic.AtomicInteger ran = new java.util.concurrent.atomic.AtomicInteger();
+        again.closeThen(() -> {
+            assertThat(again.hot().v().unmapped()).as("run only after the unmap").isTrue();
+            assertThat(again.hot().e().unmapped()).isTrue();
+            assertThat(again.hot().n().unmapped()).isTrue();
+            ran.incrementAndGet();
+        });
+        assertThat(ran.get()).isEqualTo(1);
+        again.closeThen(ran::incrementAndGet);
+        assertThat(ran.get()).as("a later call still runs its hook").isEqualTo(2);
+    }
+
+    @Test
     void theHotFileReopensWithTheSameAnswers() throws IOException {
         Path f = mapped.hot().file();
         ExposureHotFile.verify(f);

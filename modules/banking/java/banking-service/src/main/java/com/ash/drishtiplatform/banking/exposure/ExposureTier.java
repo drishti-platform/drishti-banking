@@ -537,6 +537,11 @@ final class ExposureTier implements AutoCloseable {
             public void close() {
                 book.close();
             }
+
+            @Override
+            public void closeThen(Runnable afterUnmap) {
+                book.closeThen(afterUnmap);
+            }
         }
     }
 }
