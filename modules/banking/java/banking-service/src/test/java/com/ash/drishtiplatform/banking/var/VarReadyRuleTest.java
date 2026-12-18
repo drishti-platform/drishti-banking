@@ -70,15 +70,15 @@ class VarReadyRuleTest {
         assertThat(refusals(run("append", List.of(position("P1", "ENDUR")), lake))).singleElement().satisfies(c -> {
             assertThat(c.text()).contains("DRS-5210", "ENDUR");
             assertThat(c.field()).isEqualTo("mode");
-            assertThat(c.value()).isEqualTo("replace");
+            assertThat(c.value()).isEqualTo("replace-date");
         });
-        assertThat(refusals(run("replace", List.of(position("P1", "ENDUR")), lake))).as("replace takes that grain away").isEmpty();
+        assertThat(refusals(run("replace-date", List.of(position("P1", "ENDUR")), lake))).as("replace takes that grain away").isEmpty();
     }
 
     @Test
     void anotherFormInTheOtherTableIsRefusedAndReplaceIsNotOffered() throws IOException {
         Map<String, Map<List<String>, Long>> lake = Map.of("pnl-vector", Map.of(List.of("ENDUR", "PNL", "POSITION"), 10L));
-        for (String mode : List.of("append", "replace")) {
+        for (String mode : List.of("append", "replace-date")) {
             assertThat(refusals(run(mode, List.of(position("P1", "ENDUR")), lake))).singleElement().satisfies(c -> {
                 assertThat(c.text()).contains("DRS-5210");
                 assertThat(c.field()).isNull();

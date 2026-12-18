@@ -296,7 +296,7 @@ def waiting(c: Ctx):
     for f in sorted(drop.iterdir()):
         shutil.copy(f, inbox() / f.name)
     trades, pvs = f"trade_endur.{DAY}.jsonl.gz", f"scenario_pv.{DAY}.jsonl.gz"
-    (inbox() / (trades + ".ready")).write_text(f"lake: risklake\nmode: replace\nsha256: {sums[trades][1]}\nrows: {sums[trades][0]}\n")
+    (inbox() / (trades + ".ready")).write_text(f"lake: risklake\nmode: replace-date\nsha256: {sums[trades][1]}\nrows: {sums[trades][0]}\n")
     (inbox() / (pvs + ".ready")).write_text(f"lake: risklake\npack: market-risk\nkind: scenario-pv\nsha256: {sums[pvs][1]}\n"
                                             f"rows: {sums[pvs][0]}\nhold: true\n")
     (inbox() / f"var_limit.{DAY}.ready").write_text("lake: risklake\nrows: 26\n")

@@ -121,7 +121,7 @@ final class VarReadyRule implements ReadyRule {
                 other.putAll(in.facts().of(k));
             }
         }
-        boolean replace = "replace".equals(in.mode());
+        boolean replace = "replace-date".equals(in.mode());
         List<String> mixed = simulate(file, replace ? Map.of() : own, other);
         if (mixed.isEmpty()) {
             if (!file.isEmpty()) {
@@ -133,7 +133,7 @@ final class VarReadyRule implements ReadyRule {
         boolean replaceHelps = !replace && simulate(file, Map.of(), other).isEmpty();
         if (replaceHelps) {
             out.add(ReadyCheck.refused(words, "One system sends one form and one grain per date. The clash is with rows of this table: replace removes them first, or undo that load.")
-                    .offering("mode", "replace"));
+                    .offering("mode", "replace-date"));
         } else {
             out.add(ReadyCheck.refused(words, "One system sends one form and one grain per date. The other form came through another table: undo that load, or send this file in the same form and grain."));
         }
