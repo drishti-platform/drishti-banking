@@ -40,7 +40,6 @@ import java.util.Map;
  * @param tier {@code mapped} (each date a float32 hot file, memory-mapped) or {@code heap} (float64 on the heap)
  * @param diskDates the most hot files kept on disk (the least recently used beyond are deleted, unless retention keeps them)
  * @param keepOnShutdown keep the hot files when the server stops
- * @param closeGraceSeconds not used (i12 H8-4): an evicted date stays mapped until its last reader leaves; the old key is logged by the hot memory
  * @param maxScopeNettingSets the most whole netting sets an interactive answer sums (more: 503 DRS-5443, the official capture computes it)
  * @param maxParts the most parts a contribution table computes at once
  * @param histogramBins the bins of an exposure distribution
@@ -65,7 +64,7 @@ import java.util.Map;
  */
 public record ExposureProperties(Boolean enabled, List<Double> confidence, Double limitConfidence, String rankRule, String collateralModel,
         String imModel, Double alpha, Integer contributionWindow, Integer hotDates, Double memoryBudgetGb, String hotFolder, String tier,
-        Integer diskDates, Boolean keepOnShutdown, Integer closeGraceSeconds, Integer maxScopeNettingSets, Integer maxParts, Integer histogramBins,
+        Integer diskDates, Boolean keepOnShutdown, Integer maxScopeNettingSets, Integer maxParts, Integer histogramBins,
         Double t0Tolerance, Kinds kinds, Map<String, Map<String, String>> access, Official official, Retention retention, Integer viewCacheMb,
         java.time.Duration versionCheck, Double maxDiskGb, Integer loadThreads, Integer refusalTtlSeconds, Long openHeapMb, String fiscalYearEnd,
         com.ash.drishtiplatform.framework.server.caches.PinnedDates.Settings pinned) {
@@ -159,7 +158,6 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
         tier = tier == null || tier.isBlank() ? "mapped" : tier.trim().toLowerCase(Locale.ROOT).equals("heap") ? "heap" : "mapped";
         diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
         keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
-        closeGraceSeconds = closeGraceSeconds == null || closeGraceSeconds < 0 ? 60 : closeGraceSeconds;
         maxScopeNettingSets = maxScopeNettingSets == null || maxScopeNettingSets <= 0 ? 20_000 : maxScopeNettingSets;
         maxParts = maxParts == null || maxParts <= 0 ? 5000 : maxParts;
         histogramBins = histogramBins == null || histogramBins < 5 ? 42 : histogramBins;

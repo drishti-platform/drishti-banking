@@ -36,7 +36,7 @@ class ExposureTierHotTest {
     Path dir;
 
     static ExposureProperties props(Path hot) {
-        return new ExposureProperties(null, null, null, null, null, null, null, null, null, null, hot.toString(), "mapped", null, true, 0, null,
+        return new ExposureProperties(null, null, null, null, null, null, null, null, null, null, hot.toString(), "mapped", null, true, null,
                 null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 

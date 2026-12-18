@@ -307,16 +307,15 @@ public final class ExposureBook implements AutoCloseable {
         hot.n().closeThen(one);
     }
 
-    /** Unmaps the hot file, then deletes it (a restated date: its inputs changed). */
+    /** Unmaps the hot file, then deletes it (a restated date: its inputs changed); the delete waits for all three matrices (one way: {@link #closeThen}). */
     public void closeAndDelete() {
         if (hot == null) {
             return;
         }
-        hot.v().close();
-        hot.e().close();
-        hot.n().closeThen(() -> {
+        Path file = hot.file();
+        closeThen(() -> {
             try {
-                Files.deleteIfExists(hot.file());
+                Files.deleteIfExists(file);
             } catch (IOException ex) {
                 // removed at the next start
             }
