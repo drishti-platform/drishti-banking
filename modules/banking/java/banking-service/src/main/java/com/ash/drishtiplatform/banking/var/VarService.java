@@ -215,8 +215,7 @@ public final class VarService implements AutoCloseable {
      * settings, another heap).
      */
     private String roomStamp(LocalDate d) {
-        return loader.version(d) + "|" + props.hotDates() + "|" + props.openHeapBytes() + "|" + props.memoryBudgetMb() + "|"
-                + props.tier().maxDiskGb() + "|" + com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes();
+        return loader.version(d) + "|" + props.hotDates() + "|" + props.openHeapBytes() + "|" + props.memoryBudgetMb() + "|" + com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes();
     }
 
     /** The version watch (O9, 2.9.7): an open date notices a lake change without a signal ({@code drishti.var.version-check}). */

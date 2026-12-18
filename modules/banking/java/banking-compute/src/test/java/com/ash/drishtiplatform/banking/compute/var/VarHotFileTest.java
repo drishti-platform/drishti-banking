@@ -212,7 +212,7 @@ class VarHotFileTest {
     }
 
     @Test
-    void aDamagedSectionIsRefusedAndClosingUnmapsAndDeletes(@TempDir Path own) throws IOException {
+    void aDamagedSectionIsRefusedAndClosingUnmaps(@TempDir Path own) throws IOException {
         VarBook b = BANK.buildMapped(7, sums, Long.MAX_VALUE, own);
         Path file = b.hot().file();
         Path copy = own.resolve("copy.vhot");
@@ -223,9 +223,9 @@ class VarHotFileTest {
         assertThatThrownBy(() -> VarHotFile.open(copy, 0)).hasMessageContaining("checksum");
         assertThat(VarHotFile.header(own.resolve("missing.vhot"))).isNull();
         OrdinalSet all = b.all();
-        b.closeAndDelete();
+        b.close();                                                      // deletes only go through the hot memory's paths (HotEvictDeleteTest)
         assertThat(b.hot().positions().unmapped()).isTrue();
-        assertThat(Files.exists(file)).isFalse();
+        assertThat(Files.exists(file)).as("closing never deletes").isTrue();
         assertThat(b.hot().aggregates().unmapped()).as("the aggregates are mapped from the file too, and released with it").isTrue();
         assertThatThrownBy(() -> b.vector(all, sums)).isInstanceOf(MappedMatrix.Closed.class);     // ask again: the date is reopened
         assertThatThrownBy(() -> b.positionVector(0)).isInstanceOf(MappedMatrix.Closed.class);

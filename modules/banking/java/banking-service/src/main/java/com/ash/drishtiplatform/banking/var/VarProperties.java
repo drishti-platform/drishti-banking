@@ -361,23 +361,14 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
      *     aggregates in float64) mapped into memory, the heap keeping the aggregates, columns and links; {@code heap}: every trade's vector
      *     in float64 on the heap (as before 2.8.0)
      * @param dir the hot files' folder ({@code <data folder>/var/hot}), one folder per business date
-     * @param diskDates the most hot files kept on disk (the least recently used beyond it are deleted); a date not open is mapped
-     *     again from its file when asked, without reading the lake
-     * @param keepOnShutdown keep the hot files when the server stops (false: they are deleted at shutdown, and at start any left over)
-     * @param closeGraceSeconds how long an evicted date stays mapped for the requests still reading it before it is unmapped
-     * @param maxDiskGb the most disk the hot files (dates, listed currencies, shard books) may take (0: half the disk's size); the least
-     *     recently used beyond are deleted, never an open one (2.9.7, CLUSTER_GUIDE.md section 7.2)
+     *     The old keys of the disk cap, grace and keep-on-shutdown are read only by the hot memory's {@code HotKeyAliases}.
      */
-    public record Tier(String mode, String dir, Integer diskDates, Boolean keepOnShutdown, Integer closeGraceSeconds, Double maxDiskGb) {
+    public record Tier(String mode, String dir) {
 
         public Tier {
             mode = mode == null || mode.isBlank() ? "mapped" : mode.trim().toLowerCase(Locale.ROOT);
             mode = mode.equals("heap") ? "heap" : "mapped";
             dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.api.pluginkit.DataDir.under("var/hot") : dir;
-            diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
-            keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
-            closeGraceSeconds = closeGraceSeconds == null || closeGraceSeconds < 0 ? 60 : closeGraceSeconds;
-            maxDiskGb = maxDiskGb == null || maxDiskGb < 0 ? 0.0 : maxDiskGb;
         }
 
         public boolean mapped() {
@@ -411,7 +402,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         pathPage = pathPage == null || pathPage <= 0 ? 60 : pathPage;
         positions = positions == null ? new Positions(null, null) : positions;
         official = official == null ? new Official(null, null, null, null, null, null, null, null, null) : official;
-        tier = tier == null ? new Tier(null, null, null, null, null, null) : tier;
+        tier = tier == null ? new Tier(null, null) : tier;
         currencies = currencyList(currencies == null ? List.of("USD", "EUR", "CAD", "JPY", "GBP") : currencies);
         currencyRetentionDates = currencyRetentionDates == null || currencyRetentionDates < 1 ? 5 : currencyRetentionDates;
         rootName = rootName == null ? "" : rootName;

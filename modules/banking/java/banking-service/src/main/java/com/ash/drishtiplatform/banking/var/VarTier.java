@@ -543,7 +543,6 @@ final class VarTier implements AutoCloseable {
         Map<String, Object> m = new LinkedHashMap<>();
         List<HotStatus.Entry> es = entries();
         m.put("mode", settings.mode());
-        m.put("keepOnShutdown", settings.keepOnShutdown());
         m.put("mapping", com.ash.drishtiplatform.framework.compute.vector.MappedMatrix.mappingMethod());
         m.put("built", built.get());
         m.put("reopened", reopened.get());

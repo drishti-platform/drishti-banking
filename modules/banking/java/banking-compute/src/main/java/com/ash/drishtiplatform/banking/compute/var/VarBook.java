@@ -439,25 +439,6 @@ public final class VarBook {
         }
     }
 
-    /** As {@link #close}, then deletes the hot file once both matrices are unmapped (a stale date, or the disk tier's eviction). */
-    public void closeAndDelete() {
-        if (hot == null) {
-            return;
-        }
-        List<MappedMatrix> ms = hot.matrices();
-        java.util.concurrent.atomic.AtomicInteger open = new java.util.concurrent.atomic.AtomicInteger(ms.size());
-        Runnable delete = () -> {
-            if (open.decrementAndGet() == 0) {
-                try {
-                    Files.deleteIfExists(hot.file());
-                } catch (IOException e) {
-                    // removed at the next start or shutdown
-                }
-            }
-        };
-        ms.forEach(m -> m.closeThen(delete));                          // deleted once every mapping is released (Windows: never before)
-    }
-
     public int width() {
         return store.width();
     }

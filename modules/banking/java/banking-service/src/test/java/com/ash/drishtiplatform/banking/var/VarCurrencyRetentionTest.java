@@ -89,7 +89,7 @@ class VarCurrencyRetentionTest {
     void theListedCurrenciesOfOlderDatesAreDeleted() throws Exception {
         HotMemoryService hot = VarHotNode.service(dir.resolve("hot"));
         hot.register(new HotSpec(VarTier.TARGET, VarTier.MODULE, List.of("t"), new TextBuilder(), OptionalInt.empty(), OptionalInt.empty(), false));
-        VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString(), 60, true, 0, null),
+        VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()),
                 new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"), hot, dir.resolve("hot"), List.of("t"));
         Path oldEur = file(hot, "2026-09-28", "eur");
         Path oldCad = file(hot, "2026-09-28", "cad");
@@ -113,7 +113,7 @@ class VarCurrencyRetentionTest {
     void aLeasedVariantGoesWhenItIsReleased() throws Exception {
         HotMemoryService hot = VarHotNode.service(dir.resolve("hot"));
         hot.register(new HotSpec(VarTier.TARGET, VarTier.MODULE, List.of("t"), new TextBuilder(), OptionalInt.empty(), OptionalInt.empty(), false));
-        VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString(), 60, true, 0, null),
+        VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()),
                 new com.ash.drishtiplatform.framework.server.modules.host.ModuleExecutorsImpl("banking"), hot, dir.resolve("hot"), List.of("t"));
         Path eur = file(hot, "2026-09-28", "eur");
         HotLease lease = hot.lease(VarTier.TARGET, LocalDate.of(2026, 9, 28), "eur");
