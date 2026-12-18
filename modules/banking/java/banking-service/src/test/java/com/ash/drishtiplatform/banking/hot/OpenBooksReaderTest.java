@@ -276,7 +276,7 @@ public abstract class OpenBooksReaderTest<B> {
         try {
             while (fs.stream().anyMatch(x -> !x.isDone()) && reloads < 200) {
                 B old = current.get();
-                B fresh = acquire(String.format("%064x", reloads + 1));   // new inputs each time: a new file
+                B fresh = acquire(reloads % 2 == 0 ? DIGEST_B : DIGEST_A);   // two inputs in turn: the file name of a retired book comes back while its readers are inside
                 current.set(fresh);
                 retire(old, false);                                     // the old book leaves: released by its last reader
                 reloads++;
