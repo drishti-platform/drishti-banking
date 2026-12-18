@@ -665,7 +665,8 @@ final class VarTier implements AutoCloseable {
 
         @Override
         public HotView open(Path file, HotMapper mapper) throws IOException {
-            return new View(VarHotFile.open(file, 0));
+            // the matrices are mapped through the hot memory's mapper: its entry holds the mappings (resident lock and touch cover VaR as any module)
+            return new View(VarHotFile.open(file, 0, (offset, length) -> mapper.map(file, offset, length).buffer()));
         }
 
         /** The opened book, closed (unmapped) by the hot memory once the entry is retired and its last lease is released. */

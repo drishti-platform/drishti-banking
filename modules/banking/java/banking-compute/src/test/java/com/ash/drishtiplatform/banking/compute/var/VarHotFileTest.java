@@ -190,6 +190,28 @@ class VarHotFileTest {
     }
 
     @Test
+    void theMatricesMappedByTheHotMemoryGiveTheSameAnswers() throws IOException {
+        Path file = mapped.hot().file();
+        java.util.List<long[]> asked = new java.util.ArrayList<>();
+        VarBook through = VarHotFile.open(file, 0, (offset, length) -> {
+            asked.add(new long[] {offset, length});
+            try (FileChannel ch = FileChannel.open(file, StandardOpenOption.READ)) {
+                ByteBuffer b = ByteBuffer.allocate((int) length).order(java.nio.ByteOrder.LITTLE_ENDIAN);
+                ch.read(b, offset);
+                return b.flip();
+            }
+        });
+        try {
+            assertThat(asked).as("positions, trades and aggregates are each asked of the mapper").hasSizeGreaterThanOrEqualTo(3);
+            OrdinalSet set = new ScopeResolver(through, VarBookTest.defs()).resolve("DESK:DESK-0-1 - TRD:T-3,T-4").set();
+            assertThat(through.vector(set, sums)).containsExactly(mapped.vector(set, sums));
+            assertThat(through.positionVector(5)).containsExactly(mapped.positionVector(5));
+        } finally {
+            through.close();
+        }
+    }
+
+    @Test
     void aDamagedSectionIsRefusedAndClosingUnmapsAndDeletes(@TempDir Path own) throws IOException {
         VarBook b = BANK.buildMapped(7, sums, Long.MAX_VALUE, own);
         Path file = b.hot().file();

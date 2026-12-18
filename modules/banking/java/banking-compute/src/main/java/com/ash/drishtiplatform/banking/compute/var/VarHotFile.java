@@ -501,6 +501,14 @@ public final class VarHotFile {
      * @param loadMillis what the load took (the file's opening, or the build that wrote it)
      */
     public static VarBook open(Path file, long loadMillis) throws IOException {
+        return open(file, loadMillis, null);
+    }
+
+    /**
+     * As {@link #open(Path, long)}, the matrices' pieces mapped by {@code chunks} when given (the hot memory's mapper: it holds the mappings,
+     * locks and touches them, and releases them with the entry); none: the matrices map and release the file themselves.
+     */
+    public static VarBook open(Path file, long loadMillis, MappedMatrix.Chunks chunks) throws IOException {
         Header h;
         Map<String, long[]> table;
         String meta;
@@ -567,12 +575,12 @@ public final class VarHotFile {
             java.util.Arrays.fill(posOf, from[k], to[k], k);
         }
         long[] pm = table.get("PMAT");
-        MappedMatrix positions = MappedMatrix.open(file, pm[0], h.positions(), h.width(), MappedMatrix.Type.FLOAT32, 0);
+        MappedMatrix positions = open(file, pm[0], h.positions(), h.width(), MappedMatrix.Type.FLOAT32, chunks);
         MappedMatrix trades = null;
         if (h.tradeRows() > 0) {
             long[] tm = table.get("TMAT");
             try {
-                trades = MappedMatrix.open(file, tm[0], h.tradeRows(), h.width(), MappedMatrix.Type.FLOAT32, 0);
+                trades = open(file, tm[0], h.tradeRows(), h.width(), MappedMatrix.Type.FLOAT32, chunks);
             } catch (IOException | RuntimeException e) {
                 positions.close();
                 throw e;
@@ -584,7 +592,7 @@ public final class VarHotFile {
             if (ag[1] != (long) aggKeys.length * h.width() * Double.BYTES) {
                 throw new IOException("the hot file's AGGS section is not " + aggKeys.length + " rows of " + h.width() + " values");
             }
-            aggs = MappedMatrix.open(file, ag[0], aggKeys.length, h.width(), MappedMatrix.Type.FLOAT64, 0);
+            aggs = open(file, ag[0], aggKeys.length, h.width(), MappedMatrix.Type.FLOAT64, chunks);
         } catch (IOException | RuntimeException e) {
             positions.close();
             if (trades != null) {
@@ -597,6 +605,10 @@ public final class VarHotFile {
         VarBook.Hot hot = new VarBook.Hot(file, positions, trades, h.digest(), meta, h.writtenAt(), range, aggs);
         return new VarBook(h.businessDate(), h.scenarioSet(), scen, store, tids, tcols, posOf, pids, from, to, pcols, nodes, bookRange, agg,
                 (int) h.failed(), loadMillis, hot, totals, cellColumns, split);
+    }
+
+    private static MappedMatrix open(Path file, long offset, int rows, int width, MappedMatrix.Type type, MappedMatrix.Chunks chunks) throws IOException {
+        return chunks == null ? MappedMatrix.open(file, offset, rows, width, type, 0) : MappedMatrix.open(file, offset, rows, width, type, 0, chunks);
     }
 
     private static Map<String, VarBook.Node> readNodes(In in, Map<String, int[]> bookRange) {
