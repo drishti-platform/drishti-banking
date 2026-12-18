@@ -52,6 +52,10 @@ public final class TestReaderScope implements InvocationInterceptor {
     }
 
     private static void scoped(Invocation<Void> invocation, ReflectiveInvocationContext<Method> call, ExtensionContext context) throws Throwable {
+        if (!HotScope.strict()) {
+            throw new AssertionError("drishti.hot.strict-scopes is off in this test JVM: this extension would hide every unscoped read "
+                    + "(the framework parent pom of the SDK repository sets it; build against one that does)");
+        }
         Method m = call.getExecutable();
         if (m.isAnnotationPresent(Off.class) || context.getRequiredTestClass().isAnnotationPresent(Off.class)) {
             invocation.proceed();
