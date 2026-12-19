@@ -50,6 +50,10 @@ and `max-rows` (20,000 trade valuations per date for a scope; more is shown as p
 | What changed and why | the `changes` Home panel and the `var-explain` menu item |
 | Position sensitivities: contract, loader, ladders | the `position-sensitivity` and `risk-factor` kinds, the `sens` menu item and the DV01 ladder |
 | The cube core and ladders | the `mr-cube` engine (`engines/mr-cube.yaml`), the pivot engine and the risk measure provider |
+| Recently opened | the `activity` Home panel |
+| The risk-manager, trader, desk-head, risk-officer, credit-officer, quant and risk-controller views | the seven role Homes above |
+| Regulatory capital SA (SBM, DRC, RRAO) | the `frtb-sa` engine; the MR cube offers SBM per cell (`sbm-max-cells`) |
+| The counterparty exposure pivot | the `ccr` pivot preset (`/pivot?preset=ccr`) |
 
 ## Mock-ups
 
