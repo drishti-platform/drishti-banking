@@ -70,7 +70,7 @@ public class VarConfiguration {
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
         VarAccess access = new VarAccess(props, entitlements);
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), ((com.ash.drishtiplatform.framework.server.hot.HotMemoryService) hot.getObject()).root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).start().budget(disk.getIfAvailable()),
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).start().budget(disk.getIfAvailable()),
                 hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),

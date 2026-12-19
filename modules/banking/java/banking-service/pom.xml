@@ -95,6 +95,10 @@
                 <delete includeemptydirs="true" removeNotFollowedSymlinks="true" quiet="true">
                   <fileset dir="${test.root}" followsymlinks="false" defaultexcludes="false" erroronmissingdir="false"/>
                 </delete>
+                <!-- Banking + Rupaka IS the test context (BI, approval kinds, the RiskEdition tests): a half context must never read as "stale tests" (i12 ruling A3) -->
+                <fail message="drishti.rupaka.home is unset or holds no modules/rupaka/module.yaml (${drishti.rupaka.home}): banking requires rupaka; name the rupaka checkout with DRISHTI_RUPAKA_HOME or -Ddrishti.rupaka.home">
+                  <condition><not><available file="${drishti.rupaka.home}/modules/rupaka/module.yaml"/></not></condition>
+                </fail>
                 <mkdir dir="${test.modules.home}"/>
                 <mkdir dir="${test.root}/config/packs"/>   <!-- the site's folders of a checkout (no pack of its own: the packs are the modules'), empty -->
                 <mkdir dir="${test.root}/config/engines"/>

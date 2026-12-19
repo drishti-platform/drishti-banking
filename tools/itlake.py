@@ -6,6 +6,7 @@ own lake build and kept in the framework's lake cache. Prints the lake's cache f
     python3 tools/itlake.py --framework DIR --shared                         the ONE shared lake (every dataset, lane_profile.AS_OF, its options)
     python3 tools/itlake.py --framework DIR --only PREFIXES --as-of DATE [-- EXTRA...]
     python3 tools/itlake.py --framework DIR --merged-only                    only the merged test-data folder (printed)
+    python3 tools/itlake.py --framework DIR --shared --store risk=iceberg --store all=iceberg     the stores of the build (lake demo --store), as the framework's own lake build takes them
 
 The two data roots become one test-data folder in the cache (``<cache>/<hash>/testdata``): a link to every folder of the framework's
 data/testdata but this application's, a link to each of this application's folders (testdata/market-risk, trades, counterparty-risk), and one
@@ -171,6 +172,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--merged-only", action="store_true")
     ap.add_argument("--only", default="")
     ap.add_argument("--as-of", default="data")
+    ap.add_argument("--store", action="append", default=[], metavar="NAME=FORMAT", help="passed through to lake demo --store (a source system, a domain such as risk, or all; delta or iceberg); repeatable")
     ap.add_argument("extra", nargs="*")
     a = ap.parse_args(argv)
     fw = Path(a.framework).expanduser().resolve()
@@ -184,7 +186,8 @@ def main(argv: list[str] | None = None) -> int:
         only, as_of, extra = "", lane_profile.AS_OF, tuple(lane_profile.EXTRA)
     else:
         only, as_of, extra = a.only, a.as_of, tuple(a.extra)
-    folder = lake_cache.demo_lake(only, as_of, (*extra, "--testdata", str(td), "--settings", str(ini)), root=fw, python=sys.executable)
+    stores = tuple(x for v in a.store for x in ("--store", v))
+    folder = lake_cache.demo_lake(only, as_of, (*extra, *stores, "--testdata", str(td), "--settings", str(ini)), root=fw, python=sys.executable)
     print(folder)
     return 0
 
