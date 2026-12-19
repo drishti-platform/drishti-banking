@@ -95,7 +95,7 @@ These are standard Apache Iceberg v2 tables: Spark, Trino, Snowflake or pyiceber
 see the data lake guide, section 15.
 
 **Further:** ICEBERG_CONNECTOR.md (the connector, sections 18 and 19),
-[../guides/DATA_GUIDE.md section 11](../../modules/banking/guides/BANK_DATA_GUIDE.md#92-mixed-delta-and-iceberg-storage) (mixed storage). What Drishti reads and writes of the Iceberg spec:
+[../guides/DATA_GUIDE.md section 11](../../modules/banking/guides/BANK_DATA_GUIDE.md#92-one-format-per-lake-delta-lake-or-apache-iceberg) (one format per lake). What Drishti reads and writes of the Iceberg spec:
 DATA_LAKE_GUIDE.md section 15.
 
 ## Step 2 · Publish the official results to Iceberg
