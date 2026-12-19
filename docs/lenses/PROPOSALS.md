@@ -56,48 +56,41 @@ fundamental inputs under a **data contract** as JSON Lines; measures **computed 
 is the report layer**; the engines are unchanged by a lens. Sizes: **S** days, **M** one to three weeks, **L** more than three weeks.
 The same rules apply to every lens section below.
 
+Rows struck through are built (the evidence is in the [lens README](../../modules/banking/lenses/README.md)); the rest are open. The Risk lens opens the `risk-manager` Home, so every row that was drawn on the retired landings is recast on the Home's panels.
+
 | Id | Gap | Size | Depends on | Status |
 |---|---|---|---|---|
-| RL1 | Stressed risk measure on the landings | S | stressed risk measure (built) | proposed |
-| RL2 | Horizon and confidence on the landings, limit use like for like | S | 10-day risk measure and confidence (built) | proposed |
-| RL3 | Backtesting on the bank's P&L | S | the bank's P&L feed and the backtesting engine | proposed |
-| RL4 | Why it moved on the Risk desk and the map | S | the risk measure change explanation (built) | proposed |
-| RL5 | Sensitivities: per-trade input, aggregation, ladders | L (M if bucketed by the bank) | per-trade sensitivities (the MR cube's D8) | proposed; after risk measure by risk type (decided) |
-| RL6 | Exposure on the risk measure hierarchy | M | allocated exposure (the counterparty exposure cube's CC2) | proposed |
-| RL7 | Stress in Risk | — | — | **decided**: kept hidden until the stress engine (RO9) |
-| RL8 | Liquidity and climate lines | L each | data; RO10 | proposed (climate stays a named future line) |
-| RL9 | Credit limits on computed exposure profile | S data, M engine | the LIM engine | proposed, with the counterparty exposure cube |
-| RL10 | World context on the counterparty page | S to M | World packs loaded (internal only) | unscheduled |
-| RL11 | Recently opened and the capture time | S | — | proposed |
-| RL12 | Intraday limit alerts | S to M | intraday risk measure (built), RO2 notification | proposed |
-| RL13 | The scenario matrix in the lens | S | `matrix` (built, on in the lens) | built; a chip on the landings remains |
-| RL14 | The landings' mock-up remainders | S | — | proposed |
-| RL15 | The horizon picker as drawn | S | — | proposed |
+| RL1 | Stressed risk measure as a KPI on the `risk-manager` Home (the 12-week average, its date range); a date without a stress set says so, never zero | S | stressed risk measure (built) | open |
+| RL2 | The Home's desk panel follows the person's horizon and confidence; limit use only when like for like | S | 10-day risk measure and confidence (built) | open |
+| RL3 | Backtesting on the bank's P&L: both counts and the light | S | the bank's P&L feed and the backtesting engine | partly built: the `backtest` panel (one tick a day, exceptions marked, the light) and the `backtesting` menu; the bank's actual P&L beside the hypothetical is open |
+| ~~RL4~~ | ~~Why it moved on the Risk desk~~ | | | **built**: the `changes` panel of the Homes and the `var-explain` menu (lens README) |
+| RL5 | Sensitivities: aggregation, ladders, limits on buckets | M | per-trade sensitivities | partly built: the `position-sensitivity` and `risk-factor` kinds, the `sensitivities` engine, the `sens` menu, the MR cube's ladders; limits on buckets open (RO3) |
+| RL6 | Exposure on the risk measure hierarchy (allocated exposure) | M | allocated exposure (CC2) | open |
+| RL7 | Stress in Risk | | | **decided**: the `stress` Home panel is declared and absent until the stress results are served (RO9) |
+| RL8 | Liquidity and climate lines | L each | data; RO10 | open (climate stays a named future line) |
+| RL9 | Credit limits on computed exposure profile | S data, M engine | the LIM engine | open, with the counterparty exposure cube |
+| RL10 | World context on the counterparty page | S to M | World packs loaded (internal only) | open, unscheduled |
+| ~~RL11~~ | ~~Recently opened and the capture time~~ | | | **built** as the Homes' `activity` panel (what the person opened last); the capture time is a Home status-line item, not Banking's |
+| RL12 | Intraday limit alerts | S to M | intraday risk measure (built), RO2 notification | open |
+| ~~RL13~~ | ~~The scenario matrix in the lens~~ | | | **built**: the `smat` item of the Risk menu in both lenses |
+| ~~RL14~~ | ~~The landings' mock-up remainders~~ | | | **dropped**: the landings are retired |
+| RL15 | The horizon picker as drawn (segmented control, the "vs square-root 10" tile) | S | | open |
 
-#### 1.3.1 RL1, RL2, RL3: stressed risk measure, horizon and confidence, the bank's P&L on the landings
+#### 1.3.1 RL1, RL2, RL3: stressed risk measure, horizon and confidence, the bank's P&L on the Home
 
-- **RL1.** The Risk desk gains a **Stressed risk measure of BANK** tile (with the 12-week average and its date range); the map's node label and
-  the heat map follow the person's Normal / Stressed choice; a date without a stress set says so, never zero. Tests: the tile equals
-  `VAR BANK stressed-risk-measure`; with no stress set the tile says so.
-- **RL2.** The desk tiles and the map follow the person's horizon and confidence; **limit use is shown only when the answer's horizon
-  and confidence are the limit's own** (`limitComparable`), so the heat map greys a cell with "not comparable"; the backtest tile stays
+- **RL1.** The `risk-manager` Home gains a **Stressed risk measure of BANK** KPI (with the 12-week average and its date range), added to `risk-manager.measures.yaml`; a date without a stress set says so, never zero. Tests: the KPI equals
+  `VAR BANK stressed-risk-measure`; with no stress set the KPI says so.
+- **RL2.** The Home's desk panel (`desk-limits`) follows the person's horizon and confidence; **limit use is shown only when the answer's horizon
+  and confidence are the limit's own** (`limitComparable`), so a row greys with "not comparable"; the backtest panel stays
   1-day.
 - **RL3.** With the bank's actual and hypothetical P&L per desk and the backtesting engine (exceptions over 250 days, the traffic light,
-  the multiplier, 99% and 97.5%): the backtest tile shows **both** counts and the light; the map's node opens its backtest; Drishti's
+  the multiplier, 99% and 97.5%): the `backtest` panel shows **both** counts and the light and opens the backtest; Drishti's
   derived figure stays, named **risk-theoretical**. **Data:** actual and hypothetical P&L per desk (better per trade) per date (the planned
   P&L contract; REGULATORY_VAR_REPORTING section 8).
 
-#### 1.3.2 RL4: why it moved, on the Risk desk
-
-The risk measure change explanation (RO1, [section 5.3.1](#531-ro1-risk-measure-change-explanation)) is built as the risk measure figure's Explain
-(VAR_GUIDE section 3.11). The Risk lens is where a business risk
-manager first needs it: a **Why risk measure moved** card on the Risk desk (the bank, with a switch to any desk; a waterfall, each bar opening its
-contributors) and a **Why it moved** action on every node of the Risk map. Test: the bars add to the change to the cent on every demo node.
-
 #### 1.3.3 RL5: sensitivities
 
-Risk managers near the desks talk in sensitivities as much as in risk measure ("you are 2m DV01 long the 10-year"). Today the lens has per-trade
-`DV01` only (on trade valuations, hidden with `TVAL`) and regulatory capital sensitivities per book and bucket (hidden with `regulatory-capital`). The design is the
+Risk managers near the desks talk in sensitivities as much as in risk measure ("you are 2m DV01 long the 10-year"). The per-trade position-input contract, the aggregation and the DV01 ladder are built (`position-sensitivity`, `sensitivities` engine, the `sens` menu); what is open is the rest of the design, which is the
 MR cube's: the per-trade position-input contract (D8, [section 6.6](#66-data-and-contracts)) aggregated additively by factor and
 bucket, ladders (DV01 by currency × tenor, CS01 by curve × tenor, vega by underlying × expiry, FX delta by currency), a drill to a
 bucket's trades, the map's node opening its ladder; limits on buckets with the limit catalogue (RO3). **Decided:** risk measure by risk type first,
@@ -106,11 +99,10 @@ equals its children's; sharded equals single-server.
 
 #### 1.3.4 RL6: exposure on the risk measure hierarchy
 
-Exposure profile per node of a risk measure hierarchy and credit-limit use per desk are left out of the landings because exposure is netted and collateralised
+Exposure profile per node of a risk measure hierarchy and credit-limit use per desk are left out of the Home because exposure is netted and collateralised
 per grouping across desks, and exposure profile is not additive. **Decided:** **allocated** EE and exposure profile (Euler allocation: on each path and date the
 set's collateralised exposure shared among its trades; it then adds across sets and up any hierarchy), the counterparty exposure cube's CC2
-([section 7.3](#73-gaps-and-proposals)). The map's node shows "risk measure 41.2m · exposure profile 118.0m"; the heat map gains an **exposure profile** column; per desk the
-map shows the desk's **share** of each counterparty's limit use. The standalone `DESK:` scope is not used (it ignores netting with other
+([section 7.3](#73-gaps-and-proposals)). The desk panel shows "risk measure 41.2m · exposure profile 118.0m" per node and gains an **exposure profile** column; per desk it shows the desk's **share** of each counterparty's limit use. The standalone `DESK:` scope is not used (it ignores netting with other
 desks). The same allocation serves the Trading lens's largest-counterparty tile (TL2). Tests: allocated EE of all desks equals the bank's.
 
 #### 1.3.5 RL7, RL8: stress, liquidity and climate
@@ -130,13 +122,11 @@ regenerate the demo's credit limits from the computed exposure profile (a headro
 the counterparty exposure cube; the LIM engine (limit use computed, never stored, LIM.md) when its work resumes. Test: on the demo,
 uses spread from 20% to 110%.
 
-#### 1.3.7 RL10, RL11, RL12: World context, recents and the capture time, intraday limit alerts
+#### 1.3.7 RL10, RL12: World context, intraday limit alerts
 
 - **RL10, decided:** a read-only, internal-only panel on the counterparty page: its country's growth, inflation and debt
   (world-economy), its LEI group's ultimate parent (gleif), its latest filing (us-equities), when those packs are loaded; licensing as the
   World lens (section 4).
-- **RL11.** **Recently opened** on Command first (the person's command history, Risk's commands only, as World and Market have it; the
-  route already passes `recents`) and the **official capture's time** in the Today feed.
 - **RL12.** After each intraday batch the engine computes the limit use of every node whose members changed, and the alert machinery
   notifies the node's subscribers at the near and breach levels, with hysteresis and a cooldown; the rules come from the limit catalogue
   (RO3) when it exists, from `measure-limit` until then. One near-limit threshold per limit (its warning level), site default 80%. Test: a
@@ -145,61 +135,39 @@ uses spread from 20% to 110%.
 ### 1.4 Mock-ups and build checklist
 
 Under `mockups/risk/`, the risk measure layout under `mockups/var-layout/`, and the
-lens menus shared by the four built lenses under `mockups/menus/`. Rules: [Mock-ups](#mock-ups).
+lens menus shared by the four built lenses under `mockups/menus/`. Rules: mock-up rules of the framework.
 
 | Mock-up | Chosen | Built | Partly built | Not built |
 |---|---|---:|---:|---:|
-| [Risk landings](#141-the-risk-landings-risk-landinghtml) (A Risk desk, B Command first, C Risk map) | all three; A the default | 14 | 6 | 1 |
+| [The risk-manager Home](#141-the-risk-manager-home-and-the-retired-landings) (the landings A, B, C retired) | the Home, one machinery for every role | 12 | 2 | 0 |
 | [Scenario matrix](#142-the-scenario-matrix-scenario-matrix-bhtml) | option B (matrix with a chart of the selected scenario) | 14 | 0 | 0 |
 | [risk measure horizon picker](#143-the-risk-measure-horizon-picker-var-horizon-pickerhtml) | the one design shown | 11 | 2 | 1 |
 | [Lens menus (LX1)](#144-the-lens-menus-lx1) | A, subject menus in the bar | 4 | 0 | 0 |
 | [risk measure screen layout](#145-the-risk-measure-screens-layout-var-layoutahtml) | A | 6 | 0 | 0 (2 folded) |
 | [risk measure page and Why it moved](#146-the-risk-measure-page-and-why-it-moved-varvar-pagehtml-varwhy-it-movedhtml) | the one design; Why it moved layout A | 13 | 1 | 0 |
 
-#### 1.4.1 The Risk landings (`risk-landing.html`)
+#### 1.4.1 The risk-manager Home and the retired landings
 
-*The Risk landing mock-ups: A Risk desk, B Command first, C Risk map*
+The Risk lens opens the `risk-manager` Home (`homes/risk-manager.home.yaml`, the KPIs and exception rules in `risk-manager.measures.yaml`). The three landing mock-ups (A Risk desk, B Command first, C Risk map, in `mockups/risk/`) are history: the landings are retired and their rows are recast below on the Home's panels. A panel whose data is not served is absent, never estimated; the panels are defined in `homes/banking.panels.yaml` and the framework's panel library.
 
-Open the mock-up. **Chosen:** all three, as the person's choice of Home (`home.landings: [desk, command,
-map]`, `desk` the default). **Code:** `risk_landing.html`,
-`drishti_risk-landing.js`,
-`drishti_risk-landing.css`, `risk.yaml` `home`.
+| Landing row | Where it is now | Status |
+|---|---|---|
+| R1 bar, menus | the lens's `menus` in `risk.yaml` | **Built** |
+| R2 landing switch | the Home's `layouts` (`cockpit`, `wall`); the person arranges their own (`arrange: allow`) | **Built** |
+| R3 meta line | the Home's status line | **Built** (the capture time is the framework's) |
+| R4 risk measure tile, R5 backtest tile, R6 exposure tile, R7 limits in breach, R8 counterparties | the KPI strip: VaR 99% 1d, ES 97.5%, Day P&L, Limit use, PFE 95%, Breaches 250d, each with 30 days of history and the command it opens | **Built** |
+| R9 risk measure by desk | the `desk-limits` panel (fullest first) | **Built** |
+| R10 exposure by counterparty | the `exposure` panel | **Built** |
+| R11 quick commands, R12 command line and chips | the launch bar of the measures file | **Built** |
+| R13 status strip | the KPI strip and the `exceptions` panel (limit at or over 95% high, 80% medium, a failed load, a late feed, a source down) | **Built**; a limit-letter figure is not drawn |
+| R14 recent | the `activity` panel | **Built** |
+| R15 saved baskets, R16 watch list | the `watchlist` panel | **Built** (baskets stay in the VaR explorer) |
+| R17 learn | the framework's Help menu | **Built** |
+| R18 hierarchy switch, R19 BANK tree | the VaR explorer's tree (`var-explorer` menu item) | **Built** |
+| R20 limit use heat map | `desk-limits` is a list, not a heat map; credit limit use per desk is open (RL6) | **Partly built** |
+| R21 Today | the `changes` panel (what moved since yesterday's cut-off, and why), `needs`, `health` | **Partly built**: credit crossings with their time are open (RL12) |
 
-**Interactions.** Every desk, counterparty, node and heat cell links to its scope (`/var?scope=…`, `/exposure?scope=…`); every tile is a
-link (ES and the exposure profile peak are in the tile's subline); the chips are links to `/go?q=<chip> <GO>`; the hierarchy switch (C) redraws the
-tree, heat map and desks without a reload; a landing switch and the lens links sit above every landing. **States.** *Loading:* `…` until
-each panel's answer; *error:* `Not available: <reason>` in place of that panel only; *empty:* "No desks in MGMT", "No counterparty exposure
-on this date", "Nothing yet today", "No baskets yet", "No monitors yet"; a node without a limit says "no limit". **Phone** (600 px and
-below): one column, tiles two to a row; the command line, the tiles and the first card in full, the other tables at a glance (five rows,
-*Show all*).
-
-| # | Panel (option) | Contents on the mock-up | Data, API or contract | Gap row | Status |
-|---|---|---|---|---|---|
-| R1 | Bar (A, B, C) | `DRISHTI Risk`; command line with placeholder; the lens's menus | `risk.yaml` `menus`, `sitemap.yaml` (`sitemap.yaml` of the framework) | — | **Built** (menus per [1.4.4](#144-the-lens-menus-lx1)) |
-| R2 | Landing switch | pick one or combine | `home.landings`, `home.titles`; the person's choice (`edition_routes.py`) | — | **Built** |
-| R3 | Meta line (A, C) | business date, currency, intraday batches and the latest time, official record captured at a time | `/api/var/scope?scope=BANK` (`businessDate`, `currency`, `intraday`), `/api/var/official` | RL11, RL14 | **Partly built**: no batch count with the latest time, no capture **time** |
-| R4 | Tile: risk measure (A) | Risk measure 99% 1-day BANK; ES on click | `/api/var/scope?scope=BANK` | RL2 | **Built** (ES in the subline) |
-| R5 | Tile: Backtest (A) | 250 days, light, exceptions, Kupiec p | `/api/var/scope/history?scope=BANK` | — | **Built** (a replay is labelled *not a regulatory backtest*) |
-| R6 | Tile: Exposure exposure profile (A) | Exposure profile BANK; exposure profile peak on click | `/api/exposure/scope?scope=BANK` | — | **Built** (exposure profile peak in the subline) |
-| R7 | Tile: Limits in breach (A) | count, split risk measure and credit | `/api/var/tree` limit use ≥ 100%; `/api/exposure/tree` `limit.use` ≥ 1 | — | **Built** |
-| R8 | Tile: Counterparties (A) | counterparties, groupings | `/api/exposure/tree` | — | **Built** |
-| R9 | Card: risk measure by desk (A) | desk, risk measure, limit use bar and pill, worst first; amber from 80%, red from 100% | `/api/var/tree?hierarchy=MGMT` | — | **Built** (top 8) |
-| R10 | Card: Exposure by counterparty (A) | counterparty, exposure profile, limit use | `/api/exposure/tree` | RL9 | **Built** (top 8 by limit use) |
-| R11 | Quick commands (A) | four command cards | `risk.yaml` `home.cards` | — | **Built** (configured cards) |
-| R12 | Big command line and chips (B) | 52 px command line; chips | `risk.yaml` `home.chips` | RL13 | **Built** |
-| R13 | Status strip (B) | Risk measure, limit letter `LL-0003`, exposure profile, backtest, breaches, as of | as R4 to R7 | RL14 | **Partly built**: no limit-letter figure, no "as of" |
-| R14 | Recent (B) | the person's recent commands | the person's command history | RL11 | **Not built** (the route passes `recents`; the template does not draw them) |
-| R15 | Saved baskets (B) | the person's baskets | `/api/var/baskets` | — | **Built** (up to six) |
-| R16 | Watch list (B) | the person's monitors | the person's monitors | — | **Built** |
-| R17 | Learn (B) | tutorials, the risk measure guide | help links | RL14 | **Partly built**: guides linked, the risk measure and exposure tutorials not |
-| R18 | Hierarchy switch (C) | MGMT · LEGAL · LL | `/api/var/tree` (`hierarchies`) | — | **Built** |
-| R19 | Card: BANK tree (C) | Risk measure, exposure profile, limit use per node, expandable | `/api/var/tree` (`depth`, `var`, `limitUse`) | RL6, RL14 | **Partly built**: risk measure and limit use to depth 2; no exposure profile per node, no expand or collapse |
-| R20 | Card: Limit use heat map (C) | desks × risk measure and credit limit use | `/api/var/tree` (`limitUse`) | RL6 | **Partly built**: risk measure limit use only (up to 16, worst first) |
-| R21 | Card: Today (C) | intraday batches with risk measure change, limit crossings with time, credit crossings, capture time | `/api/var/intraday/streams`, `/api/var/official`, `/api/exposure/official`, the tree's breaches | RL11, RL12, RL14 | **Partly built**: stream states, official records by date, the count of risk measure limits at or over 100% |
-
-**Gaps on the mock-up, not in the product:** the meta line's batches and capture time (R3); the limit-letter figure (R13); recent
-commands (R14); the tutorials in Learn (R17); exposure profile per node and expand/collapse (R19); credit-limit use per desk in the heat map (R20); the
-Today feed's events (R21).
+The same panels serve the other Homes (`risk-officer`, `credit-officer`, `desk-head`, `trader`, `quant`, `risk-controller`; the table is in the [lens README](../../modules/banking/lenses/README.md)).
 
 #### 1.4.2 The scenario matrix (`scenario-matrix-B.html`)
 
@@ -228,7 +196,7 @@ VAR_GUIDE section 3.9 (interactions, states and the phone form are described the
 | S13 | Phone: the selected scenario's line and the tail count | — | **Built** |
 | S14 | Scope: a trade, a position or any risk measure node | read as the person | **Built** |
 
-**Gaps on the mock-up, not in the product:** none; `matrix` as a chip on the Risk landings remains (RL13).
+**Gaps on the mock-up, not in the product:** none.
 
 #### 1.4.3 The risk measure horizon picker (`var-horizon-picker.html`)
 
@@ -266,7 +234,7 @@ section 18.6 (interactions and states).
 Open the mock-up (options: B a subject strip under the standard bar,
 C one lens menu with subject columns; light theme: A-light.png). **One mock-up for
 the four built lenses** (Risk, Trading, Market, World), each with one menu open; the Trading, Market and World sections reference this
-checklist. **Chosen:** option A, subject menus in the bar: the chosen landing mock-ups already drew their bars this way; each subject is
+checklist. **Chosen:** option A, subject menus in the bar: the chosen mock-ups drew their bars this way; each subject is
 one click from anywhere; B costs a second row on every page; C hides the subjects a click deeper and is kept as A's phone form. Subject
 menus are configured, not coded: the lens names its top menus in order (`menus.top`), and a subject menu draws on the items of the menus
 file with the same switches (an item shows only when the lens keeps its command word). The configuration: ADMIN_GUIDE.md (`ADMIN_GUIDE.md` of the framework).
@@ -442,7 +410,7 @@ PNL.md's step 4 without the risk-based step; computed, never stored. **Decided:*
 
 **TL4b, by risk factor (L).** PNL.md as proposed: per-trade sensitivities at T−1 (the `sensitivity` table of
 Regulatory capital.md), market moves per risk factor (`market-move`, derivable from the market-data history: ML5,
-[section 3.3](#33-gaps-and-proposals)), trade events (`pnl-event`); explained = Σ delta × move + ½ gamma × move² + vega × vol move + theta;
+section 3.3 of the framework), trade events (`pnl-event`); explained = Σ delta × move + ½ gamma × move² + vega × vol move + theta;
 unexplained against its tolerance. The card by risk class with the largest unexplained trades; the Desk head by book. **Tests:** PNL.md's
 worked example; a trade without sensitivities counts as unexplained, said.
 
@@ -528,7 +496,7 @@ No public data is needed; none of this data leaves the bank.
 
 ### 2.4 Mock-ups and build checklist
 
-The mock-ups follow [the mock-up rules](#mock-ups). The scenario matrix (on in Trading too) and the risk measure horizon picker are the Risk lens's
+The mock-ups follow the mock-up rules of the framework. The scenario matrix (on in Trading too) and the risk measure horizon picker are the Risk lens's
 ([section 1.4](#14-mock-ups-and-build-checklist)); the lens menus mock-up (LX1) is described once in
 [section 1.4.4](#144-the-lens-menus-lx1).
 
@@ -558,16 +526,16 @@ one column; the command line, tiles and first card in full, other tables at a gl
 
 | # | Panel (option) | Contents on the mock-up | Data, API or contract | Gap row | Status |
 |---|---|---|---|---|---|
-| T1 | Bar and who (A, B) | `DRISHTI Trading`; command line; *A. Shah · Rates · Swaps and options · BOOK-RATES-1, BOOK-RATES-2* | `/api/home/trading/me`; `trading.people`, a trader record, View as | — | **Built** |
-| T2 | Meta line (A) | business date · intraday as of 14:05 · 732 trades | `/api/home/trading/risk` (`intraday.lastAt`), valuations | — | **Built** |
-| T3 | Tile: P&L today (A) | **+1.84m**, MtM change since yesterday's close | `/api/home/trading/valuations` (`TVAL` both dates) | — | **Built** |
-| T4 | Tile: My risk measure (A) | *(99%, 1-day)* **6.12m** *intraday · −0.3m since morning* | `/api/home/trading/risk` | TL14 | **Partly built**: no change since the morning |
+| T1 | Bar and who (A, B) | `DRISHTI Trading`; command line; *A. Shah · Rates · Swaps and options · BOOK-RATES-1, BOOK-RATES-2* | `/api/v1/trading/landing/me`; `trading.people`, a trader record, View as | — | **Built** |
+| T2 | Meta line (A) | business date · intraday as of 14:05 · 732 trades | `/api/v1/trading/landing/risk` (`intraday.lastAt`), valuations | — | **Built** |
+| T3 | Tile: P&L today (A) | **+1.84m**, MtM change since yesterday's close | `/api/v1/trading/landing/valuations` (`TVAL` both dates) | — | **Built** |
+| T4 | Tile: My risk measure (A) | *(99%, 1-day)* **6.12m** *intraday · −0.3m since morning* | `/api/v1/trading/landing/risk` | TL14 | **Partly built**: no change since the morning |
 | T5 | Tile: Limit use (A) | **83%** *BOOK-RATES-1 · limit 7.4m* | highest of my books' risk measure ÷ `measure-limit` | — | **Built** |
 | T6 | Tile: DV01 (A) | **−142k** per bp | Σ live trades' `DV01` | — | **Built** (hidden when none) |
-| T7 | Tile: Trades today (A) | **14** *11 new · 2 amended · 1 cancelled* | `/api/home/trading/blotter` (`SOURCE_UPDATE_TIME`) | TL1 | **Built** ("new" 0 on the demo) |
-| T8 | Card: Check a new trade (A) | product, notional, counterparty, **Check**; verdict *Fits my risk measure* and *Counterparty near limit* | `POST /api/home/trading/check` → risk measure and exposure what-if (section 2.2.2) | TL8 | **Built** (with side and book; fidelity line: TL8) |
-| T9 | Card: Today's blotter (A) | time, trade, counterparty, notional, new/amended/cancelled pill | `/api/home/trading/blotter` | — | **Built** |
-| T10 | Card: Top positions (A) | position, MtM, risk measure contribution | `/api/home/trading/risk` | — | **Built** (by risk measure contribution) |
+| T7 | Tile: Trades today (A) | **14** *11 new · 2 amended · 1 cancelled* | `/api/v1/trading/landing/blotter` (`SOURCE_UPDATE_TIME`) | TL1 | **Built** ("new" 0 on the demo) |
+| T8 | Card: Check a new trade (A) | product, notional, counterparty, **Check**; verdict *Fits my risk measure* and *Counterparty near limit* | `POST /api/v1/trading/landing/check` → risk measure and exposure what-if (section 2.2.2) | TL8 | **Built** (with side and book; fidelity line: TL8) |
+| T9 | Card: Today's blotter (A) | time, trade, counterparty, notional, new/amended/cancelled pill | `/api/v1/trading/landing/blotter` | — | **Built** |
+| T10 | Card: Top positions (A) | position, MtM, risk measure contribution | `/api/v1/trading/landing/risk` | — | **Built** (by risk measure contribution) |
 | T11 | Quick commands (A) | `TRDR`, `VAR NODE MGMT~BOOK-RATES-1`, `POS BOOK-RATES-1` | the person's own, then `home.cards` | — | **Built** |
 | T12 | Meta line (B) | business date · 4 traders · 6 books · desk MtM | valuations, `me` | — | **Built** |
 | T13 | Tile: Desk P&L today (B) | **+3.2m** *best: BOOK-COMM-2* | valuations by book | — | **Built** |
@@ -575,9 +543,9 @@ one column; the command line, tiles and first card in full, other tables at a gl
 | T15 | Tile: Breaches (B) | **1** *BOOK-COMM-1 at 259%* | books above 100% | TL6 | **Built** |
 | T16 | Tile: Near limit (B) | **2** books (> 80%) | `limitStatus` (`drishti.<app>.limit-near`) | — | **Built** |
 | T17 | Tile: Largest counterparty (B) | **31%** *of desk exposure · CP-NORTHPLAINS* | share of positive MtM | TL2 | **Partly built**: positive MtM, not exposure |
-| T18 | Card: Limit use by book (B) | books × last 5 dates, each cell its percentage | `/api/home/trading/limits` (official records; `trading.limit-days`) | TL12 | **Built** ("—" without a record) |
-| T19 | Card: By trader (B) | trader, P&L, risk measure, trades | `/api/home/trading/traders` (`TRADER_ID`; component risk measure) | — | **Built** (masked: "—" and the reason) |
-| T20 | Card: P&L against risk measure (B) | 60 daily bars, −risk measure line, exception circled | `/api/home/trading/pnl-var` (`trading.pnl-var-days`) | TL3 | **Built** (hypothetical P&L; left out on a replay) |
+| T18 | Card: Limit use by book (B) | books × last 5 dates, each cell its percentage | `/api/v1/trading/landing/limits` (official records; `trading.limit-days`) | TL12 | **Built** ("—" without a record) |
+| T19 | Card: By trader (B) | trader, P&L, risk measure, trades | `/api/v1/trading/landing/traders` (`TRADER_ID`; component risk measure) | — | **Built** (masked: "—" and the reason) |
+| T20 | Card: P&L against risk measure (B) | 60 daily bars, −risk measure line, exception circled | `/api/v1/trading/landing/pnl-var` (`trading.pnl-var-days`) | TL3 | **Built** (hypothetical P&L; left out on a replay) |
 | T21 | Card: Overnight movers (B) | trade, book, change | valuations on both dates | — | **Built** |
 | T22 | Menu bar (C) | Views · Blotter · Positions · Risk · Counterparties · BI · Help | `sitemap.yaml` (`sitemap.yaml` of the framework) | LX1 | **Built**: subject menus ([section 2.4.2](#242-the-lens-menus-in-trading-lx1)); BI by command |
 | T23 | Big command line and chips (C) | `TRD`, `BOOK`, `CTRD`, `POS`, `VAR DESK`, `EXP CPTY:`, `CRV` chips | `home.chips` | — | **Built** |
@@ -1006,7 +974,7 @@ concentration of risk (RO8); RO1's factor overlay; hedge suggestions for a breac
 
 **The lens's own landings have no mock-up yet.** Decided: two or three variants each of Appetite, Breaches and Explorer or Risk map
 ([5.5](#55-the-oversight-lens-design)) when the lens is scheduled, before any build, copied into `mockups/oversight/` with their
-screenshots and checklists ([Mock-ups](#mock-ups)).
+screenshots and checklists (mock-up rules of the framework).
 
 **The three features built before the lens have their mock-ups**, three options each and a phone variant where the screen has a phone
 tier: self-contained HTML (dark by default, light with `#light` at the end of the address). **Decided:** one screen per item, A the default
@@ -2371,7 +2339,7 @@ pack PDF 20 s.
 ### 8.4 Mock-ups and build checklist
 
 Decided: **B (appetite first) is the landing; C (morning brief) its Brief tab; A (terminal grid) its Detail tab; the phone view its own
-layout.** The three tabs share one data request. The mock-ups are self-contained HTML with a screenshot each (see [mock-ups](#mock-ups)).
+layout.** The three tabs share one data request. The mock-ups are self-contained HTML with a screenshot each (see mock-ups).
 Their numbers are synthetic and consistent with the cube mock-ups: business date 2026-09-30; bank 1-day 99% risk measure 112,041,646 (10-day √10
 354,306,794); CP-ALDERSHOT peak exposure profile 401,456,820; the group Northbridge Capital Holdings at 512.3m against a 500m limit. Names are the test
 data's synthetic ones plus some invented for the mock-ups (CP-NORTHBRIDGE-SEC, the desks CMDTY, XVA, TREASURY, EM-MACRO, the headlines,
@@ -2832,7 +2800,7 @@ what a score means.
 
 Decided: **B (status first) is the landing; C (the platform brief) its Brief tab and also the evidence pack PDF; A (terminal grid) its
 Detail tab; the phone view its own layout.** The three tabs share one data request; badges as the CRO lens ([8.3.2](#832-badges)). See
-[mock-ups](#mock-ups). Numbers are synthetic and consistent with the CRO and cube mock-ups (business date 2026-09-30, as at 11:02; batch
+mock-ups. Numbers are synthetic and consistent with the CRO and cube mock-ups (business date 2026-09-30, as at 11:02; batch
 `B-2026-09-30-01`; the late liquidity (ALM) feed). Decided: feeds, capacity and cost use the **2.3M-position scale estate** (trading system
 1,842,316 plus trading system 457,684 positions on the three-node cluster), labelled as such in every footer; the POC shows the demo's own 9,572
 trades. Node addresses, people, tickets, cost, usage, security figures and BCBS scores are invented; never a client's name or figure.
