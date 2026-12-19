@@ -64,6 +64,7 @@ import org.slf4j.LoggerFactory;
 final class ExposureTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExposureTier.class);
+    private OptionalInt window = OptionalInt.empty();
     static final String PREFIX = "run-";
     /** The target and the module of the exposure hot files. */
     static final String TARGET = "exposure";
@@ -103,13 +104,22 @@ final class ExposureTier implements AutoCloseable {
         this.tables = List.copyOf(tables);
     }
 
+    /** The target's own hot window ({@code HotSpec.windowDates}), set before {@link #start()}: {@link com.ash.drishtiplatform.banking.hot.SiteHotDates#of} gives it (empty = the server's window). */
+    ExposureTier window(OptionalInt dates) {
+        this.window = dates == null ? OptionalInt.empty() : dates;
+        return this;
+    }
+
     Path root() {
         return root;
     }
 
     /** The exposure target is declared to the hot memory; the files of the old folder are removed once (HM section 11.2). */
     ExposureTier start() {
-        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), OptionalInt.empty(), false));
+        if (window.isPresent()) {
+            LOG.info("exposure hot files: the target's hot window is {} dates (drishti.ccr.exposure.hot-dates is set)", window.getAsInt());
+        }
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
         removeOldFolder();
         return this;
     }
