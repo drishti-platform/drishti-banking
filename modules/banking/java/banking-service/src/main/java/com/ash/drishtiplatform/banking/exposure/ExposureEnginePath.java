@@ -1964,7 +1964,7 @@ public class ExposureEnginePath {
             asked.remove("dates");
         }
         try {
-            return e.ask(p, ENGINE, outputs, asked, Map.of("date", date.toString()), levelRows(p, date));
+            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(e.ask(p, ENGINE, outputs, asked, Map.of("date", date.toString()), levelRows(p, date)));
         } catch (Kernel.Refused r) {
             if (r.status() != 403 && (params.containsKey("run") || params.containsKey("strict"))) {      // a run the date lacks, a run not consistent: in-tree's words
                 String why = String.valueOf(r.getMessage());

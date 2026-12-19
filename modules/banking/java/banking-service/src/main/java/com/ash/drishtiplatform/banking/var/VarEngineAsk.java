@@ -227,7 +227,7 @@ abstract class VarEngineAsk {
                     + "lib/engines and config/engines/market-risk.yaml); the VaR routes answer nothing on the engine path without it");
         }
         try {
-            return e.ask(p, ENGINE, outputs, params, snapshot);
+            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(e.ask(p, ENGINE, outputs, params, snapshot));
         } catch (Kernel.Refused r) {
             if ("ENG-3006".equals(r.code())) {                          // the engine refuses a date whose vectors are of another scenario set
                 throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, r.getMessage());

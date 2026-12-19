@@ -148,8 +148,7 @@ final class VarIntake {
     private final Map<String, String> notLive = new HashMap<>();
     /** The records excluded as matured, per source system and grain (the provenance's commentary). */
     private final Map<String, Map<String, Integer>> maturedRecords = new java.util.TreeMap<>();
-    /** The supplied positions that went into the book and name their trades; the others are counted. */
-    private final java.util.Set<String> liveNamed = new java.util.HashSet<>();
+    /** The supplied positions that went into the book and do not name their trades. */
     private int liveUnnamed;
     /** The matured records kept for the explorer's switch (VAR_GUIDE.md, "Matured items"): made on the first one; null: none, or not kept. */
     private VarMaturedItems.Collector maturedItems;
@@ -435,9 +434,7 @@ final class VarIntake {
         }
         if (supplied) {                                                 // a supplied position: as it is, never derived from trades
             if (!intra && !kept) {
-                if (positionTrades.containsKey(trade)) {
-                    liveNamed.add(trade);
-                } else {
+                if (!positionTrades.containsKey(trade)) {
                     liveUnnamed++;
                 }
             }
@@ -723,10 +720,4 @@ final class VarIntake {
                 maturedItems == null ? null : maturedItems.build(booked));
     }
 
-    /** The live supplied positions that name their trades, to those trades (the maturity check of the load). */
-    Map<String, List<String>> liveNamedPositions() {
-        Map<String, List<String>> out = new HashMap<>();
-        liveNamed.forEach(p -> out.put(p, positionTrades.get(p)));
-        return out;
-    }
 }

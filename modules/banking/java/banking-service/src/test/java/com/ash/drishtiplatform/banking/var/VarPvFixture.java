@@ -57,10 +57,15 @@ final class VarPvFixture {
 
     /** Writes the date's scenario PVs, supplied FX and FX history under {@code root}/risk/ (beside VarLakeFixture's tables). */
     static void write(Path root, LocalDate day) throws Exception {
+        write(root, day, 1);
+    }
+
+    /** The same with every trade's move under the scenarios times {@code factor} (a restated load). */
+    static void write(Path root, LocalDate day, double factor) throws Exception {
         Path work = Files.createDirectories(root.resolve("_work"));
         List<Map<String, Object>> rows = new ArrayList<>();
-        rows.add(row(day, "P1", "EUR", 1000, plus(1000, U, 10), day));
-        rows.add(row(day, "P2", "CAD", 2000, plus(2000, V, 5), day));
+        rows.add(row(day, "P1", "EUR", 1000, plus(1000, U, 10 * factor), day));
+        rows.add(row(day, "P2", "CAD", 2000, plus(2000, V, 5 * factor), day));
         List<Object> withNull = new ArrayList<>();
         for (double x : plus(1000, U, 1)) {
             withNull.add(x);

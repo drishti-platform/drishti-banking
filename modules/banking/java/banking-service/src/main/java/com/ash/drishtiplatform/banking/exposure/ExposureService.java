@@ -126,7 +126,7 @@ final class ExposureService implements AutoCloseable {
         this.official = official;
         this.audit = audit;
         this.loads = executors.forkJoin("exposure-load", props.loadThreads());
-        this.watch = new com.ash.drishtiplatform.framework.server.compute.VersionWatch("exposure", props.versionCheck(), loader::version);
+        this.watch = new com.ash.drishtiplatform.framework.server.compute.VersionWatch("exposure", props.versionCheck(), loader::stamp);
         this.room = new com.ash.drishtiplatform.framework.server.caches.Refusals(java.util.Set.of(ErrorCode.EXPOSURE_CAPACITY, ErrorCode.DISK_GUARD),
                 props::refusalTtlSeconds, System::currentTimeMillis);
         this.pins = new com.ash.drishtiplatform.framework.server.caches.PinKeeper("exposure", props.pinned(), props.fiscalYearEnd(), () -> calendar,
@@ -428,7 +428,7 @@ final class ExposureService implements AutoCloseable {
         try {
             ExposureDate xd = f.join();
             evictOld(d);
-            String w = watch.check(d, xd.version(), false, () -> swap(d, f));           // O9: the lake moved on without a signal
+            String w = watch.check(d, loader.stamp(xd.versions()), false, () -> swap(d, f));           // O9: the lake moved on without a signal
             return w == null ? xd : xd.warned(w);
         } catch (java.util.concurrent.CompletionException e) {
             if (e.getCause() instanceof DrishtiException de && room.remembers(de)) {

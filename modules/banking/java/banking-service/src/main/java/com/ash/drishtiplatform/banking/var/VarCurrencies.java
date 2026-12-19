@@ -91,13 +91,14 @@ final class VarCurrencies {
         long t0 = System.nanoTime();
         LocalDate date = usd.date();
         VarBook ub = usd.book().morning();                           // the morning run: the day's updates are applied after
-        ScenarioFx fx = loader.fx(date, ub.scenarioDates());
+        VarLoader.FxAt at = loader.fxAt(date, ub.scenarioDates());
+        ScenarioFx fx = at.fx();
         ScenarioFx.Rates rep = fx.rates(ccy).orElseThrow(() -> new DrishtiException(ErrorCode.VAR_NO_FX, "no " + ccy + " FX for the scenarios of "
                 + date + ": " + fx.notes().stream().filter(n -> n.startsWith(ccy + ":")).findFirst().orElse(ccy + ": neither supplied ("
                 + props.kinds().fxScenario() + ") nor in the FX history (" + props.kinds().fxSpot() + ")") + "; the currencies with FX on the date: "
                 + String.join(", ", fx.currencies())));
         VarTier tier = loader.tier();
-        String fxVersions = loader.fxVersions(date);
+        String fxVersions = at.versions();
         String digest = tier.mapped() && ub.hot() != null ? VarTier.digest(date, ub.hot().digest() + "|ccy=" + ccy + "|fx=" + fxVersions, "", "", "") : "";
         int withoutPv = 0;
         java.util.function.Supplier<VarBook> convert = () -> {

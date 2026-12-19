@@ -17,7 +17,6 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.api.hot.HotBuilder;
 import com.ash.drishtiplatform.api.hot.HotInputs;
 import com.ash.drishtiplatform.api.hot.HotMapper;
 import com.ash.drishtiplatform.api.hot.HotStamping;
@@ -32,9 +31,11 @@ import com.ash.drishtiplatform.api.kernel.hot.HotFilter;
 import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
 import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
+import com.ash.drishtiplatform.banking.hot.OneVersion;
 import com.ash.drishtiplatform.banking.hot.OpenBooks;
 import com.ash.drishtiplatform.banking.compute.var.VarHotFile;
 import com.ash.drishtiplatform.framework.common.TempFiles;
+import com.ash.drishtiplatform.framework.common.support.HotOneSnapshot;
 import com.ash.drishtiplatform.tools.codec.Hashes;
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -429,7 +430,7 @@ final class VarTier implements AutoCloseable {
         try {
             syncPins();
             try {
-                hot.warm(TARGET, date, variant).join();
+                OpenBooks.ready(hot, TARGET, date, variant, p.digest());
             } catch (CompletionException e) {
                 throw failure(e.getCause() == null ? e : e.getCause(), date);
             }
@@ -439,7 +440,8 @@ final class VarTier implements AutoCloseable {
             if (!mine[0]) {
                 reopened.incrementAndGet();
             }
-            return new Acquired(book, mine[0]);
+            // built here: this request's own file, not one built for other inputs and swapped in since
+            return new Acquired(book, mine[0] && (digest.isEmpty() || book.hot() == null || digest.equals(book.hot().digest())));
         } catch (IOException e) {
             throw failure(e, date);
         } finally {
@@ -545,12 +547,12 @@ final class VarTier implements AutoCloseable {
     }
 
     /**
-     * The VaR hot file ({@code DRSHVAR1}, banking-compute {@link VarHotFile}) as a {@link HotBuilder} of the node's hot memory (i12 H8): the
+     * The VaR hot file ({@code DRSHVAR1}, banking-compute {@link VarHotFile}) as a {@link HotOneSnapshot} builder of the node's hot memory (i12 H8): the
      * build is the engine's own load (the intake streaming the lake's rows into the file, VAR_GUIDE.md section 26), so a request that asks for a
      * date registers its {@link Plan} (the digest of the inputs and the way to build) before it leases; a build the hot memory starts itself (the
      * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
      */
-    static final class Hot implements HotBuilder, HotStamping {
+    static final class Hot implements HotStamping, HotOneSnapshot {
 
         static final String FORMAT = "DRSHVAR1";
 
@@ -562,7 +564,8 @@ final class VarTier implements AutoCloseable {
         }
 
         private final VarTier tier;
-        private final ConcurrentHashMap<Key, Plan> plans = new ConcurrentHashMap<>();
+        /** The plans of the requests waiting for a book, the newest first: two requests of one date may have found different inputs. */
+        private final ConcurrentHashMap<Key, List<Plan>> plans = new ConcurrentHashMap<>();
         private volatile Function<LocalDate, Plan> defaults = d -> null;
 
         Hot(VarTier tier) {
@@ -575,20 +578,35 @@ final class VarTier implements AutoCloseable {
         }
 
         void register(LocalDate date, String variant, Plan plan) {
-            plans.put(new Key(date, variant), plan);
+            plans.compute(new Key(date, variant), (k, ps) -> Stream.concat(Stream.of(plan), ps == null ? Stream.empty() : ps.stream()).toList());
         }
 
         void unregister(LocalDate date, String variant, Plan plan) {
-            plans.remove(new Key(date, variant), plan);
+            plans.computeIfPresent(new Key(date, variant), (k, ps) -> {
+                List<Plan> left = ps.stream().filter(p -> p != plan).toList();
+                return left.isEmpty() ? null : left;
+            });
         }
 
         private Plan plan(LocalDate date, String variant) throws IOException {
-            Plan p = plans.get(new Key(date, variant));
-            if (p == null && variant.isEmpty()) {
-                p = defaults.apply(date);
-            }
+            List<Plan> ps = plans.get(new Key(date, variant));
+            Plan p = ps != null ? ps.get(0) : variant.isEmpty() ? defaults.apply(date) : null;
             if (p == null) {
                 throw new IOException("the VaR book of " + date + (variant.isEmpty() ? "" : " (" + variant + ")") + " is built by the request that asks for it");
+            }
+            return p;
+        }
+
+        /** The plan that builds the file named by {@code digest}: a waiting request's, else the default one while the inputs are still those. */
+        private Plan plan(LocalDate date, String variant, String digest) throws IOException {
+            for (Plan p : plans.getOrDefault(new Key(date, variant), List.of())) {
+                if (p.digest().equals(digest)) {
+                    return p;
+                }
+            }
+            Plan p = variant.isEmpty() ? defaults.apply(date) : null;
+            if (p == null || !p.digest().equals(digest)) {
+                throw new OneVersion.Moved("the inputs of the VaR book of " + date);
             }
             return p;
         }
@@ -615,7 +633,12 @@ final class VarTier implements AutoCloseable {
 
         @Override
         public void build(HotInputs in, Path out) throws IOException {
-            Plan p = plan(in.date(), in.variant());
+            build(in, plan(in.date(), in.variant()).digest(), out);
+        }
+
+        @Override
+        public void build(HotInputs in, String digest, Path out) throws IOException {
+            Plan p = plan(in.date(), in.variant(), digest);
             try {
                 VarBook book = p.build().get();
                 Path built = book.hot().file();

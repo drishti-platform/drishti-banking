@@ -20,6 +20,7 @@ import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
+import com.ash.drishtiplatform.banking.hot.OneVersion;
 import com.ash.drishtiplatform.banking.compute.var.PositionRules;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.framework.compute.vector.ParallelSums;
@@ -137,9 +138,82 @@ final class VarLoader {
      * refused date is not read again while it is unchanged; the version stamps every answer of the date).
      */
     String version(LocalDate date) {
-        String v = router.dataVersion(props.kinds().vector(), AsOf.of(date)).orElse("");
-        String pv = router.dataVersion(props.kinds().scenarioPv(), AsOf.of(date)).orElse("");
+        return label(Map.of(props.kinds().vector(), router.dataVersion(props.kinds().vector(), AsOf.of(date)).orElse(""),
+                props.kinds().scenarioPv(), router.dataVersion(props.kinds().scenarioPv(), AsOf.of(date)).orElse("")));
+    }
+
+    /** {@link #version} of the versions a book was built from. */
+    private String label(Map<String, String> versions) {
+        String v = versions.getOrDefault(props.kinds().vector(), "");
+        String pv = versions.getOrDefault(props.kinds().scenarioPv(), "");
         return pv.isEmpty() || pv.equals("none") ? v : v + "|" + props.kinds().scenarioPv() + ":" + pv;
+    }
+
+    /**
+     * Every kind a date reads, the one list of them: {@link #bookKinds} and the trade table, whose maturities set flags only and are read on their
+     * own ({@link #withTrades}). What the answers name and what the version watch compares; a kind read without being listed here could change
+     * under a load unseen.
+     */
+    java.util.Set<String> inputKinds(Hierarchies hs) {
+        java.util.Set<String> out = new java.util.LinkedHashSet<>(bookKinds(hs));
+        out.add(VarMatured.TRADE_KIND);
+        return out;
+    }
+
+    /**
+     * Every kind a build of a date's book reads: what its hot file is named by and what is compared after the build ({@link OneVersion}). The
+     * P&amp;L, its scenario set, the scenario PVs and the FX that converts them, the limits and the reference kinds that name the nodes.
+     */
+    java.util.Set<String> bookKinds(Hierarchies hs) {
+        VarProperties.Kinds k = props.kinds();
+        java.util.Set<String> out = new java.util.LinkedHashSet<>(k.inputs());
+        out.add(k.fxSpot());
+        out.addAll(hs.limitKinds().values());
+        hs.specs().forEach(s -> out.addAll(s.levelNames()));
+        return out;
+    }
+
+    /** The kinds of {@link #inputKinds} that change no figure: the nodes' names and the trades' maturity flags. */
+    java.util.Set<String> wordKinds() {
+        java.util.Set<String> out = inputKinds(hierarchies.get());
+        out.removeAll(props.kinds().inputs());
+        out.remove(props.kinds().fxSpot());
+        out.removeAll(hierarchies.get().limitKinds().values());
+        return out;
+    }
+
+    /**
+     * The versions of a date now, as the version watch compares them with {@link #stamp(Map)} of an open date's ({@code open}): the trade table's
+     * only when that date read it.
+     */
+    String stampNow(LocalDate date, Map<String, String> open) {
+        Map<String, String> now = versions(date);
+        if (open.containsKey(VarMatured.TRADE_KIND)) {
+            now.put(VarMatured.TRADE_KIND, OneVersion.version(router, VarMatured.TRADE_KIND, date));
+        }
+        return stamp(now);
+    }
+
+    /** The versions a book was built from, without the trade table's. */
+    String bookStamp(Map<String, String> versions) {
+        Map<String, String> v = new LinkedHashMap<>(versions);
+        v.remove(VarMatured.TRADE_KIND);
+        return stamp(v);
+    }
+
+    /** The versions an open date was read at, as one text; empty when its P&amp;L's source names none. */
+    String stamp(Map<String, String> versions) {
+        if (label(versions).isBlank()) {
+            return "";
+        }
+        java.util.TreeMap<String, String> out = new java.util.TreeMap<>(versions);
+        out.keySet().retainAll(inputKinds(hierarchies.get()));
+        return out.toString();
+    }
+
+    /** {@code attempt}, of one state of every table a build of the date reads: made again once when they moved, then refused. */
+    <T> T oneVersion(LocalDate date, String what, java.util.function.Supplier<T> attempt, java.util.function.Consumer<T> discard) {
+        return OneVersion.read(what + " of " + date, () -> OneVersion.stamps(router, bookKinds(hierarchies.get()), date), attempt, discard);
     }
 
     /**
@@ -179,15 +253,7 @@ final class VarLoader {
      * on its P&amp;L vectors alone.
      */
     static boolean holdsNothing(String version) {
-        if (version == null || version.isEmpty()) {
-            return true;
-        }
-        for (String part : version.split("\\|")) {
-            if (!part.equals("none") && !part.endsWith("=none")) {
-                return false;
-            }
-        }
-        return true;
+        return OneVersion.holdsNothing(version);
     }
 
     /** The scenarios a date's vectors keep: its scenario set's length, or the scenario window (0 when the date has no set). */
@@ -207,7 +273,14 @@ final class VarLoader {
         VarProperties.Kinds k = props.kinds();
         AsOf asOf = AsOf.of(date);
         Map<String, String> versions = new LinkedHashMap<>();
-        for (String kind : k.inputs()) {
+        for (String kind : bookKinds(hierarchies.get())) {
+            if (!k.inputs().contains(kind)) {
+                String v = OneVersion.version(router, kind, date);
+                if (!holdsNothing(v)) {
+                    versions.put(kind, v);
+                }
+                continue;
+            }
             String v = router.dataVersion(kind, asOf).orElse("");
             boolean optional = kind.equals(k.scenarioPv()) || kind.equals(k.fxScenario()) || kind.equals(k.limit());
             if (!optional || !v.isEmpty() && !v.equals("none")) {
@@ -242,18 +315,13 @@ final class VarLoader {
 
     /** The same for the date's stress scenario set ({@code stressSet}: its id; null: the normal set). */
     private String digest(LocalDate date, Map<String, String> versions, Hierarchies hs, PositionRules pr, VarShardScope shard, String stressSet) {
-        VarProperties.Kinds k = props.kinds();
-        String trades = version(date);
-        // a date with scenario PVs converts them with the date's FX: its hot file is built from those versions too
-        String inputsKey = trades.isBlank() || !versions.containsKey(k.scenarioPv()) ? trades
-                : trades + "|fx=" + versions.get(k.fxScenario()) + "/" + router.dataVersion(k.fxSpot(), AsOf.of(date)).orElse("");
+        String inputsKey = stamp(versions);                                // every table the build reads
         if (shard != null && !inputsKey.isBlank()) {
             inputsKey += "|shard=" + shard.key();                         // a shard's file: its range of its map is part of its inputs
         }
-        // the hierarchies' configuration (2.9.5) and their limits' version: a file built under another is not reopened
-        String hierKey = props.rootNamesKey() + hs.digest() + namesKey(date, hs)
-                + (hs.limitKinds().isEmpty() ? "" : "|limits=" + versions.getOrDefault(k.limit(), ""));
-        String setKey = versions.get(k.scenarioSet()) + (stressSet != null ? "|stress=" + stressSet : props.window() > 0 ? "|window=" + props.window() : "");
+        // the hierarchies' configuration (2.9.5): a file built under another is not reopened
+        String hierKey = props.rootNamesKey() + hs.digest();
+        String setKey = (stressSet != null ? "stress=" + stressSet : props.window() > 0 ? "window=" + props.window() : "");
         return VarTier.digest(date, inputsKey, hierKey, setKey, pr.digest());
     }
 
@@ -314,7 +382,7 @@ final class VarLoader {
 
     /** What a load reads before it builds: the inputs' versions, hierarchies, rules, scenario set and the digest of all of them. */
     private record Prep(LocalDate date, VarShardScope shard, boolean stress, AsOf asOf, Map<String, String> versions, PositionRules pr,
-            Hierarchies hs, String trades, DataNode set, String setId, String folder, String digest) {
+            Hierarchies hs, DataNode set, String setId, String folder, String digest, Map<String, String> stamps) {
         /** The variant of the date's hot file this book is (USD base, currency, stress, shard). */
         String variant() {
             return VarTier.variant(stress ? STRESS_FOLDER : VarDate.USD, shard == null ? -1 : shard.index());
@@ -323,27 +391,104 @@ final class VarLoader {
 
     private Prep prepare(LocalDate date, VarShardScope shard, boolean stress) {
         AsOf asOf = AsOf.of(date);
+        Map<String, String> stamps = OneVersion.stamps(router, bookKinds(hierarchies.get()), date);   // before anything is read
         Map<String, String> versions = versions(date);                // the 2.9.4 kinds only when a connector holds them (records stay comparable)
         PositionRules pr = rules.get();
         // the hierarchies, checked against the sources' promoted columns: a level column a source does not promote is a warning (its rows
         // sit under (Blank) at that level), one promoted by no source refuses the date (DRS-5213)
         Hierarchies hs = effective(date, hierarchies.get());
-        String trades = version(date);
         Sets sets = sets(date, asOf);
         DataNode set = stress ? sets.stress(date) : sets.normal(date);
         String setId = text(set, "SCENARIO_SET_ID");
         String folder = stress ? STRESS_FOLDER : VarDate.USD;
         String digest = tier.mapped() ? digest(date, versions, hs, pr, shard, stress ? setId : null) : "";
-        return new Prep(date, shard, stress, asOf, versions, pr, hs, trades, set, setId, folder, digest);
+        return new Prep(date, shard, stress, asOf, versions, pr, hs, set, setId, folder, digest, stamps);
     }
 
     /** The plan of a date's base book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one). */
     private VarTier.Hot.Plan warmPlan(LocalDate date) {
         Prep p = prepare(date, null, false);
-        return tier.plan(p.digest(), () -> build(p, new Built()));
+        return tier.plan(p.digest(), () -> buildOne(p, new Built()));
+    }
+
+    /** The times the trade table is read for one load while it changes, then its flags are said to be unchecked. */
+    private static final int TRADE_READS = 3;
+    /** The version a date names for the trade table when it changed during every read. */
+    static final String TRADES_CHANGING = "changing while it was read";
+
+    /**
+     * The date with the flags of the trades past their maturity inside its live supplied positions ({@link VarMatured}) and the version of the trade
+     * table they were read at. The table may change all day and changes no figure, so it is read on its own, after the book: when it moved during
+     * the read it is read again, never the book, and never a refusal. Still moving after {@link #TRADE_READS} reads, the flags say not checked. A
+     * date whose positions name no trade does not read it and does not name it.
+     */
+    VarDate withTrades(VarDate vd) {
+        VarIntake.Summary sum = vd.intake();
+        if (sum == null || sum.matured() == null) {
+            return vd;
+        }
+        VarBook book = vd.book();
+        Map<String, List<String>> named = new LinkedHashMap<>();
+        if (sum.positionTrades() != null) {
+            sum.positionTrades().forEach((position, trades) -> {         // the live ones: those the book holds as supplied positions
+                int o = book.tradeOrdinal(position);
+                if (o >= 0 && book.supplied(o)) {
+                    named.put(position, trades);
+                }
+            });
+        }
+        VarMatured base = VarMatured.ofIntake(sum.matured().records(), sum.matured().unnamed());
+        Map<String, String> versions = new LinkedHashMap<>(vd.versions());
+        versions.remove(VarMatured.TRADE_KIND);
+        VarMatured flags = null;
+        for (int n = 1; flags == null; n++) {
+            String before = OneVersion.version(router, VarMatured.TRADE_KIND, vd.date());
+            VarMatured read = base.checked(named, vd.date(), VarMatured.feed(router, AsOf.of(vd.date())));
+            if (named.isEmpty()) {
+                flags = read;                                            // nothing was read
+            } else if (before.equals(OneVersion.version(router, VarMatured.TRADE_KIND, vd.date()))) {
+                flags = read;
+                versions.put(VarMatured.TRADE_KIND, before);
+            } else if (n == TRADE_READS) {
+                flags = base.notChecked("the trade table changed during each of " + TRADE_READS + " reads");
+                versions.put(VarMatured.TRADE_KIND, TRADES_CHANGING);
+            }
+        }
+        return new VarDate(vd.date(), book, vd.portfolioLimits(), vd.version(), vd.loadedAt(), vd.loadMs(), vd.vectorMs(), sum.withMatured(flags), versions,
+                vd.warnings(), vd.currency(), vd.fx(), vd.intraday());
+    }
+
+    /** {@link #build}, kept only when no table it reads moved since the plan was made: a book of two loads never leaves here. */
+    private VarBook buildOne(Prep p, Built out) {
+        VarBook book;
+        java.util.function.Supplier<Map<String, String>> now = () -> OneVersion.stamps(router, bookKinds(hierarchies.get()), p.date());
+        try {
+            book = build(p, out);
+        } catch (RuntimeException e) {
+            OneVersion.check(p.stamps(), now.get());                       // it may have failed on two loads side by side
+            throw e;
+        }
+        try {
+            OneVersion.check(p.stamps(), now.get());
+        } catch (OneVersion.Moved e) {
+            discard(book);
+            throw e;
+        }
+        return book;
+    }
+
+    /** Closes a finished book nobody has seen; its file is in the build's scratch folder, which the tier removes. */
+    private static void discard(VarBook book) {
+        if (book.hot() != null) {
+            book.close();
+        }
     }
 
     private VarDate load(LocalDate date, VarShardScope shard, boolean stress) {
+        return oneVersion(date, "the VaR inputs", () -> loadOnce(date, shard, stress), vd -> tier.retire(vd.book().morning(), false));
+    }
+
+    private VarDate loadOnce(LocalDate date, VarShardScope shard, boolean stress) {
         loadsBegun.incrementAndGet();
         long t0 = System.nanoTime();
         Prep p = prepare(date, shard, stress);
@@ -353,18 +498,22 @@ final class VarLoader {
         Built out = new Built();
         VarBook book;
         if (tier.mapped()) {
-            VarTier.Acquired a = tier.book(date, p.variant(), p.digest(), () -> build(p, out));
+            VarTier.Acquired a = tier.book(date, p.variant(), p.digest(), () -> buildOne(p, out));
             if (!a.built()) {                                           // found in the hot memory (or built by the request that came first)
-                VarDate reopened = reopen(date, a.book(), p.versions(), t0, shard == null && !stress);
+                VarDate reopened = reopen(date, a.book(), t0, shard == null && !stress);
+                if (reopened != null && !bookStamp(reopened.versions()).equals(bookStamp(p.versions()))) {
+                    tier.retire(a.book(), false);                        // the book of another load, opened for a request that came with it
+                    throw new OneVersion.Moved("the VaR book of " + date);
+                }
                 if (reopened != null) {
                     return stress ? stressDate(reopened, p.set()) : reopened;
                 }
                 tier.retire(a.book(), true);                            // not usable: its file is deleted and the date is built from the lake
-                a = tier.book(date, p.variant(), p.digest(), () -> build(p, out));
+                a = tier.book(date, p.variant(), p.digest(), () -> buildOne(p, out));
             }
             book = a.book();
         } else {
-            book = build(p, out);
+            book = buildOne(p, out);
         }
         Map<String, String> versions = p.versions();
         long ms = (System.nanoTime() - t0) / 1_000_000;
@@ -372,7 +521,7 @@ final class VarLoader {
         if (intake == null) {
             throw new DrishtiException(ErrorCode.VAR_CAPACITY, "the VaR hot file of " + date + " changed under the request: asked again it will answer");
         }
-        VarDate vd = new VarDate(date, book, out.portfolios, p.trades(), java.time.Instant.now(), ms, (out.tVectors - t0) / 1_000_000, out.sum,
+        VarDate vd = new VarDate(date, book, out.portfolios, label(versions), java.time.Instant.now(), ms, (out.tVectors - t0) / 1_000_000, out.sum,
                 versions, List.of(), VarDate.USD, intake.fx());
         if (shard != null) {
             return vd;                                                 // a shard: the morning run only
@@ -382,7 +531,7 @@ final class VarLoader {
         }
         limitsWithoutNodes(date, book, p.hs());
         blanks(date, book, p.hs(), out.sum);
-        return withIntraday(vd, intake, out.days);
+        return withIntraday(withTrades(vd), intake, out.days);
     }
 
     /**
@@ -426,9 +575,6 @@ final class VarLoader {
             VarIntake intake = intake(date, asOf, b, pr, setId, scenarioDates, fullSet.size(), hs, shard, stress ? keepOnly(setId)
                     : keepNormal(sets.stressIds()), fxSet);
             VarIntake.Summary sum = intake.summary();
-            if (!stress) {                                             // the maturity of the trades inside positions: once, at the load (a flag only)
-                sum = sum.withMatured(sum.matured().checked(intake.liveNamedPositions(), date, VarMatured.feed(router, asOf)));
-            }
             long tVectors = System.nanoTime();
             Map<String, Double> portfolios = portfolioLimits(asOf);       // the system baskets' limits (their definitions: the basket store)
             versions.put("scenarioSet", setId);
@@ -1076,17 +1222,20 @@ final class VarLoader {
     }
 
     /**
-     * A date opened from its hot file (built from the same inputs): mapped, its intake and versions from the file, its portfolios read
-     * again (they are not in the file's digest). Null when the file cannot be used (then the date is built from the lake).
+     * A date opened from its hot file: mapped, its intake and versions from the file (it is labelled by what it was built from, never by what
+     * the request found), its portfolios read again. Null when the file cannot be used (then the date is built from the lake).
      */
-    private VarDate reopen(LocalDate date, VarBook book, Map<String, String> versions, long t0, boolean withDay) {
+    private VarDate reopen(LocalDate date, VarBook book, long t0, boolean withDay) {
         VarIntake.Summary sum;
-        Map<String, String> v = new LinkedHashMap<>(versions);
+        Map<String, String> v = new LinkedHashMap<>();
         Map<String, Object> fx = new LinkedHashMap<>();
         try {
             com.fasterxml.jackson.databind.JsonNode m = JSON.readTree(book.hot().meta());
             sum = JSON.treeToValue(m.get("intake"), VarIntake.Summary.class);
-            m.path("versions").fields().forEachRemaining(e -> v.putIfAbsent(e.getKey(), e.getValue().asText()));
+            m.path("versions").fields().forEachRemaining(e -> v.put(e.getKey(), e.getValue().asText()));
+            if (!v.containsKey(props.kinds().vector())) {
+                throw new IllegalStateException("it does not say the versions it was built from");
+            }
             if (m.path("fx").isObject()) {
                 fx.putAll(JSON.convertValue(m.get("fx"), Map.class));
             }
@@ -1098,10 +1247,11 @@ final class VarLoader {
         v.put("scenarioSet", book.scenarioSet());
         Map<String, Double> portfolios = portfolioLimits(AsOf.of(date));
         long ms = (System.nanoTime() - t0) / 1_000_000;
-        VarDate vd = new VarDate(date, book, portfolios, version(date), java.time.Instant.now(), ms, 0, sum, v, List.of(), VarDate.USD, fx);
+        VarDate vd = new VarDate(date, book, portfolios, label(v), java.time.Instant.now(), ms, 0, sum, v, List.of(), VarDate.USD, fx);
         if (!withDay) {
             return vd;                                                 // a shard: the morning run only
         }
+        vd = withTrades(vd);
         Hierarchies hs = hierarchies.get();
         limitsWithoutNodes(date, book, hs);
         blanks(date, book, hs, sum);
@@ -1402,7 +1552,9 @@ final class VarLoader {
         if (fxCache.size() > 32) {
             fxCache.clear();
         }
-        fxCache.put(key, fx);
+        if (key.startsWith(date + "|" + router.dataVersion(k.fxScenario(), asOf).orElse("") + "|" + router.dataVersion(k.fxSpot(), asOf).orElse("") + "|")) {
+            fxCache.put(key, fx);                                      // read at the versions it is kept under
+        }
         return fx;
     }
 
@@ -1410,6 +1562,14 @@ final class VarLoader {
     String fxVersions(LocalDate date) {
         AsOf asOf = AsOf.of(date);
         return router.dataVersion(props.kinds().fxScenario(), asOf).orElse("") + "/" + router.dataVersion(props.kinds().fxSpot(), asOf).orElse("");
+    }
+
+    /** A date's FX and the versions it was read at, of one state of both its tables. */
+    record FxAt(com.ash.drishtiplatform.banking.compute.var.ScenarioFx fx, String versions) {}
+
+    FxAt fxAt(LocalDate date, List<LocalDate> scenarioDates) {
+        return OneVersion.read("the FX of " + date, () -> OneVersion.stamps(router, List.of(props.kinds().fxScenario(), props.kinds().fxSpot()), date),
+                () -> new FxAt(fx(date, scenarioDates), fxVersions(date)), x -> { });
     }
 
     /** A kind's documents of the date, or none when no connector serves the kind (an optional input). */

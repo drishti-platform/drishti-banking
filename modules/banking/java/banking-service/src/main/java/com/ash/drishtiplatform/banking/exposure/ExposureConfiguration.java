@@ -169,4 +169,20 @@ public class ExposureConfiguration {
         }
         e.getApplicationContext().getBean(ExposureOfficial.class).later(() -> svc.loader().latest());
     }
+
+    /** {@code /api/v1/health}'s {@code exposureOfficialNotMade}: per date, why its official record was not made in the background (Admin, Health). */
+    @Bean
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures exposureOfficialNotMadeHealth(ExposureOfficial official) {
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
+            @Override
+            public String key() {
+                return "exposureOfficialNotMade";
+            }
+
+            @Override
+            public Object value() {
+                return official.notMade();
+            }
+        };
+    }
 }

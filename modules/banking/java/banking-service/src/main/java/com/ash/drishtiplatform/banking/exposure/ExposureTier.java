@@ -17,7 +17,7 @@ package com.ash.drishtiplatform.banking.exposure;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
-import com.ash.drishtiplatform.api.hot.HotBuilder;
+import com.ash.drishtiplatform.framework.common.support.HotOneSnapshot;
 import com.ash.drishtiplatform.api.hot.HotInputs;
 import com.ash.drishtiplatform.api.hot.HotLease;
 import com.ash.drishtiplatform.api.hot.HotMapper;
@@ -30,6 +30,7 @@ import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
 import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureHotFile;
+import com.ash.drishtiplatform.banking.hot.OneVersion;
 import com.ash.drishtiplatform.banking.hot.OpenBooks;
 import com.ash.drishtiplatform.tools.codec.Hashes;
 import java.io.IOException;
@@ -290,7 +291,7 @@ final class ExposureTier implements AutoCloseable {
         try {
             syncPins();
             try {
-                hot.warm(TARGET, date, "").join();
+                OpenBooks.ready(hot, TARGET, date, "", p.digest());
             } catch (CompletionException e) {
                 throw failure(e.getCause() == null ? e : e.getCause(), date);
             }
@@ -405,7 +406,7 @@ final class ExposureTier implements AutoCloseable {
      * The exposure hot file ({@code .xhot}, banking-compute {@link ExposureHotFile}) as a {@link HotBuilder} of the node's hot memory: the
      * build is the engine's own load, so a request registers its {@link Plan} (the digest of the inputs and the way to build) before it leases.
      */
-    static final class Hot implements HotBuilder, HotStamping {
+    static final class Hot implements HotStamping, HotOneSnapshot {
 
         static final String FORMAT = "DRSHXPO1";
 
@@ -414,7 +415,8 @@ final class ExposureTier implements AutoCloseable {
         }
 
         private final ExposureTier tier;
-        private final ConcurrentHashMap<LocalDate, Plan> plans = new ConcurrentHashMap<>();
+        /** The plans of the requests waiting for a book, the newest first: two requests of one date may have found different inputs. */
+        private final ConcurrentHashMap<LocalDate, List<Plan>> plans = new ConcurrentHashMap<>();
         private volatile java.util.function.Function<LocalDate, Plan> defaults = d -> null;
 
         Hot(ExposureTier tier) {
@@ -426,20 +428,35 @@ final class ExposureTier implements AutoCloseable {
         }
 
         void register(LocalDate date, Plan plan) {
-            plans.put(date, plan);
+            plans.compute(date, (k, ps) -> java.util.stream.Stream.concat(java.util.stream.Stream.of(plan), ps == null ? java.util.stream.Stream.empty() : ps.stream()).toList());
         }
 
         void unregister(LocalDate date, Plan plan) {
-            plans.remove(date, plan);
+            plans.computeIfPresent(date, (k, ps) -> {
+                List<Plan> left = ps.stream().filter(p -> p != plan).toList();
+                return left.isEmpty() ? null : left;
+            });
         }
 
         private Plan plan(LocalDate date) throws IOException {
-            Plan p = plans.get(date);
-            if (p == null) {
-                p = defaults.apply(date);
-            }
+            List<Plan> ps = plans.get(date);
+            Plan p = ps != null ? ps.get(0) : defaults.apply(date);
             if (p == null) {
                 throw new IOException("the exposure book of " + date + " is built by the request that asks for it");
+            }
+            return p;
+        }
+
+        /** The plan that builds the file named by {@code digest}: a waiting request's, else the default one while the inputs are still those. */
+        private Plan plan(LocalDate date, String digest) {
+            for (Plan p : plans.getOrDefault(date, List.of())) {
+                if (p.digest().equals(digest)) {
+                    return p;
+                }
+            }
+            Plan p = defaults.apply(date);
+            if (p == null || !p.digest().equals(digest)) {
+                throw new OneVersion.Moved("the inputs of the exposure book of " + date);
             }
             return p;
         }
@@ -466,7 +483,12 @@ final class ExposureTier implements AutoCloseable {
 
         @Override
         public void build(HotInputs in, Path out) throws IOException {
-            Plan p = plan(in.date());
+            build(in, plan(in.date()).digest(), out);
+        }
+
+        @Override
+        public void build(HotInputs in, String digest, Path out) throws IOException {
+            Plan p = plan(in.date(), digest);
             try {
                 ExposureBook book = p.build().get();
                 Path file = book.hot().file();
