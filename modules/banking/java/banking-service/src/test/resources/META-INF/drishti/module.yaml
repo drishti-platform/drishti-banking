@@ -24,6 +24,7 @@ module:
   about: "VaR and ES (historical, parametric, regulatory), exposure and CCR, FRTB-SA, sensitivities, the MR cube, the official risk results"
   feature: banking
   enabled: true
+  libraries: [finance@1, market-risk@1, credit-risk@1, liquidity@1, treasury@1, regulatory@1]
   requires: [market_data]                 # the market_data module (modules/market_data): the engines read its curves and surfaces
   contributes:
     packages: [com.ash.drishtiplatform.banking]
