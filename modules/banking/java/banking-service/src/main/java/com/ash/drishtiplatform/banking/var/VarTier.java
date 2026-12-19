@@ -68,6 +68,7 @@ import org.slf4j.LoggerFactory;
 final class VarTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(VarTier.class);
+    private OptionalInt window = OptionalInt.empty();
     static final String PREFIX = "inputs-";
     /** The target and the module of the VaR hot files. */
     static final String TARGET = "var";
@@ -99,6 +100,12 @@ final class VarTier implements AutoCloseable {
         this.hot = hot;
         this.root = root.toAbsolutePath().normalize();
         this.tables = List.copyOf(tables);
+    }
+
+    /** The target's own hot window ({@code HotSpec.windowDates}), set before {@link #start()}: {@link com.ash.drishtiplatform.banking.hot.SiteHotDates#of} gives it (empty = the server's window). */
+    VarTier window(OptionalInt dates) {
+        this.window = dates == null ? OptionalInt.empty() : dates;
+        return this;
     }
 
     /** The disk budget the tier registers with and reserves from (2.9.7); none in tests that make the tier alone. */
@@ -279,7 +286,10 @@ final class VarTier implements AutoCloseable {
 
     /** At start: the VaR target is declared to the hot memory; the files the old tier folder left are removed once. */
     VarTier start() {
-        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), OptionalInt.empty(), false));
+        if (window.isPresent()) {
+            LOG.info("VaR hot files: the target's hot window is {} dates (drishti.module.banking.var.hot-dates is set)", window.getAsInt());
+        }
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
         removeOldFolder();
         return this;
     }

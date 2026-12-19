@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **A tier's hot window comes from its own hot-dates, only when the site sets it (G20 ruling).** `VarTier` and `ExposureTier` register their target with `HotSpec.windowDates` = `drishti.module.banking.var.hot-dates` / `drishti.ccr.exposure.hot-dates` when the site sets the key (one log line at start), else empty, so the server's `drishti.hot.window-dates` applies (the module default 10 never overrides it). Per target now, instead of the framework reading the module's keys. `SiteHotDates` decides; `VarTierWindowTest`, `ExposureTierWindowTest`.
+
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
