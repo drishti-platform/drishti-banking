@@ -1111,11 +1111,11 @@ What the lens answers today is in the [lens README](../../modules/banking/lenses
 
 | Row | What | Status |
 |---|---|---|
-| MC1 | Position sensitivities in the lake: contract, loader, factor dictionary, bucket grids, sums | **Built** (the regulatory capital guide section 3); bucket grids are the cube's configuration (`drishti.cube.mr.grids`), not a separate `sensitivity-buckets.yaml` |
-| MC2 | The cube core | **Built** as the pivot engine and the risk measure provider; streaming patches, corrections and the Power Query endpoint open ([6.5](#65-the-shared-cube-core-mr-and-counterparty-exposure)) |
+| ~~MC1~~ | ~~Position sensitivities in the lake: contract, loader, factor dictionary, bucket grids, sums~~ | **built**: `position-sensitivity` and `risk-factor` kinds, the `sensitivities` engine; bucket grids are the cube's configuration (`drishti.cube.mr.grids`) (lens README) |
+| MC2 | The cube core | **Partly built**: the pivot engine and the risk measure provider (`VarPivotProvider`, `MrCubeController`, the `mr` preset); streaming patches, corrections and the Power Query endpoint open ([6.5](#65-the-shared-cube-core-mr-and-counterparty-exposure)) |
 | MC3 | Ladders and the factor heat map | **Partly built**: the DV01 ladder (two grids) and the DV01 heat map; CS01 and vega heat maps, concentration, limits from the limit table open ([6.3.3](#633-mc3-and-mc4-the-remaining-visuals)) |
 | MC4 | Cube visuals | **Partly built**: sparklines, waterfall, histograms, slider, provenance; in-cell limit bars, hover popover, histogram interactions open |
-| MC5 to MC7 | Regulatory capital SA: SBM, DRC, RRAO | **Built** in the standardised-capital method engine (the regulatory capital guide); the cube offers `sbm()` per cell; DRC and RRAO per cell not offered |
+| MC5 to MC7 | Regulatory capital SA: SBM, DRC, RRAO | **Partly built**: all three run in the `frtb-sa` engine; the cube offers SBM per cell (`sbm-max-cells` in `engines/mr-cube.yaml`); DRC and RRAO per cell are open |
 | MC8 to MC10 | Regulatory capital IMA: ES by liquidity horizon, NMRF and SES, PLA and backtesting by desk | proposed ([6.3.8](#638-mc8-to-mc10-regulatory-capital-ima)) |
 | MC11 | Corrections in the cube | proposed, unscheduled ([6.3.6](#636-mc11-corrections-in-the-cube)) |
 | MC12 | Explain the move | **Partly built**: exact steps built; the factor overlay proposed ([6.3.4](#634-mc12-the-factor-overlay-of-explain)) |
@@ -1277,7 +1277,7 @@ charges.
 
 ### 6.4 Mock-ups and build checklist
 
-**Decided: layout A (pivot first) is the landing; B (tail and attribution) and C (sensitivities and what-if) are tabs of the same
+**Decided: layout A (pivot first) is the default layout; B (tail and attribution) and C (sensitivities and what-if) are tabs of the same
 page.** The mock-ups are self-contained HTML with a screenshot each: A.html, B.html,
 C.html; numbers synthetic, shaped on the demo (the bank's 1-day 99% risk measure 112,041,646). House rules: keyboard first,
 every number printed (a chart never replaces a figure), a loss marked by sign as well as colour, every panel embeddable.
@@ -1286,9 +1286,9 @@ every number printed (a chart never replaces a figure), a loss marked by sign as
 why: no vectors, no sensitivities, no official capture; never zeros); **error** (the `DRS` code in words, *Retry*); **refused** (a scope
 seen only in aggregate shows the aggregate and says drill is not allowed); **stale** (a cell more than one batch behind is marked).
 
-#### 6.4.1 A: the landing (pivot first)
+#### 6.4.1 A: the default layout (pivot first)
 
-*MR Cube, layout A: the landing, pivot first*
+*MR Cube, layout A: the default layout, pivot first*
 
 | # | Panel | Contents | Data | Phone | Status |
 |---|---|---|---|---|---|
@@ -1496,7 +1496,7 @@ input is the bank's**; the demo's synthetic data is labelled as such.
 | 20 | Official captures and the intraday batch list | sparklines, explain between dates, the slider | VAR_GUIDE section 19 | existing |
 
 **Minimum data for a first answer** (all in the demo): the scenario P&L vectors (or scenario PVs with FX scenarios), the scenario set, the
-trades or the vectors' placement columns, the risk hierarchy and the risk measure limits light up landing A; official captures of earlier dates add
+trades or the vectors' placement columns, the risk hierarchy and the risk measure limits light up layout A; official captures of earlier dates add
 the sparklines and explain; the sensitivities and factor dictionary light up tab C and the heat map.
 
 #### 6.6.2 The contract map
@@ -1704,14 +1704,14 @@ What the lens answers today is in the [lens README](../../modules/banking/lenses
 
 | Row | What | Status |
 |---|---|---|
-| CC1 | The counterparty exposure pivot on the core: counterparty × tenor board, treemap, fan with limit line | **Partly built**: the preset; the counterparty exposure provider and the screens proposed |
+| CC1 | The counterparty exposure pivot on the core: counterparty × tenor board, treemap, fan with limit line | **Partly built**: the `ccr` pivot preset (`/pivot?preset=ccr`); the counterparty exposure provider and the screens are open |
 | CC2 | Allocated exposure by desk, book, legal entity across groupings | proposed (closes RL6 and TL2, [sections 1.3](#13-gaps-and-proposals) and [2.3](#23-gaps-and-proposals)) |
 | CC3 | GLEIF group roll-up | proposed (the gleif pack built) |
 | CC4 | Limits by tenor and headroom | **Partly built**: bucket limits held in the pre-trade check; board, headroom on the profile, group limits proposed |
 | CC5 | Valuation adjustment, DVA, BA-valuation-adjustment | proposed (stored valuation adjustment parked) |
 | CC6 | SA-valuation-adjustment | proposed |
 | CC7 | Standardised exposure method computed | proposed (stored `standardised-exposure-method` retiring; the pre-trade check marks its incremental EAD under construction) |
-| CC8 | Margin model computed | **Built** in the margin model engine; margin model pivots in the cube proposed |
+| CC8 | Margin model computed | open: the exposure engine holds today's initial margin (`im-model: current`); no margin model engine exists |
 | CC9 | Wrong-way risk | proposed |
 | CC10 | Stressed EEPE and valuation adjustment | proposed, unscheduled |
 | CC11 | Collateral and margin views | proposed, unscheduled |
@@ -1895,12 +1895,12 @@ CLUSTER_GUIDE.md section 6. **Size:** L; unscheduled.
 | Stored limits sized on stored profiles | limits re-sized on computed exposure profile (P2 for the demo; the LIM engine) |
 | GLEIF and kept groups disagree | `connected(G)` with approved exclusions, both readings available |
 
-**Decided:** the counterparty exposure cube on the shared core, not a second cube engine; layout A (limit board) the landing, B (a grouping) and C
+**Decided:** the counterparty exposure cube on the shared core, not a second cube engine; layout A (limit board) the default layout, B (a grouping) and C
 (pre-trade and XVA) its tabs; the word `CCUBE`; allocation computed at date load and cached.
 
 ### 7.4 Mock-ups and build checklist
 
-**Decided: layout A is the landing; B and C are tabs of the same page** (a grouping clicked on A opens B in place). The mock-ups:
+**Decided: layout A is the default layout; B and C are tabs of the same page** (a grouping clicked on A opens B in place). The mock-ups:
 A.html, B.html, C.html. Exposure figures are the demo's
 (peak exposure profile 2,897,620,439; CP-ALDERSHOT 401,456,820; NS-ALDERSHOT-LDN's profile); limits, the legal tree, valuation adjustment, wrong-way risk and the
 waterfall's split are illustrative. House rules and keys as [6.4](#64-mock-ups-and-build-checklist).
@@ -1910,9 +1910,9 @@ demo; "no limit" instead of a bar); **error** (the `DRS` code in words, *Retry*;
 does not cover whole); **refused** (a counterparty seen only in aggregate: no trades, no drill, said so); **proxy** (the add-on method
 flagged on every number it touched).
 
-#### 7.4.1 A: the landing (limit board)
+#### 7.4.1 A: the default layout (limit board)
 
-*counterparty exposure Cube, layout A: the landing, limit board*
+*counterparty exposure Cube, layout A: the default layout, limit board*
 
 | # | Panel | Contents | Data | Phone | Status |
 |---|---|---|---|---|---|
@@ -2025,7 +2025,7 @@ about 1M live OTC derivatives and SFTs of 10M trades, in about 100,000 groupings
 | Pre-trade requests | incremental exposure profile, the limit decision | [C16](#7618-c16-exposure-pre-trade-existing-api-extended) | existing; extension proposed |
 | Official exposure captures, calendars, FX | sparklines, compare, MPOR in business days | existing | existing |
 
-**Minimum data for a first answer** (landing A): the simulation run and its paths, groupings, CSAs, collateral balances,
+**Minimum data for a first answer** (layout A): the simulation run and its paths, groupings, CSAs, collateral balances,
 counterparties with ratings and groups, and credit limits by tenor bucket, the one to regenerate. Allocation adds the desk hierarchy;
 the group roll-up adds the legal tree. **New demo generators** under `tools/packgen/counterparty-exposure/`: `legal_tree.py`, `credit_limits.py`,
 `collateral_holdings.py`, `im_history.py`, `saccr_trades.py`, `valuation-adjustment_sensitivity.py`, `wwr_flags.py`; `make_counterparty-exposure_data.py` extended for a
