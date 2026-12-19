@@ -250,7 +250,7 @@ class VarWindowApiTest {
         return json.readTree(mvc.perform(req).andExpect(status().is(expect)).andReturn().getResponse().getContentAsString());
     }
 
-    /** An answer without the fields that change from call to call. */
+    /** An answer without the fields that change from call to call ({@code computeMs} is the answer's own wall-clock: the engine's name for it, with the older names). */
     private static JsonNode steady(JsonNode n) {
         JsonNode c = n.deepCopy();
         strip(c);
@@ -259,7 +259,7 @@ class VarWindowApiTest {
 
     private static void strip(JsonNode n) {
         if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
-            for (String k : new String[] {"elapsedMs", "computedMs", "tookMs", "ms", "computedAt"}) {
+            for (String k : new String[] {"elapsedMs", "computeMs", "computedMs", "tookMs", "ms", "computedAt"}) {
                 o.remove(k);
             }
         }
@@ -276,6 +276,8 @@ class VarWindowApiTest {
         // Standard: the parameter names the same rule as no parameter, to the byte; the lens carries no rule
         JsonNode plain = raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95" + d, 200);
         JsonNode named = raw("/api/v1/risk/var/scope?scope=BANK&confidence=0.95&rankRule=standard" + d, 200);
+        assertThat(plain.findValues("computeMs")).as("the answer names its own compute time: the one field that differs from call to call").isNotEmpty()
+                .allSatisfy(ms -> assertThat(ms.asLong()).isGreaterThanOrEqualTo(0));
         assertThat(steady(named)).isEqualTo(steady(plain));
         assertThat(plain.at("/lens").has("rankRule")).isFalse();
         assertThat(plain.at("/lens").has("tailDecay")).isFalse();
