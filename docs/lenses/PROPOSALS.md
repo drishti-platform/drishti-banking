@@ -342,25 +342,27 @@ STR, SSPNL) and collateral operations (COLL, MC), left out by the lens file. **D
 
 ### 2.3 Gaps and proposals
 
-The design rules and sizes of [section 1.3](#13-gaps-and-proposals) apply; a landing reads the engines' answers as the person, never widening access. RO ids are
+The design rules and sizes of [section 1.3](#13-gaps-and-proposals) apply; a Home reads the engines' answers as the person, never widening access. RO ids are
 the [Oversight lens's](#53-gaps-and-proposals).
+
+Rows struck through are built (see the [lens README](../../modules/banking/lenses/README.md)); the rest are open. The Trading lens opens the `trader` Home (the desk head opens `desk-head`), so the rows drawn on the retired Trading landings are recast on the Homes' panels.
 
 | Id | Gap | Size | Depends on | Status |
 |---|---|---|---|---|
-| TL1 | New trades on the demo data; `SOURCE_UPDATE_TIME` searchable | S | test data from seeds | proposed (unscheduled) |
-| TL2 | The desk's share of each counterparty's exposure | M | exposure contributions by trade | proposed |
-| TL3 | P&L against risk measure from the bank's P&L | S | the bank's P&L feed; the backtesting engine | proposed |
-| TL4 | P&L explain: TL4a by trade events, TL4b by risk factor | S; L | TL4a none; TL4b per-trade sensitivities, market moves | TL4a proposed; TL4b proposed (unscheduled) |
-| TL5 | Stressed risk measure, 10-day and confidence on the landings and the check | S | stressed risk measure | proposed |
-| TL6 | My breaches to explain | S | RO2 | proposed |
-| TL7 | Sensitivity ladders and limits on my books | M | RO3, RO4 | proposed |
-| TL8 | The check on the real trade | S (labels), then L | QLRisk API stable | proposed (fidelity line); pricing later |
-| TL9 | Intraday P&L | M | the bank's intraday base PVs | proposed (unscheduled) |
-| TL10 | Watch my books | S | alerts on numbers (built) | proposed |
-| TL11 | Month-to-date and year-to-date P&L, stop-loss | S | the bank's P&L feed; RO5 | proposed (unscheduled) |
-| TL12 | Limit use statistics on the Desk head | S | official records (built) | proposed |
-| TL13 | "My" from the directory | M | single sign-on groups; RBAC | proposed (unscheduled, later) |
-| TL14 | My risk measure's change since the morning | S | — | proposed |
+| TL1 | New trades on the demo data; `SOURCE_UPDATE_TIME` searchable | S | test data from seeds | open (unscheduled) |
+| TL2 | The desk's share of each counterparty's exposure | M | exposure contributions by trade (CC2) | open |
+| TL3 | P&L against risk measure from the bank's P&L | S | the bank's P&L feed; the backtesting engine | partly built: the `backtest` panel and the Breaches 250d KPI of the `trader` Home; the bank's own P&L is open |
+| TL4 | P&L explain: TL4a by trade events, TL4b by risk factor | S; L | TL4a none; TL4b per-trade sensitivities, market moves | open (TL4b unscheduled); the `pnl-explain` contract and Sutra example exist |
+| TL5 | Stressed risk measure, 10-day and confidence on the `trader` Home's KPIs and on the check | S | stressed risk measure | open |
+| TL6 | My breaches to explain | S | RO2 | partly built: the `exceptions` and `changes` panels of the `trader` Home list and explain them; escalation is RO2 |
+| TL7 | Sensitivity ladders and limits on my books | M | RO3, RO4 | partly built: the `sens` menu item and the Open risk DV01 KPI; limits on buckets open |
+| TL8 | The check on the real trade | S (labels), then L | QLRisk API stable | open (fidelity line); pricing later |
+| TL9 | Intraday P&L | M | the bank's intraday base PVs | open (unscheduled) |
+| TL10 | Watch my books | S | alerts on numbers (built) | partly built: the `watchlist` panel; rules on each book's limit use at the near-limit level open |
+| TL11 | Month-to-date and year-to-date P&L, stop-loss | S | the bank's P&L feed; RO5 | open (unscheduled) |
+| TL12 | Limit use statistics on the Desk head | S | official records (built) | open: the `book-limits` panel shows today's use, not the last days |
+| TL13 | "My" from the directory | M | single sign-on groups; RBAC | open (unscheduled, later) |
+| ~~TL14~~ | ~~My risk measure's change since the morning~~ | | | **built** as the `changes` panel of the `trader` Home (what moved since the previous cut-off, and why) |
 
 **Decided: one near-limit threshold.** Trading's 0.8, the risk measure explorer's amber 75% and red 90%
 (VAR_GUIDE section 3.2) and the limit catalogue's `WARNING_AT` unify on the limit's own warning
@@ -414,11 +416,11 @@ section 3.3 of the framework), trade events (`pnl-event`); explained = Σ delta 
 unexplained against its tolerance. The card by risk class with the largest unexplained trades; the Desk head by book. **Tests:** PNL.md's
 worked example; a trade without sensitivities counts as unexplained, said.
 
-#### 2.3.5 TL5: stressed risk measure, 10-day and confidence on the landings and the check
+#### 2.3.5 TL5: stressed risk measure, 10-day and confidence on the Home and the check
 
-The risk measure tiles follow the person's **Horizon**, **Confidence** and **Normal / Stressed** choice from the risk measure page (kept per person); limit
+The risk measure KPIs follow the person's **Horizon**, **Confidence** and **Normal / Stressed** choice from the risk measure page (kept per person); limit
 use only when the answer's horizon and confidence are the limit's own, otherwise "not comparable"; the new-trade check answers at the
-official horizon and confidence and says so; P&L against risk measure stays 1-day. **Tests:** the tile matches the risk measure page for each choice.
+official horizon and confidence and says so; P&L against risk measure stays 1-day. **Tests:** the KPI matches the risk measure page for each choice.
 
 #### 2.3.6 TL6: my breaches to explain
 
@@ -451,7 +453,7 @@ vectors only: the tile stays end-of-day. **Tests:** a crafted batch moves the ti
 
 #### 2.3.10 TL10: watch my books
 
-A **Watch** action on both landings creates the person's alert rules on each of their books' risk measure limit use at the near-limit level and at
+A **Watch** action on both Homes creates the person's alert rules on each of their books' risk measure limit use at the near-limit level and at
 100% (inbox, email, chat, hysteresis, cooldown: USER_GUIDE.md (`USER_GUIDE.md` of the framework)), on the official run and,
 when supported, intraday. One click, removable, listed in Alerts. **Tests:** rules match the books; one notification with cooldown.
 
@@ -472,11 +474,6 @@ A fourth source of "my", first when configured: the single sign-on token's claim
 `trading.people-from: {claim: trader_id}` or `{group-prefix: desk-}`); the trader record stays the fallback, View as stays for
 administrators; scoping chooses books, roles decide what is read. **Decided:** later (claims, then groups); configuration and View as
 until then. Depends on single sign-on in production and the RBAC work that wires `lens.roles`.
-
-#### 2.3.14 TL14: my risk measure's change since the morning
-
-The My risk measure tile shows "−0.3m since morning": the intraday risk measure against the day's first (official or opening) figure. From the mock-up
-(T4); no new data.
 
 #### 2.3.15 Data needed
 
@@ -502,59 +499,33 @@ The mock-ups follow the mock-up rules of the framework. The scenario matrix (on 
 
 | Mock-up | Chosen | Built | Partly built | Not built |
 |---|---|---:|---:|---:|
-| [Trading landings](#241-the-trading-landings-trading-landinghtml) (A Trader desk, B Desk head, C Explorer) | all three: A for traders, B for desk heads, C behind a link | 24 | 2 | 0 |
+| [The trader and desk-head Homes](#241-the-trader-and-desk-head-homes-and-the-retired-landings) (the landings A, B, C retired) | the Homes, one machinery for every role | 13 | 1 | 3 |
 | [Lens menus (LX1)](#242-the-lens-menus-in-trading-lx1) | A, subject menus in the bar; Markets, BI and Admin by command | 7 | 0 | 0 |
 
-#### 2.4.1 The Trading landings (`trading-landing.html`)
+#### 2.4.1 The trader and desk-head Homes, and the retired landings
 
-*The Trading landing mock-ups: A Trader desk, B Desk head, C Explorer*
+The Trading lens opens the `trader` Home (`homes/trader.home.yaml`, KPIs and exception rules in `trader.measures.yaml`); the desk head opens `desk-head`. Their panels come from `homes/banking.panels.yaml` and the Trading source modules' `modules/trading_systems/homes/trading.panels.yaml` (`book-pnl`, `movers`, `blotter`, `positions`, `traders`). The mock-ups of the three Trading landings (A Trader desk, B Desk head, C Explorer, in `mockups/trading/`) are history; their rows are recast here. The `trading:` settings of `trading.yaml` (people, scoping, limits days) still drive the Trading data the panels read, through `/api/v1/trading/landing/*`.
 
-Open the mock-up. **Chosen:** A the default for traders, B for desk heads
-(`trading.landing-by-role: {desk-head: desk, trader: trader}`, below the person's own choice), C behind the landing switch.
-**Code:** `trading_landing.html`,
-`drishti_trading-landing.js`,
-`drishti_trading-landing.css`,
-`TradingLanding.java`,
-`trading_routes.py`. Names are the demo's; figures illustrative.
-
-**Interactions.** Every trade id opens `TRD <id>`, every trader `TRDR`, every chip and quick card its command; *Check a new trade*
-(product from my live trades, side, notional `250m` or `1.5bn`, counterparty, book, **Check**) fills each half of the verdict as its
-answer arrives; *View as* for a person who may pick, remembered. **States:** `…` loading; `Not available: <reason>` in a panel, `—` and
-the reason in a tile; empty or not given by the data said in place ("no valuations on <date>", "MtM is masked for your role", "no book
-above its limit"); DV01 hidden when no trade holds one; a scope above `trading.max-rows` says **partial**. **Phone** (600 px and below):
-one column; the command line, tiles and first card in full, other tables at a glance (five rows, *Show all*), the rest under *More on this page*.
-
-| # | Panel (option) | Contents on the mock-up | Data, API or contract | Gap row | Status |
-|---|---|---|---|---|---|
-| T1 | Bar and who (A, B) | `DRISHTI Trading`; command line; *A. Shah · Rates · Swaps and options · BOOK-RATES-1, BOOK-RATES-2* | `/api/v1/trading/landing/me`; `trading.people`, a trader record, View as | — | **Built** |
-| T2 | Meta line (A) | business date · intraday as of 14:05 · 732 trades | `/api/v1/trading/landing/risk` (`intraday.lastAt`), valuations | — | **Built** |
-| T3 | Tile: P&L today (A) | **+1.84m**, MtM change since yesterday's close | `/api/v1/trading/landing/valuations` (`TVAL` both dates) | — | **Built** |
-| T4 | Tile: My risk measure (A) | *(99%, 1-day)* **6.12m** *intraday · −0.3m since morning* | `/api/v1/trading/landing/risk` | TL14 | **Partly built**: no change since the morning |
-| T5 | Tile: Limit use (A) | **83%** *BOOK-RATES-1 · limit 7.4m* | highest of my books' risk measure ÷ `measure-limit` | — | **Built** |
-| T6 | Tile: DV01 (A) | **−142k** per bp | Σ live trades' `DV01` | — | **Built** (hidden when none) |
-| T7 | Tile: Trades today (A) | **14** *11 new · 2 amended · 1 cancelled* | `/api/v1/trading/landing/blotter` (`SOURCE_UPDATE_TIME`) | TL1 | **Built** ("new" 0 on the demo) |
-| T8 | Card: Check a new trade (A) | product, notional, counterparty, **Check**; verdict *Fits my risk measure* and *Counterparty near limit* | `POST /api/v1/trading/landing/check` → risk measure and exposure what-if (section 2.2.2) | TL8 | **Built** (with side and book; fidelity line: TL8) |
-| T9 | Card: Today's blotter (A) | time, trade, counterparty, notional, new/amended/cancelled pill | `/api/v1/trading/landing/blotter` | — | **Built** |
-| T10 | Card: Top positions (A) | position, MtM, risk measure contribution | `/api/v1/trading/landing/risk` | — | **Built** (by risk measure contribution) |
-| T11 | Quick commands (A) | `TRDR`, `VAR NODE MGMT~BOOK-RATES-1`, `POS BOOK-RATES-1` | the person's own, then `home.cards` | — | **Built** |
-| T12 | Meta line (B) | business date · 4 traders · 6 books · desk MtM | valuations, `me` | — | **Built** |
-| T13 | Tile: Desk P&L today (B) | **+3.2m** *best: BOOK-COMM-2* | valuations by book | — | **Built** |
-| T14 | Tile: Desk risk measure (B) | **14.6m** *within the desk limit (71%)* | `DESK:<id>` | — | **Built** |
-| T15 | Tile: Breaches (B) | **1** *BOOK-COMM-1 at 259%* | books above 100% | TL6 | **Built** |
-| T16 | Tile: Near limit (B) | **2** books (> 80%) | `limitStatus` (`drishti.<app>.limit-near`) | — | **Built** |
-| T17 | Tile: Largest counterparty (B) | **31%** *of desk exposure · CP-NORTHPLAINS* | share of positive MtM | TL2 | **Partly built**: positive MtM, not exposure |
-| T18 | Card: Limit use by book (B) | books × last 5 dates, each cell its percentage | `/api/v1/trading/landing/limits` (official records; `trading.limit-days`) | TL12 | **Built** ("—" without a record) |
-| T19 | Card: By trader (B) | trader, P&L, risk measure, trades | `/api/v1/trading/landing/traders` (`TRADER_ID`; component risk measure) | — | **Built** (masked: "—" and the reason) |
-| T20 | Card: P&L against risk measure (B) | 60 daily bars, −risk measure line, exception circled | `/api/v1/trading/landing/pnl-var` (`trading.pnl-var-days`) | TL3 | **Built** (hypothetical P&L; left out on a replay) |
-| T21 | Card: Overnight movers (B) | trade, book, change | valuations on both dates | — | **Built** |
-| T22 | Menu bar (C) | Views · Blotter · Positions · Risk · Counterparties · BI · Help | `sitemap.yaml` (`sitemap.yaml` of the framework) | LX1 | **Built**: subject menus ([section 2.4.2](#242-the-lens-menus-in-trading-lx1)); BI by command |
-| T23 | Big command line and chips (C) | `TRD`, `BOOK`, `CTRD`, `POS`, `VAR DESK`, `EXP CPTY:`, `CRV` chips | `home.chips` | — | **Built** |
-| T24 | Command groups (C) | Blotter; Books and positions; Risk on my book; Counterparties; Market data | the template's groups | — | **Built** (`PSUM`, `PSTRIP` left out by design: the compute-demo sample pack's) |
-| T25 | Recently opened (C) | recent ids | the person's history (Trading's commands) | — | **Built** |
-| T26 | Default by role (footer) | A for traders, B for desk heads, C behind a link | `trading.landing-by-role`, the person's settings | — | **Built** |
-
-**Gaps: on the mock-up, not in the product.** (1) My risk measure's change since the morning (T4; TL14). (2) The largest counterparty's share of
-desk exposure, not of positive MtM (T17; TL2).
+| Landing row | Where it is now | Status |
+|---|---|---|
+| T1 bar and who, T26 default by role | the lens opens `trader`; `desk-head` is the desk head's Home; `trading.yaml` `trading.people` says who is which | **Built** |
+| T2 meta line | the Home's status line | **Built** |
+| T3 P&L today | the Day P&L KPI; the `book-pnl` panel by book | **Built** |
+| T4 my risk measure | the My VaR and My ES KPIs (30 days of history) | **Built**; the change since the morning is the `changes` panel (TL14) |
+| T5 limit use | the Limit use KPI; the `book-limits` panel (fullest first) | **Built** |
+| T6 DV01 | the Open risk DV01 KPI | **Built** |
+| T7 trades today, T9 blotter | the Live trades and New today KPIs; the `blotter` panel (new, amended, cancelled) | **Built** (New reads 0 on the demo: TL1) |
+| T8 check a new trade | the `pre-trade` item of the Counterparties menu; not a Home panel | **Open**: the pre-trade screen is under construction |
+| T10 top positions | the `positions` panel | **Built** |
+| T11 quick commands, T23 command line and chips, T24 command groups, T22 menu bar | the Home's launch bar; the lens's `menus` | **Built** |
+| T12 to T14 desk head's KPIs | the `desk-head` KPIs and the `traders` and `book-limits` panels | **Built** |
+| T15 breaches, T16 near limit | the `exceptions` panel (a limit at 80% medium, 95% high) | **Built** |
+| T17 largest counterparty | the share of positive MtM is not exposure | **Open** (TL2) |
+| T18 limit use by book over five dates | `book-limits` shows today's use | **Open** (TL12) |
+| T19 by trader | the `traders` panel (masked: a dash and the reason) | **Built** |
+| T20 P&L against risk measure | the `backtest` panel | **Partly built** (TL3) |
+| T21 overnight movers | the `movers` panel | **Built** |
+| T25 recently opened | the `activity` panel | **Built** |
 
 #### 2.4.2 The lens menus in Trading (LX1)
 
