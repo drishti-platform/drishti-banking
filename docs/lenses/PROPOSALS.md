@@ -591,21 +591,21 @@ date) rather than copying them; the report framework's sign-off is the one appro
 
 | Id | Gap | Size | Depends on | Status |
 |---|---|---|---|---|
-| RO1 | Risk measure change explanation | M | official captures, two dates open (built) | **Built**; Shapley, overlay, computed kind proposed |
-| RO2 | Breaches and escalation | M | RO3 for non-risk-measure limits; the sign-off record (built) | proposed (risk measure limits first) |
-| RO3 | One limit catalogue and its utilisation | M | the bank's limit system extract | proposed |
-| RO4 | Sensitivity aggregation and sensitivity limits | M | RO15 (built); RO3 | **Partly built** (sums, DV01 ladder) |
-| RO5 | Stop-loss and P&L limits | S | `desk-pnl` (built); RO3 | proposed |
-| RO6 | Position and notional limits | S | RO3 | proposed |
-| RO7 | The RNIV register | S to M | the sign-off record | proposed |
-| RO8 | Concentration | M | RO15; reference data on positions | proposed |
-| RO9 | Stress testing: engine, limits, reverse stress | L | STR.md's inputs; RO3 | proposed |
-| RO10 | Liquidity | M to L | volume and bid-offer data | proposed |
-| RO11 | The daily risk report, committee pack and board pack | M | the report framework (built); RO1, RO2 | proposed |
-| RO12 | The Oversight lens and its landings | M | mock-ups first; RO1, RO2 | proposed ([5.5](#55-the-oversight-lens-design)) |
-| RO13 | One data-trust card | S to M | the market-data impact | proposed |
-| RO14 | Model performance | S | backtesting (built) | proposed |
-| RO15 | Position sensitivities: contract, loader, ladders | M | the bank's pricing system | **Built** |
+| ~~RO1~~ | ~~Risk measure change explanation~~ | | | **built**: the `var-explain` item of the Risk menu and the `changes` panel of the Homes (lens README); Shapley, the factor overlay and the computed kind stay open (below) |
+| RO2 | Breaches and escalation | M | RO3 for non-risk-measure limits; the sign-off record (built) | partly built: the `exceptions` and `needs` panels of the Homes list breaches; the record, the queue and the escalation are open (risk measure limits first) |
+| RO3 | One limit catalogue and its utilisation | M | the bank's limit system extract | open (`var-limit` and `credit-limit` exist as separate contracts) |
+| RO4 | Sensitivity aggregation and sensitivity limits | M | RO15 (built); RO3 | partly built (sums, DV01 ladder: `sensitivities` engine, the `sens` item); limits on buckets open |
+| RO5 | Stop-loss and P&L limits | S | `desk-pnl` (built); RO3 | open |
+| RO6 | Position and notional limits | S | RO3 | open |
+| RO7 | The RNIV register | S to M | the sign-off record | open |
+| RO8 | Concentration | M | RO15; reference data on positions | open |
+| RO9 | Stress testing: engine, limits, reverse stress | L | STR.md's inputs; RO3 | open (the `stress` Home panel is declared and appears when the results are served) |
+| RO10 | Liquidity | M to L | volume and bid-offer data | open |
+| RO11 | The daily risk report, committee pack and board pack | M | the report framework (built); RO1, RO2 | open |
+| RO12 | The Oversight lens and its Home | M | RO1, RO2 | partly built: the `risk-officer` Home (firm VaR, ES and exposure against limits, what needs a decision, what changed, the backtest); the lens file and the breaches and limits pages are open ([5.5](#55-the-oversight-lens-design)) |
+| RO13 | One data-trust card | S to M | the market-data impact | partly built: the `health` panel of the Homes and the `risk-controller` Home (feeds, loads, breaks); the market-data impact is open |
+| RO14 | Model performance | S | backtesting (built) | partly built: the `backtest` and `model-runs` panels (the `quant` Home); the model-performance card is open |
+| ~~RO15~~ | ~~Position sensitivities: contract, loader, ladders~~ | | | **built**: `position-sensitivity` and `risk-factor` kinds, the `sensitivities` engine, the `sens` item (lens README) |
 
 Order of value and dependency: RO1, then RO2 with the board pack, then RO13 and RO14, RO11, RO3 with RO4 to RO6, RO7, RO12 (mock-ups
 before any build), RO8, RO9, RO10.
@@ -910,41 +910,9 @@ standard fonts only; PDF/A for the archive if the records policy needs it. Mock-
   (a commentary record, as for breaches), the traffic light and multiplier over time, Kupiec and Christoffersen, the proxied share, later
   the PLA test (G12).
 
-#### 5.3.13 RO15: position sensitivities
-
-**Built.** Sensitivity limits (RO4), ladders, concentration of risk (RO8), stress by sensitivities (RO9), regulatory capital SA and RO1's overlay all read
-one input: sensitivities **per position (or trade), at risk-factor granularity**, from the same pricing system and run as the scenario
-PVs. **Decided** and built: a new kind `position-input` (`SENS`; not an extension of the book-grain `regulatory-capital-sensitivity`, which
-retires) at the grain and with the ids of the risk measure inputs and a sparse list of factor sensitivities (its fields:
-Regulatory capital.md section 3.2); Drishti's slash-separated **risk-factor naming standard** with a mapping from the bank's names (an unmapped name
-refused, never guessed) and the factor dictionary `risk-factor`; **both** the regulatory capital buckets and the bank's own limit grids, each limit
-naming its grid; an intraday record replaces a position's record whole. The contract and its load checks:
-PIVOT_GUIDE section 27.9 and
-14.8, regulatory-capital.md section 3.2;
-the data-contract design (D8, D9) is in the MR cube lens.
-
-| Risk type | Measure | Granularity oversight needs |
-|---|---|---|
-| Rates | DV01 | curve × tenor × currency |
-| Credit | CS01 | issuer × tenor (rating and sector from reference data) |
-| FX | delta | currency, in the reporting currency |
-| Equity | delta, beta | issuer or index |
-| Commodity | delta | underlying × delivery tenor |
-| Volatility | vega | surface × expiry (× strike or moneyness where limits need it) |
-| Non-linear; inflation | gamma, curvature; IE01 | where tracked; index × tenor |
-
-**Volume (estimates, to be measured on the bank's server):** 10 to 50 non-zero factors a position; at 2.3M positions, 23 to 115 million
-elements a day, about 0.4 to 1.5 GB of gzipped JSON, 0.3 to 1.7 GB of Parquet a day, 0.5 to 3 TB over seven years; a few minutes to load
-with the parallel Java loader. Scenario PVs of the same positions are 20 GB or more of JSON a day.
-
-**Computed from it** (on demand, never stored): sums by any scope and bucket; utilisation against sensitivity limits and ladders (RO4);
-concentration of risk (RO8); RO1's factor overlay; hedge suggestions for a breached bucket through the what-if (later); regulatory capital SA
-(the regulatory capital guide); stress by sensitivities (RO9).
-
 ### 5.4 Mock-ups and build checklist
 
-**The lens's own landings have no mock-up yet.** Decided: two or three variants each of Appetite, Breaches and Explorer or Risk map
-([5.5](#55-the-oversight-lens-design)) when the lens is scheduled, before any build, copied into `mockups/oversight/` with their
+**The lens's own Home has no mock-up yet.** The Oversight lens will open a role Home (the `risk-officer` Home exists; Appetite, Breaches and Explorer are its candidate layouts, not landings, which are retired; [5.5](#55-the-oversight-lens-design)). Decided: two or three variants of each when the lens is scheduled, before any build, copied into `mockups/oversight/` with their
 screenshots and checklists (mock-up rules of the framework).
 
 **The three features built before the lens have their mock-ups**, three options each and a phone variant where the screen has a phone
@@ -1035,7 +1003,7 @@ has its own two reasons to exist (*why did it move* and *what are we doing about
 | **Defaults** | Bank-wide first; limits first (every type), then breaches, then why it moved; every hierarchy including limit letters |
 | **Commands** | Oversight needs stress (`STR`, `SCN`, `SSPNL`), P&L explain (`PNL`), `regulatory-capital`, `TVAL`, which Risk hides, and fewer operational ones |
 | **Governance actions** | Breach commentary and approval, temporary limits, the RNIV register, sign-offs: any lens may show a breach; Oversight is where they are the default page |
-| **Roles** | `lens.roles` starts the CRO's team in it; `landing-by-role` opens Appetite for the head and Breaches for a business risk manager (ADMIN_GUIDE.md section 14 (`ADMIN_GUIDE.md` of the framework)) |
+| **Roles** | `lens.roles` starts the CRO's team in it; the role Home's layouts open Appetite for the head and Breaches for a business risk manager (ADMIN_GUIDE.md section 14 (`ADMIN_GUIDE.md` of the framework)) |
 | **Cost** | One lens file, its landings and read-only routes, no engine change; a site offers only the lenses it uses (`drishti.lenses`) |
 | **Read-only** | A lens hides, it does not secure: read-only comes from the oversight **role** (no write-back powers; governance powers only) |
 | **Drift** | **Decided:** a lens file may extend another (`extends: risk`) so shared command lists do not drift |
@@ -1057,7 +1025,7 @@ bi: { datasets: [markets-pack-var-latest, markets-pack-official-results, limit-u
 menus:
   views: [terminal, search, functions, datamap, var, oversight-breaches, oversight-limits, oversight-rniv, reports, monitors, alerts]
   placeholder: "VAR BANK, VAR BANK EXPLAIN, STR BANK, VOFF … then <GO>"
-home: { landing: appetite, landings: [appetite, breaches, explorer], landing-by-role: {} }
+home: risk-officer                  # the role Home; its layouts: appetite, breaches, explorer (to design)
 help: { knowledge: [markets-pack, counterparties-pack, core, trading, market_data] }
 branding: { product: Drishti Oversight, tagline: "Appetite, limits and breaches: independent oversight of market risk" }
 oversight: { coverage: {} }            # person → businesses they cover; never widens access
@@ -1074,7 +1042,7 @@ register**, **Stress** (once RO9), Reports, Monitors, Alerts. BI: risk measure o
 report and the committee pack. Help: Knowledge (market risk, counterparty risk, trades, entities, market data), Start, Use, Data, Operate.
 Admin: as the domain application.
 
-**Three landings (to mock up; [5.4](#54-mock-ups-and-build-checklist)):**
+**Three layouts of the Home (to mock up; [5.4](#54-mock-ups-and-build-checklist)):**
 
 - **A. Appetite** (default; the head of market risk at the morning meeting): tiles (bank risk measure, ES and stressed risk measure against the bank limit;
   the worst stress loss against appetite once RO9; limits in breach and near of every type; breaches past deadline; the backtest light and
@@ -1087,11 +1055,11 @@ Admin: as the domain application.
   the Risk map landing), plus concentration (RO8) by a chosen dimension, the stress matrix (RO9) and a command line with the lens's
   chips. Which of the two names is for the mock-ups.
 
-**What it reuses.** From the Risk lens: the risk measure and exposure explorers, the desk landing's tiles, the map landing's
-hierarchy switch, limit-use heat map and *Today* feed, the BI datasets over the official records. From the Market lens:
+**What it reuses.** From the Risk lens: the risk measure and exposure explorers, the `risk-manager` Home's panels (`desk-limits`, `exposure`, `changes`), the VaR explorer's
+hierarchy switch, the BI datasets over the official records. From the Market lens:
 the quality checks as the market-data line of the data-trust card. From the Trading lens: limit use by book over N
 days, the P&L-against-risk-measure card, `drishti.<app>.limit-near`, and the "my" mapping turned into **coverage** (which businesses a risk manager
-covers) with its rule that scoping never widens access. From the mechanism: one lens file, `home.landings`, `home.landing-by-role`,
+covers) with its rule that scoping never widens access. From the mechanism: one lens file, the role Home and its layouts,
 `lens.roles`, `X-Drishti-Lens`, the gate on a hidden command (`DRS-4023`) (section 10).
 
 ### 5.6 Data the bank must supply
@@ -1099,7 +1067,7 @@ covers) with its rule that scoping never widens access. From the mechanism: one 
 | Data | Grain and cadence | Needed by | Note |
 |---|---|---|---|
 | Limits of every type with owners, escalation chain, warning level, validity, approver, limit letter | per limit, daily or on change, from the limit system | RO2, RO3, every limit | Risk measure limits already arrive as `measure-limit` |
-| Sensitivities by risk factor | per position (or trade) per date; intraday like scenario PVs | RO4, RO8, RO9, RO1's overlay, regulatory capital SA | `position-input` (built, [5.3.13](#5313-ro15-position-sensitivities)) |
+| Sensitivities by risk factor | per position (or trade) per date; intraday like scenario PVs | RO4, RO8, RO9, RO1's overlay, regulatory capital SA | `position-input` (built, 5.3.13 (built, see the lens README)) |
 | Each risk factor's move by date | per factor per date | RO1's overlay, P&L explain | `market-move` (PNL.md section 3.2) |
 | Actual and hypothetical P&L | per desk (better per trade) per date, from product control | RO5, RO14, backtesting | `desk-pnl` (built) |
 | Average daily volume and bid-offer | per instrument (or product × tenor) per date | RO10 | licensing is the bank's |
