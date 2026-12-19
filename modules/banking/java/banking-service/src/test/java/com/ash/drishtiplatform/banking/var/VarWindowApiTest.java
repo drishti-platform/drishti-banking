@@ -259,8 +259,14 @@ class VarWindowApiTest {
 
     private static void strip(JsonNode n) {
         if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
-            for (String k : new String[] {"elapsedMs", "computedMs", "tookMs", "ms", "computedAt"}) {
-                o.remove(k);
+            // wall-clock fields are never compared: each present one must be a number >= 0, then it leaves the comparison
+            for (String k : new java.util.ArrayList<>(java.util.stream.StreamSupport.stream(java.util.Spliterators.spliteratorUnknownSize(o.fieldNames(), 0), false).toList())) {
+                if (k.endsWith("Ms") || k.equals("ms") || k.equals("computedAt")) {
+                    if (k.endsWith("Ms") || k.equals("ms")) {
+                        assertThat(o.get(k).isNumber() && o.get(k).asLong() >= 0).as(k).isTrue();
+                    }
+                    o.remove(k);
+                }
             }
         }
         n.forEach(VarWindowApiTest::strip);
