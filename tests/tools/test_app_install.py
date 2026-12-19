@@ -7,6 +7,7 @@ The framework is a stand-in folder made read-only: its tools folder holds the fr
 framework named by DRISHTI_FRAMEWORK), its modules/ and lib/engines/ exist and may not change. The Java packer is replaced by a function that
 writes the package files into the folder it is given, so no JVM starts."""
 import os
+import re
 import shutil
 import stat
 import sys
@@ -21,8 +22,17 @@ import app  # noqa: E402
 import framework  # noqa: E402
 
 REAL = framework.root()
-NEEDS = ("tools/settingsfile.py", "tools/settings_layers.py", "tools/distmerge.py", "drishti-console/core/settings_ini.py")
-pytestmark = pytest.mark.skipif(not all((REAL / n).is_file() for n in NEEDS), reason="needs a framework revision with tools/settings_layers.py (MM04)")
+EXTRA = "tools/distmerge.py"
+
+def _needs(real) -> tuple[str, ...]:
+    """The framework files the install reads: the pinned Drishti API wheel (tools/sdkwheel.py, its pin and the wheel the pin names), and tools/distmerge.py."""
+    pin = real / "lib" / "api-wheel.pin" if real else None
+    version = re.search(r"^version=(\S+)", pin.read_text(encoding="utf-8"), re.M) if pin and pin.is_file() else None
+    wheel = f"lib/wheels/drishti_client-{version.group(1)}-py3-none-any.whl" if version else "lib/wheels/drishti_client-(no pin)"
+    return ("tools/sdkwheel.py", "tools/wheelpin.py", "lib/api-wheel.pin", wheel, EXTRA)
+
+NEEDS = _needs(REAL)
+pytestmark = pytest.mark.skipif(not all((REAL / n).is_file() for n in NEEDS), reason="needs a framework revision with tools/sdkwheel.py and its pinned wheel in lib/wheels")
 
 
 def snapshot(folder: Path):
@@ -87,7 +97,7 @@ def test_install_writes_only_the_application_folder_and_its_ini(setup):
     merged = yaml.safe_load((home / "distribution" / "drishti.banking.yaml").read_text(encoding="utf-8"))     # merged, not copied: the application's modules and lenses all stay
     shipped = yaml.safe_load((ROOT / "distribution" / "drishti.banking.yaml").read_text(encoding="utf-8"))
     assert [m["id"] for m in merged["modules"]] == [m["id"] for m in shipped["modules"]] and merged["lenses"] == shipped["lenses"]
-    keys = app.layers(setup.fw).settingsfile.read(setup.envs / "banking.ini")
+    keys = app.layers(setup.fw).read(setup.envs / "banking.ini")
     assert keys == {"drishti.distribution": str(home / "distribution" / "drishti.banking.yaml"),
                     "drishti.modules.home": f"{setup.fw / 'modules'},{home / 'modules'}",
                     "drishti.engine-lib.path": f"{setup.fw / 'lib' / 'engines'},{home / 'engines'}"}

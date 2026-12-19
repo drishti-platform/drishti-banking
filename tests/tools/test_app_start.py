@@ -31,8 +31,8 @@ def _why_not() -> str | None:
     fw = framework.named()
     if fw is None:
         return "DRISHTI_FRAMEWORK is not set: a built framework install"
-    if not (fw / "tools" / "drishti.py").is_file() or not (fw / "tools" / "settings_layers.py").is_file():
-        return f"{fw} has no tools/drishti.py and tools/settings_layers.py (a framework revision with MM04)"
+    if not (fw / "tools" / "drishti.py").is_file() or not (fw / "tools" / "sdkwheel.py").is_file():
+        return f"{fw} has no tools/drishti.py and tools/sdkwheel.py (a framework revision with the pinned Drishti API wheel)"
     if not list((fw / "lib").glob("drishti-server-*-exec.jar")):
         return f"{fw / 'lib'} holds no drishti-server jar: build the framework first"
     if not sorted(app.DMODS.glob("*.dmod")):
