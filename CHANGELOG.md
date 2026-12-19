@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **VaR guide section 26 follows the hot memory (i12 H14).** The hot file's folder, window, warm-up, freshness, clean-up and disk cap are the node's hot memory's (`drishti.hot.*`); the guide names the new file path (`<drishti.hot.dir>/banking/var/<date>/DRSHVAR1-<digest>.hot`, a currency's or shard's book a variant folder), the leases that give a file back after its last reader, and the settings row that replaces `drishti.var.tier.dir`, `.disk-dates`, `.max-disk-gb`, `.keep-on-shutdown` and `.close-grace-seconds`.
+
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
