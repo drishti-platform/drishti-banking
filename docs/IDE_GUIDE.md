@@ -56,7 +56,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 
 ## 2. IntelliJ IDEA (Java)
 
-1. **Open** the root `pom.xml` (**File, Open**, choose the file, **Open as Project**). The modules are `modules/banking`, `modules/trading_systems` and `tests/it`; the JDK is Java 21
+1. **Open** the root `pom.xml` (**File, Open**, choose the file, **Open as Project**). The modules are `modules/banking`, `modules/trading_systems` and `tests/it`; the JDK is Java 25
    (**Project Structure, SDK**).
 2. **Maven settings, once.** The modules compile against the framework's SDK, which is a Maven repository inside the framework. **Settings, Build Tools, Maven**: *User settings file*
    `<framework>/sdk/settings.xml` (override ticked), *Local repository* your `<maven-repo>`. The version is the line `-Drevision=` of `.mvn/maven.config`, which Maven reads by itself.
@@ -91,7 +91,7 @@ Drishti makes no virtual environment; if you made your own, choose it.
 
 1. Install the extensions the workspace recommends (Python, Python Debugger, Extension Pack for Java, YAML).
 2. **File, Open Workspace from File:** `drishti-banking.code-workspace` (a visible file at the root; a copy for yourself is fine, a pull overwrites the shipped one).
-3. Set `JAVA_HOME` to JDK 21 and the environment variables of section 1 *before* starting VS Code; choose the interpreter with **Python: Select Interpreter**.
+3. Set `JAVA_HOME` to JDK 25 and the environment variables of section 1 *before* starting VS Code; choose the interpreter with **Python: Select Interpreter**.
 4. **Terminal, Run Task** lists the tasks under the standard names: `Drishti Banking: check`, `build`, `build modules`, `unit tests`, `pack`, `install`, `test`, `drill list`, `drill dry run`, `drill goldens`, `check docs`, `check settings`.
    The default build task (Ctrl+Shift+B) is `Drishti Banking: build`; the default test task is `Drishti Banking: test`.
 5. **Run and Debug** (Ctrl+Shift+D) lists the launch entries with the same names: F5 on a Python tool debugs it; `Drishti Banking: attach to server (port 5005)` attaches the Java debugger as in section 2, step 5.

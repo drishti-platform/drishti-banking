@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- Java 25 only: the build level is 25 (`maven.compiler.release`, enforcer `[25,26)`, compiler plugin 3.14.1); every mention of Java 21 in guides, scripts and comments is now Java 25; `--enable-native-access=ALL-UNNAMED` in the test JVMs.
+
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads

@@ -39,7 +39,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /**
  * The hot-file side of the 2.9.6 direct-memory exhaustion: several dates' VaR hot files opened (and their largest sections re-read)
- * on many platform and virtual threads at once. On Java 21 a whole-section read into a heap buffer left a temporary direct buffer as
+ * on many platform and virtual threads at once. A whole-section read into a heap buffer left a temporary direct buffer as
  * large as the section cached on every thread, until {@code -XX:MaxDirectMemorySize} ran out. Runs alone in a JVM with a small cap
  * (the module's pom), without {@code jdk.nio.maxCachedBufferSize}: the code must hold direct memory flat by itself. 9,000 trades a date.
  */

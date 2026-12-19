@@ -17,7 +17,7 @@ three-node sharded cluster on this machine, on a lake of tools/bench/vargen.py (
 histograms after a full GC, the NMT summary and GC logs; one JSON line per measure (tools/bench/report.py's format) appended to --out.
 
     python3 tools/bench/var_bench.py load --data <bench>/vargen --lake <bench>/lake --engine java --out results.jsonl
-    python3 tools/bench/var_bench.py run --mode single --java 21 --gc g1 --lake <bench>/lake --work <bench>/run-single-21 --out results.jsonl
+    python3 tools/bench/var_bench.py run --mode single --java 25 --gc g1 --lake <bench>/lake --work <bench>/run-single-25 --out results.jsonl
 
 ``run``: start the server(s) (ports --base-port.., never the product owner's 18480, 18791, 18792, 17480), a histogram at start (no date
 open), the first open of each date timed (its own JFR recording, for the stages), histograms with one and two dates open, an idle window
@@ -58,7 +58,7 @@ import javacmd  # noqa: E402
 from javacmd import java_cmd  # noqa: E402
 
 FORBIDDEN = {18480, 18791, 18792, 17480}                 # the product owner's own stack: never touched
-JAVAS = {"21": "/usr/lib/jvm/java-21-openjdk-amd64", "25": "/usr/lib/jvm/java-25-openjdk-amd64"}
+JAVAS = {"25": "/usr/lib/jvm/java-25-openjdk-amd64"}
 KEYS = {"pnl-vector": "VECTOR_ID", "scenario-set": "SCENARIO_SET_ID", "var-limit": "LIMIT_ID"}   # system baskets: no data (imported)
 PACKS = "trading,counterparty-risk,market-risk"
 ADMIN = "drishti-dev-admin"
@@ -170,7 +170,7 @@ def http(url: str, tok: str, timeout: float = 600) -> tuple[int, str, float]:
 def gc_flags(gc: str, java: str) -> list[str]:
     if gc == "g1":
         return ["-XX:+UseG1GC"]
-    return ["-XX:+UseZGC", "-XX:+ZGenerational"] if java == "21" else ["-XX:+UseZGC"]
+    return ["-XX:+UseZGC"]
 
 
 class Bench:
@@ -420,7 +420,7 @@ def main(argv=None) -> int:
     rp.add_argument("--server-arg", action="append", help="a server setting for every server (--drishti...; repeatable)")
     rp.add_argument("--hold", type=int, default=0, help="debug: after the two dates are open, keep the servers up this many seconds and stop")
     for p in (lp, rp):
-        p.add_argument("--java", choices=tuple(JAVAS), default="21")
+        p.add_argument("--java", choices=tuple(JAVAS), default="25")
         p.add_argument("--out", required=True)
         p.add_argument("--run", default="r1")
         p.add_argument("--positions", type=int, default=200_000)

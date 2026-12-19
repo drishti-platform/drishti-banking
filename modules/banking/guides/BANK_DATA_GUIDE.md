@@ -1213,5 +1213,5 @@ a new connector adds can be loaded with the same demo data.
 | `tools/samplegen/bulk_trades.py` | a large trade book for one source system: JSONL a day, then `lake build` (`--no-lake`), or loader rows (`--jsonl FILE.tar`, a tar of `trade/<YYYY-MM-DD>/` folders) |
 
 `lake demo` and `lake build` need only the Python you run Drishti with (PyYAML, deltalake and pyarrow among its libraries, installed by `setup`). The
-`data load` needs the same Python and, for every store but Delta, Java 21 or newer (found as by every tool: `drishti.java.home`,
+`data load` needs the same Python and, for every store but Delta, Java 25 or newer (found as by every tool: `drishti.java.home`,
 `DRISHTI_JAVA_HOME`, `JAVA_HOME`, the PATH) and the server jar in `<home>/lib` (`python tools/drishti.py build jar`), whose loaders it runs.

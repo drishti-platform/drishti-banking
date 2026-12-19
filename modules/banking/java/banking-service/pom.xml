@@ -165,6 +165,6 @@
     <test.root>${project.build.directory}/test-root</test.root>
     <test.modules.home>${test.root}/modules</test.modules.home>
     <!-- Arrow's memory module (the official IPC writers, Arrow Flight) reads java.nio.Buffer.address -->
-    <argLine>--add-opens=java.base/java.nio=ALL-UNNAMED</argLine>
+    <argLine>--add-opens=java.base/java.nio=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</argLine>
   </properties>
 </project>

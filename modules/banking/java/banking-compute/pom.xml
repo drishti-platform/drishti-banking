@@ -84,7 +84,7 @@
   </build>
   <properties>
     <!-- Arrow's memory module reads java.nio.Buffer.address -->
-    <argLine>--add-opens=java.base/java.nio=ALL-UNNAMED</argLine>
+    <argLine>--add-opens=java.base/java.nio=ALL-UNNAMED --enable-native-access=ALL-UNNAMED</argLine>
     <compute.excluded.groups>load</compute.excluded.groups>
   </properties>
 </project>

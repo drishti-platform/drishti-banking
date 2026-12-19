@@ -280,7 +280,7 @@ public final class VarPvStreamPlugin implements SourcePlugin {
     /**
      * Applies the window when it is due (or asked for); returns what it did, or null when nothing was due. One flush at a time under a
      * {@link java.util.concurrent.locks.ReentrantLock} (2.9.7): applying writes the batch to the lake and may load the date, which under
-     * {@code synchronized} pinned a virtual thread's carrier on Java 21.
+     * {@code synchronized} held the monitor across a blocking write.
      */
     Map<String, Object> flushIfDue() {
         flushing.lock();
