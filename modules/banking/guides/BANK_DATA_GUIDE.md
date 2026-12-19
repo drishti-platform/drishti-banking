@@ -845,60 +845,43 @@ table under its dated name. Loaded on its own (`lake build --from` one of them, 
 day's changes, not the day's table: build the demo tables with `lake demo` (`--only <folder>` for one dataset). The VaR, exposure and
 public-data folders are whole tables, a date each, and load as they are.
 
-### 9.2 Mixed Delta and Iceberg storage
+### 9.2 One format per lake: Delta Lake or Apache Iceberg
 
-Each source system's trades can be stored in **Delta Lake or Apache Iceberg**,
-chosen per system when the demo lakes are built, so one installation proves that the connectors, history, search, the grouped pages and
-BI answer the same whatever the storage. Every other dataset stays in Delta.
+The demo lake is built in **Delta Lake or Apache Iceberg, one format for the whole lake**, stated once (`lake.format` in `config/lakes/demo.yaml`,
+`${lake.format:delta}`), so one installation proves that the connectors, history, search, the grouped pages and BI answer the same whatever the
+storage. There is one way to write a store: every table is built from its rows straight into the format. No Delta table is built and copied,
+and no connector file is switched per system.
 
 | Command (`python3 tools/drishti.py lake demo-all …`; Windows `py -3.13 tools\drishti.py lake demo-all …`) | Result |
 |---|---|
-| (no `--store`) | everything in Delta |
-| `--store calypso=iceberg` | CALYPSO in Iceberg, ENDUR and MUREX in Delta (the mixed case) |
-| `--store endur=delta --store calypso=iceberg --store murex=iceberg` | any mix, one `--store` per system |
-| `--store all=iceberg` | every system in Iceberg (`all=` first, then each system over it: `--store all=iceberg --store endur=delta`) |
-| `--store all=delta` | every system back in Delta |
-| `--only trades/calypso --store calypso=iceberg --as-of <date>` | one system rebuilt and moved; the others kept as they are |
-| `--source-dir <folder> --system calypso --files-only --store calypso=iceberg` | your own CALYPSO files into Iceberg |
+| (no `--store`) | the lake's format: `LAKE_FORMAT` when set, else Delta |
+| `--store all=iceberg` | every table built into Iceberg, every connector file written to read it |
+| `--store all=delta` | every table in Delta (the default) |
+| `--only trades/calypso --store all=iceberg --as-of <date>` | one system rebuilt in the lake's format |
+| `--source-dir <folder> --system calypso --files-only --store all=iceberg` | your own CALYPSO files loaded into Iceberg |
 | any of these with `--dry-run` | every step said, nothing changed |
 
-- **Where:** an Iceberg system's table is `<data>/iceberg/trading/trade_<system>`, beside the Delta lake (`data/iceberg` for the default
-  `data/delta`; `--lake /srv/data/delta/demo` gives `/srv/data/iceberg`; `DRISHTI_ICEBERG_ROOT` moves it). Its Delta table is removed: each
-  system is in one store.
-- **How it is written:** the system is built as Delta first (by `lake demo`, or by `lake build` of your files into a staging folder,
-  `<data>/build/iceberg-stage`, removed after), so its documents and promoted columns are exactly those of a Delta build; then
-  `tools/lake/stores.py` writes the rows with Drishti Lake's loader (`DrishtiLakeCli load`, loader rows: no Hadoop, so it works on
-  Windows), started from the server's exec jar (`lib/drishti-server-*-exec.jar`: `python tools/drishti.py build jar` makes it;
-  heap `DRISHTI_LAKE_LOADER_HEAP`, default 4g). The usual 30-second heartbeat shows while it copies.
-- **Connector files:** the build writes `trade-<system>.yaml` (in `config/connectors`, or `--connectors-dir`) as a partial site file over the trading pack's
-  template with `plugin: iceberg` and `table: {trade: trade_<system>}` (the Iceberg connector's `table.<kind>` setting,
-  as the Delta connector's), and removes the file it wrote when the system returns to Delta (a file of your own is left as it is). One connector serves each system, never two; the trading pack's union of the three systems is unchanged.
-  A running server restarts a switched connector by itself (live reload); `lake demo` leaves an Iceberg file as it is.
-- **What a run keeps:** a full build without `--store` puts every system in Delta. A partial build (`--only`, `--files-only`) keeps each
-  system it does not name in the store it has; `--only` with a `--store` that moves another system rebuilds that system too (it says so);
-  `--files-only` cannot move a system whose trades it does not load, and says to run `--only trades/<system> --store …` first.
-- **The closing lines** list every system's store and table, and what was done to each connector file:
-
-  ```text
-    Stores (each source system's trades):
-      ENDUR    delta    …/data/delta/demo/trading/trade_endur
-      CALYPSO  iceberg  …/data/iceberg/trading/trade_calypso
-      MUREX    delta    …/data/delta/demo/trading/trade_murex
-    Connector files:
-      trade-endur: reads delta already (…/config/connectors/trade-endur.yaml)
-      trade-calypso: now reads iceberg, was delta (…/config/connectors/trade-calypso.yaml; a running server restarts this connector by itself)
-      trade-murex: reads delta already (…/config/connectors/trade-murex.yaml)
-  ```
-
+- **Refused:** a store for one system or domain (`--store calypso=iceberg`, `--store risk=iceberg`, `--store endur=delta`) and any other
+  format stops the run before anything is written, saying `the lake has one format, stated once: give --store all=<delta|iceberg>`; a value
+  that is not `<name>=<delta|iceberg>` is refused with `give <system|domain|all>=<format>`. A table that pins its own `format:` in the lake
+  file keeps it, and a `--store` that disagrees is refused by the lake file.
+- **Where:** the Iceberg tables are under `<data>/iceberg` (`<data>/iceberg/trading/trade_<system>`; `data/iceberg` for the default
+  `data/delta`; `--lake /srv/data/delta/demo` gives `/srv/data/iceberg`; `DRISHTI_ICEBERG_ROOT` moves it), beside the Delta lake. Switching the
+  format rebuilds the lake in the other one; the two are not mixed.
+- **How it is written:** by `lake demo` / `lake build` with Drishti Lake's loader (`DrishtiLakeCli load`, loader rows: no Hadoop, so it works on
+  Windows), started from the server's exec jar (`lib/drishti-server-*-exec.jar`: `python tools/drishti.py build jar` makes it; heap
+  `DRISHTI_LAKE_LOADER_HEAP`, default 4g). The usual 30-second heartbeat shows while it runs.
+- **Connector files:** with `all=iceberg` the build writes every connector of the lake, `trade-<system>` included, as `plugin: lake` with
+  `format: iceberg` over the Iceberg root; with Delta they read the Delta lake as before. A running server restarts a changed connector by itself
+  (live reload).
+- **The closing line** names the format and the trading folder: `Store: iceberg (…/data/iceberg/trading)`.
 - **With a server:** `--server URL` tells it once at the end (pack trading, kind `trade`, the newest date), as for your files.
-- **Proof:** `tools/lake/stores_equality.py --work <an empty folder> --port <a free port>` builds the same five synthetic business days
-  (1,000 trades a system a day from the committed test data) all-Delta and mixed (ENDUR Delta, CALYPSO and MUREX Iceberg) and asks a server
-  over each, one after the other: six trade pages, `TRD <id> 10` for each, two counterparty-trades pages, three searches and a BI model query
-  (sum of `QUANTITY` by source system, currency and product type). The result: **18 answers, the same** (only timings, the
-  data-version stamps and the table generation in the provenance panel differ, as they name the storage).
+- **Proof:** `tools/lake/stack_parity.py` builds the demo lake in Delta and with `--store all=iceberg`, compares every table, every date and every
+  row checksum, and can ask a server over each (and the Banking VaR with `--var`). Result on the six systems with Banking's data: **68 tables,
+  2,664 table-dates, 6,608,889 rows, checksums equal.**
 - **Maintenance:** `lake maintain` for the Delta and the Iceberg tables (`--format iceberg`; today and N business days; a Glue/REST-catalog lake is refused with a clear message: maintain it in its catalog's own tools), see
   ICEBERG_CONNECTOR.md, section 9.
-- **Default:** an option; the demo default is Delta.
+- **Default:** Delta.
 
 ### 9.3 The sizes
 
@@ -966,7 +949,7 @@ python tools/drishti.py data load --store iceberg ./data/iceberg --trades 10000 
 DRISHTI_CONNECTORS_DIR=config/connectors.examples/iceberg DRISHTI_PACKS=market-risk,counterparty-risk java -jar lib/drishti-server-*-exec.jar
 ```
 
-Design: ICEBERG_CONNECTOR.md. (The loader is the server jar's; or put the demo lakes' trades in Iceberg with `lake demo-all --store`: [above](#92-mixed-delta-and-iceberg-storage).)
+Design: ICEBERG_CONNECTOR.md. (The loader is the server jar's; or put the demo lakes' trades in Iceberg with `lake demo-all --store`: [above](#92-one-format-per-lake-delta-lake-or-apache-iceberg).)
 
 ### 9.7 DuckDB
 

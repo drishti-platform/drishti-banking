@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **BANK_DATA_GUIDE section 9.2 describes the one-format lake (i12).** `lake demo-all --store all=<delta|iceberg>` is the only store form; the per-system and per-domain forms, the Delta-to-Iceberg copy and `stores_equality.py` are retired in drishti; the proof is `stack_parity.py` (68 tables, 2,664 table-dates, 6,608,889 rows equal).
+
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
