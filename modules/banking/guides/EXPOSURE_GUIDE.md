@@ -622,7 +622,7 @@ Also the token rules: `POST /api/v1/risk/exposure/what-if` and `POST /api/v1/ris
 | `422 DRS-5444` counted in the provenance | rows rejected at load (vector length, NaN, grid index) | fix the rows upstream; never padded |
 | `403` on a `TRD:`, `DESK:`, `BOOK:`, `WHERE:` scope | your role sees a touched set only in aggregate | ask for `trades` access ([section 9](#9-who-sees-what-entitlements-and-audit)) |
 | the board's *used* is tiny (0.1% to 5%) | the stored credit limits were sized on stored profiles, not on computed exposure | known, [section 28](#28-known-limits) |
-| the first answer of a date is slow | the date's rows are read from the lake and the hot file written | the next answers map the hot file; `status` shows it |
+| the first answer of a date is slow | the date is older than the hot window, or the warm-up has not reached it yet: its rows are read from the lake and the hot file written | the next answers map the hot file; `status` shows it. The dates of the window (`drishti.hot.window-dates`, or `drishti.hot.target.exposure.window-dates`) are built ahead, after the start and after each load |
 | the flag `MPOR_MISMATCH` | a CSA's MPOR (+ frequency − 1) differs from the run's look-back | the run's look-back is used |
 | a trade listed in the load's t₀ check | its paths' mean at the first grid date departs from today's MtM | expected for short trades on the test data's amortising model; in production an upstream trade-version or market-data mismatch |
 

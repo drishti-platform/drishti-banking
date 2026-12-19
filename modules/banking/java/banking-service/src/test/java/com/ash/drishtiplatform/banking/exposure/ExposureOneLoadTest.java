@@ -70,6 +70,8 @@ import org.springframework.test.util.ReflectionTestUtils;
         "drishti.security.roles.agg.kinds[0]=*", "drishti.security.roles.agg.raw=true", "drishti.ccr.exposure.access.agg[CP-1]=aggregate",
         "drishti.security.roles.other.kinds[0]=*", "drishti.security.roles.other.raw=true", "drishti.ccr.exposure.access.other[CP-2]=trades",
         "drishti.security.roles.curves.kinds[0]=curve",
+        // no book is built ahead: the loads are placed inside the builds the tests ask for
+        "drishti.hot.target.exposure.resident-dates=0", "drishti.hot.target.exposure.window-dates=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @Import(PinnedBusinessDate.class)
 class ExposureOneLoadTest {

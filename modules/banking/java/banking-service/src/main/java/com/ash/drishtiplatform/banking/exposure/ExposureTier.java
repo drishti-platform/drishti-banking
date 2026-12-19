@@ -115,12 +115,12 @@ final class ExposureTier implements AutoCloseable {
         return root;
     }
 
-    /** The exposure target is declared to the hot memory; the files of the old folder are removed once (HM section 11.2). */
+    /** The exposure target is declared to the hot memory, its window to be built ahead of the first request; the files of the old folder are removed once (HM section 11.2). */
     ExposureTier start() {
         if (window.isPresent()) {
             LOG.info("exposure hot files: the target's hot window is {} dates (drishti.ccr.exposure.hot-dates is set)", window.getAsInt());
         }
-        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, props.mapped()));
         removeOldFolder();
         return this;
     }

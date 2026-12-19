@@ -2463,7 +2463,7 @@ VaR needs no compute workers: every figure, the what-if included, is the server'
 | *the VaR hot folder … cannot be written* | `drishti.hot.dir` missing, read-only or full | point it at writable local disk with room for the window; the hot memory serves the date cold and its health says why |
 | *the hot file … is not usable* in the log | a damaged or old-format file | nothing: the date is read from the lake and the file rebuilt |
 | *the vectors of … were unloaded while this answer was computed; ask again* | a request outlived its date's eviction plus the grace | ask again; raise `hot-dates` if it recurs (a file is released only after its last reader, so this is rare) |
-| the first request of a date is slow | the date is read from the lake and its hot file built | expected once per date and set of inputs; later requests map the file |
+| the first request of a date is slow | the date is older than the hot window, or the warm-up has not reached it yet: it is read from the lake and its hot file built | expected once per date and set of inputs; later requests map the file. The dates of the window are built ahead, after the start and after each load |
 | disk fills up | many dates kept, or a million-trade bank (about 2.4 GB a date) | lower `drishti.hot.window-dates` or `drishti.hot.disk.max-gb`; the hot memory's clean-up removes files outside the window after `drishti.hot.cleanup.grace` |
 | *TRADER_ID is masked for your role: VaR by TRADER_ID needs a role that sees it* | VaR by a trade column the role sees masked | a role with `raw`, or a column that is not in `drishti.security.redact` |
 | *X is not a column of the VaR book's trades (…) nor a column the trade valuations (trade-valuation) keep* | `by=attribute:X` names a column neither keeps | a column the message lists, or promote it in the connector's layout |
@@ -4753,6 +4753,11 @@ The calendars are those of the business date (`drishti.business-date.calendar`);
 reasons, in memory when either says so. `GET /api/v1/risk/var/status` (`pinned`) lists every pinned date with its reasons, how
 it is kept, whether it is open, whether its hot file is built and the state of its build (`queued`, `building`, `built in … ms`, or *not
 built:* and why), and `GET /api/v1/risk/exposure/status` the same for exposure; Admin → Caches counts them (`var.hot-files`: `pinned`) and names the protected dates (`var.dates`).
+
+**What is built ahead.** The books of the hot window (the newest `drishti.hot.window-dates` dates, or the target's own
+`drishti.hot.target.var.window-dates`) are built by the hot memory before anyone asks: after the server has started, after a load and at
+`drishti.hot.warmup.at`, the newest date first, on low-priority threads; a request never waits behind them. Not on the heap tier, and not on a
+node that holds shards. An older date is built when somebody opens it.
 
 **Opening a date, by where it is.** Open: no cost. A hot file on disk: mapped again, seconds. Only in the lake: built once, then on disk.
 For dates people return to (a year-end, the stress window), raise `drishti.hot.window-dates` and `drishti.hot.disk.max-gb` or pin them; at 1,000,000 positions a

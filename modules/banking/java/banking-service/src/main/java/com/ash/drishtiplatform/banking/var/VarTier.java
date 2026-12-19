@@ -70,6 +70,7 @@ final class VarTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(VarTier.class);
     private OptionalInt window = OptionalInt.empty();
+    private boolean ahead = true;
     static final String PREFIX = "inputs-";
     /** The target and the module of the VaR hot files. */
     static final String TARGET = "var";
@@ -106,6 +107,12 @@ final class VarTier implements AutoCloseable {
     /** The target's own hot window ({@code HotSpec.windowDates}), set before {@link #start()}: {@link com.ash.drishtiplatform.banking.hot.SiteHotDates#of} gives it (empty = the server's window). */
     VarTier window(OptionalInt dates) {
         this.window = dates == null ? OptionalInt.empty() : dates;
+        return this;
+    }
+
+    /** Whether the books of the window are built before anyone asks (the default, on the mapped tier); set before {@link #start()}. Off on a node that holds shards. */
+    VarTier ahead(boolean on) {
+        this.ahead = on;
         return this;
     }
 
@@ -285,12 +292,12 @@ final class VarTier implements AutoCloseable {
         return settings;
     }
 
-    /** At start: the VaR target is declared to the hot memory; the files the old tier folder left are removed once. */
+    /** At start: the VaR target is declared to the hot memory, its window to be built ahead of the first request; the files the old tier folder left are removed once. */
     VarTier start() {
         if (window.isPresent()) {
             LOG.info("VaR hot files: the target's hot window is {} dates (drishti.module.banking.var.hot-dates is set)", window.getAsInt());
         }
-        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, ahead && mapped()));
         removeOldFolder();
         return this;
     }
