@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **`HealthApiTest` follows the hot-memory disk contract (i12 ruling A2).** The Disk check named `limitBytes > 0` on `var/hot`, which the hot memory made 0 (the cap now governs the hot folder as a whole). It now asserts the `hot` row, its cap equal to `drishti.hot.disk.max-gb` in bytes, the modules' shares uncapped on the same path and no larger than `hot` together, and every state in ok / amber / red: equal or stronger than before.
+
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
@@ -19,7 +21,7 @@
   `TestReaderScope` fails the run when strict scopes are off (it would hide every unscoped read). The test sites that needed it are listed by
   class in the H8-4 evidence note. `HotEntryPointsStrictTest` and `ApprovalSourcesBareThreadTest` (no test scope) drive a measure source
   through the home snapshot job, a fact source through the Home facts and the approval sources from a bare thread on a mapped date.
-  `kernel-internals.txt` records `framework.server.hot` (the tiers use the hot memory service), which `BankingReachTest` had been failing on.
+  The tiers reach no kernel internals for the hot memory (i12 ruling A1): the node's hot folder is `HotMemory.root()` and the cold-read signal is `api.hot.HotUnavailable`; `kernel-internals.txt` keeps no `framework.server.hot` line (`BankingReachTest` passes without it).
 
 - **Exposure date unmaps safely under readers (H8).** `ExposureBook.closeThen` runs the hot memory's release hook after the value, exposure and negative-exposure matrices are all unmapped; `ExposureTier`'s view passes it on, the same way as `VarTier`.
 

@@ -39,6 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
 class HealthApiTest {
 
     @Autowired MockMvc mvc;
+    @Autowired org.springframework.core.env.Environment env;
     @Autowired TokenVerifier tokens;
     @Autowired com.ash.drishtiplatform.framework.server.api.PoolMetrics pools;
     @Autowired io.micrometer.core.instrument.MeterRegistry meters;
@@ -97,15 +98,39 @@ class HealthApiTest {
         org.assertj.core.api.Assertions.assertThat(meters.find("drishti.db.pool.in_use").tag("connector", "identity").gauge()).isNotNull();
     }
 
-    /** 2.9.7 (O7): Health, Disk: every folder Drishti fills against its cap, and the disk's free space against the guard. */
+    /**
+     * 2.9.7 (O7): Health, Disk: every folder Drishti fills against its cap, and the disk's free space against the guard. Rewritten under ruling A2 (i12)
+     * to the hot-memory contract, equal or stronger than "var/hot has a cap": the hot folder is ONE row, {@code hot}, that carries the cap that governs it
+     * ({@code drishti.hot.disk.max-gb}); the modules' shares ({@code var/hot}, {@code ccr/hot}) sit on the same path with no cap of their own.
+     */
     @Test
     void reportsTheDiskFoldersAndTheGuard() throws Exception {
-        mvc.perform(get("/api/v1/admin/health").header("Authorization", as("admin"))).andExpect(status().isOk())
+        String body = mvc.perform(get("/api/v1/admin/health").header("Authorization", as("admin"))).andExpect(status().isOk())
                 .andExpect(jsonPath("$.disk.freeBytes").isNumber()).andExpect(jsonPath("$.disk.guardBytes").isNumber())
                 .andExpect(jsonPath("$.disk.state").exists())
-                .andExpect(jsonPath("$.disk.folders[*].name").value(org.hamcrest.Matchers.hasItems("var/hot", "ccr/hot", "bi-store", "dumps")))
-                .andExpect(jsonPath("$.disk.folders[?(@.name == 'var/hot')].limitBytes").value(org.hamcrest.Matchers.everyItem(
-                        org.hamcrest.Matchers.greaterThan(0L))));
+                .andExpect(jsonPath("$.disk.folders[*].name").value(org.hamcrest.Matchers.hasItems("hot", "var/hot", "ccr/hot", "bi-store", "dumps")))
+                .andReturn().getResponse().getContentAsString();
+        com.fasterxml.jackson.databind.JsonNode folders = new com.fasterxml.jackson.databind.ObjectMapper().readTree(body).path("disk").path("folders");
+        java.util.Map<String, com.fasterxml.jackson.databind.JsonNode> by = new java.util.HashMap<>();
+        folders.forEach(f -> by.put(f.path("name").asText(), f));
+        com.fasterxml.jackson.databind.JsonNode hot = by.get("hot");
+        double maxGb = Double.parseDouble(env.getProperty("drishti.hot.disk.max-gb", "50"));
+        long cap = maxGb <= 0 ? 0 : Math.round(maxGb * (1L << 30));
+        // 2. the hot row carries exactly the cap that governs the hot files (a number read as a number, never a typed matcher: a JSON 0 is an Integer)
+        org.assertj.core.api.Assertions.assertThat(hot.path("limitBytes").asLong()).isEqualTo(cap);
+        org.assertj.core.api.Assertions.assertThat(cap).as("the default cap is not zero").isGreaterThan(0);
+        // 3. the modules own no cap; every used size is a size
+        for (String share : new String[] {"var/hot", "ccr/hot"}) {
+            org.assertj.core.api.Assertions.assertThat(by.get(share).path("limitBytes").asLong()).as(share + " limit").isZero();
+            org.assertj.core.api.Assertions.assertThat(by.get(share).path("usedBytes").asLong()).as(share + " used").isGreaterThanOrEqualTo(0);
+        }
+        // 4. one path for the three rows, and the shares never add up to more than the folder
+        org.assertj.core.api.Assertions.assertThat(by.get("var/hot").path("path").asText()).isEqualTo(hot.path("path").asText());
+        org.assertj.core.api.Assertions.assertThat(by.get("ccr/hot").path("path").asText()).isEqualTo(hot.path("path").asText());
+        org.assertj.core.api.Assertions.assertThat(by.get("var/hot").path("usedBytes").asLong() + by.get("ccr/hot").path("usedBytes").asLong())
+                .isLessThanOrEqualTo(hot.path("usedBytes").asLong());
+        // 5. every row has a state of the three
+        folders.forEach(f -> org.assertj.core.api.Assertions.assertThat(f.path("state").asText()).as(f.path("name").asText()).isIn("ok", "amber", "red"));
     }
 
     @Test

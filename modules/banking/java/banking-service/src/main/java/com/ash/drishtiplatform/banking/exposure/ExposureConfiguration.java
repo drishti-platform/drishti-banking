@@ -47,7 +47,7 @@ public class ExposureConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.packs.PackRegistry> packs, ObjectProvider<com.ash.drishtiplatform.framework.server.disk.DiskBudget> disk,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot, org.springframework.core.env.Environment env) {
-        ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, hot.getObject(), ((com.ash.drishtiplatform.framework.server.hot.HotMemoryService) hot.getObject()).root(),
+        ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, hot.getObject(), hot.getObject().root(),
                 java.util.List.copyOf(props.kinds().all())).start().budget(disk.getIfAvailable()));
         com.ash.drishtiplatform.banking.var.VarProperties vp = varProps.getIfAvailable();
         if (vp != null) {                                               // the hierarchies VaR builds (2.9.5): the same nodes here

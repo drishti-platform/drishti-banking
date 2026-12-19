@@ -299,7 +299,7 @@ final class ExposureTier implements AutoCloseable {
     }
 
     private static RuntimeException failure(Throwable t, LocalDate date) {
-        if (t instanceof RuntimeException r && !(t instanceof com.ash.drishtiplatform.framework.server.hot.HotUnavailable)) {
+        if (t instanceof RuntimeException r && !(t instanceof com.ash.drishtiplatform.api.hot.HotUnavailable)) {
             return r;
         }
         return new DrishtiException(ErrorCode.EXPOSURE_CAPACITY, "the exposure hot file of " + date + " cannot be built or opened: " + t.getMessage());
