@@ -509,7 +509,7 @@ RWA        = 12.5 × measure                                                    
 | SVaR term | max(SVaR latest; 3.00 × avg12w): with avg12w read from `VAR BANK STATS FY2026` (`stressedAverage`) × √10 | 3.00 × that average |
 
 With no add-ons, and **for illustration only** an avg12w equal to the latest stressed VaR, the SVaR term would be 3.00 × 675,582,023, about
-2,026,746,070, the measure 3,605,834,239 and the RWA 45,072,927,988.
+2,026,746,070, the measure 3,605,834,239 and the RWA 45,072,927,987.
 
 **Canada (CAR chapter 9), FRTB internal models, in outline:**
 
