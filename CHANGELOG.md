@@ -7,6 +7,7 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- Java 25 only: the build level is 25 (`maven.compiler.release`, enforcer `[25,26)`, compiler plugin 3.14.1); every mention of Java 21 in guides, scripts and comments is now Java 25; `--enable-native-access=ALL-UNNAMED` in the test JVMs.
 - **`tools/app.py` reads the layered settings with the Drishti API's SDK** (`drishti_sdk.settings`, from the framework's pinned wheel
   through its `tools/sdkwheel.py`): the framework's `tools/settings_layers.py` is gone. The install and start tests check the new route
   (`tools/sdkwheel.py`, `tools/wheelpin.py`, `lib/api-wheel.pin` and the pinned wheel). Merges together with drishti's `i12/api-1-0`.

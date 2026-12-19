@@ -28,7 +28,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 | Need | Detail | Linux | Windows | macOS |
 |---|---|---|---|---|
 | The framework install it pins | the release named by the line `-Drevision=` of `.mvn/maven.config` (the one place this repository states it; `python3 tools/version.py` of the framework prints the install's): its exec jar `lib/drishti-server-<revision>-exec.jar`, `sdk/settings.xml` and the stock modules in `modules/`. `check` refuses any other revision | built with the framework's `python3 tools/drishti.py build jar` and `build sdk --framework` | `py -3.13 tools\drishti.py build jar`, `build sdk --framework` | as Linux |
-| Java 21 | the JDK the framework names; `JAVA_HOME` points at it | distribution package, e.g. `/usr/lib/jvm/java-21-openjdk-amd64` | `C:\jdk-21` | `/Library/Java/JavaVirtualMachines/jdk-21.jdk/Contents/Home` |
+| Java 25 | the JDK the framework names; `JAVA_HOME` points at it | distribution package, e.g. `/usr/lib/jvm/java-25-openjdk-amd64` | `C:\jdk-25` | `/Library/Java/JavaVirtualMachines/jdk-25.jdk/Contents/Home` |
 | Maven | on the path (the application has no wrapper; the framework's `mvnw` also works for the framework itself) | package manager | unzip, add `bin` to `PATH` | as Linux |
 | Python 3.11 or newer (tested on 3.13) | runs `tools/app.py`, `tools/drill.py` and the framework's `tools/drishti.py`. The libraries the console needs are **checked, never installed**: the tool prints the command for you to run. Drishti makes no virtual environment | `python3` | `py -3.13` | `python3` |
 | Drishti Lake wheel | the one in the framework's `lib/wheels`, installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
@@ -282,7 +282,7 @@ framework with `--settings <settings>/base.ini` alone. Rolling back to the singl
 
 | Done | Check |
 |---|---|
-| [ ] | Java 21, Python 3.11+, Maven answer; the Lake wheel prints the version its pin names; Rūpaka is built and packed (`DRISHTI_RUPAKA_HOME`) |
+| [ ] | Java 25, Python 3.11+, Maven answer; the Lake wheel prints the version its pin names; Rūpaka is built and packed (`DRISHTI_RUPAKA_HOME`) |
 | [ ] | `app.py check` clean; `build` and `pack` finish; two `.dmod` files in `target/dmod` |
 | [ ] | `install` finished; `<app-home>/modules` (banking, trading_systems, rupaka), `engines` and `console-plugins` (banking, rupaka) hold the application's files and `<settings>/banking.ini` exists; `demo-lake` finished |
 | [ ] | `plugins.dirs` is set; no `DRISHTI_VAR_*` variable remains |

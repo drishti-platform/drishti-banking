@@ -97,8 +97,8 @@ public final class ShardSkeleton {
 
     /**
      * The copy buffer. The sections are copied with positional reads and {@link OutputStream#write}, never through
-     * {@code Channels.newChannel(out)}: that adapter writes under a {@code synchronized} lock, and on Java 21 a virtual thread blocked in it
-     * by a slow reader (HTTP/2 flow control) pins its carrier thread (DATA_ARCHITECTURE.md section 13).
+     * {@code Channels.newChannel(out)}: that adapter writes under a {@code synchronized} lock, and a virtual thread blocked in it
+     * by a slow reader (HTTP/2 flow control) holds that lock for the whole wait (DATA_ARCHITECTURE.md section 13).
      */
     static final int COPY = 64 * 1024;
 

@@ -31,6 +31,8 @@
   <name>drishti-banking-app</name>
   <description>Drishti Banking: market risk (VaR, ES, FRTB-SA), counterparty exposure and the trading-system source modules, as two modules on the Drishti framework.</description>
   <properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <java.version>25</java.version>
     <!-- Drishti Risk (github.com/drishti-platform/drishti-risk): the market-risk and ccr engine JARs this application's install places in <home>/lib/engines
          (tools/app.py install-risk-engines), the ones the default route (var.route = engine; in-tree asks the in-tree path) asks. Pinned to one exact version.
          drishti.risk.home is the built drishti-risk checkout (java/risk-engine-*/target holds the JARs); DRISHTI_RISK_HOME or -Ddrishti.risk.home names another. -->
@@ -47,4 +49,41 @@
     <!-- the packaged-server tests (the goldens, the side by sides, the route shapes): compiled by `package`, run by `verify` after tools/app.py pack -->
     <module>tests/it</module>
   </modules>
+  <build>
+    <pluginManagement>
+      <plugins>
+        <plugin><artifactId>maven-compiler-plugin</artifactId><version>3.14.1</version></plugin>
+      </plugins>
+    </pluginManagement>
+    <plugins>
+      <!-- Java 25 only: the framework parent's rules (the Java 21 era) are restated for 25 until the pin moves to a Java 25 framework revision -->
+      <plugin>
+        <artifactId>maven-enforcer-plugin</artifactId>
+        <executions>
+          <execution>
+            <id>enforce-java</id>
+            <goals><goal>enforce</goal></goals>
+            <configuration>
+              <rules>
+                <requireJavaVersion>
+                  <version>[25,26)</version>
+                  <message>Drishti needs Java 25. Maven is running on Java ${java.specification.version} from ${java.home}: set JAVA_HOME to a JDK 25 and check with ./mvnw -v.</message>
+                </requireJavaVersion>
+              </rules>
+            </configuration>
+          </execution>
+          <execution>
+            <id>enforce-bytecode-21</id>
+            <configuration>
+              <rules>
+                <enforceBytecodeVersion>
+                  <maxJdkVersion>25</maxJdkVersion>
+                </enforceBytecodeVersion>
+              </rules>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+    </plugins>
+  </build>
 </project>

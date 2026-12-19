@@ -108,7 +108,7 @@ final class VarPvStream {
     /**
      * One window's latest records (and its unreadable lines), applied as one intraday batch; returns what it did. One window at a time,
      * under a {@link java.util.concurrent.locks.ReentrantLock} (2.9.7): before, a {@code synchronized} method loaded the date from the lake
-     * and wrote the batch under the monitor, which pins a virtual thread's carrier on Java 21. The date is loaded before the lock.
+     * and wrote the batch under the monitor, which holds the monitor across a blocking write. The date is loaded before the lock.
      */
     Map<String, Object> apply(List<VarPvWindow.Msg> msgs, String why) {
         LocalDate day = svc.loader().latest();

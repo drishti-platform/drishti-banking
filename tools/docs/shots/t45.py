@@ -141,7 +141,7 @@ def cli(*args: str) -> str:
 
 def _server():
     jar = server_jars()[-1]
-    java = os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-21-openjdk-amd64") + "/bin/java"
+    java = os.environ.get("JAVA_HOME", "/usr/lib/jvm/java-25-openjdk-amd64") + "/bin/java"
     w = work()
     e = {**os.environ, "DRISHTI_PORT": str(SERVER_PORT), "DRISHTI_PACKS": PACKS, "DRISHTI_SUTRAS": str(w / "sutras"),
          "DRISHTI_PACKS_INSTALLED": str(w / "data" / "packs" / "installed"), **SERVER_ENV}

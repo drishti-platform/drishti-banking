@@ -542,7 +542,7 @@ final class ExposureService implements AutoCloseable {
         return ids -> {
             List<String> sorted = new ArrayList<>(new java.util.TreeSet<>(ids));
             String key = pathsKey(d.date(), d.version(), sorted);
-            // the lake read runs outside Caffeine's compute (a synchronous get would pin a virtual thread's carrier on Java 21)
+            // the lake read runs outside Caffeine's compute (a synchronous get would hold a monitor across the lake read of a virtual thread)
             return pathLoads.get(key, paths::getIfPresent, k -> loader.tradePaths(d, sorted), paths::put);
         };
     }

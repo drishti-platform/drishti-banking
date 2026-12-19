@@ -4552,9 +4552,8 @@ reads the newest date loaded, with no warning.
 
 **Unmapping safely.** Reading an unmapped page would crash the JVM, so every read of a matrix enters a guard (`MappedMatrix`): closing
 marks the matrix and unmaps it only when no reader is inside; a reader arriving after that gets *the vectors of … were unloaded while
-this answer was computed; ask again*, never a crash. The mapping is compiled for Java 21: on Java 22 and later it is a shared `Arena`'s,
-looked up at run time (closing it unmaps; a stray read fails with an exception); on Java 21 a `MappedByteBuffer` released through the
-JDK's cleaner; `GET /status` names the method. On Windows the file itself is released when its date is evicted.
+this answer was computed; ask again*, never a crash. The mapping is a shared `Arena`'s
+(closing it unmaps; a stray read fails with an exception); `GET /status` names the method. On Windows the file itself is released when its date is evicted.
 
 ### 26.3 The hot file
 
