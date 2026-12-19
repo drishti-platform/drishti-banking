@@ -120,7 +120,6 @@ public class FrtbController {
             x.put("tenor", f.tenor());
             x.put("underlyingTenor", f.underlyingTenor());
             x.put("frtbBucket", f.frtbBucket());
-            x.put("simmBucket", f.simmBucket());   // retired 2026-12-17 (SIMM is gone): always null, removed in i12
             x.put("sourceNames", f.sourceNames());
             rows.add(x);
         }

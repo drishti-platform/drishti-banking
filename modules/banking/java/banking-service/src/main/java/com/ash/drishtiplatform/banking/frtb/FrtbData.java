@@ -150,7 +150,7 @@ public final class FrtbData {
             String name = text(n, "RISK_FACTOR");
             if (name != null) {
                 factors.add(new FactorDictionary.Factor(name, text(n, "RISK_CLASS"), text(n, "FACTOR_TYPE"), text(n, "QUALIFIER"), text(n, "CURVE"),
-                        text(n, "UNDERLYING"), text(n, "TENOR"), text(n, "UNDERLYING_TENOR"), text(n, "FRTB_BUCKET"), null,   /* SIMM_BUCKET: retired 2026-12-17, accepted and ignored, removed in i12 */
+                        text(n, "UNDERLYING"), text(n, "TENOR"), text(n, "UNDERLYING_TENOR"), text(n, "FRTB_BUCKET"),
                         list(n, "SOURCE_NAMES")));
             }
         });

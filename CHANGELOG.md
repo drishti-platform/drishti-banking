@@ -7,6 +7,8 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **`simmBucket` is gone from `/api/v1/risk/risk-factors` (i12, Risk 0.4.0).** `FactorDictionary.Factor` no longer carries `simmBucket` (the retired SIMM field, always null); `FrtbData` builds the factor without it and `FrtbController` drops the key. The `SIMM_BUCKET` column stays accepted and ignored.
+
 - **A tier's hot window comes from its own hot-dates, only when the site sets it (G20 ruling).** `VarTier` and `ExposureTier` register their target with `HotSpec.windowDates` = `drishti.module.banking.var.hot-dates` / `drishti.ccr.exposure.hot-dates` when the site sets the key (one log line at start), else empty, so the server's `drishti.hot.window-dates` applies (the module default 10 never overrides it). Per target now, instead of the framework reading the module's keys. `SiteHotDates` decides; `VarTierWindowTest`, `ExposureTierWindowTest`.
 
 - **`HealthApiTest` follows the hot-memory disk contract (i12 ruling A2).** The Disk check named `limitBytes > 0` on `var/hot`, which the hot memory made 0 (the cap now governs the hot folder as a whole). It now asserts the `hot` row, its cap equal to `drishti.hot.disk.max-gb` in bytes, the modules' shares uncapped on the same path and no larger than `hot` together, and every state in ok / amber / red: equal or stronger than before.
