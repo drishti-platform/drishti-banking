@@ -290,16 +290,32 @@ public final class ExposureBook implements AutoCloseable {
         }
     }
 
-    /** Unmaps the hot file, then deletes it (a restated date: its inputs changed). */
+    /** As {@link #close}, then runs {@code then} once every matrix is unmapped (when the last reader leaves, if one is inside); at once for a heap date. */
+    public void closeThen(Runnable then) {
+        if (hot == null) {
+            then.run();
+            return;
+        }
+        java.util.concurrent.atomic.AtomicInteger left = new java.util.concurrent.atomic.AtomicInteger(3);
+        Runnable one = () -> {
+            if (left.decrementAndGet() == 0) {
+                then.run();
+            }
+        };
+        hot.v().closeThen(one);
+        hot.e().closeThen(one);
+        hot.n().closeThen(one);
+    }
+
+    /** Unmaps the hot file, then deletes it (a restated date: its inputs changed); the delete waits for all three matrices (one way: {@link #closeThen}). */
     public void closeAndDelete() {
         if (hot == null) {
             return;
         }
-        hot.v().close();
-        hot.e().close();
-        hot.n().closeThen(() -> {
+        Path file = hot.file();
+        closeThen(() -> {
             try {
-                Files.deleteIfExists(hot.file());
+                Files.deleteIfExists(file);
             } catch (IOException ex) {
                 // removed at the next start
             }

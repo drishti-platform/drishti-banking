@@ -5,6 +5,30 @@
 
 # Changelog
 
+## Unreleased (i12 hybrid memory)
+
+- **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
+- **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
+  counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
+  it, else by the last reader leaving. The 60-second hand-over and the tiers' schedulers are gone, and the shipped engine files no longer
+  set `close-grace-seconds`. The hand-outs (`VarService.date`, in a currency, stressed, matured, held and loaded dates, the shard books,
+  `ExposureService.date`) count the reader and resolve again (at most 3 times) when the book was retired in between. Background work runs
+  in its own scope per unit (shard rounds and rebuilds, each PV poll, official captures, currencies built ahead); the scenario matrix
+  carries the request's scope onto its workers. Tests run with `drishti.hot.strict-scopes` on; each test method of
+  banking-service is one reader scope (`TestReaderScope`, JUnit service loader), set-up and workers stay unscoped.
+  `TestReaderScope` fails the run when strict scopes are off (it would hide every unscoped read). The test sites that needed it are listed by
+  class in the H8-4 evidence note. `HotEntryPointsStrictTest` and `ApprovalSourcesBareThreadTest` (no test scope) drive a measure source
+  through the home snapshot job, a fact source through the Home facts and the approval sources from a bare thread on a mapped date.
+  `kernel-internals.txt` records `framework.server.hot` (the tiers use the hot memory service), which `BankingReachTest` had been failing on.
+
+- **Exposure date unmaps safely under readers (H8).** `ExposureBook.closeThen` runs the hot memory's release hook after the value, exposure and negative-exposure matrices are all unmapped; `ExposureTier`'s view passes it on, the same way as `VarTier`.
+
+- **VaR date unmaps safely under readers (H8).** `VarBook.closeThen` runs the hot memory's release hook after every matrix is unmapped; `VarTier`'s view passes it on, so the file's mappings are never released while a request still reads the date.
+
+- **Exposure hot files live in the node's hot memory (H9).** `ExposureTier` is the builder of the hot target `exposure` of module `banking` (files under `<hot.dir>/banking/exposure/<date>/`); leases with a hand-over, pins through `pin()`, the old `ccr/hot` folder removed once. `disk-dates`, `close-grace-seconds`, `version-check`, `hot-folder` are ignored and logged by the hot memory.
+
+- **VaR hot files live in the node's hot memory (H8).** `VarTier` keeps the `DRSHVAR1` file (`VarHotFile`) as the builder of the hot target `var` of module `banking` (`<hot.dir>/banking/var/<date>[/<variant>]/DRSHVAR1-<digest>.hot`); a currency or shard book is a variant of its date (`eur`, `shard-3`, `eur-shard-3`). Window, tiers, disk cap, clean-up and delete are the hot memory's: `disk-dates`, `close-grace-seconds` and "0 = half the disk" are gone, `drishti.var.tier.dir`, `max-disk-gb` and `keep-on-shutdown` are read as aliases and logged once. Currency retention stays Banking policy, run as `HotMemory.delete` with the variant. VaR numbers are unchanged.
+
 ## 1.4.0 (2026-12-17; for Drishti framework i11.3 (`v2.9.11.i_11.3`) or later; Drishti Risk 0.4.0, Rūpaka 0.11.0)
 
 - **ISDA SIMM is removed (owner 2026-12-17).** The `simm` engine, its API (`/api/v1/risk/simm`), the SIMM and PLAY SIMM pages, menus, command words and Help, the `simm` and `simm-parameters` kinds of the counterparty-risk pack (contracts, Sutra, samples, test data), the netting set's `SIMM` link, the CCR engine's SIMM inputs and prepare asks, the SIMM guide, contract, CLI and tests are gone; the risk-factor dictionary keeps its `SIMM_*` mapping columns.

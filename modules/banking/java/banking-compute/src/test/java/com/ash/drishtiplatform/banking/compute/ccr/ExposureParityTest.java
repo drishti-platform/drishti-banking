@@ -196,6 +196,61 @@ class ExposureParityTest {
     }
 
     @Test
+    void closeThenRunsOnceAfterEveryMatrixIsUnmapped() throws IOException {
+        Path f = mapped.hot().file();
+        ExposureBook again = ExposureBook.open(f);
+        java.util.concurrent.atomic.AtomicInteger ran = new java.util.concurrent.atomic.AtomicInteger();
+        again.closeThen(() -> {
+            assertThat(again.hot().v().unmapped()).as("run only after the unmap").isTrue();
+            assertThat(again.hot().e().unmapped()).isTrue();
+            assertThat(again.hot().n().unmapped()).isTrue();
+            ran.incrementAndGet();
+        });
+        assertThat(ran.get()).isEqualTo(1);
+        again.closeThen(ran::incrementAndGet);
+        assertThat(ran.get()).as("a later call still runs its hook").isEqualTo(2);
+    }
+
+    @Test
+    void closeAndDeleteWaitsForAllThreeMatrices() throws Exception {
+        Path f = mapped.hot().file();
+        Path copy = f.resolveSibling("copy-" + f.getFileName());
+        java.nio.file.Files.copy(f, copy);
+        ExposureBook again = ExposureBook.open(copy);
+        java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+        java.util.concurrent.atomic.AtomicInteger inside = new java.util.concurrent.atomic.AtomicInteger();
+        com.ash.drishtiplatform.framework.compute.vector.MappedMatrix[] all = {again.hot().v(), again.hot().e(), again.hot().n()};
+        Thread[] readers = new Thread[all.length];
+        for (int i = 0; i < all.length; i++) {
+            com.ash.drishtiplatform.framework.compute.vector.MappedMatrix m = all[i];
+            readers[i] = new Thread(() -> {
+                while (!stop.get()) {
+                    try {
+                        m.value(0, 0);
+                        inside.incrementAndGet();
+                    } catch (com.ash.drishtiplatform.framework.compute.vector.MappedMatrix.Closed e) {
+                        return;
+                    }
+                }
+            });
+            readers[i].start();
+        }
+        while (inside.get() < 3) {
+            Thread.onSpinWait();
+        }
+        again.closeAndDelete();
+        for (Thread t : readers) {
+            t.join(10_000);
+        }
+        stop.set(true);
+        for (var m : all) {
+            assertThat(m.unmapped()).as("every matrix is unmapped").isTrue();
+        }
+        assertThat(copy).as("deleted once all three are unmapped, not after the last matrix alone").doesNotExist();
+        assertThat(f).as("the original is untouched").exists();
+    }
+
+    @Test
     void theHotFileReopensWithTheSameAnswers() throws IOException {
         Path f = mapped.hot().file();
         ExposureHotFile.verify(f);

@@ -192,20 +192,10 @@ public final class VarPvStreamPlugin implements SourcePlugin {
                 health = new com.ash.drishtiplatform.api.engine.Health(com.ash.drishtiplatform.api.engine.Health.State.UP, List.of(state), Instant.now());
                 watch.connected(bootstrap);
                 while (!stop.get()) {
-                    for (ConsumerRecord<String, String> r : c.poll(Duration.ofMillis(pollMs))) {
-                        if (r.value() == null) {
-                            if (sink != null) {
-                                sink.tombstone();                       // no record in it: a cancel is a cancel line
-                            }
-                        } else {
-                            for (VarPvWindow.Msg m : records(r)) {
-                                window().add(m, Instant.now());
-                            }
-                        }
-                        offsets.put(r.partition(), r.offset());
-                        lastMessage = Instant.ofEpochMilli(r.timestamp());
+                    // one poll and its window, one reader scope (i12 H8-4): the books it reads are given back before the next poll
+                    try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-pv " + source)) {
+                        pollOnce(c, pollMs);
                     }
-                    flushIfDue();
                 }
             } catch (RuntimeException e) {
                 if (stop.get()) {
@@ -222,6 +212,24 @@ public final class VarPvStreamPlugin implements SourcePlugin {
                 }
             }
         }
+    }
+
+    /** One poll: its records into the window, then the window flushed when due. */
+    private void pollOnce(KafkaConsumer<String, String> c, long pollMs) {
+        for (ConsumerRecord<String, String> r : c.poll(Duration.ofMillis(pollMs))) {
+            if (r.value() == null) {
+                if (sink != null) {
+                    sink.tombstone();                                   // no record in it: a cancel is a cancel line
+                }
+            } else {
+                for (VarPvWindow.Msg m : records(r)) {
+                    window().add(m, Instant.now());
+                }
+            }
+            offsets.put(r.partition(), r.offset());
+            lastMessage = Instant.ofEpochMilli(r.timestamp());
+        }
+        flushIfDue();
     }
 
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();

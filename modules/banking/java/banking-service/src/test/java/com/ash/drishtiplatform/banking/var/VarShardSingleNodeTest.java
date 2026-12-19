@@ -195,7 +195,7 @@ class VarShardSingleNodeTest {
             svc.loader().tier().retire(w, false);
         }
         List<java.util.Map<String, Object>> held = svc.shards().books().describe();
-        assertThat(held).hasSize(2).allMatch(m -> "ready".equals(m.get("state")) && String.valueOf(m.get("hotFile")).contains("-shard-"));
+        assertThat(held).hasSize(2).allMatch(m -> "ready".equals(m.get("state")) && String.valueOf(m.get("hotFile")).contains("/shard-"));
         assertThat(shards.describe(DAY).get("map")).isNotNull();
     }
 

@@ -88,10 +88,31 @@ final class VarShardBooks {
      * its hot file when not held yet; the caller waits for it.
      */
     VarBook book(VarShardScope scope, String ccy, String digest) {
+        for (int i = 0; i < VarService.RESOLVE_TRIES; i++) {
+            // a book in a currency is converted from the USD book: that one is counted on this thread too (the conversion reads it)
+            if (!VarDate.USD.equals(ccy) && !enter(resolve(scope, VarDate.USD, digest))) {
+                continue;
+            }
+            VarBook b = resolve(scope, ccy, digest);
+            if (enter(b)) {
+                return b;
+            }
+        }
+        throw new DrishtiException(ErrorCode.VAR_CAPACITY, "shard " + scope.shard().id() + " of " + scope.map().date() + " was replaced "
+                + VarService.RESOLVE_TRIES + " times while it was being opened: ask again");
+    }
+
+    /** Counts this thread's reader scope on a shard book (i12 H8-4); false when it was retired in between. A heap book: always true. */
+    private boolean enter(VarBook b) {
+        return b.hot() == null || loader.tier().enter(b, "VarShardBooks.book");
+    }
+
+    /** {@link #book} resolved, its reader not counted (the conversion's own read of the USD book, on the load pool). */
+    private VarBook resolve(VarShardScope scope, String ccy, String digest) {
         Key k = new Key(scope.map().date(), ccy, scope.map().digest(), scope.index(), digest);
         used.put(k, System.currentTimeMillis());
         CompletableFuture<VarBook> f = books.computeIfAbsent(k, x -> new CompletableFuture<VarBook>().completeAsync(() -> VarDate.USD.equals(ccy)
-                ? loader.loadShard(scope.map().date(), scope).book() : convert(book(scope, VarDate.USD, digest), ccy, scope), loads));
+                ? loader.loadShard(scope.map().date(), scope).book() : convert(resolve(scope, VarDate.USD, digest), ccy, scope), loads));
         try {
             VarBook b = f.join();
             builtAt.putIfAbsent(k, System.currentTimeMillis());
@@ -113,7 +134,7 @@ final class VarShardBooks {
             return Optional.empty();
         }
         used.put(k, System.currentTimeMillis());
-        return Optional.of(f.join());
+        return enter(f.join()) ? Optional.of(f.join()) : Optional.empty();
     }
 
     /** True when the book is built here. */
@@ -215,32 +236,22 @@ final class VarShardBooks {
                 + date + "; the currencies with FX on the date: " + String.join(", ", fx.currencies())));
         VarTier tier = loader.tier();
         String digest = VarTier.digest(date, usd.hot().digest() + "|ccy=" + ccy + "|fx=" + loader.fxVersions(date), "", "", "");
-        Optional<java.nio.file.Path> hot = tier.existing(date, ccy, scope.index(), digest);
-        if (hot.isPresent()) {
-            try {
-                VarBook b = tier.open(hot.get(), System.nanoTime());
-                tier.opened(b);
-                return b;
-            } catch (RuntimeException e) {
-                // built again below
+        return tier.book(date, VarTier.variant(ccy, scope.index()), digest, () -> {
+            int withoutPv = 0;
+            for (int o = 0; o < usd.tradeCount(); o++) {
+                withoutPv += Double.isNaN(usd.trades().number("PV", o)) ? 1 : 0;
             }
-        }
-        int withoutPv = 0;
-        for (int o = 0; o < usd.tradeCount(); o++) {
-            withoutPv += Double.isNaN(usd.trades().number("PV", o)) ? 1 : 0;
-        }
-        VarBook.Builder b = new VarBook.Builder(date, usd.scenarioSet(), usd.scenarioDates(), Long.MAX_VALUE,   // mapped: bounded by the disk
-                tier.target(date, ccy, scope.index(), digest));
-        b.batchId(batchOf(usd)).range(usd.hot().range());
-        try {
-            b.meta(JSON.writeValueAsString(Map.of("currency", ccy, "withoutPv", withoutPv)));
-            VarBook out = CurrencyBook.convert(usd, rep, b, sums).book();
-            tier.opened(out);
-            return out;
-        } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
-            b.discard();
-            throw e instanceof RuntimeException re ? re : new IllegalStateException(e);
-        }
+            VarBook.Builder b = new VarBook.Builder(date, usd.scenarioSet(), usd.scenarioDates(), Long.MAX_VALUE,   // mapped: bounded by the disk
+                    tier.target(date, ccy, scope.index(), digest));
+            b.batchId(batchOf(usd)).range(usd.hot().range());
+            try {
+                b.meta(JSON.writeValueAsString(Map.of("currency", ccy, "withoutPv", withoutPv)));
+                return CurrencyBook.convert(usd, rep, b, sums).book();
+            } catch (RuntimeException | com.fasterxml.jackson.core.JsonProcessingException e) {
+                b.discard();
+                throw e instanceof RuntimeException re ? re : new IllegalStateException(e);
+            }
+        }).book();
     }
 
     private static String batchOf(VarBook usd) {

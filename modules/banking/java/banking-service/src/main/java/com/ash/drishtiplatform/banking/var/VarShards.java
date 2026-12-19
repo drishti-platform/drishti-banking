@@ -67,7 +67,8 @@ final class VarShards implements AutoCloseable {
     private static final Logger LOG = LoggerFactory.getLogger(VarShards.class);
 
     /** A date put together here: its shard map, and per shard the data it was put together from and whether its rows are here. */
-    private record Assembled(LocalDate date, String ccy, ShardMap map, String[] digests, boolean[] held) {}
+    /** A date put together here: its map and data, which shards are held here, and their books (read by every answer of the date). */
+    private record Assembled(LocalDate date, String ccy, ShardMap map, String[] digests, boolean[] held, List<VarBook> local) {}
 
     private final VarShardingProperties own;
     private final int hotDates;
@@ -235,15 +236,41 @@ final class VarShards implements AutoCloseable {
         }
     }
 
+    /**
+     * Counts this thread's reader scope on the shard books held here that a date put together here reads (i12 H8-4: the date's hand-out
+     * counts them as it counts its own book); false when one was released in between (the caller resolves again). Not a date put together
+     * here: true.
+     */
+    boolean enterParts(VarBook assembled, String site) {
+        Assembled a = byBook.get(assembled);
+        if (a == null) {
+            return true;
+        }
+        for (VarBook b : a.local()) {
+            if (b.hot() != null && !loader.tier().enter(b, site)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** {@link #assemble} without making it the date loaded here: a replacement put together beside it. */
     private VarDate build(LocalDate date) {
+        // one reader scope while the shards are read and put together (joins the caller's); the date's answers count them later (enter)
+        try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-shards assemble " + date)) {
+            return buildIn(date);
+        }
+    }
+
+    private VarDate buildIn(LocalDate date) {
         long t0 = System.nanoTime();
         ShardMap map = map(date);
-        List<ShardAssembly.Part> parts = parts(map, VarDate.USD);
+        List<VarBook> local = java.util.Collections.synchronizedList(new ArrayList<>());
+        List<ShardAssembly.Part> parts = parts(map, VarDate.USD, null, local);
         AsOf asOf = AsOf.of(date);
         Hierarchies hs = loader.effective(date, loader.hierarchies());
         ShardAssembly.Nodes nodes = loader.nodeRows(asOf, hs, loader.limits(asOf, hs));
-        VarBook book = book(date, map, VarDate.USD, parts, nodes, t0);
+        VarBook book = book(date, map, VarDate.USD, parts, nodes, t0, local);
         List<VarIntake.Summary> intakes = new ArrayList<>();
         Map<String, Object> fx = new LinkedHashMap<>();
         for (ShardAssembly.Part p : parts) {
@@ -267,6 +294,12 @@ final class VarShards implements AutoCloseable {
 
     /** The date in a reporting currency: each shard's book in it (built by its owners from theirs) put together; the morning run. */
     VarDate convert(VarDate usd, String ccy) {
+        try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-shards convert " + usd.date() + " " + ccy)) {
+            return convertIn(usd, ccy);
+        }
+    }
+
+    private VarDate convertIn(VarDate usd, String ccy) {
         long t0 = System.nanoTime();
         LocalDate date = usd.date();
         VarBook ub = usd.book().morning();
@@ -275,8 +308,9 @@ final class VarShards implements AutoCloseable {
                 + date + "; the currencies with FX on the date: " + String.join(", ", fxs.currencies())));
         Assembled a = byBook.get(ub);                                  // the data this USD date was put together from, swapped in or not
         ShardMap map = a != null ? a.map() : map(date);
-        List<ShardAssembly.Part> parts = parts(map, ccy, a == null ? null : a.digests());
-        VarBook book = book(date, map, ccy, parts, ShardAssembly.Nodes.of(ub, rep.base()), t0);
+        List<VarBook> local = java.util.Collections.synchronizedList(new ArrayList<>());
+        List<ShardAssembly.Part> parts = parts(map, ccy, a == null ? null : a.digests(), local);
+        VarBook book = book(date, map, ccy, parts, ShardAssembly.Nodes.of(ub, rep.base()), t0, local);
         if (a != null && assembled.get(date + "|" + VarDate.USD) == a) {
             assembled.put(date + "|" + ccy, byBook.get(book));           // a currency of the date loaded (not of one replaced meanwhile)
         }
@@ -301,7 +335,8 @@ final class VarShards implements AutoCloseable {
         return new VarDate(date, book, portfolios, usd.version(), Instant.now(), ms, 0, usd.intake(), versions, List.of(), ccy, fxUsed);
     }
 
-    private VarBook book(LocalDate date, ShardMap map, String ccy, List<ShardAssembly.Part> parts, ShardAssembly.Nodes nodes, long t0) {
+    private VarBook book(LocalDate date, ShardMap map, String ccy, List<ShardAssembly.Part> parts, ShardAssembly.Nodes nodes, long t0,
+            List<VarBook> local) {
         String[] digests = new String[parts.size()];
         boolean[] held = new boolean[parts.size()];
         for (int i = 0; i < parts.size(); i++) {
@@ -316,24 +351,21 @@ final class VarShards implements AutoCloseable {
         } catch (VarBook.DuplicateTrade e) {
             throw new DrishtiException(ErrorCode.VAR_DUPLICATE_TRADE, "the P&L vectors of " + date + " are not loaded: " + e.getMessage());
         }
-        byBook.put(b, new Assembled(date, ccy, map, digests, held));
+        byBook.put(b, new Assembled(date, ccy, map, digests, held, List.copyOf(local)));
         return b;
-    }
-
-    private List<ShardAssembly.Part> parts(ShardMap map, String ccy) {
-        return parts(map, ccy, null);
     }
 
     /**
      * Every shard of the map as a part of the date: built (or opened) here when this member owns it or holds it, else its skeleton from a
      * member that does; {@code digests}: the data each must be (a currency of a date put together: its USD shards'), else the data now.
      */
-    private List<ShardAssembly.Part> parts(ShardMap map, String ccy, String[] digests) {
+    private List<ShardAssembly.Part> parts(ShardMap map, String ccy, String[] digests, List<VarBook> local) {
         List<CompletableFuture<ShardAssembly.Part>> fs = new ArrayList<>();
         for (ShardMap.Shard s : map.shards()) {
             VarShardScope scope = new VarShardScope(map, s.index());
             String want = digests != null ? digests[s.index()] : loader.shardDigest(map.date(), scope);
-            fs.add(new CompletableFuture<ShardAssembly.Part>().completeAsync(() -> part(scope, ccy, want), rows.ask()));
+            // the caller's reader scope carried onto the shard workers: the books they open are the caller's (i12 H8-4)
+            fs.add(new CompletableFuture<ShardAssembly.Part>().completeAsync(com.ash.drishtiplatform.api.hot.HotScope.carry((java.util.function.Supplier<ShardAssembly.Part>) () -> part(scope, ccy, want, local)), rows.ask()));
         }
         List<ShardAssembly.Part> out = new ArrayList<>();
         for (CompletableFuture<ShardAssembly.Part> f : fs) {
@@ -346,10 +378,12 @@ final class VarShards implements AutoCloseable {
         return out;
     }
 
-    private ShardAssembly.Part part(VarShardScope scope, String ccy, String digest) {
+    private ShardAssembly.Part part(VarShardScope scope, String ccy, String digest, List<VarBook> local) {
         VarShardBooks.Key k = new VarShardBooks.Key(scope.map().date(), ccy, scope.map().digest(), scope.index(), digest);
         if (!leaving.contains(k.usd()) && (books.held(k).isPresent() || ownerCapable() && owners(scope.shard()).contains(peers.self()))) {
-            return ShardAssembly.Part.of(scope.index(), served(scope.map().date(), ccy, scope.index(), scope.map().digest(), digest));
+            VarBook b = served(scope.map().date(), ccy, scope.index(), scope.map().digest(), digest);
+            local.add(b);
+            return ShardAssembly.Part.of(scope.index(), b);
         }
         return rows.skeleton(scope, ccy, digest);
     }
@@ -412,7 +446,9 @@ final class VarShards implements AutoCloseable {
                 try {
                     Thread.sleep(own.rebalanceSeconds() * 1000L);
                     if (on()) {
-                        tick();
+                        try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-shards round")) {
+                            tick();                                       // one round, one reader scope: its books are given back at its end
+                        }
                     }
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
@@ -663,7 +699,7 @@ final class VarShards implements AutoCloseable {
         rows.ask().execute(() -> {
             boolean swapped = false;
             RuntimeException failed = null;
-            try {
+            try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-shards rebuild " + date)) {
                 swapped = swap.swap(date, () -> build(date));
             } catch (RuntimeException e) {
                 failed = e;

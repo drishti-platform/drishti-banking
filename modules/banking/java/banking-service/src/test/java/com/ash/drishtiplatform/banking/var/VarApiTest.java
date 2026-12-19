@@ -634,7 +634,7 @@ class VarApiTest {
         assertThat(day).isNotNull();
         assertThat(day.get("tier").asText()).isEqualTo("mapped");
         String hot = day.get("hotFile").asText();
-        assertThat(hot).startsWith(VarLakeFixture.DAY + "/inputs-").endsWith(".vhot");
+        assertThat(hot).startsWith("banking/var/" + VarLakeFixture.DAY + "/DRSHVAR1-").endsWith(".hot");
         Path file = service.loader().tier().root().resolve(hot);
         assertThat(file).exists();
         assertThat(file.toString()).startsWith(Path.of(System.getProperty("drishti.data.dir", "data")).toAbsolutePath().normalize().toString());

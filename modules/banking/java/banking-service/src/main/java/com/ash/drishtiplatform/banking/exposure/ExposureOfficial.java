@@ -80,7 +80,7 @@ final class ExposureOfficial implements AutoCloseable {
             long until = System.nanoTime() + START_WAIT.toNanos();
             String last = "no business date with exposure paths yet";
             while (System.nanoTime() < until && !Thread.currentThread().isInterrupted()) {
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("exposure-official at start")) {     // one attempt, one reader scope (i12 H8-4)
                     LocalDate d = date.get();
                     if (d != null) {
                         if (svc.official().index(d).isEmpty()) {
@@ -116,7 +116,7 @@ final class ExposureOfficial implements AutoCloseable {
         svc.audit(ExposureOfficialStore.OWNER, "ccr-reload", date.toString(), "the data-load signal of " + kind);
         if (p.official().enabled()) {
             runner.execute(() -> {
-                try {
+                try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("exposure-official " + date)) {
                     capture(date);
                 } catch (RuntimeException e) {
                     LOG.warn("the official exposure capture of {} failed: {}", date, e.getMessage());

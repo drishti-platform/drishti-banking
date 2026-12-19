@@ -24,14 +24,12 @@ import com.ash.drishtiplatform.quant.exposure.CsaTerms;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
-import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * Reads one business date of the exposure engine's inputs through the connectors the kinds are routed to (the counterparty-risk pack's
@@ -62,6 +60,7 @@ final class ExposureLoader {
         this.router = router;
         this.props = props;
         this.tier = tier;
+        tier.defaults(this::warmPlan);                                   // the hot memory builds a date's book itself by the loader's plan
     }
 
     ExposureTier tier() {
@@ -155,8 +154,11 @@ final class ExposureLoader {
         return router.dataVersion(props.kinds().paths(), AsOf.of(date)).orElse("");
     }
 
-    ExposureDate load(LocalDate date) {
-        long t0 = System.nanoTime();
+    /** What a date's book is built from: its asOf, the data versions of its inputs, the run, the reference and the digest of all of them. */
+    private record Prep(AsOf asOf, Map<String, String> versions, DataNode run, Reference ref, String runId, String digest) {
+    }
+
+    private Prep prepare(LocalDate date) {
         ExposureProperties.Kinds k = props.kinds();
         AsOf asOf = AsOf.of(date);
         Map<String, String> versions = new LinkedHashMap<>();
@@ -169,20 +171,30 @@ final class ExposureLoader {
         List<String> levels = levels();
         String digest = ExposureTier.digest(date, versions, runId, props.collateralModel(), props.imModel()
                 + (levels.isEmpty() ? "" : "|levels=" + levels));
-        Optional<Path> hot = props.mapped() ? tier.existing(date, digest) : Optional.empty();
-        ExposureBook book = null;
-        if (hot.isPresent()) {
-            try {
-                book = tier.open(hot.get());
-            } catch (RuntimeException e) {
-                org.slf4j.LoggerFactory.getLogger(ExposureLoader.class).warn("exposure: the hot file {} is not usable ({}); the date is read from the lake",
-                        hot.get(), e.getMessage());
-            }
+        return new Prep(asOf, versions, run, ref, runId, digest);
+    }
+
+    /** The plan of a date's book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one); none for a date no connector holds. */
+    ExposureTier.Hot.Plan warmPlan(LocalDate date) {
+        if (!holds(date)) {
+            return null;
         }
-        if (book == null) {
-            book = build(date, asOf, run, ref, digest);
-        }
-        tier.opened(book);
+        Prep p = prepare(date);
+        return new ExposureTier.Hot.Plan(p.digest(), () -> build(date, p.asOf(), p.run(), p.ref(), p.digest()));
+    }
+
+    ExposureDate load(LocalDate date) {
+        long t0 = System.nanoTime();
+        ExposureProperties.Kinds k = props.kinds();
+        Prep p = prepare(date);
+        AsOf asOf = p.asOf();
+        Map<String, String> versions = p.versions();
+        DataNode run = p.run();
+        Reference ref = p.ref();
+        String runId = p.runId();
+        String digest = p.digest();
+        ExposureBook book = props.mapped() ? tier.book(date, digest, () -> build(date, asOf, run, ref, digest)).book()   // the hot memory finds the file or runs the build once
+                : build(date, asOf, run, ref, digest);
         versions.put("runId", runId);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         return new ExposureDate(date, book, ref.known, ref.names, ref.groups, ref.limits, versions.get(k.paths()), java.time.Instant.now(), ms, book.intake(),

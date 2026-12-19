@@ -88,8 +88,8 @@ public final class ExposureCaches implements com.ash.drishtiplatform.framework.s
         ExposureTier tier = svc.loader().tier();
         Map<String, Object> t = tier.describe();
         out.add(new CacheReport(HOT, "exposure", "Exposure hot files", "disk", tier.root().toString(), t.get("diskBytes") instanceof Number n
-                ? n.longValue() : null, tier.maxDiskBytes(), t.get("files") instanceof Number f ? f.longValue() : null,
-                (long) svc.props().diskDates(), null, null, null, null, "data-version (inputs digest)", true, Map.of("open", t.get("open"))));
+                ? n.longValue() : null, null, t.get("files") instanceof Number f ? f.longValue() : null,
+                null, null, null, null, null, "data-version (inputs digest); the node's hot memory (drishti.hot.*) caps and cleans it", true, Map.of("open", t.get("open"))));
         out.add(CacheReport.of(VIEWS, "exposure", "Viewers' views per date, version and role set", "heap", svc.access().cache(),
                 (long) svc.props().viewCacheMb() << 20, null, 3600L, "data-version", true));
         out.add(CacheReport.of(REFERENCE, "exposure", "A date's reference without its paths (the engine path's tree and pages): netting sets, CSA terms, "

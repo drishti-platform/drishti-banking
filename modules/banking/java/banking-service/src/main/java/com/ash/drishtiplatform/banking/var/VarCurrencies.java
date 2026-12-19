@@ -26,7 +26,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Optional;
 
 /**
  * A business date in another reporting currency (VAR_GUIDE.md section 15.10): built from the date's USD book the first time the currency
@@ -101,36 +100,37 @@ final class VarCurrencies {
         String fxVersions = loader.fxVersions(date);
         String digest = tier.mapped() && ub.hot() != null ? VarTier.digest(date, ub.hot().digest() + "|ccy=" + ccy + "|fx=" + fxVersions, "", "", "") : "";
         int withoutPv = 0;
-        VarBook book = null;
-        Optional<java.nio.file.Path> hot = tier.mapped() ? tier.existing(date, ccy, digest) : Optional.empty();
-        if (hot.isPresent()) {
-            try {
-                book = tier.open(hot.get(), t0);
-                withoutPv = JSON.readTree(book.hot().meta()).path("withoutPv").asInt();
-            } catch (RuntimeException | java.io.IOException e) {
-                if (book != null) {
-                    book.close();
-                }
-                book = null;                                           // built again below
-            }
-        }
-        if (book == null) {
+        java.util.function.Supplier<VarBook> convert = () -> {
+            int none = 0;
             for (int o = 0; o < ub.tradeCount(); o++) {
-                withoutPv += Double.isNaN(ub.trades().number("PV", o)) ? 1 : 0;
+                none += Double.isNaN(ub.trades().number("PV", o)) ? 1 : 0;
             }
             long budget = tier.mapped() ? Long.MAX_VALUE : props.memoryBudgetMb() * 1024 * 1024;   // mapped: bounded by the disk
             VarBook.Builder b = tier.mapped() ? new VarBook.Builder(date, ub.scenarioSet(), ub.scenarioDates(), budget, tier.target(date, ccy, digest))
                     : new VarBook.Builder(date, ub.scenarioSet(), ub.scenarioDates(), props.rowsPerChunk(), budget);
             b.batchId(usd.intake().batchIds().isEmpty() ? "" : usd.intake().batchIds().get(0));
-            b.meta("{\"currency\":\"" + ccy + "\",\"withoutPv\":" + withoutPv + "}");
+            b.meta("{\"currency\":\"" + ccy + "\",\"withoutPv\":" + none + "}");
             try {
-                book = CurrencyBook.convert(ub, rep, b, sums).book();
+                return CurrencyBook.convert(ub, rep, b, sums).book();
             } catch (RuntimeException e) {
                 b.discard();
                 throw e;
             }
+        };
+        VarBook book;
+        if (tier.mapped()) {
+            book = tier.book(date, VarTier.variant(ccy, -1), digest, convert).book();        // found in the hot memory (mapped, no conversion) or converted once
+            try {
+                withoutPv = JSON.readTree(book.hot().meta()).path("withoutPv").asInt();
+            } catch (java.io.IOException e) {
+                withoutPv = 0;
+            }
+        } else {
+            book = convert.get();
+            for (int o = 0; o < ub.tradeCount(); o++) {
+                withoutPv += Double.isNaN(ub.trades().number("PV", o)) ? 1 : 0;
+            }
         }
-        tier.opened(book);
         Map<String, Double> portfolios = new LinkedHashMap<>();         // the system baskets' limits in the reporting currency
         usd.portfolioLimits().forEach((id, l) -> portfolios.put(id, Double.isNaN(l) ? Double.NaN : l / rep.base()));
         Map<String, Object> fxUsed = new LinkedHashMap<>(usd.fx());

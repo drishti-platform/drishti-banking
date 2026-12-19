@@ -344,7 +344,7 @@ class ExposureApiTest {
         JsonNode st = get("/api/v1/risk/exposure/status", ada);
         assertThat(st.at("/tier/mode").asText()).isEqualTo("mapped");
         String hot = st.at("/loaded/0/hotFile").asText();
-        assertThat(hot).startsWith("2026-09-30/run-").endsWith(".xhot");
+        assertThat(hot).startsWith("banking/exposure/2026-09-30/").endsWith(".hot");
         long reopened = st.at("/tier/reopened").asLong();
         mvc.perform(post("/api/v1/risk/exposure/reload").header("Authorization", ada)).andExpect(status().isOk());
         assertThat(scope("NSET:NS-X").get("epe").asLong()).isEqualTo(950_000L);

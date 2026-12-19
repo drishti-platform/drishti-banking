@@ -62,6 +62,7 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.server.net.NetService> net, ObjectProvider<com.ash.drishtiplatform.framework.server.net.DigestService> digests,
             ObjectProvider<com.ash.drishtiplatform.framework.server.disk.DiskBudget> disk, VarReadProperties reads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates,
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
             com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
@@ -69,7 +70,7 @@ public class VarConfiguration {
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
         VarAccess access = new VarAccess(props, entitlements);
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), executors).start().budget(disk.getIfAvailable()),
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), ((com.ash.drishtiplatform.framework.server.hot.HotMemoryService) hot.getObject()).root(), tables(props)).start().budget(disk.getIfAvailable()),
                 hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),
@@ -85,6 +86,12 @@ public class VarConfiguration {
         svc.onEngineRoute(() -> VarService.engineRoute(env));          // i9a heap A2: no in-tree currency books built ahead on the engine route
         seedSystemBaskets(svc, packs, env);
         return svc;
+    }
+
+    /** The symbolic tables the VaR hot files are built from. */
+    static java.util.List<String> tables(VarProperties props) {
+        VarProperties.Kinds k = props.kinds();
+        return java.util.List.of(k.vector(), k.position(), k.scenarioSet(), k.limit());
     }
 
     /**
@@ -420,7 +427,9 @@ public class VarConfiguration {
                 return;
             }
             long t0 = System.nanoTime();
-            svc.date(before);
+            try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-open previous " + before)) {
+                svc.date(before);                                       // one unit of work, one reader scope (i12 H8-4)
+            }
             log.info("VaR: {}, the date before the newest, opened at start in {} ms (Why it moved compares it)", before, (System.nanoTime() - t0) / 1_000_000);
         } catch (InterruptedException ex) {
             Thread.currentThread().interrupt();

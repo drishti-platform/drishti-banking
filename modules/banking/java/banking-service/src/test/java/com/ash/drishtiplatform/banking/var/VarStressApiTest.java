@@ -286,7 +286,7 @@ class VarStressApiTest {
     @Test
     void theStressBookHasItsOwnHotFileAndTheOfficialRecordCarriesStressedVar() throws Exception {
         svc.stressed(DAY);
-        assertThat(lake.resolve("hot").resolve(DAY + "-" + VarLoader.STRESS_FOLDER)).isDirectory();
+        assertThat(svc.loader().tier().root().resolve("banking/var").resolve(DAY.toString()).resolve("stress")).isDirectory();
         Map<String, Object> out = official.capture(DAY);
         assertThat(out.get("status")).isIn("captured", "restated", "unchanged");
         Map<String, Object> index = svc.official().index(DAY, VarDate.USD).orElseThrow();
