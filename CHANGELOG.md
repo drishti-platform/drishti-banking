@@ -7,6 +7,7 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **`/api/v1/risk/risk-factors` no longer answers `simmBucket`.** SIMM is retired and `FactorDictionary.Factor.simmBucket` is gone from Drishti Risk; `FrtbController` drops the always-null field.
 - **Exposure delete waits for all three matrices (i12).** `ExposureBook.closeAndDelete` is `closeThen` plus the file delete (the way VarBook shares), so the file goes only after the value, exposure and netting matrices are all unmapped. The unused `drishti.ccr.exposure.close-grace-seconds` property is gone from `ExposureProperties` (the key stays an ignored alias in the framework's `HotKeyAliases`). Test: `ExposureParityTest.closeAndDeleteWaitsForAllThreeMatrices`.
 - **No hand-over timer for evicted books (i12 H8-4).** The VaR and exposure tiers share one `OpenBooks`: the open book keeps its lease and
   counts its readers (one per request, stream or background unit of work); a retired book's lease is released at once when nobody reads
