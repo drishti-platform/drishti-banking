@@ -1186,7 +1186,7 @@ the official capture, §26.2), so a node's PFE is the PFE of everything it faces
 
 A record names one state of the data: the versions the engine computed the figures from are compared with the date's; when they differ the date is read again and
 the capture tried once more, and when they still differ no record is written (`skipped`, with the tables that differ). In the background it is tried 12 times, 5
-seconds apart; one given up is named in **Admin → Health** (*Official exposure record not made*; `exposureOfficialNotMade` of `/api/v1/health`) until a capture of
+seconds apart; one given up is named in **Admin → Health** (*Exposure official not made*; `exposureOfficialNotMade` of `/api/v1/health`) until a capture of
 the date succeeds, and in the audit log (`ccr-official-not-made`).
 
 **Implementation:** `ExposureOfficial` captures every netting set, counterparty and group (`exposure-official-cpty`, `HIERARCHY`

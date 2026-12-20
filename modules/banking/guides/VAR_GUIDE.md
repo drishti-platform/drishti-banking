@@ -4035,7 +4035,7 @@ at start for the newest date without a record (`drishti.var.official.on-start`),
 from the same inputs (the same versions and batch ids) is not captured again (`unchanged`); a restated date is captured anew with the
 next **result version**, the earlier captures kept. A record names one state of the data: when its figures come from the VaR engine, the versions the engine read are compared with
 the date's; when they differ, the date is read again and the capture tried once more, and when they still differ **no record is written** (`skipped`, with the tables that differ). In the background the
-capture is tried 12 times, 5 seconds apart; one given up is named in **Admin → Health** (*Official VaR record not made*, with the date and the reason; `varOfficialNotMade` of
+capture is tried 12 times, 5 seconds apart; one given up is named in **Admin → Health** (*Var official not made*, with the date and the reason; `varOfficialNotMade` of
 `/api/v1/health`) until a capture of the date succeeds, and in the audit log (`var-official-not-made`). Kept 7 years, like the vectors: the content store keeps
 every version, and nothing deletes them. `VarOfficialStore` serves the node history from them.
 
