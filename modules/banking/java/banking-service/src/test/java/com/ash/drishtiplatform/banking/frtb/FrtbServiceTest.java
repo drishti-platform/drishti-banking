@@ -129,6 +129,22 @@ class FrtbServiceTest {
     }
 
     @Test
+    void aSitesOwnFolderIsReadInsteadOfTheFilesDrishtiRiskCarriesAndAMissingOneIsNamed(@org.junit.jupiter.api.io.TempDir Path site) throws Exception {
+        FrtbService missing = FrtbTestData.service(null, site.toString());
+        assertThat(missing.problem()).startsWith("DRS-5329").contains(site.toString());
+        byte[] sbm = com.ash.drishtiplatform.quant.frtb.FrtbParams.builtIn(com.ash.drishtiplatform.quant.frtb.FrtbParams.SBM_RESOURCE);
+        java.nio.file.Files.write(site.resolve("frtb-sa-sbm.yaml"), (new String(sbm, java.nio.charset.StandardCharsets.UTF_8) + "# the site's copy\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        java.nio.file.Files.write(site.resolve("frtb-sa-drc-rrao.yaml"), com.ash.drishtiplatform.quant.frtb.FrtbParams.builtIn(com.ash.drishtiplatform.quant.frtb.FrtbParams.DRC_RESOURCE));
+        FrtbService own = FrtbTestData.service(null, site.toString());
+        FrtbService carried = FrtbTestData.service(null);
+        assertThat(own.problem()).isNull();
+        assertThat(carried.problem()).isNull();
+        assertThat(own.params().hash).isNotEqualTo(carried.params().hash);       // the site's file was read
+        assertThat(own.run(null, "BOOK:BOOK-RATES-1", COB, null, "USD", FrtbChoices.defaults()).result().total())
+                .isEqualTo(carried.run(null, "BOOK:BOOK-RATES-1", COB, null, "USD", FrtbChoices.defaults()).result().total());
+    }
+
+    @Test
     void theExampleScopeRunsTheHandBuiltCases() {
         FrtbService svc = FrtbTestData.service(null);
         FrtbService.Run ex = svc.run(null, "EXAMPLE", null, null, "USD", FrtbChoices.defaults());

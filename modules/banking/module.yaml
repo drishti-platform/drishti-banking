@@ -440,7 +440,7 @@ settings:                               # read as drishti.module.banking.<key> (
   - { key: exposure.limit-confidence, type: number, retired: drishti.ccr.exposure.limit-confidence, group: Exposure, meaning: "The PFE confidence credit limits are set on" }
   - { key: exposure.rank-rule, type: string, retired: drishti.ccr.exposure.rank-rule, group: Exposure, meaning: "kth or interpolated" }
   - { key: exposure.route, type: string, retired: drishti.module.banking.exposure.path, group: Exposure, meaning: "engine (the shipped default: the exposure routes asked of Drishti Risk's ccr engine through the host), or in-tree (the rollback)" }
-  - { key: frtb.parameters-dir, type: string, retired: drishti.frtb.parameters-dir, group: FRTB-SA, meaning: "The folder of the FRTB-SA parameter files" }
+  - { key: frtb.parameters-dir, type: string, retired: drishti.frtb.parameters-dir, group: FRTB-SA, meaning: "A site's own folder with both FRTB-SA parameter files; blank: the files Drishti Risk carries" }
   - { key: sensitivities.cache-minutes, type: int, retired: drishti.sensitivities.cache-minutes, group: Sensitivities, meaning: "How long a date's sensitivities stay in memory" }
   - { key: mr-cube.sbm-max-cells, type: int, retired: drishti.cube.mr.sbm-max-cells, group: MR cube, meaning: "The most cells whose FRTB-SA SBM one view computes" }
   production-off:                       # switches a production server refuses (the framework's ProductionProfile reads them from here)

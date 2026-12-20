@@ -299,8 +299,8 @@ Every FRTB endpoint takes the switches (`curvatureSource`, `girrCurvatureShock`,
 `override=path=value` (repeatable), `ccy` and `asOf`. Every answer carries its provenance: the date, the knowledge time, the batches, the
 dictionary's version, the parameter files' regimes, versions and SHA-256, the choices, the overrides, what was refused and why.
 
-**Settings** (`drishti.frtb.*` in the engine's own file `config/engines/frtb-sa.yaml`, all in CONFIGURATION.md): the switch `drishti.engines.frtb-sa.enabled` (the old name `drishti.frtb.enabled` is retired and stops the start, naming the new key; off: `404 DRS-1020`; it needs VaR and the sensitivities on the same server, OPERATIONS_GUIDE.md section 21), `parameters-dir` (else the
-market-risk pack's `capital/`), `sensitivity-kind`, `factor-kind` (`drishti.frtb.*` in `config/engines/sensitivities.yaml`), `default-risk-kind`, `residual-risk-kind`, `rrao-from-positions`,
+**Settings** (`drishti.frtb.*` in the engine's own file `config/engines/frtb-sa.yaml`, all in CONFIGURATION.md): the switch `drishti.engines.frtb-sa.enabled` (the old name `drishti.frtb.enabled` is retired and stops the start, naming the new key; off: `404 DRS-1020`; it needs VaR and the sensitivities on the same server, OPERATIONS_GUIDE.md section 21), `parameters-dir` (blank:
+the files Drishti Risk carries), `sensitivity-kind`, `factor-kind` (`drishti.frtb.*` in `config/engines/sensitivities.yaml`), `default-risk-kind`, `residual-risk-kind`, `rrao-from-positions`,
 `max-factors` (2,000), `recipes-dir` (under the data folder), `cache-minutes`, `playground-template`.
 
 ## 10. The hand-built cases
@@ -338,7 +338,7 @@ revaluations are used as delivered.
 
 ## 12. Parameters as configuration
 
-The parameters are two files of the market-risk pack, `modules/banking/packs/market-risk/capital/frtb-sa-sbm.yaml` (MAR21: risk weights, the
+The parameters are two files that Drishti Risk's `risk-quant` library (`com/ash/drishtiplatform/quant/frtb/params`) carries, `frtb-sa-sbm.yaml` (MAR21: risk weights, the
 published GIRR table, correlations, the scenario multipliers, curvature shocks) and `frtb-sa-drc-rrao.yaml` (MAR22 and MAR23: LGDs,
 seniority order, maturity scaling, DRC risk weights, RRAO weights and the product-type mapping). Each names its `regime`, `version` and
 `effective-from` and the paragraph of every value. The engine reads them at start and checks every value and range (a symmetric unit-
@@ -525,7 +525,7 @@ SBM                           290,555.42         281,286.72         271,079.64
 SBM 290,555.42 · DRC 126,177.32 · RRAO 150,000.00 · total 566,732.73
 ```
 
-**The YAML.** Nothing to configure: the parameters are the market-risk pack's `capital/frtb-sa-sbm.yaml` and `frtb-sa-drc-rrao.yaml`.
+**The YAML.** Nothing to configure: the parameters are the `frtb-sa-sbm.yaml` and `frtb-sa-drc-rrao.yaml` Drishti Risk carries. A site with its own sets `parameters-dir` to the folder that holds both.
 
 ```yaml
 GIRR:
@@ -728,6 +728,6 @@ drishti:
 ### If something goes wrong
 
 - *DRS-5329 the FRTB-SA parameter files are not in …*: `drishti.module.banking.frtb.parameters-dir` names a folder without `frtb-sa-sbm.yaml`
-  and `frtb-sa-drc-rrao.yaml`; blank it to read the market-risk pack's `capital/`.
+  and `frtb-sa-drc-rrao.yaml`; blank it to read the files Drishti Risk carries.
 - `FRSA` answers *engine off* (`DRS-1020`): turn FRTB-SA on in Admin → Engines (it needs VaR and sensitivities).
 - A desk shows no sensitivities: run `drishti.py lake demo` again so `market-risk/position-sensitivity` is in the lake.
