@@ -504,11 +504,13 @@ final class ExposureService implements AutoCloseable {
         drop(d);
     }
 
-    /** Rows on dates as the viewer is told them: why a date is refused names its rows and files, which only who sees every counterparty is told. */
+    /** Rows on dates as the viewer is told them: why a date is refused and the lines of its intake name rows and files, which only who sees everything is told. */
+    @SuppressWarnings("unchecked")
     List<Map<String, Object>> nameless(Principal p, List<Map<String, Object>> rows) {
-        return !access.limited(p) ? rows : rows.stream().map(r -> {
+        return access.seesAll(p) ? rows : rows.stream().map(r -> {
             Map<String, Object> m = new LinkedHashMap<>(r);
-            m.computeIfPresent("refused", (k, why) -> "the date cannot be used now; who sees every counterparty is told why");
+            m.computeIfPresent("refused", (k, why) -> "the date cannot be used now; who sees everything is told why");
+            m.computeIfPresent("intake", (k, in) -> ExposureIntake.counts((Map<String, Object>) in));
             return m;
         }).toList();
     }
@@ -536,7 +538,7 @@ final class ExposureService implements AutoCloseable {
                 }
                 m.put("loadMs", xd.loadMs());
                 m.put("version", xd.version());
-                m.put("intake", ExposureIntake.counts(xd.intake()));      // the status is every role's: counts, no trade or netting set by name
+                m.put("intake", xd.intake());                                  // for a person: through nameless
                 out.add(m);
             }
         });

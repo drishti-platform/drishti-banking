@@ -220,7 +220,7 @@ public class ExposureController {
     /** What the retention keeps of each date held (EXPOSURE_GUIDE.md section 27.3), and the dates whose trade paths are beyond their window. */
     @GetMapping("/retention")
     public Map<String, Object> retention(@RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return ExposureRetention.plan(svc.props().retention(), svc.loader().held());
     }
 
@@ -252,7 +252,7 @@ public class ExposureController {
     public Map<String, Object> officialRecord(AsOf asOf, @RequestParam(defaultValue = "false") boolean trades,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         if (!svc.access().seesAll(p)) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "the official record covers every counterparty: your role sees only some of them");
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "the official record names every counterparty, netting set and trade: your role does not see all of them");
         }
         LocalDate d = svc.date(date(asOf)).date();
         Map<String, Object> index = svc.official().index(d).orElseThrow(() -> new DrishtiException(ErrorCode.ENTITY_NOT_FOUND,
@@ -288,26 +288,26 @@ public class ExposureController {
 
     @GetMapping("/captures")
     public List<Map<String, Object>> captures(@RequestParam(required = false) String scope, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return captures.list(p, scope);
     }
 
     @GetMapping("/captures/{id}")
     public Map<String, Object> capture(@PathVariable String id, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return captures.get(p, id);
     }
 
     @GetMapping("/captures/{id}/csv")
     public ResponseEntity<String> captureCsv(@PathVariable String id, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return ResponseEntity.ok().contentType(new MediaType("text", "csv")).header("Content-Disposition", "attachment; filename=\"" + id + ".csv\"")
                 .body(captures.csv(p, id));
     }
 
     @GetMapping("/captures/{id}/jsonl")
     public ResponseEntity<String> captureJsonl(@PathVariable String id, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(com.ash.drishtiplatform.framework.server.dist.JsonlWriter.MEDIA_TYPE))
                 .header("Content-Disposition", "attachment; filename=\"" + id + ".jsonl\"").body(captures.jsonl(p, id));
     }
@@ -315,7 +315,7 @@ public class ExposureController {
     @GetMapping("/compare")
     public Map<String, Object> compare(@RequestParam String a, @RequestParam(required = false) String b, @RequestParam(required = false) String path,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().paths());
+        svc.access().requireKept(p);
         return captures.compare(p, a, b, enginePath.engine(path, p) ? enginePath::overlay : null);   // R2: "now" from the selected path
     }
 }

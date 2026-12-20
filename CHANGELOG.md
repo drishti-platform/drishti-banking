@@ -7,23 +7,29 @@
 
 ## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
-- **Exposure access levels hold on every way out (fixed).** A role with `drishti.ccr.exposure.access.<role>` levels could be shown more than its levels allow. Now:
-  - A role with a level `aggregate` is answered by the server's own route also with `exposure.route: engine` (the shipped default) and `path=engine`; the engine named the
-    netting sets and trades below the figures. The server opens the date's paths in its own memory for such a role.
-  - Names, limits, group members, the scope's notes and the lines of the load's intake are those the viewer may see; the counts stay (`hiddenSets`, `hiddenTrades`, `setsWithoutPaths`).
-    `nettingSetsKnown` and `nettingSetsWithPaths` of the tree are the viewer's own numbers.
-  - A counterparty, netting set or trade outside the levels is answered as an id the date does not hold, with the same status and words (a pre-deal check and a copied trade said `403`).
-  - Captures are filtered for their reader, older ones too. A reader with levels no longer finds a capture that covers more than they see, nor an older capture of anything
-    but a netting set, or a counterparty whose every netting set they see.
-  - When a date cannot be used, a reader with levels is told so without the row, trade or file that stops it.
-  - `GET /api/v1/risk/exposure/status` gives every date's intake as counts, without the lines that name trades and netting sets, for every caller.
-  - `exposure-result` keeps the counts of the intake and no line of it. Records already written are not changed. Records follow the role's kinds, not the exposure levels: leave `exposure-result`
-    out of `drishti.security.roles.<role>.kinds` for a role with levels (EXPOSURE_GUIDE.md, section 9).
-  - The tree no longer names the netting sets of a counterparty at `aggregate` (it showed their ids without figures).
-  - The figures of a person without levels do not change.
+- **Exposure: access levels and row rules hold on every way out.** A site that uses `drishti.ccr.exposure.access.<role>` or row rules (`drishti.security.roles.<role>.rows`) should take this
+  release (EXPOSURE_GUIDE.md, section 9). The figures of a person without levels and without row rules do not change.
+  - Names, limits, group members, notes, the lines of the load's intake, captures and refusals are those the viewer may see; the counts stay (`hiddenSets`, `hiddenTrades`,
+    `setsWithoutPaths`). `nettingSetsKnown` and `nettingSetsWithPaths` of the tree are the viewer's own numbers.
+  - A counterparty, netting set or trade outside the levels is answered as an id the date does not hold, with the same status and words.
+  - A role with a level `aggregate` is answered by the server's own route, and the answer's `path` says so. The server opens the date's paths in its own memory for such a role.
+  - A reader with levels finds a capture only when they see all it covers; one of an earlier release only when it is of a netting set, or of a counterparty whose every netting set they see.
+  - `GET /api/v1/risk/exposure/status` gives the lines of a date's intake to who sees everything, and the counts to every other caller. `exposure-result` keeps the counts.
+  - **Breaking:** a role with a row rule on a kind the figures are computed from (`simulation-run`, `exposure-path`, `netting-set`, `csa`, `collateral-balance`, `trade-valuation`,
+    `credit-limit`) gets no exposure: `403` with the cause. With a rule on `trade` or `position` it sees the figures by counterparty and above, and no netting set or trade.
+    A rule on `counterparty` or `counterparty-group` limits those records; which counterparties exposure shows is for the levels to say.
+  - **What a site checks:** roles with a row rule on one of the seven kinds that are to see exposure get levels in its place; `exposure-result` is not among the kinds
+    (`drishti.security.roles.<role>.kinds`) of a role with levels.
 - **A site's own exposure settings reach the ccr engine (fixed).** `drishti.module.banking.exposure.limit-confidence`, `.rank-rule` and `drishti.ccr.exposure.collateral-model` were not
   handed on: with `exposure.route: engine` an answer that named no `q` or `collateral` was computed at 0.95, k-th and lagged under the site's labels, and the use of a credit limit with it.
-  `config/engines/ccr.yaml` hands them on, and the server does not start when the engine would compute with another value than the labels say. The shipped values and their figures do not change.
+  The shipped values and their figures do not change; a site that changed one reads other figures after the upgrade, the ones its labels name. **Before the upgrade, on
+  `exposure.route: engine`**, look at three places; a value that stays wrong stops Banking's start, with a message that names it:
+  - `config/engines/ccr.yaml` of the site, `drishti.engines.ccr.options`: take `pfe-confidence`, `rule` and `model` out, and write the value you mean in `config/engines/exposure.yaml` as
+    `drishti.module.banking.exposure.limit-confidence` (shipped `0.95`), `drishti.module.banking.exposure.rank-rule` (`kth`) and `drishti.ccr.exposure.collateral-model` (`lagged`).
+  - `config/engines/exposure.yaml`, `drishti.module.banking.exposure.rank-rule`: write `kth` or `interpolated`, in just these letters: the engine takes
+    the text as it is written. On the engine route another spelling (`Interp`, `kth-worst`) stops the start, and the message says which word to write; a word that is neither stops
+    it on both routes. Write `drishti.ccr.exposure.collateral-model` in small letters too: `lagged`, `current` or `none`.
+  - `config/engines/exposure.yaml`, `drishti.module.banking.exposure.limit-confidence`: above 0.5 and at most 0.9999.
 - **`app.py --offline` builds with a Maven folder that has not seen the SDK yet (fixed).** Maven's `-o` also refused the framework's `sdk/repo`, which is a folder on
   this machine; the tool now tells Maven that such a folder may be read offline. Nothing is fetched from the network.
 - **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how

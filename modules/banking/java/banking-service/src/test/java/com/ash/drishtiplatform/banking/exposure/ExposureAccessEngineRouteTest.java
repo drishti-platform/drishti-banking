@@ -77,6 +77,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.one-set.kinds[0]=*", "drishti.security.roles.one-set.raw=true", "drishti.ccr.exposure.access.one-set[NS-ALFA1]=trades",
         "drishti.security.roles.alfa-none.kinds[0]=*", "drishti.security.roles.alfa-none.raw=true", "drishti.ccr.exposure.access.alfa-none[CP-ALFA]=trades",
         "drishti.ccr.exposure.access.alfa-none[CP-BETA]=none",
+        "drishti.security.roles.alfa-records.kinds[0]=*", "drishti.security.roles.alfa-records.raw=true", "drishti.ccr.exposure.access.alfa-records[CP-ALFA]=trades",
+        "drishti.security.roles.alfa-records.rows.counterparty=COUNTERPARTY_ID = 'CP-OTHER'", "drishti.security.roles.alfa-records.rows.counterparty-group=GROUP_ID = 'GRP-2'",
         "drishti.security.roles.mixed.kinds[0]=*", "drishti.security.roles.mixed.raw=true", "drishti.ccr.exposure.access.mixed[CP-ALFA]=trades",
         "drishti.ccr.exposure.access.mixed[CP-BETA]=aggregate",
         "drishti.security.roles.nothing.kinds[0]=*", "drishti.security.roles.nothing.raw=true", "drishti.ccr.exposure.access.nothing[CP-BETA]=none",
@@ -95,7 +97,7 @@ class ExposureAccessEngineRouteTest {
     private static final LocalDate DAY = LocalDate.of(2026, 10, 2);
     private static final String EXP = "/api/v1/risk/exposure";
     private static final String EVERYONE = "risk";
-    private static final List<String> LIMITED = List.of("alfa", "alfa-sums", "alfa-masked", "alfa-none");
+    private static final List<String> LIMITED = List.of("alfa", "alfa-sums", "alfa-masked", "alfa-none", "alfa-records");
     /** No path, and both paths named. */
     private static final String[] ROUTES = {null, "engine", "in-tree"};
     /** Every id and name of the counterparty outside the limited roles' view holds one of these. */
@@ -519,7 +521,7 @@ class ExposureAccessEngineRouteTest {
         soft.assertThat(full.path("setsWithoutPathsListed").toString()).as("everyone is told the netting set").contains("NS-BETA3");
         soft.assertThat(own.path("setsWithoutPaths").asInt()).as("the count").isEqualTo(1);
         soft.assertThat(own.path("setsWithoutPathsListed").toString()).as("no name").isEqualTo("[\"" + ExposureAccess.MORE + "\"]");
-        for (String role : List.of(EVERYONE, "alfa", "alfa-sums", "nothing")) {
+        for (String role : List.of("alfa", "alfa-sums", "nothing")) {
             String status = as(role, get(EXP + "/status"), null).getContentAsString();
             soft.assertThat(status).as(role + ": the status").contains("setsWithoutPaths").doesNotContain("BETA");
         }

@@ -126,6 +126,7 @@ public class ExposureEnginePath {
         if (p == null) {
             return r;                                                   // the server itself
         }
+        es.access().requireOpen(p);
         ExposureDate mine = es.access().seen(p, r.date());
         return mine == r.date() ? r : new ExposureLoader.ExposureReference(mine, r.runId(), r.grid(), r.terms(), r.flags(), r.run(), r.mtm0(), r.setLife());
     }
@@ -2001,6 +2002,9 @@ public class ExposureEnginePath {
 
     private EngineAnswer call(Principal p, List<String> outputs, Map<String, Object> params, LocalDate date) {
         date = dateOf(date);
+        if (p != null) {
+            service().access().requireOpen(p);
+        }
         Engines e = requireEngine();
         if (p != null && service().access().figuresOnly(p)) {                        // the second lock behind engine(path, viewer)
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees some netting sets only as figures: the engine does not answer it, the "

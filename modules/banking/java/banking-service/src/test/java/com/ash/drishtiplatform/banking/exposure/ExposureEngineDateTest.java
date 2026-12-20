@@ -155,6 +155,11 @@ class ExposureEngineDateTest {
         // a viewer with access levels is told that a row stops the date, not which: the trade may be another counterparty's
         ExposureAccess access = mock(ExposureAccess.class, org.mockito.Mockito.CALLS_REAL_METHODS);
         Principal alan = new Principal("alan", List.of("alfa"), null);
+        org.springframework.test.util.ReflectionTestUtils.setField(access, "props", new ExposureConfiguration().exposureProperties(new org.springframework.mock.env.MockEnvironment()));
+        var entitlements = mock(com.ash.drishtiplatform.framework.server.security.Entitlements.class);
+        when(entitlements.mayOpen(any(), any())).thenReturn(true);
+        when(entitlements.rowRule(any(), any())).thenReturn(java.util.Optional.empty());
+        org.springframework.test.util.ReflectionTestUtils.setField(access, "entitlements", entitlements);
         org.mockito.Mockito.doReturn(Map.of("CP-ALFA", "trades")).when(access).levels(alan);
         when(es.access()).thenReturn(access);
         ExposureDate held = new ExposureDate(NEWEST, null, Map.of(), Map.of(), Map.of(), Map.of(), "v", null, 0, Map.of(), Map.of(), List.of());

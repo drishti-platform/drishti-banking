@@ -104,27 +104,66 @@ final class ExposureAccess {
         return views;
     }
 
-    /** Refuses a caller who may not open the paths, as {@link #view} does (the engine path's reference-only reads, R2). */
+    /**
+     * Who may ask for exposure at all, on either route: a caller who may open the paths and has no row rule on a kind the
+     * figures are computed from. A rule on the counterparties or their groups limits those records: which counterparties exposure names is for the levels to
+     * say ({@link #seen}), and it reads no field of them but the name and a group's members. The server's own route reads every row, and the engine applies such a rule to one kind
+     * beside the whole of the others: the figures would be nobody's, under names the rule hides. Every answer to a person asks here ({@link #view}, {@link ExposureEnginePath#call}).
+     */
     void requireOpen(Principal p) {
-        if (p != null && !entitlements.mayOpen(p, props.kinds().paths())) {
+        if (p == null) {
+            return;                                                     // the server itself
+        }
+        requireNoRowRule(p);                                            // first: its words say what to do instead
+        if (!entitlements.mayOpen(p, props.kinds().paths())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see exposure (the kind " + props.kinds().paths() + ")");
         }
     }
+
+    /** As {@link #requireOpen}, for what is kept beside the dates (captures, the retention): a kind switched off or a pack removed is said in the server's words. */
+    void requireKept(Principal p) {
+        requireNoRowRule(p);
+        entitlements.requireOpen(p, props.kinds().paths());
+    }
+
+    private void requireNoRowRule(Principal p) {
+        for (String kind : props.kinds().inputs()) {
+            if (ruled(p, kind)) {
+                throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees only some records of the kind " + kind + " (a row rule): exposure is computed "
+                        + "from all of them, so it is not shown to you. An administrator limits exposure with drishti.ccr.exposure.access instead");
+            }
+        }
+    }
+
+    /** True when a row rule limits the person on the kind; a rule that cannot be read limits them too. */
+    private boolean ruled(Principal p, String kind) {
+        try {
+            return entitlements.rowRule(p, kind).isPresent();
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
+    /** The kinds of single trades: a row rule on one of them says which trades a person sees, and no exposure answer asks it trade by trade. */
+    private static final List<String> TRADE_RECORDS = List.of("trade", "position");
+    /** The key of {@link #levels} that stands for every netting set; no id of the data. */
+    private static final String EVERY_SET = "<every netting set>";
 
     /** The viewer's view of the date (refused when the caller may not open the paths); the server itself ({@code p} null) sees all. */
     View view(Principal p, ExposureDate d) {
         if (p == null) {
             return views.get(d.date() + "@" + d.version() + "|server", s -> build(Map.of(), d, s));
         }
-        if (!entitlements.mayOpen(p, props.kinds().paths())) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see exposure (the kind " + props.kinds().paths() + ")");
-        }
+        requireOpen(p);
         Map<String, String> levels = levels(p);
         String sig = d.date() + "@" + d.version() + "|" + new java.util.TreeMap<>(levels);
         return views.get(sig, s -> build(levels, d, s));
     }
 
-    /** The levels the caller's roles give (a later role widens); empty: no restriction. */
+    /**
+     * The levels the caller's roles give (a later role widens); empty: no restriction. A person with a row rule on single trades sees figures only:
+     * what their roles show at {@code trades}, or everything when the roles give no level, is at {@code aggregate}.
+     */
     Map<String, String> levels(Principal p) {
         Map<String, String> out = new LinkedHashMap<>();
         for (String role : p.roles() == null ? List.<String>of() : p.roles()) {
@@ -139,6 +178,12 @@ final class ExposureAccess {
                     out.put(key, l);
                 }
             });
+        }
+        if (TRADE_RECORDS.stream().anyMatch(kind -> ruled(p, kind))) {
+            if (out.isEmpty()) {
+                out.put(EVERY_SET, "aggregate");
+            }
+            out.replaceAll((key, l) -> rank(l) == TRADES ? "aggregate" : l);
         }
         return out;
     }
@@ -157,11 +202,11 @@ final class ExposureAccess {
     boolean stillSees(Principal p, Map<?, ?> before) {
         Map<String, String> now = levels(p);
         return before.entrySet().stream().allMatch(e -> rank(String.valueOf(e.getValue())) == NONE
-                || rank(now.getOrDefault(String.valueOf(e.getKey()), "none")) >= rank(String.valueOf(e.getValue())));
+                || Math.max(rank(now.getOrDefault(String.valueOf(e.getKey()), "none")), rank(now.getOrDefault(EVERY_SET, "none"))) >= rank(String.valueOf(e.getValue())));
     }
 
     /** The line that stands for the lines a limited viewer is not shown; the same whether there are any. */
-    static final String MORE = "further lines are not shown: your role sees only some counterparties";
+    static final String MORE = "further lines are not shown: your role does not see every line";
 
     /**
      * The date as the viewer sees it: the netting sets, counterparties' names and limits and the groups' members they may see at any level,
@@ -240,11 +285,11 @@ final class ExposureAccess {
     }
 
     /** The refusals whose words name nothing of the date's rows: what it does not hold, what the viewer may not do, what they asked wrongly. */
-    private static final java.util.Set<ErrorCode> NAMELESS = java.util.EnumSet.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST,
+    private static final java.util.Set<ErrorCode> NAMELESS = java.util.Set.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST,
             ErrorCode.EXPOSURE_BAD_PARAMETER);
 
     /**
-     * A refusal of a date as the viewer is told it: its reason may name a row, a trade or a file, which only who sees every counterparty is told.
+     * A refusal of a date as the viewer is told it: its reason may name a row, a trade or a file, which only who sees everything is told.
      * A viewer with levels gets the code and that the date cannot be used; the refusals known to name nothing stay as they are.
      */
     DrishtiException told(Principal p, LocalDate date, DrishtiException e) {
@@ -253,9 +298,9 @@ final class ExposureAccess {
             return e;
         }
         if (e.errorCode() == ErrorCode.EXPOSURE_INCONSISTENT_RUN) {
-            return ExposureLoader.inconsistent(date, "a row of the date cannot be used; who sees every counterparty is told which");
+            return ExposureLoader.inconsistent(date, "a row of the date cannot be used; who sees everything is told which");
         }
-        String words = "the exposure data of " + date + " cannot be used now; who sees every counterparty is told why";
+        String words = "the exposure data of " + date + " cannot be used now; who sees everything is told why";
         return e instanceof com.ash.drishtiplatform.framework.server.caches.RefusedForNow r
                 ? new com.ash.drishtiplatform.framework.server.caches.RefusedForNow(e.errorCode(), words, r.retryAfterSeconds()) : new DrishtiException(e.errorCode(), words);
     }
@@ -270,7 +315,7 @@ final class ExposureAccess {
 
     private static int levelOf(Map<String, String> levels, Map<String, String> groupOf, String set, String counterparty, String legalEntity) {
         int l = NONE;
-        for (String key : new String[] {set, counterparty, groupOf.get(counterparty), legalEntity}) {
+        for (String key : new String[] {set, counterparty, groupOf.get(counterparty), legalEntity, EVERY_SET}) {
             if (key != null && levels.containsKey(key)) {
                 l = Math.max(l, rank(levels.get(key)));
             }
@@ -366,6 +411,6 @@ final class ExposureAccess {
 
     /** True when the caller sees everything at trades level (the official records are theirs to read). */
     boolean seesAll(Principal p) {
-        return p == null || levels(p).isEmpty() && entitlements.mayOpen(p, props.kinds().paths());
+        return p == null || levels(p).isEmpty() && entitlements.mayOpen(p, props.kinds().paths()) && props.kinds().inputs().stream().noneMatch(k -> ruled(p, k));
     }
 }
