@@ -49,7 +49,7 @@ final class VarEngineShape {
     /** What the shaper needs of one headline besides the engine's figures. */
     record Facts(Principal who, String scope, ScopeResolver.Resolution res, EngineScopeBook book, LocalDate date, String currency, VarLens lens,
             Integer k, Integer esCount, Integer scenarios, double var, double limit, List<String> scenarioDates, Map<String, Object> backtest,
-            long computeMs, int hidden) {}
+            long computeMs, int hidden, Integer failed) {}
 
     /**
      * The stress set of a date as the in-tree lens note names it ({@code stressSet}): its id, first and last scenario day, how many, what it
@@ -286,6 +286,9 @@ final class VarEngineShape {
     private Map<String, Object> provenance(Facts f, String kind) {
         VarDate d = dateFor(f);
         Map<String, Object> m = d == null ? bare(f) : held(f, kind, d);
+        if (f.failed() != null) {                                       // the figures are the engine's: so is the count of what it left out
+            m.put("failed", f.failed());
+        }
         m.put("engine", "market-risk engine (" + com.ash.drishtiplatform.framework.common.Branding.current().feature("Risk") + ")");
         m.put("tier", "market-risk engine's index of the date");
         m.put("computedAt", Instant.now().toString());
@@ -404,7 +407,7 @@ final class VarEngineShape {
         m.put("resolved", res.notes());
         m.put("trades", res.set().size());
         m.put("positions", positions[0]);
-        m.put("failed", null);                                          // not read on the engine path
+        m.put("failed", f.failed());                                    // the engine's count of the date (null: it does not say)
         m.put("hidden", f.hidden());                                    // the engine's count of the rows the viewer may not see
         m.put("unknown", res.unknown());
         m.put("notices", null);

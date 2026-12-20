@@ -312,8 +312,15 @@ final class VarReports {
         run.put("footnotes", List.of("n/m: not meaningful (high and low fall on different days per row, so no diversification is computed for them).",
                 "Period statistics over " + ts.get("records") + " official records (" + p.from() + " to " + p.to() + ")"
                         + (((List<?>) ts.getOrDefault("missing", List.of())).isEmpty() ? "; none missing." : "; missing: " + ts.get("missing") + "."),
-                "Movement: the period end against the prior period's; over 10% needs a note."));
+                "Movement: the period end against the prior period's; over 10% needs a note.", leftOut(p)));
         return run;
+    }
+
+    /** The trades the period's last official record left out because their pricer failed, as the record counts them. */
+    private String leftOut(VarPeriodStats.Period p) {
+        LocalDate last = store.dates().floor(p.to());
+        Object n = last == null || last.isBefore(p.from()) ? null : store.index(last).map(x -> x.get("failed")).orElse(null);
+        return "Trades left out because their pricer failed: " + (n == null ? "not read." : n + " on " + last + ", the last record of the period.");
     }
 
     private Map<String, Object> cell(String c, VarReportDefinition.Row r, Map<String, Object> s, Map<String, Object> ps, VarReportDefinition d,

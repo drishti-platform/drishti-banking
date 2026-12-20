@@ -69,11 +69,15 @@ class ExposureOfficialEngineTest {
     static void lake(DynamicPropertyRegistry r) throws Exception {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "exposure-official-engine-" + System.nanoTime())).toAbsolutePath();
         write(1);
+        ExposureLakeFixture.write(lake, FAILED_DAY, 1, null, true, true);
         r.add("test-connectors.ccr-lake.root", lake::toString);
         r.add("drishti.ccr.exposure.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("ccr");
         r.add("drishti.engine-lib.path", engines::toString);
     }
+
+    /** A date with a trade F whose simulator failed at one grid point. */
+    private static final LocalDate FAILED_DAY = DAY.minusDays(7);
 
     private static void write(double factor) throws Exception {
         ExposureLakeFixture.write(lake, DAY, factor, null, true);
@@ -84,6 +88,9 @@ class ExposureOfficialEngineTest {
     @Autowired SourceRouter router;
     @Autowired SourceRegistry registry;
     @Autowired Engines engines;
+    @Autowired ExposureEnginePath path;
+
+    private static final com.ash.drishtiplatform.api.kernel.security.Principal SERVER = new com.ash.drishtiplatform.api.kernel.security.Principal("system:test", List.of("*"));
     @Autowired org.springframework.core.env.Environment env;
 
     private String lakeVersion(String kind) {
@@ -92,11 +99,15 @@ class ExposureOfficialEngineTest {
 
     /** The record as soon as the engine has opened what the lake holds (it prepares in the background), or the last reason why not. */
     private Map<?, ?> record() throws Exception {
+        return record(DAY);
+    }
+
+    private Map<?, ?> record(LocalDate day) throws Exception {
         long end = System.nanoTime() + 90_000_000_000L;
         while (true) {
-            Map<String, Object> out = official.capture(DAY);
+            Map<String, Object> out = official.capture(day);
             if (!"skipped".equals(out.get("status"))) {
-                return service.official().index(DAY).orElseThrow();
+                return service.official().index(day).orElseThrow();
             }
             assertThat(System.nanoTime()).as("the record is made: " + out.get("reason")).isLessThan(end);
             Thread.sleep(250);
@@ -126,6 +137,20 @@ class ExposureOfficialEngineTest {
         Map<?, ?> second = record();
         assertThat(((Number) second.get("resultVersion")).longValue()).isGreaterThan(((Number) first.get("resultVersion")).longValue());
         assertThat(((Map<?, ?>) second.get("inputs")).get("exposure-path")).as("the load the engine's figures are of").isEqualTo(lakeVersion("exposure-path"));
+    }
+
+    /** The count of the trades left out goes with the figure: the engine's for the run, the whole trade out at every grid point, 0 said as 0. */
+    @Test
+    void theFailedTradesAreCountedBesideTheFigure() throws Exception {
+        assertThat(record().get("failed")).asString().isEqualTo("0");
+        Map<String, Object> clean = path.scope(SERVER, "BANK", DAY, new ExposureEnginePath.Measures(null, null));
+        assertThat(((Map<?, ?>) clean.get("provenance")).get("failedTrades")).isEqualTo(0);
+        assertThat(record(FAILED_DAY).get("failed")).as("the engine's count in the record").asString().isEqualTo("1");
+        Map<String, Object> a = path.scope(SERVER, "BANK", FAILED_DAY, new ExposureEnginePath.Measures(null, null));
+        Map<?, ?> prov = (Map<?, ?>) a.get("provenance");
+        assertThat(prov.get("failedTrades")).isEqualTo(1);
+        assertThat(((Map<?, ?>) prov.get("intake")).get("failed")).isEqualTo(1);
+        assertThat(a.get("eepe")).as("F is in no figure: NS-X 1.4m and, of NS-Y, trade C alone 0.45m").isEqualTo(1_850_000L);
     }
 
     /** What Banking ships sets none of the old hot-file settings: a node with its defaults starts without a warning about one. */

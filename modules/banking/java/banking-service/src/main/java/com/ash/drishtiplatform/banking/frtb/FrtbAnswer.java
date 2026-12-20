@@ -112,6 +112,13 @@ final class FrtbAnswer {
         stack.add(step("Total", r.total()));
         m.put("stack", stack);
         m.put("refused", s.model.refusals.size());
+        FrtbService.LeftOut l = run.leftOut();
+        Map<String, Object> left = new LinkedHashMap<>();               // rows of the scope in no figure; null: not read, never 0
+        left.put("sensitivitiesNoFx", l.sensitivitiesNoFx());
+        left.put("defaultRiskNoFx", l.defaultRiskNoFx());
+        left.put("residualRiskNoFx", l.residualRiskNoFx());
+        left.put("positionsNoNotional", l.positionsNoNotional());
+        m.put("leftOut", left);
         m.put("provenance", run.provenance());
         return m;
     }

@@ -1178,7 +1178,8 @@ The shared columns are `HIERARCHY` (`NSET`, `CPTY` or `GROUP` on the restricted 
 | `PEAK_PFE_DATE` | DATE | |
 | `PFE_95_1Y`, `PFE_95_5Y`, `EE_1Y`, `EE_5Y` | DOUBLE | the profile at standard tenors, for warehouse queries without arrays |
 | `PROFILE` | STRING | the profile (`TENOR`, `DATE`, `EE`, `ENE`, `EEE`, `PFE_95`, `PFE_99`) as JSON text: the shared table has no vector columns |
-| `NETTING_SETS`, `FAILED_TRADES` | BIGINT | |
+| `NETTING_SETS` | BIGINT | |
+| `FAILED_TRADES` | BIGINT | the run's trades left out because their simulator failed (whole run, not the node); empty: not read |
 
 Node rows: EE, ENE and EPE are sums over the node's netting sets; PFE and EEPE of a node sum the paths of its netting sets (a batch step of
 the official capture, §26.2), so a node's PFE is the PFE of everything it faces, not a sum of PFEs. No paths are published.

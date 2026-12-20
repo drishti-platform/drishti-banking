@@ -299,6 +299,15 @@ Every FRTB endpoint takes the switches (`curvatureSource`, `girrCurvatureShock`,
 `override=path=value` (repeatable), `ccy` and `asOf`. Every answer carries its provenance: the date, the knowledge time, the batches, the
 dictionary's version, the parameter files' regimes, versions and SHA-256, the choices, the overrides, what was refused and why.
 
+The FRTB-SA answer also counts what is in no figure, in `leftOut`; `null` means the input was not read for this answer, never 0:
+
+| Field | Counts |
+|---|---|
+| `sensitivitiesNoFx` | sensitivities of the scope whose currency has no FX rate on the date |
+| `defaultRiskNoFx` | default-risk rows of the scope whose currency has no FX rate |
+| `residualRiskNoFx` | residual-risk rows of the scope whose currency has no FX rate |
+| `positionsNoNotional` | positions of a residual-risk type without a notional, when the add-on is derived from the positions |
+
 **Settings** (`drishti.frtb.*` in the engine's own file `config/engines/frtb-sa.yaml`, all in CONFIGURATION.md): the switch `drishti.engines.frtb-sa.enabled` (the old name `drishti.frtb.enabled` is retired and stops the start, naming the new key; off: `404 DRS-1020`; it needs VaR and the sensitivities on the same server, OPERATIONS_GUIDE.md section 21), `parameters-dir` (blank:
 the files Drishti Risk carries), `sensitivity-kind`, `factor-kind` (`drishti.frtb.*` in `config/engines/sensitivities.yaml`), `default-risk-kind`, `residual-risk-kind`, `rrao-from-positions`,
 `max-factors` (2,000), `recipes-dir` (under the data folder), `cache-minutes`, `playground-template`.

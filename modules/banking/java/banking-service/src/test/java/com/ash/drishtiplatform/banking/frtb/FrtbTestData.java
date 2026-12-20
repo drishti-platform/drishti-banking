@@ -78,9 +78,20 @@ final class FrtbTestData {
 
     /** The same with the site's own parameter folder (null: the files Drishti Risk carries). */
     static FrtbService service(FrtbService.Scopes scopes, String parametersDir) {
+        return service(scopes, parametersDir, Map.of());
+    }
+
+    /** The same with these rows beside the demo's, by kind (a kind the demo lacks is then delivered). */
+    static FrtbService service(FrtbService.Scopes scopes, String parametersDir, Map<String, List<DataNode>> more) {
         FrtbProperties props = new FrtbProperties(null, parametersDir, null, null, null, null, null, null,
                 Path.of(System.getProperty("java.io.tmpdir"), "frtb-recipes-test-" + ProcessHandle.current().pid()).toString(), null, null);
         FrtbData data = new FrtbData((kind, asOf, sink) -> {
+            List<DataNode> beside = more.getOrDefault(kind, List.of());
+            if (!beside.isEmpty() && !kind.equals("position-sensitivity")) {
+                beside.forEach(sink);
+                return true;
+            }
+            beside.forEach(sink);
             if (!kind.equals("position-sensitivity") && !kind.equals("risk-factor")) {
                 return false;
             }

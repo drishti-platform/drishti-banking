@@ -20,6 +20,7 @@ import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.framework.common.Branding;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import com.ash.drishtiplatform.banking.EngineNotes;
 import com.ash.drishtiplatform.api.kernel.services.EngineTable;
 import com.ash.drishtiplatform.api.kernel.services.Engines;
 import com.ash.drishtiplatform.api.kernel.services.Kernel;
@@ -360,6 +361,7 @@ public class ExposureEnginePath {
             rows.sort((x, y) -> Long.compare((Long) y.get("pfeContribution"), (Long) x.get("pfeContribution")));
             out.put("byNettingSet", rows);
         }
+        prov.put("failedTrades", EngineNotes.failedTrades(a));         // of the run (null: the engine does not say)
         out.put("provenance", prov);
     }
 
@@ -1233,7 +1235,13 @@ public class ExposureEnginePath {
         }
         ees.forEach((t, ee) -> byTrade.put(t, Map.of("nettingSet", setOf.get(t), "ee", ee)));
         trades.put("trades", byTrade);
+        Integer failed = EngineNotes.failedTrades(a);
         return new ExposureOfficial.Figures() {
+            @Override
+            public Integer failed() {
+                return failed;
+            }
+
             @Override
             public Map<String, Object> of(String scope) {
                 Map<String, Object> r = byScope.get(scope);
@@ -1966,14 +1974,11 @@ public class ExposureEnginePath {
         try {
             return com.ash.drishtiplatform.banking.official.EngineVersions.saw(e.ask(p, ENGINE, outputs, asked, Map.of("date", date.toString()), levelRows(p, date)));
         } catch (Kernel.Refused r) {
-            if (r.status() != 403 && (params.containsKey("run") || params.containsKey("strict"))) {      // a run the date lacks, a run not consistent: in-tree's words
-                String why = String.valueOf(r.getMessage());
-                if (r.code().equals("RSK-3105")) {
-                    throw ExposureLoader.inconsistent(date, why);
-                }
-                if (r.code().equals("RSK-3104")) {
-                    throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, why);
-                }
+            if (r.status() != 403 && r.code().equals("RSK-3105")) {     // a run not consistent or a row the engine cannot use: in-tree's words, the engine's reason (the row, the trade)
+                throw ExposureLoader.inconsistent(date, String.valueOf(r.getMessage()));
+            }
+            if (r.status() != 403 && r.code().equals("RSK-3104") && (params.containsKey("run") || params.containsKey("strict"))) {      // a run the date lacks
+                throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, String.valueOf(r.getMessage()));
             }
             if (r.code().equals("RSK-3101") && params.get("scope") instanceof String scope && !outputs.equals(RESOLUTION)) {
                 Map<String, Object> prm = new LinkedHashMap<>();             // a scope the date does not hold: in-tree's 404 words, never a refusal

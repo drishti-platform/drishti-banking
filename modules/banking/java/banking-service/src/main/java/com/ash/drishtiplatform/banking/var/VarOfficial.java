@@ -396,6 +396,8 @@ final class VarOfficial implements AutoCloseable {
                 index.put("stressNote", stressNote);
             }
         }
+        Object left = made.values().stream().findFirst().map(c -> c.capture().get("provenance")).orElse(null);
+        index.put("failed", left instanceof Map<?, ?> pv ? pv.get("failed") : null);   // the date's trades without a vector, in no figure; null: not read
         index.put("positionRules", d.intake().rules());
         index.put("membership", membership);
         index.put("nodes", nodes);

@@ -66,7 +66,32 @@ public final class FrtbService {
 
     /** One run and what it was made of. */
     public record Run(FrtbSa.Result result, String scope, String canonical, LocalDate date, Instant knownAt, String reporting,
-            Map<String, Object> provenance, String inputsDigest, List<FrtbData.Record> records) {}
+            Map<String, Object> provenance, String inputsDigest, List<FrtbData.Record> records, LeftOut leftOut) {}
+
+    /**
+     * The rows of the scope that are in no figure, by why: sensitivities, default-risk rows and residual-risk rows whose currency has no FX
+     * rate on the date, and positions of a residual-risk type without a notional. Null: the input is not read for this answer (no such rows
+     * were delivered, or the notionals are not used), never 0.
+     */
+    public record LeftOut(Integer sensitivitiesNoFx, Integer defaultRiskNoFx, Integer residualRiskNoFx, Integer positionsNoNotional) {
+
+        static final LeftOut NOT_READ = new LeftOut(null, null, null, null);
+    }
+
+    private static final String NO_FX_DRC = "DRS-5324 no FX rate for a default-risk row's currency";
+    private static final String NO_FX_RRAO = "DRS-5324 no FX rate for a residual-risk row's currency";
+    private static final String NO_NOTIONAL = "a position of a residual-risk type without a notional";
+    private static final String NO_FX = "DRS-5324 no FX rate for ";
+
+    /** The counts of {@link #input}'s refusals; {@code in} says which inputs it read. */
+    private static LeftOut leftOut(Map<String, Integer> refused, FrtbData.Day day, FrtbInput in) {
+        int drc = refused.getOrDefault(NO_FX_DRC, 0);
+        int rrao = refused.getOrDefault(NO_FX_RRAO, 0);
+        int all = refused.entrySet().stream().filter(e -> e.getKey().startsWith(NO_FX)).mapToInt(Map.Entry::getValue).sum();
+        boolean rows = day.residualRisk() != null;
+        return new LeftOut(all - drc - rrao, in.drc() == null ? null : Integer.valueOf(drc), rows ? Integer.valueOf(rrao) : null,
+                rows || in.rrao() == null ? null : refused.getOrDefault(NO_NOTIONAL, 0));
+    }
 
     private final FrtbData data;
     private final Scopes scopes;
@@ -298,7 +323,7 @@ public final class FrtbService {
             FrtbSa.Result r = FrtbSa.run(in, prm, choices);
             Map<String, Object> prov = provenance(null, List.of(), prm, choices, in, r);
             prov.put("Inputs", "the design's hand-built cases 1 to 5 (modules/banking/guides/FRTB_SA_GUIDE.md section 13.1), no data read");
-            return new Run(r, EXAMPLE, EXAMPLE, null, null, "USD", prov, digest(in), List.of());
+            return new Run(r, EXAMPLE, EXAMPLE, null, null, "USD", prov, digest(in), List.of(), LeftOut.NOT_READ);
         }
         AsOf asOf = new AsOf(date, knownAt);
         String key = date + "|" + knownAt + "|" + scope + "|" + reporting + "|" + choices.key() + "|" + (p == null ? "" : p.user() + p.roles()) + "|"
@@ -315,7 +340,7 @@ public final class FrtbService {
         if (!convRefusals.isEmpty()) {
             prov.put("Refused when converted", convRefusals);
         }
-        Run run = new Run(r, scope.strip(), s.canonical(), s.day().date(), knownAt, reporting, prov, digest(in), s.records());
+        Run run = new Run(r, scope.strip(), s.canonical(), s.day().date(), knownAt, reporting, prov, digest(in), s.records(), leftOut(convRefusals, s.day(), in));
         cache.put(key, run);
         return run;
     }
@@ -343,7 +368,7 @@ public final class FrtbService {
                 String ccy = e.currency() == null ? reporting : e.currency().toUpperCase(Locale.ROOT);
                 Double per = day.usdPer().get(ccy);
                 if (per == null) {
-                    refused.merge("DRS-5324 no FX rate for " + ccy + " on the date", 1, Integer::sum);
+                    refused.merge(NO_FX + ccy + " on the date", 1, Integer::sum);
                     continue;
                 }
                 FactorDictionary.Factor f = day.dictionary().resolve(e.factor());
@@ -364,7 +389,7 @@ public final class FrtbService {
                 }
                 Double per = day.usdPer().get(text(n, "CURRENCY") == null ? "USD" : text(n, "CURRENCY").toUpperCase(Locale.ROOT));
                 if (per == null) {
-                    refused.merge("DRS-5324 no FX rate for a default-risk row's currency", 1, Integer::sum);
+                    refused.merge(NO_FX_DRC, 1, Integer::sum);
                     continue;
                 }
                 double fx = per / rep;
@@ -384,7 +409,9 @@ public final class FrtbService {
                 String trade = text(n, "TRADE_ID");
                 Integer idx = trade == null ? null : byTrade.get(trade);
                 Double per = day.usdPer().get(text(n, "CURRENCY") == null ? "USD" : text(n, "CURRENCY").toUpperCase(Locale.ROOT));
-                if (idx != null && per != null) {
+                if (idx != null && per == null) {
+                    refused.merge(NO_FX_RRAO, 1, Integer::sum);
+                } else if (idx != null) {
                     rrao.add(new FrtbInput.RraoItem(trade, idx, positions.get(idx).productType(), text(n, "RRAO_CLASS"), num(n, "GROSS_NOTIONAL") * per / rep,
                             text(n, "BACK_TO_BACK_OF") != null, "true".equalsIgnoreCase(text(n, "LISTED_OR_CLEARABLE"))));
                 }
@@ -395,7 +422,9 @@ public final class FrtbService {
                 FrtbInput.Position pos = positions.get(i);
                 String type = pos.productType() == null ? "" : pos.productType().toUpperCase(Locale.ROOT);
                 Double notional = s.members().notionals().get(pos.id());
-                if (prm.rraoTypes.containsKey(type) && notional != null) {
+                if (prm.rraoTypes.containsKey(type) && (notional == null || notional.isNaN())) {
+                    refused.merge(NO_NOTIONAL, 1, Integer::sum);
+                } else if (prm.rraoTypes.containsKey(type)) {
                     rrao.add(new FrtbInput.RraoItem(pos.id(), i, type, null, Math.abs(notional) / rep, false, false));
                 }
             }

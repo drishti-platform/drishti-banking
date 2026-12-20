@@ -72,6 +72,11 @@ final class ExposureLakeFixture {
 
     /** The same; {@code whole}: without the vector that is a value short. */
     static Path write(Path root, LocalDate day, double factor, Double copyOfA, boolean whole) throws Exception {
+        return write(root, day, factor, copyOfA, whole, false);
+    }
+
+    /** The same; {@code failed}: and a trade {@code F} in NS-Y whose simulator failed at its second grid point (no vector there, STATUS failed). */
+    static Path write(Path root, LocalDate day, double factor, Double copyOfA, boolean whole, boolean failed) throws Exception {
         Path work = Files.createDirectories(root.resolve("_work"));
         String run = "XR-" + day + "-01";
         String batch = "XB-" + day + "-01";
@@ -107,6 +112,13 @@ final class ExposureLakeFixture {
             rows.add(path(day, run, batch, "A", "NS-X", "CP-1", "LE-A", "DESK-A", "BOOK-A", k, scale(primary ? A[i] : L[i], factor * M)));
             rows.add(path(day, run, batch, "B", "NS-X", "CP-1", "LE-A", "DESK-B", "BOOK-B", k, scale(primary ? B[i] : new double[P], factor * M)));
             rows.add(path(day, run, batch, "C", "NS-Y", "CP-1", "LE-A", "DESK-A", "BOOK-A", k, scale(primary ? C[i] : new double[P], factor * M)));
+            if (failed) {
+                Map<String, Object> f = path(day, run, batch, "F", "NS-Y", "CP-1", "LE-A", "DESK-A", "BOOK-A", k, k == 1 ? null : scale(A[i], factor * M));
+                if (k == 1) {
+                    f.put("STATUS", "failed");
+                }
+                rows.add(f);
+            }
             if (copyOfA != null) {
                 rows.add(path(day, run, batch, "N", "NS-X", "CP-1", "LE-A", "DESK-A", "BOOK-A", k, scale(primary ? A[i] : L[i], copyOfA * factor * M)));
             }

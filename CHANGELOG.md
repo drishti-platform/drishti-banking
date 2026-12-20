@@ -7,6 +7,15 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how
+  many trades of the date failed in their pricer and are in no figure: `provenance.failed` (VaR), `provenance.failedTrades` and `provenance.intake.failed`
+  (exposure). `null` means not read, never 0. The FRTB-SA answer has `leftOut`: the scope's sensitivities, default-risk rows and residual-risk rows without an FX rate, and
+  the positions of a residual-risk type without a notional (`sensitivitiesNoFx`, `defaultRiskNoFx`, `residualRiskNoFx`, `positionsNoNotional`); the last two were
+  dropped without a word.
+- **The official records carry the count.** `FAILED_TRADES` of the exposure record is the engine's when the figures are, and empty when it was not read; the index of
+  both records has `failed`, and the VaR table report names it in its footnotes.
+- **One bad row stops the date (Drishti Risk).** The engines refuse a date with a vector row they cannot use: `DRS-5203` for VaR and, now on every exposure route,
+  the inconsistent-run refusal, both with the engine's words: the row, the trade, what it has and what is needed. Exposure said "engine blocked" before.
 - **FRTB-SA's parameter files have one home: Drishti Risk.** The engine reads the `frtb-sa-sbm.yaml` and `frtb-sa-drc-rrao.yaml` that `risk-quant`
   carries; the market-risk pack's copies (the same values) are gone. `drishti.module.banking.frtb.parameters-dir` (`DRISHTI_FRTB_PARAMETERS`)
   is blank as shipped and names a site's own folder with both files; a folder without them is `DRS-5329`, never another copy. Figures do not

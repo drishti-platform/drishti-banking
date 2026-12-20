@@ -152,4 +152,45 @@ class FrtbServiceTest {
         assertThat(ex.result().drc().total()).isCloseTo(126_177.32, offset(0.005));
         assertThat(ex.result().rrao().total()).isCloseTo(150_000, offset(0.005));
     }
+
+    private static com.ash.drishtiplatform.api.DataNode node(Map<String, Object> m) {
+        return com.ash.drishtiplatform.api.DataNode.of(m);
+    }
+
+    @Test
+    void theRowsInNoFigureAreCountedBesideItAndAnInputNotReadIsNeverZero() {
+        // the demo: every sensitivity in a currency with a rate, no default-risk or residual-risk rows, no VaR book for the notionals
+        FrtbService.Run demo = FrtbTestData.service(null).run(null, "BOOK:BOOK-COMM-1", COB, null, "USD", FrtbChoices.defaults());
+        assertThat(demo.leftOut()).isEqualTo(new FrtbService.LeftOut(0, null, null, null));
+        Map<String, Object> sens = Map.of("SENSITIVITY_ID", "SENS-X", "GRAIN", "TRADE", "POSITION_ID", "POS-X", "TRADE_ID", "X", "BUSINESS_DATE", COB.toString(),
+                "BATCH_ID", "B-SENS-2026-09-30-01", "STATUS", "ok", "TT_BOOK", "BOOK-COMM-1", "SENSITIVITIES",
+                List.of(Map.of("RISK_FACTOR", "FX/SPOT/EUR", "MEASURE", "DELTA", "VALUE", 5.0, "CURRENCY", "ZZZ")));
+        Map<String, List<com.ash.drishtiplatform.api.DataNode>> more = Map.of("position-sensitivity", List.of(node(sens)),
+                "default-risk", List.of(node(Map.of("DEFAULT_RISK_ID", "D1", "TRADE_ID", "1000003", "CURRENCY", "ZZZ", "OBLIGOR", "O", "NOTIONAL", 1.0))),
+                "residual-risk", List.of(node(Map.of("TRADE_ID", "1000003", "CURRENCY", "ZZZ", "RRAO_CLASS", "OTHER", "GROSS_NOTIONAL", 1000.0)),
+                        node(Map.of("TRADE_ID", "X", "CURRENCY", "YYY", "RRAO_CLASS", "OTHER", "GROSS_NOTIONAL", 1000.0)),
+                        node(Map.of("TRADE_ID", "NOT-IN-SCOPE", "CURRENCY", "ZZZ", "RRAO_CLASS", "OTHER", "GROSS_NOTIONAL", 1000.0))));
+        FrtbService.Run run = FrtbTestData.service(null, null, more).run(null, "BOOK:BOOK-COMM-1", COB, null, "USD", FrtbChoices.defaults());
+        assertThat(run.leftOut()).isEqualTo(new FrtbService.LeftOut(1, 1, 2, null));
+        assertThat(run.provenance().get("Refused when converted")).asString().contains("DRS-5324 no FX rate for a residual-risk row's currency=2", "ZZZ");
+        Map<String, Object> a = FrtbAnswer.sa(run);
+        assertThat(a.get("leftOut")).asString().isEqualTo("{sensitivitiesNoFx=1, defaultRiskNoFx=1, residualRiskNoFx=2, positionsNoNotional=null}");
+    }
+
+    @Test
+    void aResidualRiskPositionWithoutANotionalIsCounted() {
+        FrtbService plain = FrtbTestData.service(null);
+        FrtbService.Run all = plain.run(null, "BANK", COB, null, "USD", FrtbChoices.defaults());
+        Set<String> types = all.result().params().rraoTypes.keySet();
+        List<String> ids = all.result().input().positions().stream().filter(p -> p.productType() != null
+                && types.contains(p.productType().toUpperCase(java.util.Locale.ROOT))).map(p -> p.id()).toList();
+        assertThat(ids).as("the demo holds residual-risk types " + types).hasSizeGreaterThan(1);
+        Set<String> every = new java.util.LinkedHashSet<>();
+        all.records().forEach(r -> every.add(r.positionKey()));
+        FrtbService.Run one = FrtbTestData.service((p, scope, date) -> new VarService.ScopeMembers(COB, "BASKET:TEST", Set.of(), every, Map.of(ids.get(0), 1e6), 0))
+                .run(null, "BASKET:TEST", COB, null, "USD", FrtbChoices.defaults());
+        long with = ids.stream().filter(ids.get(0)::equals).count();
+        assertThat(one.leftOut().positionsNoNotional()).isEqualTo((int) (ids.size() - with));
+        assertThat(one.leftOut().residualRiskNoFx()).as("no residual-risk rows read").isNull();
+    }
 }
