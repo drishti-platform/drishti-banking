@@ -149,7 +149,7 @@ class FrtbPlaygroundWorkbookTest {
     static FrtbService.Run example(FrtbInput in, FrtbChoices c) {
         FrtbSa.Result r = FrtbSa.run(in, svc.params(c, svc.sbmBytes(), svc.drcBytes()), c);
         return new FrtbService.Run(r, "EXAMPLE", "EXAMPLE", null, null, "USD", new LinkedHashMap<>(Map.of("Inputs", "hand-built cases")),
-                FrtbService.digest(in), List.of());
+                FrtbService.digest(in), List.of(), FrtbService.LeftOut.NOT_READ);
     }
 
     /** The hand-built cases with DRC, RRAO and case 10's gamma beside case 3's revaluations. */

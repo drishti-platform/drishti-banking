@@ -132,4 +132,24 @@ class ExposureEngineDateTest {
                         x -> assertThat(x.errorCode()).isEqualTo(com.ash.drishtiplatform.api.error.ErrorCode.ENTITY_NOT_FOUND))
                 .hasMessageContaining("ZZ-NOWHERE").hasMessageContaining(NEWEST.toString());
     }
+
+    /** A row the engine cannot use (RSK-3105) is said to the user as the in-tree route says a run it does not load, with the engine's row and trade; it was "engine blocked". */
+    @Test
+    void aRowTheEngineRefusesIsTheHostsInconsistentRunWithTheTradesName() {
+        ExposureService es = mock(ExposureService.class);
+        ExposureLoader loader = mock(ExposureLoader.class);
+        when(es.loader()).thenReturn(loader);
+        when(loader.latest()).thenReturn(NEWEST);
+        Engines engines = mock(Engines.class);
+        when(engines.running("ccr")).thenReturn(true);
+        String why = "the trade T2 of the run XR-2: its vector at grid index 1 holds 1 values and the run's PATHS needs 2";
+        when(engines.ask(org.mockito.ArgumentMatchers.<Principal>any(), eq("ccr"), any(), any(), any(), any()))
+                .thenThrow(new com.ash.drishtiplatform.api.kernel.services.Kernel.Refused(409, "RSK-3105", why));
+        ExposureEnginePath path = new ExposureEnginePath(provider(engines), new org.springframework.mock.env.MockEnvironment(), provider(es),
+                provider(mock(ExposureViews.class)));
+        assertThatThrownBy(() -> path.counterparties(null, NEWEST, new ExposureEnginePath.Measures(null, null)))
+                .isInstanceOfSatisfying(com.ash.drishtiplatform.api.error.DrishtiException.class,
+                        x -> assertThat(x.errorCode()).isEqualTo(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_INCONSISTENT_RUN))
+                .hasMessageContaining("the exposure run of " + NEWEST + " is not loaded").hasMessageContaining(why);
+    }
 }

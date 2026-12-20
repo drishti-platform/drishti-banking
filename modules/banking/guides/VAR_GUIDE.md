@@ -2258,7 +2258,7 @@ The last answers:
 | `scope` | string | canonical text |
 | `resolved` | list of strings | how each term resolved (`node MGMT~DESK-RATES`, `rule matched 16 positions`, `system basket PF-X = NODE:…`, `basket a/b`, `the members of capture …`) |
 | `trades`, `positions` | integer | members counted (visible; positions as derived) |
-| `failed` | integer | the date's rows with no vector (whole date, not the scope) |
+| `failed` | integer | the date's rows with no vector (whole date, not the scope); null: not read. The official record's index has the same count |
 | `hidden` | integer | trades of the scope outside the viewer's entitlement |
 | `unknown` | list of strings | ids and terms the date or caller does not have |
 | `notices` | list of strings | what the scope names but cannot count, in words: *TRD:x is not a live trade on … (no P&L vector)*, *… is not live on …: its status is CANCELLED*, a rule that matches no position, and *no trades* for an empty scope |

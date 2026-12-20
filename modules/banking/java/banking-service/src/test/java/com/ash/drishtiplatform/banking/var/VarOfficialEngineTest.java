@@ -70,6 +70,8 @@ class VarOfficialEngineTest {
     private static final LocalDate DAY = VarLakeFixture.DAY;
     /** A date that also holds trade P2, in CAD: the date has no scenario FX of CAD, only its FX history. */
     private static final LocalDate CAD_DAY = DAY.plusDays(7);
+    /** A date that also holds trade P6, whose pricer failed. */
+    private static final LocalDate FAILED_DAY = DAY.plusDays(14);
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
@@ -77,6 +79,8 @@ class VarOfficialEngineTest {
         write(1);
         VarLakeFixture.write(lake, CAD_DAY, 1, false, VarLakeFixture.wholeTrades());
         VarPvFixture.write(lake, CAD_DAY, 1, List.of("P1", "P2"));
+        VarLakeFixture.write(lake, FAILED_DAY, 1, false, VarLakeFixture.wholeTrades());
+        VarPvFixture.write(lake, FAILED_DAY, 1, List.of("P1", "P6"));
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("market");
@@ -93,6 +97,7 @@ class VarOfficialEngineTest {
     @Autowired SourceRouter router;
     @Autowired SourceRegistry registry;
     @Autowired Engines engines;
+    @Autowired VarEnginePath path;
 
     private String lakeVersion(String kind) {
         return router.dataVersion(kind, AsOf.of(DAY)).orElseThrow();
@@ -100,11 +105,15 @@ class VarOfficialEngineTest {
 
     /** The record as soon as the engine has opened what the lake holds (it prepares in the background), or the last reason why not. */
     private Map<?, ?> record() throws Exception {
+        return record(DAY);
+    }
+
+    private Map<?, ?> record(LocalDate day) throws Exception {
         long end = System.nanoTime() + 90_000_000_000L;
         while (true) {
-            Map<String, Object> out = official.capture(DAY);
+            Map<String, Object> out = official.capture(day);
             if (!"skipped".equals(out.get("status"))) {
-                return service.official().index(DAY, VarDate.USD).orElseThrow();
+                return service.official().index(day, VarDate.USD).orElseThrow();
             }
             assertThat(System.nanoTime()).as("the record is made: " + out.get("reason")).isLessThan(end);
             Thread.sleep(250);
@@ -134,6 +143,17 @@ class VarOfficialEngineTest {
         Map<?, ?> second = record();
         assertThat(((Number) second.get("resultVersion")).longValue()).isGreaterThan(((Number) first.get("resultVersion")).longValue());
         assertThat(((Map<?, ?>) second.get("inputs")).get("pnl-vector")).as("the load the engine's figures are of").isEqualTo(lakeVersion("pnl-vector"));
+    }
+
+    /** The count of the trades left out goes with the figure and the record: the engine's, 0 said as 0. */
+    @Test
+    void theFailedTradesAreCountedBesideTheFigureAndInTheRecord() throws Exception {
+        assertThat(record().get("failed")).as("none failed on " + DAY).isEqualTo(0);
+        Map<?, ?> rec = record(FAILED_DAY);
+        assertThat(rec.get("failed")).as("P6").isEqualTo(1);
+        Map<String, Object> a = path.headline(EngineVectors.SYSTEM, "BANK", FAILED_DAY, null, (String) null);
+        Map<?, ?> prov = (Map<?, ?>) a.get("provenance");
+        assertThat(prov.get("failed")).isEqualTo(1);
     }
 
     /**

@@ -23,6 +23,7 @@ import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import com.ash.drishtiplatform.banking.EngineNotes;
 import com.ash.drishtiplatform.api.kernel.services.EngineTable;
 import com.ash.drishtiplatform.api.kernel.services.Engines;
 import java.time.LocalDate;
@@ -231,7 +232,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             shape.headline(out, new VarEngineShape.Facts(p, s, res, book, date, currency, lens, x == null ? null : ((Number) x.get("K")).intValue(),
                     x == null ? null : ((Number) x.get("ES_COUNT")).intValue(), x == null ? dates.size() : doubles(x.get("PNL")).length, f.var(),
                     official.limit(), dates, backtestOf(p, s, date, currency, null), (System.nanoTime() - t0) / 1_000_000,
-                    x == null || !(x.get("HIDDEN") instanceof Number hn) ? 0 : hn.intValue()));
+                    x == null || !(x.get("HIDDEN") instanceof Number hn) ? 0 : hn.intValue(), f.failed()));
         }
         if (warning != null) {
             out.put("warning", warning);
@@ -378,7 +379,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarEngineShape.Facts facts = new VarEngineShape.Facts(p, scope == null ? "" : scope.trim(), res, book, date, currency, lens,
                     x == null ? null : ((Number) x.get("K")).intValue(), x == null ? null : ((Number) x.get("ES_COUNT")).intValue(),
                     ((Number) r.get("SCENARIOS")).intValue(), var, limit, dates, backtestOf(p, scope == null ? "" : scope.trim(), date, currency, lens),
-                    (System.nanoTime() - t0) / 1_000_000, 0);
+                    (System.nanoTime() - t0) / 1_000_000, 0, EngineNotes.failedTrades(a));
             shape.headline(out, facts);
             out.put("lens", shape.lensThrough(lens, facts.scenarios(), lens.method() == com.ash.drishtiplatform.quant.var.VarLens.Method.SUM
                     ? facts.scenarios() : null, date));
@@ -1288,8 +1289,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     }
 
 
-    /** One scope's figures on one window: VaR, ES, the rows counted and the limit (NaN when none) in the answer's currency. */
-    record Figures(double var, double es, long members, double limit) {}
+    /** One scope's figures on one window: VaR, ES, the rows counted, the limit (NaN when none) in the answer's currency, the date's failed trades (null: not said). */
+    record Figures(double var, double es, long members, double limit, Integer failed) {}
 
     Figures nodeFigures(Principal p, String node, LocalDate date, String currency, int window) {
         EngineAnswer a = ask(p, List.of("node-var"), params(window, currency), Map.of("date", date.toString()));
@@ -1298,7 +1299,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "the engine " + ENGINE + " has no node " + node + " on " + date + missing(a));
         }
         return new Figures(((Number) row.get("VAR")).doubleValue(), ((Number) row.get("ES")).doubleValue(), ((Number) row.get("MEMBERS")).longValue(),
-                row.get("LIMIT") == null ? Double.NaN : ((Number) row.get("LIMIT")).doubleValue());
+                row.get("LIMIT") == null ? Double.NaN : ((Number) row.get("LIMIT")).doubleValue(), EngineNotes.failedTrades(a));
     }
 
     Figures rowFigures(Principal p, ScopeResolver.Resolution res, LocalDate date, String currency, int window, double limit) {
@@ -1315,7 +1316,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         }
         Map<String, Object> x = r.get(0);
         return new Figures(((Number) x.get("VAR")).doubleValue(), ((Number) x.get("ES")).doubleValue(), ((Number) x.get("MEMBERS")).longValue(),
-                limit);
+                limit, EngineNotes.failedTrades(a));
     }
 
 }

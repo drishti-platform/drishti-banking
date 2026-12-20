@@ -183,6 +183,10 @@ final class ExposureEngineShape {
         m.put("lookbackDays", run.get("LOOKBACK_DAYS"));
         Map<String, Object> intake = d.intake() == null || d.intake().isEmpty() ? ExposureIntake.notRead() : d.intake();   // engine path: not read on the host
         m.put("inputs", d.inputs(run.get("RUN_ID"), run.get("BATCH_ID")));        // the engine's run: no in-tree book on this path
+        if (engine.get("failedTrades") != null) {                       // the figures are the engine's: so is the count of what it left out
+            intake = new LinkedHashMap<>(intake);
+            intake.put("failed", engine.get("failedTrades"));
+        }
         m.put("intake", intake);
         m.put("failedTrades", intake.get("failed"));
         m.put("proxiedTrades", intake.get("proxied"));

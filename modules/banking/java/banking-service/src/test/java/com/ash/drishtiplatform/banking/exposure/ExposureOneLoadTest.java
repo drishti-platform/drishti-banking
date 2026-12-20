@@ -235,6 +235,11 @@ class ExposureOneLoadTest {
                 public Map<String, Object> trades() {
                     return Map.of();
                 }
+
+                @Override
+                public Integer failed() {
+                    return 0;
+                }
             };
         });
         official.engine(() -> engine);

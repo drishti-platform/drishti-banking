@@ -252,6 +252,9 @@ final class ExposureOfficial implements AutoCloseable {
         Map<String, Object> of(String scope);
 
         Map<String, Object> trades();
+
+        /** The run's trades left out because their simulator says they failed; null when the engine does not say. */
+        Integer failed();
     }
 
     private final ThreadLocal<Figures> figures = new ThreadLocal<>();
@@ -348,6 +351,7 @@ final class ExposureOfficial implements AutoCloseable {
         index.put("confidence", ask.q());
         index.put("collateralModel", ask.collateral());
         index.put("trades", ExposureOfficialStore.tradesKey(date, version));
+        index.put("failed", failedTrades(d));                           // the run's trades in no figure, as FAILED_TRADES of every row
         index.put("scopes", scopes);
         if (figs != null) {
             index.put("figuresFrom", "engine");                         // R2: the record's figures are the ccr engine's
@@ -475,9 +479,15 @@ final class ExposureOfficial implements AutoCloseable {
         r.put("PROFILE", ExposureLoader.json(f.get("profile")));
         r.put("NETTING_SETS", ((Number) f.get("nettingSets")).longValue());
         r.put("TRADES", ((Number) f.get("trades")).longValue());
-        r.put("FAILED_TRADES", ((Number) d.intake().getOrDefault("failed", 0)).longValue());
+        r.put("FAILED_TRADES", failedTrades(d));
         r.put("PARTIAL_SETS", ((Number) f.get("partialSets")).longValue());
         return r;
+    }
+
+    /** The run's trades left out because their simulator failed, as the figures' own source counts them (the engine, or the date's intake); null: not read, never 0. */
+    private Long failedTrades(ExposureDate d) {
+        Figures figs = figures.get();
+        return (figs == null ? d.intake().get("failed") : figs.failed()) instanceof Number n ? n.longValue() : null;
     }
 
     private static Double dbl(Object o) {

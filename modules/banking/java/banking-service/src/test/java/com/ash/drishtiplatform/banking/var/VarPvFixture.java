@@ -37,6 +37,7 @@ import java.util.Map;
  *   <li>{@code P3}: a EUR trade whose scenario 4 failed to price (a null): rejected, {@code DRS-5206}.</li>
  *   <li>{@code P4}: a CHF trade, and the date has no CHF FX at all: rejected, {@code DRS-5207}.</li>
  *   <li>{@code P5}: a EUR trade whose scenario PVs are valued on the day before: rejected, {@code DRS-5201}.</li>
+ *   <li>{@code P6} (only when asked for): a EUR trade whose pricer failed: no vector, left out and counted.</li>
  * </ul>
  *
  * GBP is supplied at 1.25 under every scenario (a reporting currency that only rescales).
@@ -79,6 +80,9 @@ final class VarPvFixture {
         rows.add(row(day, "P3", "EUR", 1000, withNull, day));
         rows.add(row(day, "P4", "CHF", 1000, plus(1000, U, 1), day));
         rows.add(row(day, "P5", "EUR", 1000, plus(1000, U, 1), day.minusDays(1)));
+        Map<String, Object> failed = row(day, "P6", "EUR", 1000, null, day);                // its pricer failed: no vector, STATUS failed
+        failed.put("STATUS", "failed");
+        rows.add(failed);
         rows.removeIf(r -> !trades.contains(r.get("TRADE_ID")));
         VarLakeFixture.table(root, work, "scenario-pv", "SCENARIO_PV_ID", rows, List.of("TRADE_ID", "LEGAL_ENTITY", "DIVISION", "DESK", "TT_BOOK",
                 "PORTFOLIO", "PRODUCT_GROUP", "PRODUCT_TYPE", "CURRENCY", "COUNTERPARTY", "DIRECTION", "QUANTITY", "BASE_PV", "VALUATION_DATE",
