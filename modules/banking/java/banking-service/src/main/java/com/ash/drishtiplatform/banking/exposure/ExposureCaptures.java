@@ -130,8 +130,8 @@ final class ExposureCaptures {
     /**
      * True when a capture's figures are of nothing its reader may not see now: a reader without levels, or one who sees all its maker saw. One made
      * by someone who saw everything is not shown to a reader with levels. One of an earlier release does not say under which levels it was
-     * made: every netting set it lists and the counterparty or netting set it is of must be in the reader's view, and one of trades, a desk, a
-     * book or a rule is not shown, as nothing in it says whose trades they are.
+     * made, and the netting sets it lists are those its maker was shown, which can be fewer than its figures cover: only one of a netting set in
+     * the reader's view is shown, or one of a counterparty whose every netting set is.
      */
     private boolean covers(Principal p, Map<String, Object> c) {
         if (!svc.access().limited(p)) {
@@ -155,11 +155,18 @@ final class ExposureCaptures {
         String named = String.valueOf(c.get("canonical"));
         return switch (String.valueOf(c.get("kind"))) {
             case "netting-set" -> d.known().containsKey(named.replaceFirst("^NSET:", "")) || d.known().containsKey(named.replaceFirst("^NSET:", "NS-"));
-            case "counterparty" -> d.known().values().stream().anyMatch(k -> named.equals("CPTY:" + k.counterparty())
-                    || ("CPTY:CP-" + named.replaceFirst("^CPTY:", "")).equals("CPTY:" + k.counterparty()));
-            case "bank", "legal-entity", "group" -> true;
+            case "counterparty" -> seesEverySet(p, c, named.replaceFirst("^CPTY:", ""));
             default -> false;
         };
+    }
+
+    /** True when every netting set the capture's date holds for the counterparty is in the reader's view, at least as figures. */
+    private boolean seesEverySet(Principal p, Map<String, Object> c, String counterparty) {
+        ExposureDate whole = svc.loader().reference(LocalDate.parse(String.valueOf(c.get("businessDate")))).date();
+        Map<String, Integer> levels = svc.access().setLevels(p, whole);
+        List<String> sets = whole.known().entrySet().stream()
+                .filter(k -> counterparty.equals(k.getValue().counterparty()) || ("CP-" + counterparty).equals(k.getValue().counterparty())).map(Map.Entry::getKey).toList();
+        return !sets.isEmpty() && sets.stream().allMatch(s -> levels.getOrDefault(s, ExposureAccess.NONE) > ExposureAccess.NONE);
     }
 
     /** A capture as its reader is shown it: the netting sets, trades, group members and intake lines they see; the figures as captured. */

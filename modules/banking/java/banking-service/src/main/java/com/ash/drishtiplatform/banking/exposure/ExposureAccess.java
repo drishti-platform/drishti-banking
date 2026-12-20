@@ -239,10 +239,25 @@ final class ExposureAccess {
         return !sets.isEmpty() && sets.stream().allMatch(s -> lv.getOrDefault(s, NONE) == TRADES);
     }
 
-    /** A refusal of a date as the viewer is told it: the reason may name a row or a trade, which only who sees every counterparty is told. */
+    /** The refusals whose words name nothing of the date's rows: what it does not hold, what the viewer may not do, what they asked wrongly. */
+    private static final java.util.Set<ErrorCode> NAMELESS = java.util.EnumSet.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST,
+            ErrorCode.EXPOSURE_BAD_PARAMETER);
+
+    /**
+     * A refusal of a date as the viewer is told it: its reason may name a row, a trade or a file, which only who sees every counterparty is told.
+     * A viewer with levels gets the code and that the date cannot be used; the refusals known to name nothing stay as they are.
+     */
     DrishtiException told(Principal p, LocalDate date, DrishtiException e) {
-        return e.errorCode() != ErrorCode.EXPOSURE_INCONSISTENT_RUN || !limited(p) ? e
-                : ExposureLoader.inconsistent(date, "a row of the date cannot be used; who sees every counterparty is told which");
+        if (p == null || NAMELESS.contains(e.errorCode()) || !limited(p) || e instanceof com.ash.drishtiplatform.framework.server.admission.BusyRefusal
+                || e instanceof com.ash.drishtiplatform.api.error.EnginePreparing || e instanceof com.ash.drishtiplatform.framework.server.engines.EngineOffException) {
+            return e;
+        }
+        if (e.errorCode() == ErrorCode.EXPOSURE_INCONSISTENT_RUN) {
+            return ExposureLoader.inconsistent(date, "a row of the date cannot be used; who sees every counterparty is told which");
+        }
+        String words = "the exposure data of " + date + " cannot be used now; who sees every counterparty is told why";
+        return e instanceof com.ash.drishtiplatform.framework.server.caches.RefusedForNow r
+                ? new com.ash.drishtiplatform.framework.server.caches.RefusedForNow(e.errorCode(), words, r.retryAfterSeconds()) : new DrishtiException(e.errorCode(), words);
     }
 
     private static int rank(String level) {

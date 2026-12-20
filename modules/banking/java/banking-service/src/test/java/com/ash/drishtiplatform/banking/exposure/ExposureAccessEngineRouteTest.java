@@ -74,6 +74,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.alfa-sums.kinds[0]=*", "drishti.security.roles.alfa-sums.raw=true", "drishti.ccr.exposure.access.alfa-sums[CP-ALFA]=aggregate",
         "drishti.security.roles.alfa-masked.kinds[0]=*", "drishti.security.roles.alfa-masked.raw=false", "drishti.ccr.exposure.access.alfa-masked[CP-ALFA]=trades",
         "drishti.security.roles.curves.kinds[0]=curve",
+        "drishti.security.roles.one-set.kinds[0]=*", "drishti.security.roles.one-set.raw=true", "drishti.ccr.exposure.access.one-set[NS-ALFA1]=trades",
         "drishti.security.roles.alfa-none.kinds[0]=*", "drishti.security.roles.alfa-none.raw=true", "drishti.ccr.exposure.access.alfa-none[CP-ALFA]=trades",
         "drishti.ccr.exposure.access.alfa-none[CP-BETA]=none",
         "drishti.security.roles.mixed.kinds[0]=*", "drishti.security.roles.mixed.raw=true", "drishti.ccr.exposure.access.mixed[CP-ALFA]=trades",
@@ -114,7 +115,7 @@ class ExposureAccessEngineRouteTest {
      * Two counterparties of one legal entity and one connected group, on one run: CP-ALFA with the sets and trades of the hand-made lake
      * ({@link ExposureLakeFixture}), CP-BETA with two sets of other amounts and a third the run does not cover; a credit limit each.
      */
-    private static void write(Path lake) throws Exception {
+    static void write(Path lake) throws Exception {
         ExposureLakeFixture.write(lake, DAY, 1, null, true);             // the run's record and its grid
         Path work = lake.resolve("_work");
         String run = "XR-" + DAY + "-01";
@@ -541,9 +542,21 @@ class ExposureAccessEngineRouteTest {
     void aCaptureOfAnEarlierReleaseIsFilteredForItsReader() throws Exception {
         engineRuns();
         SoftAssertions soft = new SoftAssertions();
-        String own = old("alfa", List.of("NS-ALFA1", "NS-ALFA2"), "only their counterparties", List.of());
-        String wide = old("alfa", List.of("NS-ALFA1", "NS-BETA1"), "only their counterparties", List.of());
-        String shared = old(EVERYONE, List.of("NS-ALFA1", "NS-ALFA2"), "every counterparty", List.of("role:alfa"));
+        String own = old("alfa", "CPTY:CP-ALFA", "counterparty", List.of("NS-ALFA1", "NS-ALFA2"), "only their counterparties", List.of());
+        String wide = old("alfa", "CPTY:CP-ALFA", "counterparty", List.of("NS-ALFA1", "NS-BETA1"), "only their counterparties", List.of());
+        String shared = old(EVERYONE, "CPTY:CP-ALFA", "counterparty", List.of("NS-ALFA1", "NS-ALFA2"), "every counterparty", List.of("role:alfa"));
+        // what it lists is what its maker was shown, not what its figures cover: of more than one counterparty it is shown to no one with levels
+        for (String scope : List.of("GROUP:GRP-1 group", "LE:LE-A legal-entity", "BANK bank", "DESK:DESK-ALFA desk")) {
+            String id = old("alfa", scope.split(" ")[0], scope.split(" ")[1], List.of("NS-ALFA1", "NS-ALFA2"), "only their counterparties", List.of());
+            soft.assertThat(as("alfa", get(EXP + "/captures/" + id), null).getStatus()).as(scope).isEqualTo(404);
+            soft.assertThat(as("alfa", get(EXP + "/captures"), null).getContentAsString()).as(scope).doesNotContain(id);
+            soft.assertThat(as(EVERYONE, get(EXP + "/captures/" + old(EVERYONE, scope.split(" ")[0], scope.split(" ")[1], List.of("NS-ALFA1"), "every counterparty", List.of())),
+                    null).getStatus()).as(scope + ", without levels").isEqualTo(200);
+        }
+        String half = old("one-set", "CPTY:CP-ALFA", "counterparty", List.of("NS-ALFA1"), "only their counterparties", List.of());
+        soft.assertThat(as("one-set", get(EXP + "/captures/" + half), null).getStatus()).as("one set of the counterparty's two in view").isEqualTo(404);
+        String theirSet = old("one-set", "NSET:NS-ALFA1", "netting-set", List.of(), "only their counterparties", List.of());
+        soft.assertThat(as("one-set", get(EXP + "/captures/" + theirSet), null).getStatus()).as("their netting set's").isEqualTo(200);
         for (String way : List.of("", "/csv", "/jsonl")) {
             MockHttpServletResponse a = as("alfa", get(EXP + "/captures/" + own + way), null);
             soft.assertThat(a.getStatus()).as(own + way).isEqualTo(200);
@@ -565,7 +578,7 @@ class ExposureAccessEngineRouteTest {
     }
 
     /** A capture as an earlier release wrote it: the whole date's intake in its provenance, no access levels. */
-    private String old(String role, List<String> sets, String view, List<String> sharedWith) {
+    private String old(String role, String canonical, String kind, List<String> sets, String view, List<String> sharedWith) {
         Map<String, Object> intake = new LinkedHashMap<>();
         intake.put("rejected", 1);
         intake.put("rejections", List.of("DRS-5203 BETA-D #3: the vector holds a null or NaN value at path 1"));
@@ -578,13 +591,13 @@ class ExposureAccessEngineRouteTest {
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("owner", role + "-user");
         c.put("sharedWith", sharedWith);
-        c.put("scope", "GROUP:GRP-1");
-        c.put("canonical", "GROUP:GRP-1");
-        c.put("kind", "group");
-        c.put("label", "GRP-1");
+        c.put("scope", canonical);
+        c.put("canonical", canonical);
+        c.put("kind", kind);
+        c.put("label", canonical);
         c.put("businessDate", DAY.toString());
         c.put("capturedAt", "2026-10-02T10:00:00Z");
-        c.put("peakPfe", sharedWith.isEmpty() ? 123456 : 654321);
+        c.put("peakPfe", role.equals(EVERYONE) ? 654321 : 123456);
         c.put("profile", List.of());
         c.put("byNettingSet", sets.stream().map(x -> Map.<String, Object>of("nettingSet", x, "label", x, "peakPfe", 100)).toList());
         c.put("members", List.of("ALFA-A", "ALFA-B", "ALFA-C"));

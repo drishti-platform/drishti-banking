@@ -531,7 +531,8 @@ a coverage rule to the usual role and field rules:
 | Field masks | the `counterparty` kind's masks (`NAME`) apply in every answer and export: a masked name shows the id |
 | Aggregate-only | a role at `aggregate` for a counterparty sees its figures inside a legal-entity or bank answer but never its row in `BY_NETTING_SET`, the drill or a trade contribution |
 | What is not seen | is answered as what the date does not hold: the same status and words for a counterparty, netting set or trade outside the levels as for an id that does not exist. Names, limits, group members, notes and the lines of the load's intake are shown only for what the viewer sees; the counts stay, and each list ends with "further lines are not shown" |
-| Captures | are filtered for who reads them now, not for who made them: one whose figures cover more than the reader sees is not found |
+| Captures | are filtered for who reads them now, not for who made them: one whose figures cover more than the reader sees is not found. A capture that does not say which levels its maker had is shown to a reader with levels only when it is of a netting set they see, or of a counterparty whose every netting set they see |
+| Refusals | when a date cannot be used, a viewer with levels is told the code and the date, not the row, trade or file that stops it; who sees every counterparty is told which |
 | Audit | `ccr-view` for every scope answer (user, scope, date, counts, hidden), `ccr-export`, `ccr-capture`, `ccr-whatif`, `ccr-official`, `ccr-reload` |
 
 In addition: captures never store trade paths;
@@ -821,7 +822,7 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 | Setting | Default | Meaning |
 |---|---|---|
 | `confidence` | `[0.95, 0.99]` | PFE confidences computed (any q may be asked per request) |
-| `limit-confidence` | `0.95` | the PFE that LIM uses by default |
+| `limit-confidence` | `0.95` | the PFE that LIM uses by default, above 0.5 and at most 0.9999 |
 | `rank-rule` | `kth` | §17 |
 | `collateral-model` | `lagged` | `lagged` (§18.3), `current` (today's collateral held constant), `none` |
 | `im-model` | `current` | initial margin held kept at today's amount on every path, `none` |
@@ -832,6 +833,10 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 | `open-heap-mb` | `0` (automatic) | the byte safety net over the open dates' heap |
 | `fiscal-year-end`, `pinned` | none, off | pinned dates, as VaR's (VAR_GUIDE section 26.8) |
 | `memory-budget-gb` | `0` (a quarter of the heap for statistics; matrices are mapped, not on the heap) | |
+
+`limit-confidence`, `rank-rule` and `collateral-model` also go to the ccr engine (`config/engines/ccr.yaml`: `pfe-confidence`, `rule`, `model`), so a figure
+and its label follow one setting. Write the words as in this table. With `exposure.route: engine` the server does not start when the engine would compute
+with another value, and the message names the setting. A site's own `ccr.yaml` leaves the three out: the shipped lines hold then.
 
 **Implementation:** besides the above, `enabled`, `tier` (`mapped`: the hot file; `heap`: float64 matrices on the heap), `max-scope-netting-sets` (20,000; more: `503 DRS-5443`), `max-parts` (5,000),
 `histogram-bins` (42), `t0-tolerance` (0.10), `kinds.*`, `access.<role>[<counterparty, group or legal entity>]`, `official.*` and

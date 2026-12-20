@@ -115,14 +115,14 @@ public class ExposureEnginePath {
         if (!es.access().limited(p)) {
             return true;
         }
-        ExposureDate d = es.loader().reference(dateOf(asked)).date();
+        ExposureDate d = read(es, p, dateOf(asked)).date();
         return es.access().seesWhole(p, d, counterparty) || es.access().seesWhole(p, d, "CP-" + counterparty);
     }
 
     /** The date's reference as the viewer sees it ({@link ExposureAccess#seen}): every name, group, limit and netting set an answer states. */
     private ExposureLoader.ExposureReference reference(Principal p, LocalDate date) {
         ExposureService es = service();
-        ExposureLoader.ExposureReference r = es.loader().reference(date);
+        ExposureLoader.ExposureReference r = read(es, p, date);
         if (p == null) {
             return r;                                                   // the server itself
         }
@@ -253,9 +253,9 @@ public class ExposureEnginePath {
             out.put("collateral", collateral(a, set));
         }
         words(p, scope, date, m, a, out);
-        runWords(date, a, out);
+        runWords(p, date, a, out);
         shape(p, date, m, a, at, out, t0);
-        trade(date, a, out);
+        trade(p, date, a, out);
         out.put("path", "engine");
         return out;
     }
@@ -265,7 +265,7 @@ public class ExposureEnginePath {
      * product, sourceSystem, notional, maturity, mtm): the trade's columns as the host reads them for a pre-deal template
      * ({@link ExposureLoader#tradeColumns}), its MtM at t0 from the reference; the explorer opens the trade "In its netting set" by it.
      */
-    private void trade(LocalDate date, EngineAnswer a, Map<String, Object> out) {
+    private void trade(Principal p, LocalDate date, EngineAnswer a, Map<String, Object> out) {
         List<Map<String, Object>> res = rows(a, "scope-resolution");
         Map<String, Object> r = res == null || res.isEmpty() ? null : res.get(0);
         String canonical = r == null ? "" : String.valueOf(r.get("CANONICAL"));
@@ -275,9 +275,9 @@ public class ExposureEnginePath {
         }
         String tid = canonical.substring(4).trim();                           // the one trade (a trade's resolution carries no ID: its canonical names it)
         ExposureService es = service();
-        ExposureLoader.ExposureReference ref = es.loader().reference(date);
+        ExposureLoader.ExposureReference ref = read(es, p, date);
         String runId = out.get("runId") != null ? String.valueOf(out.get("runId")) : ref.runId();
-        ExposureLoader.TradeColumns tc = es.loader().tradeColumns(date, runId, List.of(tid)).get(tid);
+        ExposureLoader.TradeColumns tc = read(es, p, date, () -> es.loader().tradeColumns(date, runId, List.of(tid))).get(tid);
         if (tc == null) {
             return;
         }
@@ -405,8 +405,8 @@ public class ExposureEnginePath {
      * scope's longest life in years, at most one: the span EPE and EEPE average over; left out when the reference cannot say, as when the scope
      * holds only part of a netting set or a live trade has no maturity date) and {@code mporDays} (the run's look-back days).
      */
-    private void runWords(LocalDate date, EngineAnswer a, Map<String, Object> out) {
-        ExposureLoader.ExposureReference ref = service().loader().reference(date);
+    private void runWords(Principal p, LocalDate date, EngineAnswer a, Map<String, Object> out) {
+        ExposureLoader.ExposureReference ref = read(service(), p, date);
         out.put("calibration", ref.run().get("CALIBRATION"));
         out.put("mporDays", ref.run().get("LOOKBACK_DAYS"));
         List<Map<String, Object>> summary = rows(a, "exposure-summary");
@@ -475,9 +475,9 @@ public class ExposureEnginePath {
      * A proxy (no template) and a supplied MtM are answered by the in-tree check over the engine's what-if (ExposurePreDealController).
      * Audited ({@code ccr-predeal}) as the in-tree check is; {@code near} is the module's near share of a limit.
      */
-    public Map<String, Object> preDeal(Principal p, Map<String, Object> body, LocalDate date, double near) {
+    public Map<String, Object> preDeal(Principal p, Map<String, Object> body, LocalDate on, double near) {
         ExposurePreDealCommand cmd = ExposurePreDealCommand.of(body);
-        date = dateOf(date);
+        LocalDate date = dateOf(on);
         Map<String, Object> params = new LinkedHashMap<>();
         params.put("counterparty", cmd.counterparty());
         params.put("template", cmd.like());
@@ -543,7 +543,7 @@ public class ExposureEnginePath {
         String tid = String.valueOf(r.get("TEMPLATE"));
         double factor = ((Number) r.get("FACTOR")).doubleValue();
         String runId = words.get("runId") != null ? String.valueOf(words.get("runId")) : ref.runId();
-        ExposureLoader.TradeColumns tc = es.loader().tradeColumns(date, runId, List.of(tid)).get(tid);
+        ExposureLoader.TradeColumns tc = read(es, p, date, () -> es.loader().tradeColumns(date, runId, List.of(tid))).get(tid);
         double mtm0 = ref.mtm0().getOrDefault(tid, 0.0);
         Map<String, Object> template = new LinkedHashMap<>();
         template.put("tradeId", tid);
@@ -667,7 +667,7 @@ public class ExposureEnginePath {
         ExposureService es = svc.get();
         Map<String, Integer> setLevels = Map.of();
         if (es != null && p != null && date != null && !es.access().levels(p).isEmpty()) {   // D2: the levels are the viewer's row rules on the paths kind
-            setLevels = es.access().setLevels(p, es.loader().reference(date).date());
+            setLevels = es.access().setLevels(p, read(es, p, date).date());
         }
         long t0 = System.nanoTime();
         EngineAnswer a = ask(p, scope, date, m, List.of("scope-resolution", "exposure-summary", "exposure-profile", "exposure-flags", "exposure-run"));
@@ -830,7 +830,7 @@ public class ExposureEnginePath {
         es.access().requireOpen(p);
         ExposureDate accessDate = null;
         if (p != null && !es.access().levels(p).isEmpty()) {            // D2: the levels are the viewer's row rules on the paths kind
-            accessDate = es.loader().reference(date).date();
+            accessDate = read(es, p, date).date();
         }
         Map<String, Integer> levelOf = accessDate == null ? Map.of() : es.access().setLevels(p, accessDate);
         ExposureService.Ask ask = ExposureService.Ask.of(es.props(), q, null, null, null);
@@ -2036,7 +2036,24 @@ public class ExposureEnginePath {
                 throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "the scope " + scope + " names what " + date + " does not hold: "
                         + java.util.Arrays.stream(names.split(",")).map(String::trim).filter(x -> !x.isEmpty()).collect(java.util.stream.Collectors.joining(", ")));
             }
-            throw new DrishtiException(r.status() == 403 ? ErrorCode.FORBIDDEN : ErrorCode.ENGINE_BLOCKED, r.getMessage());
+            DrishtiException why = new DrishtiException(r.status() == 403 ? ErrorCode.FORBIDDEN : ErrorCode.ENGINE_BLOCKED, r.getMessage());
+            throw p == null || NAMES_NOTHING.matcher(String.valueOf(r.code())).find() ? why : service().access().told(p, date, why);
+        }
+    }
+
+    /** The refusals that are of what was asked or of the engine's state, never of a row: the ccr engine's (RSK-3105 is told apart), and the host's on its set-up, permissions and limits. */
+    private static final java.util.regex.Pattern NAMES_NOTHING = java.util.regex.Pattern.compile("^(RSK-31|ENG-1|ENG-4|ENG-5)");
+
+    /** The date's reference; a date that cannot be read is refused in the words the viewer may be told ({@link ExposureAccess#told}). */
+    private static ExposureLoader.ExposureReference read(ExposureService es, Principal p, LocalDate date) {
+        return read(es, p, date, () -> es.loader().reference(date));
+    }
+
+    private static <T> T read(ExposureService es, Principal p, LocalDate date, java.util.function.Supplier<T> what) {
+        try {
+            return what.get();
+        } catch (DrishtiException e) {
+            throw p == null ? e : es.access().told(p, date, e);
         }
     }
 
@@ -2069,7 +2086,7 @@ public class ExposureEnginePath {
         if (es == null || p == null || es.access().levels(p).isEmpty()) {
             return Map.of();
         }
-        return es.access().engineRows(p, es.loader().reference(date).date());
+        return es.access().engineRows(p, read(es, p, date).date());
     }
 
     /** The run of a date as the host needs it to decode a candidate's Arrow paths: its grid dates, its paths and its id. */

@@ -13,12 +13,17 @@
   - Names, limits, group members, the scope's notes and the lines of the load's intake are those the viewer may see; the counts stay (`hiddenSets`, `hiddenTrades`, `setsWithoutPaths`).
     `nettingSetsKnown` and `nettingSetsWithPaths` of the tree are the viewer's own numbers.
   - A counterparty, netting set or trade outside the levels is answered as an id the date does not hold, with the same status and words (a pre-deal check and a copied trade said `403`).
-  - Captures are filtered for their reader, older ones too. A reader with levels no longer finds a capture that covers more than they see, nor an older capture of a single trade, desk, book or rule.
+  - Captures are filtered for their reader, older ones too. A reader with levels no longer finds a capture that covers more than they see, nor an older capture of anything
+    but a netting set, or a counterparty whose every netting set they see.
+  - When a date cannot be used, a reader with levels is told so without the row, trade or file that stops it.
   - `GET /api/v1/risk/exposure/status` gives every date's intake as counts, without the lines that name trades and netting sets, for every caller.
   - `exposure-result` keeps the counts of the intake and no line of it. Records already written are not changed. Records follow the role's kinds, not the exposure levels: leave `exposure-result`
     out of `drishti.security.roles.<role>.kinds` for a role with levels (EXPOSURE_GUIDE.md, section 9).
   - The tree no longer names the netting sets of a counterparty at `aggregate` (it showed their ids without figures).
   - The figures of a person without levels do not change.
+- **A site's own exposure settings reach the ccr engine (fixed).** `drishti.module.banking.exposure.limit-confidence`, `.rank-rule` and `drishti.ccr.exposure.collateral-model` were not
+  handed on: with `exposure.route: engine` an answer that named no `q` or `collateral` was computed at 0.95, k-th and lagged under the site's labels, and the use of a credit limit with it.
+  `config/engines/ccr.yaml` hands them on, and the server does not start when the engine would compute with another value than the labels say. The shipped values and their figures do not change.
 - **`app.py --offline` builds with a Maven folder that has not seen the SDK yet (fixed).** Maven's `-o` also refused the framework's `sdk/repo`, which is a folder on
   this machine; the tool now tells Maven that such a folder may be read offline. Nothing is fetched from the network.
 - **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how

@@ -504,6 +504,15 @@ final class ExposureService implements AutoCloseable {
         drop(d);
     }
 
+    /** Rows on dates as the viewer is told them: why a date is refused names its rows and files, which only who sees every counterparty is told. */
+    List<Map<String, Object>> nameless(Principal p, List<Map<String, Object>> rows) {
+        return !access.limited(p) ? rows : rows.stream().map(r -> {
+            Map<String, Object> m = new LinkedHashMap<>(r);
+            m.computeIfPresent("refused", (k, why) -> "the date cannot be used now; who sees every counterparty is told why");
+            return m;
+        }).toList();
+    }
+
     List<Map<String, Object>> loaded() {
         List<Map<String, Object>> out = new ArrayList<>();
         dates.forEach((d, f) -> {

@@ -205,7 +205,7 @@ public class ExposureController {
         m.put("hotDates", pr.hotDates());
         m.put("memory", svc.memoryStatus());                          // VAR_GUIDE.md section 26.8, as VaR's
         m.put("refusalTtlSeconds", pr.refusalTtlSeconds());
-        m.put("refusedForRoom", svc.room().describe());
+        m.put("refusedForRoom", svc.nameless(p, svc.room().describe()));
         m.put("pinned", svc.pins().describe());
         m.put("memoryBudgetGb", pr.memoryBudgetGb());
         m.put("maxScopeNettingSets", pr.maxScopeNettingSets());
@@ -213,7 +213,7 @@ public class ExposureController {
         m.put("kinds", pr.kinds().all());
         m.put("official", Map.of("enabled", pr.official().enabled(), "publish", pr.official().publish(), "retentionYears",
                 pr.official().retentionYears(), "dates", svc.official().dates().size()));
-        m.put("loaded", svc.loaded());
+        m.put("loaded", svc.nameless(p, svc.loaded()));
         return m;
     }
 

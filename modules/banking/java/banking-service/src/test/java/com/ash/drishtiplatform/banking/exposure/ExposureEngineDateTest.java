@@ -163,5 +163,33 @@ class ExposureEngineDateTest {
                 .isInstanceOfSatisfying(com.ash.drishtiplatform.api.error.DrishtiException.class,
                         x -> assertThat(x.errorCode()).isEqualTo(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_INCONSISTENT_RUN))
                 .hasMessageContaining("the exposure run of " + NEWEST + " is not loaded").hasMessageNotContaining("T2");
+
+        // and so for any other refusal of the date, the engine's and the server's own; one that names nothing keeps its words
+        org.mockito.Mockito.reset(engines);
+        when(engines.running("ccr")).thenReturn(true);
+        when(engines.ask(org.mockito.ArgumentMatchers.<Principal>any(), eq("ccr"), any(), any(), any(), any()))
+                .thenThrow(new com.ash.drishtiplatform.api.kernel.services.Kernel.Refused(503, "ENG-2010", "exposure-path could not be read: the trade T2"));
+        ExposureEnginePath.Measures none = new ExposureEnginePath.Measures(null, null);
+        assertThatThrownBy(() -> path.counterparties(null, NEWEST, none)).hasMessageContaining("T2");
+        assertThatThrownBy(() -> path.counterparties(alan, NEWEST, none)).hasMessageContaining(NEWEST.toString()).hasMessageNotContaining("T2");
+        for (var code : com.ash.drishtiplatform.api.error.ErrorCode.values()) {
+            var e = new com.ash.drishtiplatform.api.error.DrishtiException(code, "words on T2");
+            boolean kept = java.util.Set.of("ENTITY_NOT_FOUND", "FORBIDDEN", "BAD_REQUEST", "EXPOSURE_BAD_PARAMETER").contains(code.name());
+            assertThat(access.told(alan, NEWEST, e).getMessage().contains("T2")).as(code.name()).isEqualTo(kept);
+            assertThat(access.told(alan, NEWEST, e).errorCode()).isEqualTo(code);
+            assertThat(access.told(null, NEWEST, e)).as("the server itself").isSameAs(e);
+        }
+        var room = new com.ash.drishtiplatform.framework.server.caches.RefusedForNow(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_CAPACITY, "words on T2", 42);
+        assertThat(access.told(alan, NEWEST, room)).isInstanceOfSatisfying(com.ash.drishtiplatform.framework.server.caches.RefusedForNow.class,
+                x -> assertThat(x.retryAfterSeconds()).isEqualTo(42)).hasMessageNotContaining("T2");
+
+        // the status' list of refused dates too
+        ExposureService listed = mock(ExposureService.class, org.mockito.Mockito.CALLS_REAL_METHODS);
+        org.springframework.test.util.ReflectionTestUtils.setField(listed, "access", access);
+        List<Map<String, Object>> rows = List.of(Map.of("businessDate", NEWEST.toString(), "refused", "words on T2"), Map.of("businessDate", "2026-01-02", "trades", 3));
+        assertThat(listed.nameless(alan, rows).toString()).doesNotContain("T2").contains(NEWEST.toString(), "trades=3");
+        Principal rita = new Principal("rita", List.of("risk"), null);
+        org.mockito.Mockito.doReturn(Map.of()).when(access).levels(rita);
+        assertThat(listed.nameless(rita, rows)).isEqualTo(rows);
     }
 }
