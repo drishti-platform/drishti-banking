@@ -70,7 +70,7 @@ import org.springframework.util.PropertyPlaceholderHelper;
 class MarketRiskBuildTimeTest {
 
     private static final String LIMIT = "DRISHTI_MARKET_RISK_REQUEST_SECONDS";
-    private static final int SHIPPED = 300;
+    private static final int SHIPPED = 600;
     private static final LocalDate DAY = LocalDate.of(2026, 1, 13);
     private static final int ROWS = 2_000;
     private static final int SCENARIOS = 300;

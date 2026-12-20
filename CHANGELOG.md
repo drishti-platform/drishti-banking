@@ -7,9 +7,9 @@
 
 ## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
-- **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 300 (it was 30) and covers the build of a date's book. A build that took longer was
+- **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 600, ten minutes (it was 30), and covers the build of a date's book. A build that took longer was
   ended and nothing was kept, so the date never opened. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` still sets another value. **What a site checks:** a site's own copy of `config/engines/market-risk.yaml`
-  keeps its 30: write `300` there, or set the variable.
+  keeps its 30: write `600` there, or set the variable.
 - **A kept VaR date takes far less memory.** The scope index of a date holds each node of the hierarchy as the runs of rows the engine answers, not as a bitmap of the whole date, and the
   answer cache counts what the nodes hold. The figures do not change.
 - **The scenario matrix and the VaR page read their figures as Arrow again.** They named a version of the Arrow library the console does not serve, so they read the larger JSON answer.

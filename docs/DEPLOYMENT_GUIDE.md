@@ -247,7 +247,7 @@ It passes when it prints the stack's data figures, the same ones the application
 
 **You should see** one `PASS  Drishti acceptance: VAR BANK VaR 99% 167,372,692 and VAR BANK ES 97.5% 210,131,972 and about product Drishti Banking …` line and exit code 0. **Without `DRISHTI_TOKEN_SECRET`** the server names its
 modules only to the service identity, so the application's check is not asked, and the line reads `PASS (kernel only; application check skipped)` after `application check skipped: DRISHTI_TOKEN_SECRET not set; the modules banking were not asked ...`: that is not a pass of Banking.
-**Large dates.** The first VaR ask of a business date builds its book, which can take minutes for a large date; afterwards the kept file is used. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` (300) is the longest one request may take, that build included ([VAR_GUIDE.md](../modules/banking/guides/VAR_GUIDE.md), "How long a first open may take").
+**Large dates.** The first VaR ask of a business date builds its book, which can take minutes for a large date; afterwards the kept file is used. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` (600, ten minutes) is the longest one request may take, that build included ([VAR_GUIDE.md](../modules/banking/guides/VAR_GUIDE.md), "How long a first open may take").
 
 A line `[FAIL] VAR BANK: ... the engine market-risk has no rows` means the lake has no Banking data: run `demo-lake` ([section 4](#4-install-the-application)) with the framework stopped, and start again.
 
