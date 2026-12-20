@@ -48,6 +48,8 @@ import java.util.TreeSet;
 final class VarNumberExplainer implements Explainer {
 
     static final List<String> MEASURES = List.of("var", "es", "pvar", "pes", "pgap");
+    /** A count the server did not read is said so, never shown as zero. */
+    private static final String NOT_READ = "not read";
 
     private final VarService svc;
     private final VarViews views;
@@ -286,14 +288,16 @@ final class VarNumberExplainer implements Explainer {
         List<String> resolved = strings(p.get("resolved"));
         x.input("Resolved", resolved.isEmpty() ? str(p.get("scope")) : String.join("; ", resolved));
         x.input("Positions", Explanation.number(int0(p.get("positions"))));
-        x.input("Trades", Explanation.number(int0(p.get("trades"))) + (int0(p.get("failed")) > 0 ? " · " + p.get("failed") + " without a vector" : ""));
+        x.input("Trades", Explanation.number(int0(p.get("trades"))));
+        x.input("Failed in pricing", p.get("failed") == null ? NOT_READ : int0(p.get("failed")) == 0 ? "none"
+                : Explanation.number(int0(p.get("failed"))) + " trades of the date, left out");
         x.input("Outside your view", int0(p.get("hidden")) > 0 ? Explanation.number(int0(p.get("hidden"))) + " trades not included" : "none");
         List<String> unknown = strings(p.get("unknown"));
         x.input("Unknown ids", unknown.isEmpty() ? "none" : String.join(", ", unknown));
         List<String> warnings = strings(p.get("warnings"));
         x.input("Warnings", warnings.isEmpty() ? "none" : String.join("; ", warnings));
         List<String> rej = strings(p.get("rejections"));
-        x.input("Rows left out", Explanation.number(int0(p.get("rejected"))) + " rejected" + (rej.isEmpty() ? "" : " (" + String.join("; ",
+        x.input("Rows left out", p.get("rejected") == null ? NOT_READ : Explanation.number(int0(p.get("rejected"))) + " rejected" + (rej.isEmpty() ? "" : " (" + String.join("; ",
                 rej.subList(0, Math.min(3, rej.size()))) + ")") + " · " + Explanation.number(int0(p.get("excluded"))) + " not live");
         matured(x, h, p);
         x.input("Vectors", str(p.get("vectors")) + (p.get("tier") != null ? " · " + p.get("tier") : ""));
@@ -382,8 +386,12 @@ final class VarNumberExplainer implements Explainer {
     private static void checks(Explanation x, Map<String, Object> h, Map<String, Object> p) {
         int trades = int0(p.get("trades"));
         int failed = int0(p.get("failed"));
-        x.check(failed == 0, failed == 0 ? "inputs complete (" + Explanation.number(trades) + " of " + Explanation.number(trades) + " trades with a vector)"
-                : failed + " of " + Explanation.number(trades) + " trades without a vector: left out of the figure");
+        if (p.get("failed") == null) {
+            x.check(null, "trades that failed in pricing: not read");
+        } else {
+            x.check(failed == 0, failed == 0 ? "inputs complete (" + Explanation.number(trades) + " of " + Explanation.number(trades) + " trades with a vector)"
+                    : Explanation.number(failed) + " trades of the date failed in pricing: left out of the figure");
+        }
         List<String> unknown = strings(p.get("unknown"));
         if (!unknown.isEmpty()) {
             x.check(false, unknown.size() + " ids in the scope match nothing");

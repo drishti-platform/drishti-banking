@@ -51,6 +51,7 @@ assets:
   - js/drishti_scope-delete.js
   - js/drishti_admin-scopes.js
   - js/drishti_play-link.js
+  - js/drishti_left-out.js
   - js/drishti_stress-window.js
   - css/drishti_stress-window.css
   - js/drishti_mr-lens.js
