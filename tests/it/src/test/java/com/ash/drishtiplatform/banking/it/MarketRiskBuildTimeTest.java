@@ -32,10 +32,6 @@ import com.ash.drishtiplatform.framework.enginehost.Outputs;
 import com.ash.drishtiplatform.framework.enginehost.PackUses;
 import com.ash.drishtiplatform.framework.enginehost.RowRule;
 import com.ash.drishtiplatform.framework.enginehost.ViewerAccess;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -191,11 +187,12 @@ class MarketRiskBuildTimeTest {
             }
         }
         // the package's file without what asks by itself (the preparations at a start, on new data and at night): the tests ask
-        ObjectMapper yaml = new ObjectMapper(new YAMLFactory());
-        JsonNode doc = yaml.readTree(packed());
-        ObjectNode engine = (ObjectNode) doc.at("/drishti/engines/market-risk");
-        engine.remove(List.of("triggers", "asks"));
-        Files.writeString(Files.createDirectories(home.resolve("config/engines")).resolve("market-risk.yaml"), yaml.writeValueAsString(doc));
+        // cut from the text, as the server reads the text: written out again by a YAML library, a number's ${...} would come back as a quoted text
+        String file = packed();
+        int from = file.indexOf("\n      triggers:");
+        int to = file.indexOf("\n      snapshot:");
+        assertThat(file.indexOf("\n      asks:")).as("triggers, asks, snapshot follow each other").isBetween(from + 1, to - 1);
+        Files.writeString(Files.createDirectories(home.resolve("config/engines")).resolve("market-risk.yaml"), file.substring(0, from) + file.substring(to));
         return EngineHostSettings.of(k -> null, home, home.resolve("config"), home.resolve("data"));
     }
 
