@@ -175,7 +175,10 @@ abstract class VarEngineAsk {
         return a.shaped("var.scope-book", EngineScopeBook::new);
     }
 
-    /** The scope as the in-tree route resolves it: the grammar, the system and saved baskets and captures are Drishti's. */
+    /**
+     * The scope as the in-tree route resolves it: the grammar, the system and saved baskets and captures are Drishti's. Here a scope that names single
+     * trades or positions is refused to a viewer with a row rule on them; {@link #closedToSingles} is the other half (the outputs): change them together.
+     */
     ScopeResolver.Resolution resolve(Principal p, EngineScopeBook book, String scope, LocalDate date) {
         VarService svc = service.get();
         ScopeExpr parsed;
@@ -193,7 +196,40 @@ abstract class VarEngineAsk {
         if (svc != null && parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && svc.access().masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
+        String ruled = ruled(svc, p);
+        if (ruled != null && parsed.refs().stream().anyMatch(r -> VarService.NAMING.contains(r.word()) || r.word().equals("PORT")
+                && definitions(svc, p, date, book).portfolio(r.arg()).filter(VarEngineAsk::namesSingles).isPresent())) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only name what you "
+                    + "see position by position" + VarAccess.why(ruled));
+        }
         return res;
+    }
+
+    /** The kind of single trades or positions a row rule of {@code p} is on ({@link VarAccess#ruled}); null: none, or the server itself asks. */
+    private static String ruled(VarService svc, Principal p) {
+        return p == null || p == EngineVectors.SYSTEM || svc == null || svc.access() == null ? null : svc.access().ruled(p);
+    }
+
+    /** A system basket's scope that names positions or trades. */
+    private static boolean namesSingles(String scope) {
+        return VarService.NAMING.stream().anyMatch(w -> scope.toUpperCase(java.util.Locale.ROOT).contains(w + ":"));
+    }
+
+    /** The outputs that measure the parts of a scope: single positions or trades unless the parts are nodes ({@code part-nodes}). */
+    private static final List<String> PARTS = List.of("scope-contributions", "scope-pcomponents", "scope-pmatrix");
+
+    /**
+     * Refuses an ask at the grain of single trades or positions for a viewer whose row rule on them the engine does not know: the parts of a scope
+     * that are not nodes, and the values of its rows. A scope that names some is refused where it is resolved, for an ask carries row
+     * numbers and not the words ({@link #resolve}, the other half: change them together).
+     */
+    private void closedToSingles(Principal p, List<String> outputs, Map<String, Object> params) {
+        boolean singles = outputs.contains("scope-row-values")
+                || outputs.stream().anyMatch(PARTS::contains) && String.valueOf(params.getOrDefault("part-nodes", "")).isEmpty();
+        String ruled = singles ? ruled(service.get(), p) : null;
+        if (ruled != null) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + VarAccess.why(ruled));
+        }
     }
 
     static ScopeResolver.Definitions definitions(VarService svc, Principal p, LocalDate date, EngineScopeBook book) {
@@ -214,10 +250,7 @@ abstract class VarEngineAsk {
 
             @Override
             public Optional<String> capture(String id) {
-                return p == null || svc == null ? Optional.empty() : svc.saved().capture(p, id).map(c -> {
-                    List<String> members = svc.members(c);
-                    return members.isEmpty() ? "TRD:NONE" : "TRD:" + String.join(",", members);
-                });
+                return p == null || svc == null ? Optional.empty() : svc.capture(p, id).map(svc::captured);
             }
         };
     }
@@ -233,6 +266,7 @@ abstract class VarEngineAsk {
         if (own != null) {
             throw new InTreeDate(date, own);
         }
+        closedToSingles(p, outputs, params);
         try {
             return com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
                     current(p, date, e.ask(p, ENGINE, outputs, params, snapshot))));
@@ -301,14 +335,15 @@ abstract class VarEngineAsk {
 
     /**
      * {@link #ownRoute(LocalDate)} for a viewer: where the server's own answer of a date begins, so where one is refused ({@link #mayAnswer}).
-     * A viewer limited to certain nodes ({@code drishti.var.access}) is answered by the server's own route on every date, whatever route the
-     * request names: it applies the node levels, the engine does not know them.
+     * A viewer limited to certain nodes ({@code drishti.var.access}) or to figures by node (a row rule on single trades or positions,
+     * {@link VarAccess#ruled}) is answered by the server's own route on every date, whatever route the request names: it applies the levels, the engine
+     * does not know them. With a row rule on a kind the engine reads as well, the engine stays: it alone applies that rule.
      */
     String ownRoute(LocalDate date, Principal p) {
-        boolean limited = limitedByNode(p);                             // first: rules that cannot be read refuse, whoever answers the date
+        String limited = limitedByNode(p);                              // first: rules that cannot be read refuse, whoever answers the date
         String own = ownRoute(date);
-        if (own == null && limited) {
-            own = NODES;
+        if (own == null) {
+            own = limited;
         }
         if (own != null) {
             mayAnswer(date, p, own);
@@ -319,24 +354,37 @@ abstract class VarEngineAsk {
     /** The reason of every date for a viewer limited to certain nodes. */
     static final String NODES = "your role is limited to certain nodes (drishti.var.access)";
 
+    /** The reason of every date for a viewer whose role has a row rule on {@code kind}, single trades or positions. */
+    static String figuresOnly(String kind) {
+        return "your role has a row rule on the kind " + kind + ", so VaR gives you figures by node";
+    }
+
     /**
-     * Whether {@code p}'s roles limit them to certain nodes. The server itself (null, or the official capture's principal) is limited by none. When
+     * Why {@code p}'s roles limit them to certain nodes or to figures by node; null when they do not. The server itself (null, or the official capture's principal) is limited by none. When
      * the rules cannot be read nobody is taken for a viewer without any: refused.
      */
-    private boolean limitedByNode(Principal p) {
+    private String limitedByNode(Principal p) {
         if (p == null || p == EngineVectors.SYSTEM) {
-            return false;
+            return null;
         }
         VarService svc = service.get();
         VarAccess access = svc == null ? null : svc.access();
         if (access == null) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES);
         }
+        String closed;
+        String limited;
         try {
-            return !access.levels(p).isEmpty();
+            closed = access.closed(p);
+            String ruled = access.ruled(p);
+            limited = !access.levels(p).isEmpty() ? NODES : ruled == null || !access.everyRow(p) ? null : figuresOnly(ruled);
         } catch (RuntimeException e) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
         }
+        if (closed != null) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, closed);
+        }
+        return limited;
     }
 
     /**
@@ -345,8 +393,21 @@ abstract class VarEngineAsk {
      * ({@link #mayAnswer}): the engine's figures leave out the rows the rule hides, these would count them.
      */
     void alwaysOwn(Principal p) {
+        VarService svc = service.get();
+        if (svc != null && svc.access() != null) {
+            svc.access().open(p);
+        }
         if (VarService.engineRoute(env)) {
             mayAnswer(null, p, "the server's own route answers it");
+        }
+    }
+
+    /** Refuses what is worked out with the server's own book when the engine's rows for {@code p} lack one of its trades: a row rule hides it. */
+    void hidden(Principal p, LocalDate date) {
+        VarService svc = service.get();
+        if (p != null && p != EngineVectors.SYSTEM && svc != null && svc.access() != null && !svc.access().everyRow(p)) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "no VaR of " + date + " for your view: this answer is worked out over every trade of the scope, and "
+                    + "your role limits you to certain trades (a row rule)");
         }
     }
 
@@ -370,6 +431,7 @@ abstract class VarEngineAsk {
         if (p == null || p == EngineVectors.SYSTEM || svc == null || svc.access() == null) {
             return;
         }
+        svc.access().open(p);
         if (!svc.access().everyRow(p)) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "no VaR of this date for your view: " + why + ", and your role limits you to certain trades (a row "
                     + "rule). VaR for such a view is not available for this date");
@@ -424,9 +486,10 @@ abstract class VarEngineAsk {
 
     /**
      * True when one of the tables {@code now} names holds an intraday update of the date. Every row is looked at, whoever asks; the run column
-     * alone is read, never a vector. A table that does not keep the column holds none that anyone could tell.
+     * alone is read, never a vector. A table that does not keep the column holds none that anyone could tell, and neither does one that
+     * cannot be read: the engine then looks at the rows itself and refuses a date with updates.
      */
-    private boolean hasUpdates(LocalDate date, java.util.Collection<String> now) {
+    boolean hasUpdates(LocalDate date, java.util.Collection<String> now) {
         com.ash.drishtiplatform.framework.engine.source.SourceRouter router = service.get().loader().router();
         for (String kind : now) {
             if (!router.columnar(kind).contains("RUN_KIND")) {

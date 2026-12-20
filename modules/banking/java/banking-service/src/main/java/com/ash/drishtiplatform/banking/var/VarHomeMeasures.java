@@ -139,8 +139,13 @@ final class VarHomeMeasures implements MeasureSource {
     private static <T> T once(String what, Principal p, String scope, LocalDate date, java.util.function.Supplier<T> ask) {
         org.springframework.web.context.request.RequestAttributes request = org.springframework.web.context.request.RequestContextHolder
                 .getRequestAttributes();
+        java.util.function.Supplier<T> heard = () -> com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            T v = ask.get();
+            com.ash.drishtiplatform.banking.EngineNews.nothingToKeep(com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE, date);          // a tile is a bare number: no figure of a load that was replaced
+            return v;
+        });
         if (request == null) {
-            return ask.get();
+            return heard.get();
         }
         String key = "drishti.var.home|" + what + "|" + (p == null ? "" : p.user() + "|" + p.roles()) + "|" + scope + "|" + date;
         Object held = request.getAttribute(key, org.springframework.web.context.request.RequestAttributes.SCOPE_REQUEST);
@@ -152,7 +157,7 @@ final class VarHomeMeasures implements MeasureSource {
         }
         T v;
         try {
-            v = ask.get();
+            v = heard.get();
         } catch (RuntimeException e) {
             request.setAttribute(key, new Refused(e), org.springframework.web.context.request.RequestAttributes.SCOPE_REQUEST);
             throw e;

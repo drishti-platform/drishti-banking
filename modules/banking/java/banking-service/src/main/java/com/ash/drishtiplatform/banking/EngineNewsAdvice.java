@@ -15,6 +15,7 @@
  */
 package com.ash.drishtiplatform.banking;
 
+import com.ash.drishtiplatform.api.error.ErrorCode;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -29,7 +30,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
 /**
  * An answer whose figures an engine computed on the load before the newest says so ({@link EngineNews}): in its {@code warnings}, and, for every
- * answer and file alike, in the header {@code X-Drishti-Warning}.
+ * answer and file alike, in the header {@code X-Drishti-Warning}. A file is refused when the newest load could not be opened: what is saved keeps no header.
  */
 @RestControllerAdvice(basePackages = "com.ash.drishtiplatform.banking")
 class EngineNewsAdvice implements ResponseBodyAdvice<Object> {
@@ -41,12 +42,22 @@ class EngineNewsAdvice implements ResponseBodyAdvice<Object> {
         return true;
     }
 
+    /** A body that is saved, not read on a page: an attachment, or anything but JSON (CSV, JSON Lines, a workbook). */
+    private static boolean file(MediaType type, ServerHttpResponse response) {
+        return response.getHeaders().containsKey(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION)
+                || type != null && !type.getSubtype().equals("json") && !type.getSubtype().endsWith("+json");
+    }
+
     @Override
     public Object beforeBodyWrite(Object body, MethodParameter returnType, MediaType type, Class<? extends HttpMessageConverter<?>> converter,
             ServerHttpRequest request, ServerHttpResponse response) {
         List<String> news = EngineNews.now();
         if (news.isEmpty()) {
             return body;
+        }
+        if (file(type, response)) {                                     // a saved file loses the header
+            EngineNews.nothingToKeep(returnType.getContainingClass().getPackageName().endsWith(".exposure") ? ErrorCode.EXPOSURE_INCONSISTENT_RUN
+                    : ErrorCode.VAR_INCONSISTENT_DATE, null);
         }
         response.getHeaders().set(HEADER, String.join("; ", news).replaceAll("[^ -~]+", " "));
         if (!(body instanceof Map<?, ?> m)) {

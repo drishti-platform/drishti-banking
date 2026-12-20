@@ -129,7 +129,7 @@ final class VarNumberExplainer implements Explainer {
 
     @Override
     public Explanation explain(Principal p, ExplainRequest r) {
-        return VarEnginePath.routed(() -> explained(p, r));
+        return VarReaderWords.as(p, () -> VarEnginePath.routed(() -> explained(p, r)));
     }
 
     private Explanation explained(Principal p, ExplainRequest r) {

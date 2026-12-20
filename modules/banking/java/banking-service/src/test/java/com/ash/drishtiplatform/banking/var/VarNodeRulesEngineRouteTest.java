@@ -59,7 +59,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.sources.connectors-dir=${drishti.test.dir}/connectors/var-intraday-api", "drishti.rachana.hot-reload=false", "drishti.packs.enabled=finance",
         "drishti.sources.plugins.demo.enabled=false", "drishti.sources.routes.pnl-vector=risk-lake", "drishti.sources.routes.position=var-positions",
-        "drishti.sources.routes.scenario-set=risk-lake", "drishti.sources.routes.var-limit=risk-lake",
+        "drishti.sources.routes.scenario-set=risk-lake", "drishti.sources.routes.var-limit=risk-lake", "drishti.sources.routes.desk=risk-lake",
         "drishti.var.hierarchies.MGMT.title=Management", "drishti.var.hierarchies.MGMT.levels=DESK > TT_BOOK",
         "drishti.var.hierarchies.MGMT.level-names=desk > book", "drishti.var.hierarchies.MGMT.ids=leaf",
         "drishti.var.hierarchies.MGMT.limits=var-limit", "drishti.var.hierarchies.LEGAL.title=Legal entity",
@@ -77,6 +77,16 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.desk-y.kinds[0]=*", "drishti.security.roles.desk-y.raw=true", "drishti.var.access.desk-y[MGMT~DESK-Y]=positions",
         "drishti.security.roles.desk-y-rows.kinds[0]=*", "drishti.security.roles.desk-y-rows.raw=true", "drishti.var.access.desk-y-rows[MGMT~DESK-Y]=positions",
         "drishti.security.roles.desk-y-rows.rows.pnl-vector=TRADE_ID <> 'T5'",
+        "drishti.security.roles.trades-y.kinds[0]=*", "drishti.security.roles.trades-y.raw=true", "drishti.security.roles.trades-y.rows.trade=DESK = 'DESK-Y'",
+        "drishti.security.roles.positions-y.kinds[0]=*", "drishti.security.roles.positions-y.raw=true", "drishti.security.roles.positions-y.rows.position=DESK = 'DESK-Y'",
+        "drishti.security.roles.trades-y-node.kinds[0]=*", "drishti.security.roles.trades-y-node.raw=true", "drishti.security.roles.trades-y-node.rows.trade=DESK = 'DESK-Y'",
+        "drishti.var.access.trades-y-node[MGMT~DESK-Y]=positions",
+        "drishti.security.roles.desk-y-records.kinds[0]=*", "drishti.security.roles.desk-y-records.raw=true", "drishti.var.access.desk-y-records[MGMT~DESK-Y]=positions",
+        "drishti.security.roles.desk-y-records.rows.desk=DESK_ID = 'DESK-Y'",
+        "drishti.security.roles.desk-y-sum.kinds[0]=*", "drishti.security.roles.desk-y-sum.raw=true", "drishti.var.access.desk-y-sum[MGMT~DESK-Y]=aggregate",
+        "drishti.security.roles.vectors.kinds[0]=*", "drishti.security.roles.vectors.raw=true", "drishti.security.roles.vectors.rows.pnl-vector=TRADE_ID <> 'T1'",
+        "drishti.security.roles.vectors-trades.kinds[0]=*", "drishti.security.roles.vectors-trades.raw=true",
+        "drishti.security.roles.vectors-trades.rows.pnl-vector=TRADE_ID <> 'T1'", "drishti.security.roles.vectors-trades.rows.trade=DESK = 'DESK-Y'",
         "drishti.engines.mr-cube.enabled=true", "drishti.pivot.max-holistic-cells=20",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
@@ -85,7 +95,12 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 class VarNodeRulesEngineRouteTest {
 
     static {
-        com.ash.drishtiplatform.framework.server.ConnectorFixtures.copy("var-intraday-api");
+        Path file = com.ash.drishtiplatform.framework.server.ConnectorFixtures.copy("var-intraday-api").resolve("risk-lake.yaml");
+        try {                                                           // the desks' own records are served, so the nodes have names
+            Files.writeString(file, Files.readString(file).replace("  - fx-spot\n", "  - fx-spot\n  - desk\n"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     static final LocalDate DAY = VarLakeFixture.DAY;
@@ -112,11 +127,44 @@ class VarNodeRulesEngineRouteTest {
         ahead.add(OWN_REFUSES.plusDays(1).toString());
         VarLakeFixture.table(lake, work, "scenario-set", "SCENARIO_SET_ID", java.util.Arrays.stream(days).map(d -> Map.<String, Object>of("SCENARIO_SET_ID", "HS-20",
                 "BUSINESS_DATE", d.toString(), "SCENARIO_DATES", d.equals(OWN_REFUSES) ? ahead : past)).toList(), List.of(), null);
+        VarLakeFixture.table(lake, work, "desk", "DESK_ID", java.util.Arrays.stream(days).flatMap(d -> Stream.of(
+                Map.<String, Object>of("DESK_ID", "DESK-X", "BUSINESS_DATE", d.toString(), "NAME", "Xenon desk", "HEAD", "Harriet Head"),
+                Map.<String, Object>of("DESK_ID", "DESK-Y", "BUSINESS_DATE", d.toString(), "NAME", "Yankee desk", "HEAD", "Henry Head"))).toList(), List.of(), null);
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
         r.add("drishti.var.tier.dir", () -> lake.resolve("hot").toString());
         Path engines = RiskEngineJars.folder("market");
         r.add("drishti.engine-lib.path", engines::toString);
+        for (String kind : CLOSED.keySet()) {
+            r.add("drishti.security.roles.only-" + kind + ".kinds[0]", () -> "*");
+            r.add("drishti.security.roles.only-" + kind + ".raw", () -> "true");
+            r.add("drishti.security.roles.only-" + kind + ".rows." + kind, () -> CLOSED.get(kind));
+        }
+    }
+
+    /** The kinds whose row rule leaves no VaR figure, the engine's inputs beside the trades, with a rule on each. */
+    private static final Map<String, String> CLOSED = new java.util.TreeMap<>(Map.of("scenario-set", "SCENARIO_SET_ID = 'HS-20'", "fx-scenario", "CURRENCY = 'EUR'",
+            "var-limit", "HIERARCHY = 'MGMT'", "var-official", "NODE_ID = 'BANK'", "desk-pnl", "DESK = 'DESK-Y'", "pnl-history", "DESK = 'DESK-Y'",
+            "risk-factor", "CURRENCY = 'EUR'"));
+
+    static Stream<String> closedKinds() {
+        return CLOSED.keySet().stream();
+    }
+
+    /** A rule that cuts one input and leaves the others whole: no figure, on no way and no route. */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("closedKinds")
+    void aRowRuleOnAnyOtherInputLeavesNoFigure(String kind) throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        for (var e : ways().entrySet()) {
+            for (String route : new String[] {null, "in-tree"}) {
+                MockHttpServletResponse a = as("only-" + kind, e.getValue().get(), DAY, route);
+                all.assertThat(a.getStatus()).as(e.getKey() + ", path=" + route + ": " + a.getContentAsString()).isEqualTo(403);
+                all.assertThat(a.getContentAsString()).as(e.getKey()).doesNotContain("\"var\"").contains("row rule on the kind " + kind, "drishti.var.access");
+            }
+        }
+        all.assertAll();
     }
 
     @Autowired MockMvc mvc;
@@ -198,7 +246,7 @@ class VarNodeRulesEngineRouteTest {
     }
 
     /** What only a person who sees the other desk may be told. */
-    private static final String[] HIDDEN = {"\"T1\"", "\"T2\"", "TRD:T1", "TRD:T2", "DESK-X", "BOOK-1", "BOOK-2"};
+    private static final String[] HIDDEN = {"\"T1\"", "\"T2\"", "TRD:T1", "TRD:T2", "DESK-X", "BOOK-1", "BOOK-2", "Xenon desk", "Head\""};
 
     private String plain(String text) throws Exception {
         if (!text.startsWith("{")) {
@@ -293,7 +341,6 @@ class VarNodeRulesEngineRouteTest {
                 all.assertThat(a.getStatus()).as(e.getKey() + ", path=" + route + ": " + a.getContentAsString()).isEqualTo(expected.getStatus());
                 all.assertThat(plain(a.getContentAsString())).as(e.getKey() + ", path=" + route).isEqualTo(plain(expected.getContentAsString()));
             }
-            System.out.println("NODE-RULES refused " + e.getKey() + ": " + expected.getStatus() + " " + expected.getContentAsString());
         }
         all.assertAll();
     }
@@ -461,11 +508,6 @@ class VarNodeRulesEngineRouteTest {
         Principal rita = new Principal("risk-user", List.of(RITA));
         assertThat(enginePath.engine(null, DAY, rita)).isTrue();
         assertThat(enginePath.ownRoute(DAY, rita)).isNull();
-        long t = System.nanoTime();
-        for (int i = 0; i < 200_000; i++) {
-            enginePath.ownRoute(DAY, rita);
-        }
-        System.out.println("NODE-RULES the question which route answers, a viewer without a limit: " + (System.nanoTime() - t) / 200_000 + " ns");
     }
 
     /**
@@ -487,17 +529,241 @@ class VarNodeRulesEngineRouteTest {
         assertThat(asks).containsExactly("VarEngineAsk.java");
     }
 
-    /** What the host's own engine address gives a limited viewer (printed). */
-    @Test
-    void probeOfTheHostsEngineAddress() throws Exception {
-        engineRuns();
-        for (String role : List.of(RITA, YAN)) {
-            MockHttpServletResponse a = mvc.perform(body("/api/v1/engines/market-risk/output", "{\"outputs\": [\"node-var\"], \"params\": {}, \"snapshot\": {\"date\": \""
-                    + DAY + "\"}}").header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
-            System.out.println("HOST-ENGINE " + role + ": " + a.getStatus() + " " + a.getContentAsString().substring(0, Math.min(1500, a.getContentAsString().length())));
-            MockHttpServletResponse v = mvc.perform(get("/api/v1/entities/pnl-vector/T1/raw").param("asOf", DAY.toString())
-                    .header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
-            System.out.println("HOST-VECTOR " + role + ": " + v.getStatus() + " " + v.getContentAsString().substring(0, Math.min(300, v.getContentAsString().length())));
+    /** What names or shows a single trade or position. */
+    private static final java.util.regex.Pattern SINGLE = java.util.regex.Pattern.compile("\"(T[1-9]|P1|SEC-[A-D])\"|(TRD|POS):[A-Z0-9]|\\bT[1-9]\\b|\"kind\":\"(position|trade)\"");
+
+    /** The ways that show single trades or positions, of a trade the row rule leaves (T5) and of one it hides (T1). */
+    private static Map<String, Supplier<MockHttpServletRequestBuilder>> singles() {
+        Map<String, Supplier<MockHttpServletRequestBuilder>> out = new LinkedHashMap<>();
+        for (String by : List.of("trade", "position", "attribute:TRADE_ID")) {
+            out.put("contributions by " + by, () -> get(VAR + "/scope/contributions").param("scope", "BANK").param("by", by));
         }
+        out.put("parametric matrix by trade", () -> get(VAR + "/scope/contributions").param("scope", "BANK").param("by", "trade").param("matrix", "true"));
+        out.put("cube detail by trade", () -> body("/api/v1/risk/mr/detail", VIEW.substring(0, VIEW.length() - 1) + ", \"coords\": {\"TRADE\": \"T5\"}}"));
+        for (String t : List.of("T5", "T1")) {
+            for (String scope : List.of("TRD:" + t, "WHERE:TRADE_ID == '" + t + "'", "BANK - TRD:" + t, "CPTY:" + (t.equals("T5") ? "CP-2" : "CP-1"))) {
+                out.put("scope " + scope, () -> get(VAR + "/scope").param("scope", scope));
+                out.put("path of " + scope, () -> get(VAR + "/scope/path").param("scope", scope));
+            }
+            out.put("a copy of " + t, () -> body(VAR + "/what-if", "{\"scope\": \"BANK\", \"items\": [{\"copyOf\": \"" + t + "\", \"factor\": -1}]}"));
+        }
+        return out;
+    }
+
+    /** A row rule on trades or positions alone: the figures of the nodes, by the server's own route, and no single trade or position on any way out. */
+    @ParameterizedTest(name = "{0}")
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"trades-y", "positions-y", "trades-y-node"})
+    void aRowRuleOnSingleTradesOrPositionsLeavesTheFiguresByNode(String role) throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        String whole = role.equals("trades-y-node") ? "DESK:DESK-Y" : "BANK";
+        for (String route : new String[] {null, "engine", "in-tree"}) {
+            MockHttpServletResponse a = as(role, get(VAR + "/scope").param("scope", "BANK"), DAY, route);
+            all.assertThat(value(a, "var")).as("path=" + route).isEqualTo(value(as(RITA, get(VAR + "/scope").param("scope", whole), DAY, "in-tree"), "var"));
+            all.assertThat(json.readTree(a.getContentAsString()).path("path").asText()).as("path=" + route).isNotEqualTo("engine");
+        }
+        for (String desk : List.of("DESK-Y", "DESK-X")) {
+            MockHttpServletResponse a = as(role, get(VAR + "/scope").param("scope", "DESK:" + desk), DAY, null);
+            if (!role.equals("trades-y-node") || desk.equals("DESK-Y")) {
+                all.assertThat(value(a, "var")).as(desk).isEqualTo(value(as(RITA, get(VAR + "/scope").param("scope", "DESK:" + desk), DAY, "in-tree"), "var"));
+            }
+        }
+        for (var e : ways().entrySet()) {
+            MockHttpServletResponse a = as(role, e.getValue().get(), DAY, null);
+            all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isIn(200, 403);
+            all.assertThat(named(a, a.getContentAsString())).as(e.getKey() + ", " + a.getStatus() + ": " + a.getContentAsString()).isEmpty();
+        }
+        files(all, role);
+        closed(all, role);
+        all.assertAll();
+    }
+
+    /**
+     * Node names come from the desks' own records, read by the server: a row rule on them limits the records and leaves VaR as it is. The node levels say
+     * which nodes, and so which names, a person gets; of a record nothing but the name comes out. Another desk named in a scope is what no desk is.
+     */
+    @Test
+    void theNodeLevelsSayWhichNamesVarShows() throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        for (String route : new String[] {null, "in-tree"}) {
+            all.assertThat(as(RITA, get(VAR + "/tree"), DAY, route).getContentAsString()).as("everyone").contains("Xenon desk", "Yankee desk").doesNotContain("Head\"");
+            all.assertThat(as("desk-y-records", get(VAR + "/tree"), DAY, route).getContentAsString()).as("their desk").contains("Yankee desk");
+        }
+        Map<String, Supplier<MockHttpServletRequestBuilder>> asked = new LinkedHashMap<>(ways());
+        for (String q : List.of("desk", "xenon", "book", "LE", "MGMT")) {
+            asked.put("the hints of " + q, () -> get(VAR + "/hints").param("q", q));
+        }
+        asked.put("where they sit", () -> get(VAR + "/scope").param("scope", "BOOK:BOOK-3"));
+        asked.put("currencies", () -> get(VAR + "/currencies"));
+        asked.put("status", () -> get(VAR + "/status"));
+        for (var e : asked.entrySet()) {
+            as(RITA, e.getValue().get(), DAY, null);                    // the shared lists are made for somebody who sees everything
+            for (String role : List.of(YAN, "desk-y-records")) {
+                for (String route : new String[] {null, "in-tree"}) {
+                    MockHttpServletResponse a = as(role, e.getValue().get(), DAY, route);
+                    all.assertThat(a.getContentAsString() + a.getHeaderNames().stream().map(a::getHeaders).toList()).as(role + ", " + e.getKey() + ", path=" + route)
+                            .doesNotContain(HIDDEN);
+                }
+            }
+        }
+        for (String way : List.of("/scope", "/scope/path", "/scope/contributions", "/scope/history", "/playground")) {
+            for (String[] two : new String[][] {{"DESK:DESK-X", "DESK:DESK-Q"}, {"NODE:MGMT~BOOK-1", "NODE:MGMT~BOOK-Q"}, {"LE:LE-A", "LE:LE-Q"},
+                    {"DESK:DESK-Y + DESK:DESK-X", "DESK:DESK-Y + DESK:DESK-Q"}}) {
+                for (String route : new String[] {null, "in-tree"}) {
+                    MockHttpServletResponse a = as("desk-y-records", get(VAR + way).param("scope", two[0]), DAY, route);
+                    MockHttpServletResponse b = as("desk-y-records", get(VAR + way).param("scope", two[1]), DAY, route);
+                    all.assertThat(a.getStatus()).as(way + " of " + two[0]).isEqualTo(b.getStatus());
+                    all.assertThat(plain(a.getContentAsString())).as(way + " of " + two[0] + ", path=" + route).doesNotContain("Xenon")
+                            .isEqualTo(plain(b.getContentAsString()).replace("DESK-Q", "DESK-X").replace("BOOK-Q", "BOOK-1").replace("LE-Q", "LE-A"));
+                }
+            }
+        }
+        MockHttpServletResponse made = as("desk-y-records", body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
+        String id = json.readTree(made.getContentAsString()).get("id").asText();
+        for (String f : List.of("/captures/" + id, "/captures/" + id + "/csv?part=components", "/captures/" + id + "/jsonl?part=components", "/compare?b=now&a=" + id)) {
+            all.assertThat(as("desk-y-records", get(VAR + f), DAY, null).getContentAsString()).as(f).contains("Yankee desk").doesNotContain(HIDDEN);
+        }
+        all.assertAll();
+    }
+
+    /** A capture of a role at aggregate level: its trades are counted, also in one an earlier release wrote with the list; it is no scope and a compare names none. */
+    @Test
+    void aCaptureInAggregateListsNoTrades() throws Exception {
+        engineRuns();
+        MockHttpServletResponse made = as("desk-y-sum", body(VAR + "/captures", "{\"scope\": \"DESK:DESK-Y\"}"), DAY, null);
+        assertThat(made.getStatus()).as(made.getContentAsString()).isEqualTo(201);
+        String id = json.readTree(made.getContentAsString()).get("id").asText();
+        JsonNode now = json.readTree(as("desk-y-sum", get(VAR + "/captures/" + id), DAY, null).getContentAsString());
+        Map<String, Object> old = json.convertValue(now, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+        old.remove(VarCaptures.NO_MEMBERS);
+        old.put("members", List.of("T3", "T4", "T5"));                  // as 1.4.0 wrote it
+        String before = svc.saved().capture(new Principal("desk-y-sum-user", List.of("desk-y-sum")), old, DAY.toString());
+        SoftAssertions all = new SoftAssertions();
+        for (String c : List.of(id, before)) {
+            for (String f : List.of("", "/csv", "/jsonl")) {
+                MockHttpServletResponse a = as("desk-y-sum", get(VAR + "/captures/" + c + f), DAY, null);
+                all.assertThat(a.getStatus()).as(c + f).isEqualTo(200);
+                all.assertThat(named(a, a.getContentAsString())).as(c + f).isEmpty();
+            }
+            JsonNode a = json.readTree(as("desk-y-sum", get(VAR + "/captures/" + c), DAY, null).getContentAsString());
+            all.assertThat(a.path("memberCount").asInt()).as(c + ": counted").isPositive();
+            for (String route : new String[] {null, "in-tree"}) {
+                all.assertThat(as("desk-y-sum", get(VAR + "/scope").param("scope", "CAPTURE:" + c), DAY, route).getStatus()).as(c + " as a scope").isIn(400, 403);
+                MockHttpServletResponse compare = as("desk-y-sum", get(VAR + "/compare").param("a", c).param("b", "now"), DAY, route);
+                all.assertThat(compare.getStatus()).as(compare.getContentAsString()).isEqualTo(200);
+                all.assertThat(named(compare, compare.getContentAsString())).as("a compare with now").isEmpty();
+            }
+        }
+        all.assertAll();
+        String mine = json.readTree(as(YAN, body(VAR + "/captures", "{\"scope\": \"DESK:DESK-Y\"}"), DAY, null).getContentAsString()).get("id").asText();
+        assertThat(json.readTree(as(YAN, get(VAR + "/captures/" + mine), DAY, null).getContentAsString()).get("members")).as("positions level: listed").isNotEmpty();
+    }
+
+    /** The single trades and positions an answer names, in its text and in its headers. */
+    private static List<String> named(MockHttpServletResponse a, String text) {
+        StringBuilder all = new StringBuilder(text);
+        a.getHeaderNames().forEach(h -> all.append('\n').append(a.getHeaders(h)));
+        return SINGLE.matcher(all).results().map(java.util.regex.MatchResult::group).distinct().toList();
+    }
+
+    /** The files: the workbooks, and a capture with its exports. A refusal is as good as a file that names no trade. */
+    private void files(SoftAssertions all, String role) throws Exception {
+        Map<String, Supplier<MockHttpServletRequestBuilder>> files = new LinkedHashMap<>();
+        files.put("playground.xlsx", () -> get(VAR + "/playground.xlsx").param("scope", "BANK").param("count", "all"));
+        files.put("sheet.xlsx", () -> body(VAR + "/basket/sheet.xlsx", "{\"op\": [\"+\"], \"DESK\": [\"DESK-Y\"]}"));
+        files.put("explain.xlsx", () -> get(VAR + "/explain.xlsx").param("scope", "BANK").param("from", BEFORE.toString()).param("to", DAY.toString()));
+        MockHttpServletResponse made = as(role, body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
+        all.assertThat(made.getStatus()).as("a capture: " + made.getContentAsString()).isIn(201, 403);
+        if (made.getStatus() == 201) {
+            String id = json.readTree(made.getContentAsString()).get("id").asText();
+            for (String f : List.of("", "/csv", "/jsonl")) {
+                files.put("capture" + f, () -> get(VAR + "/captures/" + id + f));
+            }
+        }
+        for (var e : files.entrySet()) {
+            var started = mvc.perform(e.getValue().get().param("asOf", DAY.toString()).header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300)))
+                    .andReturn();
+            if (started.getRequest().isAsyncStarted()) {
+                started = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(started)).andReturn();
+            }
+            MockHttpServletResponse a = started.getResponse();
+            StringBuilder text = new StringBuilder(e.getKey().endsWith(".xlsx") && a.getStatus() == 200 ? "" : a.getContentAsString());
+            if (text.isEmpty()) {
+                try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(a.getContentAsByteArray()))) {
+                    while (zip.getNextEntry() != null) {
+                        text.append(new String(zip.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                }
+            }
+            all.assertThat(a.getStatus()).as(e.getKey()).isIn(200, 403);
+            all.assertThat(named(a, text.toString().replaceAll("[a-z]+=\"[A-Z]{1,2}[0-9]+(:[A-Z]{1,2}[0-9]+)?\"", ""))).as(e.getKey() + ", " + a.getStatus()).isEmpty();   // a cell's address (T5) is no trade
+        }
+    }
+
+    private void closed(SoftAssertions all, String role) throws Exception {
+        for (var e : singles().entrySet()) {
+            for (String route : new String[] {null, "engine"}) {
+                MockHttpServletResponse a = as(role, e.getValue().get(), DAY, route);
+                all.assertThat(a.getStatus()).as(e.getKey() + ", path=" + route + ": " + a.getContentAsString()).isEqualTo(403);
+                all.assertThat(a.getContentAsString()).as(e.getKey()).contains("row rule");
+            }
+        }
+    }
+
+    /** With a row rule on the vectors as well the engine stays the route: its figures by node as without the rule on trades, and no single trade or position. */
+    @Test
+    void aRowRuleOnTradesAndOnTheVectorsIsTheEnginesByNode() throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        for (String scope : List.of("BANK", "DESK:DESK-X", "DESK:DESK-Y", "BOOK:BOOK-1")) {
+            for (String way : List.of("/scope", "/scope/path")) {
+                JsonNode a = json.readTree(as("vectors-trades", get(VAR + way).param("scope", scope), DAY, null).getContentAsString());
+                JsonNode b = json.readTree(as("vectors", get(VAR + way).param("scope", scope), DAY, null).getContentAsString());
+                all.assertThat(a.path("path").asText()).as(scope + way + ": " + a).isEqualTo("engine");
+                all.assertThat(a.get("var")).as(scope + way).isEqualTo(b.get("var"));
+                all.assertThat(a.get("es")).as(scope + way).isEqualTo(b.get("es"));
+            }
+        }
+        for (String part : List.of("explain", "explain the number", "explain why")) {
+            MockHttpServletResponse a = as("vectors", ways().get(part).get(), DAY, null);
+            all.assertThat(a.getStatus()).as(part + " of a scope with a hidden trade: " + a.getContentAsString()).isEqualTo(403);
+            all.assertThat(a.getContentAsString()).as(part).contains("row rule").doesNotContain("T1");
+        }
+        Supplier<MockHttpServletRequestBuilder> book = () -> get(VAR + "/explain.xlsx").param("from", BEFORE.toString()).param("to", DAY.toString());
+        MockHttpServletResponse file = as("vectors", book.get().param("scope", "BANK"), DAY, null);
+        all.assertThat(file.getStatus()).as("the Explain workbook: " + file.getContentAsString()).isEqualTo(403);
+        all.assertThat(file.getContentAsString()).contains("row rule").doesNotContain("T1");
+        MockHttpServletResponse theirs = as("vectors", book.get().param("scope", "DESK:DESK-Y"), DAY, null);
+        all.assertThat(theirs.getStatus()).as("a scope without a hidden trade: " + theirs.getStatus()).isEqualTo(200);
+        all.assertThat(value(as("vectors", get(VAR + "/scope").param("scope", "BANK"), DAY, null), "var")).as("the engine applies the rule on the vectors")
+                .isNotEqualTo(value(as(RITA, get(VAR + "/scope").param("scope", "BANK"), DAY, null), "var"));
+        for (var e : ways().entrySet()) {
+            MockHttpServletResponse a = as("vectors-trades", e.getValue().get(), DAY, null);
+            all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isIn(200, 403);
+            all.assertThat(named(a, a.getContentAsString())).as(e.getKey() + ", " + a.getStatus() + ": " + a.getContentAsString()).isEmpty();
+        }
+        files(all, "vectors-trades");
+        closed(all, "vectors-trades");
+        all.assertAll();
+    }
+
+    /** The host's own engine routes know no node rules: administrators only, for a viewer with node rules and for one without. */
+    @Test
+    void theEnginesOwnAddressAnswersAdministratorsOnly() throws Exception {
+        engineRuns();
+        String ask = "{\"outputs\": [\"node-var\"], \"params\": {}, \"snapshot\": {\"date\": \"" + DAY + "\"}}";
+        for (String role : List.of(YAN, RITA)) {
+            for (Supplier<MockHttpServletRequestBuilder> way : List.<Supplier<MockHttpServletRequestBuilder>>of(
+                    () -> body("/api/v1/engines/market-risk/output", ask), () -> get("/api/v1/engines/market-risk/outputs/node-var").param("date", DAY.toString()),
+                    () -> get("/api/v1/engines/market-risk/outputs/node-var/live").param("date", DAY.toString()))) {
+                MockHttpServletResponse a = as(role, way.get(), DAY, null);
+                assertThat(a.getStatus()).as(role + ": " + a.getContentAsString()).isEqualTo(403);
+                assertThat(a.getContentAsString()).contains("ENG-4003").doesNotContain("\"tables\"", "MGMT~");
+            }
+        }
+        MockHttpServletResponse admin = as("admin", body("/api/v1/engines/market-risk/output", ask), DAY, null);
+        assertThat(admin.getStatus()).as(admin.getContentAsString()).isEqualTo(200);
+        assertThat(admin.getContentAsString()).contains("MGMT~BANK");
     }
 }

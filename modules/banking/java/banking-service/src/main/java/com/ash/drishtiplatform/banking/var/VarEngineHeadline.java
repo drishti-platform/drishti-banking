@@ -107,7 +107,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * {@code node-var-horizon} request): the engine's {@code scope-path} reads {@code K} and {@code ES_COUNT} on the lens's vector at the
      * lens's confidences, as the in-tree headline counts them ({@code node-var-horizon} answers the figures only); null when it answers none.
      */
-    private Map<String, Object> lensPathRow(Principal p, ScopeResolver.Resolution res, LocalDate date, Map<String, Object> params) {
+    Map<String, Object> lensPathRow(Principal p, ScopeResolver.Resolution res, LocalDate date, Map<String, Object> params) {
         Map<String, Object> q = new LinkedHashMap<>(params);
         q.put("rows", ordinals(res.set()));
         q.put("node", res.node() == null ? "" : res.node());
@@ -389,8 +389,6 @@ abstract class VarEngineHeadline extends VarEngineAsk {
                     ((Number) r.get("SCENARIOS")).intValue(), var, limit, dates, backtestOf(p, scope == null ? "" : scope.trim(), date, currency, lens),
                     (System.nanoTime() - t0) / 1_000_000, 0, EngineNotes.failedTrades(a));
             shape.headline(out, facts);
-            out.put("lens", shape.lensThrough(lens, facts.scenarios(), lens.method() == com.ash.drishtiplatform.quant.var.VarLens.Method.SUM
-                    ? facts.scenarios() : null, date));
             if (lens.stressed()) {
                 out.put("stressAverage", shape.stressAverage(facts));
             }
@@ -1108,7 +1106,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.position(b, s.set(), r[0], false);
             int e = book.positionIndexAnyCase(pt.key());
             if (e < 0) {
-                throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " has no position " + pt.key() + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no position " + pt.key() + " on " + date);
             }
             List<Integer> own = new ArrayList<>();
             book.forEachPositionRun(e, (from, to) -> {
@@ -1127,6 +1125,16 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     }
 
     /**
+     * The server holds a position or trade the engine does not. While the engine still answers of the load before, the server has the newer one already:
+     * ask again. Otherwise the two disagree for good ({@code what}).
+     */
+    static DrishtiException unlike(String what) {
+        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && !com.ash.drishtiplatform.banking.EngineNews.now().isEmpty();
+        return opening ? new DrishtiException(ErrorCode.ENGINE_PREPARING, "the engine " + ENGINE + " is opening the newest load: ask again in a few seconds")
+                : new DrishtiException(ErrorCode.ENGINE_BLOCKED, what);
+    }
+
+    /**
      * The trades of a position as the in-tree route lists its parts (each trade's key, label, size and attributes, masked as in-tree), with
      * each one's row in the engine's index; empty for a viewer who sees the position in aggregate only.
      */
@@ -1142,8 +1150,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.trade(b, o, false);
             int e = book.tradeOrdinalAnyCase(pt.key());
             if (e < 0 || !res.set().contains(e)) {
-                throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical()
-                        + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical() + " on " + date);
             }
             Map<String, Object> attrs = new LinkedHashMap<>();
             pt.attrs().forEach((k, v) -> attrs.put(k, v != null && svc.access().masked(p, k) ? com.ash.drishtiplatform.api.DataNode.MASK : v));

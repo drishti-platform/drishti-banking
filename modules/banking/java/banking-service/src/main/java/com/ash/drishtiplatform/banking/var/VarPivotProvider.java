@@ -154,6 +154,10 @@ public final class VarPivotProvider implements PivotProvider {
      */
     @Override
     public java.util.function.BinaryOperator<String> memberNames(Viewer v, String source, String date) {
+        return VarReaderWords.as(principal(v), () -> memberNamesFor(v, source, date));
+    }
+
+    private java.util.function.BinaryOperator<String> memberNamesFor(Viewer v, String source, String date) {
         if (!on.getAsBoolean()) {
             return (dim, value) -> null;
         }
@@ -339,6 +343,10 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Catalogue catalogue(Viewer v, String source, String date) {
+        return VarReaderWords.as(principal(v), () -> catalogueFor(v, source, date));
+    }
+
+    private Catalogue catalogueFor(Viewer v, String source, String date) {
         VarPivotLens o = open(v, date, Map.of());
         List<Field> fields = new ArrayList<>();
         dims(o).forEach((c, type) -> fields.add(new Field(c, type, label(c), note(c, type))));
@@ -480,6 +488,10 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public String version(Viewer v, String source, String date) {
+        return VarReaderWords.as(principal(v), () -> versionFor(v, source, date));
+    }
+
+    private String versionFor(Viewer v, String source, String date) {
         VarService.Scoped base = svc.scoped(principal(v), "BANK", day(date));
         VarDate d = base.date();
         return d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + base.view().signature() + (mr() ? "|mr" : "");
@@ -487,6 +499,10 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Estimate estimate(Viewer v, AggregationPlan plan) {
+        return VarReaderWords.as(principal(v), () -> estimateFor(v, plan));
+    }
+
+    private Estimate estimateFor(Viewer v, AggregationPlan plan) {
         VarPivotLens o = open(v, plan.date(), plan.options());
         long trades = o.base.set().size();
         return new Estimate(trades, trades * o.book.width() * 8L, plan.dims().size(), dims(o).size(),
@@ -638,7 +654,7 @@ public final class VarPivotProvider implements PivotProvider {
             }
             if (!o.base.view().seesPositions(o.base.set())) {
                 throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees " + o.base.res().canonical() + " in aggregate only: pivot it by "
-                        + "hierarchy levels, not by " + d + ", which would name positions or trades");
+                        + "hierarchy levels, not by " + d + ", which would name positions or trades" + o.base.view().why());
             }
             if (svc.access().masked(o.p, d)) {
                 throw new DrishtiException(ErrorCode.PIVOT_MASKED, d + " is masked for your role: the VaR source does not pivot by it");
@@ -650,6 +666,10 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Partials evaluate(Viewer v, AggregationPlan plan) {
+        return VarReaderWords.as(principal(v), () -> evaluateFor(v, plan));
+    }
+
+    private Partials evaluateFor(Viewer v, AggregationPlan plan) {
         long t0 = System.nanoTime();
         VarPivotLens o = open(v, plan.date(), plan.options());
         check(o, plan);
@@ -768,10 +788,14 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Rows drill(Viewer v, AggregationPlan plan, CellKey key, int offset, int limit) {
+        return VarReaderWords.as(principal(v), () -> drillFor(v, plan, key, offset, limit));
+    }
+
+    private Rows drillFor(Viewer v, AggregationPlan plan, CellKey key, int offset, int limit) {
         VarPivotLens o = open(v, plan.date(), plan.options());
         if (!o.base.view().seesPositions(o.base.set())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees " + o.base.res().canonical() + " in aggregate only: a cell's trades are "
-                    + "not listed");
+                    + "not listed" + o.base.view().why());
         }
         CellSet set = CellSet.of(List.copyOf(key.coords().keySet()), key.coords());
         AggregationPlan p = plan.with(List.of(set), plan.functions());
@@ -823,6 +847,10 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Optional<String> scopeOf(Viewer v, AggregationPlan plan, CellKey key) {
+        return VarReaderWords.as(principal(v), () -> scopeOfFor(v, plan, key));
+    }
+
+    private Optional<String> scopeOfFor(Viewer v, AggregationPlan plan, CellKey key) {
         VarPivotLens o = open(v, plan.date(), plan.options());
         return Optional.ofNullable(scope(o, plan, CellSet.of(List.copyOf(key.coords().keySet()), Map.of()), key.coords()));
     }

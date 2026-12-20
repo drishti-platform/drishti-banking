@@ -169,10 +169,20 @@ class VarFormatEqualityTest {
     final ObjectMapper json = new ObjectMapper();
 
     private JsonNode get(String url, String scope, String ccy) throws Exception {
-        String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
-                .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
-                .andReturn().getResponse().getContentAsString();
-        JsonNode a = json.readTree(body);
+        String body;
+        JsonNode a;
+        long until = System.currentTimeMillis() + 60_000;
+        boolean again;
+        do {                                                           // "preparing … ask again in a few seconds" (503), or still of the load before: asked again
+            body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
+                    .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
+                    .andReturn().getResponse().getContentAsString();
+            a = json.readTree(body);
+            again = a.path("busy").asBoolean() || a.path("warnings").toString().contains("not of the newest load");
+            if (again) {
+                Thread.sleep(500);
+            }
+        } while (again && System.currentTimeMillis() < until);
         assertThat(a.has("var") || a.has("rows") || a.has("contributions") || a.has("children")).as(url + " " + scope + " " + ccy + ": " + body).isTrue();
         return a;
     }
@@ -285,6 +295,7 @@ class VarFormatEqualityTest {
     @Test
     void varOnIcebergEqualsVarOnDeltaToTheCentInUsdAndEurIntradayAndOfficial() throws Exception {
         // 1. the morning, from Delta, then from Iceberg
+        svc.date(DAY);                                                  // open on either route: an answer lists its rejected rows once the server's own book is
         Map<String, JsonNode> delta = all();
         Map<String, Object> capturedDelta = official.capture(DAY);
         use("iceberg", ICEBERG);

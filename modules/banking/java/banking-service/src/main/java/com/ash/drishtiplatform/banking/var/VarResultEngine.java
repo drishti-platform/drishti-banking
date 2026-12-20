@@ -77,6 +77,10 @@ public final class VarResultEngine implements ComputeEngine {
 
     @Override
     public EngineResult compute(EngineRequest req, EngineInputs inputs, EngineProgress progress) throws Exception {
+        return VarReaderWords.as(new Principal(req.viewer().user(), req.viewer().roles()), () -> computed(req, inputs, progress));
+    }
+
+    private EngineResult computed(EngineRequest req, EngineInputs inputs, EngineProgress progress) throws Exception {
         try {
             return result(req, progress);
         } catch (InTreeDate d) {

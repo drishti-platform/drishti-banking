@@ -44,8 +44,21 @@ final class VarReaderWords {
 
     private VarReaderWords() {}
 
-    /** The person the current work is for: the request's, or the one a live view acts for; null for the server's own work. */
+    private static final ScopedValue<Principal> READER = ScopedValue.newInstance();
+
+    /**
+     * Runs {@code work} for {@code p}: what a person set up and the server runs later (an alert, a scheduled run, a standing query, a subscription)
+     * has no request to name them, and its texts are written for them all the same.
+     */
+    static <T, X extends Throwable> T as(Principal p, ScopedValue.CallableOp<T, X> work) throws X {
+        return p == null ? work.call() : ScopedValue.where(READER, p).call(work);
+    }
+
+    /** The person the current work is for: the one it names, the request's, or the one a live view acts for; null for the server's own work. */
     static Principal reader() {
+        if (READER.isBound()) {
+            return READER.get();
+        }
         Principal p = NetCaller.current().map(NetCaller.Caller::principal).orElse(null);
         return p != null ? p : Viewer.current().map(v -> new Principal(v.user(), v.roles())).orElse(null);
     }
@@ -102,12 +115,18 @@ final class VarReaderWords {
         return out;
     }
 
-    /** A refusal of a date, which may name the row that caused it: its code and date. Any other failure as it is. */
+    /** The refusals that name nothing of a date's rows: they answer what was asked, not what was loaded. */
+    private static final java.util.Set<ErrorCode> NAME_NOTHING = java.util.EnumSet.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST);
+    /** Refused for a row of the load, as {@link #REFUSED} says. */
+    private static final java.util.Set<ErrorCode> OF_A_ROW = java.util.EnumSet.of(ErrorCode.VAR_INCONSISTENT_DATE, ErrorCode.VAR_DUPLICATE_TRADE,
+            ErrorCode.VAR_HIERARCHY_INVALID);
+    private static final String WHY = "a person who sees every trade is told why";
+
+    /** A refusal of a date, which may name the row that caused it: its code and date. One of {@link #NAME_NOTHING} as it is. */
     static DrishtiException refusal(DrishtiException e, Object date) {
-        if (e.errorCode() != ErrorCode.VAR_INCONSISTENT_DATE && e.errorCode() != ErrorCode.VAR_DUPLICATE_TRADE
-                && e.errorCode() != ErrorCode.VAR_HIERARCHY_INVALID) {
+        if (NAME_NOTHING.contains(e.errorCode())) {
             return e;
         }
-        return new DrishtiException(e.errorCode(), "no VaR%s: %s".formatted(date == null ? "" : " of " + date, REFUSED));
+        return new DrishtiException(e.errorCode(), "no VaR%s: %s".formatted(date == null ? "" : " of " + date, OF_A_ROW.contains(e.errorCode()) ? REFUSED : WHY));
     }
 }

@@ -24,6 +24,9 @@ import org.springframework.test.context.TestPropertySource;
 
 /** Every test of {@link VarFormatEqualityTest} again on the shipped route, Drishti Risk's market-risk engine ({@code drishti.module.banking.var.route=engine}). */
 @TestPropertySource(properties = {EngineRouteTwin.ROUTE, EngineRouteTwin.CONSUMERS, EngineRouteTwin.POLL,
+        "drishti.var.hierarchies.MGMT.levels=DIVISION > DESK > TT_BOOK", "drishti.var.hierarchies.MGMT.level-names=division > desk > book",
+        "drishti.var.hierarchies.LEGAL.levels=LEGAL_ENTITY > DESK > TT_BOOK", "drishti.var.hierarchies.LEGAL.level-names=legal-entity > desk > book",
+        "drishti.var.hierarchies.LEGAL.ids=path", "drishti.var.root-names.MGMT=Drishti Bank", "drishti.var.root-names.LEGAL=Drishti Bank",
         "drishti.var.positions.rules[0].name=securities", "drishti.var.positions.rules[0].groups[0]=Fixed income",      // as the engine's options derive them
         "drishti.var.positions.rules[0].key[0]=SECURITY_ID"})
 class VarFormatEqualityEngineRouteTest extends VarFormatEqualityTest {

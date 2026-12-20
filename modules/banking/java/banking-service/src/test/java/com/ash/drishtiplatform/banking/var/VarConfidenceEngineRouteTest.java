@@ -63,6 +63,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.var.positions.rules[0].key[0]=SECURITY_ID",
         "drishti.var.official.on-start=false", "drishti.var.official.publish=false",
         "drishti.module.banking.var.route=engine", "drishti.module.banking.var.confidence=0.80", "drishti.module.banking.var.es-confidence=0.75", "drishti.module.banking.var.window=" + VarRuleBooks.WINDOW,
+        "drishti.module.banking.var.consumers.route=engine",
         "drishti.engine-lib.poll-seconds=1", "drishti.var.version-check=1s", "drishti.module.banking.var.hot-dates=4",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
@@ -77,8 +78,10 @@ class VarConfidenceEngineRouteTest {
     }
 
     private static final String VAR = "/api/v1/risk/var";
-    /** A date of {@link VarRuleBooks} the engine answers; like every one of them it has a normal and a stress set. */
+    /** A date of {@link VarRuleBooks} the engine answers; its one set is the normal one. */
     private static final int PLAIN = 42;
+    /** A date with a stress set beside the normal one; no other test makes a record of it. */
+    private static final int STRESSED = 46;
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
@@ -95,12 +98,17 @@ class VarConfidenceEngineRouteTest {
     @Autowired TokenVerifier tokens;
     @Autowired VarOfficial official;
     @Autowired VarService svc;
+    @Autowired VarHomeMeasures homes;
     final ObjectMapper json = new ObjectMapper();
 
     private JsonNode ask(LocalDate day, Map<String, String> params, String route) throws Exception {
+        return ask("BANK", day, params, route);
+    }
+
+    private JsonNode ask(String scope, LocalDate day, Map<String, String> params, String route) throws Exception {
         long end = System.nanoTime() + 90_000_000_000L;
         while (true) {
-            MockHttpServletRequestBuilder req = get(VAR + "/scope").param("scope", "BANK").param("asOf", day.toString())
+            MockHttpServletRequestBuilder req = get(VAR + "/scope").param("scope", scope).param("asOf", day.toString())
                     .header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300));
             params.forEach(req::param);
             if (route != null) {
@@ -110,7 +118,7 @@ class VarConfidenceEngineRouteTest {
             if (a.getStatus() == 200) {
                 return json.readTree(a.getContentAsString());
             }
-            assertThat(a.getContentAsString()).as("the engine still starting").contains("not running here");
+            assertThat(a.getContentAsString()).as("the engine still starting, or the date still prepared: ask again").containsAnyOf("not running here", "\"busy\":true");
             assertThat(System.nanoTime()).as("the engine runs").isLessThan(end);
             Thread.sleep(250);
         }
@@ -128,16 +136,24 @@ class VarConfidenceEngineRouteTest {
         asked.put("10-day, sums", Map.of("horizon", "10d", "method", "sum"));
         asked.put("stressed", Map.of("set", "stressed"));
         for (var e : asked.entrySet()) {
-            LocalDate day = rule(PLAIN);
-            JsonNode engine = ask(day, e.getValue(), null);
-            JsonNode inTree = ask(day, e.getValue(), "in-tree");
-            assertThat(engine.get("path").asText()).as(e.getKey()).isEqualTo("engine");
-            assertThat(engine.get("confidence").asDouble()).as(e.getKey() + ": the label").isEqualTo(0.80);
-            assertThat(engine.get("esConfidence").asDouble()).as(e.getKey() + ": the label").isEqualTo(0.75);
-            for (String f : List.of("var", "es", "k", "esCount", "limit", "limitUse", "limitComparable", "limitStatus")) {
-                assertThat(engine.get(f)).as(e.getKey() + " " + f).isEqualTo(inTree.get(f));
+            LocalDate day = rule(e.getKey().equals("stressed") ? STRESSED : PLAIN);
+            for (String scope : List.of("BANK", "BANK - TRD:T1")) {   // a node, and a scope that is none
+                JsonNode inTree = ask(scope, day, e.getValue(), "in-tree");   // first: the number of days beside the window is the open book's
+                JsonNode engine = ask(scope, day, e.getValue(), null);
+                assertThat(engine.get("path").asText()).as(scope + " " + e.getKey()).isEqualTo("engine");
+                assertThat(engine.get("confidence").asDouble()).as(scope + " " + e.getKey() + ": the label").isEqualTo(0.80);
+                assertThat(engine.get("esConfidence").asDouble()).as(scope + " " + e.getKey() + ": the label").isEqualTo(0.75);
+                for (String f : List.of("var", "es", "k", "esCount", "limit", "limitUse", "limitComparable", "limitStatus")) {
+                    assertThat(engine.get(f)).as(scope + " " + e.getKey() + " " + f).isEqualTo(inTree.get(f));
+                }
+                assertThat(engine.get("k").asInt()).as(scope + " " + e.getKey() + ": not the 99% rank").isGreaterThan(1);
+                for (String f : List.of("scenarios", "windows", "describe", "stressSet")) {
+                    assertThat(engine.at("/lens/" + f)).as(scope + " " + e.getKey() + " lens." + f).isEqualTo(inTree.at("/lens/" + f));
+                }
+                for (String f : List.of("scenarioWindow", "lens", "horizon", "tenDayMethod", "confidence", "method", "es")) {
+                    assertThat(engine.at("/provenance/" + f)).as(scope + " " + e.getKey() + " provenance." + f).isEqualTo(inTree.at("/provenance/" + f));
+                }
             }
-            assertThat(engine.get("k").asInt()).as(e.getKey() + ": not the 99% rank").isGreaterThan(1);
         }
     }
 
@@ -161,7 +177,7 @@ class VarConfidenceEngineRouteTest {
     /** The engine's figure of the load before the newest says so on the answer; when the newest cannot be opened, nothing is made to keep of it. */
     @Test
     void aFigureOfTheLoadBeforeSaysSo() throws Exception {
-        LocalDate day = rule(PLAIN);
+        LocalDate day = rule(STRESSED);
         ask(day, Map.of(), null);
         for (String note : List.of(com.ash.drishtiplatform.banking.OlderLoadNote.PREPARING, com.ash.drishtiplatform.banking.OlderLoadNote.FAILED)) {
             MockHttpServletResponse a = com.ash.drishtiplatform.banking.OlderLoadNote.with(note,
@@ -180,5 +196,26 @@ class VarConfidenceEngineRouteTest {
                         .content("{\"scope\": \"BANK\", \"asOf\": \"" + day + "\"}").param("asOf", day.toString())));
         assertThat(capture.getStatus()).as(capture.getContentAsString()).isEqualTo(422);
         assertThat(capture.getContentAsString()).contains("ENG-9000");
+        // the Homes: a figure while the next load is prepared, none when it could not be opened (each ask a Home of its own: no request's answers kept)
+        org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();
+        com.ash.drishtiplatform.api.kernel.security.Principal rita = new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk"));
+        assertThat(homes.kpi(rita, "VAR", Map.of(), day)).isPresent();
+        assertThat(homes.limits(rita, "VAR", "desk", day)).isNotEmpty();
+        com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.PREPARING, () -> {
+            assertThat(homes.kpi(rita, "VAR", Map.of(), day)).isPresent();
+            return null;
+        });
+        com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.FAILED, () -> {
+            for (String m : List.of("VAR", "ES", "PNL_DAY")) {
+                assertThat(homes.kpi(rita, m, Map.of(), day)).as(m).isEmpty();
+            }
+            assertThat(homes.limits(rita, "VAR", "desk", day)).isEmpty();
+            return null;
+        });
+        // an answer with the stamps of the load before makes no record; the next try does
+        Map<String, Object> old = com.ash.drishtiplatform.banking.OlderLoadNote.before(() -> official.capture(day));
+        assertThat(old.get("status")).as(String.valueOf(old)).isEqualTo("skipped");
+        assertThat(svc.official().index(day, VarDate.USD)).as("nothing is written").isEmpty();
+        assertThat(official.capture(day).get("status")).isEqualTo("captured");
     }
 }

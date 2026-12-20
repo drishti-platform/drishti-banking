@@ -142,6 +142,7 @@ final class EngineVectors {
             rows.add(e);
         });
         if (missing[0] != null) {
+            engine.hidden(p, date);                                     // a row rule leaves it out of the engine's rows: refused, and not named
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no trade " + missing[0] + " on "
                     + date + " that the host's book holds");
         }

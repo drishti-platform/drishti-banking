@@ -54,29 +54,10 @@ class VarIntradayApiEngineRouteTest extends VarIntradayApiTest {
     @Override
     void loadedAgain(java.util.concurrent.Callable<Boolean> newRun) throws Exception {
         long until = System.nanoTime() + 60_000_000_000L;
-        long from = System.nanoTime();
         boolean there = newRun.call();
         while (!there && System.nanoTime() < until) {
             Thread.sleep(200);
             there = newRun.call();
-        }
-        System.out.println("NEW-RUN answered=" + there + " after " + (System.nanoTime() - from) / 1_000_000 + " ms");
-        probe(MANY_AS_ONE_RUN, "risk", "fresh");
-    }
-
-    private void probe(java.time.LocalDate date, String... roles) {
-        var in = svc.scoped(null, "NODE:MGMT~BANK", date, null);
-        System.out.println("NEW-RUN in-tree " + date + " var " + in.measures().var() + " versions " + svc.loader().versions(date) + " router "
-                + com.ash.drishtiplatform.banking.hot.OneVersion.version(svc.loader().router(), "pnl-vector", date));
-        for (String role : roles) {
-            try {
-                var a = twinEngines.ask(new com.ash.drishtiplatform.api.kernel.security.Principal("who", java.util.List.of(role)), "market-risk", java.util.List.of("node-var"),
-                        VarEngineAsk.params(250, VarDate.USD), java.util.Map.of("date", date.toString()));
-                System.out.println("NEW-RUN " + role + " " + date + ": " + VarEngineAsk.rows(a, "node-var").stream().filter(r -> "MGMT~BANK".equals(r.get("NODE_ID"))).map(r -> r.get("VAR")).toList()
-                        + " notes " + a.notes() + " pnl-vector " + a.inputStamps().get("pnl-vector"));
-            } catch (RuntimeException e) {
-                System.out.println("NEW-RUN " + role + " " + date + ": " + e);
-            }
         }
     }
 
@@ -110,20 +91,14 @@ class VarIntradayApiEngineRouteTest extends VarIntradayApiTest {
             rows.forEach(r -> r.put("PNL", VarLakeFixture.scale((double[]) r.get("PNL"), f)));
             VarIntradayLake.writeVectors(lake, rows, "overwrite-dates");
             long from = System.nanoTime();
-            java.util.Map<String, String> last = new java.util.TreeMap<>();
             java.util.Map<String, Double> figure = new java.util.TreeMap<>();
             while (System.nanoTime() - from < 30_000_000_000L) {
                 for (String route : new String[] {"", "&path=in-tree"}) {
                     var a = ask("/api/v1/risk/var/scope?x=1" + route, "BANK", one, null);
                     figure.put(route, a.get("var").asDouble());
-                    String now = a.get("var") + " of " + a.get("version") + ", warnings " + a.get("warnings");
-                    if (!now.equals(last.put(route, now))) {
-                        System.out.println("NEW-RUN x" + f + " right " + right + " +" + (System.nanoTime() - from) / 1_000_000 + " ms " + (route.isEmpty() ? "engine" : "in-tree") + ": " + now);
-                    }
                 }
                 Thread.sleep(200);
             }
-            probe(one, "risk", "fresh" + f);
             figure.forEach((route, var) -> {
                 if (Math.abs(var - right) > 0.01) {
                     wrong.add("x" + f + (route.isEmpty() ? " engine " : " in-tree ") + var + ", its rows give " + right);
@@ -149,4 +124,5 @@ class VarIntradayApiEngineRouteTest extends VarIntradayApiTest {
     void theEngineRuns() throws Exception {
         EngineRouteTwin.running(twinEngines);
     }
+
 }
