@@ -61,7 +61,7 @@ class VarDiskBudgetRefusalTest {
 
     @Test
     void aFirstBuildReservesAFloor() {
-        VarTier t = VarHotNode.tier(new VarProperties.Tier("mapped", dir.resolve("hot").toString()), dir.resolve("hot")).start();
+        VarTier t = VarHotNode.tier(new VarProperties.Tier("mapped"), dir.resolve("hot")).start();
         assertThat(t.estimate()).as("no hot file yet: a floor, not 0").isEqualTo(VarTier.FIRST_BUILD_BYTES);
         SmallDisk disk = new SmallDisk(dir);
         disk.usable = 100L << 20;                                        // under the floor: refused before anything is written
@@ -74,7 +74,7 @@ class VarDiskBudgetRefusalTest {
     @Test
     void theDiskRunningOutWhileTheRowsStreamInRefusesTheDateAndLeavesNothing() throws Exception {
         Path hot = dir.resolve("hot");
-        VarTier t = VarHotNode.tier(new VarProperties.Tier("mapped", hot.toString()), hot).start();
+        VarTier t = VarHotNode.tier(new VarProperties.Tier("mapped"), hot).start();
         SmallDisk disk = new SmallDisk(dir);
         t.budget(disk);
         LocalDate d = LocalDate.of(2026, 9, 30);

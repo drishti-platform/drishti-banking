@@ -42,7 +42,7 @@ class VarTierDiskCapTest {
     Path dir;
 
     private VarTier tier(double maxGb) {
-        return VarHotNode.tier(new VarProperties.Tier("mapped", dir.toString()), dir).start();
+        return VarHotNode.tier(new VarProperties.Tier("mapped"), dir).start();
     }
 
     @Test
