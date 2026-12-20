@@ -266,7 +266,8 @@ class VarOneLoadTest {
             case "running" -> true;
             case "ask" -> {
                 var a = mock(com.ash.drishtiplatform.api.kernel.services.EngineAnswer.class);
-                org.mockito.Mockito.when(a.inputStamps()).thenReturn(Map.of("pnl-vector", "pnl-vector=" + pnlVersion.get()));
+                org.mockito.Mockito.when(a.inputStamps()).thenReturn(Map.of("pnl-vector", "pnl-vector=" + pnlVersion.get(),
+                        "scenario-pv", "scenario-pv=" + router.dataVersion("scenario-pv", AsOf.of(day)).orElseThrow()));
                 org.mockito.Mockito.when(a.missing()).thenReturn(List.of());
                 var t = mock(com.ash.drishtiplatform.api.kernel.services.EngineTable.class);
                 Map<String, Object> row = Map.of("HIDDEN", 0, "VAR", 5000.0, "ES", 6000.0, "PNL", new double[VarLakeFixture.N]);
@@ -335,6 +336,21 @@ class VarOneLoadTest {
             assertThat(service.official().index(day, VarDate.USD)).isPresent();
         } finally {
             official.engine(null);
+        }
+    }
+
+    @Test
+    void noOfficialRecordIsMadeWhenTheEngineDoesNotSayWhatItRead() throws Exception {
+        for (String unsaid : List.of("?", "table:7", "12 dates to " + day)) {
+            try {
+                official.engine(engineAt(() -> unsaid));
+                Map<String, Object> out = official.capture(day);
+                assertThat(service.official().index(day, VarDate.USD)).as("nothing was compared (" + unsaid + ")").isEmpty();
+                assertThat(out.get("status")).isEqualTo("skipped");
+                assertThat(String.valueOf(out.get("reason"))).contains("do not name the version of pnl-vector");
+            } finally {
+                official.engine(null);
+            }
         }
     }
 

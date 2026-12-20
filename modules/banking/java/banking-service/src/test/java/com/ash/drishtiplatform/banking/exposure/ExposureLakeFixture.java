@@ -67,6 +67,11 @@ final class ExposureLakeFixture {
      * look-back values too) times {@code copyOfA}, as the pre-deal check's copy of A would add them (the what-if against the recompute).
      */
     static Path write(Path root, LocalDate day, double factor, Double copyOfA) throws Exception {
+        return write(root, day, factor, copyOfA, false);
+    }
+
+    /** The same; {@code whole}: without the vector that is a value short. */
+    static Path write(Path root, LocalDate day, double factor, Double copyOfA, boolean whole) throws Exception {
         Path work = Files.createDirectories(root.resolve("_work"));
         String run = "XR-" + day + "-01";
         String batch = "XB-" + day + "-01";
@@ -109,7 +114,9 @@ final class ExposureLakeFixture {
         rows.add(path(day, "XR-" + day + "-00", batch, "A", "NS-X", "CP-1", "LE-A", "DESK-A", "BOOK-A", 1, scale(A[0], 1000 * M)));
         Map<String, Object> shortRow = path(day, run, batch, "C", "NS-Y", "CP-1", "LE-A", "DESK-A", "BOOK-A", 1, new double[P - 1]);
         shortRow.put("PATH_ROW_ID", run + "~C~1-again");
-        rows.add(shortRow);
+        if (!whole) {
+            rows.add(shortRow);
+        }
         table(root, work, "exposure-path", "PATH_ROW_ID", rows, List.of("TRADE_ID", "NETTING_SET", "COUNTERPARTY", "LEGAL_ENTITY", "DESK", "TT_BOOK",
                 "ASSET_CLASS", "PRODUCT", "SOURCE_SYSTEM", "MATURITY_DATE", "NOTIONAL", "GRID_INDEX", "GRID_DATE", "RUN_ID", "BATCH_ID", "STATUS"), "MTM");
         List<Map<String, Object>> sets = List.of(

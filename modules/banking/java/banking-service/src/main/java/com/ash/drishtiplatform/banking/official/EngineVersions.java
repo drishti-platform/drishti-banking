@@ -98,6 +98,23 @@ public final class EngineVersions {
         return out;
     }
 
+    /**
+     * Those of {@code needed} (the tables the figures are made of) that the record's date holds and no answer named a version of: nothing says
+     * that the figures are of the record's data. All of them when the date names none.
+     */
+    public List<String> unnamed(Map<String, String> versions, List<String> needed) {
+        List<String> held = needed.stream().filter(k -> !OneVersion.holdsNothing(versions.get(k))).toList();
+        return (held.isEmpty() ? needed : held).stream().filter(k -> !seen.containsKey(k)).toList();
+    }
+
+    /** Says in {@code out} that the record was not made because the engine's answers named no version of {@code kinds}. */
+    public static Map<String, Object> refuseUnnamed(Map<String, Object> out, List<String> kinds) {
+        out.put("status", "skipped");
+        out.put("reason", "the engine's answers do not name the version of " + String.join(", ", kinds) + " their figures were computed from, so nothing says they are of the record's data");
+        out.put(RETRY, true);
+        return out;
+    }
+
     /** The kinds the engine read at another version than {@code versions} names, in words; empty when every figure is of those versions. */
     public List<String> differ(Map<String, String> versions) {
         List<String> out = new ArrayList<>();

@@ -49,7 +49,7 @@ class VarPlanTest {
 
     @Test
     void theFileNamedForOneRequestIsBuiltByItsPlan() {
-        VarTier.Hot hot = new VarTier.Hot(new VarTier(new VarProperties.Tier("mapped", tmp.toString()), null, tmp, java.util.List.of()));
+        VarTier.Hot hot = new VarTier.Hot(new VarTier(new VarProperties.Tier("mapped"), null, tmp, java.util.List.of()));
         VarTier.Hot.Plan one = plan("one");
         hot.register(DAY, "", one);
         String digest = hot.inputsDigest(inputs());

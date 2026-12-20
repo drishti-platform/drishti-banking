@@ -109,13 +109,23 @@ final class VarLakeFixture {
      * vectors come from two batch runs (the date is refused, DRS-5203); {@code duplicate}: T1 has a second vector (DRS-5202).
      */
     static Path write(Path root, LocalDate day, double factor, boolean mixedRuns, boolean duplicate) throws Exception {
-        Path work = Files.createDirectories(root.resolve("_work"));
-        List<Map<String, Object>> vectors = new ArrayList<>();
-        int i = 0;
         List<Trade> trades = new ArrayList<>(trades());
         if (duplicate) {
             trades.add(new Trade("T1", "SEC-A", "BOOK-1", "DESK-X", "LE-A", "USD", "CP-1", "VALIDATED", 1, scale(U, 1)));
         }
+        return write(root, day, factor, mixedRuns, trades);
+    }
+
+    /** The trades whose vectors are whole: without the one that is a value short and the one that holds a null. */
+    static List<Trade> wholeTrades() {
+        return trades().stream().filter(t -> !List.of("T7", "T8").contains(t.id())).toList();
+    }
+
+    /** One business date of these trades. */
+    static Path write(Path root, LocalDate day, double factor, boolean mixedRuns, List<Trade> trades) throws Exception {
+        Path work = Files.createDirectories(root.resolve("_work"));
+        List<Map<String, Object>> vectors = new ArrayList<>();
+        int i = 0;
         for (Trade t : trades) {
             Map<String, Object> d = new LinkedHashMap<>();
             d.put("VECTOR_ID", "PV-" + t.id() + (vectors.stream().anyMatch(v -> t.id().equals(v.get("TRADE_ID"))) ? "-again" : ""));

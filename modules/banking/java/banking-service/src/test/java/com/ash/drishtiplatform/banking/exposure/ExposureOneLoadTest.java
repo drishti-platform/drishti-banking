@@ -245,4 +245,39 @@ class ExposureOneLoadTest {
         assertThat(out.get("status")).isEqualTo("skipped");
         assertThat(String.valueOf(out.get("reason"))).contains("exposure-path");
     }
+
+    @Test
+    void noOfficialRecordIsMadeWhenTheEngineDoesNotSayWhatItRead() {
+        ExposureEnginePath engine = mock(ExposureEnginePath.class);
+        when(engine.engine(any())).thenReturn(true);
+        when(engine.officialFigures(any(), any(), any())).thenAnswer(inv -> {
+            EngineAnswer a = mock(EngineAnswer.class);
+            when(a.inputStamps()).thenReturn(Map.of("paths", "exposure-path=?", "run", "simulation-run=" + router.dataVersion("simulation-run", AsOf.of(day)).orElseThrow()));
+            EngineVersions.saw(a);
+            ExposureOfficial.Figures f = mock(ExposureOfficial.Figures.class);
+            when(f.of(any())).thenReturn(Map.of("ce", 1L, "epe", 1L, "eepe", 1L, "peakEe", 1L, "eadImm", 1L, "profile", List.of(), "nettingSets", 1, "trades", 1, "partialSets", 0));
+            when(f.trades()).thenReturn(Map.of());
+            return f;
+        });
+        official.engine(() -> engine);
+        Map<String, Object> out = official.capture(day);
+        assertThat(service.official().index(day)).as("nothing was compared").isEmpty();
+        assertThat(out.get("status")).isEqualTo("skipped");
+        assertThat(String.valueOf(out.get("reason"))).contains("do not name the version of exposure-path");
+    }
+
+    /** A record of the release before names fewer tables (no counterparty, no group): the upgrade alone writes no new version of it. */
+    @Test
+    void aRecordThatNamesFewerTablesIsNotMadeAgainByAnUpgrade() {
+        assertThat(official.capture(day).get("status")).isNotEqualTo("skipped");
+        Map<String, Object> index = new LinkedHashMap<>(service.official().index(day).orElseThrow());
+        Map<String, Object> before = new LinkedHashMap<>();
+        ((Map<?, ?>) index.get("inputs")).forEach((k, v) -> before.put(String.valueOf(k), v));
+        assertThat(before.keySet()).contains("counterparty", "counterparty-group");
+        before.keySet().removeAll(List.of("counterparty", "counterparty-group"));
+        index.put("inputs", before);
+        service.official().putIndex(day, index);
+        assertThat(official.capture(day).get("status")).isEqualTo("unchanged");
+        assertThat(service.official().index(day).orElseThrow().get("resultVersion")).isEqualTo(index.get("resultVersion"));
+    }
 }

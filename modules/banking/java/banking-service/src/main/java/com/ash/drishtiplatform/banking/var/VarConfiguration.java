@@ -72,7 +72,7 @@ public class VarConfiguration {
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(!shardSettings.get().enabled()).start().budget(disk.getIfAvailable()),
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(!shardSettings.get().enabled()).site(env).start().budget(disk.getIfAvailable()),
                 hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),

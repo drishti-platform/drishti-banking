@@ -93,16 +93,12 @@
     },
     "tier" : {
       "mode" : "string",
-      "diskDates" : "number",
-      "keepOnShutdown" : "boolean",
-      "closeGraceSeconds" : "number",
       "mapping" : "string",
       "built" : "number",
       "reopened" : "number",
       "files" : "number",
       "open" : "number",
       "diskBytes" : "number",
-      "maxDiskBytes" : "number",
       "currencies" : {
         "files" : "number",
         "bytes" : "number"
