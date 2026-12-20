@@ -16,7 +16,6 @@
 package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.banking.SiteFiles;
-import com.ash.drishtiplatform.lake.tck.TestRoots;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.ash.drishtiplatform.framework.server.IcebergMirror;

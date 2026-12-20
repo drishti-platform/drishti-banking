@@ -60,6 +60,15 @@ public class VarEnginePath extends VarEngineWhatIf {
         return ownRoute(date, p) == null;
     }
 
+    /** {@link #engine} for figures of one date ({@code null}: the newest): the server's own say what was left out of them ({@link #leftOut}). */
+    boolean figures(String requested, java.time.LocalDate date, Principal p) {
+        boolean engine = engine(requested, date, p);
+        if (!engine) {
+            leftOut(date, p);
+        }
+        return engine;
+    }
+
     /** True when the request, or the family's switch, names the engine, whatever the date. */
     boolean wanted(String requested) {
         if (!Double.isNaN(VarTailRule.requested(tailDecayDefault()))) {

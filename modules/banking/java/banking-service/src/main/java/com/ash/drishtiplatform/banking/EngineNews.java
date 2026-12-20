@@ -28,8 +28,8 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.context.request.RequestContextHolder;
 
 /**
- * What the engines said, while one answer was made, of a newer load their figures are not of ({@link EngineNotes#before}): every answer and file made
- * from them says so. Heard per request, and per {@link #listening} piece of work outside one.
+ * What is to be said of the figures of one answer, heard while it was made: a newer load they are not of (an engine's note, {@link EngineNotes#before}, or
+ * the server's own book, {@link EngineNotes#watched}) and the records left out of them. Every answer and file made from them says so. Heard per request, and per {@link #listening} piece of work outside one.
  */
 public final class EngineNews {
 
@@ -40,17 +40,22 @@ public final class EngineNews {
 
     /** An engine answered: its note, if any, is kept for the answer being made. */
     public static EngineAnswer heard(EngineAnswer a) {
-        EngineNotes.Before b = EngineNotes.before(a);
-        if (b != null) {
-            if (HEARD.isBound()) {
-                HEARD.get().add(b);
-            }
-            RequestAttributes r = RequestContextHolder.getRequestAttributes();
-            if (r != null) {
-                ofRequest(r, true).add(b);
-            }
-        }
+        heard(EngineNotes.before(a));
         return a;
+    }
+
+    /** The server's own figures are of a load before, or leave records out: kept for the answer being made, as an engine's note is. Null: nothing to say. */
+    public static void heard(EngineNotes.Before b) {
+        if (b == null) {
+            return;
+        }
+        if (HEARD.isBound()) {
+            HEARD.get().add(b);
+        }
+        RequestAttributes r = RequestContextHolder.getRequestAttributes();
+        if (r != null) {
+            ofRequest(r, true).add(b);
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -74,6 +79,25 @@ public final class EngineNews {
     /** What was heard so far, in words for the answer's warnings; empty when every figure is of the newest load. */
     public static List<String> now() {
         return all().stream().map(EngineNotes.Before::words).toList();
+    }
+
+    /** An answer with what was heard added to its {@code warnings}; as it is when nothing was, or when it is no map. */
+    @SuppressWarnings("unchecked")
+    public static <T> T added(T answer) {
+        if (!(answer instanceof java.util.Map<?, ?> m) || now().isEmpty()) {
+            return answer;
+        }
+        java.util.Map<String, Object> out = new java.util.LinkedHashMap<>();
+        m.forEach((k, v) -> out.put(String.valueOf(k), v));
+        LinkedHashSet<Object> warnings = new LinkedHashSet<>(out.get("warnings") instanceof java.util.Collection<?> c ? c : List.of());
+        warnings.addAll(beside(warnings));
+        out.put("warnings", List.copyOf(warnings));
+        return (T) out;
+    }
+
+    /** {@link #now} without what {@code said} says already: the same words, or the same with a cause after them. */
+    public static List<String> beside(java.util.Collection<?> said) {
+        return now().stream().filter(n -> said.stream().noneMatch(s -> String.valueOf(s).startsWith(n))).toList();
     }
 
     /** The first newer load that could not be opened, in words, or null: no record, report, export or capture is made of the load before it. */

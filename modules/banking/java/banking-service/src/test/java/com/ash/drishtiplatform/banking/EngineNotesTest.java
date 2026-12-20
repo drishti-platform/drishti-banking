@@ -67,6 +67,20 @@ class EngineNotesTest {
         assertThat(failed.words()).contains("could not open, since 2026-12-20T06:14:05Z: ENG-9000 ");
     }
 
+    /** The version watch of the server's own book: loading is not failed; the cause of a failed load, which can name a row, is not in the words for everybody. */
+    @Test
+    void theVersionWatchIsHeardAsANote() {
+        assertThat(EngineNotes.watched(null)).isNull();
+        EngineNotes.Before loading = EngineNotes.watched("the lake's data of 2026-10-02 changed at 2026-12-20T06:14:05Z; a new version is loading");
+        assertThat(loading.failed()).isFalse();
+        assertThat(loading.words()).endsWith("a new version is loading");
+        String said = "the lake's data of 2026-10-02 changed, but the new version could not be loaded (BOOK-1 (a book) sits under both): these figures are from the version loaded before";
+        EngineNotes.Before failed = EngineNotes.watched(said);
+        assertThat(failed.failed()).isTrue();
+        assertThat(failed.words()).contains("could not be loaded: these figures").doesNotContain("BOOK-1");
+        assertThat(EngineNotes.causeLast(said)).startsWith(failed.words()).contains("BOOK-1 (a book) sits under both");
+    }
+
     private static Object sent(String note, String type, String disposition, org.springframework.http.HttpHeaders headers) {
         EngineAnswer a = mock(EngineAnswer.class);
         when(a.notes()).thenReturn(List.of(note));

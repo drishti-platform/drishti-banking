@@ -274,7 +274,7 @@ public class VarController {
 
     private Map<String, Object> headlineOnce(String scope, String ccy, String window, Double confidence, Double esConfidence, String horizon,
             String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matured, String path, Principal p) {
-        if (enginePath.engine(path, date(asOf), p)) {                                 // R2: the market-risk engine through the host (VarEnginePath)
+        if (enginePath.figures(path, date(asOf), p)) {                                 // R2: the market-risk engine through the host (VarEnginePath)
             if (matured) {                                             // the matured-items switch (i9a V3): the official headline, its own request, and the block
                 if (window != null || esConfidence != null) {
                     throw new DrishtiException(ErrorCode.BAD_REQUEST, "matured items are added on the offered lens only, not with window or es-confidence");
@@ -365,7 +365,7 @@ public class VarController {
             @RequestParam(required = false) Double confidence, @RequestParam(required = false) String horizon, @RequestParam(required = false) String method,
             @RequestParam(name = "esConfidence", required = false) Double esq, @RequestParam(required = false) String set, AsOf asOf,
             @RequestParam(required = false) Boolean parametric, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         Map<String, Object> h = new LinkedHashMap<>(views.headline(p, scope(scope), date(asOf), ccy, lens(horizon, method, confidence, esq, set)));
         h.remove("varExact");                                           // the raw doubles: on GET /scope?exact=true only
         h.remove("esExact");
@@ -451,7 +451,7 @@ public class VarController {
     }
 
     private Map<String, Object> pathOnce(String scope, int page, int size, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matured, String route, boolean exact, Principal p) {
-        if (enginePath.engine(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-path (VarEnginePath.path)
+        if (enginePath.figures(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-path (VarEnginePath.path)
             if (matured) {                                             // the matured-items switch (i9a V3): the official path, its own request, and the path with them
                 com.ash.drishtiplatform.quant.var.VarLens ml = lens(horizon, method, confidence, esq, set);
                 Map<String, Object> official = path(scope, page, size, ccy, confidence, horizon, method, esq, set, asOf, Boolean.FALSE, false, route,
@@ -515,7 +515,7 @@ public class VarController {
     }
 
     private Map<String, Object> historyOnce(String scope, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, String route, Principal p) {
-        if (enginePath.engine(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-backtest (VarEnginePath.history)
+        if (enginePath.figures(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-backtest (VarEnginePath.history)
             com.ash.drishtiplatform.quant.var.VarLens asked = lens(horizon, method, confidence, esq, set);   // i9a V1: replayed through the lens
             com.ash.drishtiplatform.quant.var.VarLens l = asked == null ? svc.props().defaultLens() : asked;
             return enginePath.history(p, scope(scope), date(asOf), ccy, asked, n -> views.lensNote(l, n, null));
@@ -540,7 +540,7 @@ public class VarController {
     }
 
     private ResponseEntity<Object> contributionsOnce(String scope, String by, String scenario, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matrix, String route, boolean exact, Principal p, String accept) {
-        if (enginePath.engine(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-contributions
+        if (enginePath.figures(route, date(asOf), p)) {                                // R2: the market-risk engine's scope-contributions
             if (matrix && Boolean.FALSE.equals(parametric)) {
                 throw new DrishtiException(ErrorCode.BAD_REQUEST, "matrix=true is parametric: it cannot be asked with parametric=false");
             }
@@ -676,14 +676,14 @@ public class VarController {
             @RequestParam(required = false) Double confidence, @RequestParam(required = false) String horizon, @RequestParam(required = false) String method,
             @RequestParam(name = "esConfidence", required = false) Double esq, @RequestParam(required = false) String set, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         return views.inCurrencies(p, scope(scope), date(asOf), ccy, lens(horizon, method, confidence, esq, set));
     }
 
     /** The reporting currencies a page offers: the listed ones, and every currency with scenario FX on the date ("More…"). */
     @GetMapping("/currencies")
     public Map<String, Object> currencies(AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         VarDate d = svc.date(date(asOf));
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("businessDate", d.date().toString());
@@ -712,13 +712,13 @@ public class VarController {
     }
 
     private Map<String, Object> whatIfOnce(Map<String, Object> body, String ccy, AsOf asOf, String route, boolean exact, Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         Map<String, Object> b = body;
         if (ccy != null && !body.containsKey("ccy")) {
             b = new LinkedHashMap<>(body);
             b.put("ccy", ccy);
         }
-        if (enginePath.engine(route, date(asOf), p)) {                                // R2: the market-risk engine's what-if (VarEnginePath.whatIf)
+        if (enginePath.figures(route, date(asOf), p)) {                                // R2: the market-risk engine's what-if (VarEnginePath.whatIf)
             Map<String, Object> answer = enginePath.whatIf(p, b, date(asOf));
             if (!exact) {
                 answer.remove("varExact");
@@ -739,7 +739,7 @@ public class VarController {
     }
 
     private Map<String, Object> treeOnce(String hierarchy, String ccy, Double confidence, String horizon, String method, Double esq, String set, AsOf asOf, Boolean parametric, boolean matured, String within, String route, boolean exact, Principal p) {
-        if (enginePath.engine(route, date(asOf), p)) {                                // R2: the market-risk engine's node-var (VarEnginePath.tree)
+        if (enginePath.figures(route, date(asOf), p)) {                                // R2: the market-risk engine's node-var (VarEnginePath.tree)
             com.ash.drishtiplatform.quant.var.VarLens tl = lens(horizon, method, confidence, esq, set);   // a lens: node-var-horizon (R2 A2)
             boolean lensed = tl != null && !tl.equals(svc.props().defaultLens());
             String basket = within == null || within.isBlank() ? null : within.trim();                      // a basket's own tree (i9a V4), matured (V3)
@@ -822,7 +822,7 @@ public class VarController {
     /** The PV topics' streams (the {@code var-pv-stream} connectors, VAR_GUIDE.md section 8.4): their windows and what they applied. */
     @GetMapping("/intraday/streams")
     public List<Map<String, Object>> streams(@RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return VarPvStreamPlugin.RUNNING.values().stream().map(VarPvStreamPlugin::describe).toList();
     }
 
@@ -925,7 +925,7 @@ public class VarController {
      */
     @PostMapping("/baskets")
     public Map<String, Object> saveBasket(@RequestBody Map<String, Object> body, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return edits.save(p, body);
     }
 
@@ -979,7 +979,7 @@ public class VarController {
         String capRoute = route != null ? route : str(body.get("path"));
         LocalDate day = date(engineDate(asOf, capRoute));
         return VarEnginePath.routed(() -> captures.capture(p, scope((String) body.get("scope")), day, body.get("note") == null ? null : String.valueOf(body.get("note")),
-                c == null ? null : String.valueOf(c), l, enginePath.engine(capRoute, day, p) ? captureEngine() : null));   // the figures from the engine, or in-tree
+                c == null ? null : String.valueOf(c), l, enginePath.figures(capRoute, day, p) ? captureEngine() : null));   // the figures from the engine, or in-tree
     }
 
     private static String str(Object o) {
@@ -999,20 +999,20 @@ public class VarController {
 
     @GetMapping("/captures")
     public List<Map<String, Object>> captures(@RequestParam(required = false) String scope, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return captures.list(p, scope);
     }
 
     @GetMapping("/captures/{id}")
     public Map<String, Object> capture(@PathVariable String id, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return captures.get(p, id);
     }
 
     @GetMapping("/captures/{id}/csv")
     public ResponseEntity<String> captureCsv(@PathVariable String id, @RequestParam(required = false) String part,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return ResponseEntity.ok().contentType(new MediaType("text", "csv"))
                 .header("Content-Disposition", "attachment; filename=\"" + id + (part == null ? "" : "-" + part) + ".csv\"")
                 .body(captures.csv(p, id, part));
@@ -1022,7 +1022,7 @@ public class VarController {
     @GetMapping("/captures/{id}/jsonl")
     public ResponseEntity<String> captureJsonl(@PathVariable String id, @RequestParam(required = false) String part,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return ResponseEntity.ok().contentType(MediaType.parseMediaType(com.ash.drishtiplatform.framework.server.dist.JsonlWriter.MEDIA_TYPE))
                 .header("Content-Disposition", "attachment; filename=\"" + id + (part == null ? "" : "-" + part) + ".jsonl\"")
                 .body(captures.jsonl(p, id, part));
@@ -1032,7 +1032,7 @@ public class VarController {
     @GetMapping("/compare")
     public Map<String, Object> compare(@RequestParam String a, @RequestParam(required = false) String b,
             @RequestParam(name = "path", required = false) String route, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         return VarEnginePath.routed(() -> captures.compare(p, a, b, enginePath.engine(route, null, p) ? captureEngine() : null));
     }
 

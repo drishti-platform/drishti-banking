@@ -594,7 +594,8 @@ public final class VarService implements AutoCloseable {
                     throw e;
                 }
             });
-            return w == null ? vd : vd.warned(w);
+            com.ash.drishtiplatform.banking.EngineNews.heard(com.ash.drishtiplatform.banking.EngineNotes.watched(w));
+            return w == null ? vd : vd.warned(com.ash.drishtiplatform.banking.EngineNotes.causeLast(w));
         } catch (java.util.concurrent.CompletionException e) {
             if (e.getCause() instanceof DrishtiException de && room.remembers(de)) {
                 room.remember(d, roomStamp(d), de);                    // before the load is dropped: a request arriving now is refused at once

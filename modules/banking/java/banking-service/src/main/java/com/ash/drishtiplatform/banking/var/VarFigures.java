@@ -98,7 +98,7 @@ final class VarFigures implements ViewAugmenter {
                     Map<String, Object> f = VarEnginePath.routed(() -> figures(who.get(), doc.ref().kind(), doc.ref().id(), o, day));
                     List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
                     if (!news.isEmpty()) {
-                        f.put("WARNING", String.join("; ", news));
+                        f.put("NOTE", String.join("; ", news) + (f.get("NOTE") == null ? "" : ". " + f.get("NOTE")));      // the field the pages draw
                     }
                     return f;
                 });

@@ -37,6 +37,10 @@ drishti:
         # the confidences of every VaR and ES, the host's own (engines/var.yaml): the figure and its label are one setting
         confidence: ${drishti.module.banking.var.confidence:0.99}   # VaR's confidence
         es-confidence: ${drishti.module.banking.var.es-confidence:0.975}   # expected shortfall's
+        # how a VaR is read off its scenarios and shared out, the host's own (engines/var.yaml): write them there, in just these words
+        rank-rule: ${drishti.module.banking.var.rank-rule:kth-worst}   # kth-worst or interpolated
+        component-window: ${drishti.var.component-window:5}   # the scenarios around the VaR rank a component averages, 1 to 50
+        scale-to-var: ${drishti.var.component-scale-to-var:true}   # components scaled to add up to the VaR
         # the parametric cross-check's settings, the host's own (engines/var.yaml, drishti.var.parametric.*): the engine's scope-pvar and node-pvar apply them
         pvar-horizon-rule: ${drishti.var.parametric.horizon-rule:lens}   # lens or square-root-of-time
         pvar-weighting: ${drishti.var.parametric.weighting:equal}   # equal or ewma

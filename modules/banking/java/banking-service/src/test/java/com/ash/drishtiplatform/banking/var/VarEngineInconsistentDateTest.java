@@ -66,12 +66,25 @@ class VarEngineInconsistentDateTest {
         when(engines.running(VarEngineAsk.ENGINE)).thenReturn(true);
         Principal p = mock(Principal.class);
         when(engines.ask(eq(p), eq(VarEngineAsk.ENGINE), any(), any(), any())).thenThrow(new Kernel.Refused(409, "ENG-3006", ENGINE_WORDS));
-        VarEnginePath path = new VarEnginePath(provider(engines), new MockEnvironment(), provider(null), provider(null));
+        VarService svc = mock(VarService.class, RETURNS_DEEP_STUBS);
+        VarAccess access = everything();                                   // made first: it stubs a mock of its own
+        when(svc.access()).thenReturn(access);
+        when(svc.loader()).thenReturn(null);
+        VarEnginePath path = new VarEnginePath(provider(engines), new MockEnvironment(), provider(svc), provider(null));
         assertThatThrownBy(() -> path.ask(p, List.of("headline"), Map.of(), Map.of("date", ASKED.toString())))
                 .isInstanceOfSatisfying(DrishtiException.class, e -> {
                     assertThat(e.errorCode()).isEqualTo(ErrorCode.VAR_INCONSISTENT_DATE);
                     assertThat(e.getMessage()).contains("HS-STRESS-2008", "HS-509");
                 });
+    }
+
+    /** The access of a viewer nothing limits. */
+    private static VarAccess everything() {
+        VarAccess a = mock(VarAccess.class);
+        when(a.levels(any())).thenReturn(Map.of());
+        when(a.everyRow(any())).thenReturn(true);
+        when(a.mayName(any())).thenReturn(true);
+        return a;
     }
 
     private static VarController controller(VarService svc, VarEnginePath path) {
@@ -88,6 +101,7 @@ class VarEngineInconsistentDateTest {
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
         when(path.engine(any(), any(), any())).thenReturn(true);
+        when(path.figures(any(), any(), any())).thenReturn(true);
         when(path.headline(p, "BANK", ASKED, null, (String) null)).thenThrow(new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, ENGINE_WORDS));
         when(path.headline(p, "BANK", BEFORE, null, (String) null)).thenReturn(new java.util.LinkedHashMap<>(Map.of("var", 1234.5, "asOf", BEFORE.toString())));
         when(svc.date(ASKED)).thenReturn(held(BEFORE, List.of(HOST_WHY)));
@@ -104,6 +118,7 @@ class VarEngineInconsistentDateTest {
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
         when(path.engine(any(), any(), any())).thenReturn(true);
+        when(path.figures(any(), any(), any())).thenReturn(true);
         when(svc.date(null)).thenReturn(held(BEFORE, List.of()));
         when(path.headline(p, "BANK", BEFORE, null, (String) null)).thenReturn(new java.util.LinkedHashMap<>(Map.of("var", 167372692.0)));
         for (AsOf none : new AsOf[] {null, AsOf.LATEST}) {
@@ -118,6 +133,7 @@ class VarEngineInconsistentDateTest {
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
         when(path.engine(any(), any(), any())).thenReturn(true);
+        when(path.figures(any(), any(), any())).thenReturn(true);
         when(path.headline(p, "BANK", ASKED, null, (String) null)).thenThrow(new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, ENGINE_WORDS));
         when(svc.date(ASKED)).thenReturn(held(ASKED, List.of()));
         assertThatThrownBy(() -> controller(svc, path).headline("BANK", null, null, null, null, null, null, null, null, new AsOf(ASKED, null, false),
@@ -130,7 +146,7 @@ class VarEngineInconsistentDateTest {
     /** The engine, as the market-risk engine answers: refuses ASKED (DRS-5203), answers any other date with that date's businessDate. */
     private static VarEnginePath refusingEngine() {
         VarEnginePath path = mock(VarEnginePath.class, inv -> {
-            if (inv.getMethod().getName().equals("engine")) {
+            if (List.of("engine", "figures").contains(inv.getMethod().getName())) {
                 return "engine".equals(inv.getArgument(0));
             }
             if (!java.util.Map.class.isAssignableFrom(inv.getMethod().getReturnType())) {
@@ -165,6 +181,8 @@ class VarEngineInconsistentDateTest {
 
     private static VarController routes(VarEnginePath path, VarViews views) {
         VarService svc = mock(VarService.class, RETURNS_DEEP_STUBS);
+        VarAccess access = everything();                                   // made first: it stubs a mock of its own
+        when(svc.access()).thenReturn(access);
         when(svc.date(ASKED)).thenReturn(held(BEFORE, List.of(HOST_WHY)));
         return new VarController(svc, views, mock(VarOfficial.class), mock(com.ash.drishtiplatform.framework.server.security.Entitlements.class), path,
                 provider(null), provider(null));

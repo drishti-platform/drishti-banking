@@ -62,10 +62,12 @@ final class VarMatrixLake {
 
     private final VarLoader loader;
     private final Entitlements entitlements;
+    private final VarAccess access;
 
-    VarMatrixLake(VarLoader loader, Entitlements entitlements) {
+    VarMatrixLake(VarLoader loader, Entitlements entitlements, VarAccess access) {
         this.loader = loader;
         this.entitlements = entitlements;
+        this.access = access;
     }
 
     /** The record of {@code id} (a trade, or a supplied position) on {@code date} in {@code ccy}, with the date's scenario set. */
@@ -91,7 +93,7 @@ final class VarMatrixLake {
             return Column.gap("DRS-1001 no P&L vector or scenario PV of " + id + " on " + date + " (scenario set " + set.id() + ")");
         }
         try {
-            entitlements.requireOpen(p, kind);
+            access.requireKind(p, kind);
         } catch (RuntimeException e) {
             return Column.gap("DRS-5002 your role does not read " + kind);
         }

@@ -79,7 +79,7 @@ public class VarPlaygroundController {
             @RequestParam(required = false) Double confidence, @RequestParam(required = false) Double esConfidence,
             @RequestParam(required = false) String set, @RequestParam(required = false) String view,
             @RequestParam(required = false) String measure, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, asOf == null || asOf.isLatest() ? null : asOf.businessDate());
         VarPlayground.Ask a = ask(scope, ids, asOf, ccy, horizon, method, confidence, esConfidence, set);
         VarPlayground.Built b = playground.build(p, a, playground.settings().maxPositions());
         Map<String, Object> out = VarPlaygroundAnswer.grid(b, playground, view);
@@ -113,9 +113,10 @@ public class VarPlaygroundController {
             @RequestParam(required = false) String set, @RequestParam(required = false) String count,
             @RequestParam(required = false) String measure, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         int n = count(count);
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, asOf == null || asOf.isLatest() ? null : asOf.businessDate());
         VarPlayground.Ask a = ask(scope, ids, asOf, ccy, horizon, method, confidence, esConfidence, set);
         VarPlayground.Built b = playground.build(p, a, n);                 // built before a byte is sent: a refusal is still a problem answer
+        com.ash.drishtiplatform.banking.EngineNews.nothingToKeep(ErrorCode.VAR_INCONSISTENT_DATE, null);     // a stream passes no advice
         ExportSizing.Estimate est = playground.estimate(n, b.total(), b.model().n, b.model().fx.size());
         if (est.refused() != null) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "the workbook of " + (n == 0 ? "all " + b.total() : n) + " positions cannot be made: " + est.refused());

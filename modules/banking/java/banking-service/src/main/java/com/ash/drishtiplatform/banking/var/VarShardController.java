@@ -72,7 +72,7 @@ public class VarShardController {
     /** The sharding state, and with {@code asOf} that date's shard map with each shard's owners and the members ready to serve it. */
     @GetMapping("/shards")
     public Map<String, Object> shards(@RequestAttribute(Principal.ATTRIBUTE) Principal p, AsOf asOf) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         VarShards s = shards();
         LocalDate d = null;
         if (asOf != null && asOf.businessDate() != null && s.on()) {

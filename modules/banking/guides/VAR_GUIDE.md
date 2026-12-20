@@ -1917,6 +1917,12 @@ newest load …* on the page, in the API's `warnings` and the header `X-Drishti-
 newest load, the warning says that instead, and the load before is given only where the warning can be read: no official record, capture, file (CSV, JSON
 Lines, workbook) or Arrow Flight read is made of it, and a Home's VaR tiles stay empty.
 
+The server's own route says the same of its open date: *the lake's data of … changed at …; a new version is loading*, and, when that version could not be
+loaded, *… these figures are from the version loaded before*, with the same limit on what is made of them. Where the server's own route leaves out records of the
+morning run it cannot use (no `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM`), the answer, the file and the capture say how many of how many, and the first with its reason;
+a viewer who does not see every trade reads that records are left out, without count or name. The position, system basket, desk and legal-entity pages say it in
+`VAR_ENGINE.NOTE`.
+
 While the route is the engine, a date the server answers itself is **refused** (`DRS-5203`, the first row, its reason and the count named) when its
 morning run has a row that cannot be used: on every page, export and report, and for the official record. No answer is given over fewer trades
 than were sent. An update that cannot be used refuses nothing: it is listed in `intraday.rejections`. A pinned system's dates are answered with the rows left out
@@ -2459,6 +2465,14 @@ the optional fields `PARAMETRIC_VAR`, `PARAMETRIC_ES`, `PARAMETRIC_MU`, `PARAMET
 by `VarProperties` (`@ConfigurationProperties("drishti.var")`); `GET /api/v1/risk/var/status` shows the effective values.
 The settings the banking module owns (`confidence`, `es-confidence`, `ten-day-method`, `window`, `rank-rule`, `threads`, `hot-dates`, `root-name`, `hierarchy.empty-label`, `reporting-currency`) are set only under `drishti.module.banking.var.*`; the server names that stood for them are refused at start.
 
+**Settings both routes compute with.** The market-risk engine's file names `confidence`, `es-confidence`, `rank-rule`, `component-window` and
+`component-scale-to-var` too, so a figure and its label follow one setting. Write them in `config/engines/var.yaml`, never under
+`drishti.engines.market-risk.options` in a `config/engines/market-risk.yaml` of your own. They are read when the server starts; in a cluster every node has the
+same ones, as each node answers with its own engine. The engine takes the text as it is written. Where it would compute with another value than the labels
+say, its route answers `503 DRS-1022` with the file, the key, the value and the value to write; the server's own route (`var.route: in-tree`) answers as usual.
+The same holds for the kinds both routes read: `drishti.var.kinds.vector`, `.scenario-set`, `.scenario-pv`, `.fx-scenario`, `.limit` and `drishti.regulatory.pnl-kind` name
+the kinds under `drishti.engines.market-risk.inputs`.
+
 | Setting | application.yaml | Default when unset or invalid | Meaning |
 |---|---|---|---|
 | `drishti.var.enabled` | `${DRISHTI_VAR_ENABLED:true}` | `true` | the engine, its API and its computed kinds; off: every VaR request answers `403 DRS-5002` (*the VaR engine is switched off on this server*), the explorer included, and no official capture runs |
@@ -2469,8 +2483,8 @@ The settings the banking module owns (`confidence`, `es-confidence`, `ten-day-me
 | `drishti.module.banking.var.ten-day-method` | `sqrt10` | `sqrt10` | what a 10-day answer without a method means: `sqrt10` (the 1-day × √10, the conservative common practice) or `sum` (10 consecutive days, overlapping windows); refused at start otherwise |
 | `drishti.module.banking.var.window` | `250` | 250 | N ≥ 20, the newest N scenarios of each date's set (250: one year, the Basel minimum), or `all` (the whole set, 509 in the demo); backtesting keeps `history-days` ([section 18.5](#185-the-scenario-window-and-the-confidences)) |
 | `drishti.var.explain.*` | `explain:` block | enabled, the default order, `two` window lines, amendments split, top 10, 2,000 drivers, 10 minutes, 32 MB, 60 children | why VaR moved ([section 3.11](#311-why-it-moved-the-var-change-explained)): `order` (the causes in sequence; a bad order refuses the start), `window-lines`, `split-amendments`, `top`, `drivers-max`, `cache-minutes`, `cache-mb`, `matrix-max`; off: the tab, the command and the API answer 403 in words |
-| `drishti.module.banking.var.rank-rule` | `kth-worst` | `kth-worst`; any value starting `interp` is `interpolated` | k = ceil(N (1 − a)): the 6th worst of 509; or `interpolated` ([section 18.1](#181-var)) |
-| `drishti.var.component-window` | `5` | 5 (below 1) | the scenarios around the VaR rank component VaR averages over |
+| `drishti.module.banking.var.rank-rule` | `kth-worst` | `kth-worst`, `interpolated` | k = ceil(N (1 − a)): the 6th worst of 509; or `interpolated` ([section 18.1](#181-var)). With the route `engine` write one of these two words, in just these letters |
+| `drishti.var.component-window` | `5` | 5 (below 1) | the scenarios around the VaR rank component VaR averages over; with the route `engine` 1 to 50 |
 | `drishti.var.component-scale-to-var` | `true` | `true` | scale components to add up to VaR (else to the smoothed VaR) |
 | `drishti.module.banking.var.threads` | `0` | every core (0 or less) | the sum pool's threads |
 | `drishti.var.parallel-rows` | `4096` | 4096 | fewest rows a sum splits across threads |

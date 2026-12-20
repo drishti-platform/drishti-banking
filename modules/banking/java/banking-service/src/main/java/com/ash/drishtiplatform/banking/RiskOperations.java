@@ -70,14 +70,16 @@ public class RiskOperations {
 
     @Operation(value = "var.scope", rest = "GET /api/v1/risk/var/scope")
     public Figures varScope(Person p, Scope r) {
-        return new Figures(var.headline(r.scope(), r.ccy(), null, null, null, null, null, null, null, asOf(p), null, false, null, false, principal(p)));
+        return said(() -> var.headline(r.scope(), r.ccy(), null, null, null, null, null, null, null, asOf(p), null, false, null, false, principal(p)));
     }
 
     @Operation(value = "var.contributions", rest = "GET /api/v1/risk/var/scope/contributions")
     @SuppressWarnings("unchecked")
     public Figures varContributions(Person p, Contributions r) {
-        ResponseEntity<Object> answer = var.contributions(r.scope(), r.by(), null, null, null, null, null, null, null, asOf(p), null, false, null, false, principal(p), null);
-        return new Figures((Map<String, Object>) answer.getBody());
+        return said(() -> {
+            ResponseEntity<Object> answer = var.contributions(r.scope(), r.by(), null, null, null, null, null, null, null, asOf(p), null, false, null, false, principal(p), null);
+            return (Map<String, Object>) answer.getBody();
+        });
     }
 
     @Operation(value = "var.official", rest = "GET /api/v1/risk/var/official")
@@ -87,16 +89,21 @@ public class RiskOperations {
 
     @Operation(value = "var.history", rest = "GET /api/v1/risk/var/scope/history")
     public Figures varHistory(Person p, Scope r) {
-        return new Figures(var.history(r.scope(), r.ccy(), null, null, null, null, null, asOf(p), null, principal(p)));
+        return said(() -> var.history(r.scope(), r.ccy(), null, null, null, null, null, asOf(p), null, principal(p)));
     }
 
     @Operation(value = "var.whatif", rest = "POST /api/v1/risk/var/what-if")
     public Figures varWhatIf(Person p, Body r) {
-        return new Figures(var.whatIf(r.body(), null, asOf(p), null, false, principal(p)));
+        return said(() -> var.whatIf(r.body(), null, asOf(p), null, false, principal(p)));
     }
 
     @Operation(value = "exposure.predeal", rest = "POST /api/v1/risk/exposure/predeal")
     public Figures exposurePreDeal(Person p, Body r) {
         return new Figures(preDeal.check(r.body(), asOf(p), null, principal(p)));
+    }
+
+    /** The figures with what is to be said of them in their {@code warnings}, as the REST answer has it. */
+    private static Figures said(java.util.function.Supplier<Map<String, Object>> answer) {
+        return EngineNews.listening(() -> new Figures(EngineNews.added(answer.get())));
     }
 }

@@ -454,6 +454,15 @@ class VarIntradayEngineRouteTest {
             assertThat(as("runonly", get(VAR + "/scope").param("scope", "BANK"), day, null).getStatus()).as("a viewer with a row rule, " + day).isEqualTo(200);
         }
         org.mockito.Mockito.doCallRealMethod().when(enginePath).hasUpdates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
+        // rows that cannot be read at all: none seen, not refused
+        VarService unreadable = org.mockito.Mockito.mock(VarService.class, org.mockito.Mockito.RETURNS_DEEP_STUBS);
+        org.mockito.Mockito.when(unreadable.loader().router().columnar("pnl-vector")).thenReturn(java.util.Set.of("RUN_KIND"));
+        org.mockito.Mockito.when(unreadable.loader().router().columns(org.mockito.ArgumentMatchers.anyString(), org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.any())).thenThrow(new IllegalStateException("the store is away"));
+        var beans = new org.springframework.beans.factory.support.StaticListableBeanFactory(Map.of("svc", unreadable));
+        assertThat(new VarEnginePath(beans.getBeanProvider(com.ash.drishtiplatform.api.kernel.services.Engines.class), new org.springframework.mock.env.MockEnvironment(),
+                beans.getBeanProvider(VarService.class), beans.getBeanProvider(com.ash.drishtiplatform.banking.RiskLimits.class))
+                        .hasUpdates(QUIET, List.of("pnl-vector"))).isFalse();
     }
 
     /** A row rule on an input beside the trades, here the limits: that input would be cut and the others whole, so no route answers such a viewer. */
