@@ -672,12 +672,17 @@ class VarShardClusterTest {
         assertThat(still.body()).contains("DRS-5215");
         // the other members are down, not unknown: a drain still waits for them, up to its limit
         com.ash.drishtiplatform.framework.server.node.NodeDrain drain = cluster.node(left).bean(com.ash.drishtiplatform.framework.server.node.NodeDrain.class);
-        assertThat(ls.empty()).as("the member left holds shard books").isFalse();
+        // (a's and b's node ids are random, so about one run in three the two members that went down owned both shards: then this one holds none)
+        boolean holds = !ls.empty();
         try {
             long t0 = System.nanoTime();
             new com.ash.drishtiplatform.framework.server.node.NodeDrainOnStop(drain, true, 3).stop();
-            assertThat(java.time.Duration.ofNanos(System.nanoTime() - t0)).as("waited the whole limit: " + drain.status()).isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(3));
-            assertThat(drain.safeToStop()).isFalse();
+            if (holds) {
+                assertThat(java.time.Duration.ofNanos(System.nanoTime() - t0)).as("waited the whole limit: " + drain.status()).isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(3));
+                assertThat(drain.safeToStop()).isFalse();
+            } else {
+                assertThat(ls.safeToStop()).as("it holds no shard, so nothing keeps it: " + drain.status()).isTrue();
+            }
         } finally {
             drain.drain(false);
         }
