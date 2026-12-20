@@ -14,7 +14,7 @@
  * See the LICENSE file in the root of this repository for the full terms.
  */
 /* The VaR page's "Scenario matrix" link (VAR_GUIDE.md section 3.9): loaded by base.html on the VaR explorer only when the person's edition
-   or lens has the SMAT word (Drishti Risk and Drishti Trading), it adds one link to the VaR and ES cards, beside Explain ›, that opens the scenario
+   or lens has the SMAT word (Drishti Risk and Drishti Trading), it keeps the toolbar's link (beside Backtest › and MR cube ›) pointing at the scenario
    matrix of the scope on screen (the explorer moves between scopes in place: the link follows the page's address, read when it is used). */
 (function () {
   "use strict";
@@ -29,22 +29,9 @@
     var q = new URLSearchParams(window.location.search);
     a.href = drishti_url("/smat?id=" + encodeURIComponent(scope()) + (q.get("ccy") ? "&ccy=" + encodeURIComponent(q.get("ccy")) : ""));
   }
-  /** One link on each of the VaR and ES cards, beside Explain › (the same control family: underlined, a phone's 44 px target); drawn again whenever the cards are. */
-  function place() {
-    if (!window.Drishti.vxCardAdd) { return; }
-    root.querySelectorAll("[data-vx-tiles] [data-explain-link]").forEach(function (ex) {
-      var tile = ex.parentNode;
-      if (tile.querySelector("[data-smat-link]")) { return; }
-      var a = document.createElement("a");
-      a.className = "dx-link vx-tile-ex vx-tile-link";
-      a.setAttribute("data-smat-link", "");
-      a.title = "Scenario matrix: this scope's scenario P&L by scenario day across the last 20 business dates, with each date's VaR and ES tail (SMAT)";
-      a.textContent = "Scenario matrix ›";
-      refresh(a);
-      ["mouseenter", "focus", "mousedown", "touchstart"].forEach(function (e) { a.addEventListener(e, function () { refresh(a); }, { passive: true }); });
-      window.Drishti.vxCardAdd(tile, a, 40);
-    });
-  }
-  place();
-  document.addEventListener("drishti:vx-cards", place);
+  /** The toolbar's one link (terminal/var.html): its address follows the scope on screen, read again whenever the link is about to be used. */
+  var a = root.querySelector("[data-smat-link]");
+  if (!a) { return; }
+  refresh(a);
+  ["mouseenter", "focus", "mousedown", "touchstart"].forEach(function (e) { a.addEventListener(e, function () { refresh(a); }, { passive: true }); });
 })();

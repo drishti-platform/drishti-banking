@@ -1880,7 +1880,7 @@
       ],
       "state": "active",
       "title": "Trading systems",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "words": [
         "TRD",
         "CTRD",
@@ -2363,7 +2363,7 @@
       ],
       "state": "active",
       "title": "Risk",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "words": [
         "VAR",
         "PVAR",

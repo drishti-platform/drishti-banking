@@ -3,6 +3,12 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Drishti Banking 1.5.1: release notes
+
+Release date: 2026-12-20. A patch of 1.5.0 (framework i12, Drishti Risk 0.5.0, Rūpaka 0.12.0); the console only, no figure changes, no upgrade steps beyond rebuilding and installing the module.
+
+- **A tidier VaR page.** The VaR and ES cards each keep only their own Explain (**Explain VaR ›**, **Explain ES ›**). The actions that were repeated on both cards, **What if ›**, **Playground ›**, **Scenario matrix ›** and **↓ XLSX**, now appear once, in the toolbar beside **Backtest ›** and **MR cube ›**; each acts on the scope on screen, as before. On a narrow screen the toolbar wraps.
+
 # Drishti Banking 1.4.0: release notes
 
 Release date: 2026-12-17. ISDA SIMM is removed from the platform (owner decision). Pairs: Banking 1.4.0 needs **Drishti Risk 0.4.0** (`v0.4.0`, pinned in `pom.xml`) and **Drishti framework i11.3 (`v2.9.11.i_11.3`) or later**, because the demo lake and the pack drop the SIMM contracts together. Rūpaka 0.11.0 and Elements 4.1.0 are unchanged.

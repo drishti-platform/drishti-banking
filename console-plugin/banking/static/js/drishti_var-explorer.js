@@ -474,54 +474,20 @@
     return drishti_url("/m/banking/api/var/explain.xlsx?" + q.toString());
   }
 
-  function xlsxLink(measure) {
-    var a = document.createElement("a");
-    a.className = "dx-link vx-tile-link";
-    a.setAttribute("data-vx-xlsx", "");
-    a.setAttribute("download", "");
-    a.textContent = "⤓ Download XLSX";
-    a.title = measure === "es" ? "Download the Why-VaR-moved workbook of this scope (.xlsx); the ES working is in the Playground's export"
-                               : "Download the Why-VaR-moved workbook of this scope (.xlsx): every state and step as an Excel formula";
-    return a;
-  }
-
-  /** Puts an action on a card in the one order: What if, Explain, Playground, Scenario matrix, Download XLSX (the other scripts use it too). */
-  function cardAdd(tile, a, order) {
-    a.dataset.vxOrder = String(order);
-    var next = [].slice.call(tile.querySelectorAll("[data-vx-order]")).filter(function (e) { return +e.dataset.vxOrder > order; })[0];
-    if (next) tile.insertBefore(a, next); else tile.appendChild(a);
-    return a;
-  }
-  window.Drishti.vxCardAdd = cardAdd;
-
   /** The VaR and ES tiles and Explain ›: hover previews, a click (or E) opens the drawer (drishti-insight). */
   function bindExplain(d) {
     var E = window.Drishti.Explain, b = $("[data-vx-explain]");
     if (b) b.setAttribute("data-explain", JSON.stringify(explainReq("var")));
+    var xl = $("[data-vx-xlsx]");                                  // the toolbar's ↓ XLSX: the page's current workbook (scope, date, confidence)
+    if (xl) xl.href = workbookHref();
     if (!E || d.empty) return;
     var v = (d.lens || {}).rankRule === "smoothed" ? null : $('[data-vx-tiles] [data-tile="0"] .v'),      // a smoothed figure is not Explain's (the official one): tile 0 is not bound
         es = $('[data-vx-tiles] [data-tile="1"] .v');
     if (v) E.bind(v, explainReq("var"));
     if (es) E.bind(es, explainReq("es"));
-    [[v, "var"], [es, "es"]].forEach(function (x) {                // the one Explain › on each tile (ui-guarded: every VaR and ES figure)
-      if (x[0] && !x[0].parentNode.querySelector("[data-explain-link]")) x[0].parentNode.appendChild(E.link(explainReq(x[1]), { cls: "vx-tile-ex" }));
-      var tile = x[0] && x[0].parentNode;
-      if (!tile) return;
-      var ex = tile.querySelector("[data-explain-link]");
-      if (ex) ex.dataset.vxOrder = "20";
-      if (!tile.querySelector("[data-vx-whatif]")) {                // What if ›: the toolbar's pre-deal what-if, here (the desk into the sheet, then the what-if card)
-        var w = document.createElement("button");
-        w.type = "button";
-        w.className = "dx-link vx-tile-link";
-        w.setAttribute("data-vx-whatif", "");
-        w.textContent = "What if ›";
-        w.title = "Pre-deal what-if: add a copy of a booked trade, scaled, to this scope's basket";
-        cardAdd(tile, w, 10);
-      }
-      var xl = tile.querySelector("[data-vx-xlsx]") || cardAdd(tile, xlsxLink(x[1]), 50);
-      xl.href = workbookHref();                                  // a card that stays across a date or scope change keeps the page's current workbook
+    [[v, "var", "Explain VaR ›"], [es, "es", "Explain ES ›"]].forEach(function (x) {   // the card's one action: its own Explain (ui-guarded: every VaR and ES figure)
+      if (x[0] && !x[0].parentNode.querySelector("[data-explain-link]")) x[0].parentNode.appendChild(E.link(explainReq(x[1]), { cls: "vx-tile-ex", text: x[2] }));
     });
-    document.dispatchEvent(new CustomEvent("drishti:vx-cards"));   // the cards are drawn: the Playground and Scenario matrix links (drishti_play-link.js, drishti_smat-link.js) join them
   }
 
   // ---------------------------------------------------------------------------------------------------------------- P&L path
@@ -1380,7 +1346,7 @@
     document.addEventListener("drishti:vb-system-saved", function (ev) { root.dataset.systemSaved = ev.detail.id + "@" + ev.detail.version; S.tree = null; loadTree(); });
   }
   $("[data-vx-basket-open]").addEventListener("click", function () { if (B) { B.show(); var f = root.querySelector("[data-vb-find]"); if (f) f.focus(); } });
-  root.addEventListener("click", function (ev) {                     // What if › on a card (the cards are drawn again, so the click is delegated)
+  root.addEventListener("click", function (ev) {                     // What if › in the toolbar (delegated on the page)
     if (!ev.target.closest("[data-vx-whatif]")) return;
     if (!B) return;
     if (window.Drishti.Explain) window.Drishti.Explain.close();     // the Explain drawer gives way to the sheet it opens

@@ -5,6 +5,12 @@
 
 # Changelog
 
+## 1.5.1 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
+
+- **A tidier VaR page.** The VaR and ES cards each keep only their own Explain: **Explain VaR ›** and **Explain ES ›**. **What if ›**, **Playground ›**,
+  **Scenario matrix ›** and **↓ XLSX** appear once, in the toolbar beside **Backtest ›** and **MR cube ›**, and act on the scope on screen, as before.
+  The figures do not change; the server is unchanged.
+
 ## 1.5.0 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
 - **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 600, ten minutes (it was 30), and covers the build of a date's book. A build that took longer was

@@ -81,7 +81,9 @@ PAGE_INVENTORY = [
     ("the currencies note", "data-vx-ccy-note"), ("the currencies table", "data-vx-ccytable"),
     ("the currencies table's ES", '"VaR in " + d.currency + " at today\'s rate"'),
     # the one Explain (the drawer: How this number was built and Why it moved), What-if in the toolbar
-    ("Explain › (E)", "data-vx-explain data-explain-primary"), ("its key", 'aria-keyshortcuts="E"'), ("What if › on the cards", "data-vx-whatif"),
+    ("Explain › (E)", "data-vx-explain data-explain-primary"), ("its key", 'aria-keyshortcuts="E"'), ("What if › in the toolbar", "data-vx-whatif"),
+    ("Playground › in the toolbar", "data-play-link"), ("Scenario matrix › in the toolbar", "data-smat-link"), ("↓ XLSX in the toolbar", "data-vx-xlsx"),
+    ("the cards' own Explain", '"Explain VaR ›"'), ("the ES card's own Explain", '"Explain ES ›"'),
 ]
 
 #: the scripts the page loads, in order

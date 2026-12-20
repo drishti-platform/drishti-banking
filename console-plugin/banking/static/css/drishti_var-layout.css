@@ -67,11 +67,12 @@
     max-height: calc(100vh - var(--vx-header-h, 0px) - 20px); overflow-y: auto; }
 }
 
-/* the actions on the VaR and ES cards, in one style family (What if, Explain, Playground, Scenario matrix, Download XLSX): small buttons in the link colour */
-.vx-tile [data-vx-order] { display: inline-flex; align-items: center; margin: var(--d-sp-3) var(--d-sp-4) 0 0; padding: var(--d-sp-2) var(--d-sp-8); border: 1px solid var(--d-link); border-radius: var(--d-radius-12);
+/* the one action on the VaR and ES cards, their own Explain (Explain VaR ›, Explain ES ›): a small button in the link colour; the scope's
+   shared actions (What if, Playground, Scenario matrix, ↓ XLSX) are the toolbar's, beside Backtest and MR cube */
+.vx-tile [data-explain-link] { display: inline-flex; align-items: center; margin: var(--d-sp-3) var(--d-sp-4) 0 0; padding: var(--d-sp-2) var(--d-sp-8); border: 1px solid var(--d-link); border-radius: var(--d-radius-12);
   background: none; color: var(--d-link); font: var(--d-fs-12) var(--d-font-sans); text-decoration: none; cursor: pointer; white-space: nowrap; }
-.vx-tile [data-vx-order]:hover { background: var(--d-link); color: var(--d-on-accent); }
-.vx-tile [data-vx-order]:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
+.vx-tile [data-explain-link]:hover { background: var(--d-link); color: var(--d-on-accent); }
+.vx-tile [data-explain-link]:focus-visible { outline: 2px solid var(--d-accent); outline-offset: 2px; }
 
 /* a phone: the drop-downs full width, nothing scrolls sideways */
 @media (max-width: 640px) {
@@ -80,9 +81,9 @@
   .vx-pick-btn { height: 44px; }
   .vx-drop { position: absolute; left: 0; right: 0; width: auto; max-width: none; }
   .vx-opt { min-height: 44px; }
-  .vx-newb, .vx-how { min-height: 44px; display: inline-flex; align-items: center; }
+  .vx-newb, .vx-how, .vx-bar .vx-link { min-height: 44px; display: inline-flex; align-items: center; }
   .vx-how { margin-left: auto; }
-  .vx-tile [data-vx-order] { min-height: 44px; }
+  .vx-tile [data-explain-link] { min-height: 44px; }
 }
 
 /* The tree shows only the chosen scope (the approved mock-up docs/lenses/mockups/var/var-page.html): its own breadcrumb (up from a
@@ -101,7 +102,8 @@
 .vx-ver-pop { position: absolute; z-index: 30; top: 100%; left: 0; width: max-content; margin-top: var(--d-sp-4); padding: var(--d-sp-6) var(--d-sp-8); max-width: min(520px, 90vw);
   background: var(--d-surface); border: 1px solid var(--d-border); border-radius: var(--d-radius-4); overflow-wrap: anywhere; }
 
-/* one toolbar row on a desktop: baskets, the matured switch, Backtest, MR cube, What-if, Explain */
+/* one toolbar row on a desktop: baskets, the matured switch, Backtest, MR cube, What if, Playground, Scenario matrix, ↓ XLSX, Explain */
+.vx-bar .vx-link { white-space: nowrap; }
 @media (min-width: 1200px) { .vx-bar { flex-wrap: nowrap; } .vx-bar > * { flex-shrink: 0; } }
 
 /* a row's name gives way (ellipsis) so its Explain › stays in view in the scope's cell */

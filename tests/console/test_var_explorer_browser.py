@@ -693,41 +693,51 @@ def test_the_matured_items_switch_is_off_on_open_labels_every_figure_and_goes_ba
 
 
 SIZES = [{"width": 1600, "height": 1000}, {"width": 390, "height": 844}]
-#: the actions on a VaR or ES card, in order (the owner's layout): What if, Explain, Playground, Scenario matrix, Download XLSX
-ACTIONS = ["data-vx-whatif", "data-explain-link", "data-play-link", "data-smat-link", "data-vx-xlsx"]
+#: the scope's shared actions in the toolbar, once, after Backtest and MR cube (the owner's layout, mock-up i12.1-var-cards B)
+ACTIONS = ["data-vx-whatif", "data-play-link", "data-smat-link", "data-vx-xlsx"]
+TOOLBAR = ["data-vx-backtest", "data-vx-cube", *ACTIONS, "data-vx-explain"]
 
 
 def _cards(pg):
-    wait(pg, "document.querySelectorAll('[data-vx-tiles] [data-vx-xlsx]').length === 2 && document.querySelectorAll('[data-vx-tiles] [data-smat-link]').length === 2 "
-             "&& document.querySelectorAll('[data-vx-tiles] [data-play-link]').length === 2")
+    wait(pg, "document.querySelectorAll('[data-vx-tiles] [data-explain-link]').length === 2")                # drawn after the toolbar's workbook address is set
 
 
-def _action(pg, key, card=0):
-    return pg.locator("[data-vx-tiles] .vx-tile").nth(card).locator("[%s]" % key).first
+def _action(pg, key):
+    return pg.locator(".vx-bar [%s]" % key)
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
-def test_each_card_has_its_five_actions_in_order_and_the_header_strip_has_none_of_them(stack, browser, size):
-    """On the VaR and ES cards: What if ›, Explain ›, Playground ›, Scenario matrix ›, Download XLSX, in that order, each a visible button; the
-    Playground and Scenario matrix links are gone from the header strip."""
+def test_cards_hold_only_their_explain_and_the_toolbar_holds_each_shared_action_once_in_order(stack, browser, size):
+    """The VaR and ES cards each hold one action, their own Explain (Explain VaR ›, Explain ES ›); What if ›, Playground ›, Scenario matrix › and
+    ↓ XLSX are in the toolbar once each, after Backtest › and MR cube ›, before the page's Explain ›; each visible, a phone's 44 px target, nothing
+    scrolls sideways; the header strip has none of them."""
     pg = open_var(browser, str(stack), "/var?scope=BANK", size)
     painted(pg, "BANK")
     _cards(pg)
     assert pg.locator(".vx-status [data-play-link], .vx-status [data-smat-link]").count() == 0
-    for card in (0, 1):
-        order = pg.evaluate("(i) => [...document.querySelectorAll('[data-vx-tiles] .vx-tile')[i].querySelectorAll('[data-vx-order]')].map((e) => e.getAttribute('data-vx-whatif') !== null ? 'data-vx-whatif' : "
-                            "e.hasAttribute('data-explain-link') ? 'data-explain-link' : e.hasAttribute('data-play-link') ? 'data-play-link' : e.hasAttribute('data-smat-link') ? 'data-smat-link' : 'data-vx-xlsx')", card)
-        assert order == ACTIONS, order
-        for key in ACTIONS:
-            e = _action(pg, key, card)
-            assert e.is_visible(), key
-            assert e.evaluate("e => getComputedStyle(e).borderTopWidth") == "1px", key        # a button, not plain text
+    for card, label, measure in ((0, "Explain VaR ›", "var"), (1, "Explain ES ›", "es")):
+        tile = pg.locator("[data-vx-tiles] .vx-tile").nth(card)
+        acts = tile.evaluate("t => [...t.querySelectorAll('a, button')].map((e) => e.textContent.trim())")
+        assert acts == [label], acts                                                        # the card's one action
+        ex = tile.locator("[data-explain-link]")
+        assert ex.is_visible() and json.loads(ex.get_attribute("data-explain"))["measure"] == measure
+        assert ex.evaluate("e => getComputedStyle(e).borderTopWidth") == "1px"             # a button, not plain text
+    for key in ACTIONS:
+        assert pg.locator("[%s]" % key).count() == 1, key                                    # once on the page, nowhere on the cards
+        assert pg.locator("[data-vx-tiles] [%s]" % key).count() == 0, key
+    order = pg.evaluate("(keys) => [...document.querySelectorAll('.vx-bar > *')].map((e) => keys.find((k) => e.hasAttribute(k))).filter(Boolean)", TOOLBAR)
+    assert order == TOOLBAR, order
+    for key in ACTIONS:
+        e = _action(pg, key)
+        assert e.is_visible(), key
+        if size["width"] < 640:
+            assert e.bounding_box()["height"] >= 44, key                                    # a phone's touch target
     assert pg.evaluate("document.documentElement.scrollWidth <= window.innerWidth + 1")
     pg.close()
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
-def test_playground_beside_explain_opens_the_grid_with_values(stack, browser, size):
+def test_playground_in_the_toolbar_opens_the_grid_with_values(stack, browser, size):
     pg = open_var(browser, str(stack), "/var?scope=BANK", size)
     painted(pg, "BANK")
     _cards(pg)
@@ -743,7 +753,7 @@ def test_playground_beside_explain_opens_the_grid_with_values(stack, browser, si
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
-def test_scenario_matrix_beside_explain_opens_its_matrix(stack, browser, size):
+def test_scenario_matrix_in_the_toolbar_opens_its_matrix(stack, browser, size):
     pg = open_var(browser, str(stack), "/var?scope=BANK", size)
     painted(pg, "BANK")
     _cards(pg)
@@ -755,7 +765,7 @@ def test_scenario_matrix_beside_explain_opens_its_matrix(stack, browser, size):
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
-def test_what_if_beside_explain_opens_the_sheet_s_what_if(stack, browser, size):
+def test_what_if_in_the_toolbar_opens_the_sheet_s_what_if(stack, browser, size):
     pg = open_var(browser, str(stack), "/var?scope=DESK:DESK-FX", size)
     painted(pg, "DESK:DESK-FX")
     _cards(pg)
@@ -765,8 +775,8 @@ def test_what_if_beside_explain_opens_the_sheet_s_what_if(stack, browser, size):
 
 
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
-def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xlsx_item(stack, browser, size):
-    """The card's Download XLSX is the module proxy's /m/banking/api/var/explain.xlsx (the console's /api/var routes are retired): a valid xlsx
+def test_download_xlsx_in_the_toolbar_gives_a_valid_workbook_and_explain_has_no_xlsx_item(stack, browser, size):
+    """The toolbar's ↓ XLSX is the module proxy's /m/banking/api/var/explain.xlsx (the console's /api/var routes are retired): a valid xlsx
     (a zip with xl/workbook.xml). The Explain panel has no xlsx item, so its Workbook tab is not shown."""
     import zipfile
     pg = open_var(browser, str(stack), "/var?scope=BANK", size)
@@ -780,7 +790,7 @@ def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xls
     assert dl.value.suggested_filename.endswith(".xlsx"), dl.value.suggested_filename
     with zipfile.ZipFile(dl.value.path()) as z:
         assert "xl/workbook.xml" in z.namelist()
-    _action(pg, "data-explain-link").click()
+    pg.locator("[data-vx-tiles] .vx-tile").nth(0).locator("[data-explain-link]").click()
     wait(pg, "(() => { const d = document.querySelector('[data-explain-drawer]'); return d && !d.hidden && d.dataset.state === 'ready'; })()", 90)
     drawer = pg.locator("[data-explain-drawer]")
     wait(pg, "document.querySelector(\"[data-explain-drawer] [data-dx-tab='workbook']\").hidden", 60)        # nothing to show there: the drawer asks the workbook part, then takes the tab away
@@ -788,18 +798,22 @@ def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xls
     pg.close()
 
 
-def test_download_xlsx_carries_the_pages_confidence_and_is_a_valid_workbook(stack, browser):
-    """The card's workbook link carries the page's confidence (?q=0.95) and the route answers a valid xlsx for it; the ES card says the workbook is VaR's."""
+def test_download_xlsx_carries_the_pages_confidence_and_scope_and_is_a_valid_workbook(stack, browser):
+    """The toolbar's workbook link carries the page's confidence (?q=0.95) and follows the scope on screen; the route answers a valid xlsx for it;
+    its title says the ES working is the Playground's."""
     import zipfile
     pg = open_var(browser, str(stack), "/var?scope=BANK&q=0.95", SIZES[0])
     painted(pg, "BANK")
     _cards(pg)
     assert "confidence=0.95" in _action(pg, "data-vx-xlsx").get_attribute("href")
-    assert "ES working is in the Playground" in _action(pg, "data-vx-xlsx", 1).get_attribute("title")
+    assert "ES working is in the Playground" in _action(pg, "data-vx-xlsx").get_attribute("title")
     with pg.expect_download(timeout=90000) as dl:
         _action(pg, "data-vx-xlsx").click()
     with zipfile.ZipFile(dl.value.path()) as z:
         assert "xl/workbook.xml" in z.namelist()
+    pg.goto(pg.url.replace("scope=BANK", "scope=DESK:DESK-FX"))
+    painted(pg, "DESK:DESK-FX")
+    wait(pg, "/scope=DESK%3ADESK-FX/.test(document.querySelector('.vx-bar [data-vx-xlsx]').href)", 60)
     pg.close()
 
 
