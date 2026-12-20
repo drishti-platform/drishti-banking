@@ -72,8 +72,6 @@ class VarDeletedRowEngineTest {
     private static final LocalDate DELETED_DAY = VarLakeFixture.DAY;
     private static final LocalDate BESIDE = DELETED_DAY.minusDays(1);
     private static final LocalDate NEXT_DAY = DELETED_DAY.plusDays(1);
-    /** The same trades loaded without the row the other date loses. */
-    private static final LocalDate WITHOUT = DELETED_DAY.minusDays(2);
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
@@ -82,8 +80,6 @@ class VarDeletedRowEngineTest {
             VarLakeFixture.write(lake, d, 1, false, VarLakeFixture.wholeTrades());
             VarPvFixture.write(lake, d, 1, List.of("P1"));
         }
-        VarLakeFixture.write(lake, WITHOUT, 1, false, VarLakeFixture.wholeTrades().stream().filter(t -> !"T5".equals(t.id())).toList());
-        VarPvFixture.write(lake, WITHOUT, 1, List.of("P1"));
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("market");
@@ -108,15 +104,22 @@ class VarDeletedRowEngineTest {
         }
     }
 
-    private Map<String, Object> engine(LocalDate day) {
-        Map<String, Object> a = path.headline(EngineVectors.SYSTEM, "BANK", day, null, (String) null);
-        System.out.println("DELETED-ROW " + day + " var " + a.get("varExact") + " es " + a.get("esExact") + " trades " + a.get("trades") + " path " + a.get("path")); // TEMP-PROBE
-        assertThat(a.get("path")).isEqualTo("engine");
-        return a;
+    /** Whether the engine gives a figure of the date. */
+    private boolean answered(LocalDate day) {
+        try {
+            return "engine".equals(path.headline(EngineVectors.SYSTEM, "BANK", day, null, (String) null).get("path"));
+        } catch (com.ash.drishtiplatform.api.error.DrishtiException refused) {
+            return false;
+        }
     }
 
-    private int trades(LocalDate day) {
-        return ((Number) engine(day).get("trades")).intValue();
+    /** What an official capture of the date comes to; "refused" when its figures are. */
+    private String recorded(LocalDate day) {
+        try {
+            return String.valueOf(official.capture(day).get("status"));
+        } catch (com.ash.drishtiplatform.api.error.DrishtiException refused) {
+            return "refused";
+        }
     }
 
     private void seen(LocalDate day, String before) throws Exception {
@@ -129,46 +132,35 @@ class VarDeletedRowEngineTest {
     }
 
     /**
-     * A row of the date deleted in place (a deletion vector, as Spark or Databricks delete) restates the record once, without that row; asked again it is
-     * unchanged. A commit to another date of the table that holds deleted rows leaves the record as it is.
+     * A row of the date deleted in place (a deletion vector, as Spark or Databricks delete) and not written into the files: the engine gives no figure of
+     * the date, and its official record is neither restated nor lost. A commit to another date of that table changes neither.
      */
     @Test
-    void aRowDeletedInPlaceRestatesTheRecordOnceAndAnotherDateNever() throws Exception {
+    void aRowDeletedInPlaceLeavesNoFigureAndTheRecordAsItWas() throws Exception {
         Map<?, ?> first = record(DELETED_DAY);
-        record(BESIDE);
-        int held = trades(DELETED_DAY);
-        Map<String, Object> beside = engine(BESIDE);
+        Map<?, ?> other = record(BESIDE);
+        assertThat(answered(DELETED_DAY)).isTrue();
+        assertThat(answered(BESIDE)).isTrue();
         String before = router.dataVersion("pnl-vector", AsOf.of(DELETED_DAY)).orElseThrow();
         assertThat(((Map<?, ?>) first.get("inputs")).get("pnl-vector")).isEqualTo(before);
         try (NativeEngine writer = NativeEngine.create(DrishtiLake.runtime())) {
             DeletionVectorFixture.delete(writer, lake.resolve("risk/pnl-vector"), DELETED_DAY.toString(), "PV-T5");
         }
         seen(DELETED_DAY, before);
-        String after = router.dataVersion("pnl-vector", AsOf.of(DELETED_DAY)).orElseThrow();
         long end = System.nanoTime() + 60_000_000_000L;
-        Map<String, Object> out = official.capture(DELETED_DAY);
-        while (!"restated".equals(out.get("status"))) {                 // the server's book and the engine's session open the new version in the background
-            assertThat(System.nanoTime()).as("the record is restated: " + out).isLessThan(end);
+        while (answered(DELETED_DAY)) {                                 // the engine opens the new version in the background
+            assertThat(System.nanoTime()).as("the deletion is seen").isLessThan(end);
             Thread.sleep(250);
-            out = official.capture(DELETED_DAY);
         }
-        Map<?, ?> second = service.official().index(DELETED_DAY, VarDate.USD).orElseThrow();
-        assertThat(((Map<?, ?>) second.get("inputs")).get("pnl-vector")).isEqualTo(after);
-        assertThat(((Number) second.get("resultVersion")).longValue()).isEqualTo(((Number) first.get("resultVersion")).longValue() + 1);
-        assertThat(trades(DELETED_DAY)).as("T5 is out of the engine's figure").isEqualTo(held - 1);
-        assertThat(official.capture(DELETED_DAY).get("status")).as("once").isEqualTo("unchanged");
-        assertThat(official.capture(BESIDE).get("status")).as("a date without a deleted row").isEqualTo("unchanged");
-        Map<String, Object> loaded = engine(WITHOUT);
-        Map<String, Object> deleted = engine(DELETED_DAY);
-        for (String f : List.of("varExact", "esExact", "trades")) {
-            assertThat(deleted.get(f)).as(f + " as of a date loaded without the row").isNotNull().isEqualTo(loaded.get(f));
-            assertThat(engine(BESIDE).get(f)).as(f + " of the date beside it, as before").isNotNull().isEqualTo(beside.get(f));
-        }
+        assertThat(recorded(DELETED_DAY)).as("no record is made of a date that is refused").isNotIn("created", "restated");
+        assertThat(service.official().index(DELETED_DAY, VarDate.USD).orElseThrow()).as("its record stays").isEqualTo(first);
+        assertThat(recorded(BESIDE)).as("a date without a deleted row").isNotIn("created", "restated");
+        assertThat(service.official().index(BESIDE, VarDate.USD).orElseThrow()).isEqualTo(other);
 
         VarLakeFixture.write(lake, NEXT_DAY, 1, false, VarLakeFixture.wholeTrades());
         seen(NEXT_DAY, "none");
         Thread.sleep(1_500);                                            // the versions are read once a second
-        assertThat(router.dataVersion("pnl-vector", AsOf.of(DELETED_DAY)).orElseThrow()).isEqualTo(after);
-        assertThat(official.capture(DELETED_DAY).get("status")).as("another date's commit").isEqualTo("unchanged");
+        assertThat(recorded(DELETED_DAY)).as("another date's commit").isNotIn("created", "restated");
+        assertThat(service.official().index(DELETED_DAY, VarDate.USD).orElseThrow()).isEqualTo(first);
     }
 }

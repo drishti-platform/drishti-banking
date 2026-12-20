@@ -94,11 +94,19 @@ public final class ScopeResolver {
 
         /** Drishti's in-tree book as a book to resolve over. */
         static Book of(VarBook b) {
+            return of(b, rows -> true);
+        }
+
+        /**
+         * The same for a person who does not see every node: one whose rows do not pass {@code seen} is no node of the book, so a scope that names it
+         * resolves as one that names nothing.
+         */
+        static Book of(VarBook b, java.util.function.Predicate<OrdinalSet> seen) {
             return new Book() {
                 @Override
                 public OrdinalSet members(String node) {
                     VarBook.Node n = b.node(node);
-                    return n == null ? null : n.members();
+                    return n == null || !seen.test(n.members()) ? null : n.members();
                 }
 
                 @Override
@@ -133,7 +141,8 @@ public final class ScopeResolver {
 
                 @Override
                 public OrdinalSet tradesWhere(String column, java.util.Collection<String> values) {
-                    return b.tradesWhere(column, values);
+                    OrdinalSet rows = b.tradesWhere(column, values);
+                    return column.equals("LEGAL_ENTITY") && !seen.test(rows) ? OrdinalSet.empty() : rows;   // an entity is named as a node is
                 }
 
                 @Override

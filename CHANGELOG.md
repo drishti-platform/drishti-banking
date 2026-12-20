@@ -32,20 +32,30 @@
   VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
 - **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its
   morning run cannot be used, as the engine refuses it. The route `in-tree` is as before.
-- **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** A row rule on any kind the engine reads counts. `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
+- **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
   `drishti.security.roles.<role>.rows`. VAR_GUIDE section 9 says which rules hold on which route.
-- **Fixed: node rules (`drishti.var.access`) hold with the route `engine`.** The engine does not know them, so a viewer limited to some nodes was answered over the whole bank. Such
-  a viewer is now answered by the server's own route on every date and every way out, whatever `path` the request names, and refused when the rules cannot be read. With
-  node rules and a row rule: `403`. Viewers without rules are answered as before. The regulatory reports, approvals and official records are refused to a viewer with a row rule too.
-- **Breaking: the engines' own routes answer administrators only.** `POST /api/v1/engines/market-risk/output`, `GET …/outputs/{output}` and `…/live`, and the same of `ccr`, know
-  no node rules and gave a limited viewer the whole bank. They answer `403 ENG-4003` to everybody but administrators (`access.direct: admin`): read the figures on
-  Banking's routes. Needs the framework of this release.
+- **Node rules (`drishti.var.access`) hold on every route.** A viewer limited to some nodes is answered by the server's own route on every date and every way out, whatever
+  `path` the request names, and refused when the rules cannot be read. With node rules and a row rule: `403`. Viewers without rules are answered as before. The regulatory
+  reports, approvals and official records are refused to a viewer with a row rule. Sites that limit viewers by node should upgrade and compare VAR_GUIDE section 9 with their roles.
+- **Breaking: the engines' own routes answer administrators only.** The host's `/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…` answer `403 ENG-4003` to everybody but
+  administrators (`access.direct: admin`): read the figures on Banking's routes. A site with its own copy of either engine file adds the setting. Needs the framework of this release.
 - **Breaking: a viewer with a row rule is refused what the server computes itself (route `engine`).** The playground, the basket sheet and hints, the scenario matrix, other currencies,
-  matured items, `/scopes/{scope}` and `path=in-tree` counted the rows the rule hides; they answer `403`.
-- **Fixed: a trade's page shows no base PV, currency or vector link to a viewer with a row rule on a kind the engine reads.** It was shown without asking for the rule.
-- **Fixed: texts no longer name what a limited viewer may not see.** The rows left out, the notes and the refusals of a date named trades of other desks, in provenance, captures, Explain
-  and files; such a viewer gets the code and the count.
-- **Fixed: FRTB asks for the default-risk and residual-risk kinds too.** A run over kinds the viewer may not open is refused.
+  matured items, `/scopes/{scope}` and `path=in-tree` answer `403`; so does VaR Explain of a scope with a trade the rule hides. A trade's page leaves out its base PV, currency and
+  vector links.
+- **Breaking: a row rule on `trade` or `position` limits VaR to figures by node.** Such a role sees no single trade or position in VaR, also none of the
+  trades its rule leaves. VAR_GUIDE section 9.
+- **Breaking: a row rule on an input beside the trades leaves no VaR.** With a rule on `scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history`
+  or `risk-factor` both routes answer `403` with the cause: limit such a role with `drishti.var.access`.
+- **A node outside a viewer's entries is answered as one that does not exist**, in scopes, lists, files and texts.
+- **The guide says what a row rule on `desk`, `book`, `legal-entity` or `division` does:** it limits those records; `drishti.var.access` limits which nodes and names VaR shows.
+- **A capture taken in aggregate counts its trades and does not list them.** A compare of it shows no trades added or removed.
+- **Fixed: a stressed answer of the engine names the stress set's days.** Its provenance said the date's window (*120 of 509 scenarios*) though the whole stress set was used;
+  an answer over 10-day sums now gives its 1-day scenarios in `lens.scenarios` and the sums in `lens.windows`, as the server's own route does.
+  A scope that is not one node (*BANK - TRD:…*) gave the `k` and `esCount` of the 1-day headline with its 10-day, stressed or other-confidence figures; now their own. No figure changes.
+- **Breaking: groups by a trade column (`by=attribute:<COLUMN>`) need the positions level.** A role that sees a node at `aggregate` gets `403`: a column can
+  name single trades.
+- **Notes and refusals follow the viewer.** A viewer limited to some nodes gets the code and the count of the rows left out, not their ids.
+- **FRTB asks for the default-risk and residual-risk kinds too.** A run over kinds the viewer may not open is refused.
 - **Fixed: the engine computes at the site's confidences.** `drishti.module.banking.var.confidence` and `.es-confidence` reach the market-risk engine: a site that set another
   confidence read the 99% VaR and 97.5% ES under its own label. Its official records made on the engine route hold those figures; the upgrade changes no stored record. A
   limit for another confidence is shown as not comparable on both routes.

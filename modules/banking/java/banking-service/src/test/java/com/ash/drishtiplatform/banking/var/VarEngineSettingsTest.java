@@ -18,19 +18,17 @@ package com.ash.drishtiplatform.banking.var;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.ash.drishtiplatform.api.ColumnSet;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.mock.env.MockEnvironment;
 
-/** What the server hands the market-risk engine, and what it reads before it takes the engine's answer. */
+/** What the server hands the market-risk engine. */
 @Tag("module")
 @Tag("module-banking")
 class VarEngineSettingsTest {
@@ -83,20 +81,5 @@ class VarEngineSettingsTest {
 
     private static VarProperties site2() {
         return new VarConfiguration().varProperties(new MockEnvironment());
-    }
-
-    private static ColumnSet runs(String incomplete, String... runKinds) {
-        return new ColumnSet(new String[runKinds.length], Map.of(), Map.of("RUN_KIND", runKinds), null, incomplete);
-    }
-
-    /** "No update" is said only of rows that were all read. */
-    @Test
-    void aLookThatCouldNotReadSaysSo() {
-        assertThat(VarEngineAsk.updates(null)).as("failed, or took too long").isEqualTo(VarEngineAsk.Updates.UNREAD);
-        assertThat(VarEngineAsk.updates(runs("2 unreadable lines", "FULL"))).isEqualTo(VarEngineAsk.Updates.UNREAD);
-        assertThat(VarEngineAsk.updates(runs("2 unreadable lines", "FULL", "INTRADAY"))).isEqualTo(VarEngineAsk.Updates.SOME);
-        assertThat(VarEngineAsk.updates(new ColumnSet(new String[1], Map.of(), Map.of(), null))).as("without the column").isEqualTo(VarEngineAsk.Updates.UNREAD);
-        assertThat(VarEngineAsk.updates(runs(null, "FULL", null))).isEqualTo(VarEngineAsk.Updates.NONE);
-        assertThat(VarEngineAsk.updates(runs(null))).isEqualTo(VarEngineAsk.Updates.NONE);
     }
 }

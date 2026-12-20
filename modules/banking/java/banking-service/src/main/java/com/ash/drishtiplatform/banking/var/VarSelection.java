@@ -138,7 +138,7 @@ final class VarSelection {
     List<VarViews.Part> parts(Principal p, VarService.Scoped s) {
         VarDate d = s.date();
         VarBook b = d.book();
-        ScopeResolver resolver = new ScopeResolver(b, svc.definitions(p, d), svc.words());
+        ScopeResolver resolver = new ScopeResolver(svc.book(p, d), svc.definitions(p, d), svc.words());
         OrdinalSet taken = OrdinalSet.empty();
         List<VarViews.Part> out = new ArrayList<>();
         for (Term t : terms(p, s.res().canonical())) {
@@ -184,7 +184,7 @@ final class VarSelection {
                 return p == null ? r.toString() : svc.saved().basket(p, r.arg()).map(m -> "★ " + m.get("name")).orElse(r.toString());
             }
             case "BANK", "DIV", "DESK", "BOOK", "NODE" -> {
-                String id = new ScopeResolver(d.book(), svc.definitions(p, d)).nodeId(r);
+                String id = new ScopeResolver(svc.book(p, d), svc.definitions(p, d), Map.of()).nodeId(r);
                 return id == null ? r.toString() : d.book().node(id).name();
             }
             case "WHERE" -> {
@@ -192,7 +192,7 @@ final class VarSelection {
             }
             default -> {
                 if (svc.words().containsKey(r.word())) {                    // a configured hierarchy's node (2.9.5)
-                    String id = new ScopeResolver(d.book(), svc.definitions(p, d), svc.words()).nodeId(r);
+                    String id = new ScopeResolver(svc.book(p, d), svc.definitions(p, d), svc.words()).nodeId(r);
                     return id == null ? r.toString() : d.book().node(id).name();
                 }
                 return r.toString();

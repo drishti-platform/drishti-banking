@@ -172,15 +172,17 @@ class VarFormatEqualityTest {
         String body;
         JsonNode a;
         long until = System.currentTimeMillis() + 60_000;
-        do {                                                           // "preparing … ask again in a few seconds" (503): asked again, as a page does
+        boolean again;
+        do {                                                           // "preparing … ask again in a few seconds" (503), or still of the load before: asked again
             body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
                     .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
                     .andReturn().getResponse().getContentAsString();
             a = json.readTree(body);
-            if (a.path("busy").asBoolean()) {
+            again = a.path("busy").asBoolean() || a.path("warnings").toString().contains("not of the newest load");
+            if (again) {
                 Thread.sleep(500);
             }
-        } while (a.path("busy").asBoolean() && System.currentTimeMillis() < until);
+        } while (again && System.currentTimeMillis() < until);
         assertThat(a.has("var") || a.has("rows") || a.has("contributions") || a.has("children")).as(url + " " + scope + " " + ccy + ": " + body).isTrue();
         return a;
     }

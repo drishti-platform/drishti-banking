@@ -102,9 +102,13 @@ class VarConfidenceEngineRouteTest {
     final ObjectMapper json = new ObjectMapper();
 
     private JsonNode ask(LocalDate day, Map<String, String> params, String route) throws Exception {
+        return ask("BANK", day, params, route);
+    }
+
+    private JsonNode ask(String scope, LocalDate day, Map<String, String> params, String route) throws Exception {
         long end = System.nanoTime() + 90_000_000_000L;
         while (true) {
-            MockHttpServletRequestBuilder req = get(VAR + "/scope").param("scope", "BANK").param("asOf", day.toString())
+            MockHttpServletRequestBuilder req = get(VAR + "/scope").param("scope", scope).param("asOf", day.toString())
                     .header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300));
             params.forEach(req::param);
             if (route != null) {
@@ -133,15 +137,23 @@ class VarConfidenceEngineRouteTest {
         asked.put("stressed", Map.of("set", "stressed"));
         for (var e : asked.entrySet()) {
             LocalDate day = rule(e.getKey().equals("stressed") ? STRESSED : PLAIN);
-            JsonNode engine = ask(day, e.getValue(), null);
-            JsonNode inTree = ask(day, e.getValue(), "in-tree");
-            assertThat(engine.get("path").asText()).as(e.getKey()).isEqualTo("engine");
-            assertThat(engine.get("confidence").asDouble()).as(e.getKey() + ": the label").isEqualTo(0.80);
-            assertThat(engine.get("esConfidence").asDouble()).as(e.getKey() + ": the label").isEqualTo(0.75);
-            for (String f : List.of("var", "es", "k", "esCount", "limit", "limitUse", "limitComparable", "limitStatus")) {
-                assertThat(engine.get(f)).as(e.getKey() + " " + f).isEqualTo(inTree.get(f));
+            for (String scope : List.of("BANK", "BANK - TRD:T1")) {   // a node, and a scope that is none
+                JsonNode engine = ask(scope, day, e.getValue(), null);
+                JsonNode inTree = ask(scope, day, e.getValue(), "in-tree");
+                assertThat(engine.get("path").asText()).as(scope + " " + e.getKey()).isEqualTo("engine");
+                assertThat(engine.get("confidence").asDouble()).as(scope + " " + e.getKey() + ": the label").isEqualTo(0.80);
+                assertThat(engine.get("esConfidence").asDouble()).as(scope + " " + e.getKey() + ": the label").isEqualTo(0.75);
+                for (String f : List.of("var", "es", "k", "esCount", "limit", "limitUse", "limitComparable", "limitStatus")) {
+                    assertThat(engine.get(f)).as(scope + " " + e.getKey() + " " + f).isEqualTo(inTree.get(f));
+                }
+                assertThat(engine.get("k").asInt()).as(scope + " " + e.getKey() + ": not the 99% rank").isGreaterThan(1);
+                for (String f : List.of("scenarios", "windows", "describe", "stressSet")) {
+                    assertThat(engine.at("/lens/" + f)).as(scope + " " + e.getKey() + " lens." + f).isEqualTo(inTree.at("/lens/" + f));
+                }
+                for (String f : List.of("scenarioWindow", "lens", "horizon", "tenDayMethod", "confidence", "method", "es")) {
+                    assertThat(engine.at("/provenance/" + f)).as(scope + " " + e.getKey() + " provenance." + f).isEqualTo(inTree.at("/provenance/" + f));
+                }
             }
-            assertThat(engine.get("k").asInt()).as(e.getKey() + ": not the 99% rank").isGreaterThan(1);
         }
     }
 

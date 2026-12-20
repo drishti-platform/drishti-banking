@@ -1905,10 +1905,7 @@ section), on every page, export and report that asks for it, and the answer says
 | a source system pinned to a form or a grain (`drishti.var.inputs`) | the server's own route for every date: the engine does not know the pins | the same |
 | **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named | the row is left out, counted and listed (`rejected`, `rejections`); the rest is answered |
 
-When the rows cannot all be read to see whether an update is among them (a source too slow, a file that is partly unreadable), the server's own route
-answers and the warning says *whether it has intraday updates cannot be read now*; the next request looks again.
-
-A viewer whose role has a row rule on a kind the engine reads (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
+A viewer whose role has a row rule on `pnl-vector` or `scenario-pv` (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
 while the route is the engine: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
 
 An update counts from its data-load signal on: from then no answer gives the engine's morning figure. A server that gets no signal sees the
@@ -2036,9 +2033,10 @@ The engine reads as the server and answers as you:
 - a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403);
 - a role with no entry under `drishti.var.access` sees every node at **positions** level (numbers, children, positions, trades);
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
-  those of every node beneath it, never a position or a trade (the tree stops at books, *By position* is refused); a scope is computed
+  those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
   over the trades you may see and the rest counted (*Outside your view: 4 trades not included*, `hidden`); a node of no entry is not
   seen at all;
+- a node outside your entries is answered as one that does not exist: its name, its size and that it is there are not told;
 - a scope naming positions, trades, counterparties, a rule, a basket, a capture or a basket-type system basket may only name trades you see at
   positions level (403 otherwise: a rule could probe single trades through aggregates);
 - **node rules and row rules are two things, and the route decides which can be applied**; the table below says what each viewer gets;
@@ -2051,6 +2049,15 @@ The engine reads as the server and answers as you:
   date say to everybody else how many and why (`DRS-5201 2 rows of the date left out`), in answers, captures, Explain and files alike;
 - what a person sets up and the server runs later (an alert, a scheduled run, a standing query, an Arrow Flight subscription) is computed and worded for
   that person, by the same rules;
+- **a row rule on `trade` or `position`** (`drishti.security.roles.<role>.rows`) is not tested trade by trade in VaR: the person sees the figures of
+  every node they may see and nothing that names or shows one trade or position, also of trades the rule leaves them. Refused with `403` and the
+  kind of the rule: a scope of a trade, a position, a counterparty, a rule, a basket or a capture, contributions by trade, position or trade column, the
+  playground. The default parts below a book, the trades of a page, the members of a capture and the named rows of a note are left out;
+- a counterparty's id in a scope (`CPTY:`) or a trade row comes from the trades themselves; a row rule on `counterparty` limits the counterparties'
+  own records and changes nothing in VaR. To keep the id from a role, mask the field `COUNTERPARTY`;
+- a capture taken by a person who sees its scope in aggregate only counts its trades and does not list them, so it can't be used as a scope
+  (`CAPTURE:<id>`). A compare shows such a person the figures, the number of trades on both sides and the components by node, and no trades added or
+  removed. A stored capture that holds the list is read the same way;
 - field masks apply: a masked counterparty reads `•••` in trade rows, and `CPTY:` is refused to a role that sees it masked;
 - answers are cached per date, data version, view and scope: two people with different rights never share one; the computed kinds key
   their cache by the same view signature;
@@ -2066,8 +2073,12 @@ Which route answers, by viewer (`drishti.module.banking.var.route`; a request's 
 |---|---|---|
 | no node rule, no row rule | the engine | the server's own route |
 | node rules (`drishti.var.access`) | the server's own route on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views): `path: in-tree` and a warning that says why; a date that route cannot open is refused | the server's own route |
-| a row rule on a kind the engine reads: `pnl-vector`, `scenario-pv`, `scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history` or `risk-factor` | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix | the row rule is not applied: limit such viewers with node rules |
-| both | `403`: neither route applies both | the node rules alone |
+| a row rule on `pnl-vector` or `scenario-pv` (the trades' P&L and PVs) | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix, VaR Explain (page, number and workbook) of a scope with a trade the rule hides, which tells the person that there is one and nothing else of it | the row rule is not applied: limit such viewers with node rules |
+| node rules and such a row rule | `403`: neither route applies both | the node rules alone |
+| a row rule on `trade` or `position`, with or without node rules | the server's own route on every date, **figures by node only** (see below): `path: in-tree` and a warning that says why | the same figures by node |
+| a row rule on `trade` or `position` and one on `pnl-vector` or `scenario-pv` | the engine, over the rows the second rule leaves, figures by node only (contributions by child node stay, those by desk, book or trade column are refused as well); `403` where the second rule alone gives it | figures by node only, the second rule not applied |
+| a row rule on another kind the engine reads (`scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history`, `risk-factor`), whatever other rules | `403`: one input would be cut and the others whole | `403` |
+| a row rule on `desk`, `book`, `legal-entity` or `division` | as without it: a row rule on these kinds limits the records; which nodes and names VaR shows is decided by `drishti.var.access`. Of a record VaR shows the `NAME` and nothing else | the same |
 | node rules that cannot be read | `403` | an error, no figure |
 
 ```yaml

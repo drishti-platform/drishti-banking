@@ -654,7 +654,7 @@ public final class VarPivotProvider implements PivotProvider {
             }
             if (!o.base.view().seesPositions(o.base.set())) {
                 throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees " + o.base.res().canonical() + " in aggregate only: pivot it by "
-                        + "hierarchy levels, not by " + d + ", which would name positions or trades");
+                        + "hierarchy levels, not by " + d + ", which would name positions or trades" + o.base.view().why());
             }
             if (svc.access().masked(o.p, d)) {
                 throw new DrishtiException(ErrorCode.PIVOT_MASKED, d + " is masked for your role: the VaR source does not pivot by it");
@@ -795,7 +795,7 @@ public final class VarPivotProvider implements PivotProvider {
         VarPivotLens o = open(v, plan.date(), plan.options());
         if (!o.base.view().seesPositions(o.base.set())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees " + o.base.res().canonical() + " in aggregate only: a cell's trades are "
-                    + "not listed");
+                    + "not listed" + o.base.view().why());
         }
         CellSet set = CellSet.of(List.copyOf(key.coords().keySet()), key.coords());
         AggregationPlan p = plan.with(List.of(set), plan.functions());

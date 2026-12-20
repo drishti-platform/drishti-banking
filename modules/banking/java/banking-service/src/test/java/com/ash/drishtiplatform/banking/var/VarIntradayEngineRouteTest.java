@@ -32,6 +32,7 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import org.assertj.core.api.SoftAssertions;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,6 +116,9 @@ class VarIntradayEngineRouteTest {
     static final LocalDate TWICE = QUIET.minusDays(22);
     /** A date whose rows cannot be read when it is first asked. */
     static final LocalDate UNREAD = QUIET.minusDays(26);
+    /** Records without VALUE_TYPE, GRAIN and SOURCE_SYSTEM: the engine counts them, the server's own route cannot; its update arrives in the test. */
+    static final LocalDate UNMARKED = QUIET.minusDays(28);
+    private static final List<String> NO_FIELDS = List.of("T3", "T5");
     private static final String VAR = "/api/v1/risk/var";
     private static final String OWN_ROUTE = "answered by the server's own route: ";
     static Path lake;
@@ -122,12 +126,16 @@ class VarIntradayEngineRouteTest {
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-intraday-engine-" + System.nanoTime())).toAbsolutePath();
-        LocalDate[] days = {QUIET, LOADED, ARRIVING, RECORD, HOMES, SHORT, PVS, AGAIN, UNSAID, HIDDEN, LATER, REJECTED_UPDATE, SPOILT, DOUBLED, NAMED, TWICE, UNREAD};
+        LocalDate[] days = {QUIET, LOADED, ARRIVING, RECORD, HOMES, SHORT, PVS, AGAIN, UNSAID, HIDDEN, LATER, REJECTED_UPDATE, SPOILT, DOUBLED, NAMED, TWICE, UNREAD, UNMARKED};
         VarIntradayLake.morning(lake, days);
         List<String> whole = VarLakeFixture.wholeTrades().stream().map(VarLakeFixture.Trade::id).toList();
         for (LocalDate d : days) {                                      // the engine refuses a vector that is short or holds a null, and CAD has no rates
             VarIntradayLake.writeVectors(lake, VarIntradayLake.morningVectors(d).stream().filter(v -> whole.contains(v.get("TRADE_ID"))
-                    || d.equals(SHORT) && "T7".equals(v.get("TRADE_ID"))).toList(), "overwrite-dates");
+                    || d.equals(SHORT) && "T7".equals(v.get("TRADE_ID"))).peek(v -> {
+                        if (d.equals(UNMARKED) && NO_FIELDS.contains(v.get("TRADE_ID"))) {
+                            List.of("VALUE_TYPE", "GRAIN", "SOURCE_SYSTEM").forEach(f -> v.put(f, null));
+                        }
+                    }).toList(), "overwrite-dates");
             VarIntradayLake.writePvs(lake, VarIntradayLake.morningPvs(d).subList(0, 1), "overwrite-dates");
         }
         Path work = Files.createDirectories(lake.resolve("_work"));
@@ -428,35 +436,37 @@ class VarIntradayEngineRouteTest {
 
     // ------------------------------------------------------------------------------------------------------- viewers who may not see every trade
 
-    /**
-     * The look for updates cannot read the rows: the engine's morning figure is given to nobody, a viewer with a row rule gets none, and the next ask looks
-     * again.
-     */
+    /** A date without updates, the look for them read or not (too slow, unreadable): the engine's answer, the same figures as the server's own, nobody refused. */
     @Test
-    void aDateWhoseUpdatesCannotBeReadIsNotTheEngines() throws Exception {
+    void aDateWithoutUpdatesIsAnsweredTheSameWhetherTheLookReadsOrNot() throws Exception {
         headline(QUIET, null);                                          // the engine runs
-        org.mockito.Mockito.doReturn(VarEngineAsk.Updates.UNREAD).when(enginePath).updates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
-        for (int i = 0; i < 2; i++) {
-            JsonNode a = headline(UNREAD, null);
-            assertThat(a.get("path").asText()).isEqualTo("in-tree");
-            assertThat(a.get("warnings").toString()).contains(VarEngineAsk.UNREAD);
-            MockHttpServletResponse limited = as("runonly", get(VAR + "/scope").param("scope", "BANK"), UNREAD, null);
-            assertThat(limited.getStatus()).as(limited.getContentAsString()).isEqualTo(403);
-            assertThat(limited.getContentAsString()).contains(VarEngineAsk.UNREAD).doesNotContain("\"var\"");
+        org.mockito.Mockito.doReturn(false).when(enginePath).hasUpdates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
+        for (LocalDate day : List.of(QUIET, UNREAD)) {
+            JsonNode a = headline(day, null);
+            JsonNode own = headline(day, "in-tree");
+            assertThat(a.get("path").asText()).isEqualTo("engine");
+            assertThat(own.get("path").asText()).isEqualTo("in-tree");
+            for (String f : List.of("var", "es", "limit", "trades")) {
+                assertThat(a.get(f)).as(day + " " + f).isEqualTo(own.get(f));
+            }
+            assertThat(a.get("intraday").isNull()).isTrue();
+            assertThat(own.get("intraday").isNull()).isTrue();
+            assertThat(as("runonly", get(VAR + "/scope").param("scope", "BANK"), day, null).getStatus()).as("a viewer with a row rule, " + day).isEqualTo(200);
         }
-        org.mockito.Mockito.doCallRealMethod().when(enginePath).updates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
-        assertThat(headline(UNREAD, null).get("path").asText()).as("looked at again").isEqualTo("engine");
-        assertThat(as("runonly", get(VAR + "/scope").param("scope", "BANK"), UNREAD, null).getStatus()).isEqualTo(200);
+        org.mockito.Mockito.doCallRealMethod().when(enginePath).hasUpdates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
     }
 
-    /** A row rule on any kind the engine reads, here the limits alone: the server's own route applies none, so it answers no such viewer. */
+    /** A row rule on an input beside the trades, here the limits: that input would be cut and the others whole, so no route answers such a viewer. */
     @Test
     void aRowRuleOnTheLimitsAloneIsARowRule() throws Exception {
         headline(QUIET, null);
-        MockHttpServletResponse whole = as("own-limits", get(VAR + "/scope").param("scope", "BANK"), QUIET, null);
-        assertThat(whole.getStatus()).as(whole.getContentAsString()).isEqualTo(200);
-        assertThat(json.readTree(whole.getContentAsString()).get("path").asText()).isEqualTo("engine");
-        refused(as("own-limits", get(VAR + "/scope").param("scope", "BANK"), LOADED, null), "a date with updates");
+        for (LocalDate day : List.of(QUIET, LOADED)) {
+            for (String route : new String[] {null, "engine", "in-tree"}) {
+                MockHttpServletResponse a = as("own-limits", get(VAR + "/scope").param("scope", "BANK"), day, route);
+                assertThat(a.getStatus()).as(day + ", path=" + route + ": " + a.getContentAsString()).isEqualTo(403);
+                assertThat(a.getContentAsString()).contains("row rule on the kind var-limit", "drishti.var.access").doesNotContain("\"var\"");
+            }
+        }
     }
 
     /** The trade's page: its base PV and the names of its vectors come from the vector kinds, so a viewer with a row rule on one isn't shown them. */
@@ -583,6 +593,40 @@ class VarIntradayEngineRouteTest {
         }
         JsonNode asked = headline(SHORT, "in-tree");
         assertThat(asked.at("/provenance/rejected").asInt()).as("the in-tree route itself: left out and counted").isEqualTo(1);
+    }
+
+    /**
+     * The engine answers a date whose records partly lack VALUE_TYPE, GRAIN and SOURCE_SYSTEM; then one update arrives, and the server's own route leaves
+     * those records out. No smaller figure takes the first one's place: page, file and record say how many rows are left out and why.
+     */
+    @Test
+    void recordsOnlyTheEngineCountsAreNotLeftOutSilentlyAfterAnUpdate() throws Exception {
+        JsonNode morning = headline(UNMARKED, null);
+        assertThat(morning.get("path").asText()).isEqualTo("engine");
+        assertThat(morning.get("var")).as("the engine counts every trade").isEqualTo(headline(QUIET, null).get("var"));
+        JsonNode inTree = headline(UNMARKED, "in-tree");
+        assertThat(inTree.at("/provenance/rejected").asInt()).as("the server's own route itself: counted").isEqualTo(NO_FIELDS.size());
+        assertThat(inTree.get("var")).isNotEqualTo(morning.get("var"));
+        assertThat(headline(UNMARKED, null).get("path").asText()).as("the engine again, with the server's own date open").isEqualTo("engine");
+        String before = svc.loader().version(UNMARKED);
+        VarIntradayLake.writeVectors(lake, updates(UNMARKED), "append");
+        long until = System.nanoTime() + 20_000_000_000L;
+        while (svc.loader().version(UNMARKED).equals(before) && System.nanoTime() < until) {
+            Thread.sleep(50);
+        }
+        official.onLoad("pnl-vector", UNMARKED);
+        SoftAssertions all = new SoftAssertions();
+        Map<String, java.util.function.Supplier<MockHttpServletRequestBuilder>> asked = routes();
+        asked.put("capture", () -> post(VAR + "/captures").contentType("application/json").content("{\"scope\": \"BANK\"}"));
+        for (var e : asked.entrySet()) {
+            MockHttpServletResponse a = as("risk", e.getValue().get(), UNMARKED, null);
+            all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isGreaterThanOrEqualTo(400);
+            all.assertThat(a.getContentAsString()).as(e.getKey()).contains(NO_FIELDS.size() + " row(s)", "VALUE_TYPE", "it has intraday updates");
+        }
+        Map<String, Object> record = official.capture(UNMARKED);
+        all.assertThat(record.get("status")).as("the official record").isEqualTo("skipped");
+        all.assertThat(String.valueOf(record.get("reason"))).contains(NO_FIELDS.size() + " row(s)", "VALUE_TYPE");
+        all.assertAll();
     }
 
     /** A rejected update refuses nothing: it is shown with its count, and the others are applied. */

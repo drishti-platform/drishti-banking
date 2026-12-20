@@ -87,7 +87,7 @@ public final class VarService implements AutoCloseable {
     }
 
     /** The words of a scope that name positions or trades one by one: only for a viewer who sees them one by one. */
-    private static final List<String> NAMING = List.of("POS", "TRD", "CPTY", "WHERE", "BASKET", "CAPTURE");
+    static final List<String> NAMING = List.of("POS", "TRD", "CPTY", "WHERE", "BASKET", "CAPTURE");
     private static final int CACHE = 512;
     private final VarProperties props;
     private final VarLoader loader;
@@ -827,7 +827,7 @@ public final class VarService implements AutoCloseable {
         VarDate m = md.get();
         OrdinalSet set;
         try {
-            ScopeResolver.Resolution res = new ScopeResolver(m.book(), definitions(p, m), words()).resolve(scope);
+            ScopeResolver.Resolution res = new ScopeResolver(book(p, m), definitions(p, m), words()).resolve(scope);
             VarAccess.View view = access.view(p, m);
             set = view.full() ? res.set() : res.set().and(view.visible());
         } catch (IllegalArgumentException | DrishtiException e) {
@@ -866,7 +866,7 @@ public final class VarService implements AutoCloseable {
         VarDate m = md.get();
         OrdinalSet set;
         try {
-            ScopeResolver.Resolution res = new ScopeResolver(m.book(), definitions(p, m), words()).resolve(s.res().canonical());
+            ScopeResolver.Resolution res = new ScopeResolver(book(p, m), definitions(p, m), words()).resolve(s.res().canonical());
             VarAccess.View view = access.view(p, m);
             set = view.full() ? res.set() : res.set().and(view.visible());
         } catch (IllegalArgumentException | DrishtiException e) {
@@ -1482,12 +1482,45 @@ public final class VarService implements AutoCloseable {
 
             @Override
             public Optional<String> capture(String id) {
-                return p == null ? Optional.empty() : saved.capture(p, id).map(c -> {
-                    List<String> members = members(c);
-                    return members.isEmpty() ? "TRD:NONE" : "TRD:" + String.join(",", members);
-                });
+                return p == null ? Optional.empty() : VarService.this.capture(p, id).map(VarService.this::captured);
             }
         };
+    }
+
+    /**
+     * A capture the person may read, as their role sees it today: one that shows scopes in aggregate, or figures by node alone, gets no list of member
+     * trades. A capture says when its owner saw them one by one; those of earlier releases do not, so an aggregate role's are read without the list.
+     */
+    Optional<Map<String, Object>> capture(Principal p, String id) {
+        return saved.capture(p, id).map(c -> {
+            String ruled = access.ruled(p);
+            boolean aggregate = access.levels(p).containsValue("aggregate") && !Boolean.TRUE.equals(c.get(VarCaptures.MEMBERS_SEEN));
+            if (ruled == null && !aggregate || c.get("members") == null) {
+                return c;
+            }
+            Map<String, Object> out = new LinkedHashMap<>(c);
+            out.remove("members");
+            out.put(VarCaptures.NO_MEMBERS, VarCaptures.notListed(ruled));
+            if (List.of("position", "trade").contains(String.valueOf(c.get("componentsBy")))) {
+                out.put("components", List.of());
+            }
+            return out;
+        });
+    }
+
+    /** A date's book as the person may name its nodes: one they see nothing of is no node. */
+    ScopeResolver.Book book(Principal p, VarDate d) {
+        VarAccess.View view = access.view(p, d);
+        return view.full() ? ScopeResolver.Book.of(d.book()) : ScopeResolver.Book.of(d.book(), rows -> rows.isEmpty() || view.visible().intersects(rows));
+    }
+
+    /** A capture as a scope: its member trades. One taken in aggregate holds none, so it is no scope. */
+    String captured(Map<String, Object> capture) {
+        if (capture.get(VarCaptures.NO_MEMBERS) != null) {
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, "the capture " + capture.get("id") + " is no scope: " + capture.get(VarCaptures.NO_MEMBERS));
+        }
+        List<String> members = members(capture);
+        return members.isEmpty() ? "TRD:NONE" : "TRD:" + String.join(",", members);
     }
 
     /** A capture's member trades: listed in it, or (an official capture) its node's trades in the membership recorded with it. */
@@ -1591,7 +1624,7 @@ public final class VarService implements AutoCloseable {
         try {
             Map<String, String> words = words();
             parsed = ScopeExpr.parse(scope, words.keySet());
-            res = new ScopeResolver(d.book(), definitions(p, d), words).resolve(scope);
+            res = new ScopeResolver(book(p, d), definitions(p, d), words).resolve(scope);
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
         }
@@ -1601,7 +1634,7 @@ public final class VarService implements AutoCloseable {
         }
         OrdinalSet set = view.full() ? res.set() : res.set().and(view.visible());
         if (!view.seesPositions(set)) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: FRTB-SA reads it position by position");
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: FRTB-SA reads it position by position" + view.why());
         }
         VarBook b = d.book();
         java.util.Set<String> trades = new java.util.LinkedHashSet<>();
@@ -1647,7 +1680,7 @@ public final class VarService implements AutoCloseable {
         try {
             Map<String, String> words = words();
             parsed = ScopeExpr.parse(scope, words.keySet());
-            res = new ScopeResolver(d.book(), definitions(p, d), words).resolve(scope);
+            res = new ScopeResolver(book(p, d), definitions(p, d), words).resolve(scope);
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
         }
@@ -1656,9 +1689,9 @@ public final class VarService implements AutoCloseable {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
         boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
-        if (namesTrades && !view.seesPositions(res.set())) {
+        if (namesTrades && (view.ruled() != null || !view.seesPositions(res.set()))) {    // under a row rule also one that names nothing
             throw new DrishtiException(ErrorCode.FORBIDDEN, "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only "
-                    + "name what you see position by position; your role sees some of these only in aggregate");
+                    + "name what you see position by position; your role sees some of these only in aggregate" + view.why());
         }
         String key = d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + view.signature() + "|" + res.canonical() + "|" + res.set().digest()
                 + (parsed.refs().stream().anyMatch(r -> r.word().equals("PORT")) ? "|sb" + saved.system().stamp() : "");   // a system basket renamed

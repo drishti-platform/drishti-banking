@@ -43,8 +43,19 @@ final class VarAccess {
      * @param positions the trades the viewer may see one by one (positions level)
      * @param full every trade at positions level (no restriction)
      * @param signature the cache key part: equal for viewers who see the same
+     * @param ruled the kind ({@code trade}, {@code position}) a row rule of the viewer is on, so that they see figures by node alone; null: none
      */
-    record View(OrdinalSet visible, OrdinalSet positions, boolean full, String signature) {
+    record View(OrdinalSet visible, OrdinalSet positions, boolean full, String signature, String ruled) {
+
+        View(OrdinalSet visible, OrdinalSet positions, boolean full, String signature) {
+            this(visible, positions, full, signature, null);
+        }
+
+        /** The end of a refusal of single positions or trades: the row rule it comes from; empty when the node levels say so. */
+        String why() {
+            return ruled == null ? "" : VarAccess.why(ruled);
+        }
+
         boolean seesPositions(OrdinalSet set) {
             return full || positions.containsAll(set);
         }
@@ -95,9 +106,27 @@ final class VarAccess {
         if (!entitlements.mayOpen(p, props.kinds().vector())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see VaR (the kind " + props.kinds().vector() + ")");
         }
+        open(p);
         Map<String, String> levels = levels(p);
-        String sig = date.date() + "@" + date.version() + "@" + date.currency() + "|" + new java.util.TreeMap<>(levels);
-        return views.get(sig, s -> build(levels, date.book(), s));
+        String ruled = ruled(p);
+        String sig = date.date() + "@" + date.version() + "@" + date.currency() + "|" + new java.util.TreeMap<>(levels) + (ruled == null ? "" : "|figures:" + ruled);
+        return views.get(sig, s -> {
+            View v = build(levels, date.book(), s);
+            return ruled == null ? v : new View(v.visible(), OrdinalSet.empty(), false, s, ruled);
+        });
+    }
+
+    /**
+     * The kind of single trades or positions on which one of the caller's roles has a row rule ({@code drishti.security.roles.<role>.rows}), or null. VaR
+     * does not test the rule trade by trade: such a viewer sees the figures of the nodes and nothing that names or shows one position or trade.
+     */
+    String ruled(Principal p) {
+        return java.util.stream.Stream.of("trade", props.kinds().position()).filter(k -> entitlements.rowRule(p, k).isPresent()).findFirst().orElse(null);
+    }
+
+    /** The cause of a refusal of single positions or trades: the row rule on {@code kind}. */
+    static String why(String kind) {
+        return " (your role has a row rule on the kind " + kind + ", so VaR gives you figures by node and no single position or trade)";
     }
 
     /** The node levels the caller's roles give (a later role widens: positions beats aggregate); empty: no restriction. */
@@ -148,7 +177,7 @@ final class VarAccess {
      * read: a record covers all trades, also those a row rule hides).
      */
     boolean seesAll(Principal p) {
-        return p == null || levels(p).isEmpty() && everyRow(p) && entitlements.mayOpen(p, props.kinds().vector());
+        return p == null || levels(p).isEmpty() && ruled(p) == null && everyRow(p) && entitlements.mayOpen(p, props.kinds().vector());
     }
 
     /** The kinds the market-risk engine reads beside those of {@code drishti.var.kinds} (engines/market-risk.yaml, {@code inputs}). */
@@ -161,6 +190,30 @@ final class VarAccess {
                 ENGINE_KINDS.stream()).toList();
     }
 
+    /**
+     * Why no route gives the caller a VaR figure, or null. A row rule on the P&amp;L vectors or the scenario PVs is a rule on trades: the engine answers
+     * over the rows left. A rule on any other kind the engine reads would cut that input and leave the rest whole (a backtest over some desks' P&amp;L
+     * against everybody's VaR). A rule on a kind that names the nodes (desk, book) limits its records, not VaR: the node levels say which nodes a
+     * person sees, with their names.
+     */
+    String closed(Principal p) {
+        if (p == null || p == EngineVectors.SYSTEM) {
+            return null;
+        }
+        java.util.List<String> trades = java.util.List.of(props.kinds().vector(), props.kinds().scenarioPv());
+        String part = engineKinds().stream().filter(k -> !trades.contains(k) && entitlements.rowRule(p, k).isPresent()).findFirst().orElse(null);
+        return part == null ? null : "VaR gives you no figure: your role has a row rule on the kind " + part + ", and a figure over part of it and the whole of the other inputs "
+                + "would be wrong. VaR takes row rules on " + String.join(" and ", trades) + "; drishti.var.access limits a role to nodes";
+    }
+
+    /** Refuses, with the cause, a caller no route gives a VaR figure ({@link #closed}). */
+    void open(Principal p) {
+        String closed = closed(p);
+        if (closed != null) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, closed);
+        }
+    }
+
     /** True when none of the caller's roles has a row rule on a kind the engine reads: what it answers them is read over every row. */
     boolean everyRow(Principal p) {
         return engineKinds().stream().allMatch(k -> entitlements.rowRule(p, k).isEmpty());
@@ -168,7 +221,7 @@ final class VarAccess {
 
     /** True when a text may name any trade of a date to {@code p}: no node level and no row rule limits them (null: the server itself). */
     boolean mayName(Principal p) {
-        return p == null || p == EngineVectors.SYSTEM || levels(p).isEmpty() && everyRow(p);
+        return p == null || p == EngineVectors.SYSTEM || levels(p).isEmpty() && ruled(p) == null && everyRow(p);
     }
 
     /** Whether the viewer sees a node's numbers (some of its trades are visible). */

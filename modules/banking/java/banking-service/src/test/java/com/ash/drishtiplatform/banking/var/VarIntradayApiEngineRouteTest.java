@@ -125,15 +125,4 @@ class VarIntradayApiEngineRouteTest extends VarIntradayApiTest {
         EngineRouteTwin.running(twinEngines);
     }
 
-    // TEMP-PROBE-BEGIN
-    @org.junit.jupiter.api.Test
-    @org.junit.jupiter.api.Order(9)
-    void probeAMinuteLater() throws Exception {
-        for (int t = 0; t <= 60; t += 20) {
-            var a = twinEngines.ask(new com.ash.drishtiplatform.api.kernel.security.Principal("who", java.util.List.of("risk")), "market-risk", java.util.List.of("node-var"), VarEngineAsk.params(250, VarDate.USD), java.util.Map.of("date", MANY_AS_ONE_RUN.toString()));
-            System.out.println("BATCH later +" + t + " s engine " + VarEngineAsk.rows(a, "node-var").stream().filter(r -> "MGMT~BANK".equals(r.get("NODE_ID"))).map(r -> r.get("VAR")).toList() + " stamp " + a.inputStamps().get("pnl-vector") + " notes " + a.notes().size() + " in-tree " + svc.scoped(null, "NODE:MGMT~BANK", MANY_AS_ONE_RUN, null).measures().var() + " MANY " + svc.scoped(null, "NODE:MGMT~BANK", MANY, null).measures().var() + " router " + com.ash.drishtiplatform.banking.hot.OneVersion.version(svc.loader().router(), "pnl-vector", MANY_AS_ONE_RUN));
-            Thread.sleep(20_000);
-        }
-    }
-    // TEMP-PROBE-END
 }
