@@ -1903,14 +1903,17 @@ section), on every page, export and report that asks for it, and the answer says
 | **intraday updates** (`RSK-3170`) | the server's own route: the updates are applied and labelled as above | the same |
 | two runs (`RSK-3171`), PVs valued on another date (`RSK-3172`), a supplied position that covers a trade also sent alone (`RSK-3173`), a record that contradicts itself or one system in two forms (`RSK-3174`), a trade twice (`RSK-3175`), two normal or two stress scenario sets (`RSK-3176`), scenario days out of order, twice or none (`RSK-3177`) | the server's own route: the same figures, or a refusal | the rules of [section 20](#20-validation-errors-and-data-quality) |
 | a source system pinned to a form or a grain (`drishti.var.inputs`) | the server's own route for every date: the engine does not know the pins | the same |
-| **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named | the row is left out, counted and listed (`rejected`, `rejections`); the rest is answered |
+| **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named; so is what the server computes itself on this site, `path=in-tree` included | the row is left out, counted and listed (`rejected`, `rejections`), and the answer, the file and the capture say so; the rest is answered. No record left: the date is refused |
 
-A viewer whose role has a row rule on `pnl-vector` or `scenario-pv` (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
-while the route is the engine: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
+A viewer whose role has a row rule on `pnl-vector` or `scenario-pv` (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself,
+whichever route the site has: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
 
 An update counts from its data-load signal on: from then no answer gives the engine's morning figure. A server that gets no signal sees the
 update when it next compares the lake's version with the one the engine read, at the latest one second after the lake shows it. A full run
 replaces the updates, and the engine answers the date again.
+
+After another program deletes rows in place, run `drishti.py var reload --date D`; until then people answered on the server's own route, those with limits
+included, see the earlier figure, with a warning after at most about 30 seconds.
 
 While the engine prepares the newest load of a date it may answer from the load before. Such an answer says so, with the time: a warning *not of the
 newest load …* on the page, in the API's `warnings` and the header `X-Drishti-Warning` of every answer and file. When the engine cannot open the
@@ -2079,10 +2082,10 @@ Which route answers, by viewer (`drishti.module.banking.var.route`; a request's 
 |---|---|---|
 | no node rule, no row rule | the engine | the server's own route |
 | node rules (`drishti.var.access`) | the server's own route on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views): `path: in-tree` and a warning that says why; a date that route cannot open is refused | the server's own route |
-| a row rule on `pnl-vector` or `scenario-pv` (the trades' P&L and PVs) | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix, VaR Explain (page, number and workbook) of a scope with a trade the rule hides, which tells the person that there is one and nothing else of it | the row rule is not applied: limit such viewers with node rules |
-| node rules and such a row rule | `403`: neither route applies both | the node rules alone |
+| a row rule on `pnl-vector` or `scenario-pv` (the trades' P&L and PVs) | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix, VaR Explain (page, number and workbook) of a scope with a trade the rule hides, which tells the person that there is one and nothing else of it | `403`: this route applies no such rule; limit such viewers with node rules |
+| node rules and such a row rule | `403`: neither route applies both | `403` |
 | a row rule on `trade` or `position`, with or without node rules | the server's own route on every date, **figures by node only** (see below): `path: in-tree` and a warning that says why | the same figures by node |
-| a row rule on `trade` or `position` and one on `pnl-vector` or `scenario-pv` | the engine, over the rows the second rule leaves, figures by node only (contributions by child node stay, those by desk, book or trade column are refused as well); `403` where the second rule alone gives it | figures by node only, the second rule not applied |
+| a row rule on `trade` or `position` and one on `pnl-vector` or `scenario-pv` | the engine, over the rows the second rule leaves, figures by node only (contributions by child node stay, those by desk, book or trade column are refused as well); `403` where the second rule alone gives it | `403` |
 | a row rule on another kind the engine reads (`scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history`, `risk-factor`), whatever other rules | `403`: one input would be cut and the others whole | `403` |
 | a row rule on `desk`, `book`, `legal-entity` or `division` | as without it: a row rule on these kinds limits the records; which nodes and names VaR shows is decided by `drishti.var.access`. Of a record VaR shows the `NAME` and nothing else | the same |
 | node rules that cannot be read | `403` | an error, no figure |
@@ -2471,7 +2474,13 @@ The settings the banking module owns (`confidence`, `es-confidence`, `ten-day-me
 same ones, as each node answers with its own engine. The engine takes the text as it is written. Where it would compute with another value than the labels
 say, its route answers `503 DRS-1022` with the file, the key, the value and the value to write; the server's own route (`var.route: in-tree`) answers as usual.
 The same holds for the kinds both routes read: `drishti.var.kinds.vector`, `.scenario-set`, `.scenario-pv`, `.fx-scenario`, `.limit` and `drishti.regulatory.pnl-kind` name
-the kinds under `drishti.engines.market-risk.inputs`.
+the kinds under `drishti.engines.market-risk.inputs`. And for the settings the engine's file does not name: `drishti.regulatory.backtesting.window`, `.count`, `.multipliers`
+(the engine's options `backtest-window`, `backtest-count`, `backtest-multipliers`), `.green` and `.amber` (the engine's zones are 4 and 9) and `drishti.var.stress.id-prefix`
+(`stressed-prefix`).
+
+**Hierarchies and position rules are in two files.** `drishti.var.hierarchies` and `drishti.var.positions` (or the pack's `hierarchies:` and `positions:`) are not handed to the engine: whoever
+changes a hierarchy, the live statuses or a position rule changes `hierarchies`, `live-statuses` and `position-rules` under `drishti.engines.market-risk.options` in
+`config/engines/market-risk.yaml` as well. No check compares them.
 
 | Setting | application.yaml | Default when unset or invalid | Meaning |
 |---|---|---|---|

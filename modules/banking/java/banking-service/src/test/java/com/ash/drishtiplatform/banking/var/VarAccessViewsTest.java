@@ -48,7 +48,7 @@ class VarAccessViewsTest {
 
     @Test
     void sixtyDatesWithHourlyVersionsKeepOnlyWhatIsOpen() {
-        VarAccess access = new VarAccess(props(null), null);
+        VarAccess access = new VarAccess(props(null), null, () -> true);
         LocalDate first = LocalDate.of(2026, 1, 1);
         for (int day = 0; day < 60; day++) {
             LocalDate d = first.plusDays(day);
@@ -67,7 +67,7 @@ class VarAccessViewsTest {
 
     @Test
     void boundedByBytes() {
-        VarAccess access = new VarAccess(props(1), null);                    // 1 MB of bitsets
+        VarAccess access = new VarAccess(props(1), null, () -> true);                    // 1 MB of bitsets
         LocalDate d = LocalDate.of(2026, 9, 30);
         for (int v = 0; v < 100; v++) {
             access.view(null, date(d, "v" + v, 1_000_000));                  // about 122 KB a view

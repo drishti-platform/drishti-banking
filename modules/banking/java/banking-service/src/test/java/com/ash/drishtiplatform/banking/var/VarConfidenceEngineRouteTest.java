@@ -200,9 +200,9 @@ class VarConfidenceEngineRouteTest {
         }
     }
 
-    /** Records of the morning run the server's own figures leave out are said with them: how many of how many to a viewer of every trade, no more than that to others. */
+    /** Where the route is the engine, the server's own figures leave no record out: refused, with the count and the field, and the trade to a viewer of every trade alone. */
     @Test
-    void whatTheServersOwnFiguresLeaveOutIsSaid() throws Exception {
+    void whatTheServersOwnFiguresWouldLeaveOutIsRefused() throws Exception {
         LocalDate day = rule(LEFT_OUT);
         assertThat(ask(day, Map.of(), null).get("path").asText()).as("the engine takes the record").isEqualTo("engine");
         for (String role : List.of("risk", "counted")) {
@@ -215,19 +215,14 @@ class VarConfidenceEngineRouteTest {
                 MockHttpServletResponse a = mvc.perform(way.getValue().get().param("asOf", day.toString())
                         .header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
                 String as = role + ", " + way.getKey();
-                if (role.equals("counted") && way.getKey().matches("matrix|file")) {
-                    assertThat(a.getStatus()).as(as + ": of one trade, not theirs").isNotEqualTo(200);
-                    continue;
-                }
-                assertThat(a.getStatus()).as(as + ": " + a.getContentAsString()).isIn(200, 201);
-                String said = a.getHeader("X-Drishti-Warning");
+                String text = a.getContentAsString();
+                assertThat(a.getStatus()).as(as + ": " + text).isEqualTo(422);
+                assertThat(text).as(as).contains("1 row(s)").contains("VALUE_TYPE").doesNotContain("\"var\"");
+                assertThat(a.getHeader("Content-Disposition")).as(as).isNull();
                 if (role.equals("risk")) {
-                    assertThat(said).as(as).matches("1 of [0-9]+ records of the morning run of " + day + " are left out.*no VALUE_TYPE.*");
+                    assertThat(text).as(as).containsPattern("the first: DRS-5208 \\S+: no VALUE_TYPE");
                 } else {
-                    assertThat(said).as(as).isEqualTo(VarEngineAsk.LEFT_OUT);
-                }
-                if (!way.getKey().equals("file")) {
-                    assertThat(json.readTree(a.getContentAsString()).get("warnings").toString()).as(as).containsOnlyOnce("left out of the figures: they cannot be used");
+                    assertThat(text).as(as).contains("the first: a row of it without VALUE_TYPE");
                 }
             }
         }

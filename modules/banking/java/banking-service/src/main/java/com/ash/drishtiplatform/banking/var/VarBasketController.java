@@ -96,7 +96,7 @@ public class VarBasketController {
     @GetMapping("/sheet")
     public Map<String, Object> open(@RequestParam String scope, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         svc.access().requireKind(p, svc.props().kinds().vector());
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         java.util.Set<String> words = svc.words().keySet();
         ScopeExpr e;
         try {
@@ -163,7 +163,7 @@ public class VarBasketController {
     public ResponseEntity<byte[]> workbook(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         svc.access().requireKind(p, svc.props().kinds().vector());
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         VarBasketSheet sheet = sheet(body);
         Map<String, Object> answer = checks.check(p, sheet, date(asOf), ccy);
         Map<String, Object> m = sheet.toMap();

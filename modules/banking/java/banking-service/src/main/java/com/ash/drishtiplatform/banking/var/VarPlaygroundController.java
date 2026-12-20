@@ -96,7 +96,7 @@ public class VarPlaygroundController {
     public Map<String, Object> estimate(@RequestParam(required = false) String scope, @RequestParam(required = false) String ids,
             @RequestParam(required = false) String ccy, @RequestParam(required = false) String set, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, asOf == null || asOf.isLatest() ? null : asOf.businessDate());
         VarPlayground.Built b = playground.build(p, ask(scope, ids, asOf, ccy, null, null, null, null, set), 1);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("canonical", b.scoped().res().canonical());

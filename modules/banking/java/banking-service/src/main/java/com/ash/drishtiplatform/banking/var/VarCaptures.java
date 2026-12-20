@@ -187,6 +187,10 @@ final class VarCaptures {
             c.put(NO_MEMBERS, notListed(s.view().ruled()));
         }
         c.put("memberCount", members.size());
+        List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
+        if (!news.isEmpty()) {                                         // a newer load, records left out: the record says what its answer said
+            c.put("warnings", news);
+        }
         c.put("dataVersion", s.date().version());
         c.put("provenance", head.get("provenance"));
         if (engine != null) {

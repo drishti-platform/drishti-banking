@@ -64,6 +64,8 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.var.version-check=10s",                                 // a new try says "loading" again: longer than the asks after the failure
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true", "drishti.homes.roles.risk=watched",
+        "drishti.security.roles.cut.kinds[0]=*", "drishti.security.roles.cut.raw=true", "drishti.security.roles.cut.rows.pnl-vector=TRADE_ID <> 'T1'",
+        "drishti.security.roles.by-node.kinds[0]=*", "drishti.security.roles.by-node.raw=true", "drishti.security.roles.by-node.rows.trade=DESK = 'DESK-Y'",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
@@ -80,16 +82,29 @@ class VarInTreeWatchTest {
     /** The Homes' today, whose new version cannot be loaded; the day before it, whose new version can. */
     private static final LocalDate DAY = LocalDate.of(2026, 10, 2);
     private static final LocalDate BEFORE = DAY.minusDays(1);
+    /** Dates whose records lack their VALUE_TYPE: every one of them, and one. */
+    private static final LocalDate NONE_LEFT = DAY.minusDays(7);
+    private static final LocalDate ONE_OUT = DAY.minusDays(8);
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-in-tree-watch-" + System.nanoTime())).toAbsolutePath();
         VarIntradayLake.whole = true;                                   // no record that is left out, which would be said too
         try {
-            VarIntradayLake.morning(lake, BEFORE, DAY);
+            VarIntradayLake.morning(lake, BEFORE, DAY, NONE_LEFT, ONE_OUT);
+            for (LocalDate d : List.of(NONE_LEFT, ONE_OUT)) {
+                List<Map<String, Object>> vectors = VarIntradayLake.morningVectors(d);
+                List<Map<String, Object>> pvs = VarIntradayLake.morningPvs(d).subList(0, 1);
+                (d.equals(ONE_OUT) ? vectors.subList(0, 1) : java.util.stream.Stream.concat(vectors.stream(), pvs.stream()).toList()).forEach(v -> v.put("VALUE_TYPE", null));
+                VarIntradayLake.writeVectors(lake, vectors, "overwrite-dates");
+                VarIntradayLake.writePvs(lake, pvs, "overwrite-dates");
+            }
         } finally {
             VarIntradayLake.whole = false;
         }
+        VarLakeFixture.table(lake, Files.createDirectories(lake.resolve("_work")), "scenario-set", "SCENARIO_SET_ID", java.util.stream.Stream.of(BEFORE, DAY, NONE_LEFT, ONE_OUT)
+                .map(d -> Map.<String, Object>of("SCENARIO_SET_ID", "HS-20", "BUSINESS_DATE", d.toString(), "SCENARIO_DATES",
+                        VarStressApiTest.days(LocalDate.of(2026, 1, 5), VarLakeFixture.N))).toList(), List.of(), null);      // scenario days before every date
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
         Path homes = Files.createDirectories(lake.resolve("homes"));
@@ -107,7 +122,11 @@ class VarInTreeWatchTest {
     final ObjectMapper json = new ObjectMapper();
 
     private MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
-        var started = mvc.perform(request.header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300))).andReturn();
+        return as("risk", request);
+    }
+
+    private MockHttpServletResponse as(String role, MockHttpServletRequestBuilder request) throws Exception {
+        var started = mvc.perform(request.header("Authorization", "Bearer " + tokens.mint("rita", List.of(role), 300))).andReturn();
         if (started.getRequest().isAsyncStarted()) {
             started = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(started)).andReturn();
         }
@@ -135,6 +154,48 @@ class VarInTreeWatchTest {
         MockHttpServletResponse a = send(get("/api/v1/homes/watched/tables/home_kpis"));
         assertThat(a.getStatus()).as(a.getContentAsString() + catalogue.faults()).isEqualTo(200);
         return json.readTree(a.getContentAsString()).get("rows");
+    }
+
+    /** Records that cannot be used: one is left out, and the answer and the stored capture say so; a date of nothing else has no figure, never one of 0. */
+    @Test
+    void recordsThatCannotBeUsedAreSaidAndNoneLeftIsRefused() throws Exception {
+        MockHttpServletResponse one = scope(ONE_OUT);
+        assertThat(one.getStatus()).as(one.getContentAsString()).isEqualTo(200);
+        assertThat(one.getContentAsString()).contains("1 of ").contains("records of the morning run of " + ONE_OUT + " are left out");
+        assertThat(one.getHeader(HEADER)).matches("1 of [0-9]+ records of the morning run of " + ONE_OUT + " are left out.*no VALUE_TYPE.*");
+        assertThat(as("by-node", get(VAR + "/scope").param("scope", "BANK").param("asOf", ONE_OUT.toString())).getHeader(HEADER)).as("who does not see every trade")
+                .isEqualTo(VarEngineAsk.LEFT_OUT);
+        MockHttpServletResponse file = send(get(VAR + "/matrix.csv").param("id", "T5").param("asOf", ONE_OUT.toString()));
+        assertThat(file.getStatus()).as(file.getContentAsString()).isEqualTo(200);
+        assertThat(file.getHeader(HEADER)).as("a file").contains("are left out");
+        MockHttpServletResponse made = capture(ONE_OUT);
+        assertThat(made.getStatus()).as(made.getContentAsString()).isEqualTo(201);
+        JsonNode stored = json.readTree(send(get(VAR + "/captures/" + json.readTree(made.getContentAsString()).get("id").asText())).getContentAsString());
+        assertThat(stored.path("warnings").toString()).as("the stored capture").contains("are left out of the figures");
+        for (MockHttpServletResponse a : List.of(scope(NONE_LEFT), capture(NONE_LEFT), send(get(VAR + "/scope").param("scope", "DESK:DESK-Y").param("asOf", NONE_LEFT.toString())))) {
+            assertThat(a.getStatus()).as(a.getContentAsString()).isEqualTo(422);
+            assertThat(a.getContentAsString()).contains("none of the records of its morning run can be used").contains("VALUE_TYPE").doesNotContain("\"var\"");
+        }
+    }
+
+    /** The server's own route applies no row rule of the vectors: a person with one is refused on every way, and one with a rule on the trades reads figures by node. */
+    @Test
+    void aRowRuleOnTheVectorsGivesNoFigure() throws Exception {
+        String at = BEFORE.toString();
+        for (var e : Map.<String, java.util.function.Supplier<MockHttpServletRequestBuilder>>of(
+                "scope", () -> get(VAR + "/scope").param("scope", "BANK").param("asOf", at),
+                "headline", () -> get(VAR + "/scopes/BANK").param("asOf", at),
+                "contributions", () -> get(VAR + "/scope/contributions").param("scope", "BANK").param("by", "child").param("asOf", at),
+                "matrix", () -> get(VAR + "/matrix.csv").param("id", "T1").param("asOf", at),
+                "playground", () -> get(VAR + "/playground.xlsx").param("scope", "BANK").param("count", "all").param("asOf", at),
+                "explain", this::workbook,
+                "capture", () -> post(VAR + "/captures").contentType("application/json").content("{\"scope\": \"BANK\", \"asOf\": \"" + at + "\"}")).entrySet()) {
+            MockHttpServletResponse a = as("cut", e.getValue().get());
+            assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isEqualTo(403);
+            assertThat(a.getContentAsString()).as(e.getKey()).doesNotContain("\"var\"");
+        }
+        MockHttpServletResponse byNode = as("by-node", get(VAR + "/scope").param("scope", "BANK").param("asOf", at));
+        assertThat(byNode.getStatus()).as(byNode.getContentAsString()).isEqualTo(200);
     }
 
     /** A version that can be loaded: the answer made while it loads says so, and a capture is taken. */

@@ -139,6 +139,25 @@ class VarRankRuleEngineRouteTest extends VarConfidenceEngineRouteTest {
         assertThat(differs(own, own)).contains("config/engines/market-risk.yaml sets drishti.engines.market-risk.options.rank-rule: 'kth-worst'").contains(RULE + " is interpolated");
     }
 
+    /** The backtest's settings and the stress set's prefix: the engine's file does not hand them on, so both files hold one value. */
+    @Test
+    void aSettingOfTheBacktestOrTheStressSetTheEngineDoesNotHaveIsSaid() throws Exception {
+        String b = "drishti.regulatory.backtesting.";
+        for (String[] w : new String[][] {{b + "window", "500", "backtest-window", "250"}, {b + "count", "higher", "backtest-count", "actual"},
+                {b + "multipliers", "3, 4", "backtest-multipliers", "[3.0, 3.0, 3.0, 3.0, 3.0, 3.4, 3.5, 3.65, 3.75, 3.85, 4.0]"}, {b + "green", "5", null, "4"},
+                {b + "amber", "10", null, "9"}, {"drishti.var.stress.id-prefix", "STRESS-", "stressed-prefix", "HS-STRESS-"}}) {
+            assertThat(differs(w[0], w[1])).as(w[0]).contains(w[0] + " is ").contains("config/engines/var.yaml").contains("computes with " + w[3])
+                    .contains("Write " + w[0] + ": " + w[3] + " in config/engines/var.yaml");
+            if (w[2] != null) {
+                Environment both = siteWith("var-own-" + w[2], "drishti:\n  engines:\n    market-risk:\n      options:\n        " + w[2] + ": " + (w[1].contains(",") ? "[" + w[1] + "]" : w[1])
+                        + "\n", w[0], w[1]);
+                assertThat(differs(both, both)).as(w[0] + ": the same in both files").isNull();
+            }
+        }
+        assertThat(differs(b + "window", "250", b + "count", "actual", b + "multipliers", "3.00, 3.00, 3.00, 3.00, 3.00, 3.40, 3.50, 3.65, 3.75, 3.85, 4.00", b + "green", "4", b + "amber",
+                "9", "drishti.var.stress.id-prefix", "HS-STRESS-")).as("the shipped settings").isNull();
+    }
+
     /** The rows are of one kind on both routes: Banking's setting names the kind the engine's file reads. */
     @Test
     void aKindTheEngineDoesNotReadIsSaid() throws Exception {

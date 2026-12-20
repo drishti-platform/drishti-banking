@@ -269,14 +269,14 @@ abstract class VarEngineAsk {
     }
 
     EngineAnswer ask(Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
+        String differs = differs();                                    // first: of a word it does not take the engine does not start either
+        if (differs != null) {
+            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, differs);
+        }
         Engines e = engines.get();
         if (e == null || !e.running(ENGINE)) {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " is not running here (drishti-risk-market in "
                     + "lib/engines and config/engines/market-risk.yaml); the VaR routes answer nothing on the engine path without it");
-        }
-        String differs = differs();
-        if (differs != null) {
-            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, differs);
         }
         LocalDate date = snapshot.get("date") == null ? null : LocalDate.parse(snapshot.get("date"));
         String own = ownRoute(date, p);
@@ -406,23 +406,23 @@ abstract class VarEngineAsk {
 
     /**
      * Before an answer the server computes itself whoever asks and whatever the date (the playground, a basket's sheet, the scenario matrix, a request
-     * that names the in-tree route): while the site's route is the engine, a viewer with a row rule is refused, as on a date of the server's own
-     * ({@link #mayAnswer}): the engine's figures leave out the rows the rule hides, these would count them.
+     * that names the in-tree route): while the site's route is the engine, a viewer with a row rule and a date with rejected records are refused, as on a
+     * date of the server's own ({@link #mayAnswer}). What is answered says what was left out of it ({@link #leftOut}). {@code date} null: the newest.
      */
-    void alwaysOwn(Principal p) {
+    void alwaysOwn(Principal p, LocalDate date) {
+        ownFor(p, date, "the server's own route answers it");
+        leftOut(date, p);
+    }
+
+    /** {@link #alwaysOwn} for what is no figure of one date, with the reason {@code why}. */
+    void ownFor(Principal p, LocalDate date, String why) {
         VarService svc = service.get();
         if (svc != null && svc.access() != null) {
             svc.access().open(p);
         }
         if (VarService.engineRoute(env)) {
-            mayAnswer(null, p, "the server's own route answers it");
+            mayAnswer(date, p, why);
         }
-    }
-
-    /** {@link #alwaysOwn(Principal)} for figures of one date ({@code null}: the newest), which say what was left out of them ({@link #leftOut}). */
-    void alwaysOwn(Principal p, LocalDate date) {
-        alwaysOwn(p);
-        leftOut(date, p);
     }
 
     /** The words for a viewer who does not see every trade: neither how many nor which. */
@@ -487,17 +487,19 @@ abstract class VarEngineAsk {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "no VaR of this date for your view: " + why + ", and your role limits you to certain trades (a row "
                     + "rule). VaR for such a view is not available for this date");
         }
-        if (date == null || PINNED.equals(why)) {
+        if (svc.props() != null && svc.props().inputsPinned()) {
             return;
         }
         VarDate held;
         try {
-            held = svc.date(date);                                      // the date before it, when the server's own route refuses the whole date
+            held = svc.date(date);                                      // null: the newest; the date before it, when the server's own route refuses the whole date
+        } catch (VarService.NoneLeft none) {
+            throw none;
         } catch (DrishtiException refused) {
             return;                                                     // the server's own route says so itself
         }
         if (held != null && held.intake() != null && held.intake().rejectedOfRun() > 0) {
-            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, unusable(date, why, mayName(p) ? held : held.unnamed()));
+            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, unusable(date == null ? held.date() : date, why, mayName(p) ? held : held.unnamed()));
         }
     }
 

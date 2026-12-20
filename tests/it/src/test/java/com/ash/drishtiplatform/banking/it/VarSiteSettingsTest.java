@@ -23,6 +23,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import org.assertj.core.api.SoftAssertions;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -37,6 +38,12 @@ class VarSiteSettingsTest {
 
     private static final String VAR = "/api/v1/risk/var";
     private static final String DAY = "&asOf=" + PackagedServer.DATA_AS_OF;
+
+    /** The data once, before the first server's own time limit runs. */
+    @BeforeAll
+    static void lake() throws Exception {
+        PackagedServer.sharedLake();
+    }
 
     private static PackagedServer start(String name, String rule, int window, boolean scale, boolean older) throws Exception {
         Path work = Path.of(System.getProperty("drishti.g14.dir")).toAbsolutePath().resolve("var-settings-" + name);

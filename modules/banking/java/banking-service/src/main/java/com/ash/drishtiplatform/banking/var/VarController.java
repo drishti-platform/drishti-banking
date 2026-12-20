@@ -502,7 +502,7 @@ public class VarController {
     @GetMapping("/scope/matured")
     public Map<String, Object> matured(@RequestParam String scope, @RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "0") int size,
             AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         return views.matured(p, scope(scope), date(asOf), page, size);
     }
 
@@ -699,7 +699,7 @@ public class VarController {
     @GetMapping("/hints")
     public List<Map<String, Object>> hints(@RequestParam(required = false) String q, @RequestParam(defaultValue = "8") int limit,
             @RequestParam(required = false) String ccy, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        enginePath.alwaysOwn(p);
+        enginePath.alwaysOwn(p, date(asOf));
         return views.selection().hints(p, q, limit, date(asOf), ccy);
     }
 
