@@ -78,7 +78,7 @@ class VarOpenBooksReaderTest extends OpenBooksReaderTest<VarBook> {
 
     @BeforeEach
     void open() {
-        tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()), service(), dir.resolve("hot"), List.of("var-test")).start();
+        tier = new VarTier(new VarProperties.Tier("mapped"), service(), dir.resolve("hot"), List.of("var-test")).start();
         if (heap == null) {
             heap = values(fill(new VarBook.Builder(D, "HS-16", DAYS, 65_536, Long.MAX_VALUE)));
         }

@@ -360,15 +360,12 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
      * @param mode {@code mapped} (default): each loaded date becomes a local hot file (float32 position rows in hierarchy order, the
      *     aggregates in float64) mapped into memory, the heap keeping the aggregates, columns and links; {@code heap}: every trade's vector
      *     in float64 on the heap (as before 2.8.0)
-     * @param dir the hot files' folder ({@code <data folder>/var/hot}), one folder per business date
-     *     The old keys of the disk cap, grace and keep-on-shutdown are read only by the hot memory's {@code HotKeyAliases}.
      */
-    public record Tier(String mode, String dir) {
+    public record Tier(String mode) {
 
         public Tier {
             mode = mode == null || mode.isBlank() ? "mapped" : mode.trim().toLowerCase(Locale.ROOT);
             mode = mode.equals("heap") ? "heap" : "mapped";
-            dir = dir == null || dir.isBlank() ? com.ash.drishtiplatform.api.pluginkit.DataDir.under("var/hot") : dir;
         }
 
         public boolean mapped() {
@@ -402,7 +399,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         pathPage = pathPage == null || pathPage <= 0 ? 60 : pathPage;
         positions = positions == null ? new Positions(null, null) : positions;
         official = official == null ? new Official(null, null, null, null, null, null, null, null, null) : official;
-        tier = tier == null ? new Tier(null, null) : tier;
+        tier = tier == null ? new Tier(null) : tier;
         currencies = currencyList(currencies == null ? List.of("USD", "EUR", "CAD", "JPY", "GBP") : currencies);
         currencyRetentionDates = currencyRetentionDates == null || currencyRetentionDates < 1 ? 5 : currencyRetentionDates;
         rootName = rootName == null ? "" : rootName;

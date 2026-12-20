@@ -102,7 +102,7 @@ reopens fast, and writes only the **official record**. Four kinds of data, never
 |---|---|---|---|---|
 | **Input** | the sources' **scenario PVs** (`scenario-pv`, the preferred form) or **P&L vectors** (`pnl-vector`, the accepted alternative); the scenario set (`scenario-set`); limits (`var-limit`; the hierarchies are built from the rows' promoted columns); stored portfolios (`portfolio`); supplied scenario FX (`fx-scenario`); the trades; FX history (`fx-spot`, read, not watched) | the lake: Delta or Iceberg tables, `risk/...` and the packs' own ([section 15.1](#151-where-they-live)) | the bank's batch through the lake tools and loaders; an intraday batch from files or a Kafka window, appended **as received** (scenario PVs stay scenario PVs, `RUN_KIND: INTRADAY`, [section 8.4](#84-what-if-pricing-and-intraday-recomputes)) | the lake's own retention |
 | **Computed** | each scenario-PV trade's **USD P&L** (the conversion below); the **derived positions** ([section 4](#4-positions-derived-never-delivered)); every node's and scope's vector (the totals); VaR, ES, components, contributions, diversification, the 10-day lenses, the books in other reporting currencies, the intraday layer | the server's memory: the heap and the memory-mapped hot file | the engine (`VarIntake`, `VarLoader`, `VarBook`, `VarCalc`) | while the date is open; **never written to Delta or Iceberg** |
-| **Cache** | the **hot file** of a date (and of each reporting currency and each shard): float32 position rows, float64 node aggregates, columns, ids ([section 26.3](#263-the-hot-file)); the answers in the shared cache budget; the viewers' views | local disk under `drishti.var.tier.dir` (`./data/var/hot`, under the data folder) and memory; Admin → Caches shows and purges them (`VarCaches`) | the engine | disposable: deleted at shutdown unless `drishti.var.tier.keep-on-shutdown`, trimmed by `drishti.var.tier.disk-dates` and `drishti.var.tier.max-disk-gb`, rebuilt from the lake; its digest holds the inputs' versions, so a stale file is never read |
+| **Cache** | the **hot file** of a date (and of each reporting currency and each shard): float32 position rows, float64 node aggregates, columns, ids ([section 26.3](#263-the-hot-file)); the answers in the shared cache budget; the viewers' views | local disk under `drishti.hot.dir` (`hot`, under the data folder) and memory; Admin → Caches shows and purges them (`VarCaches`) | the engine | disposable: kept across a restart while its digest matches, trimmed by the hot memory (`drishti.hot.window-dates`, `drishti.hot.disk.max-gb`), rebuilt from the lake; its digest holds the inputs' versions, so a stale file is never read |
 | **Official record** | the official end-of-day capture of every node of every hierarchy, the date's record and membership; the captures people make ([section 6](#6-captures-and-compare)); the published rows | the content store (`var/official/…`, `var/captures/…`) and the append-only table `risk-results/var-official` (Delta or Iceberg) with its JSON Lines ([section 19](#19-official-end-of-day-results)) | `VarOfficial` after a complete load, an administrator, a person's **Capture** | 7 years; immutable; a restatement adds a result version |
 
 **Scenario PVs are the preferred input.** A pricing system's natural output is the trade revalued under each scenario and its base value,
@@ -2333,7 +2333,7 @@ depth, var, es, limit, limitUse, trades, hidden, expandable}]` in depth-first or
 trades), `portfolios` `[{id, scope, name, type, owner, description}]` (the system baskets valid on the date, [section 5.7](#57-system-baskets)).
 
 **`GET /status`:** `enabled`, `confidence`, `esConfidence`, `rankRule`, `componentWindow`, `threads`, `memoryBudgetMb`, `hotDates`,
-`tier` `{mode, diskDates, keepOnShutdown, closeGraceSeconds, mapping, built, reopened, files, open, diskBytes}`, `kinds` (string[5]),
+`tier` `{mode, mapping, built, reopened, files, open, diskBytes, currencies: {files, bytes}, hotMemory}` (the node's disk cap: `GET /api/v1/admin/hot/budgets`), `kinds` (string[5]),
 `positionRules`, `official` `{enabled, publish, retentionYears, dates}`, `loaded` `[{businessDate, trades, positions, nodes, vectorBytes,
 tier, aggregateBytes, hotFile, loadMs, version, rejected, excluded, batchIds}]` (`vectorBytes`: float64 rows on the heap, or the hot
 file's float32 matrices; `hotFile`: the file under the tier folder) and `{businessDate, refused}` for a date that could not load. An
@@ -2440,7 +2440,7 @@ The settings the banking module owns (`confidence`, `es-confidence`, `ten-day-me
 | `drishti.var.intraday.kafka.window` | `${DRISHTI_VAR_INTRADAY_KAFKA_WINDOW:5m}` | 5 minutes | the PV topic's window: everything received in it is one intraday batch ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)) |
 | `drishti.var.intraday.kafka.max-trades` | `${DRISHTI_VAR_INTRADAY_KAFKA_MAX_TRADES:500}` | 500 | a window is applied earlier once this many trades wait |
 | `drishti.var.tier.mode` | `${DRISHTI_VAR_TIER:mapped}` | `mapped` (anything but `heap`) | `mapped`: each loaded date a memory-mapped hot file ([section 26](#26-the-tiered-memory-and-the-hot-file)); `heap`: float64 rows on the heap |
-| `drishti.hot.*` | the node's hot memory, shared with exposure | see CONFIGURATION.md ("Hot memory") | the hot files' folder (`dir`), the newest dates kept resident and mapped (`resident-dates` 5, `window-dates` 15), warm-up and freshness, the disk cap and floor (`disk.max-gb`, `disk.min-free-pct`), the grace (`cleanup.grace`) and keeping files across a restart (`keep-on-shutdown`); the old `drishti.var.tier.dir`, `.max-disk-gb`, `.keep-on-shutdown`, `.disk-dates` and `.close-grace-seconds` are read as aliases for one more release (the table is in CONFIGURATION.md, "Old hot memory keys") |
+| `drishti.hot.*` | the node's hot memory, shared with exposure | see CONFIGURATION.md ("Hot memory") | the hot files' folder (`dir`), the newest dates kept resident and mapped (`resident-dates` 5, `window-dates` 15), warm-up and freshness, the disk cap and floor (`disk.max-gb`, `disk.min-free-pct`), the grace (`cleanup.grace`); the old `drishti.var.tier.dir`, `.max-disk-gb`, `.keep-on-shutdown`, `.disk-dates` and `.close-grace-seconds` are read as aliases for one more release (the table is in CONFIGURATION.md, "Old hot memory keys") |
 
 VaR needs no compute workers: every figure, the what-if included, is the server's ([section 8.3](#83-where-it-runs-the-java-engine)).
 `drishti.var.kinds.valuation` (`trade-valuation`) names the trade valuations a VaR by a trade column the vectors do not carry joins
@@ -4533,7 +4533,7 @@ reads the newest date loaded, with no warning.
    reads it, else by the last reader leaving: no timer, so a request is never cut. The file stays on disk, so asking for the date again maps it. Which files stay, and for how long, is the
    hot memory's: the window of `drishti.hot.window-dates`, the grace of `drishti.hot.cleanup.grace`, the disk cap `drishti.hot.disk.max-gb`; a file built from inputs that
    have since changed (a restatement, new position rules) is deleted when the date's new file is in place and nobody reads the old one.
-4. **Shutdown and start.** The files stay across a restart (`drishti.hot.keep-on-shutdown`, true) and are reused when their digest still matches; a stopped server's `.part`
+4. **Shutdown and start.** The files always stay across a restart and are reused when their digest still matches; a stopped server's `.part`
    files are deleted at start, nothing else. No hidden files: visible names, everything under `drishti.hot.dir` (`<data folder>/hot`); the spill and the part file are made in its
    `building` folder.
 
@@ -4610,7 +4610,7 @@ below a position, `TRD:`, a basket naming trades, a position held in part); ever
 
 ### 26.5 What each tier holds
 
-- the **hot file**, a local copy of the date's vectors, `<drishti.hot.dir>/banking/var/<date>/DRSHVAR1-<digest>.hot` (a currency's or shard's book: a variant folder under the date): float32 matrices, float64 aggregates, columns, ids, runs, nodes and the load's record, a CRC32C per section; rebuilt when the inputs' digest changes; not the restart cache by default (`keep-on-shutdown: false` deletes the files at shutdown)
+- the **hot file**, a local copy of the date's vectors, `<drishti.hot.dir>/banking/var/<date>/DRSHVAR1-<digest>.hot` (a currency's or shard's book: a variant folder under the date): float32 matrices, float64 aggregates, columns, ids, runs, nodes and the load's record, a CRC32C per section; rebuilt when the inputs' digest changes; the files always stay when the server stops and are used again at the next start
 - when the tier is mapped the rows are never on the heap: the load streams them to a spill file and writes the hot file from it; the heap holds the columns, ids, links and nodes (about 0.55 KB a position measured at 10,000 positions, `VarHeapPerDateTest`); the aggregates are mapped
 - one float32 row per position (the float64 sum of its trades, rounded once) and the rows of the trades of positions of more than one trade; a single-trade position's trade is its position's row
 - float32 is the default precision of the position rows; its bound is proven and measured ([section 26.6](#266-precision-float32-rows-float64-sums))
@@ -5911,7 +5911,7 @@ other scope sums the date's float32 position rows in float64:
 
 ```text
 $ drishti.py var status        (abridged)
-  "tier": { "mode": "mapped", "diskDates": 60, "keepOnShutdown": false, "closeGraceSeconds": 60,
+  "tier": { "mode": "mapped",
             "mapping": "shared arena (unmapped on close)", "built": 5, "reopened": 0, "files": 5, "open": 5, "diskBytes": 121569900,
             "currencies": { "files": 4, "bytes": 96688112 } },
   "loaded": [ { "businessDate": "2026-09-30", "trades": 9572, "positions": 7993, "nodes": 131, "vectorBytes": 20465872,
@@ -5933,7 +5933,6 @@ drishti:
       mode: ${DRISHTI_VAR_TIER:mapped}                 # mapped: a float32 hot file per date; heap: float64 on the heap
   hot:                               # the node's hot memory (CONFIGURATION.md, "Hot memory"); these are its defaults
     window-dates: 15                 # dates kept hot: the newest 5 resident, the next 10 mapped
-    keep-on-shutdown: true
 ```
 
 The first request of a date read the lake and wrote `hot/banking/var/2026-09-30/DRSHVAR1-….hot` under the data folder (24.9 MB here, against 39

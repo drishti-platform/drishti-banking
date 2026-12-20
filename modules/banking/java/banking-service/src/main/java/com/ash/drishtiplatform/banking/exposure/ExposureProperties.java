@@ -36,10 +36,7 @@ import java.util.Map;
  * @param hotDates business dates kept open at once (10): the least recently used leaves first; the date just used, the newest business
  *     date and the dates pinned in memory always stay (VAR_GUIDE.md section 26.8, the same rule as VaR)
  * @param memoryBudgetGb the most memory one date's netting-set matrices may take while it loads (0: a quarter of the heap)
- * @param hotFolder the hot files' folder ({@code <data folder>/ccr/hot}), one folder per business date
  * @param tier {@code mapped} (each date a float32 hot file, memory-mapped) or {@code heap} (float64 on the heap)
- * @param diskDates the most hot files kept on disk (the least recently used beyond are deleted, unless retention keeps them)
- * @param keepOnShutdown keep the hot files when the server stops
  * @param maxScopeNettingSets the most whole netting sets an interactive answer sums (more: 503 DRS-5443, the official capture computes it)
  * @param maxParts the most parts a contribution table computes at once
  * @param histogramBins the bins of an exposure distribution
@@ -52,8 +49,6 @@ import java.util.Map;
  * @param retention what is kept how long (EXPOSURE_GUIDE.md section 27.3, decided 2026-10-26)
  * @param viewCacheMb the most memory the viewers' views may take (16); idle ones go after an hour, a date's with it (2.9.7)
  * @param versionCheck how often an open date compares its data version with the lake's (30 s; 0: off), 2.9.7
- * @param maxDiskGb the most disk the hot files may take (0: a quarter of the disk's size); it wins over the retention (PO-3, 2.9.7): a
- *     retained date beyond it is deleted from local disk and read from the lake when asked
  * @param loadThreads the threads that load business dates from the lake (2), off the common pool (2.9.7)
  * @param refusalTtlSeconds how long a date refused for room (capacity, disk) is remembered (300): asked again meanwhile, it is refused at
  *     once with {@code Retry-After}, without a lake read; 0: not remembered
@@ -63,10 +58,10 @@ import java.util.Map;
  * @param pinned the pinned dates, as VaR's (VAR_GUIDE.md section 26.8)
  */
 public record ExposureProperties(Boolean enabled, List<Double> confidence, Double limitConfidence, String rankRule, String collateralModel,
-        String imModel, Double alpha, Integer contributionWindow, Integer hotDates, Double memoryBudgetGb, String hotFolder, String tier,
-        Integer diskDates, Boolean keepOnShutdown, Integer maxScopeNettingSets, Integer maxParts, Integer histogramBins,
+        String imModel, Double alpha, Integer contributionWindow, Integer hotDates, Double memoryBudgetGb, String tier,
+        Integer maxScopeNettingSets, Integer maxParts, Integer histogramBins,
         Double t0Tolerance, Kinds kinds, Map<String, Map<String, String>> access, Official official, Retention retention, Integer viewCacheMb,
-        java.time.Duration versionCheck, Double maxDiskGb, Integer loadThreads, Integer refusalTtlSeconds, Long openHeapMb, String fiscalYearEnd,
+        java.time.Duration versionCheck, Integer loadThreads, Integer refusalTtlSeconds, Long openHeapMb, String fiscalYearEnd,
         com.ash.drishtiplatform.framework.server.caches.PinnedDates.Settings pinned) {
 
     /**
@@ -158,10 +153,7 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
         contributionWindow = contributionWindow == null || contributionWindow < 1 ? 21 : contributionWindow;
         hotDates = hotDates == null || hotDates <= 0 ? 10 : hotDates;
         memoryBudgetGb = memoryBudgetGb == null || memoryBudgetGb <= 0 ? com.ash.drishtiplatform.framework.common.support.KernelMemory.heapBytes() / 4.0 / (1L << 30) : memoryBudgetGb;
-        hotFolder = hotFolder == null || hotFolder.isBlank() ? com.ash.drishtiplatform.api.pluginkit.DataDir.under("ccr/hot") : hotFolder;
         tier = tier == null || tier.isBlank() ? "mapped" : tier.trim().toLowerCase(Locale.ROOT).equals("heap") ? "heap" : "mapped";
-        diskDates = diskDates == null || diskDates < 1 ? 60 : diskDates;
-        keepOnShutdown = keepOnShutdown != null && keepOnShutdown;
         maxScopeNettingSets = maxScopeNettingSets == null || maxScopeNettingSets <= 0 ? 20_000 : maxScopeNettingSets;
         maxParts = maxParts == null || maxParts <= 0 ? 5000 : maxParts;
         histogramBins = histogramBins == null || histogramBins < 5 ? 42 : histogramBins;
@@ -172,7 +164,6 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
         retention = retention == null ? new Retention(null, null, null, null, null, null) : retention;
         viewCacheMb = viewCacheMb == null || viewCacheMb <= 0 ? 16 : viewCacheMb;
         versionCheck = versionCheck == null || versionCheck.isNegative() ? java.time.Duration.ofSeconds(30) : versionCheck;
-        maxDiskGb = maxDiskGb == null || maxDiskGb < 0 ? 0.0 : maxDiskGb;
         loadThreads = loadThreads == null || loadThreads <= 0 ? 2 : loadThreads;
         refusalTtlSeconds = refusalTtlSeconds == null || refusalTtlSeconds < 0 ? 300 : refusalTtlSeconds;
         openHeapMb = openHeapMb == null || openHeapMb < 0 ? 0L : openHeapMb;

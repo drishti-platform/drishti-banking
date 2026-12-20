@@ -124,10 +124,6 @@ drishti:
       release-after-seconds: 900     # a shard book of a date nobody has open (outside the newest hot-dates), unread this long, is released
     tier:                            # the tiered memory (modules/banking/guides/VAR_GUIDE.md section 26): where a loaded date's vectors live
       mode: ${DRISHTI_VAR_TIER:mapped}                 # mapped: each date a float32 hot file, memory-mapped (heap: aggregates, columns, links); heap: float64 rows on the heap
-      dir: ${DRISHTI_VAR_HOT_DIR:${drishti.data.dir}/var/hot}   # one folder per business date; never under the repository
-      disk-dates: 60                 # hot files kept on disk (least recently used beyond are deleted); a date not open maps its file again, no lake read
-      max-disk-gb: ${DRISHTI_VAR_MAX_DISK_GB:0}   # most disk all hot files take (dates, currencies, shard books); 0: half the disk; least recently used beyond go
-      keep-on-shutdown: ${DRISHTI_VAR_KEEP_HOT_FILES:false}   # false: deleted at shutdown (and any left over at start); the server images set true (PO-10)
     kinds:                         # the kinds the engine reads (the market-risk pack's), and the kind its derived positions are served as
       vector: pnl-vector  # the kind of the stored P&L vectors
       position: position  # the kind the engine's derived positions are served as (the var-positions connector)
