@@ -32,10 +32,10 @@ licence:
 
 # what it was built against (check V3, the vermagic check)
 kernel: ">=1.0 <2.0"                      # kernel API
-rachana: ">=1 <2"                         # Sutra grammar
+rachana: ">=1.0"                         # Sutra grammar
 contracts: ">=1 <2"                       # data-contract format
 plugin-api: ">=1 <2"                      # console plugin.yaml format and hooks
-elements: ">=2.0 <3.0"                    # Elements core libraries
+elements: ">=4.0 <5"                    # Elements core libraries
 
 requires: []                              # nothing hard
 optional:
