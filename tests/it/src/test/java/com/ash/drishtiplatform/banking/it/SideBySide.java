@@ -49,27 +49,26 @@ final class SideBySide {
         return PackagedServer.FW.resolve("lib").resolve("engines").toString();
     }
 
+    /** The two engine JARs of Drishti Risk, by name: the framework's own engines (capacity, indicators, the Python worker) lie in the same kind of folder and are not them. */
+    private static final List<String> RISK_JARS = List.of("drishti-risk-market", "drishti-risk-ccr");
+
     /**
-     * The engine tests' one precondition. Without the JARs a developer's run skips with the reason; a drill ({@code DRILL_REQUIRE_ENGINES} set by
-     * {@code tools/drill.sh}) fails with it, so a lane that ran no engine test at all is never green.
+     * The precondition of every server that answers with Drishti Risk's engines: both JARs are in the folder. Without them the test fails at once
+     * with one line, before a server starts; never a skip, so a run without the engines is never green.
      */
     static void requireRiskJars(String jars) {
-        boolean present = false;
+        List<String> missing = new ArrayList<>(RISK_JARS);
         if (!jars.isBlank() && Files.isDirectory(Path.of(jars))) {
             try (var list = Files.list(Path.of(jars))) {
-                present = list.anyMatch(x -> x.getFileName().toString().endsWith(".jar"));
+                list.map(x -> x.getFileName().toString()).filter(n -> n.endsWith(".jar")).forEach(n -> missing.removeIf(m -> n.startsWith(m + "-")));
             } catch (IOException e) {
                 throw new IllegalStateException(e);
             }
         }
-        if (present) {
-            return;
+        if (!missing.isEmpty()) {
+            org.junit.jupiter.api.Assertions.fail("Drishti Risk's engines are missing: no " + String.join(" and no ", missing) + " JAR in '" + jars
+                    + "'. Run python3 tools/app.py --app-home <folder> install-risk-engines and pass -Ddrishti.risk.jars=<folder>/engines (or set DRISHTI_APP_HOME=<folder>)");
         }
-        String why = "no Drishti Risk engine JARs in '" + jars + "' (python3 tools/app.py install-risk-engines places them in <framework>/lib/engines; or -Ddrishti.risk.jars=<folder>)";
-        if (System.getenv("DRILL_REQUIRE_ENGINES") != null) {
-            org.junit.jupiter.api.Assertions.fail(why + ": the drill needs them, this lane would run no engine test");
-        }
-        org.junit.jupiter.api.Assumptions.assumeTrue(false, why);
     }
 
     /**
