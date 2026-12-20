@@ -39,6 +39,7 @@ import java.nio.file.Path;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -247,7 +248,7 @@ class MarketRiskBuildTimeTest {
             }
         }
 
-        @Override public boolean serves(String kind) { return Set.of("pnl-vector", "scenario-set").contains(kind); }
+        @Override public boolean serves(String kind) { return Set.of("pnl-vector", "scenario-set", "fx-scenario").contains(kind); }
         @Override public Optional<LocalDate> latest(String kind) { return serves(kind) ? Optional.of(DAY) : Optional.empty(); }
         @Override public Optional<String> stamp(String kind, LocalDate date) { return serves(kind) ? Optional.of("v1") : Optional.empty(); }
 
@@ -255,6 +256,10 @@ class MarketRiskBuildTimeTest {
         public Optional<ColumnSet> columns(String kind, Collection<String> paths, LocalDate date) {
             if (!serves(kind)) {
                 return Optional.empty();
+            }
+            if (kind.equals("fx-scenario")) {                                // a headline needs the date's rates, also when every position is in USD
+                return Optional.of(new ColumnSet(new String[] {"FX-EUR"}, Map.of("RATE", new double[] {1.1}), Map.of("FX_SCENARIO_ID", new String[] {"FX-EUR"},
+                        "SCENARIO_SET_ID", new String[] {"HS-" + SCENARIOS}, "CURRENCY", new String[] {"EUR"}), DAY));
             }
             boolean set = kind.equals("scenario-set");
             String[] ids = new String[set ? 1 : ROWS];
@@ -273,6 +278,12 @@ class MarketRiskBuildTimeTest {
 
         @Override
         public boolean vectors(String kind, String column, List<String> texts, LocalDate date, VectorSink sink) throws Exception {
+            if (kind.equals("fx-scenario")) {
+                double[] rates = new double[SCENARIOS];
+                Arrays.fill(rates, 1.1);
+                sink.row("FX-EUR", rates, SCENARIOS, texts.stream().map(t -> t.equals("FX_SCENARIO_ID") ? "FX-EUR" : null).toArray(String[]::new));
+                return true;
+            }
             if (!kind.equals("pnl-vector")) {
                 return false;
             }
