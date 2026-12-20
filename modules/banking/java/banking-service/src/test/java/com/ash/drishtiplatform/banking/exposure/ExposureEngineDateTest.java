@@ -151,5 +151,17 @@ class ExposureEngineDateTest {
                 .isInstanceOfSatisfying(com.ash.drishtiplatform.api.error.DrishtiException.class,
                         x -> assertThat(x.errorCode()).isEqualTo(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_INCONSISTENT_RUN))
                 .hasMessageContaining("the exposure run of " + NEWEST + " is not loaded").hasMessageContaining(why);
+
+        // a viewer with access levels is told that a row stops the date, not which: the trade may be another counterparty's
+        ExposureAccess access = mock(ExposureAccess.class, org.mockito.Mockito.CALLS_REAL_METHODS);
+        Principal alan = new Principal("alan", List.of("alfa"), null);
+        org.mockito.Mockito.doReturn(Map.of("CP-ALFA", "trades")).when(access).levels(alan);
+        when(es.access()).thenReturn(access);
+        ExposureDate held = new ExposureDate(NEWEST, null, Map.of(), Map.of(), Map.of(), Map.of(), "v", null, 0, Map.of(), Map.of(), List.of());
+        when(loader.reference(NEWEST)).thenReturn(new ExposureLoader.ExposureReference(held, "XR-2", null, Map.of(), Map.of(), Map.of(), Map.of(), Map.of()));
+        assertThatThrownBy(() -> path.counterparties(alan, NEWEST, new ExposureEnginePath.Measures(null, null)))
+                .isInstanceOfSatisfying(com.ash.drishtiplatform.api.error.DrishtiException.class,
+                        x -> assertThat(x.errorCode()).isEqualTo(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_INCONSISTENT_RUN))
+                .hasMessageContaining("the exposure run of " + NEWEST + " is not loaded").hasMessageNotContaining("T2");
     }
 }

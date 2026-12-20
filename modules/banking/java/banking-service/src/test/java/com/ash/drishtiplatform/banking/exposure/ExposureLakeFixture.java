@@ -167,11 +167,11 @@ final class ExposureLakeFixture {
         table(root, work, "credit-limit", "LIMIT_ID", List.of(l), List.of(), null);
     }
 
-    private static Map<String, Object> member(String id, double mtm) {
+    static Map<String, Object> member(String id, double mtm) {
         return Map.of("TRADE_ID", id, "MTM", mtm, "MATURITY", "2028-12-31");
     }
 
-    private static Map<String, Object> set(LocalDate day, String id, String cp, String le, String csa, String coll, List<Map<String, Object>> trades) {
+    static Map<String, Object> set(LocalDate day, String id, String cp, String le, String csa, String coll, List<Map<String, Object>> trades) {
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("NETTING_SET_ID", id);
         m.put("BUSINESS_DATE", day.toString());
@@ -184,7 +184,7 @@ final class ExposureLakeFixture {
         return m;
     }
 
-    private static Map<String, Object> path(LocalDate day, String run, String batch, String trade, String set, String cp, String le, String desk,
+    static Map<String, Object> path(LocalDate day, String run, String batch, String trade, String set, String cp, String le, String desk,
             String book, int k, double[] mtm) {
         Map<String, Object> d = new LinkedHashMap<>();
         d.put("PATH_ROW_ID", run + "~" + trade + "~" + k);
@@ -218,7 +218,7 @@ final class ExposureLakeFixture {
     }
 
     /** One table: staged rows {@code [id, doc, {promoted}]} by business date, written with {@code lake write}. */
-    private static void table(Path root, Path work, String kind, String key, List<Map<String, Object>> docs, List<String> promoted, String vector)
+    static void table(Path root, Path work, String kind, String key, List<Map<String, Object>> docs, List<String> promoted, String vector)
             throws Exception {
         Map<String, List<String>> byDay = new LinkedHashMap<>();
         for (Map<String, Object> d : docs) {

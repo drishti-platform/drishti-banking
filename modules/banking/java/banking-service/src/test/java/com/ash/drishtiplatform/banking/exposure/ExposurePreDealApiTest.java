@@ -250,9 +250,13 @@ class ExposurePreDealApiTest {
         } finally {
             pool.shutdownNow();
         }
-        // a template is a trade the person sees trade by trade; a counterparty they do not see at all is refused
+        // a template is a trade the person sees trade by trade; a counterparty they do not see at all is answered as one the date does not hold
         check(alan, DAY, json.writeValueAsString(Map.of("command", "PREDEAL CP-1 LIKE A 5M")), status().isForbidden());
-        check(owen, DAY, json.writeValueAsString(Map.of("command", "PREDEAL CP-1 RATES 10M 1Y")), status().isForbidden());
+        JsonNode hidden = check(owen, DAY, "PREDEAL CP-1 RATES 10M 1Y");
+        JsonNode unknown = check(owen, DAY, "PREDEAL CP-9 RATES 10M 1Y");
+        assertThat(hidden.get("decision").asText()).isEqualTo("refer");
+        assertThat(hidden.has("exposure") || hidden.has("limit") && !hidden.get("limit").isNull()).as("no figure: " + hidden).isFalse();
+        assertThat(hidden.toString().replace(hidden.get("checkId").asText(), "")).isEqualTo(unknown.toString().replace(unknown.get("checkId").asText(), "").replace("CP-9", "CP-1"));
         // the same for the what-if: a copy of a trade the person does not see trade by trade
         String copy = "{\"scope\": \"CPTY:CP-1\", \"method\": \"paths\", \"candidates\": [{\"tradeId\": \"X\", \"paths\": {\"copyOf\": \"A\"}}]}";
         mvc.perform(post("/api/v1/risk/exposure/what-if").header("Authorization", alan).param("asOf", DAY.toString()).contentType(MediaType.APPLICATION_JSON)
