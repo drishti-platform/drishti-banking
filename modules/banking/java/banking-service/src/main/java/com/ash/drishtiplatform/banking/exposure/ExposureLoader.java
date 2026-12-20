@@ -62,6 +62,7 @@ final class ExposureLoader {
         this.props = props;
         this.tier = tier;
         tier.defaults(this::warmPlan);                                   // the hot memory builds a date's book itself by the loader's plan
+        tier.ready(this::readyDates);
     }
 
     ExposureTier tier() {
@@ -209,8 +210,38 @@ final class ExposureLoader {
         if (!holds(date)) {
             return null;
         }
-        Prep p = prepare(date);
-        return new ExposureTier.Hot.Plan(p.digest(), () -> buildOne(date, p));
+        // what every freshness check asks of every date that is hot: while no table moved and no setting changed, nothing is read
+        Map<String, String> versions = versions(date);
+        List<Object> inputs = List.of(versions, levels());
+        Warm w = warm.get(date);
+        if (w == null || !w.inputs().equals(inputs) || versions.get(props.kinds().run()).isBlank()) {      // a run whose table names no version is read again
+            w = new Warm(inputs, prepare(date).digest());
+            warm.put(date, w);
+            while (warm.size() > WARM_DATES) {
+                warm.pollFirstEntry();                                 // the oldest
+            }
+        }
+        String digest = w.digest();
+        return new ExposureTier.Hot.Plan(digest, () -> {
+            Prep p = prepare(date);
+            if (!p.digest().equals(digest)) {
+                throw new OneVersion.Moved("the inputs of the exposure book of " + date);
+            }
+            return buildOne(date, p);
+        });
+    }
+
+    /** The digest of a date's book and what it was made from (the tables' versions, the hierarchies' levels). */
+    private record Warm(List<Object> inputs, String digest) {
+    }
+
+    private static final int WARM_DATES = 64;
+    private final java.util.concurrent.ConcurrentSkipListMap<LocalDate, Warm> warm = new java.util.concurrent.ConcurrentSkipListMap<>();
+
+    /** The dates whose book can be built ahead: the run, its paths, the netting sets, their collateral and the trades' valuations are there. */
+    private java.util.Optional<java.util.Collection<LocalDate>> readyDates() {
+        ExposureProperties.Kinds k = props.kinds();
+        return com.ash.drishtiplatform.banking.hot.ReadyDates.of(router, List.of(k.paths()), List.of(k.paths(), k.run(), k.nettingSet(), k.collateral(), k.valuation()));
     }
 
     /** {@link #build}, kept only when no table the date reads moved since the plan was made: a book of two loads never leaves here. */

@@ -307,6 +307,11 @@ final class VarTier implements AutoCloseable {
         builder.defaults(plans);
     }
 
+    /** The dates the hot memory may build a book for with nobody asking: every table it needs is loaded. */
+    void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+        builder.ready(dates);
+    }
+
     /**
      * The old tier folder (the default {@code <data>/var/hot}): its files of the old layout are removed once (HM section 11.2); a folder a site
      * set is logged and kept. The old key names and their replacements are read and logged once by the hot memory ({@code HotKeyAliases}).
@@ -559,7 +564,7 @@ final class VarTier implements AutoCloseable {
      * date registers its {@link Plan} (the digest of the inputs and the way to build) before it leases; a build the hot memory starts itself (the
      * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
      */
-    static final class Hot implements HotStamping, HotOneSnapshot {
+    static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotReadyDates {
 
         static final String FORMAT = "DRSHVAR1";
 
@@ -574,6 +579,7 @@ final class VarTier implements AutoCloseable {
         /** The plans of the requests waiting for a book, the newest first: two requests of one date may have found different inputs. */
         private final ConcurrentHashMap<Key, List<Plan>> plans = new ConcurrentHashMap<>();
         private volatile Function<LocalDate, Plan> defaults = d -> null;
+        private volatile Supplier<java.util.Optional<java.util.Collection<LocalDate>>> ready = java.util.Optional::empty;
 
         Hot(VarTier tier) {
             this.tier = tier;
@@ -616,6 +622,16 @@ final class VarTier implements AutoCloseable {
                 throw new OneVersion.Moved("the inputs of the VaR book of " + date);
             }
             return p;
+        }
+
+        /** The dates every table the book needs is loaded for; the loader sets them. */
+        void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+            this.ready = dates;
+        }
+
+        @Override
+        public java.util.Optional<java.util.Collection<LocalDate>> readyDates() {
+            return ready.get();
         }
 
         @Override

@@ -276,6 +276,11 @@ final class ExposureTier implements AutoCloseable {
         builder.defaults(plans);
     }
 
+    /** The dates the hot memory may build a book for with nobody asking: every table it needs is loaded. */
+    void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+        builder.ready(dates);
+    }
+
     /**
      * The book of a date for these inputs: the hot memory finds the file built from them (opened by mapping, no lake read) or runs
      * {@code build} once (the engine's load, writing through {@link #target}); a request that comes while it builds joins it. The book is
@@ -406,7 +411,7 @@ final class ExposureTier implements AutoCloseable {
      * The exposure hot file ({@code .xhot}, banking-compute {@link ExposureHotFile}) as a {@link HotBuilder} of the node's hot memory: the
      * build is the engine's own load, so a request registers its {@link Plan} (the digest of the inputs and the way to build) before it leases.
      */
-    static final class Hot implements HotStamping, HotOneSnapshot {
+    static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotReadyDates {
 
         static final String FORMAT = "DRSHXPO1";
 
@@ -418,6 +423,7 @@ final class ExposureTier implements AutoCloseable {
         /** The plans of the requests waiting for a book, the newest first: two requests of one date may have found different inputs. */
         private final ConcurrentHashMap<LocalDate, List<Plan>> plans = new ConcurrentHashMap<>();
         private volatile java.util.function.Function<LocalDate, Plan> defaults = d -> null;
+        private volatile Supplier<java.util.Optional<java.util.Collection<LocalDate>>> ready = java.util.Optional::empty;
 
         Hot(ExposureTier tier) {
             this.tier = tier;
@@ -459,6 +465,16 @@ final class ExposureTier implements AutoCloseable {
                 throw new OneVersion.Moved("the inputs of the exposure book of " + date);
             }
             return p;
+        }
+
+        /** The dates every table the book needs is loaded for; the loader sets them. */
+        void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+            this.ready = dates;
+        }
+
+        @Override
+        public java.util.Optional<java.util.Collection<LocalDate>> readyDates() {
+            return ready.get();
         }
 
         @Override

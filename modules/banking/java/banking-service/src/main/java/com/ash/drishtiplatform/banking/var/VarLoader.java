@@ -64,6 +64,7 @@ final class VarLoader {
         this.tier = tier;
         this.hierarchies = hierarchies;
         tier.defaults(this::warmPlan);                                   // the hot memory builds a date's base book itself (warm-up, refresh) by the loader's plan
+        tier.ready(this::readyDates);
     }
 
     /** How the vector files of a load decode: several at once, delivered in file order ({@code drishti.var.read}, VAR_GUIDE.md 27a.6). */
@@ -405,10 +406,23 @@ final class VarLoader {
         return new Prep(date, shard, stress, asOf, versions, pr, hs, set, setId, folder, digest, stamps);
     }
 
+    /** The dates whose book can be built ahead: the P&amp;L, the scenario PVs, their scenario set and the FX scenarios that convert them are there. */
+    private java.util.Optional<java.util.Collection<LocalDate>> readyDates() {
+        VarProperties.Kinds k = props.kinds();
+        return com.ash.drishtiplatform.banking.hot.ReadyDates.of(router, List.of(k.vector(), k.scenarioPv()), List.of(k.vector(), k.scenarioPv(), k.scenarioSet(), k.fxScenario()));
+    }
+
     /** The plan of a date's base book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one). */
-    private VarTier.Hot.Plan warmPlan(LocalDate date) {
-        Prep p = prepare(date, null, false);
-        return tier.plan(p.digest(), () -> buildOne(p, new Built()));
+    VarTier.Hot.Plan warmPlan(LocalDate date) {
+        // what every freshness check asks of every date that is hot: the tables' versions only, nothing is read before the book is built
+        String digest = tier.mapped() ? digest(date, versions(date), effective(date, hierarchies.get()), rules.get(), null) : "";
+        return tier.plan(digest, () -> {
+            Prep p = prepare(date, null, false);
+            if (!p.digest().equals(digest)) {
+                throw new OneVersion.Moved("the inputs of the VaR book of " + date);
+            }
+            return buildOne(p, new Built());
+        });
     }
 
     /** The times the trade table is read for one load while it changes, then its flags are said to be unchecked. */

@@ -120,4 +120,20 @@ class VarWarmStartTest {
         assertThat(mockingDetails(watched).getInvocations().stream().filter(i -> i.getMethod().getName().equals("vectors")
                 && "scenario-pv".equals(i.getArgument(0)))).as("no request read the vectors a book is built from").isEmpty();
     }
+
+    /** The freshness check asks it of every date that is hot, every interval: while nothing moved it costs the tables' versions, no table is read. */
+    @Test
+    void checkingADateWhoseTablesDidNotMoveReadsNone() {
+        Map<LocalDate, String> first = new TreeMap<>();
+        DAYS.forEach(d -> first.put(d, service.loader().warmPlan(d).digest()));
+        SourceRouter watched = spy(router);
+        ReflectionTestUtils.setField(service.loader(), "router", watched);
+        try {
+            DAYS.forEach(d -> assertThat(service.loader().warmPlan(d).digest()).isEqualTo(first.get(d)));
+        } finally {
+            ReflectionTestUtils.setField(service.loader(), "router", router);
+        }
+        assertThat(mockingDetails(watched).getInvocations().stream().map(i -> i.getMethod().getName()).distinct())
+                .as("what is asked of the sources").isSubsetOf("dataVersion", "heldDates", "holds", "rowEstimate", "columnar");
+    }
 }
