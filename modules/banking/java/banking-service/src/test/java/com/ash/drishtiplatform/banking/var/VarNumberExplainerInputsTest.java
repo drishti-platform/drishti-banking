@@ -62,7 +62,7 @@ class VarNumberExplainerInputsTest {
         assertThat(rows(provenance(null, List.of()))).containsEntry("By source system", "not read").containsEntry("Intraday", "not read")
                 .containsEntry("Warnings", "not read").containsEntry("Rows left out", "not read").containsEntry("Failed in pricing", "none");
         assertThat(rows(provenance(null, List.of("positions split: 2", "a limit that names no node")))).as("a warning that is there is still shown")
-                .containsEntry("Warnings", "positions split: 2; a limit that names no node");
+                .containsEntry("Warnings", "positions split: 2; a limit that names no node; the date's own warnings: not read");
     }
 
     @Test

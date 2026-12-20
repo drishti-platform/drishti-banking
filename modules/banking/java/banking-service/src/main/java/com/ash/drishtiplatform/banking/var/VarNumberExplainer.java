@@ -296,7 +296,7 @@ final class VarNumberExplainer implements Explainer {
         List<String> unknown = strings(p.get("unknown"));
         x.input("Unknown ids", unknown.isEmpty() ? "none" : String.join(", ", unknown));
         List<String> warnings = strings(p.get("warnings"));
-        x.input("Warnings", warnings.isEmpty() ? open ? "none" : NOT_READ : String.join("; ", warnings));
+        x.input("Warnings", warnings.isEmpty() ? open ? "none" : NOT_READ : String.join("; ", warnings) + (open ? "" : "; the date's own warnings: " + NOT_READ));
         List<String> rej = strings(p.get("rejections"));
         x.input("Rows left out", !open ? NOT_READ : Explanation.number(int0(p.get("rejected"))) + " rejected" + (rej.isEmpty() ? "" : " (" + String.join("; ",
                 rej.subList(0, Math.min(3, rej.size()))) + ")") + " · " + Explanation.number(int0(p.get("excluded"))) + " not live");
