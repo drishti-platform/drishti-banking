@@ -19,7 +19,7 @@ the settings folder with `base.ini`, clusters, services, PostgreSQL, TLS, the La
 [Operations guide](https://github.com/drishti-platform/drishti/blob/main/docs/guides/OPERATIONS_GUIDE.md); this guide covers what the application adds.
 
 **Conventions.** `<framework>` is the framework folder (a built checkout or an unpacked release, the framework's `DRISHTI_HOME`); `<app>` is this
-repository's checkout; `<risk>` the built Drishti Risk of the pin; `<rupaka>` the Rūpaka checkout, built and packed; `<app-home>` the application's own install folder (an absolute folder of your choice); `<settings>` the settings folder (`DRISHTI_ENVS`); `<maven-repo>` a Maven local repository folder you choose. Every command is a Python command.
+repository's checkout; `<risk>` the built Drishti Risk of the pin; `<rupaka>` the Rūpaka checkout, built and packed; `<app-home>` the application's own install folder (an absolute folder of your choice); `<settings>` the settings folder (`DRISHTI_ENVS`); `<maven-repo>` a Maven local repository folder you choose, the same one for Rūpaka and Banking. Every command is a Python command.
 Linux and macOS write `python3 tools/app.py ...` with `/` paths; Windows writes `py -3.13 tools\app.py ...` (or `python`) with `\` paths. Where only the
 slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python and Maven only.
 
@@ -34,7 +34,7 @@ slashes differ, one line is shown. No `.exe` is needed anywhere: Java, Python an
 | Drishti Lake wheel | the one in the framework's `lib/wheels`, installed by you, offline, into the Python that runs the console and the tools (see below) | | | |
 | Drishti Risk of the pin | the two engine JARs of `drishti.risk.version` in `pom.xml`, built in `<risk>` from the Risk tag that the index repository's COMPATIBILITY.md names for this framework | | | |
 | Rūpaka, packed | `<rupaka>/target/dmod/rupaka-*.dmod`, made by `tools/app.py build` and `pack` in the Rūpaka checkout against the same framework ([section 3](#3-build-against-the-framework-sdk)); named by `DRISHTI_RUPAKA_HOME` | | | |
-| A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`; `build` stops without it and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO` | | | |
+| A Maven repository folder | `--maven-repo <maven-repo>` or `DRISHTI_LOCAL_MAVEN_REPO`, the same folder as for Rūpaka's `build`, which puts its jar there for this build to read; `build` stops without it and the tool never writes `$DRISHTI_LOCAL_MAVEN_REPO` | | | |
 
 **The Lake wheel.** Install it from the framework's `lib/wheels`, offline, into the Python that runs the console (never from a public index):
 
