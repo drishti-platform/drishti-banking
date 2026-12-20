@@ -71,6 +71,8 @@ import org.springframework.test.util.ReflectionTestUtils;
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
+        // no book is built ahead: the loads are placed inside the builds the tests ask for
+        "drishti.hot.target.var.resident-dates=0", "drishti.hot.target.var.window-dates=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @Import(PinnedBusinessDate.class)
 class VarOneLoadTest {

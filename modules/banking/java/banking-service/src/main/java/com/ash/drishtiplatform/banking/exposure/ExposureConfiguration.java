@@ -48,7 +48,7 @@ public class ExposureConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot, org.springframework.core.env.Environment env) {
         ExposureLoader loader = new ExposureLoader(router, props, new ExposureTier(props, hot.getObject(), hot.getObject().root(),
-                java.util.List.copyOf(props.kinds().all())).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.ccr.exposure.hot-dates", props.hotDates())).site(env).start().budget(disk.getIfAvailable()));
+                tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.ccr.exposure.hot-dates", props.hotDates())).site(env).start().budget(disk.getIfAvailable()));
         com.ash.drishtiplatform.banking.var.VarProperties vp = varProps.getIfAvailable();
         if (vp != null) {                                               // the hierarchies VaR builds (2.9.5): the same nodes here
             loader.hierarchies(com.ash.drishtiplatform.banking.var.Hierarchies.of(vp, packs::getIfAvailable));
@@ -184,5 +184,11 @@ public class ExposureConfiguration {
                 return official.notMade();
             }
         };
+    }
+
+    /** The symbolic tables the exposure hot files are built from, the paths first: a date is held when it has paths. */
+    static java.util.List<String> tables(ExposureProperties props) {
+        ExposureProperties.Kinds k = props.kinds();
+        return java.util.List.of(k.paths(), k.run(), k.nettingSet(), k.csa(), k.collateral(), k.counterparty(), k.group(), k.limit(), k.valuation());
     }
 }

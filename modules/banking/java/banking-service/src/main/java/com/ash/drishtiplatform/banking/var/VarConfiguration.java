@@ -70,7 +70,9 @@ public class VarConfiguration {
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
         VarAccess access = new VarAccess(props, entitlements);
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).site(env).start().budget(disk.getIfAvailable()),
+        // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
+        java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(!shardSettings.get().enabled()).site(env).start().budget(disk.getIfAvailable()),
                 hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),
@@ -78,8 +80,6 @@ public class VarConfiguration {
         svc.saved().words(() -> svc.words().keySet());
         com.ash.drishtiplatform.framework.engine.time.BusinessDates bd = businessDates.getIfAvailable();
         svc.calendar(bd == null ? null : bd.calendar());                 // the pinned dates' calendars (VAR_GUIDE.md section 26.8)
-        // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
-        java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
         svc.shards(new VarShards(props, sharding, shardSettings, loader, new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(), net::getIfAvailable, digests::getIfAvailable), access,
                 sums, executors).start());
         scope.hold(VarPositions.install(new VarPositions(svc)));
@@ -88,10 +88,10 @@ public class VarConfiguration {
         return svc;
     }
 
-    /** The symbolic tables the VaR hot files are built from. */
+    /** The symbolic tables the VaR hot files are built from, those that say which dates there are first. */
     static java.util.List<String> tables(VarProperties props) {
         VarProperties.Kinds k = props.kinds();
-        return java.util.List.of(k.vector(), k.position(), k.scenarioSet(), k.limit());
+        return java.util.List.of(k.vector(), k.scenarioPv(), k.scenarioSet(), k.position(), k.fxScenario(), k.fxSpot(), k.limit());
     }
 
     /**

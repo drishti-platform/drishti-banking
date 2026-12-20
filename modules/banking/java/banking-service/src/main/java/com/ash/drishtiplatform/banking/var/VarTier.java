@@ -70,6 +70,7 @@ final class VarTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(VarTier.class);
     private OptionalInt window = OptionalInt.empty();
+    private boolean ahead = true;
     private org.springframework.core.env.PropertyResolver site;
     static final String PREFIX = "inputs-";
     /** The target and the module of the VaR hot files. */
@@ -107,6 +108,12 @@ final class VarTier implements AutoCloseable {
     /** The target's own hot window ({@code HotSpec.windowDates}), set before {@link #start()}: {@link com.ash.drishtiplatform.banking.hot.SiteHotDates#of} gives it (empty = the server's window). */
     VarTier window(OptionalInt dates) {
         this.window = dates == null ? OptionalInt.empty() : dates;
+        return this;
+    }
+
+    /** Whether the books of the window are built before anyone asks (the default, on the mapped tier); set before {@link #start()}. Off on a node that holds shards. */
+    VarTier ahead(boolean on) {
+        this.ahead = on;
         return this;
     }
 
@@ -292,12 +299,12 @@ final class VarTier implements AutoCloseable {
         return settings;
     }
 
-    /** At start: the VaR target is declared to the hot memory; the files the old tier folder left are removed once. */
+    /** At start: the VaR target is declared to the hot memory, its window to be built ahead of the first request; the files the old tier folder left are removed once. */
     VarTier start() {
         if (window.isPresent()) {
             LOG.info("VaR hot files: the target's hot window is {} dates (drishti.module.banking.var.hot-dates is set)", window.getAsInt());
         }
-        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
+        hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, ahead && mapped()));
         com.ash.drishtiplatform.banking.hot.OldHotFolder.tidy(site, "drishti.var.tier.dir", "DRISHTI_VAR_HOT_DIR", "var/hot", root, List.of(VarHotFile.SUFFIX, ".part", ".f64"));
         return this;
     }
@@ -305,6 +312,11 @@ final class VarTier implements AutoCloseable {
     /** The loader's plan of the base book of a date, for the builds the hot memory starts itself (warm-up, refresh). */
     void defaults(java.util.function.Function<LocalDate, Hot.Plan> plans) {
         builder.defaults(plans);
+    }
+
+    /** The dates the hot memory may build a book for with nobody asking: every table it needs is loaded. */
+    void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+        builder.ready(dates);
     }
 
     /**
@@ -520,7 +532,8 @@ final class VarTier implements AutoCloseable {
      * date registers its {@link Plan} (the digest of the inputs and the way to build) before it leases; a build the hot memory starts itself (the
      * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
      */
-    static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotOnRequest {
+    static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotReadyDates,
+            com.ash.drishtiplatform.framework.common.support.HotOnRequest {
 
         static final String FORMAT = "DRSHVAR1";
 
@@ -535,6 +548,7 @@ final class VarTier implements AutoCloseable {
         /** The plans of the requests waiting for a book, the newest first: two requests of one date may have found different inputs. */
         private final ConcurrentHashMap<Key, List<Plan>> plans = new ConcurrentHashMap<>();
         private volatile Function<LocalDate, Plan> defaults = d -> null;
+        private volatile Supplier<java.util.Optional<java.util.Collection<LocalDate>>> ready = java.util.Optional::empty;
 
         Hot(VarTier tier) {
             this.tier = tier;
@@ -583,6 +597,16 @@ final class VarTier implements AutoCloseable {
                 throw new OneVersion.Moved("the inputs of the VaR book of " + date);
             }
             return p;
+        }
+
+        /** The dates every table the book needs is loaded for; the loader sets them. */
+        void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
+            this.ready = dates;
+        }
+
+        @Override
+        public java.util.Optional<java.util.Collection<LocalDate>> readyDates() {
+            return ready.get();
         }
 
         @Override
