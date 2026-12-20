@@ -46,7 +46,7 @@ import org.springframework.test.context.DynamicPropertySource;
         "drishti.sources.routes.counterparty=ccr-lake", "drishti.sources.routes.counterparty-group=ccr-lake",
         "drishti.sources.routes.exposure-result=exposure-engine",
         "drishti.ccr.exposure.official.on-start=false", "drishti.module.banking.exposure.route=engine",
-        "drishti.engine-lib.poll-seconds=1", "drishti.var.official.on-start=false",
+        "drishti.engine-lib.poll-seconds=1", "drishti.ccr.exposure.version-check=1s", "drishti.var.official.on-start=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.redact[0]=NAME",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
@@ -116,6 +116,11 @@ class ExposureOfficialEngineTest {
         while (lakeVersion("exposure-path").equals(before)) {
             registry.written("exposure-path");
             assertThat(System.nanoTime()).as("the load is seen").isLessThan(end);
+            Thread.sleep(20);
+        }
+        String loaded = lakeVersion("exposure-path");
+        while (!loaded.equals(service.date(DAY).inputs().get("exposure-path"))) {          // the open date notices the load when it is asked for
+            assertThat(System.nanoTime()).as("the server has opened the new load").isLessThan(end);
             Thread.sleep(20);
         }
         Map<?, ?> second = record();

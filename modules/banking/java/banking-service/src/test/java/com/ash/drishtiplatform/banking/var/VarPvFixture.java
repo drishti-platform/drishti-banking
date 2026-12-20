@@ -62,11 +62,11 @@ final class VarPvFixture {
 
     /** The same with every trade's move under the scenarios times {@code factor} (a restated load). */
     static void write(Path root, LocalDate day, double factor) throws Exception {
-        write(root, day, factor, false);
+        write(root, day, factor, List.of("P1", "P2", "P3", "P4", "P5"));
     }
 
-    /** The same; {@code whole}: only the trades that convert (P1 and P2), none of the rejected ones. */
-    static void write(Path root, LocalDate day, double factor, boolean whole) throws Exception {
+    /** The same with these of the trades only. */
+    static void write(Path root, LocalDate day, double factor, List<String> trades) throws Exception {
         Path work = Files.createDirectories(root.resolve("_work"));
         List<Map<String, Object>> rows = new ArrayList<>();
         rows.add(row(day, "P1", "EUR", 1000, plus(1000, U, 10 * factor), day));
@@ -79,9 +79,7 @@ final class VarPvFixture {
         rows.add(row(day, "P3", "EUR", 1000, withNull, day));
         rows.add(row(day, "P4", "CHF", 1000, plus(1000, U, 1), day));
         rows.add(row(day, "P5", "EUR", 1000, plus(1000, U, 1), day.minusDays(1)));
-        if (whole) {
-            rows.removeIf(r -> !List.of("P1", "P2").contains(r.get("TRADE_ID")));
-        }
+        rows.removeIf(r -> !trades.contains(r.get("TRADE_ID")));
         VarLakeFixture.table(root, work, "scenario-pv", "SCENARIO_PV_ID", rows, List.of("TRADE_ID", "LEGAL_ENTITY", "DIVISION", "DESK", "TT_BOOK",
                 "PORTFOLIO", "PRODUCT_GROUP", "PRODUCT_TYPE", "CURRENCY", "COUNTERPARTY", "DIRECTION", "QUANTITY", "BASE_PV", "VALUATION_DATE",
                 "BASE_VALUATION_DATE", "TRADE_STATUS", "MATURITY_DATE", "STATUS", "SCENARIO_SET_ID", "BATCH_ID"), "SCENARIO_PV");

@@ -54,7 +54,7 @@ import org.springframework.test.context.DynamicPropertySource;
         "drishti.var.positions.rules[0].name=securities", "drishti.var.positions.rules[0].groups[0]=Fixed income",
         "drishti.var.positions.rules[0].key[0]=SECURITY_ID",
         "drishti.var.official.on-start=false", "drishti.module.banking.var.route=engine",
-        "drishti.engine-lib.poll-seconds=1",
+        "drishti.engine-lib.poll-seconds=1", "drishti.var.version-check=1s",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD",
@@ -68,11 +68,15 @@ class VarOfficialEngineTest {
 
     static Path lake;
     private static final LocalDate DAY = VarLakeFixture.DAY;
+    /** A date that also holds trade P2, in CAD: the date has no scenario FX of CAD, only its FX history. */
+    private static final LocalDate CAD_DAY = DAY.plusDays(7);
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-official-engine-" + System.nanoTime())).toAbsolutePath();
         write(1);
+        VarLakeFixture.write(lake, CAD_DAY, 1, false, VarLakeFixture.wholeTrades());
+        VarPvFixture.write(lake, CAD_DAY, 1, List.of("P1", "P2"));
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("market");
@@ -81,7 +85,7 @@ class VarOfficialEngineTest {
 
     private static void write(double factor) throws Exception {
         VarLakeFixture.write(lake, DAY, factor, false, VarLakeFixture.wholeTrades());
-        VarPvFixture.write(lake, DAY, factor, true);
+        VarPvFixture.write(lake, DAY, factor, List.of("P1"));
     }
 
     @Autowired VarService service;
@@ -122,8 +126,33 @@ class VarOfficialEngineTest {
             assertThat(System.nanoTime()).as("the load is seen").isLessThan(end);
             Thread.sleep(20);
         }
+        String loaded = lakeVersion("pnl-vector");
+        while (!loaded.equals(service.date(DAY).inputs().get("pnl-vector"))) {             // the open date notices the load when it is asked for
+            assertThat(System.nanoTime()).as("the server has opened the new load").isLessThan(end);
+            Thread.sleep(20);
+        }
         Map<?, ?> second = record();
         assertThat(((Number) second.get("resultVersion")).longValue()).isGreaterThan(((Number) first.get("resultVersion")).longValue());
         assertThat(((Map<?, ?>) second.get("inputs")).get("pnl-vector")).as("the load the engine's figures are of").isEqualTo(lakeVersion("pnl-vector"));
+    }
+
+    /** A trade the host's book holds and the engine's does not: no record is made of the others, and the refusal names the trade. */
+    @Test
+    void aRecordNeverLacksATradeTheEngineDoesNotHold() throws Exception {
+        long end = System.nanoTime() + 90_000_000_000L;
+        String why = "";
+        while (!why.contains("P2")) {
+            assertThat(System.nanoTime()).as("the refusal names the trade, it said: " + why).isLessThan(end);
+            Thread.sleep(20);
+            try {
+                Map<String, Object> out = official.capture(CAD_DAY);
+                assertThat(out.get("status")).as("no record without P2: " + out).isEqualTo("skipped");
+                why = String.valueOf(out.get("reason"));
+            } catch (com.ash.drishtiplatform.api.error.DrishtiException e) {
+                why = e.getMessage();
+            }
+        }
+        assertThat(why).contains("has no trade P2 on " + CAD_DAY);
+        assertThat(service.official().index(CAD_DAY, VarDate.USD)).as("nothing is written").isEmpty();
     }
 }
