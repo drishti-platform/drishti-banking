@@ -5090,6 +5090,93 @@ the server's heap (`-Xmx`), or, if `DRISHTI_MARKET_RISK_MEMORY_MB` has been set 
 **Heap size and the collector.** With the G1 collector set at most 31 GB of heap, not 32: from 32 GB Java uses larger internal pointers (the
 compressed object pointers stop), and the heap holds less than it should. This does not apply to ZGC.
 
+## 27b. Large books: what to set and how to check it
+
+This chapter is the one home for sizing a server that answers VaR over a large book: a million positions or more, many dates, many viewers. What the build
+needs on the heap is section 27a.8; the hot file is section 26; the node's hot memory is Drishti's OPERATIONS_GUIDE.md section 7.7. Here is what can be set, what each
+setting costs, what you see when it is too small, and how to check that it works. The measured figures are in BENCHMARK.md (the large-book run: date, machine, heap).
+
+### 27b.1 What happens, in order
+
+1. **A date's book is built** the first time anyone (or the pre-warm) asks for it: the vectors are read from the lake and written, once, to a kept file on the node's disk.
+   For one million positions that takes about 50 seconds a date on a 24-core server, and the kept file is about 3.8 GB.
+2. **The date's index of positions and nodes, and its headline answers, are made** from the kept file and kept as answers: on the heap for the small ones, in mapped
+   files for the large ones. About 650 MB of mapped answers a date (50 MB of it counted against the heap tier), a million positions; the live heap of the dates held open is in BENCHMARK.md section 11.
+3. **Every later ask, also after a restart, reads the kept file and the kept answers.** A first answer of a prepared date comes in under a second.
+
+The server prepares dates **before anyone asks**: the newest date at start and whenever a load commits a date or a new version of one (a few seconds after the last file,
+at most a minute), and the newest few dates every night. A date that was not prepared is built by the first person who asks, and waits for it.
+
+### 27b.2 The settings
+
+Set them as environment variables of the server, or in the site's own copy of `config/engines/market-risk.yaml` (the keys named below); every one needs a **restart**.
+A site's own copy of the engine file keeps what it held when it was made: after an upgrade, compare it with the shipped `modules/banking/engines/market-risk.yaml`, or delete the copy
+and set only the variables.
+
+| Setting | Shipped | What it does | Raise it when | Too small: what you see | Cost |
+|---|---|---|---|---|---|
+| `DRISHTI_MARKET_RISK_REQUEST_SECONDS` (`limits.request-seconds`) | 600 | the longest one request may take, the build of a date's book included | the first open of a date takes longer than this on your server (about 50 s a million positions on a 24-core server; a slow disk or few cores, more) | a date refused with `ENG-5011` every time, nothing kept, the next ask starts the build again; the same for the pre-warm and a newly loaded date. With one million positions the first request for a date that was not prepared took 180 seconds on a machine with about three times as much work as it has processors: raise it for larger books or a machine that busy, so that the build can finish. Meanwhile a person sees *Preparing <date> ... ask again in a few seconds*; the console stops waiting after 60 seconds, the build goes on, and asking again later gives the answer | none: a limit, not a reserve |
+| `DRISHTI_MARKET_RISK_PREWARM_DATES` (`prewarm-index`, `prewarm-nodes`) | 5 | how many of the newest dates are prepared every night; 0 turns the nightly pre-warm off | users switch among more dates than this on a normal morning: set it to the number of dates you keep prepared (for example 15) | a date outside it is built by the first person who asks, who waits about a build | one build a date a night when it is not already kept (about 50 s and 3.8 GB a million positions), nothing for a date already kept |
+| `DRISHTI_MARKET_RISK_PREWARM_CRON`, `DRISHTI_MARKET_RISK_PREWARM_ZONE` | `0 30 2 * * *`, `America/New_York` | when the nightly pre-warm starts (a six-field cron: seconds first) and in which time zone | the nightly loads finish later than 02:30, or the pre-warm should end before people sign in | the pre-warm runs before the load is in and prepares yesterday's data; the load's own commit then prepares the new date, a build later | none |
+| `DRISHTI_MARKET_RISK_HOT_DATES` (`snapshot.hot`) | 10 | how many dates are held open at once; the memory budget closes the least recently used first. The newest and the previous date are pinned | users compare many dates within a session | a date that was closed is opened again from its kept file: seconds, not a build | heap and mapped memory of each open date, from the engine's share of the heap |
+| `disk-dates` (`limits.disk-dates`, the engine file only) | 60 | the most dates of kept files on disk; the least recently used beyond are deleted, never one in use | never below the dates you prepare; more when users go back further | a date beyond it is built again (a full build) when someone asks; with prepared dates above it the pre-warm builds what it just deleted | 3.8 GB a date a million positions |
+| `DRISHTI_MARKET_RISK_KEPT_GB` (`limits.disk-gb`) | 0 | the most disk this engine's kept files may take; 0: no limit of its own, the node's cap applies | the disk is shared and the engine must not take more than a share | the oldest kept dates are deleted early, and are built again when asked | prepared dates times 3.8 GB, plus room for a date being built |
+| `drishti.engine-lib.kept-max-gb` (`DRISHTI_ENGINE_KEPT_MAX_GB`) | 0: half of the data folder's disk | the node's cap on the kept files of every engine together | other engines also keep files, or the data folder's disk is small | as above | the same disk |
+| `drishti.engine-lib.answers-mb` | empty: the larger of 40 and 5 % of the heap, in MB | the heap tier of the answers kept for every engine; 0 turns it off | the prepared dates times the groups of viewers with row limits (below) times 75 MB is more than it | `oversized` answers (Admin → Caches): too heavy to keep, computed again at every ask | heap |
+| `drishti.engine-lib.answers-mapped-mb` | empty: 13 times `answers-mb`, at most a quarter of the disk free at start, never under 1024 | the mapped (file) tier of the answers, disk and page cache, never heap; 0: no files | the same, for the large answers: about 650 MB a date a million positions | large answers computed again at every ask (`oversized`, and a slow second ask) | disk, page cache |
+| the server's heap (`-Xmx`) | | everything above on the heap, and the build (section 27a.8) | the table below | `ENG-5002`: a build refused, with the numbers | memory |
+| `drishti.hot.resident-dates`, `drishti.hot.window-dates` | 5, 15 | the node's hot memory (OPERATIONS_GUIDE.md section 7.7): the newest 5 dates resident, 15 in all with the next 10 mapped | users read other tables (not the VaR engine's files) from the lake in bulk at the same pace | those dates are read through the lake instead of a hot file | RAM for the resident dates (locked where the system allows), disk for the rest |
+| `drishti.var.tier.mode` | `mapped` | position rows as a mapped float32 file; `heap` keeps float64 rows on the heap | keep `mapped` for a large book | with `heap`, every date's vectors sit on the heap (section 26.1) | heap |
+
+The two answer limits follow the heap when they are not set:
+
+| Heap | `answers-mb` (heap tier) | `answers-mapped-mb` (files) | Free disk this needs at start |
+|---:|---:|---:|---:|
+| 4 GB | about 205 MB | about 2.6 GB | 11 GB |
+| 8 GB | about 410 MB | about 5.3 GB | 21 GB |
+| 16 GB | about 819 MB | about 10.6 GB | 43 GB |
+| 32 GB | about 1,638 MB | about 21 GB | 85 GB |
+
+The start log and Admin → Caches (`engines.answers`, `limits`) show both limits and whether they come from the heap or from a setting. A site that sets either keeps its number.
+
+**Viewers with limited access need results of their own.** Prepared dates are prepared for the system, with every row. A viewer whose role carries a row limit (section 9 of this
+guide, `drishti.var.access`) is answered from the rows that viewer may see, so each group of viewers with the same limits keeps its own index and answers of a date, made
+at that group's first ask (the engine keeps up to eight viewer sessions of a date, `snapshot.viewers`). Plan **prepared dates × groups of viewers × 50 MB** of heap tier
+and the same count × 650 MB of mapped answers, and expect the first ask of a group on a date to take longer than the system's.
+
+### 27b.3 A worked example: a million positions, 15 prepared dates
+
+The site wants the newest 15 dates answered in under a second each morning, on a server with a 32 GB heap.
+
+| Item | Working | Result |
+|---|---|---|
+| Build the 15 dates, one after another | 15 × 50 s | about 13 minutes after a restart with nothing kept; nothing at all when the files are kept |
+| Disk for kept files | 15 × 3.8 GB | about 57 GB: set `disk-dates` to at least 15 (60 as shipped) and leave `DRISHTI_MARKET_RISK_KEPT_GB` at 0 or at 80 or more |
+| Heap tier of answers (one group of viewers: the system) | 15 × 50 MB counted | about 0.75 GB: the automatic 1,638 MB holds it, many groups of viewers with limits may not |
+| Mapped answers | 15 × 650 MB | about 10 GB: the automatic 21 GB holds it with room for one more group of viewers |
+| Dates held open | the dates users compare in a session | `DRISHTI_MARKET_RISK_HOT_DATES` 10 as shipped |
+| Nightly pre-warm | the newest 15 dates | `DRISHTI_MARKET_RISK_PREWARM_DATES=15` |
+| Longest request | the build of one date, with room | 600 s as shipped (a build is about 50 s) |
+
+Each day one date is added and one leaves: the day's load commits, the new date is built and prepared within a minute or so of the last file, and the date that falls out of the 15
+is deleted by the `disk-dates` bound, the least recently used first. The daily increment is one build, about 50 seconds.
+
+**Rule of thumb for each million positions.** About 50 s to build a date; 3.8 GB of disk a date; about 650 MB of mapped answers a date for the system (50 MB counted against the heap tier;
+the same again for each group of limited viewers), and plan the live heap for the dates held open (measured at one million positions: about 3 GB with one date kept ready and 4 GB with two, on a 16 GB heap; BENCHMARK.md section 11); a build needs about 1.5 GB of the engines' memory while it runs (section 27a.8). The figures scale with the number of
+positions. A larger book needs each in proportion to its positions.
+
+### 27b.4 How to see that it works
+
+1. **Admin → Engines.** The market-risk engine is on, its state is *ready*, and the card shows the dates prepared. After a restart it says *preparing* until the newest date is built.
+2. **Admin → Caches.** `engines.kept` shows the kept files and the bytes against the cap; `engines.answers` shows the bytes held against the limit, where each limit comes from
+   (`limits`), the mapped files (`mappedBytes` against `mappedLimitBytes`), and for each engine `oversized`, which must be 0. A number above 0 means answers too heavy to keep: raise `answers-mb`
+   or `answers-mapped-mb`.
+3. **Admin → Hot memory.** The newest 5 dates of each target are resident, the next 10 mapped, and the free-space floor and the cap are not reached.
+4. **Ask.** Open the VaR page on each prepared date: the first answer comes in under a second. A first answer that takes much longer says the date was not prepared: check that
+   `PREWARM_DATES` covers it and that the nightly pre-warm ran after the load (the engine's log names each prepared date).
+5. **The log.** `ENG-5011` (a request ended at its time limit: raise `REQUEST_SECONDS`), `ENG-5025` (the date is still opening: wait, or check the build), `ENG-5002` (the heap
+   cannot give a build its memory: raise the heap).
+
 ## 28. Sharding across Drishti\*net
 
 Deploying a sharded cluster (owners and coordinators per role, shard sizes, zones, drains, failure timings): CLUSTER_GUIDE.md.
@@ -6039,6 +6126,8 @@ curl -s -H "Authorization: Bearer $DRISHTI_TOKEN" "$DRISHTI_SERVER/api/v1/risk/v
 ([VAR_GUIDE.md, Matured items](VAR_GUIDE.md#matured-items).)
 
 ### Step 9 · How the date sits in memory and on disk
+
+For a book of a million positions or more, what to set (the time a first open may take, the dates prepared in advance, the dates kept, the room for finished answers) is [section 27b](#27b-large-books-what-to-set-and-how-to-check-it).
 
 **In the UI.** **Explain ›** in the toolbar (or the key **E**, or a click on the VaR tile) slides the Explain drawer in from the right
 (**Esc** closes it); its **Inputs & lineage** tab is how the number was built: **Tier** says where the vector came from. A node is its float64 aggregate; any
