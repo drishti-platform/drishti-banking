@@ -111,8 +111,38 @@ public class VarConfiguration {
                         p.rule() == com.ash.drishtiplatform.quant.var.VarMath.RankRule.INTERPOLATED ? "interpolated" : "kth-worst", "rank-rule", "kth-worst"),
                 () -> differs(env, server, options, "drishti.var.component-window", p.componentWindow(), "component-window", 5),
                 () -> differs(env, server, options, "drishti.var.component-scale-to-var", p.componentScaleToVar(), "scale-to-var", true),
-                () -> otherKind(server, p, env.getProperty("drishti.regulatory.pnl-kind", "")))
+                () -> otherKind(server, p, env.getProperty("drishti.regulatory.pnl-kind", "")),
+                () -> own(options, p, org.springframework.boot.context.properties.bind.Binder.get(env).bind("drishti.regulatory", RegulatoryProperties.class)
+                        .orElseGet(() -> new RegulatoryProperties(null, null, null, null, null, null)).backtesting()))
                 .map(java.util.function.Supplier::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /**
+     * The first setting the engine's file does not hand on where the engine computes with another value, in words; null when there is none. The engine's
+     * zones are fixed at 4 and 9 exceptions.
+     */
+    private static String own(Map<String, String> options, VarProperties p, RegulatoryProperties.Backtesting b) {
+        String regulatory = "drishti.regulatory.backtesting.";
+        for (Object[] w : new Object[][] {{regulatory + "window", b.window(), "backtest-window", "250"}, {regulatory + "count", b.count(), "backtest-count", "actual"},
+                {regulatory + "multipliers", b.multipliers(), "backtest-multipliers", RegulatoryProperties.US_MULTIPLIERS.toString()}, {regulatory + "green", b.green(), null, "4"},
+                {regulatory + "amber", b.amber(), null, "9"}, {"drishti.var.stress.id-prefix", p.stress().idPrefix(), "stressed-prefix", "HS-STRESS-"}}) {
+            String engine = w[2] == null ? String.valueOf(w[3]) : options.getOrDefault((String) w[2], (String) w[3]);
+            if (!plain(engine).equals(plain(String.valueOf(w[1])))) {
+                return w[0] + " is " + w[1] + " in " + SITE_FILE + " and the engine " + VarEnginePath.ENGINE + " computes with " + engine + (w[2] == null ? ""
+                        : " (drishti.engines." + VarEnginePath.ENGINE + ".options." + w[2] + " in config/engines/" + VarEnginePath.ENGINE + ".yaml)") + ". Write " + w[0] + ": "
+                        + engine + " in " + SITE_FILE + (w[2] == null ? "." : ", or the same value in both files.");
+            }
+        }
+        return null;
+    }
+
+    /** A number or a list of numbers without how it was written (3, 3.0, 3.00); any other text as it is. */
+    private static String plain(String value) {
+        try {
+            return java.util.Arrays.stream(value.replaceAll("[\\[\\]\\s]", "").split(",")).map(Double::valueOf).toList().toString();
+        } catch (NumberFormatException e) {
+            return value;
+        }
     }
 
     /** The first kind the engine reads from another place than Banking's setting names, in words; null when both read the same. */
@@ -152,7 +182,7 @@ public class VarConfiguration {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
-        VarAccess access = new VarAccess(props, entitlements);
+        VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env));
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);

@@ -69,7 +69,11 @@ final class VarAccess {
      */
     private final com.github.benmanes.caffeine.cache.Cache<String, View> views;
 
-    VarAccess(VarProperties props, Entitlements entitlements) {
+    private final java.util.function.BooleanSupplier engineRoute;
+
+    /** @param engineRoute whether the site's route is the engine ({@code drishti.module.banking.var.route}) */
+    VarAccess(VarProperties props, Entitlements entitlements, java.util.function.BooleanSupplier engineRoute) {
+        this.engineRoute = engineRoute;
         this.props = props;
         this.entitlements = entitlements;
         this.views = com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumWeight(Math.max(1L, props.viewCacheMb()) << 20)
@@ -172,15 +176,20 @@ final class VarAccess {
         return p != null && entitlements.masked(p, field);
     }
 
-    /** Whether the caller may open a vector kind ({@code pnl-vector}, {@code scenario-pv}): VaR asks the framework here and nowhere else. */
+    /**
+     * Whether the caller may open a vector kind ({@code pnl-vector}, {@code scenario-pv}): VaR asks the framework here and nowhere else. A person with a row
+     * rule on it keeps VaR where the site's route is the engine, which answers over the rows the rule leaves; the server's own route applies no such rule.
+     */
     private boolean mayKind(Principal p, String kind) {
-        return entitlements.mayOpen(p, kind);
+        return engineRoute.getAsBoolean() ? entitlements.mayOpenKind(p, kind) : entitlements.mayOpen(p, kind);
     }
 
-    /** Refuses a caller who may not open a vector kind: every VaR address that does not go through {@link #view} asks this. */
+    /** Refuses as the framework does, also while the kind's command is off or its pack suspended: every VaR address that does not go through {@link #view} asks this. */
     void requireKind(Principal p, String kind) {
-        if (!mayKind(p, kind)) {
-            entitlements.requireOpen(p, kind);                          // the framework's own refusal
+        if (engineRoute.getAsBoolean()) {
+            entitlements.requireOpenKind(p, kind);
+        } else {
+            entitlements.requireOpen(p, kind);
         }
     }
 

@@ -600,8 +600,9 @@ class VarIntradayEngineRouteTest {
             assertThat(a.getContentAsString()).as(e.getKey()).contains("DRS-5203").contains("T7").contains("1 row(s)").contains("it has intraday updates");
             assertThat(a.getStatus()).as(e.getKey()).isGreaterThanOrEqualTo(400);
         }
-        JsonNode asked = headline(SHORT, "in-tree");
-        assertThat(asked.at("/provenance/rejected").asInt()).as("the in-tree route itself: left out and counted").isEqualTo(1);
+        MockHttpServletResponse asked = as("risk", get(VAR + "/scope").param("scope", "BANK"), SHORT, "in-tree");
+        assertThat(asked.getStatus()).as(asked.getContentAsString()).isEqualTo(422);
+        assertThat(asked.getContentAsString()).contains("the request names path=in-tree").contains("T7").contains("1 row(s)");
     }
 
     /**
@@ -613,9 +614,9 @@ class VarIntradayEngineRouteTest {
         JsonNode morning = headline(UNMARKED, null);
         assertThat(morning.get("path").asText()).isEqualTo("engine");
         assertThat(morning.get("var")).as("the engine counts every trade").isEqualTo(headline(QUIET, null).get("var"));
-        JsonNode inTree = headline(UNMARKED, "in-tree");
-        assertThat(inTree.at("/provenance/rejected").asInt()).as("the server's own route itself: counted").isEqualTo(NO_FIELDS.size());
-        assertThat(inTree.get("var")).isNotEqualTo(morning.get("var"));
+        MockHttpServletResponse inTree = as("risk", get(VAR + "/scope").param("scope", "BANK"), UNMARKED, "in-tree");
+        assertThat(inTree.getStatus()).as(inTree.getContentAsString()).isEqualTo(422);
+        assertThat(inTree.getContentAsString()).contains("the request names path=in-tree").contains(NO_FIELDS.size() + " row(s)").contains("VALUE_TYPE");
         assertThat(headline(UNMARKED, null).get("path").asText()).as("the engine again, with the server's own date open").isEqualTo("engine");
         String before = svc.loader().version(UNMARKED);
         VarIntradayLake.writeVectors(lake, updates(UNMARKED), "append");

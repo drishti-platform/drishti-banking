@@ -98,6 +98,7 @@ class VarBothRoutesTest {
     @Autowired MockMvc mvc;
     @Autowired TokenVerifier tokens;
     @Autowired Engines engines;
+    @Autowired VarService svc;
     final ObjectMapper json = new ObjectMapper();
 
     private record Answer(int status, String text, JsonNode body) {}
@@ -204,8 +205,11 @@ class VarBothRoutesTest {
                     all.assertThat(route.body().path("businessDate").asText()).as("the engine answers the date").isEqualTo(rule.day().toString());
                     all.assertThat(inTree.body().path("businessDate").asText()).as("in-tree: the date before").isLessThan(rule.day().toString());
                 } else if (screen.getKey().equals("headline")) {
-                    all.assertThat(inTree.body().at("/provenance/rejected").asInt()).as("in-tree: rejected and listed").isEqualTo(1);
-                    all.assertThat(route.body().at("/trades").asInt()).as("the engine takes it").isEqualTo(inTree.body().at("/trades").asInt() + 1);
+                    all.assertThat(inTree.status()).as("in-tree: refused, " + inTree.text()).isEqualTo(422);
+                    all.assertThat(inTree.text()).as("in-tree: the count").contains("1 row(s)");
+                    VarDate own = svc.date(rule.day());
+                    all.assertThat(own.intake().rejectedOfRun()).as("the server's own date: rejected and listed").isEqualTo(1);
+                    all.assertThat(route.body().at("/trades").asInt()).as("the engine takes it").isEqualTo(own.book().tradeCount() + 1);
                 }
             } else if (route.status() < 300) {
                 all.assertThat(inTree.status()).as(screen.getKey() + ": a figure the in-tree route refuses to give: " + inTree.text()).isLessThan(300);

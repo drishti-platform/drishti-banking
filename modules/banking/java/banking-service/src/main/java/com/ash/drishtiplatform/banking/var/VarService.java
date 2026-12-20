@@ -451,13 +451,29 @@ public final class VarService implements AutoCloseable {
         return forReader(asked, () -> counted("VarService.date(currency)", () -> inCurrency(asked, ccy)));
     }
 
+    /** The refusal of a date of which no record of the morning run can be used. */
+    static final class NoneLeft extends DrishtiException {
+        private static final long serialVersionUID = 1L;
+
+        NoneLeft(String why) {
+            super(ErrorCode.VAR_INCONSISTENT_DATE, why);
+        }
+    }
+
     /** A date's refusal names the row that caused it: only to a reader who sees every trade. */
     private VarDate forReader(LocalDate asked, java.util.function.Supplier<VarDate> date) {
+        VarDate d;
         try {
-            return date.get();
+            d = date.get();
         } catch (DrishtiException e) {
             throw access == null || access.mayName(VarReaderWords.reader()) ? e : VarReaderWords.refusal(e, asked);
         }
+        if (d != null && d.intake() != null && d.intake().rejectedOfRun() > 0 && d.morning().book().tradeCount() == 0) {       // never a VaR of 0 over no trades
+            VarIntake.Summary in = access == null || access.mayName(VarReaderWords.reader()) ? d.intake() : d.intake().unnamed();
+            throw new NoneLeft("no VaR of " + d.date() + ": none of the records of its morning run can be used, "
+                    + in.rejectedOfRun() + " row(s) left out, the first: " + in.firstOfRun());
+        }
+        return d;
     }
 
     /** {@link #date(LocalDate, String)} resolved; null when the USD book it converts from was retired before its reader was counted. */

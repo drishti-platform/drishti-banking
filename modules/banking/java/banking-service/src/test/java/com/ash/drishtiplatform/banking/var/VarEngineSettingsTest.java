@@ -37,7 +37,7 @@ class VarEngineSettingsTest {
     void everyKindTheEngineReadsIsLookedAtForARowRule() throws Exception {
         String file = Files.readString(Path.of(TestRoots.module()).resolve("../../engines/market-risk.yaml").normalize());
         Matcher m = Pattern.compile("^        ([a-z-]+): \\{ kinds: \\[ ([a-z-]+|\"[^\"]*\") ]", Pattern.MULTILINE).matcher(file);
-        List<String> looked = new VarAccess(site2(), null).engineKinds();
+        List<String> looked = new VarAccess(site2(), null, () -> true).engineKinds();
         int n = 0;
         while (m.find()) {
             n++;

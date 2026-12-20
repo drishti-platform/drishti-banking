@@ -54,7 +54,7 @@ public class VarEnginePath extends VarEngineWhatIf {
      */
     public boolean engine(String requested, java.time.LocalDate date, Principal p) {
         if (!wanted(requested)) {
-            alwaysOwn(p);
+            ownFor(p, date, requested == null || requested.isBlank() ? "the server's own route answers it" : "the request names path=" + requested.trim());
             return false;
         }
         return ownRoute(date, p) == null;
@@ -104,7 +104,7 @@ public class VarEnginePath extends VarEngineWhatIf {
     /** True when what reads VaR figures of {@code date} inside Drishti (the role Homes) asks the engine: the consumers' switch, and the date. */
     public boolean consumers(java.time.LocalDate date, Principal p) {
         if (!is(env.getProperty(CONSUMERS_SETTING, "in-tree"), CONSUMERS_SETTING)) {
-            alwaysOwn(p);
+            ownFor(p, date, "the server's own route answers it");
             return false;
         }
         return ownRoute(date, p) == null;

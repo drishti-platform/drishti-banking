@@ -87,7 +87,7 @@ final class VarIntake {
         /** The same for a reader who does not see every trade: how many rows were left out, never which. */
         Summary unnamed() {
             return new Summary(rejected, VarReaderWords.rows(rejections), excluded, batchIds, scenarioSets, rules, rulesDigest, notLive, scenarioPv, pvTrades,
-                    inputs, positionTrades, setLength, oldPnlIds, matured, maturedItems, rejectedInRun, firstInRun == null ? null : "a row of it");
+                    inputs, positionTrades, setLength, oldPnlIds, matured, maturedItems, rejectedInRun, firstInRun == null ? null : VarReaderWords.row(firstInRun));
         }
 
         /** The same record with the date's matured items checked. */

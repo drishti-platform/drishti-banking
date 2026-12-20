@@ -78,6 +78,14 @@ final class VarReaderWords {
         return out;
     }
 
+    private static final Pattern FIELDS = Pattern.compile(": no ([A-Z_]+(?:, [A-Z_]+)*):");
+
+    /** A rejected row without its id: which fields it lacks, when that is why; they say nothing of the row. */
+    static String row(String rejection) {
+        Matcher m = FIELDS.matcher(rejection);
+        return m.find() ? "a row of it without " + m.group(1) : "a row of it";
+    }
+
     /** Notes and warnings: the ones that name nothing (a date carried, a date not loaded, an engine's newer load) kept, the others counted. */
     static List<String> notes(List<?> notes) {
         List<String> out = new ArrayList<>();
