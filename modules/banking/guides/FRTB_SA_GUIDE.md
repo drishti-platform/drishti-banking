@@ -197,6 +197,8 @@ first FAQ allow an alternative formulation only where the bank shows its supervi
    `DRC_b = max(Σ RW × net long − HBR × Σ RW × |net short|, 0)`, RW by credit quality (AAA 0.5% to CCC 50%, unrated 15%, defaulted 100%).
 5. **Total**: the buckets added, no hedging across them.
 
+A parameter file may set sovereign exposures to a 0% risk weight (`sovereign-zero-weight`, national discretion under MAR22.7; off by default and never for a defaulted obligor).
+
 ## 6. The residual risk add-on
 
 `RRAO = Σ gross notional × 1.0%` (an exotic underlying: weather, longevity, natural disasters, future realised volatility) `+ Σ gross
