@@ -843,6 +843,11 @@ The ccr engine's file names `limit-confidence`, `rank-rule` and `collateral-mode
 node has the same ones, as each node answers with its own engine. Where the engine would compute with another value than the labels say, its route answers
 `503 DRS-1022` with the file, the key, the value and the value to write; the server's own route (`exposure.route: in-tree`) and VaR answer as usual.
 
+The engine computes with the shipped values of `contribution-window`, `im-model`, `drishti.risk.limit-near` and the `kinds.*` it reads: a site that needs
+another one sets `exposure.route: in-tree`, and until then the engine's route answers the same `503 DRS-1022`. On the engine's route the list of
+trades that depart from their MtM today (`t0-tolerance`) is shown as "not read". `max-scope-netting-sets` limits the server's own route only: the engine's
+route answers scopes of any size.
+
 **Implementation:** besides the above, `enabled`, `tier` (`mapped`: the hot file; `heap`: float64 matrices on the heap), `max-scope-netting-sets` (20,000; more: `503 DRS-5443`), `max-parts` (5,000),
 `histogram-bins` (42), `t0-tolerance` (0.10), `kinds.*`, `access.<role>[<counterparty, group or legal entity>]`, `official.*` and
 `retention.*` (§27.3). `memory-budget-gb` 0 is a quarter of the heap and bounds the date's value matrices while it loads (float64,

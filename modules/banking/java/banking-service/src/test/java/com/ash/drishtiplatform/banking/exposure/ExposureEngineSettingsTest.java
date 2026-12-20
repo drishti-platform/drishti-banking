@@ -256,6 +256,71 @@ class ExposureEngineSettingsTest {
         }
     }
 
+    private static final String WINDOW = "drishti.ccr.exposure.contribution-window";
+    private static final String MARGIN = "drishti.ccr.exposure.im-model";
+    private static final String NEAR = "drishti.risk.limit-near";
+    private static final String KINDS = "drishti.ccr.exposure.kinds.";
+
+    /** The settings as shipped refuse nothing, whether the environment names them or not. */
+    @Test
+    void theShippedSettingsRefuseNothing() throws Exception {
+        assertThat(env.getProperty(WINDOW) + " " + env.getProperty(MARGIN) + " " + env.getProperty(NEAR)).as("the module's files are read here").isEqualTo("21 current 0.8");
+        assertThat(differs(LIMIT, "0.95", RULE, "kth", MODEL, "lagged")).isNull();
+        var none = new org.springframework.core.env.StandardEnvironment();
+        assertThat(new ExposureConfiguration().exposureProperties(none).contributionWindow()).isEqualTo(21);
+        assertThat(ExposureConfiguration.differs(none, over(env, Map.of(LIMIT, "0.95", RULE, "kth", MODEL, "lagged")), new ExposureConfiguration().exposureProperties(none))).isNull();
+    }
+
+    /** One of the engine's own words or numbers for a setting it is not told: the message names the setting, both values and the ways out. */
+    private void notTold(String setting, String file, String other, String engines, String shipped) {
+        assertThat(differs(setting, other)).as(setting + ": " + other).contains(setting + " is " + other + " in " + file).contains("would compute with " + engines + ":")
+                .contains("Write " + setting + ": " + shipped + " there").contains(ROUTE + ": in-tree");
+    }
+
+    @Test
+    void anotherContributionWindowIsSaid() throws Exception {
+        notTold(WINDOW, "config/engines/exposure.yaml", "15", "21", "21");
+        assertThat(differs(WINDOW, "21")).isNull();
+        assertThat(differs(WINDOW, "0")).as("Banking reads it as 21").isNull();
+        var site = siteWith(com.ash.drishtiplatform.framework.server.TestRun.dir("site-engines/exposure-window"), "drishti:\n  engines:\n    ccr:\n      options:\n        pfe-window: 15\n");
+        assertThat(differs(site, site)).contains(WINDOW + " is 21").contains("would compute with '15'").contains("drishti.engines.ccr.options.pfe-window");
+    }
+
+    @Test
+    void anotherInitialMarginModelIsSaid() {
+        notTold(MARGIN, "config/engines/exposure.yaml", "none", "held", "current");
+        assertThat(differs(MARGIN, "None")).as("Banking reads it as none").contains("would compute with held");
+        for (String held : List.of("current", "Current", "")) {
+            assertThat(differs(MARGIN, held)).as("the margin held today: '" + held + "'").isNull();
+        }
+    }
+
+    @Test
+    void anotherNearShareIsSaid() {
+        notTold(NEAR, "config/engines/var.yaml", "0.9", "0.8", "0.8");
+        for (String same : List.of("0.8", "0.80", ".8", "80e-2")) {
+            assertThat(differs(NEAR, same)).as(same).isNull();
+        }
+    }
+
+    /** Every kind the engine reads; the counterparties and their groups the server reads itself on both routes. */
+    @Test
+    void anotherKindIsSaid() throws Exception {
+        for (String[] k : new String[][] {{"run", "simulation-run"}, {"paths", "exposure-path"}, {"netting-set", "netting-set"}, {"csa", "csa"}, {"collateral", "collateral-balance"},
+                {"valuation", "trade-valuation"}, {"limit", "credit-limit"}}) {
+            assertThat(differs(KINDS + k[0], "our-own")).as(k[0]).contains(KINDS + k[0] + " is our-own in config/engines/exposure.yaml").contains("would read " + k[1] + ",")
+                    .contains("drishti.engines.ccr.inputs." + k[1] + ".kinds").contains(ROUTE + ": in-tree");
+            assertThat(differs(KINDS + k[0], k[1])).as(k[0]).isNull();
+        }
+        assertThat(differs(KINDS + "counterparty", "our-own", KINDS + "group", "our-own")).isNull();
+        Path dir = com.ash.drishtiplatform.framework.server.TestRun.dir("site-engines/exposure-kinds");
+        var one = siteWith(dir, "drishti:\n  engines:\n    ccr:\n      inputs:\n        netting-set-trade: { kinds: [ our-own ], field: TRADES }\n");
+        assertThat(differs(one, one)).as("the engine's file alone").contains(KINDS + "netting-set is netting-set").contains("inputs.netting-set-trade.kinds");
+        siteWith(dir, "drishti:\n  engines:\n    ccr:\n      inputs:\n        csa: { kinds: [ our-own ], as-of: on-or-before }\n");
+        var both = over(env, Map.of("DRISHTI_ENGINES_DIR", dir.toString(), KINDS + "csa", "our-own"));
+        assertThat(differs(both, both)).as("both files name it").isNull();
+    }
+
     /** A module runs in a context of its own; the engine host reads the file with the server's environment, so a value only the module holds is said. */
     @Test
     void aValueOnlyTheModuleHoldsIsSaid() {
@@ -305,7 +370,7 @@ class ExposureEngineSettingsTest {
                         if (e.getName().endsWith("ccr.engine.yaml")) {
                             String text = new String(zip.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
                             String block = text.substring(text.indexOf("\noptions:\n"), text.indexOf("\nparams:\n"));
-                            for (String line : block.lines().filter(l -> l.matches("  (pfe-confidence|rule|model): \\{.*")).toList()) {    // one line an option
+                            for (String line : block.lines().filter(l -> l.matches("  (pfe-confidence|rule|model|pfe-window|im-model|limit-near): \\{.*")).toList()) {    // one line an option
                                 options.putAll(new org.yaml.snakeyaml.Yaml().<Map<String, Object>>load(line));
                             }
                         }
@@ -313,7 +378,11 @@ class ExposureEngineSettingsTest {
                 }
             }
         }
-        assertThat(options).as("the engine's declaration in its JAR").hasSize(3);
+        assertThat(options).as("the engine's declaration in its JAR").hasSize(6);
+        assertThat(((Map<?, ?>) options.get("pfe-window")).get("default")).isEqualTo(21);
+        assertThat(((Map<?, ?>) options.get("limit-near")).get("default")).isEqualTo(0.8);
+        assertThat(((Map<?, ?>) options.get("im-model")).get("default")).isEqualTo("held");
+        assertThat(((Map<?, ?>) options.get("im-model")).get("options")).isEqualTo(List.of("held", "none"));
         assertThat(((Map<?, ?>) options.get("pfe-confidence")).get("default")).isEqualTo(0.95);
         assertThat(((Map<?, ?>) options.get("rule")).get("default")).isEqualTo("kth");
         assertThat(((Map<?, ?>) options.get("model")).get("default")).isEqualTo("lagged");
@@ -350,6 +419,7 @@ class ExposureEngineSettingsTest {
                 .as("the module's file, then the site's").hasSize(2).last().asString().contains("exposure-upgraded");
         assertThat(com.ash.drishtiplatform.banking.EngineSettings.options(other, "ccr")).containsEntry("pfe-confidence", "0.75").containsEntry("rule", "interpolated")
                 .containsEntry("model", "none");
+        assertThat(differs(other, other)).as("and the rest of the older file agrees").isNull();
     }
 
     /** Limits of the module beside open engine routes do not start. */

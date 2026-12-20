@@ -70,7 +70,7 @@ public class ExposureConfiguration {
     private static final String LIMIT = "drishti.module.banking.exposure.limit-confidence";
     private static final String SITE_FILE = "config/engines/exposure.yaml";
 
-    /** The first of the three settings the engine would not compute with, in words; null when there is none or no such engine file. */
+    /** The first of the settings the engine would not compute with, in words; null when there is none or no such engine file. */
     static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, ExposureProperties p) {
         java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(server, ExposureEnginePath.ENGINE);
         if (options == null) {
@@ -83,13 +83,74 @@ public class ExposureConfiguration {
         return java.util.stream.Stream.<java.util.function.Supplier<String>>of(
                 () -> differs(env, server, options, LIMIT, p.limitConfidence(), "pfe-confidence", 0.95),
                 () -> differs(env, server, options, "drishti.module.banking.exposure.rank-rule", p.rankRule(), "rule", "kth"),
-                () -> differs(env, server, options, "drishti.ccr.exposure.collateral-model", p.model().text(), "model", "lagged"))
+                () -> differs(env, server, options, "drishti.ccr.exposure.collateral-model", p.model().text(), "model", "lagged"),
+                () -> notHandedOn(options, "drishti.ccr.exposure.contribution-window", SITE_FILE, p.contributionWindow(), p.contributionWindow(), "pfe-window", "21", "21"),
+                () -> notHandedOn(options, "drishti.ccr.exposure.im-model", SITE_FILE, p.imModel(), p.imModel().equals("none") ? "none" : "held", "im-model", "held", "current"),
+                () -> {
+                    double near = org.springframework.boot.context.properties.bind.Binder.get(env).bind("drishti.risk", com.ash.drishtiplatform.banking.RiskLimits.class)
+                            .orElseGet(com.ash.drishtiplatform.banking.RiskLimits::defaults).limitNear();
+                    return notHandedOn(options, "drishti.risk.limit-near", "config/engines/var.yaml", near, near, "limit-near", "0.8", "0.8");
+                },
+                () -> otherKind(com.ash.drishtiplatform.banking.EngineSettings.inputKinds(server, ExposureEnginePath.ENGINE), p.kinds()))
                 .map(java.util.function.Supplier::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
     private static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, java.util.Map<String, String> options,
             String setting, Object value, String option, Object unset) {
         return com.ash.drishtiplatform.banking.EngineSettings.differs(env, server, ExposureEnginePath.ENGINE, options, setting, SITE_FILE, value, option, unset);
+    }
+
+    /**
+     * A setting the engine's file does not hand on: what is wrong when the engine would compute with another value, null when both are the same.
+     *
+     * @param file the file the module's setting is in, for the message
+     * @param value what the module made of the setting
+     * @param inEngineWords the same in the engine's words
+     * @param unset what the engine takes without the option
+     * @param shipped the setting's shipped value, the one the engine computes with
+     */
+    private static String notHandedOn(java.util.Map<String, String> options, String setting, String file, Object value, Object inEngineWords, String option, String unset,
+            String shipped) {
+        String told = options.get(option);
+        if (same(told == null ? unset : told, inEngineWords)) {
+            return null;
+        }
+        String head = setting + " is " + value + " in " + file + " and the engine " + ExposureEnginePath.ENGINE + " would compute with ";
+        return told == null ? head + unset + ": it is not told this setting. Write " + setting + ": " + shipped + " there, or set " + ExposureEnginePath.SETTING + ": in-tree."
+                : head + (told.isBlank() ? "(empty)" : "'" + told + "'") + ", which config/engines/ccr.yaml sets as drishti.engines.ccr.options." + option
+                        + ". Take options." + option + " out of the site's config/engines/ccr.yaml and write " + setting + ": " + shipped + " in " + file + ", or set "
+                        + ExposureEnginePath.SETTING + ": in-tree.";
+    }
+
+    private static boolean same(String told, Object value) {
+        if (!(value instanceof Number n)) {
+            return told.equals(value);
+        }
+        try {
+            return Double.parseDouble(told.trim()) == n.doubleValue();
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * The first kind of the settings the engine would not read, in words; null when there is none. The counterparties and their groups are no input of the
+     * engine: the server reads them itself on both routes.
+     */
+    private static String otherKind(java.util.Map<String, java.util.List<String>> inputs, ExposureProperties.Kinds k) {
+        String[][] read = {{"run", k.run(), "simulation-run"}, {"paths", k.paths(), "exposure-path"}, {"netting-set", k.nettingSet(), "netting-set"},
+                {"netting-set", k.nettingSet(), "netting-set-trade"}, {"csa", k.csa(), "csa"}, {"collateral", k.collateral(), "collateral-balance"},
+                {"valuation", k.valuation(), "trade-valuation"}, {"limit", k.limit(), "credit-limit"}, {"limit", k.limit(), "credit-limit-bucket"}};
+        for (String[] r : read) {
+            java.util.List<String> kinds = inputs.getOrDefault(r[2], java.util.List.of());
+            if (!kinds.equals(java.util.List.of(r[1]))) {
+                String setting = "drishti.ccr.exposure.kinds." + r[0];
+                return setting + " is " + r[1] + " in " + SITE_FILE + " and the engine " + ExposureEnginePath.ENGINE + " would read "
+                        + (kinds.isEmpty() ? "no kind" : String.join(", ", kinds)) + ", as config/engines/ccr.yaml has it in drishti.engines.ccr.inputs." + r[2]
+                        + ".kinds. Write the same kind in both, or set " + ExposureEnginePath.SETTING + ": in-tree.";
+            }
+        }
+        return null;
     }
 
     @Bean(destroyMethod = "close")

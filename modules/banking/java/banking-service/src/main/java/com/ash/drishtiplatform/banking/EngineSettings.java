@@ -57,8 +57,34 @@ public final class EngineSettings {
         return block(env, engine, "options");
     }
 
+    /** The kinds each input of an engine's file is read from, as the host reads the file; an input that names none has an empty list. Null when there is no such file. */
+    public static Map<String, List<String>> inputKinds(Environment env, String engine) {
+        Map<?, ?> inputs = raw(env, engine, "inputs");
+        if (inputs == null) {
+            return null;
+        }
+        Map<String, List<String>> out = new LinkedHashMap<>();
+        inputs.forEach((k, v) -> {
+            Object kinds = v instanceof Map<?, ?> m ? m.get("kinds") : null;
+            List<?> all = kinds instanceof List<?> l ? l : kinds == null ? List.of() : List.of(kinds);
+            out.put(String.valueOf(k), all.stream().map(x -> env.resolvePlaceholders(String.valueOf(x)).trim()).toList());
+        });
+        return out;
+    }
+
     /** A block ({@code options}, {@code access}) of an engine's file as the host reads it; null when there is no such file. */
     private static Map<String, String> block(Environment env, String engine, String name) {
+        Map<?, ?> raw = raw(env, engine, name);
+        if (raw == null) {
+            return null;
+        }
+        Map<String, String> out = new LinkedHashMap<>();
+        raw.forEach((k, v) -> out.put(String.valueOf(k), v == null ? "" : env.resolvePlaceholders(String.valueOf(v))));
+        return out;
+    }
+
+    /** A block of an engine's file, the site's over the module's, the placeholders as written; empty without the block, null without the file. */
+    private static Map<?, ?> raw(Environment env, String engine, String name) {
         List<Path> layers = com.ash.drishtiplatform.framework.packs.PackPaths.scan(env, "engines").stream()
                 .filter(l -> l.name().equals(engine + ".yaml")).map(l -> l.path()).toList();
         if (layers.isEmpty()) {
@@ -73,11 +99,7 @@ public final class EngineSettings {
         for (String k : List.of("drishti", "engines", engine, name)) {
             at = at instanceof Map<?, ?> m ? m.get(k) : null;
         }
-        Map<String, String> out = new LinkedHashMap<>();
-        if (at instanceof Map<?, ?> m) {
-            m.forEach((k, v) -> out.put(String.valueOf(k), v == null ? "" : env.resolvePlaceholders(String.valueOf(v))));
-        }
-        return out;
+        return at instanceof Map<?, ?> m ? m : Map.of();
     }
 
     /**
