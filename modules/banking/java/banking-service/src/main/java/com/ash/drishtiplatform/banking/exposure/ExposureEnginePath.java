@@ -2025,7 +2025,7 @@ public class ExposureEnginePath {
         Engines e = requireEngine();
         if (p != null && service().access().figuresOnly(p)) {                        // the second lock behind engine(path, viewer)
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees some netting sets only as figures: the engine does not answer it, the "
-                    + "server's own route does (path=in-tree)");
+                    + "server's own route does");
         }
         Map<String, Object> asked = params;
         if (params.containsKey("dates") && !outputs.contains("exposure-profile")) {        // dates all belongs to the profile only (the engine refuses it elsewhere)
