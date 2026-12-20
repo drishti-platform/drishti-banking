@@ -21,7 +21,6 @@ import static org.mockito.Mockito.spy;
 
 import com.ash.drishtiplatform.api.kernel.hot.HotFilter;
 import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
-import com.ash.drishtiplatform.api.kernel.hot.HotStatus;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
