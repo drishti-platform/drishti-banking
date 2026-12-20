@@ -133,7 +133,7 @@ final class ExposureWhatIfPaths {
         if (pm.get("copyOf") != null) {
             String from = String.valueOf(pm.get("copyOf")).trim();
             int t = b.tradeOrdinal(from);
-            if (t < 0) {
+            if (t < 0 || !view.full() && !view.visible().contains(t)) {    // one they may not see is one the date does not hold
                 throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no exposure paths for the trade " + from + " on " + d.date() + " (run " + b.runId() + ")");
             }
             if (!view.seesTrades(com.ash.drishtiplatform.framework.compute.vector.OrdinalSet.of(t))) {       // a copy shows the trade's paths: only for who sees it

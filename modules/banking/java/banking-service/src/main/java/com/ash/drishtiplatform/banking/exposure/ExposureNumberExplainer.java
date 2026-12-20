@@ -140,7 +140,7 @@ final class ExposureNumberExplainer implements Explainer {
         Map<?, ?> intake = p.get("intake") instanceof Map<?, ?> m ? m : Map.of();
         List<String> rej = strings(intake.get("rejections"));
         x.input("Rows left out", intake.get("rejected") == null ? NOT_READ : Explanation.number(num(intake.get("rejected"))) + " rejected"
-                + (rej.isEmpty() ? "" : " (" + String.join("; ", rej.subList(0, Math.min(3, rej.size()))) + ")"));
+                + (rej.isEmpty() || num(intake.get("rejected")) == 0 ? "" : " (" + String.join("; ", rej.subList(0, Math.min(3, rej.size()))) + ")"));
         x.input("Outside your view", num(p.get("hiddenSets")) > 0 ? Explanation.number(num(p.get("hiddenSets"))) + " netting sets, "
                 + Explanation.number(num(p.get("hiddenTrades"))) + " trades" : "none");
         x.input("Run", p.get("runId") + " · " + p.get("model") + " " + (p.get("modelVersion") == null ? "" : p.get("modelVersion")) + " · seed " + p.get("seed"));

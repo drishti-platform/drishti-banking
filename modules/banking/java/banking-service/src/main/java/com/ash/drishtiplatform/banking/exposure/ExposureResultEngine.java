@@ -145,11 +145,27 @@ public final class ExposureResultEngine implements ComputeEngine {
         if (!scope.equals(asked) && asked.toUpperCase(java.util.Locale.ROOT).startsWith("EXP-")) {
             row.put("NOTE", asked + " was a stored exposure profile, retired in 2.9.0: this is " + scope + ", computed from the paths");
         }
-        row.put("PROVENANCE", upper(head.get("provenance")));
+        row.put("PROVENANCE", upper(kept(head.get("provenance"))));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("engine", "exposure-engine");
         meta.put("tier", head.get("provenance") instanceof Map<?, ?> m ? m.get("tier") : null);
         return new EngineResult(List.of(row), Map.of("profile", profile, "nettingSets", sets), meta);
+    }
+
+    /**
+     * The provenance as the result keeps it: the result is a record of a kind, read under the kind's own rules and not by the exposure
+     * access levels, so the load's intake is in it as counts, with no line that names a trade or a netting set.
+     */
+    private static Object kept(Object provenance) {
+        if (!(provenance instanceof Map<?, ?> m) || !(m.get("intake") instanceof Map<?, ?> in)) {
+            return provenance;
+        }
+        Map<String, Object> counts = new LinkedHashMap<>();
+        in.forEach((k, v) -> counts.put(String.valueOf(k), v));
+        Map<String, Object> out = new LinkedHashMap<>();
+        m.forEach((k, v) -> out.put(String.valueOf(k), v));
+        out.put("intake", ExposureIntake.counts(counts));
+        return out;
     }
 
     /** camelCase keys to UPPER_SNAKE, nested maps and lists of maps too ({@code wholeSets} is {@code WHOLE_SETS}). */

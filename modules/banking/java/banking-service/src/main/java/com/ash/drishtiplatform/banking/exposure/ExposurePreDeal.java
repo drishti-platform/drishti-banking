@@ -163,17 +163,16 @@ final class ExposurePreDeal {
         double q = measure == null ? svc.props().limitConfidence() : measure.q();
         ExposureService.Ask ask = ExposureService.Ask.of(svc.props(), String.valueOf(q), null, null, null);
         ExposureService.Scoped base = svc.scoped(p, scope, d.date(), ask);
-        if (base.result().pieces.isEmpty() && base.hiddenSets() > 0) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "you see none of " + cp + "'s netting sets: a pre-deal check is made by who sees the "
-                    + "counterparty");
-        }
         List<String> reasons = new ArrayList<>();
 
-        // the netting sets of the counterparty (seen whole), and the one the trade goes into
+        // the netting sets of the counterparty (seen whole), and the one the trade goes into; those the viewer sees only as figures are counted, not named
         List<String> sets = new ArrayList<>();
+        int unnamed = 0;
         for (ExposureCalc.Piece pc : base.result().pieces) {
-            if (pc.whole) {
+            if (pc.whole && base.view().detailsSet(pc.set)) {
                 sets.add(b.set(pc.set).id());
+            } else if (pc.whole) {
+                unnamed++;
             }
         }
         Map<String, Object> template;
@@ -184,7 +183,7 @@ final class ExposurePreDeal {
         String method;
         if (cmd.exact()) {
             int t = b.tradeOrdinal(cmd.like());
-            if (t < 0) {
+            if (t < 0 || !base.view().full() && !base.view().visible().contains(t)) {       // one they may not see is one the run does not hold
                 throw new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no trade " + cmd.like() + " on the run " + b.runId() + " of " + d.date()
                         + " to copy: a template is a booked trade with exposure paths");
             }
@@ -244,12 +243,13 @@ final class ExposurePreDeal {
                 throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, "the netting set " + set + " is not one of " + cp + "'s that you see: "
                         + (sets.isEmpty() ? "none" : String.join(", ", sets)));
             }
-        } else if (sets.size() == 1) {
+        } else if (sets.size() == 1 && unnamed == 0) {
             set = sets.get(0);
             setHow = "the counterparty's only";
         } else if (method.equals("paths")) {
             setHow = "its own";
-            reasons.add(cp + " has " + sets.size() + " netting sets (" + String.join(", ", sets) + "): the trade is shown in a netting set of its own, "
+            reasons.add(cp + " has " + (sets.size() + unnamed) + " netting sets (" + String.join(", ", sets)
+                    + (unnamed == 0 ? "" : (sets.isEmpty() ? "" : ", and ") + unnamed + " your role sees only as figures") + "): the trade is shown in a netting set of its own, "
                     + "uncollateralised; name the one it goes into (IN NS-…)");
         }
         if (method.equals("paths") && set != null) {

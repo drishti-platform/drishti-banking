@@ -427,7 +427,7 @@ final class ExposureViews {
     }
 
     Map<String, Object> tree(Principal p, LocalDate date, ExposureService.Ask ask, TreeFigures engine) {
-        ExposureDate d = svc.date(date, ask.strict());
+        ExposureDate d = svc.date(p, date, ask.strict());
         TreeFigures f = engine != null ? engine : new TreeFigures() {
             private final Map<String, ExposureService.Scoped> asked = new java.util.HashMap<>();
 
@@ -522,7 +522,11 @@ final class ExposureViews {
 
                 @Override
                 public int withPaths() {
-                    return b.sets().size();
+                    int n = 0;
+                    for (int s = 0; s < b.sets().size(); s++) {
+                        n += v.seesSet(s) ? 1 : 0;
+                    }
+                    return n;
                 }
             };
         }
@@ -534,6 +538,9 @@ final class ExposureViews {
         Map<String, String> groupOf = new LinkedHashMap<>();
         d.groups().forEach((g, ms) -> ms.forEach(c -> groupOf.putIfAbsent(c, g)));
         Map<String, Map<String, Object>> cps = new java.util.TreeMap<>();
+        Map<String, java.util.TreeSet<String>> entities = new LinkedHashMap<>();
+        Map<String, Integer> withPaths = new java.util.HashMap<>();     // a counterparty's sets with paths the viewer sees, listed or not
+        java.util.Set<String> unlisted = new java.util.HashSet<>();
         for (ExposureDate.Known k : d.known().values()) {
             int s = t.set(k.id());
             if (s >= 0 && !t.sees(s) || s < 0 && !t.full()) {
@@ -548,6 +555,14 @@ final class ExposureViews {
                 m.put("children", new ArrayList<Map<String, Object>>());
                 return m;
             });
+            entities.computeIfAbsent(String.valueOf(k.counterparty()), c -> new java.util.TreeSet<>()).add(String.valueOf(k.legalEntity()));
+            if (s >= 0) {
+                withPaths.merge(String.valueOf(k.counterparty()), 1, Integer::sum);
+                if (!t.details(s)) {
+                    unlisted.add(String.valueOf(k.counterparty()));
+                    continue;                                           // at the level aggregate: in the counterparty's figures, never a row of the drill
+                }
+            }
             Map<String, Object> n = new LinkedHashMap<>();
             n.put("scope", "NSET:" + k.id());
             n.put("id", k.id());
@@ -556,7 +571,7 @@ final class ExposureViews {
             n.put("csa", s >= 0 ? t.csa(s) : k.csa() == null ? "none" : k.csa());
             if (s < 0) {
                 n.put("noPaths", true);
-            } else if (t.details(s)) {
+            } else {
                 f.put(n, "NSET:" + k.id(), d);
             }
             @SuppressWarnings("unchecked")
@@ -566,11 +581,11 @@ final class ExposureViews {
         List<Map<String, Object>> groups = new ArrayList<>();
         Map<String, Map<String, Object>> byGroup = new LinkedHashMap<>();
         for (Map<String, Object> cp : cps.values()) {
-            @SuppressWarnings("unchecked")
-            boolean any = ((List<Map<String, Object>>) cp.get("children")).stream().anyMatch(n -> !Boolean.TRUE.equals(n.get("noPaths")));
-            @SuppressWarnings("unchecked")
-            List<String> les = ((List<Map<String, Object>>) cp.get("children")).stream().map(n -> String.valueOf(n.get("legalEntity"))).distinct()
-                    .sorted().toList();
+            boolean any = withPaths.containsKey(String.valueOf(cp.get("id")));
+            if (unlisted.contains(String.valueOf(cp.get("id")))) {
+                cp.put("nettingSets", withPaths.get(String.valueOf(cp.get("id"))));     // the count in place of the rows
+            }
+            List<String> les = List.copyOf(entities.get(String.valueOf(cp.get("id"))));
             cp.put("legalEntities", les);
             if (any) {
                 f.put(cp, "CPTY:" + cp.get("id"), d);

@@ -433,7 +433,7 @@
       var rows = shown.map(function (cp) {
         var l = cp.limit;
         return { scope: cp.scope, label: cp.label, ee: cp.ee, peakPfe: cp.peakPfe, epe: cp.epe, limit: l ? l.limit : null, use: l ? l.use : null, lim: l,
-          sets: (cp.children || []).filter(function (s) { return !s.noPaths; }).length };
+          sets: cp.nettingSets != null ? cp.nettingSets : (cp.children || []).filter(function (s) { return !s.noPaths; }).length };
       });
       gridIn(pane, { title: "Counterparties", label: "Counterparties by peak PFE", rows: rows, fitRows: PAGE + 1,
         columns: [text("label", "Counterparty", { width: 200, pinned: "left" }), spark("ee"), money("peakPfe", "Peak PFE"), money("epe", "EPE", { additive: true }),
