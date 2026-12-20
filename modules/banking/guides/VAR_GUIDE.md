@@ -4970,10 +4970,11 @@ limit beyond the engine's floor of a tenth of the heap.
 | Vector rows | One build reserves | Heap at least (pool a quarter of it) | Working figure |
 |---:|---:|---:|---:|
 | 100,000 | about 0.15 GB | 1 GB | 2 GB |
-| 400,000 | about 0.6 GB | 3 GB | 5 GB |
-| 1,000,000 | about 1.5 GB | 6 GB | 12 GB |
+| 250,000 | about 0.4 GB | 2 GB | 4 GB |
+| 500,000 | about 0.75 GB | 3 GB | 6 GB |
+| 1 million | about 1.5 GB | 6 GB | 12 GB |
 
-The working figure leaves room for a second build, the dates and books already held, and the rest of the server. Production at 32 GB of
+The working figure leaves room for a second build, the dates and books already held, and the rest of the server. A server with 32 GB of
 heap has a pool of 8 GB: two builds of a million rows are both given.
 
 A build the memory cannot give is refused with `ENG-5002`, which names the rows, the memory the build needs, what the host held, and what to set:
