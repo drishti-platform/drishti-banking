@@ -155,6 +155,8 @@ def test_a_click_on_the_donut_cross_filters_the_other_fact(stack, browser):
     page = sign_in(browser, "rita")
     open_report(page, REPORT)
     settled(page)
+    page.wait_for_function("() => { const el = document.querySelector('[data-visual=\"exposure-by-sector\"] :is(.bi-chart, .dv-report-chart, .dv-chart)'); const c = el && echarts.getInstanceByDom(el);"
+                           " return !!(c && c.getOption().series && c.getOption().series[0] && c.getOption().series[0].data.length); }", timeout=30000)   # the painter draws the donut after the frame has settled
     sectors = page.evaluate("() => echarts.getInstanceByDom(document.querySelector('[data-visual=\"exposure-by-sector\"] :is(.bi-chart, .dv-report-chart, .dv-chart)')).getOption().series[0].data.map(d => d.name)")
     assert len(sectors) >= 2
     sector = sectors[0]
