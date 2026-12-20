@@ -55,7 +55,7 @@ class VarTierWindowTest {
 
     private HotSpec registered(MockEnvironment env, int bound) {
         List<HotSpec> specs = new ArrayList<>();
-        new VarTier(new VarProperties.Tier("mapped", dir.toString()), recording(specs), dir, List.of("var-test")).window(SiteHotDates.of(env, KEY, bound)).start();
+        new VarTier(new VarProperties.Tier("mapped"), recording(specs), dir, List.of("var-test")).window(SiteHotDates.of(env, KEY, bound)).start();
         assertThat(specs).hasSize(1);
         return specs.get(0);
     }

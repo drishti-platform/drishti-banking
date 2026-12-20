@@ -46,7 +46,7 @@ import org.springframework.test.context.DynamicPropertySource;
         "drishti.sources.routes.counterparty=ccr-lake", "drishti.sources.routes.counterparty-group=ccr-lake",
         "drishti.sources.routes.exposure-result=exposure-engine",
         "drishti.ccr.exposure.official.on-start=false", "drishti.module.banking.exposure.route=engine",
-        "drishti.engine-lib.poll-seconds=1", "drishti.ccr.exposure.close-grace-seconds=0", "drishti.var.official.on-start=false",
+        "drishti.engine-lib.poll-seconds=1", "drishti.var.official.on-start=false",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.redact[0]=NAME",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
@@ -84,6 +84,7 @@ class ExposureOfficialEngineTest {
     @Autowired SourceRouter router;
     @Autowired SourceRegistry registry;
     @Autowired Engines engines;
+    @Autowired org.springframework.core.env.Environment env;
 
     private String lakeVersion(String kind) {
         return router.dataVersion(kind, AsOf.of(DAY)).orElseThrow();
@@ -120,5 +121,13 @@ class ExposureOfficialEngineTest {
         Map<?, ?> second = record();
         assertThat(((Number) second.get("resultVersion")).longValue()).isGreaterThan(((Number) first.get("resultVersion")).longValue());
         assertThat(((Map<?, ?>) second.get("inputs")).get("exposure-path")).as("the load the engine's figures are of").isEqualTo(lakeVersion("exposure-path"));
+    }
+
+    /** What Banking ships sets none of the old hot-file settings: a node with its defaults starts without a warning about one. */
+    @Test
+    void bankingsOwnSettingsNameNoOldHotKey() {
+        List<String> warnings = new java.util.ArrayList<>();
+        com.ash.drishtiplatform.framework.server.hot.HotKeyAliases.apply(env::getProperty, warnings::add);
+        assertThat(warnings).isEmpty();
     }
 }

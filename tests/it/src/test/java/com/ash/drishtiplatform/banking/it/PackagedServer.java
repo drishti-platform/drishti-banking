@@ -706,6 +706,7 @@ final class PackagedServer implements AutoCloseable {
                 copies.add(List.of("modules/" + p.getFileName(), p.toString()));       // the install's packages, as built
             }
         }
+        SideBySide.requireRiskJars(SideBySide.riskJars());
         Path engines = Path.of(SideBySide.riskJars());                            // Drishti Risk's engines, as an install has them in lib/engines
         if (Files.isDirectory(engines)) {
             try (Stream<Path> s = Files.list(engines)) {
@@ -725,7 +726,6 @@ final class PackagedServer implements AutoCloseable {
         env.put("DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED", "true");
         env.put("DRISHTI_BUSINESS_TODAY", SHARED_AS_OF);                           // the lake's last date
         env.put("DRISHTI_MODULE_BANKING_VAR_WINDOW", "all");                             // the whole scenario set (509 in the test data)
-        env.put("DRISHTI_VAR_HOT_DIR", "{work}/var-hot");
         env.put("DRISHTI_VAR_OFFICIAL_ROOT", "{work}/var-official");               // the official results in the server's own folder: the lake is read only
         env.put("LAKE_VAR_OFFICIAL_ROOT", "{work}/var-official");
         env.put("DRISHTI_CCR_EXPOSURE_OFFICIAL_ROOT", "{work}/ccr-official");
@@ -875,7 +875,9 @@ final class PackagedServer implements AutoCloseable {
                 Files.copy(p, modules.resolve(p.getFileName()), StandardCopyOption.REPLACE_EXISTING);   // the install's packages, as built
             }
         }
-        if (riskAnswers) {          // the engines as an install has them (links; a JAR a test dropped there stays): the application's own folder (the Risk engine JARs
+        if (riskAnswers) {
+            SideBySide.requireRiskJars(SideBySide.riskJars());
+            // the engines as an install has them (links; a JAR a test dropped there stays): the application's own folder (the Risk engine JARs
             // app.py install placed in <app-home>/engines) first, then the framework install's lib/engines (its own engines: capacity, indicators, query ...)
             for (Path built : List.of(Path.of(SideBySide.riskJars()), FW.resolve("lib").resolve("engines"))) {
                 if (Files.isDirectory(built)) {
@@ -910,7 +912,6 @@ final class PackagedServer implements AutoCloseable {
         env.put("DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED", "true");
         env.put("DRISHTI_BUSINESS_TODAY", dates == null ? today : dates.toLake(today));
         env.put("DRISHTI_MODULE_BANKING_VAR_WINDOW", "all");                                  // the whole scenario set (509 in the test data), not the 250-day default
-        env.put("DRISHTI_VAR_HOT_DIR", work.resolve("var-hot").toString());
         env.put("DRISHTI_VAR_OFFICIAL_ROOT", work.resolve("var-official").toString());
         env.put("LAKE_VAR_OFFICIAL_ROOT", work.resolve("var-official").toString());     // its reader (var-results: BI, the engine's var-history) reads where it publishes
         env.put("DRISHTI_CCR_EXPOSURE_OFFICIAL_ROOT", work.resolve("ccr-official").toString());

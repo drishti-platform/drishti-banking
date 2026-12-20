@@ -70,6 +70,7 @@ final class VarTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(VarTier.class);
     private OptionalInt window = OptionalInt.empty();
+    private org.springframework.core.env.PropertyResolver site;
     static final String PREFIX = "inputs-";
     /** The target and the module of the VaR hot files. */
     static final String TARGET = "var";
@@ -106,6 +107,12 @@ final class VarTier implements AutoCloseable {
     /** The target's own hot window ({@code HotSpec.windowDates}), set before {@link #start()}: {@link com.ash.drishtiplatform.banking.hot.SiteHotDates#of} gives it (empty = the server's window). */
     VarTier window(OptionalInt dates) {
         this.window = dates == null ? OptionalInt.empty() : dates;
+        return this;
+    }
+
+    /** The server's settings, set before {@link #start()}: where the old tier folder was ({@link com.ash.drishtiplatform.banking.hot.OldHotFolder}). */
+    VarTier site(org.springframework.core.env.PropertyResolver env) {
+        this.site = env;
         return this;
     }
 
@@ -291,52 +298,13 @@ final class VarTier implements AutoCloseable {
             LOG.info("VaR hot files: the target's hot window is {} dates (drishti.module.banking.var.hot-dates is set)", window.getAsInt());
         }
         hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
-        removeOldFolder();
+        com.ash.drishtiplatform.banking.hot.OldHotFolder.tidy(site, "drishti.var.tier.dir", "DRISHTI_VAR_HOT_DIR", "var/hot", root, List.of(VarHotFile.SUFFIX, ".part", ".f64"));
         return this;
     }
 
     /** The loader's plan of the base book of a date, for the builds the hot memory starts itself (warm-up, refresh). */
     void defaults(java.util.function.Function<LocalDate, Hot.Plan> plans) {
         builder.defaults(plans);
-    }
-
-    /**
-     * The old tier folder (the default {@code <data>/var/hot}): its files of the old layout are removed once (HM section 11.2); a folder a site
-     * set is logged and kept. The old key names and their replacements are read and logged once by the hot memory ({@code HotKeyAliases}).
-     */
-    private void removeOldFolder() {
-        Path old = Path.of(settings.dir()).toAbsolutePath().normalize();
-        if (old.equals(root) || !Files.isDirectory(old)) {
-            return;
-        }
-        if (!old.equals(Path.of(com.ash.drishtiplatform.api.pluginkit.DataDir.under("var/hot")).toAbsolutePath().normalize())) {
-            LOG.info("VaR hot files: the old folder {} (drishti.var.tier.dir) is no longer used; its files are kept, delete it when ready", old);
-            return;
-        }
-        int[] n = {0};
-        try (Stream<Path> s = Files.walk(old)) {
-            for (Path p : s.filter(Files::isRegularFile).toList()) {
-                String f = p.getFileName().toString();
-                if (f.endsWith(VarHotFile.SUFFIX) || f.endsWith(".part") || f.endsWith(".f64")) {
-                    Files.deleteIfExists(p);
-                    n[0]++;
-                }
-            }
-            try (Stream<Path> d = Files.walk(old)) {
-                for (Path p : d.filter(Files::isDirectory).sorted(Comparator.reverseOrder()).toList()) {
-                    try (Stream<Path> in = Files.list(p)) {
-                        if (in.findAny().isEmpty()) {
-                            Files.deleteIfExists(p);
-                        }
-                    }
-                }
-            }
-        } catch (IOException e) {
-            LOG.warn("VaR hot files: the old folder {} could not be tidied: {}", old, e.toString());
-        }
-        if (n[0] > 0) {
-            LOG.info("VaR hot files: {} files of the old folder {} removed (the files live in {} now)", n[0], old, root);
-        }
     }
 
     /**
@@ -540,7 +508,7 @@ final class VarTier implements AutoCloseable {
         return m;
     }
 
-    /** At shutdown: every lease released; the files stay and are reused at the next start when their digest matches. */
+    /** At shutdown: every lease released; the files always stay and are reused at the next start when their digest matches. */
     @Override
     public void close() {
         open.close();

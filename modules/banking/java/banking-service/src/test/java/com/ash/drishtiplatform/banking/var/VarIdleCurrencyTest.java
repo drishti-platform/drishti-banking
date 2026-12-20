@@ -70,7 +70,7 @@ class VarIdleCurrencyTest {
                 return now.get();
             }
         });
-        VarTier tier = new VarTier(new VarProperties.Tier("mapped", dir.toString()), hot, dir.resolve("hot"), List.of("var-test")).start();
+        VarTier tier = new VarTier(new VarProperties.Tier("mapped"), hot, dir.resolve("hot"), List.of("var-test")).start();
         tier.defaults(d -> tier.plan("usd-book-of-unchanged-inputs", () -> {
             throw new IllegalStateException("the base book is hot and its inputs are the same");
         }));

@@ -819,7 +819,6 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 | `open-heap-mb` | `0` (automatic) | the byte safety net over the open dates' heap |
 | `fiscal-year-end`, `pinned` | none, off | pinned dates, as VaR's (VAR_GUIDE section 26.8) |
 | `memory-budget-gb` | `0` (a quarter of the heap for statistics; matrices are mapped, not on the heap) | |
-| `hot-folder` | `${drishti.data.dir}/ccr/hot` | where the per-date files go (local disk, §26.2) |
 
 **Implementation:** besides the above, `enabled`, `tier` (`mapped`: the hot file; `heap`: float64 matrices on the heap), `max-scope-netting-sets` (20,000; more: `503 DRS-5443`), `max-parts` (5,000),
 `histogram-bins` (42), `t0-tolerance` (0.10), `kinds.*`, `access.<role>[<counterparty, group or legal entity>]`, `official.*` and
@@ -1393,7 +1392,7 @@ Everything runs on one node ([section 26](#26-one-date-in-memory-and-the-hot-fil
 
 ### 26.2 On disk: the hot exposure file per date
 
-`<hot-folder>/<YYYY-MM-DD>/run-<16 hex>.xhot`, little-endian, written once after the first load of the date, memory-mapped, the layout
+`<drishti.hot.dir>/banking/exposure/<YYYY-MM-DD>/DRSHXPO1-<digest>.hot`, little-endian, written once after the first load of the date, memory-mapped, the layout
 style of VaR's hot file (VAR_GUIDE.md section 26): a header (magic `DRSHEXP1`, version, business date, P, G, primary count, sets, run id,
 data version of the date's `exposure-path` files, batch id), a section table with CRC-32C, and sections (the implementation below names them as written):
 
@@ -1414,7 +1413,7 @@ share of a set), and the removal of a trade in a what-if. One netting set's trad
 is a range of row groups (a set of 1,000 trades at P = 5,000 and 100 dates: 2 GB float32, about 2 seconds from local NVMe; a
 remote object store slower).
 
-**Implementation (format 1):** `<hot-folder>/<YYYY-MM-DD>/run-<16 hex>.xhot`, named by the digest of the inputs' data versions, the run,
+**Implementation (format 1):** `<drishti.hot.dir>/banking/exposure/<YYYY-MM-DD>/DRSHXPO1-<digest>.hot`, named by the digest of the inputs' data versions, the run,
 the collateral and IM models and the format. Header: magic `DRSHEXP1`, version 1, business date, P, G, primary count, sets, run id,
 digest, batch id; a section table with CRC-32C; sections `META` (JSON: the grid, the sets with their CSA terms and flags, the trades'
 index, the run's record, the load's intake), `VMAT` (G × P per set), `EMAT` and `NMAT` (G_primary × P per set, the default collateral
@@ -1497,7 +1496,7 @@ contributions and captures) (instead of
 **Implementation:** the settings `drishti.ccr.exposure.retention`
 (`trade-paths-days` 20, `trade-paths-month-end-years` 1, `set-matrices-years` 1, `set-matrices-month-end-years` 7, `statistics-years` 7,
 `trade-contributions-years` 7; a month-end is the last weekday of its month). Drishti applies them to what it keeps: a hot file within
-its window is never trimmed by `disk-dates` (but is by the disk cap `max-disk-gb`); official records and trade contributions beyond theirs are removed after each capture. The
+its window is pinned in the hot memory; official records and trade contributions beyond theirs are removed after each capture. The
 trade paths are the lake owner's: `GET /api/v1/risk/exposure/retention` lists each date held and whether its paths are beyond their window.
 
 <a id="274-the-benchmark-measured-and-extrapolated-291"></a>

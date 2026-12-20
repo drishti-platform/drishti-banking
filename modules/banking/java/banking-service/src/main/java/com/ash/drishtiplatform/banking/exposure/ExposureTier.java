@@ -66,6 +66,7 @@ final class ExposureTier implements AutoCloseable {
 
     private static final Logger LOG = LoggerFactory.getLogger(ExposureTier.class);
     private OptionalInt window = OptionalInt.empty();
+    private org.springframework.core.env.PropertyResolver site;
     static final String PREFIX = "run-";
     /** The target and the module of the exposure hot files. */
     static final String TARGET = "exposure";
@@ -111,6 +112,12 @@ final class ExposureTier implements AutoCloseable {
         return this;
     }
 
+    /** The server's settings, set before {@link #start()}: where the old tier folder was ({@link com.ash.drishtiplatform.banking.hot.OldHotFolder}). */
+    ExposureTier site(org.springframework.core.env.PropertyResolver env) {
+        this.site = env;
+        return this;
+    }
+
     Path root() {
         return root;
     }
@@ -121,7 +128,7 @@ final class ExposureTier implements AutoCloseable {
             LOG.info("exposure hot files: the target's hot window is {} dates (drishti.ccr.exposure.hot-dates is set)", window.getAsInt());
         }
         hot.register(new HotSpec(TARGET, MODULE, tables, builder, OptionalInt.empty(), window, false));
-        removeOldFolder();
+        com.ash.drishtiplatform.banking.hot.OldHotFolder.tidy(site, "drishti.ccr.exposure.hot-folder", "DRISHTI_EXPOSURE_HOT_DIR", "ccr/hot", root, List.of(ExposureHotFile.SUFFIX, ".part"));
         return this;
     }
 
@@ -350,7 +357,6 @@ final class ExposureTier implements AutoCloseable {
         List<HotStatus.Entry> es = entries();
         m.put("mode", props.tier());
         m.put("folder", root.toString());
-        m.put("keepOnShutdown", props.keepOnShutdown());
         m.put("built", built.get());
         m.put("reopened", reopened.get());
         m.put("files", es.size());
@@ -360,43 +366,7 @@ final class ExposureTier implements AutoCloseable {
         return m;
     }
 
-    /**
-     * The old folder (the default {@code <data>/ccr/hot}): its files of the old layout are removed once; a folder a site set is logged and kept.
-     */
-    private void removeOldFolder() {
-        Path old = Path.of(props.hotFolder()).toAbsolutePath().normalize();
-        if (old.equals(root) || !Files.isDirectory(old)) {
-            return;
-        }
-        if (!old.equals(Path.of(com.ash.drishtiplatform.api.pluginkit.DataDir.under("ccr/hot")).toAbsolutePath().normalize())) {
-            LOG.info("exposure hot files: the old folder {} (drishti.ccr.exposure.hot-folder) is no longer used; its files are kept, delete it when ready", old);
-            return;
-        }
-        int n = 0;
-        try (Stream<Path> s = Files.walk(old)) {
-            for (Path p : s.filter(Files::isRegularFile).toList()) {
-                String f = p.getFileName().toString();
-                if (f.endsWith(ExposureHotFile.SUFFIX) || f.endsWith(".part")) {
-                    Files.deleteIfExists(p);
-                    n++;
-                }
-            }
-            try (Stream<Path> d = Files.walk(old)) {
-                for (Path p : d.filter(Files::isDirectory).sorted(Comparator.reverseOrder()).toList()) {
-                    try (Stream<Path> in = Files.list(p)) {
-                        if (in.findAny().isEmpty()) {
-                            Files.deleteIfExists(p);
-                        }
-                    }
-                }
-            }
-        } catch (IOException e) {
-            LOG.warn("exposure hot files: the old folder {} is not fully removed ({})", old, e.toString());
-        }
-        LOG.info("exposure hot files: {} files of the old folder {} removed; the hot memory keeps them under {}", n, old, root);
-    }
-
-    /** At shutdown: every lease released; the files stay (drishti.hot.keep-on-shutdown) and are reused at the next start when their digest matches. */
+    /** At shutdown: every lease released; the files always stay and are reused at the next start when their digest matches. */
     @Override
     public void close() {
         open.close();

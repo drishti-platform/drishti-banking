@@ -7,6 +7,16 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **Breaking: four fields leave the status answers of VaR and exposure (decided 2026-12-19, before API 1.0).** `tier.diskDates` and `tier.maxDiskBytes`
+  (`GET /api/v1/risk/var/status` and `GET /api/v1/risk/exposure/status`), `tier.keepOnShutdown` (both) and `tier.closeGraceSeconds` (VaR) are gone, not null.
+  Why: the node's hot memory owns the disk limits, so a module has no value of its own to show. The node's disk cap and free-space floor are in
+  `GET /api/v1/admin/hot/budgets` (`diskMaxGb`, `diskMinFreePct`); the files always stay when the server stops.
+- **The old hot-file settings are no longer shipped.** `var.yaml` loses `drishti.var.tier.dir`, `.disk-dates`, `.max-disk-gb` and `.keep-on-shutdown`; `exposure.yaml` loses
+  `drishti.ccr.exposure.hot-folder`, `.disk-dates`, `.max-disk-gb` and `.keep-on-shutdown`. Nothing changes for a node that did not set them (the node's cap is
+  `drishti.hot.disk.max-gb`, 50 GB, as before); a site that still sets one is told at start what replaces it. The old tier folders (`var/hot`, `ccr/hot`) are looked for in the
+  server's own data folder, `drishti.data.dir` of a site's YAML included; only the old tiers' own files there are removed, and a folder a site named is left as it is, with one log line.
+- **The integration tests fail at once without Drishti Risk's engines.** The check looks for the market-risk and counterparty-risk JARs by name (the framework's own engine JARs passed it
+  before) and runs before a server starts: one line says what is missing and how to install it.
 - Java 25 only: the build level is 25 (`maven.compiler.release`, enforcer `[25,26)`, compiler plugin 3.14.1); every mention of Java 21 in guides, scripts and comments is now Java 25; `--enable-native-access=ALL-UNNAMED` in the test JVMs.
 - **`tools/app.py` reads the layered settings with the Drishti API's SDK** (`drishti_sdk.settings`, from the framework's pinned wheel
   through its `tools/sdkwheel.py`): the framework's `tools/settings_layers.py` is gone. The install and start tests check the new route
