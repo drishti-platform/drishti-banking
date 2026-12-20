@@ -33,6 +33,8 @@ ROOT = Path(__file__).resolve().parents[2]
 for sub in ("tools", "tools/docs", "tools/packgen/banking"):
     if str(ROOT / sub) not in sys.path:
         sys.path.insert(0, str(ROOT / sub))
+import framework  # noqa: E402
+sys.path.append(str(framework.root() / "tools" / "docs"))          # guide_data of the data guides is the framework's (tools/docs)
 import guide_data as GD  # noqa: E402
 import taxonomy as T  # noqa: E402
 import trade_shape as S  # noqa: E402

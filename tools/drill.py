@@ -16,8 +16,9 @@ in order, with the minutes each is budgeted (about 110 minutes in all; the golde
   start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
   goldens    30  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework (measured 29 min, 2 forks)
   it         40  the rest of tests/it
-  console     8  the banking console tests that need no browser (tests/DECISIONS.tsv, class a-py)
-  browser    14  the banking pages in a browser: the VaR explorer, regulatory, exposure, cube, play, FRTB ... (a-py files named *_browser)
+  lake        8  tools/itlake.py --shared: the one lake the console and browser tests read, built before their workers start (found, not built, when it is there)
+  console     8  every test file of tests/console that needs no browser, on four workers
+  browser    14  every file of tests/console named *_browser, on two workers: the VaR explorer, regulatory, exposure, cube, play, FRTB ...
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
 jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test
@@ -48,7 +49,9 @@ import framework  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
 PARTS = {"preflight": (1, "check"), "build": (8, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
-         "goldens": (30, "maven"), "it": (40, "maven"), "console": (8, "pytest"), "browser": (14, "pytest")}
+         "goldens": (30, "maven"), "it": (40, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (14, "pytest")}
+#: the pytest workers of the two console parts (the lane servers are shared: one file, or one xdist group, stays on one worker)
+WORKERS = {"console": ("-n", "4", "--dist", "loadfile"), "browser": ("-n", "2", "--dist", "loadgroup")}
 GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
 START_TESTS = ("tests/test_start.py", "tests/test_pin.py")
 
@@ -59,13 +62,17 @@ def say(msg: str) -> None:
 
 # ---------------------------------------------------------------- pure parts (tests/test_drill.py)
 
+#: files of tests/console that must not run in the drill: path -> the reason. Every other test file there runs.
+NOT_IN_THE_DRILL: dict[str, str] = {}
+
+
 def banking_tests(root: Path = ROOT) -> dict[str, list[str]]:
-    """The application's own Python tests (class a-py of tests/DECISIONS.tsv), split into ``console`` (no browser) and ``browser`` (named *_browser)."""
+    """Every test file of tests/console, found, not listed, split into ``console`` (no browser) and ``browser`` (named *_browser)."""
     out: dict[str, list[str]] = {"console": [], "browser": []}
-    for line in (root / "tests" / "DECISIONS.tsv").read_text(encoding="utf-8").splitlines()[1:]:
-        cols = line.split("\t")
-        if len(cols) >= 3 and cols[0] == "a-py" and cols[2].endswith(".py"):
-            out["browser" if cols[2].endswith("_browser.py") else "console"].append(cols[2])
+    for f in sorted((root / "tests" / "console").rglob("test_*.py")):
+        rel = f.relative_to(root).as_posix()
+        if rel not in NOT_IN_THE_DRILL:
+            out["browser" if rel.endswith("_browser.py") else "console"].append(rel)
     return out
 
 
@@ -95,6 +102,12 @@ def journal_append(path: Path, rec: dict) -> None:
         os.write(fd, (json.dumps(rec, separators=(",", ":")) + "\n").encode("utf-8"))
     finally:
         os.close(fd)
+
+
+def with_lake(wanted: list[str]) -> list[str]:
+    """The wanted parts with ``lake`` before the first one that reads it: a worker that had to build the lake would do it inside a test's time limit, be stopped and begin again."""
+    first = next((i for i, part in enumerate(wanted) if part in WORKERS), None)
+    return wanted if first is None or "lake" in wanted[:first] else [*wanted[:first], "lake", *(p for p in wanted[first:] if p != "lake")]
 
 
 def last_outcome(lines: list[dict], part: str, k: str) -> dict | None:
@@ -171,7 +184,7 @@ def app(a, home: Path, *cmd: str) -> list[str]:
 
 
 def pytest_cmd(out: Path, part: str, targets: list[str]) -> list[str]:
-    return [python(), "-m", "pytest", "-q", "-rs", "-p", "no:cacheprovider", f"--junitxml={out / (part + '.xml')}", *targets]
+    return [python(), "-m", "pytest", "-q", "-rfEs", "-p", "no:cacheprovider", *WORKERS.get(part, ()), f"--junitxml={out / (part + '.xml')}", *targets]
 
 
 def maven_cmd(a, home: Path, part: str) -> list[str]:
@@ -204,6 +217,8 @@ def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
         return app(a, home, "install")
     if part == "start":
         return pytest_cmd(out, part, only or list(START_TESTS))
+    if part == "lake":
+        return [python(), str(ROOT / "tools" / "itlake.py"), "--framework", str(home), "--shared"]
     if part in ("console", "browser"):
         return pytest_cmd(out, part, only or tests[part])
     return maven_cmd(a, home, part)
@@ -281,6 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     bad = [x for x in wanted if x not in PARTS]
     if bad:
         sys.exit(f"[drill] unknown part {', '.join(bad)} (parts: {', '.join(PARTS)})")
+    wanted = with_lake(wanted)
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     lock = out / "drill.lock"
@@ -309,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
             results[part] = (outcome, secs)
             if outcome == "failed":
                 say(f"{part}: FAILED" + (f" ({len(failed)} tests; log {out / (part + '.log')})" if failed else f" (log {out / (part + '.log')})"))
-                if part in ("preflight", "build", "pack", "install"):
+                if part in ("preflight", "build", "pack", "install", "lake"):
                     break                                       # nothing after these can mean anything
         say("summary: " + ", ".join(f"{n} {o} {s / 60:.1f} min" for n, (o, s) in results.items()) + f"; total {(time.monotonic() - t_all) / 60:.1f} min of {sum(m for m, _ in PARTS.values())} budgeted")
         bad = [n for n, (o, _) in results.items() if o == "failed" or (o == "blocked" and not a.allow_blocked)]

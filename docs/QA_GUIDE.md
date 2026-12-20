@@ -23,12 +23,13 @@ else a run left in your temp folder.
 | Goldens | `tests/it` (Maven): `PackagedVarGoldenTest` | the packaged VaR and ES figures on the stack's data | `python3 tools/drill.py --framework <framework> --parts goldens` |
 | Side by sides | `tests/it`: `RiskSideBySideTest`, `RiskSideBySideCadTest`, `ExposureSideBySideTest`, the 29 and 30 September goldens (`PackagedVarGoldenSept29Test`, `PackagedVarGoldenSept30Test`), the behaviour diffs | the application's engines against Drishti Risk's recorded results, bit for bit | with `it` below |
 | Integration (`it`) | the rest of `tests/it` | routes, homes, engines, packs, readers on an engine over the application's packages | `python3 tools/drill.py --framework <framework> --parts it` |
-| Console | `tests/console`, `tests/tools`, the files marked class `a-py` in `tests/DECISIONS.tsv` | the console part, the generated pages, tools and contracts, no browser | `--parts console` |
+| Console | every test file of `tests/console` that needs no browser | the console part, the generated pages, tools and contracts, no browser | `--parts console` |
 | Browser | the `*_browser.py` files of `tests/console` | the banking pages in a browser: VaR explorer, regulatory, exposure, cube, play, FRTB | `--parts browser` |
 | Docs guards | `tools/test_docs_guards.py`, `tools/check_docs.py` | links, copyright headers, no unfinished markers, `SETTINGS.md` current | `python3 tools/check_docs.py` |
 | Acceptance and drill | `tests/test_acceptance.py`, `tests/test_drill.py`, `tests/test_itlake.py` | the golden figures' file, the drill's own logic, the lake the `it` parts build | `python3 -m pytest -q tests/test_acceptance.py` |
 
-`tests/DECISIONS.tsv` records, for every test the framework once held, whether it moved here (`a-java`, `a-py`) or stays there (`b-java`, `b-py`) and why. The console and browser parts run exactly the `a-py` files it lists.
+`tests/DECISIONS.tsv` records, for every test the framework once held, whether it moved here (`a-java`, `a-py`) or stays there (`b-java`, `b-py`) and why. It is a record: the console and browser parts run every
+`test_*.py` of `tests/console`, listed there or not; a file left out on purpose stands in `NOT_IN_THE_DRILL` of `tools/drill.py` with its reason.
 
 ## 2. Prepare
 
@@ -58,8 +59,9 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | `start` | 4 | `tests/test_start.py`, `tests/test_pin.py` | the install starts in one JVM, every module loads, the pin holds |
 | `goldens` | 30 | Maven, `tests/it`: `PackagedVarGoldenTest`, `RiskSideBySideTest` | the packaged figures and the engine side by side, on the framework's exec jar over a lake of its stock test data plus `testdata/` |
 | `it` | 40 | Maven, the rest of `tests/it` | every other integration and side-by-side test |
-| `console` | 8 | pytest, the `a-py` files without a browser | the console part, tools and contracts |
-| `browser` | 14 | pytest, the `a-py` files named `*_browser` | the banking pages in a browser |
+| `lake` | 8 | `tools/itlake.py --shared` | the one lake the console and browser tests read is there before their workers start (built once, then found) |
+| `console` | 8 | pytest on four workers, the files of `tests/console` without a browser | the console part, the generated pages and contracts |
+| `browser` | 14 | pytest on two workers, the files named `*_browser` | the banking pages in a browser |
 
 About 110 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
 `tests/it`, default `<app-home>/engines`, where `install` put them), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).

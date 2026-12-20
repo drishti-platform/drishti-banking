@@ -37,7 +37,7 @@ LIB = ROOT / "tools" / "docs" / "shotlib.py"
 PICTURE = re.compile(r"!\[[^\]]*\]\(((?:\.\./)*(?:\w+/)?img/[^)\s]+)\)")      # img/..., or ../guides/img/... from a document in another folder
 SECTIONS = ["Start: bring data", "The workbench at a glance", "The Data pane", "The canvas and the grid", "Add a panel", "Drop a field", "Auto-design",
             "The inspector", "The YAML tab", "Problems", "Tests as you type", "Preview with a file", "Undo, redo", "Phone width", "Keyboard reference",
-            "Worked examples", "Troubleshooting", "Limits", "Studio users: where things went", "The command palette", "Diff and versions",
+            "Worked examples", "Troubleshooting", "Limits", "The command palette", "Diff and versions",
             "Saving and proposing", "End to end", "Pack fragments", "Sharing a design read-only", "The command line and CI", "Binding a design to a file",
             "Troubleshooting shipping", "Limits of shipping", "Keyboard reference for shipping"]
 FAMILIES = ["all-panels-showcase", "tree-table", "pivot-row-groups", "exposure-profile", "market-charts", "risk-distribution", "pnl-explain", "relationships",
@@ -119,11 +119,18 @@ def test_the_screenshot_script_makes_every_picture_of_its_guide(guide):
     out = subprocess.run([sys.executable, str(SHOTS), "--list", "--guide", guide], capture_output=True, text=True, timeout=60)
     assert out.returncode == 0, out.stderr
     made = set(out.stdout.split())
-    dirs = [TOP_LEVEL[guide]] if guide in TOP_LEVEL else [d for d in image_dirs() if d.name == guide and d not in TOP_LEVEL.values()]
-    assert dirs, f"no picture directory for the guide {guide}"
-    for d in dirs:
+    where = subprocess.run([sys.executable, str(SHOTS), "--where", "--guide", guide], capture_output=True, text=True, timeout=60)
+    assert where.returncode == 0, where.stderr
+    d = Path(where.stdout.strip())          # the folder the script itself writes to: the framework's docs, or a sibling checkout that owns the pictures
+    if ROOT in d.parents:
+        marker = f"*(screenshot filled in the heavy run: `python3 tools/docs/screenshots.py --guide {guide}`)*"
+        if not d.is_dir() and any(marker in t.read_text(encoding="utf-8") for t in (ROOT / "docs" / "tutorials").glob("*.md")):
+            pytest.skip(f"NEED screenshots: {guide}: taken in the heavy run (tools/docs/screenshots.py), then the marker goes (TODO i12 plans/i12-docs-shots-carry.md)")
+        assert d.is_dir(), f"no picture directory for the guide {guide}: {d}"
         assert {p.name for p in d.iterdir() if p.is_file()} <= made, "a picture the script no longer makes: " + guide
         assert shown_in(d) <= made, f"{guide}: shown but not made by tools/docs/shots/{guide}.py: {sorted(shown_in(d) - made)}"
+    elif d.is_dir():                        # a folder of a sibling checkout shared with that checkout's own guide: this script's pictures are in it
+        assert made <= {p.name for p in d.iterdir() if p.is_file()}, f"{guide}: made by the script but not in {d}"
 
 
 def test_the_screenshot_script_refuses_the_users_ports_and_uses_the_scratch_ones():

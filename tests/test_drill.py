@@ -21,11 +21,26 @@ def test_the_parts_are_budgeted_inside_the_target():
     assert list(D.PARTS)[:4] == ["preflight", "build", "pack", "install"]
 
 
-def test_the_console_and_browser_lists_are_the_51_application_tests_split_by_name():
+def test_every_test_file_of_the_console_folder_runs_in_one_of_the_two_parts():
     t = D.banking_tests()
-    assert len(t["console"]) + len(t["browser"]) == 51
+    on_disk = {p.relative_to(ROOT).as_posix() for p in (ROOT / "tests" / "console").rglob("test_*.py")}
+    assert on_disk and sorted([*t["console"], *t["browser"], *D.NOT_IN_THE_DRILL]) == sorted(on_disk), "each file is in one part, or has a reason in NOT_IN_THE_DRILL"
     assert t["browser"] and all(x.endswith("_browser.py") for x in t["browser"]) and not any(x.endswith("_browser.py") for x in t["console"])
-    assert all((ROOT / x).is_file() for x in t["console"] + t["browser"])
+    assert all(reason.strip() for reason in D.NOT_IN_THE_DRILL.values())
+
+
+def test_a_new_test_file_runs_without_being_listed(tmp_path):
+    folder = tmp_path / "tests" / "console" / "sub"
+    folder.mkdir(parents=True)
+    for name in ("test_new.py", "test_new_browser.py", "helper.py"):
+        (folder / name).write_text("", encoding="utf-8")
+    assert D.banking_tests(tmp_path) == {"console": ["tests/console/sub/test_new.py"], "browser": ["tests/console/sub/test_new_browser.py"]}
+
+
+def test_the_lake_is_built_before_the_workers_that_read_it():
+    assert D.with_lake(["console", "browser"]) == ["lake", "console", "browser"]                      # the parts as the release drill names them
+    assert D.with_lake(list(D.PARTS)) == list(D.PARTS) and list(D.PARTS).index("lake") < min(list(D.PARTS).index(p) for p in D.WORKERS)
+    assert D.with_lake(["browser", "lake"]) == ["lake", "browser"] and D.with_lake(["build", "it"]) == ["build", "it"]
 
 
 def test_the_key_changes_with_the_commit_the_diff_and_the_jar(tmp_path):
