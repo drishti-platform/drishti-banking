@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
+## 1.5.0 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
 - **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 600, ten minutes (it was 30), and covers the build of a date's book. A build that took longer was
   ended and nothing was kept, so the date never opened. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` still sets another value. **What a site checks:** a site's own copy of `config/engines/market-risk.yaml`
