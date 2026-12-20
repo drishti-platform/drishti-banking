@@ -530,6 +530,8 @@ a coverage rule to the usual role and field rules:
 | Groups | a group's figure covers the members the viewer sees; the others are left out and counted (`hiddenSets`, `hiddenTrades`), and the answer says it is restricted |
 | Field masks | the `counterparty` kind's masks (`NAME`) apply in every answer and export: a masked name shows the id |
 | Aggregate-only | a role at `aggregate` for a counterparty sees its figures inside a legal-entity or bank answer but never its row in `BY_NETTING_SET`, the drill or a trade contribution |
+| What is not seen | is answered as what the date does not hold: the same status and words for a counterparty, netting set or trade outside the levels as for an id that does not exist. Names, limits, group members, notes and the lines of the load's intake are shown only for what the viewer sees; the counts stay, and each list ends with "further lines are not shown" |
+| Captures | are filtered for who reads them now, not for who made them: one whose figures cover more than the reader sees is not found |
 | Audit | `ccr-view` for every scope answer (user, scope, date, counts, hidden), `ccr-export`, `ccr-capture`, `ccr-whatif`, `ccr-official`, `ccr-reload` |
 
 In addition: captures never store trade paths;
@@ -539,7 +541,15 @@ counts.
 **Implementation:** `drishti.ccr.exposure.access.<role>[<counterparty, group or legal entity>]` is `trades`, `aggregate` or `none`; a
 netting set takes the widest level of its counterparty, the counterparty's group and its legal entity; a role with no entry sees all at
 `trades` when it may open `exposure-path`. A scope naming trades (`TRD:`, `DESK:`, `BOOK:`, `WHERE:`) needs `trades` on every set it
-touches (`403`). On the engine path (`exposure.route: engine` or `path=engine`) the levels are the person's row rules on the `exposure-path` kind: the engine counts only the rows the viewer may see, so a role's figures are those of its own sets, and a set at `aggregate` shows no netting-set row and no trade. The module hands the levels to the kernel as that row rule (`NETTING_SET in (the sets the levels show)`) with every engine ask, so nothing is written on the role: if the role has its own `rows:` for `exposure-path`, both must pass. The headline, tree, contributions, captures and what-if of a level-limited viewer are the figures of the visible rows only, as the in-tree route answers them. The `counterparty` kind's `NAME` mask shows the id in labels. The restricted (wall-crossed) list is not built. Audited:
+touches (`403`). On the engine path (`exposure.route: engine` or `path=engine`) the levels are the person's row rules on the `exposure-path` kind: the engine counts only the rows the viewer may see, so a role's figures are those of its own sets. A role with a level `aggregate` is always answered by the server's own route, `path=engine` included, and the answer's `path` says so: the engine knows the rows a viewer may see and no level between. For such a role the server opens the date's exposure paths in its own memory (`drishti.ccr.exposure.memory-budget-gb`), as with `exposure.route: in-tree`. A pre-deal check for a role that sees only some of a counterparty's netting sets is also made by the server's own route, which then refers to credit. The module hands the levels to the kernel as that row rule (`NETTING_SET in (the sets the levels show)`) with every engine ask, so nothing is written on the role: if the role has its own `rows:` for `exposure-path`, both must pass. The headline, tree, contributions, captures and what-if of a level-limited viewer are the figures of the visible rows only, as the in-tree route answers them. The `counterparty` kind's `NAME` mask shows the id in labels. The restricted (wall-crossed) list is not built.
+
+**Lake kinds follow the kind's own rules, not these levels.** The levels apply to the exposure answers (`/api/v1/risk/exposure`, the explorer, Explain, the Homes). The records of the lake kinds
+are read under the role's kinds. A role with levels should not open `exposure-result`: leave it out of `drishti.security.roles.<role>.kinds`
+(name the kinds the role opens instead of `*`), and it is refused with `403` while exposure still answers. The kinds the figures are
+computed from must stay in the list, or exposure is refused too: `exposure-path`, `simulation-run`, `netting-set`, `csa`, `collateral-balance`,
+`trade-valuation`, `credit-limit`, `counterparty`, `counterparty-group`. So a role that uses exposure can open any of those records
+one by one, the other counterparties' too: the levels do not hide them. An `exposure-result` keeps the counts of the load's intake
+and none of its lines. Audited:
 `ccr-view`, `ccr-export`, `ccr-capture`, `ccr-whatif`, `ccr-official`, `ccr-reload`.
 
 | Action | Console (a person) | Token |
@@ -1016,8 +1026,9 @@ said in amber, and the approve reason says which: *near the limit (80.0% or more
 | `decline` | exact data, and the limit or a tenor bucket over its limit after the trade |
 | `approve` | exact data, the limit and every bucket within their limits after the trade |
 
-A proxy never approves and never declines: it refers. A counterparty you see none of is refused (`403`), as a template you do not see
-trade by trade (`403`); a template not on the date's run is `404 DRS-1001`; a netting set not the counterparty's `400 DRS-5440`.
+A proxy never approves and never declines: it refers. A counterparty you see none of is answered as one the date does not hold
+(`refer`: no exposure to add the trade to). A template you see only in aggregate is `403`; one you do not see, or not on the date's run, is
+`404 DRS-1001`; a netting set not the counterparty's `400 DRS-5440`.
 
 **The answer**: `checkId` (`PDC-…`), `command` (as Drishti writes it back), `decision`, `reason` and `reasons`, `method` (`id`: `paths`
 or `addon`, `exact`, `name`, `text`: how it was computed), `template` (the trade copied: id, product, asset class, notional, maturity,
