@@ -286,8 +286,8 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         }
 
         /**
-         * The kinds whose load changes a date's answers (the data-load signal reloads the date): the inputs. The FX history
-         * ({@code fxSpot}) is not one: a market_data load does not reload VaR; a date reads the history it finds when it loads.
+         * The kinds whose data-load signal reloads a date. The FX history ({@code fxSpot}) is not one: a market_data load alone does not capture
+         * the date again; an open date sees the new history by its version check ({@code VarLoader.inputKinds} lists every kind a date reads).
          */
         public List<String> inputs() {
             return List.of(vector, scenarioSet, scenarioPv, fxScenario, limit);

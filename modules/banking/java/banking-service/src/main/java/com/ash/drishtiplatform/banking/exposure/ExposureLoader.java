@@ -21,6 +21,7 @@ import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.quant.exposure.CsaTerms;
+import com.ash.drishtiplatform.banking.hot.OneVersion;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
@@ -154,24 +155,53 @@ final class ExposureLoader {
         return router.dataVersion(props.kinds().paths(), AsOf.of(date)).orElse("");
     }
 
+    /**
+     * The versions of every kind a date's book and reference are read from ({@link ExposureProperties.Kinds#all}): what its hot file is named by,
+     * what is compared after the build ({@link OneVersion}), what the answers name and what the version watch compares.
+     */
+    Map<String, String> versions(LocalDate date) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (String kind : props.kinds().all()) {
+            out.put(kind, router.dataVersion(kind, AsOf.of(date)).orElse(""));
+        }
+        return out;
+    }
+
+    /** The versions of a date as the version watch compares them. */
+    String stamp(LocalDate date) {
+        return stamp(versions(date));
+    }
+
+    /** The same of the versions an open date was built from; empty when its paths' source names none. */
+    String stamp(Map<String, String> versions) {
+        if (versions.getOrDefault(props.kinds().paths(), "").isBlank()) {
+            return "";
+        }
+        java.util.TreeMap<String, String> out = new java.util.TreeMap<>(versions);
+        out.keySet().retainAll(props.kinds().all());
+        return out.toString();
+    }
+
+    private Map<String, String> stamps(LocalDate date) {
+        return OneVersion.stamps(router, props.kinds().all(), date);
+    }
+
     /** What a date's book is built from: its asOf, the data versions of its inputs, the run, the reference and the digest of all of them. */
-    private record Prep(AsOf asOf, Map<String, String> versions, DataNode run, Reference ref, String runId, String digest) {
+    private record Prep(AsOf asOf, Map<String, String> versions, DataNode run, Reference ref, String runId, String digest, Map<String, String> stamps) {
     }
 
     private Prep prepare(LocalDate date) {
         ExposureProperties.Kinds k = props.kinds();
         AsOf asOf = AsOf.of(date);
-        Map<String, String> versions = new LinkedHashMap<>();
-        for (String kind : k.inputs()) {
-            versions.put(kind, router.dataVersion(kind, asOf).orElse(""));
-        }
+        Map<String, String> stamps = stamps(date);                       // before anything is read
+        Map<String, String> versions = versions(date);
         DataNode run = run(date, documents(k.run(), asOf));
         Reference ref = reference(date, asOf, run);
         String runId = text(run, "RUN_ID");
         List<String> levels = levels();
         String digest = ExposureTier.digest(date, versions, runId, props.collateralModel(), props.imModel()
                 + (levels.isEmpty() ? "" : "|levels=" + levels));
-        return new Prep(asOf, versions, run, ref, runId, digest);
+        return new Prep(asOf, versions, run, ref, runId, digest, stamps);
     }
 
     /** The plan of a date's book for the builds the hot memory starts itself (the warm-up of a date, a refresh of a changed one); none for a date no connector holds. */
@@ -180,21 +210,47 @@ final class ExposureLoader {
             return null;
         }
         Prep p = prepare(date);
-        return new ExposureTier.Hot.Plan(p.digest(), () -> build(date, p.asOf(), p.run(), p.ref(), p.digest()));
+        return new ExposureTier.Hot.Plan(p.digest(), () -> buildOne(date, p));
+    }
+
+    /** {@link #build}, kept only when no table the date reads moved since the plan was made: a book of two loads never leaves here. */
+    private ExposureBook buildOne(LocalDate date, Prep p) {
+        ExposureBook book;
+        try {
+            book = build(date, p.asOf(), p.run(), p.ref(), p.digest());
+        } catch (RuntimeException e) {
+            OneVersion.check(p.stamps(), stamps(date));                    // it may have failed on two loads side by side
+            throw e;
+        }
+        try {
+            OneVersion.check(p.stamps(), stamps(date));
+        } catch (OneVersion.Moved e) {
+            if (book.hot() != null) {
+                book.close();                                          // its file is in the build's scratch folder, which the tier removes
+            }
+            throw e;
+        }
+        return book;
     }
 
     ExposureDate load(LocalDate date) {
+        return OneVersion.read("the exposure inputs of " + date, () -> stamps(date), () -> loadOnce(date), xd -> tier.retire(xd.book(), false));
+    }
+
+    private ExposureDate loadOnce(LocalDate date) {
         long t0 = System.nanoTime();
         ExposureProperties.Kinds k = props.kinds();
         Prep p = prepare(date);
-        AsOf asOf = p.asOf();
         Map<String, String> versions = p.versions();
-        DataNode run = p.run();
         Reference ref = p.ref();
         String runId = p.runId();
         String digest = p.digest();
-        ExposureBook book = props.mapped() ? tier.book(date, digest, () -> build(date, asOf, run, ref, digest)).book()   // the hot memory finds the file or runs the build once
-                : build(date, asOf, run, ref, digest);
+        ExposureBook book = props.mapped() ? tier.book(date, digest, () -> buildOne(date, p)).book()   // the hot memory finds the file or runs the build once
+                : buildOne(date, p);
+        if (book.hot() != null && !digest.equals(book.hot().header().digest())) {
+            tier.retire(book, false);                                    // the book of another load, opened for a request that came with it
+            throw new OneVersion.Moved("the exposure book of " + date);
+        }
         versions.put("runId", runId);
         long ms = (System.nanoTime() - t0) / 1_000_000;
         return new ExposureDate(date, book, ref.known, ref.names, ref.groups, ref.limits, versions.get(k.paths()), java.time.Instant.now(), ms, book.intake(),
@@ -207,12 +263,13 @@ final class ExposureLoader {
      * as an {@link ExposureDate} without a book. Nothing of the exposure paths is read.
      */
     ExposureReference reference(LocalDate date) {
-        AsOf asOf = AsOf.of(date);
-        StringBuilder key = new StringBuilder(date.toString());
-        for (String kind : props.kinds().all()) {                       // every kind the reference reads (and the paths': the date's version)
-            key.append('|').append(router.dataVersion(kind, asOf).orElse(""));
+        Map<String, String> versions = versions(date);                  // every kind the reference reads (and the paths': the date's version)
+        String key = date + "|" + versions;
+        ExposureReference r = references.get(key, k -> OneVersion.read("the exposure reference of " + date, () -> stamps(date), () -> readReference(date), x -> { }));
+        if (!r.date().versions().equals(versions)) {
+            references.invalidate(key);                                  // read at newer versions than it would be kept under
         }
-        return references.get(key.toString(), k -> readReference(date));
+        return r;
     }
 
     /**
@@ -301,10 +358,7 @@ final class ExposureLoader {
         AsOf asOf = AsOf.of(date);
         DataNode run = run(date, documents(props.kinds().run(), asOf));
         Reference ref = reference(date, asOf, run);
-        Map<String, String> versions = new LinkedHashMap<>();         // every input kind's data version, as the in-tree load records them
-        for (String kind : props.kinds().inputs()) {
-            versions.put(kind, router.dataVersion(kind, asOf).orElse(""));
-        }
+        Map<String, String> versions = versions(date);                // every kind's data version, as the in-tree load records them
         ExposureDate d = new ExposureDate(date, null, ref.known, ref.names, ref.groups, ref.limits, version(date), java.time.Instant.now(), 0, Map.of(),
                 versions, List.of());
         return new ExposureReference(d, text(run, "RUN_ID"), grid(date, run), Map.copyOf(ref.terms), Map.copyOf(ref.flags), runRecord(run),

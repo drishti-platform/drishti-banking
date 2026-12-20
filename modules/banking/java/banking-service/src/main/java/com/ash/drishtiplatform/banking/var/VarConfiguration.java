@@ -437,4 +437,20 @@ public class VarConfiguration {
             log.info("VaR: the date before the newest was not opened at start (it opens on the first ask): {}", ex.getMessage());
         }
     }
+
+    /** {@code /api/v1/health}'s {@code varOfficialNotMade}: per date, why its official record was not made in the background (Admin, Health). */
+    @Bean
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures varOfficialNotMadeHealth(VarOfficial official) {
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
+            @Override
+            public String key() {
+                return "varOfficialNotMade";
+            }
+
+            @Override
+            public Object value() {
+                return official.notMade();
+            }
+        };
+    }
 }

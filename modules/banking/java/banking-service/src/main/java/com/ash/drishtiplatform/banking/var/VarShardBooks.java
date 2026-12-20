@@ -231,11 +231,12 @@ final class VarShardBooks {
     /** A reporting currency's shard book from the USD one (VAR_GUIDE.md section 15.10, per shard): each trade converted as one server does. */
     private VarBook convert(VarBook usd, String ccy, VarShardScope scope) {
         LocalDate date = scope.map().date();
-        ScenarioFx fx = loader.fx(date, usd.scenarioDates());
+        VarLoader.FxAt at = loader.fxAt(date, usd.scenarioDates());
+        ScenarioFx fx = at.fx();
         ScenarioFx.Rates rep = fx.rates(ccy).orElseThrow(() -> new DrishtiException(ErrorCode.VAR_NO_FX, "no " + ccy + " FX for the scenarios of "
                 + date + "; the currencies with FX on the date: " + String.join(", ", fx.currencies())));
         VarTier tier = loader.tier();
-        String digest = VarTier.digest(date, usd.hot().digest() + "|ccy=" + ccy + "|fx=" + loader.fxVersions(date), "", "", "");
+        String digest = VarTier.digest(date, usd.hot().digest() + "|ccy=" + ccy + "|fx=" + at.versions(), "", "", "");
         return tier.book(date, VarTier.variant(ccy, scope.index()), digest, () -> {
             int withoutPv = 0;
             for (int o = 0; o < usd.tradeCount(); o++) {

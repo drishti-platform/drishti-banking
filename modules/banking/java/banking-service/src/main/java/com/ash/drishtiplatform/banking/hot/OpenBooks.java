@@ -18,6 +18,7 @@ package com.ash.drishtiplatform.banking.hot;
 import com.ash.drishtiplatform.api.hot.HotLease;
 import com.ash.drishtiplatform.api.hot.HotScope;
 import com.ash.drishtiplatform.api.hot.HotView;
+import com.ash.drishtiplatform.api.kernel.hot.HotMemory;
 import java.time.LocalDate;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -73,6 +74,18 @@ public final class OpenBooks<B> implements AutoCloseable {
     public OpenBooks(String engine, Consumer<Held> delete) {
         this.engine = engine;
         this.delete = delete;
+    }
+
+    /**
+     * Has the hot memory open or build a date's book for the inputs {@code digest} names. A build already in flight is joined; it may have begun before
+     * those inputs were loaded, and then the next one is asked for. After three the entry is what it is: the caller compares the book's versions.
+     */
+    public static void ready(HotMemory hot, String target, LocalDate date, String variant, String digest) {
+        for (int n = 0; n < 3; n++) {
+            if (hot.warm(target, date, variant).join().inputsDigest().equals(digest)) {
+                return;
+            }
+        }
     }
 
     /** A lease the hot memory handed over for {@code book}; {@code view} is its entry's view (the key the status counts readers by). */

@@ -150,7 +150,7 @@ public final class VarService implements AutoCloseable {
         this.calc = props.calc();
         this.currencies = new VarCurrencies(loader, props, sums);
         this.loads = executors.forkJoin("var-load", props.loadThreads());
-        this.watch = new com.ash.drishtiplatform.framework.server.compute.VersionWatch("VaR", props.versionCheck(), loader::version);
+        this.watch = new com.ash.drishtiplatform.framework.server.compute.VersionWatch("VaR", props.versionCheck(), this::stampNow);
         this.room = new com.ash.drishtiplatform.framework.server.caches.Refusals(java.util.Set.of(ErrorCode.VAR_CAPACITY, ErrorCode.DISK_GUARD),
                 props::refusalTtlSeconds, System::currentTimeMillis);
         this.pins = new com.ash.drishtiplatform.framework.server.caches.PinKeeper("VaR", props.pinned(), props.fiscalYearEnd(), () -> calendar,
@@ -262,6 +262,13 @@ public final class VarService implements AutoCloseable {
 
     VarLoader loader() {
         return loader;
+    }
+
+    /** The lake's versions of an open date now, of every table that date read. */
+    private String stampNow(LocalDate d) {
+        CompletableFuture<VarDate> f = dates.get(d);
+        boolean open = f != null && f.isDone() && !f.isCompletedExceptionally();
+        return loader.stampNow(d, open ? f.join().versions() : Map.of());
     }
 
     /** Sets VaR sharding up (it replaces the whole-date load while switched on): its dates dropped and listed through this service. */
@@ -561,7 +568,7 @@ public final class VarService implements AutoCloseable {
             buildAhead(vd);
             // O9: the lake moved on without a signal: reload in the background, answer from this one meanwhile (with a warning). A date with
             // an intraday layer is left to its signal (the PV stream announces each window, and its batches move the lake's version)
-            String w = watch.check(d, vd.version(), vd.intraday() != null && !vd.intraday().isEmpty(), () -> {
+            String w = watch.check(d, loader.stamp(vd.versions()), vd.intraday() != null && !vd.intraday().isEmpty(), () -> {
                 try {
                     swap(d, () -> sharded() ? shards.assemble(d) : loader.load(d));
                 } catch (DrishtiException e) {
@@ -1302,6 +1309,7 @@ public final class VarService implements AutoCloseable {
         }
         aheadQueued.removeIf(k -> k.startsWith(d + "|"));
         retire(dates.remove(d), false);
+        retire(stressDates.remove(d), false);
         retireCurrencies(d);
         refused.remove(d);
         room.roomFreed();

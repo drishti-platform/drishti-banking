@@ -258,12 +258,13 @@ final class VarShards implements AutoCloseable {
     private VarDate build(LocalDate date) {
         // one reader scope while the shards are read and put together (joins the caller's); the date's answers count them later (enter)
         try (com.ash.drishtiplatform.api.hot.HotScope scope = com.ash.drishtiplatform.api.hot.HotScope.open("var-shards assemble " + date)) {
-            return buildIn(date);
+            return loader.oneVersion(date, "the VaR inputs", () -> buildIn(date), vd -> { });   // its shards' books stay with their holders
         }
     }
 
     private VarDate buildIn(LocalDate date) {
         long t0 = System.nanoTime();
+        Map<String, String> read = loader.versions(date);
         ShardMap map = map(date);
         List<VarBook> local = java.util.Collections.synchronizedList(new ArrayList<>());
         List<ShardAssembly.Part> parts = parts(map, VarDate.USD, null, local);
@@ -279,11 +280,11 @@ final class VarShards implements AutoCloseable {
             fx.putAll(m.fx());
         }
         VarIntake.Summary sum = VarShardIntake.merge(date, book.scenarioSet(), intakes);
-        Map<String, String> versions = new LinkedHashMap<>(loader.versions(date));
+        Map<String, String> versions = new LinkedHashMap<>(read);
         versions.put("scenarioSet", book.scenarioSet());
         long ms = (System.nanoTime() - t0) / 1_000_000;
-        VarDate vd = new VarDate(date, book, loader.portfolioLimits(date), loader.version(date), Instant.now(), ms, 0, sum, versions, List.of(),
-                VarDate.USD, fx);
+        VarDate vd = loader.withTrades(new VarDate(date, book, loader.portfolioLimits(date), loader.version(date), Instant.now(), ms, 0, sum, versions, List.of(),
+                VarDate.USD, fx));
         try {                                                          // the day's updates read and applied here, as one server does
             return loader.withIntraday(vd, loader.readIntraday(date, book, Set.of(), sum), book.scenarioDates());
         } catch (RuntimeException e) {

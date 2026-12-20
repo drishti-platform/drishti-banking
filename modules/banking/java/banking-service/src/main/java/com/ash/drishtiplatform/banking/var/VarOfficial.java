@@ -17,6 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.quant.var.Backtest;
+import com.ash.drishtiplatform.banking.official.EngineVersions;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.quant.var.VarCalc;
 import com.ash.drishtiplatform.framework.identity.content.ContentDocs;
@@ -144,7 +145,7 @@ final class VarOfficial implements AutoCloseable {
                     LocalDate d = date.get();
                     if (d != null) {
                         if (svc.props().official().currencies().stream().anyMatch(c -> svc.official().index(d, c).isEmpty())) {
-                            LOG.info("official VaR capture of {}: {}", d, capture(d));
+                            LOG.info("official VaR capture of {}: {}", d, settle(d));
                         }
                         return;
                     }
@@ -209,11 +210,32 @@ final class VarOfficial implements AutoCloseable {
         svc.audit(VarOfficialStore.OWNER, "var-reload", date.toString(), kind + " of the date was deleted from the lake");
     }
 
+    /** Per date, why its record was not made in the background: shown in Admin, Health until a capture of the date is made. */
+    private final Map<LocalDate, String> notMade = new java.util.concurrent.ConcurrentSkipListMap<>();
+
+    Map<String, String> notMade() {
+        Map<String, String> out = new LinkedHashMap<>();
+        notMade.forEach((d, why) -> out.put(d.toString(), why));
+        return out;
+    }
+
+    /** A capture in the background: tried again while a load runs; one given up is in Admin, Health, the audit log and the server log. */
+    private Map<String, Object> settle(LocalDate date) {
+        Map<String, Object> out = EngineVersions.settled(() -> capture(date));
+        if (Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            String why = out.get("reason") + "; capture it again once the load has ended";
+            notMade.put(date, why);
+            svc.audit(VarOfficialStore.OWNER, "var-official-not-made", date.toString(), why);
+            LOG.warn("the official VaR capture of {} was not made: {}", date, why);
+        }
+        return out;
+    }
+
     private void runCapture(LocalDate date, VarProperties p) {
         if (p.official().enabled()) {
             runner.execute(() -> {                                     // after the reload: the date is read again from the lake
                 try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-official " + date)) {
-                    capture(date);
+                    settle(date);
                 } catch (RuntimeException e) {
                     LOG.warn("the official VaR capture of {} failed: {}", date, e.getMessage());
                 }
@@ -225,7 +247,7 @@ final class VarOfficial implements AutoCloseable {
     Map<String, Object> capture(LocalDate date) {
         lock.lock();
         try {
-            return svc.morningOnly(() -> captureNow(date));            // the morning run alone: never the intraday layer
+            return made(date, svc.morningOnly(() -> captureNow(date)));   // the morning run alone: never the intraday layer
         } finally {
             lock.unlock();
             try {
@@ -234,6 +256,13 @@ final class VarOfficial implements AutoCloseable {
                 LOG.info("VaR: the pinned dates were not checked: {}", e.getMessage());
             }
         }
+    }
+
+    private Map<String, Object> made(LocalDate date, Map<String, Object> out) {
+        if (!Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            notMade.remove(date);
+        }
+        return out;
     }
 
     private Map<String, Object> captureNow(LocalDate date) {
@@ -256,6 +285,19 @@ final class VarOfficial implements AutoCloseable {
 
     /** One currency's official capture of the date (USD: the record of section 19, published; another: kept beside it). */
     private Map<String, Object> captureIn(LocalDate date, String ccy) {
+        Map<String, Object> out = captureOnce(date, ccy);
+        if (Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            svc.reload(date);                                          // the book behind the trade list is read again from the lake as it is now
+            out = captureOnce(date, ccy);
+        }
+        return out;
+    }
+
+    /**
+     * One try: every figure is computed first, then the versions the engine's answers were computed from are compared with the versions of the
+     * book the trade list comes from, and only a record of one state of the lake is written; else nothing is ({@link EngineVersions#refuse}).
+     */
+    private Map<String, Object> captureOnce(LocalDate date, String ccy) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("businessDate", date.toString());
         out.put("currency", ccy);
@@ -281,7 +323,7 @@ final class VarOfficial implements AutoCloseable {
         VarOfficialStore store = svc.official();
         Map<String, Object> inputs = d.inputs();
         Map<String, Object> prev = store.index(date, ccy).orElse(null);
-        if (prev != null && (inputs.equals(prev.get("inputs")) || svc.hasIntraday(date) && sameRun(inputs, prev.get("inputs")))) {
+        if (prev != null && (same(inputs, prev.get("inputs"), List.of()) || svc.hasIntraday(date) && sameRun(inputs, prev.get("inputs")))) {
             out.put("status", "unchanged");
             out.put("resultVersion", prev.get("resultVersion"));
             return out;
@@ -292,23 +334,44 @@ final class VarOfficial implements AutoCloseable {
         com.ash.drishtiplatform.quant.var.VarLens stressLens = null;
         String stressSet = null;
         String stressNote = null;
+        VarDate stressed = null;
         if (VarDate.USD.equals(ccy) && svc.props().stress().enabled()) {
             try {
-                stressSet = svc.stressed(date).book().scenarioSet();
+                stressed = svc.stressed(date);
+                stressSet = stressed.book().scenarioSet();
                 stressLens = svc.props().defaultLens().withStressed(true);
             } catch (DrishtiException e) {
                 stressNote = e.getMessage();
             }
         }
         String membership = VarOfficialStore.membershipKey(date, version, ccy);
-        store.putMembership(date, version, membership(d, version), ccy);
         Map<String, Object> nodes = new LinkedHashMap<>();
         List<Map<String, Object>> rows = new ArrayList<>();
-        for (VarBook.Node n : ordered(b)) {
-            Map<String, Object> f = node(d, n, version, membership, computedAt, inputs, stressLens);
-            nodes.put(n.id(), f);
-            rows.add(row(d, n, f, version, computedAt, inputs));
+        EngineVersions engineRead = new EngineVersions();
+        com.ash.drishtiplatform.quant.var.VarLens lens = stressLens;
+        Map<VarBook.Node, Captured> made = engineRead.collect(() -> {
+            Map<VarBook.Node, Captured> m = new LinkedHashMap<>();
+            for (VarBook.Node n : ordered(b)) {
+                m.put(n, node(d, n, version, membership, computedAt, inputs, lens));
+            }
+            return m;
+        });
+        List<String> differ = new ArrayList<>(engineRead.differ(d.versions()));
+        differ.remove(VarMatured.TRADE_KIND);                          // its flags are the host's own, read at the version the record names
+        if (stressed != null && !svc.loader().bookStamp(stressed.versions()).equals(svc.loader().bookStamp(d.versions()))) {
+            differ.add("the stress set's book");
         }
+        if (!differ.isEmpty()) {
+            return EngineVersions.refuse(out, differ);
+        }
+        store.putMembership(date, version, membership(d, version), ccy);
+        made.forEach((n, c) -> {
+            if (!store.putCapture(String.valueOf(c.capture().get("id")), c.capture())) {
+                throw new IllegalStateException("an official capture " + c.capture().get("id") + " exists already");
+            }
+            nodes.put(n.id(), c.figures());
+            rows.add(row(d, n, c.figures(), version, computedAt, inputs));
+        });
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("businessDate", date.toString());
         index.put("currency", ccy);
@@ -361,15 +424,26 @@ final class VarOfficial implements AutoCloseable {
      * ids, the scenario set, the hierarchy and the rules the same). An intraday batch never restates an official record.
      */
     private boolean sameRun(Map<String, Object> now, Object before) {
+        return same(now, before, List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv()));
+    }
+
+    /**
+     * The same inputs but for {@code without} and the kinds that change no figure (the nodes' names, the trades' maturity flags); a record that
+     * does not name the FX history is not compared by it.
+     */
+    private boolean same(Map<String, Object> now, Object before, List<String> without) {
         if (!(before instanceof Map<?, ?> b)) {
             return false;
         }
         Map<Object, Object> x = new LinkedHashMap<>(now);
         Map<Object, Object> y = new LinkedHashMap<>(b);
-        for (String k : List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv())) {
-            x.remove(k);
-            y.remove(k);
+        java.util.Set<String> left = new java.util.HashSet<>(svc.loader().wordKinds());
+        left.addAll(without);
+        if (!y.containsKey(svc.props().kinds().fxSpot())) {
+            left.add(svc.props().kinds().fxSpot());
         }
+        x.keySet().removeAll(left);
+        y.keySet().removeAll(left);
         return x.equals(y);
     }
 
@@ -475,8 +549,10 @@ final class VarOfficial implements AutoCloseable {
         }
     }
 
-    /** One node's official capture written, and its figures for the date's record. */
-    private Map<String, Object> node(VarDate d, VarBook.Node n, long version, String membership, String computedAt, Map<String, Object> inputs,
+    /** A node's official capture, not yet written, and its figures for the date's record. */
+    private record Captured(Map<String, Object> capture, Map<String, Object> figures) {}
+
+    private Captured node(VarDate d, VarBook.Node n, long version, String membership, String computedAt, Map<String, Object> inputs,
             com.ash.drishtiplatform.quant.var.VarLens stressLens) {
         LocalDate date = d.date();
         String ccy = d.currency();
@@ -550,9 +626,6 @@ final class VarOfficial implements AutoCloseable {
         c.put("dataVersion", d.version());
         c.put("inputs", inputs);
         c.put("provenance", head.get("provenance"));
-        if (!svc.official().putCapture(id, c)) {
-            throw new IllegalStateException("an official capture " + id + " exists already");
-        }
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("captureId", id);
         f.put("currency", ccy);
@@ -587,7 +660,7 @@ final class VarOfficial implements AutoCloseable {
             f.put("ses", st.measures().es());
             f.put("stressSet", st.date().book().scenarioSet());
         }
-        return f;
+        return new Captured(c, f);
     }
 
     /** The published row of a node (VAR_GUIDE.md section 19). */

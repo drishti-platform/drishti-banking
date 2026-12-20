@@ -16,6 +16,7 @@
 package com.ash.drishtiplatform.banking.exposure;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
+import com.ash.drishtiplatform.banking.official.EngineVersions;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc;
 import com.ash.drishtiplatform.quant.exposure.ExposureGrid;
@@ -74,6 +75,27 @@ final class ExposureOfficial implements AutoCloseable {
         this.publisher = publisher;
     }
 
+    /** Per date, why its record was not made in the background: shown in Admin, Health until a capture of the date is made. */
+    private final Map<LocalDate, String> notMade = new java.util.concurrent.ConcurrentSkipListMap<>();
+
+    Map<String, String> notMade() {
+        Map<String, String> out = new LinkedHashMap<>();
+        notMade.forEach((d, why) -> out.put(d.toString(), why));
+        return out;
+    }
+
+    /** A capture in the background: tried again while a load runs; one given up is in Admin, Health, the audit log and the server log. */
+    private Map<String, Object> settle(LocalDate date) {
+        Map<String, Object> out = EngineVersions.settled(() -> capture(date));
+        if (Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            String why = out.get("reason") + "; capture it again once the load has ended";
+            notMade.put(date, why);
+            svc.audit(ExposureOfficialStore.OWNER, "ccr-official-not-made", date.toString(), why);
+            LOG.warn("the official exposure capture of {} was not made: {}", date, why);
+        }
+        return out;
+    }
+
     /** Captures a date in the background (the newest at start), trying again every few seconds while the connectors come up. */
     void later(java.util.function.Supplier<LocalDate> date) {
         runner.execute(() -> {
@@ -84,7 +106,7 @@ final class ExposureOfficial implements AutoCloseable {
                     LocalDate d = date.get();
                     if (d != null) {
                         if (svc.official().index(d).isEmpty()) {
-                            LOG.info("official exposure capture of {}: {}", d, capture(d));
+                            LOG.info("official exposure capture of {}: {}", d, settle(d));
                         }
                         return;
                     }
@@ -117,7 +139,7 @@ final class ExposureOfficial implements AutoCloseable {
         if (p.official().enabled()) {
             runner.execute(() -> {
                 try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("exposure-official " + date)) {
-                    capture(date);
+                    settle(date);
                 } catch (RuntimeException e) {
                     LOG.warn("the official exposure capture of {} failed: {}", date, e.getMessage());
                 }
@@ -138,7 +160,7 @@ final class ExposureOfficial implements AutoCloseable {
     Map<String, Object> capture(LocalDate date) {
         lock.lock();
         try {
-            return captureNow(date);
+            return made(date, captureNow(date));
         } finally {
             lock.unlock();
             try {
@@ -149,7 +171,24 @@ final class ExposureOfficial implements AutoCloseable {
         }
     }
 
+    private Map<String, Object> made(LocalDate date, Map<String, Object> out) {
+        if (!Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            notMade.remove(date);
+        }
+        return out;
+    }
+
     private Map<String, Object> captureNow(LocalDate date) {
+        Map<String, Object> out = captureOnce(date);
+        if (Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
+            svc.reload(date);                                          // the book behind the scopes is read again from the lake as it is now
+            out = captureOnce(date);
+        }
+        return out;
+    }
+
+    /** One try: the engine's figures are written only when they were computed from the versions the record names; else nothing is. */
+    private Map<String, Object> captureOnce(LocalDate date) {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("businessDate", date.toString());
         ExposureDate d;
@@ -174,20 +213,37 @@ final class ExposureOfficial implements AutoCloseable {
         ExposureOfficialStore store = svc.official();
         Map<String, Object> inputs = d.inputs();
         Map<String, Object> prev = store.index(date).orElse(null);
-        if (prev != null && inputs.equals(prev.get("inputs"))) {
+        if (prev != null && same(inputs, prev.get("inputs"))) {
             out.put("status", "unchanged");
             out.put("resultVersion", prev.get("resultVersion"));
             return out;
         }
         ExposureService.Ask ask = new ExposureService.Ask(svc.props().limitConfidence(), svc.props().collateralModel(), "", false);
         ExposureEnginePath ep = engine.get();
-        Figures figs = ep != null && ep.engine(null) ? ep.officialFigures(d, ask, scopesOf(d)) : null;   // R2: the engine's figures
+        EngineVersions engineRead = new EngineVersions();
+        Figures figs = ep != null && ep.engine(null) ? engineRead.collect(() -> ep.officialFigures(d, ask, scopesOf(d))) : null;   // R2: the engine's figures
         this.figures.set(figs);
         try {
-            return record(out, date, d, b, store, inputs, prev, ask, figs);
+            return engineRead.collect(() -> record(out, date, d, b, store, inputs, prev, ask, figs, engineRead));
         } finally {
             this.figures.remove();
         }
+    }
+
+    /** The same inputs but for the counterparties' names, which change no figure; a record that does not name the groups is not compared by them. */
+    private boolean same(Map<String, Object> now, Object before) {
+        if (!(before instanceof Map<?, ?> b)) {
+            return false;
+        }
+        Map<Object, Object> x = new LinkedHashMap<>(now);
+        Map<Object, Object> y = new LinkedHashMap<>(b);
+        ExposureProperties.Kinds k = svc.props().kinds();
+        x.remove(k.counterparty());
+        y.remove(k.counterparty());
+        if (!y.containsKey(k.group())) {
+            x.remove(k.group());
+        }
+        return x.equals(y);
     }
 
     /** The figures of a record computed elsewhere (the engine path, R2): each scope's, and every trade's EE contribution. */
@@ -229,7 +285,8 @@ final class ExposureOfficial implements AutoCloseable {
     }
 
     private Map<String, Object> record(Map<String, Object> out, LocalDate date, ExposureDate d, ExposureBook b, ExposureOfficialStore store,
-            Map<String, Object> inputs, Map<String, Object> prev, ExposureService.Ask ask, Figures figs) {
+            Map<String, Object> inputs, Map<String, Object> prev, ExposureService.Ask ask, Figures figs,
+            EngineVersions engineRead) {
         long version = prev == null ? 1 : ((Number) prev.get("resultVersion")).longValue() + 1;
         String computedAt = Instant.now().toString();
         Map<String, Object> scopes = new LinkedHashMap<>();
@@ -270,6 +327,10 @@ final class ExposureOfficial implements AutoCloseable {
             }
         }
         Map<String, Object> trades = figs != null ? figs.trades() : tradeContributions(d, ask);
+        List<String> differ = engineRead.differ(d.versions());
+        if (!differ.isEmpty()) {
+            return EngineVersions.refuse(out, differ);
+        }
         store.putTrades(date, version, trades);
         Map<String, Object> index = new LinkedHashMap<>();
         index.put("businessDate", date.toString());

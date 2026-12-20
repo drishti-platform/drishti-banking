@@ -76,7 +76,7 @@ record VarMatured(Map<String, Map<String, Integer>> records, String check, Strin
         return recordCount() > 0 || positions > 0 || NOT_CHECKED.equals(check) || unnamed > 0 || unresolved > 0;
     }
 
-    private VarMatured notChecked(String reason) {
+    VarMatured notChecked(String reason) {
         return new VarMatured(records, NOT_CHECKED, reason, 0, 0, unnamed, 0, Map.of(), false);
     }
 

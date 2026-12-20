@@ -1183,6 +1183,11 @@ The shared columns are `HIERARCHY` (`NSET`, `CPTY` or `GROUP` on the restricted 
 Node rows: EE, ENE and EPE are sums over the node's netting sets; PFE and EEPE of a node sum the paths of its netting sets (a batch step of
 the official capture, §26.2), so a node's PFE is the PFE of everything it faces, not a sum of PFEs. No paths are published.
 
+A record names one state of the data: the versions the engine computed the figures from are compared with the date's; when they differ the date is read again and
+the capture tried once more, and when they still differ no record is written (`skipped`, with the tables that differ). In the background it is tried 12 times, 5
+seconds apart; one given up is named in **Admin → Health** (*Official exposure record not made*; `exposureOfficialNotMade` of `/api/v1/health`) until a capture of
+the date succeeds, and in the audit log (`ccr-official-not-made`).
+
 **Implementation:** `ExposureOfficial` captures every netting set, counterparty and group (`exposure-official-cpty`, `HIERARCHY`
 `NSET`, `CPTY`, `GROUP`; `NODE_ID` the scope text; `COUNTERPARTY` and `LEGAL_ENTITY`; LEI and rating are not published) and every
 node of every configured hierarchy (MGMT, LEGAL, LL in the demo, built from the paths' promoted columns: a node's trades are those
@@ -1429,7 +1434,9 @@ the date's rows streamed once and those of the wanted trades kept (a cache of 25
 
 **Implementation:** one node: the date's rows are accumulated per netting set in float64 on the heap (bounded by
 `memory-budget-gb`; over it `503 DRS-5445`, never loaded in part), in any order (a set need not be contiguous); then each set's
-collateral, E and N, the hot file written and mapped. The data-load signal of `simulation-run`, `exposure-path`, `netting-set`, `csa` or
+collateral, E and N, the hot file written and mapped. The versions of every table the date reads are taken before and after the build: when one moved
+meanwhile, the result is thrown away and built once more; when they move again the request is refused (`503 DRS-1024`, *changed while …, ask again*), so
+figures of two loads are never mixed. A date opened from its file carries the versions the file was built from. The data-load signal of `simulation-run`, `exposure-path`, `netting-set`, `csa` or
 `collateral-balance` reloads the date and runs the official capture (§20).
 
 ### 26.4 Caching
