@@ -62,7 +62,7 @@ import org.springframework.test.util.ReflectionTestUtils;
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
-        "drishti.hot.warmup.at=", "drishti.hot.freshness.interval=1h",
+        "drishti.var.preload-previous-date=false", "drishti.hot.warmup.at=", "drishti.hot.freshness.interval=1h",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @Import(PinnedBusinessDate.class)
 class VarWarmStartTest {
@@ -116,8 +116,11 @@ class VarWarmStartTest {
             ReflectionTestUtils.setField(service.loader(), "router", router);
         }
         assertThat(books()).as("the same files").isEqualTo(before);
-        assertThat(mockingDetails(watched).getInvocations().stream().filter(i -> i.getMethod().getName().equals("vectors")
-                && "scenario-pv".equals(i.getArgument(0)))).as("no request read the vectors a book is built from").isEmpty();
+        // a date opened from its file reads the day's intraday updates, once (five arguments, handed on with no key range); a build reads by range itself
+        List<Integer> reads = mockingDetails(watched).getInvocations().stream().filter(i -> i.getMethod().getName().equals("vectors")
+                && "scenario-pv".equals(i.getArgument(0))).map(i -> i.getArguments().length).toList();
+        assertThat(reads.stream().filter(n -> n == 5)).as("one look for intraday updates a date").hasSize(DAYS.size());
+        assertThat(reads).as("no request read the vectors to build a book").hasSize(2 * DAYS.size());
     }
 
     /** The freshness check asks it of every date that is hot, every interval: while nothing moved it costs the tables' versions, no table is read. */
@@ -133,6 +136,6 @@ class VarWarmStartTest {
             ReflectionTestUtils.setField(service.loader(), "router", router);
         }
         assertThat(mockingDetails(watched).getInvocations().stream().map(i -> i.getMethod().getName()).distinct())
-                .as("what is asked of the sources").isSubsetOf("dataVersion", "heldDates", "holds", "rowEstimate", "columnar");
+                .as("what is asked of the sources").isSubsetOf("dataVersion", "heldDates", "holds", "rowEstimate", "columnar", "candidates", "picked", "samples");   // the last three pick the connector
     }
 }

@@ -127,6 +127,6 @@ class ExposureWarmStartTest {
             ReflectionTestUtils.setField(service.loader(), "router", router);
         }
         assertThat(mockingDetails(watched).getInvocations().stream().map(i -> i.getMethod().getName()).distinct())
-                .as("what is asked of the sources").isSubsetOf("dataVersion", "heldDates", "holds", "rowEstimate", "columnar");
+                .as("what is asked of the sources").isSubsetOf("dataVersion", "heldDates", "holds", "rowEstimate", "columnar", "candidates", "picked", "samples");   // the last three pick the connector
     }
 }
