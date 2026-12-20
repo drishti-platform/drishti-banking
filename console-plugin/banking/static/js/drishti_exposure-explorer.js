@@ -177,6 +177,7 @@
     }).catch(function (e) {
       if (seq !== S.seq) return;
       S.head = null;
+      $("[data-xx-left-out]").hidden = true;
       if (e.status === 404 && /no exposure paths/.test(e.message)) {
         noPaths(scope, e.message);
       } else {
@@ -250,6 +251,9 @@
     renderCrumb(d);
     renderChart(d);
     bindExplain(d);
+    var req = { kind: "exposure", measure: "peak-pfe", scope: d.canonical, q: S.q, collateral: S.collateral };
+    if (S.asOf) req.date = S.asOf;
+    window.Drishti.leftOut.draw($("[data-xx-left-out]"), window.Drishti.leftOut.load(run.failedTrades, (run.intake || {}).rejected), req);
     var csv = $("[data-xx-csv]");
     csv.href = drishti_url("/m/banking/api/exposure/scope/profile?" + query({ scope: d.canonical, format: "csv" }));
     var jl = $("[data-xx-jsonl]");

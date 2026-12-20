@@ -496,6 +496,10 @@ class ExposureApiTest {
         assertThat(rows.get("Run")).isEqualTo(p.get("runId").asText() + " · " + p.get("model").asText() + " "
                 + (p.hasNonNull("modelVersion") ? p.get("modelVersion").asText() : "") + " · seed " + p.get("seed").asText());
         assertThat(rows.get("Calibration")).isEqualTo(p.get("calibration").asText() + " · " + p.get("valueBasis").asText() + " · " + p.get("precision").asText());
+        assertThat(rows.get("Failed in pricing")).isEqualTo(!p.hasNonNull("failedTrades") ? "not read" : p.get("failedTrades").asInt() == 0 ? "none"
+                : p.get("failedTrades").asInt() + " trades of the date, left out");
+        assertThat(rows.get("Rows left out").equals("not read")).isEqualTo(!p.path("intake").hasNonNull("rejected"));
+        assertThat(x.get("checks").toString().contains("not read")).isEqualTo(!p.hasNonNull("failedTrades"));
         assertThat(rows.get("Method")).isEqualTo(p.get("method").asText());
         assertThat(rows.get("Contributions")).isEqualTo(p.get("contributions").asText());
         assertThat(rows.get("Engine")).isEqualTo(p.get("engine").asText());

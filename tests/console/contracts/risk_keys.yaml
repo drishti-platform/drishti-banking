@@ -54,6 +54,8 @@ answers:
     - provenance.computeMs
     - provenance.trades
     - provenance.notices
+    - provenance.failed
+    - provenance.rejected
     - provenance.unknown
     - provenance.positions
     - provenance.hidden
@@ -183,6 +185,8 @@ answers:
     - drishti_exposure-explorer.js
     - modules/banking/cli/expcli.py
     keys:
+    - provenance.failedTrades
+    - provenance.intake
     - canonical
     - label
     - kind

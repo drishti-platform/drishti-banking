@@ -404,6 +404,8 @@ class VarExplainApiTest {
         rows.add(new String[] {"Scenario FX", fx.hasNonNull("scenarioFx") ? fx.get("scenarioFx").asText() : "none needed"});
         rows.add(new String[] {"Cross rates", "via USD"});
         rows.add(new String[] {"Positions", String.format(java.util.Locale.US, "%,d", p.get("positions").asLong())});
+        rows.add(new String[] {"Failed in pricing", !p.hasNonNull("failed") ? "not read" : p.get("failed").asInt() == 0 ? "none"
+                : String.format(java.util.Locale.US, "%,d", p.get("failed").asLong()) + " trades of the date, left out"});
         rows.add(new String[] {"Outside your view", p.get("hidden").asInt() > 0 ? String.format(java.util.Locale.US, "%,d", p.get("hidden").asLong())
                 + " trades not included" : "none"});
         rows.add(new String[] {"Scenario set", p.get("scenarioSet").asText()});
@@ -446,6 +448,8 @@ class VarExplainApiTest {
                 }
             }
             assertThat(got).containsKeys("Resolved", "Trades", "Unknown ids", "Warnings", "Rows left out", "Vectors", "Positions by", "Computed");
+            assertThat(got.get("Rows left out").equals("not read")).as("a count that was not read is said so").isEqualTo(!head.at("/provenance").hasNonNull("rejected"));
+            assertThat(x.get("checks").toString().contains("not read")).isEqualTo(!head.at("/provenance").hasNonNull("failed"));
             assertThat(x.at("/inputs/lineage")).isNotEmpty();
             // the formula: k, the rank and the VaR scenario's P&L with the figure
             String formula = x.at("/formula/lines").toString();

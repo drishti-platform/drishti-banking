@@ -50,6 +50,7 @@
     {% if KNOWLEDGE.exposure %}<a class="xx-help xx-what" href="{{ BASE }}/help/{{ KNOWLEDGE.exposure }}" title="What does this mean? Counterparty credit risk explained: EE, PFE, EPE, netting and collateral" data-what-link><i class="bi bi-lightbulb" aria-hidden="true"></i> What does this mean?</a>{% endif %}
   </div>
   <p class="xx-notice" data-xx-notice role="status" hidden></p>
+  <p class="xx-notice" data-xx-left-out role="status" hidden></p>{# what the date's run left out of the figures #}
   <nav class="xx-crumb" aria-label="Scope path" data-xx-crumb></nav>
   <div class="xx-layout">
     <aside class="xx-panel xx-tree-panel" aria-label="Scopes"{{ part(PP, 'tree') }}>

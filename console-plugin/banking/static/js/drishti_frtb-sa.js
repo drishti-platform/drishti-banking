@@ -75,6 +75,10 @@
     $("[data-fr-meta]").textContent = parts.join(" · ");
     var notes = [a.notRegulatory, a.estimateNote, a.drcNote, a.rraoNote].filter(Boolean);
     notice(notes.join(" · "), !a.regulatory);
+    var out = a.leftOut || {}, fx = "no exchange rate";
+    window.Drishti.leftOut.draw($("[data-fr-left-out]"), [[out.sensitivitiesNoFx, "sensitivity", "sensitivities", fx],
+      [out.defaultRiskNoFx, "default risk row", "default risk rows", fx], [out.residualRiskNoFx, "residual risk row", "residual risk rows", fx],
+      [out.positionsNoNotional, "position", "positions", "no notional"]]);
   }
 
   // -------------------------------------------------------------------------------------------------------- the capital screen
@@ -238,6 +242,7 @@
   function play() {
     var url = recipe ? drishti_url("/m/banking/api/frtb/playground/recipes/") + encodeURIComponent(recipe) : drishti_url("/m/banking/api/frtb/playground?") + query({ compare: $("[data-fr-compare]").value }).toString();
     $("[data-fr-meta]").textContent = "loading…";
+    $("[data-fr-left-out]").hidden = true;
     getJson(url).then(function (a) {
       state.data = a;
       if (recipe) {

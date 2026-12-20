@@ -36,6 +36,8 @@ import java.util.Map;
 final class ExposureNumberExplainer implements Explainer {
 
     static final List<String> MEASURES = List.of("peak-pfe", "ce", "epe", "eepe", "peak-ee", "ead");
+    /** A count the server did not read is said so, never shown as zero. */
+    private static final String NOT_READ = "not read";
 
     private final ExposureViews views;
 
@@ -115,7 +117,7 @@ final class ExposureNumberExplainer implements Explainer {
             inputs(x, a, prov);
         }
         Object failed = prov.get("failedTrades");
-        x.check(num(failed) == 0 || failed == null, num(failed) > 0 ? Explanation.number(num(failed)) + " trades failed to price: left out"
+        x.check(failed == null ? null : num(failed) == 0, failed == null ? "trades that failed in pricing: not read" : num(failed) > 0 ? Explanation.number(num(failed)) + " trades failed to price: left out"
                 : "inputs complete (every trade priced on every path)");
         x.unbuilt("why", "explain-exposure-why");
         x.unbuilt("workbook", "explain-exposure-workbook");
@@ -133,6 +135,12 @@ final class ExposureNumberExplainer implements Explainer {
         x.input("Netting sets", Explanation.number(num(p.get("nettingSets"))) + " (" + Explanation.number(num(p.get("wholeSets"))) + " whole, "
                 + Explanation.number(num(p.get("partialSets"))) + " cut)");
         x.input("Trades", Explanation.number(num(p.get("trades"))));
+        Object failed = p.get("failedTrades");
+        x.input("Failed in pricing", failed == null ? NOT_READ : num(failed) == 0 ? "none" : Explanation.number(num(failed)) + " trades of the date, left out");
+        Map<?, ?> intake = p.get("intake") instanceof Map<?, ?> m ? m : Map.of();
+        List<String> rej = strings(intake.get("rejections"));
+        x.input("Rows left out", intake.get("rejected") == null ? NOT_READ : Explanation.number(num(intake.get("rejected"))) + " rejected"
+                + (rej.isEmpty() ? "" : " (" + String.join("; ", rej.subList(0, Math.min(3, rej.size()))) + ")"));
         x.input("Outside your view", num(p.get("hiddenSets")) > 0 ? Explanation.number(num(p.get("hiddenSets"))) + " netting sets, "
                 + Explanation.number(num(p.get("hiddenTrades"))) + " trades" : "none");
         x.input("Run", p.get("runId") + " · " + p.get("model") + " " + (p.get("modelVersion") == null ? "" : p.get("modelVersion")) + " · seed " + p.get("seed"));

@@ -16,5 +16,6 @@
 {# What a VaR or exposure screen draws with beyond base.html's Elements (drishti-core, drishti-inputs, ECharts, drishti-chart and
    drishti-grid, in that order, on every page): drishti-risk (its grid preset and chart kinds; it requires drishti-chart and drishti-grid,
    so it is included in a screen's scripts block, after base.html's libraries, before the screen's own script). Its style sheets are
-   terminal/_risk_elements_css.html in the head. #}
+   terminal/_risk_elements_css.html in the head. drishti_left-out.js is the one line of what a figure leaves out. #}
 <script src="{{ BASE }}/static/elements/drishti-risk/drishti_risk.js?v={{ ASSET_V }}"></script>
+<script src="{{ BASE }}/static/js/drishti_left-out.js?v={{ ASSET_V }}"></script>

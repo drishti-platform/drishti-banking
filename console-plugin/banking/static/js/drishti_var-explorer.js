@@ -424,12 +424,16 @@
     root.dataset.intraday = String(i.updates);
   }
 
-  /** What the scope names but cannot count, in words (an id that matches nothing, a trade not live on the date), and an empty scope. */
+  /** What the scope names but cannot count, in words (an id that matches nothing, a trade not live on the date), what the date's load left
+   *  out of the figures, and an empty scope. */
   function renderNotices(d) {
-    var ul = $("[data-vx-notices]"), list = (d.provenance && d.provenance.notices) || [];
+    var ul = $("[data-vx-notices]"), pv = d.provenance || {}, list = pv.notices || [], out = h("li");
     ul.textContent = "";
     list.forEach(function (n) { ul.appendChild(h("li", null, n)); });
-    ul.hidden = !list.length;
+    out.dataset.vxLeftOut = "";
+    var left = window.Drishti.leftOut.draw(out, window.Drishti.leftOut.load(pv.failed, pv.rejected), explainReq("var"));
+    if (left) ul.appendChild(out);
+    ul.hidden = !list.length && !left;
     root.dataset.empty = d.empty ? "true" : "false";
   }
 
