@@ -64,7 +64,11 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
         java.time.Duration versionCheck, Integer loadThreads, Integer refusalTtlSeconds, Long openHeapMb, String fiscalYearEnd,
         com.ash.drishtiplatform.framework.server.caches.PinnedDates.Settings pinned) {
 
-    /** The kinds the engine reads, as the counterparty-risk pack names them. */
+    /**
+     * The kinds the engine reads, as the counterparty-risk pack names them.
+     *
+     * @param valuation the kind of the trade valuations ({@code trade-valuation})
+     */
     public record Kinds(String run, String paths, String nettingSet, String csa, String collateral, String counterparty, String group,
             String limit, String valuation) {
         public Kinds {

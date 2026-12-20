@@ -86,7 +86,7 @@ SBM and DRC of securitisations and the correlation trading portfolio (their inpu
 | `default-risk` (DRCI): obligor, seniority, rating, notional, market value, maturity | contract `planned`; no demo data | sections 3.3, 22 |
 | `residual-risk` (RRAI): RRAO class overrides, gross notional, exclusion flags | contract `planned`; no demo data | sections 3.4, 23 |
 | `capital-input` (CAPI): the bank's own charges per filer, read for comparison only | contract `planned` | section 3.5 |
-| Parameter files: `frtb-sa-sbm.yaml`, `frtb-sa-drc-rrao.yaml` | in the market-risk pack, read and checked at start | sections 6.1, 24 |
+| Parameter files: `frtb-sa-sbm.yaml`, `frtb-sa-drc-rrao.yaml` | carried by Drishti Risk (`risk-quant`), or a site's own folder (`parameters-dir`); read and checked at start | sections 6.1, 24 |
 | The engine, the API, the capital screen, the playground and its recipes | built | sections 6 to 9 |
 | The computed kind `frtb-sa-result`, the reactive connectors, official captures | design | sections 9.2, 9.5, 9.6, 25 |
 | Retirement of the stored kind `frtb-sensitivity` | with the computed kind | section 14 |
@@ -341,8 +341,8 @@ One row per risk factor, slowly changing (`VALID_FROM`, `VALID_TO`), keyed by `R
 
 | File | Holds | Source |
 |---|---|---|
-| [`frtb-sa-sbm.yaml`](../../packs/market-risk/capital/frtb-sa-sbm.yaml) | SBM risk weights per class, bucket and vertex; ρ and γ; the scenario formulas; the curvature rules (factor, shock, correlation, FX divisor) | Basel MAR21 |
-| [`frtb-sa-drc-rrao.yaml`](../../packs/market-risk/capital/frtb-sa-drc-rrao.yaml) | LGDs, maturity floor and cap, DRC buckets and risk weights, netting rule, HBR; RRAO weights, exotic and other lists, exclusions, the product-type mapping | Basel MAR22, MAR23 |
+| `frtb-sa-sbm.yaml` | SBM risk weights per class, bucket and vertex; ρ and γ; the scenario formulas; the curvature rules (factor, shock, correlation, FX divisor) | Basel MAR21 |
+| `frtb-sa-drc-rrao.yaml` | LGDs, maturity floor and cap, DRC buckets and risk weights, netting rule, HBR; RRAO weights, exotic and other lists, exclusions, the product-type mapping | Basel MAR22, MAR23 |
 
 **Rules** ([FRTB_SA_GUIDE.md section 12](../../guides/FRTB_SA_GUIDE.md#12-parameters-as-configuration); their keys: [section 24](#24-the-parameter-files-structure)): one file per regime (Basel,
 then a jurisdiction's variant); each names its regime, its effective date and the paragraph of every value. A filer is configured with
@@ -795,7 +795,7 @@ a name in no list is refused.
 
 A **grid** maps each factor to one bucket. The FRTB grids are those of MAR21; a bank may add its own (for example a DV01 ladder 0–2Y, 2–5Y, 5–10Y, 10Y+ per currency
 for sensitivity limits). The values below are the Basel figures in the parameter file
-[`frtb-sa-sbm.yaml`](../../packs/market-risk/capital/frtb-sa-sbm.yaml); the file, not this page, is what the engine reads.
+`frtb-sa-sbm.yaml`; the file, not this page, is what the engine reads.
 
 ### 19.1 GIRR (MAR21.39 to MAR21.50)
 
@@ -1012,8 +1012,8 @@ business date.
 
 | File | Top-level keys | Per class |
 |---|---|---|
-| [`frtb-sa-sbm.yaml`](../../packs/market-risk/capital/frtb-sa-sbm.yaml) | `regime`, `source`, `scenarios` (`medium`, `high`, `low` formulas) | `GIRR`, `CSR_NS`, `EQ`, `COMM`, `FX`, each with `delta` (`tenors`, `risk-weights`, `within-bucket`, `across-buckets`), `vega` (`risk-weight`, correlations) and `curvature` (`factor`, `shock`, `correlation`; FX `divisor`, `divisor-all-fx-instruments`) |
-| [`frtb-sa-drc-rrao.yaml`](../../packs/market-risk/capital/frtb-sa-drc-rrao.yaml) | `regime`, `sources` | `drc` (`lgd`, `maturity`, `buckets`, `risk-weights`, `netting`, `hedge-benefit-ratio`, `bucket-charge`, `total`); `rrao` (`exotic-underlying-weight`, `other-residual-risk-weight`, `exotic-underlyings`, `other-residual-risks`, `exclusions`, `product-types`) |
+| `frtb-sa-sbm.yaml` | `regime`, `source`, `scenarios` (`medium`, `high`, `low` formulas) | `GIRR`, `CSR_NS`, `EQ`, `COMM`, `FX`, each with `delta` (`tenors`, `risk-weights`, `within-bucket`, `across-buckets`), `vega` (`risk-weight`, correlations) and `curvature` (`factor`, `shock`, `correlation`; FX `divisor`, `divisor-all-fx-instruments`) |
+| `frtb-sa-drc-rrao.yaml` | `regime`, `sources` | `drc` (`lgd`, `maturity`, `buckets`, `risk-weights`, `netting`, `hedge-benefit-ratio`, `bucket-charge`, `total`); `rrao` (`exotic-underlying-weight`, `other-residual-risk-weight`, `exotic-underlyings`, `other-residual-risks`, `exclusions`, `product-types`) |
 
 Every value names its paragraph in a comment. The bank's copy of each file is the one the engine reads; its SHA-256 identifies it in
 every answer, recipe and capture (the rules: [section 6.1](#61-parameters-the-files-their-versions-and-their-hash)).

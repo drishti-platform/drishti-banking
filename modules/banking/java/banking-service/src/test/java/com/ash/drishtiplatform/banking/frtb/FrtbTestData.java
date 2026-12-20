@@ -73,7 +73,12 @@ final class FrtbTestData {
 
     /** The service over the demo files; {@code scopes} null resolves scopes on the records' own attributes. */
     static FrtbService service(FrtbService.Scopes scopes) {
-        FrtbProperties props = new FrtbProperties(null, root().resolve("modules/banking/packs/market-risk/capital").toString(), null, null, null, null, null, null,
+        return service(scopes, null);
+    }
+
+    /** The same with the site's own parameter folder (null: the files Drishti Risk carries). */
+    static FrtbService service(FrtbService.Scopes scopes, String parametersDir) {
+        FrtbProperties props = new FrtbProperties(null, parametersDir, null, null, null, null, null, null,
                 Path.of(System.getProperty("java.io.tmpdir"), "frtb-recipes-test-" + ProcessHandle.current().pid()).toString(), null, null);
         FrtbData data = new FrtbData((kind, asOf, sink) -> {
             if (!kind.equals("position-sensitivity") && !kind.equals("risk-factor")) {

@@ -7,6 +7,13 @@
 
 ## Unreleased (i12 hybrid memory)
 
+- **FRTB-SA's parameter files have one home: Drishti Risk.** The engine reads the `frtb-sa-sbm.yaml` and `frtb-sa-drc-rrao.yaml` that `risk-quant`
+  carries; the market-risk pack's copies (the same values) are gone. `drishti.module.banking.frtb.parameters-dir` (`DRISHTI_FRTB_PARAMETERS`)
+  is blank as shipped and names a site's own folder with both files; a folder without them is `DRS-5329`, never another copy. Figures do not
+  change. The files' SHA-256 in an answer changes once (their comments differ); a saved recipe keeps its own files.
+- **SETTINGS.md lists every key of the modules' settings records.** `tools/settings_reference.py` adds the keys of the modules' settings records that no
+  shipped file sets (`drishti.var.sharding.*`, `drishti.var.hierarchies`, `drishti.var.root-names`, `drishti.var.inputs`,
+  `drishti.ccr.exposure.kinds.valuation`), each with its text from the code.
 - **Breaking: four fields leave the status answers of VaR and exposure (decided 2026-12-19, before API 1.0).** `tier.diskDates` and `tier.maxDiskBytes`
   (`GET /api/v1/risk/var/status` and `GET /api/v1/risk/exposure/status`), `tier.keepOnShutdown` (both) and `tier.closeGraceSeconds` (VaR) are gone, not null.
   Why: the node's hot memory owns the disk limits, so a module has no value of its own to show. The node's disk cap and free-space floor are in

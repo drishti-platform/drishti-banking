@@ -77,15 +77,12 @@ public final class FrtbService {
     private final Map<String, Run> cache = com.github.benmanes.caffeine.cache.Caffeine.newBuilder().maximumSize(64)
             .expireAfterWrite(Duration.ofMinutes(10)).<String, Run>build().asMap();
 
-    public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props) {
-        this(data, scopes, props, Path.of(props.parametersDir()));
-    }
-
     /**
-     * The service with its parameter files in {@code dir}. Checked at start: a missing or refused file leaves the engine answering every
-     * request with {@code DRS-5329} and the reason (the server itself starts).
+     * The service with its parameter files: those Drishti Risk carries, or the site's own ({@code drishti.module.banking.frtb.parameters-dir}).
+     * Checked at start: a missing or refused file leaves the engine answering every request with {@code DRS-5329} and the reason (the server
+     * itself starts).
      */
-    public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props, Path dir) {
+    public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props) {
         this.data = data;
         this.scopes = scopes;
         this.props = props;
@@ -94,11 +91,11 @@ public final class FrtbService {
         FrtbParams prm = null;
         String why = null;
         try {
-            s = Files.readAllBytes(dir.resolve("frtb-sa-sbm.yaml"));
-            d = Files.readAllBytes(dir.resolve("frtb-sa-drc-rrao.yaml"));
+            s = parameterFile("frtb-sa-sbm.yaml", FrtbParams.SBM_RESOURCE);
+            d = parameterFile("frtb-sa-drc-rrao.yaml", FrtbParams.DRC_RESOURCE);
             prm = FrtbParams.parse(s, d, Map.of(), com.ash.drishtiplatform.api.engine.text.StrictYaml::readMap);
         } catch (IOException e) {
-            why = "DRS-5329 the FRTB-SA parameter files are not in " + dir.toAbsolutePath() + " (drishti.module.banking.frtb.parameters-dir)";
+            why = "DRS-5329 the FRTB-SA parameter files are not in " + Path.of(props.parametersDir()).toAbsolutePath() + " (drishti.module.banking.frtb.parameters-dir)";
         } catch (IllegalArgumentException e) {
             why = "DRS-5329 " + e.getMessage();
         }
@@ -109,6 +106,11 @@ public final class FrtbService {
         this.drcBytes = d;
         this.params = prm;
         this.problem = why;
+    }
+
+    /** One parameter file: the site's own when its folder is set, else the one Drishti Risk carries. */
+    private byte[] parameterFile(String name, String builtIn) throws IOException {
+        return props.parametersDir().isEmpty() ? FrtbParams.builtIn(builtIn) : Files.readAllBytes(Path.of(props.parametersDir()).resolve(name));
     }
 
     private final String problem;
