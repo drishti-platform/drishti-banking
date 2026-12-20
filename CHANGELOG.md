@@ -90,7 +90,21 @@
   confidence read the 99% VaR and 97.5% ES under its own label. Its official records made on the engine route hold those figures; the upgrade changes no stored record. A
   limit for another confidence is shown as not comparable on both routes.
 - **Figures of the load before say so.** While an engine prepares a date's newest load, its answers carry a warning (`warnings`, and the header `X-Drishti-Warning`); when it
-  cannot open that load, no official record, capture, file or Arrow Flight read is made of the one before, and the VaR and exposure tiles of the Homes stay empty. The note on the counterparty and netting-set pages says it too.
+  cannot open that load, no official record, capture, file or Arrow Flight read is made of the one before, and the VaR and exposure tiles of the Homes stay empty. The note on the
+  counterparty and netting-set pages says it too. The server's own route (`in-tree`) does the same for a date whose new version is loading or could not be loaded.
+- **Fixed: the flag `stale-run` is in every exposure answer of an earlier load.** An answer computed before the newest load failed carries it too, and the pre-deal check is not made on it.
+- **Records left out of an in-tree figure are said with it.** Where the server's own route leaves out records of the morning run it cannot use (no `VALUE_TYPE`, `GRAIN` or
+  `SOURCE_SYSTEM`), the answer, the file and the capture say how many of how many. The figures stay as they are.
+- **The engine computes by the site's rank rule and component settings.** `drishti.module.banking.var.rank-rule`, `drishti.var.component-window` and
+  `drishti.var.component-scale-to-var` reach the market-risk engine. The shipped values and their figures do not change; a site that changed one reads other figures after the
+  upgrade, the ones its labels name. The upgrade changes no stored record. Where the engine would compute with another value than the labels say, VaR on `var.route: engine`
+  answers `503 DRS-1022` with the file, the key, the value and the value to write; `var.route: in-tree` is as before. **Before the upgrade, on `var.route: engine`**, look at:
+  - `config/engines/var.yaml`: `rank-rule` is `kth-worst` or `interpolated`, in just these letters (write `interpolated` for `Interp`); `component-window` is 1 to 50.
+  - a `config/engines/market-risk.yaml` of your own: take these settings out of its `options`.
+  - `drishti.var.kinds.*` (vector, scenario-set, scenario-pv, fx-scenario, limit) and `drishti.regulatory.pnl-kind`: they name the kinds the engine reads (`inputs` of
+    `market-risk.yaml`).
+- **A site that limits what a role sees closes the engine's own routes.** With `drishti.var.access` or a row rule, a `config/engines/market-risk.yaml` that sets `access.direct` to
+  anything but `admin` stops the start, with the line to write.
 - **Fixed: a headline no longer fails when the engine holds a row that the server's own intake rejects.**
 - **Fixed: VaR Explain no longer says "none" about what it did not read.** When the date's book is not open on the server (the engine answered alone), the rows
   **By source system**, **Intraday** and **Warnings** say *not read*, as **Rows left out** already did; a warning that is there is still shown, with the words that the date's own were not read. No figure changes.

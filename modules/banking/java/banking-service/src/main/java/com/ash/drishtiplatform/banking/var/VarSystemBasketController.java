@@ -72,7 +72,7 @@ public class VarSystemBasketController {
     }
 
     private void open(Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
     }
 
     @GetMapping

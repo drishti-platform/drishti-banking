@@ -87,15 +87,15 @@ public class VarBasketController {
     @PostMapping("/sheet")
     public Map<String, Object> check(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
-        enginePath.alwaysOwn(p);
+        svc.access().requireKind(p, svc.props().kinds().vector());
+        enginePath.alwaysOwn(p, date(asOf));
         return checks.check(p, sheet(body), date(asOf), ccy);
     }
 
     /** A scope laid into the sheet: a saved basket, a portfolio (as a copy), or an ad-hoc scope's terms. */
     @GetMapping("/sheet")
     public Map<String, Object> open(@RequestParam String scope, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         enginePath.alwaysOwn(p);
         java.util.Set<String> words = svc.words().keySet();
         ScopeExpr e;
@@ -162,7 +162,7 @@ public class VarBasketController {
     @PostMapping("/sheet.xlsx")
     public ResponseEntity<byte[]> workbook(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        entitlements.requireOpen(p, svc.props().kinds().vector());
+        svc.access().requireKind(p, svc.props().kinds().vector());
         enginePath.alwaysOwn(p);
         VarBasketSheet sheet = sheet(body);
         Map<String, Object> answer = checks.check(p, sheet, date(asOf), ccy);

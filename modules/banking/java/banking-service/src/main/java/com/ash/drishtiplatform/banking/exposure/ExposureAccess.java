@@ -257,11 +257,18 @@ final class ExposureAccess {
                 d.versions(), warnings);
     }
 
-    /** A date's warning for a limited viewer: why a newer run was refused may name a row, so the reason is left out. */
+    /** A date's warning for a limited viewer: why a newer run was refused, or a new version could not be loaded, may name a row, so the reason is left out. */
     static String warning(String w) {
+        int cause = w.indexOf(LOADED_BEFORE + " (");                    // EngineNotes.causeLast: the cause stands last
+        if (cause >= 0) {
+            return w.substring(0, cause + LOADED_BEFORE.length());
+        }
         return w.endsWith(" instead") && w.contains("; answered from ")
                 ? "the newest run is not consistent" + w.substring(w.lastIndexOf("; answered from ")) : w;
     }
+
+    /** How the version watch ends its words of a version that could not be loaded. */
+    private static final String LOADED_BEFORE = "from the version loaded before";
 
     private Map<String, Object> intake(Principal p, ExposureDate d, Map<String, Integer> lv) {
         if (d.intake() == null || d.intake().isEmpty() || d.book() == null) {

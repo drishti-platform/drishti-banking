@@ -67,6 +67,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.engine-lib.poll-seconds=1", "drishti.var.version-check=1s", "drishti.module.banking.var.hot-dates=4",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
+        "drishti.security.roles.counted.kinds[0]=*", "drishti.var.access.counted.level=aggregate",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
@@ -80,6 +81,8 @@ class VarConfidenceEngineRouteTest {
     private static final String VAR = "/api/v1/risk/var";
     /** A date of {@link VarRuleBooks} the engine answers; its one set is the normal one. */
     private static final int PLAIN = 42;
+    /** A date with one record the server's own route leaves out (it says no VALUE_TYPE) and the engine takes. */
+    private static final int LEFT_OUT = 18;
     /** A date with a stress set beside the normal one; no other test makes a record of it. */
     private static final int STRESSED = 46;
 
@@ -101,7 +104,7 @@ class VarConfidenceEngineRouteTest {
     @Autowired VarHomeMeasures homes;
     final ObjectMapper json = new ObjectMapper();
 
-    private JsonNode ask(LocalDate day, Map<String, String> params, String route) throws Exception {
+    JsonNode ask(LocalDate day, Map<String, String> params, String route) throws Exception {
         return ask("BANK", day, params, route);
     }
 
@@ -170,7 +173,68 @@ class VarConfidenceEngineRouteTest {
         }
     }
 
-    private MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
+    /** The components are averaged over the site's number of scenarios and scaled as the site says. */
+    @Test
+    void theComponentsAreTheSitesOwn() throws Exception {
+        LocalDate day = rule(PLAIN);
+        ask(day, Map.of(), null);
+        for (String by : List.of("child", "position")) {
+            JsonNode[] rows = new JsonNode[2];
+            for (int i = 0; i < 2; i++) {
+                MockHttpServletRequestBuilder r = get(VAR + "/scope/contributions").param("scope", "BANK").param("by", by).param("asOf", day.toString());
+                MockHttpServletResponse a = send(i == 0 ? r : r.param("path", "in-tree"));
+                assertThat(a.getStatus()).as(a.getContentAsString()).isEqualTo(200);
+                JsonNode body = json.readTree(a.getContentAsString());
+                if (i == 0) {
+                    assertThat(body.get("path").asText()).isEqualTo("engine");
+                }
+                rows[i] = body.get("rows");
+            }
+            assertThat(rows[0]).as(by).isNotEmpty();
+            assertThat(rows[0].size()).as(by).isEqualTo(rows[1].size());
+            for (int i = 0; i < rows[0].size(); i++) {
+                for (String f : List.of("key", "component", "pct")) {
+                    assertThat(rows[0].get(i).get(f)).as(by + " " + i + " " + f).isEqualTo(rows[1].get(i).get(f));
+                }
+            }
+        }
+    }
+
+    /** Records of the morning run the server's own figures leave out are said with them: how many of how many to a viewer of every trade, no more than that to others. */
+    @Test
+    void whatTheServersOwnFiguresLeaveOutIsSaid() throws Exception {
+        LocalDate day = rule(LEFT_OUT);
+        assertThat(ask(day, Map.of(), null).get("path").asText()).as("the engine takes the record").isEqualTo("engine");
+        for (String role : List.of("risk", "counted")) {
+            for (var way : Map.<String, java.util.function.Supplier<MockHttpServletRequestBuilder>>of(
+                    "answer", () -> get(VAR + "/scope").param("scope", "BANK").param("path", "in-tree"),
+                    "matrix", () -> get(VAR + "/matrix").param("id", "T1"),
+                    "file", () -> get(VAR + "/matrix.csv").param("id", "T1"),
+                    "capture", () -> org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post(VAR + "/captures").param("path", "in-tree")
+                            .contentType("application/json").content("{\"scope\": \"BANK\", \"path\": \"in-tree\"}")).entrySet()) {
+                MockHttpServletResponse a = mvc.perform(way.getValue().get().param("asOf", day.toString())
+                        .header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
+                String as = role + ", " + way.getKey();
+                if (role.equals("counted") && way.getKey().matches("matrix|file")) {
+                    assertThat(a.getStatus()).as(as + ": of one trade, not theirs").isNotEqualTo(200);
+                    continue;
+                }
+                assertThat(a.getStatus()).as(as + ": " + a.getContentAsString()).isIn(200, 201);
+                String said = a.getHeader("X-Drishti-Warning");
+                if (role.equals("risk")) {
+                    assertThat(said).as(as).matches("1 of [0-9]+ records of the morning run of " + day + " are left out.*no VALUE_TYPE.*");
+                } else {
+                    assertThat(said).as(as).isEqualTo(VarEngineAsk.LEFT_OUT);
+                }
+                if (!way.getKey().equals("file")) {
+                    assertThat(json.readTree(a.getContentAsString()).get("warnings").toString()).as(as).containsOnlyOnce("left out of the figures: they cannot be used");
+                }
+            }
+        }
+        assertThat(send(get(VAR + "/scope").param("scope", "BANK").param("path", "in-tree").param("asOf", rule(PLAIN).toString())).getHeader("X-Drishti-Warning")).isNull();
+    }
+
+    MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
         return mvc.perform(request.header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300))).andReturn().getResponse();
     }
 

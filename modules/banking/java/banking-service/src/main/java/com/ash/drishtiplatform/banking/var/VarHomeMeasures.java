@@ -93,14 +93,19 @@ final class VarHomeMeasures implements MeasureSource {
 
     private OptionalDouble inTreeKpi(Principal p, String measure, String scope, LocalDate date) {
         return switch (measure) {
-            case "VAR" -> number(views.headline(p, scope, date).get("var"));
-            case "ES" -> number(views.headline(p, scope, date).get("es"));
-            case "LIM_USE" -> number(views.headline(p, scope, date).get("limitUse"));
-            case "LIMIT" -> number(views.headline(p, scope, date).get("limit"));
-            case "PNL_DAY" -> lastPnl(views.history(p, scope, date));
-            case "BREACHES" -> breaches(views.history(p, scope, date));
+            case "VAR" -> number(ownHeadline(p, scope, date).get("var"));
+            case "ES" -> number(ownHeadline(p, scope, date).get("es"));
+            case "LIM_USE" -> number(ownHeadline(p, scope, date).get("limitUse"));
+            case "LIMIT" -> number(ownHeadline(p, scope, date).get("limit"));
+            case "PNL_DAY" -> lastPnl(once("own-history", p, scope, date, () -> views.history(p, scope, date)));
+            case "BREACHES" -> breaches(once("own-history", p, scope, date, () -> views.history(p, scope, date)));
             default -> OptionalDouble.empty();                  // TODO(R2): PNL_MTD, DV01
         };
+    }
+
+    /** A scope's headline on the server's own route, read once per request as the engine's is. */
+    private Map<String, Object> ownHeadline(Principal p, String scope, LocalDate date) {
+        return once("own-headline", p, scope, date, () -> views.headline(p, scope, date));
     }
 
     /**
@@ -130,7 +135,7 @@ final class VarHomeMeasures implements MeasureSource {
     private record Refused(RuntimeException e) {}
 
     /**
-     * One answer of the engine path per request, person, scope and date (i9a: a Home asked the same BANK headline for VAR, ES and LIM_USE
+     * One answer of a route per request, person, scope and date (i9a: a Home asked the same BANK headline for VAR, ES and LIM_USE
      * and the same backtest for PNL_DAY and BREACHES, five engine asks of one day where two answer it, and the node tree for every followed
      * measure and limit table: /homes/view took over 15 s while the engine was busy). Kept on the request only, never beyond it and never
      * another person's (session isolation); a refusal is kept too. Without a request (a scheduled job) every call asks.
@@ -266,7 +271,7 @@ final class VarHomeMeasures implements MeasureSource {
                 if (engine.consumers(date, p)) {
                     return once("nodes", p, "", date, () -> engine.nodes(p, date));
                 }
-                Object rows = views.tree(p, null, date).get("nodes");
+                Object rows = once("own-tree", p, "", date, () -> views.tree(p, null, date)).get("nodes");
                 return rows instanceof List<?> l ? (List<Map<String, Object>>) l : List.<Map<String, Object>>of();
             });
         } catch (RuntimeException e) {

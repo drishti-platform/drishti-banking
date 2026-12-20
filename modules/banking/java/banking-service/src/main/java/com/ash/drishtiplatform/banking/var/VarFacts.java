@@ -44,7 +44,7 @@ final class VarFacts implements FactSource {
 
     @Override
     public Object get(Principal p, LocalDate day, String path, Map<String, String> q) {
-        return VarReaderWords.as(p, () -> fact(p, day, path, q));
+        return com.ash.drishtiplatform.banking.EngineNews.listening(() -> com.ash.drishtiplatform.banking.EngineNews.added(VarReaderWords.as(p, () -> fact(p, day, path, q))));
     }
 
     private Object fact(Principal p, LocalDate day, String path, Map<String, String> q) {

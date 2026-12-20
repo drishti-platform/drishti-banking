@@ -499,7 +499,7 @@ final class VarViews {
         List<String> warnings = new ArrayList<>(s.date().warnings());
         warnings.addAll(svc.loader().hierarchyNotes(s.date()));        // 2.9.5: split positions, limits naming no node
         warnings.addAll(s.res().warnings());
-        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.beside(warnings));
         m.put("warnings", warnings);
         m.put("scenarioSet", b.scenarioSet() + " · " + b.scenarioDates().get(0) + " .. " + b.scenarioDates().get(b.width() - 1));
         VarLens l = lens(s);

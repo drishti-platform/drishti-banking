@@ -25,6 +25,7 @@ import com.ash.drishtiplatform.framework.packs.PackRegistry;
 import com.ash.drishtiplatform.framework.server.loads.LoadService;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.ObjectProvider;
@@ -54,6 +55,89 @@ public class VarConfiguration {
                 java.util.Map.entry("rank-rule", "var.rank-rule"), java.util.Map.entry("threads", "var.threads"),
                 java.util.Map.entry("hot-dates", "var.hot-dates"), java.util.Map.entry("root-name", "var.root-name"),
                 java.util.Map.entry("hierarchy.empty-label", "var.hierarchy.empty-label")));
+    }
+
+    /** What the market-risk engine computes with against what the VaR settings say: {@code differs} in words, null when they are the same. */
+    record EngineAgrees(String differs) {}
+
+    private org.springframework.context.ApplicationContext context;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void context(org.springframework.context.ApplicationContext c) {
+        this.context = c;
+    }
+
+    /**
+     * The settings that change a figure are named by the market-risk engine's file too ({@code engines/market-risk.yaml}), so both routes compute the same.
+     * Where the engine would compute with another value, its route answers nothing but the reason ({@link VarEngineAsk#ask}); the server's own route and the
+     * rest of Banking are as they were. A site that limits roles and opens the engine's own routes to everybody does not start.
+     */
+    @Bean
+    EngineAgrees varEngineAgrees(org.springframework.core.env.Environment env, VarProperties props) {
+        org.springframework.core.env.Environment server = com.ash.drishtiplatform.banking.EngineSettings.server(env, context);
+        String limits = props.access() != null && !props.access().isEmpty() ? "drishti.var.access" : rowRules(env) ? "drishti.security.roles.<role>.rows" : null;
+        com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(server, VarEnginePath.ENGINE, limits != null, limits, VarEnginePath.SETTING);
+        String why = differs(env, server, props);
+        if (why != null) {
+            org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).atLevel(VarService.engineRoute(env) ? org.slf4j.event.Level.ERROR : org.slf4j.event.Level.WARN)
+                    .log("VaR: the engine route answers nothing: {}", why);
+        }
+        return new EngineAgrees(why);
+    }
+
+    /** Whether any role has a row rule. */
+    private static boolean rowRules(org.springframework.core.env.Environment env) {
+        return org.springframework.boot.context.properties.bind.Binder.get(env).bind("drishti.security.roles",
+                org.springframework.boot.context.properties.bind.Bindable.mapOf(String.class, Object.class)).orElse(java.util.Map.of()).values().stream()
+                .anyMatch(r -> r instanceof java.util.Map<?, ?> m && m.get("rows") != null);
+    }
+
+    private static final String SITE_FILE = "config/engines/var.yaml";
+
+    /** The first of the settings the engine would not compute with, in words; null when there is none or no such engine file. */
+    static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, VarProperties p) {
+        java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(server, VarEnginePath.ENGINE);
+        if (options == null) {
+            return null;
+        }
+        if (p.componentWindow() > 50) {
+            return "drishti.var.component-window is " + p.componentWindow() + " in " + SITE_FILE + ": the engine " + VarEnginePath.ENGINE
+                    + " averages a component over at most 50 scenarios. Write 50 or less there.";
+        }
+        return java.util.stream.Stream.<java.util.function.Supplier<String>>of(
+                () -> differs(env, server, options, "drishti.module.banking.var.confidence", p.confidence(), "confidence", 0.99),
+                () -> differs(env, server, options, "drishti.module.banking.var.es-confidence", p.esConfidence(), "es-confidence", 0.975),
+                () -> differs(env, server, options, "drishti.module.banking.var.rank-rule",
+                        p.rule() == com.ash.drishtiplatform.quant.var.VarMath.RankRule.INTERPOLATED ? "interpolated" : "kth-worst", "rank-rule", "kth-worst"),
+                () -> differs(env, server, options, "drishti.var.component-window", p.componentWindow(), "component-window", 5),
+                () -> differs(env, server, options, "drishti.var.component-scale-to-var", p.componentScaleToVar(), "scale-to-var", true),
+                () -> otherKind(server, p, env.getProperty("drishti.regulatory.pnl-kind", "")))
+                .map(java.util.function.Supplier::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
+    }
+
+    /** The first kind the engine reads from another place than Banking's setting names, in words; null when both read the same. */
+    private static String otherKind(org.springframework.core.env.Environment server, VarProperties p, String pnlKind) {
+        VarProperties.Kinds k = p.kinds();
+        Map<String, List<String>> read = com.ash.drishtiplatform.banking.EngineSettings.inputKinds(server, VarEnginePath.ENGINE);
+        for (String[] w : new String[][] {{"drishti.var.kinds.vector", k.vector(), "pnl-vector"}, {"drishti.var.kinds.scenario-set", k.scenarioSet(), "scenario-set"},
+                {"drishti.var.kinds.scenario-pv", k.scenarioPv(), "scenario-pv"}, {"drishti.var.kinds.fx-scenario", k.fxScenario(), "fx-scenario"},
+                {"drishti.var.kinds.limit", k.limit(), "var-limit"},
+                {"drishti.regulatory.pnl-kind", pnlKind.isBlank() ? "desk-pnl" : pnlKind.strip(), "desk-pnl"}}) {
+            List<String> engine = read.getOrDefault(w[2], List.of());
+            if (!engine.equals(List.of(w[1]))) {
+                String theirs = String.join(", ", engine);
+                return w[0] + " is '" + w[1] + "' in " + SITE_FILE + " and the engine " + VarEnginePath.ENGINE + " reads " + (engine.isEmpty() ? "no kind" : "'" + theirs + "'")
+                        + " (drishti.engines." + VarEnginePath.ENGINE + ".inputs." + w[2] + ".kinds in config/engines/" + VarEnginePath.ENGINE
+                        + ".yaml): its figures would be of other rows than the labels say. Write " + w[0] + ": " + (engine.size() == 1 ? theirs : w[2]) + " in " + SITE_FILE
+                        + (engine.size() == 1 ? "." : " and take inputs." + w[2] + " out of the site's config/engines/" + VarEnginePath.ENGINE + ".yaml.");
+            }
+        }
+        return null;
+    }
+
+    private static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, java.util.Map<String, String> options,
+            String setting, Object value, String option, Object unset) {
+        return com.ash.drishtiplatform.banking.EngineSettings.differs(env, server, VarEnginePath.ENGINE, options, setting, SITE_FILE, value, option, unset);
     }
 
     @Bean(destroyMethod = "close")

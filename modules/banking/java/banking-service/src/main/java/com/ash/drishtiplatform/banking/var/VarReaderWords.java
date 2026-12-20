@@ -85,7 +85,7 @@ final class VarReaderWords {
         for (Object o : notes == null ? List.of() : notes) {
             String n = String.valueOf(o);
             Matcher m = NOT_LOADED.matcher(n);
-            if (n.startsWith(VarService.CARRIED) || n.startsWith("not of the newest load") || n.endsWith(NOT_SHOWN)) {
+            if (n.startsWith(VarService.CARRIED) || n.startsWith("not of the newest load") || n.endsWith("; a new version is loading") || n.equals(VarEngineAsk.LEFT_OUT) || n.endsWith(NOT_SHOWN)) {
                 out.add(n);
             } else if (m.matches()) {
                 out.add(m.group(1) + (m.group(2) == null ? "" : m.group(2)));
@@ -116,9 +116,9 @@ final class VarReaderWords {
     }
 
     /** The refusals that name nothing of a date's rows: they answer what was asked, not what was loaded. */
-    private static final java.util.Set<ErrorCode> NAME_NOTHING = java.util.EnumSet.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST);
+    private static final java.util.Set<ErrorCode> NAME_NOTHING = java.util.Set.of(ErrorCode.ENTITY_NOT_FOUND, ErrorCode.FORBIDDEN, ErrorCode.BAD_REQUEST);
     /** Refused for a row of the load, as {@link #REFUSED} says. */
-    private static final java.util.Set<ErrorCode> OF_A_ROW = java.util.EnumSet.of(ErrorCode.VAR_INCONSISTENT_DATE, ErrorCode.VAR_DUPLICATE_TRADE,
+    private static final java.util.Set<ErrorCode> OF_A_ROW = java.util.Set.of(ErrorCode.VAR_INCONSISTENT_DATE, ErrorCode.VAR_DUPLICATE_TRADE,
             ErrorCode.VAR_HIERARCHY_INVALID);
     private static final String WHY = "a person who sees every trade is told why";
 

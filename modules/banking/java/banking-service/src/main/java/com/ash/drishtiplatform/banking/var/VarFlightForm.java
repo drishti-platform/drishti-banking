@@ -273,6 +273,9 @@ final class VarFlightForm implements FlightForm {
         meta.put("drishti.date", s.date().date().toString());
         meta.put("drishti.currency", s.date().currency());
         EngineVectors.Figures ef = engine != null && engine.on(p, s.date().date()) ? engine.figures(p, s) : null;   // var.route=engine: the engine's
+        if (ef == null && engine != null) {
+            engine.leftOut(p, s.date().date());
+        }
         meta.put("drishti.var", Double.toString(ef == null ? s.measures().var() : ef.var()));
         meta.put("drishti.es", Double.toString(ef == null ? s.measures().es() : ef.es()));
         meta.put("drishti.intraday", Long.toString(s.date().intradayStamp()));

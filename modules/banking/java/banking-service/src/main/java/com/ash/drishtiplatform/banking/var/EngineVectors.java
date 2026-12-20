@@ -57,6 +57,13 @@ final class EngineVectors {
         return engine != null && java.util.Arrays.stream(dates).allMatch(d -> engine.engine(null, d, p));
     }
 
+    /** The server's own figures of the date say what was left out of them ({@link VarEngineAsk#leftOut}). */
+    void leftOut(Principal p, LocalDate date) {
+        if (engine != null) {
+            engine.leftOut(date, p);
+        }
+    }
+
     /** One row set's figures as the engine answered them: VaR, ES (unrounded) and the summed 1-day scenario P&amp;L. */
     record Figures(double var, double es, double[] pnl) {}
 

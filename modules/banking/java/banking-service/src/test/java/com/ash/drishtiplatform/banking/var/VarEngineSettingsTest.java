@@ -46,6 +46,20 @@ class VarEngineSettingsTest {
         assertThat(n).as("the inputs of engines/market-risk.yaml").isEqualTo(9);
     }
 
+    /** Whether a person may open the vectors is asked in one place, {@link VarAccess}. */
+    @Test
+    void oneClassAsksWhoMayOpenTheVectors() throws Exception {
+        List<String> asks = new java.util.ArrayList<>();
+        try (var files = Files.list(Path.of(TestRoots.module()).resolve("src/main/java/com/ash/drishtiplatform/banking/var"))) {
+            for (Path f : files.filter(x -> x.toString().endsWith(".java")).toList()) {
+                if (Pattern.compile("\\b(mayOpen|requireOpen)\\w*\\(").matcher(Files.readString(f)).find()) {
+                    asks.add(f.getFileName().toString());
+                }
+            }
+        }
+        assertThat(asks).containsExactly("VarAccess.java");
+    }
+
     private static VarProperties site2() {
         return new VarConfiguration().varProperties(new MockEnvironment());
     }

@@ -429,7 +429,8 @@ final class ExposureService implements AutoCloseable {
             ExposureDate xd = f.join();
             evictOld(d);
             String w = watch.check(d, loader.stamp(xd.versions()), false, () -> swap(d, f));           // O9: the lake moved on without a signal
-            return w == null ? xd : xd.warned(w);
+            com.ash.drishtiplatform.banking.EngineNews.heard(com.ash.drishtiplatform.banking.EngineNotes.watched(w));
+            return w == null ? xd : xd.warned(com.ash.drishtiplatform.banking.EngineNotes.causeLast(w));
         } catch (java.util.concurrent.CompletionException e) {
             if (e.getCause() instanceof DrishtiException de && room.remembers(de)) {
                 room.remember(d, roomStamp(d), de);
@@ -454,7 +455,10 @@ final class ExposureService implements AutoCloseable {
         if (p == null) {
             throw new DrishtiException(ErrorCode.EXPOSURE_INCONSISTENT_RUN, why);
         }
-        return load(p, depth + 1, false).warned(why + "; answered from " + p + " instead");
+        ExposureDate before = load(p, depth + 1, false);
+        String w = why + "; answered from " + p + " instead";
+        com.ash.drishtiplatform.banking.EngineNews.heard(new com.ash.drishtiplatform.banking.EngineNotes.Before(ExposureAccess.warning(w), true));   // without the reason, which can name a row
+        return before.warned(w);
     }
 
     /** The rule of VAR_GUIDE.md section 26.8, as VaR's: least recently used out first, the protected kept, then the byte safety net. */
@@ -616,7 +620,7 @@ final class ExposureService implements AutoCloseable {
                     + "by trade; your role sees some of these only in aggregate");
         }
         String key = d.date() + "|" + d.version() + "|" + view.signature() + "|" + access.masked(p, "NAME") + "|" + res.canonical() + "|" + ask.q()
-                + "|" + ask.collateral() + "|" + res.trades().digest();
+                + "|" + ask.collateral() + "|" + res.trades().digest() + (d.warnings().isEmpty() ? "" : "|stale-run");      // the flag is in the answer kept
         Scoped hit = cache.getIfPresent(key);
         if (hit != null) {
             return new Scoped(d, hit.view(), hit.res(), hit.result(), hit.hiddenTrades(), hit.hiddenSets(), hit.kind(), hit.label(), ask,

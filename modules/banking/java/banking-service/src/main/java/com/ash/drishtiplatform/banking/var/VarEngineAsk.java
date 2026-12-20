@@ -60,6 +60,19 @@ abstract class VarEngineAsk {
         this.limits = org.springframework.util.function.SingletonSupplier.of(limits::getIfAvailable);
     }
 
+    private ObjectProvider<VarConfiguration.EngineAgrees> agrees;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void agrees(ObjectProvider<VarConfiguration.EngineAgrees> a) {
+        this.agrees = a;
+    }
+
+    /** Why the engine's figures would not be the ones this site's settings name; null when they are. */
+    private String differs() {
+        VarConfiguration.EngineAgrees a = agrees == null ? null : agrees.getIfAvailable();
+        return a == null ? null : a.differs();
+    }
+
     /** What readiness waits for of the engine (i9a heap A1): its preparation at start or of a new date, in words; null when nothing. */
     public String preparing() {
         Engines e = engines.get();
@@ -261,6 +274,10 @@ abstract class VarEngineAsk {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " is not running here (drishti-risk-market in "
                     + "lib/engines and config/engines/market-risk.yaml); the VaR routes answer nothing on the engine path without it");
         }
+        String differs = differs();
+        if (differs != null) {
+            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, differs);
+        }
         LocalDate date = snapshot.get("date") == null ? null : LocalDate.parse(snapshot.get("date"));
         String own = ownRoute(date, p);
         if (own != null) {
@@ -402,6 +419,40 @@ abstract class VarEngineAsk {
         }
     }
 
+    /** {@link #alwaysOwn(Principal)} for figures of one date ({@code null}: the newest), which say what was left out of them ({@link #leftOut}). */
+    void alwaysOwn(Principal p, LocalDate date) {
+        alwaysOwn(p);
+        leftOut(date, p);
+    }
+
+    /** The words for a viewer who does not see every trade: neither how many nor which. */
+    static final String LEFT_OUT = "records of the morning run are left out of the figures: they cannot be used";
+
+    /**
+     * The server's own figures of a date leave out the records of its morning run it cannot use (the engine refuses such a date, or takes them): the
+     * answer, the file and the capture say so. The figures stay as they are.
+     */
+    void leftOut(LocalDate date, Principal p) {
+        VarService svc = service.get();
+        if (p == null || svc == null) {
+            return;
+        }
+        VarDate held;
+        try {
+            held = svc.date(date);
+        } catch (DrishtiException refused) {
+            return;                                                     // the answer itself says why
+        }
+        VarIntake.Summary in = held == null ? null : held.intake();
+        if (in == null || in.rejectedOfRun() == 0) {
+            return;
+        }
+        int left = in.rejectedOfRun();
+        com.ash.drishtiplatform.banking.EngineNews.heard(new com.ash.drishtiplatform.banking.EngineNotes.Before(!mayName(p) ? LEFT_OUT : left + " of "
+                + (held.book().tradeCount() + in.excluded() + left) + " records of the morning run of " + held.date()
+                + " are left out of the figures: they cannot be used, the first: " + in.firstOfRun(), false));
+    }
+
     /** Refuses what is worked out with the server's own book when the engine's rows for {@code p} lack one of its trades: a row rule hides it. */
     void hidden(Principal p, LocalDate date) {
         VarService svc = service.get();
@@ -495,7 +546,13 @@ abstract class VarEngineAsk {
             if (!router.columnar(kind).contains("RUN_KIND")) {
                 continue;
             }
-            var c = router.columns(kind, List.of("RUN_KIND"), com.ash.drishtiplatform.api.AsOf.of(date), java.time.Duration.ofMinutes(5));
+            java.util.Optional<com.ash.drishtiplatform.api.ColumnSet> c;
+            try {
+                c = router.columns(kind, List.of("RUN_KIND"), com.ash.drishtiplatform.api.AsOf.of(date), java.time.Duration.ofMinutes(5));
+            } catch (RuntimeException unread) {                         // none seen: the engine refuses a date with updates itself (RSK-3170)
+                LOG.warn("the {} rows of {} could not be read for intraday updates: {}", kind, date, unread.toString());
+                continue;
+            }
             String[] runs = c.isEmpty() ? null : c.get().texts().get("RUN_KIND");
             for (int i = 0; runs != null && i < c.get().size(); i++) {
                 if (VarIntake.INTRADAY.equalsIgnoreCase(runs[i])) {

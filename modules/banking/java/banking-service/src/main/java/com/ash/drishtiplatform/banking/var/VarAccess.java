@@ -103,7 +103,7 @@ final class VarAccess {
         if (p == null) {
             return views.get(date.date() + "@" + date.version() + "@" + date.currency() + "|server", s -> build(Map.of(), date.book(), s));
         }
-        if (!entitlements.mayOpen(p, props.kinds().vector())) {
+        if (!mayKind(p, props.kinds().vector())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see VaR (the kind " + props.kinds().vector() + ")");
         }
         open(p);
@@ -172,12 +172,24 @@ final class VarAccess {
         return p != null && entitlements.masked(p, field);
     }
 
+    /** Whether the caller may open a vector kind ({@code pnl-vector}, {@code scenario-pv}): VaR asks the framework here and nowhere else. */
+    private boolean mayKind(Principal p, String kind) {
+        return entitlements.mayOpen(p, kind);
+    }
+
+    /** Refuses a caller who may not open a vector kind: every VaR address that does not go through {@link #view} asks this. */
+    void requireKind(Principal p, String kind) {
+        if (!mayKind(p, kind)) {
+            entitlements.requireOpen(p, kind);                          // the framework's own refusal
+        }
+    }
+
     /**
      * True when the caller sees every node at positions level and every trade (the official history and the official captures are theirs to
      * read: a record covers all trades, also those a row rule hides).
      */
     boolean seesAll(Principal p) {
-        return p == null || levels(p).isEmpty() && ruled(p) == null && everyRow(p) && entitlements.mayOpen(p, props.kinds().vector());
+        return p == null || levels(p).isEmpty() && ruled(p) == null && everyRow(p) && mayKind(p, props.kinds().vector());
     }
 
     /** The kinds the market-risk engine reads beside those of {@code drishti.var.kinds} (engines/market-risk.yaml, {@code inputs}). */

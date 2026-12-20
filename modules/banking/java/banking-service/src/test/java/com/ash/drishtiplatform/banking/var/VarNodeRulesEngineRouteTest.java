@@ -619,6 +619,31 @@ class VarNodeRulesEngineRouteTest {
                 }
             }
         }
+        VarFlightForm flight = new VarFlightForm(svc, views, new EngineVectors(enginePath));
+        for (String role : List.of(YAN, "desk-y-records")) {
+            Principal p = new Principal(role + "-user", List.of(role));
+            for (String measure : List.of("var.scenarios", "var.parts")) {
+                for (String[] two : new String[][] {{"BANK", "BANK"}, {"DESK:DESK-X", "DESK:DESK-Q"}, {"LE:LE-A", "LE:LE-Q"}, {"NODE:MGMT~BOOK-1", "NODE:MGMT~BOOK-Q"}}) {
+                    java.util.function.Function<String, String> read = scope -> {
+                        var ask = new com.ash.drishtiplatform.framework.flight.FlightRequest(com.ash.drishtiplatform.framework.flight.FlightRequest.Form.MEASURE,
+                                json.createObjectNode().put("measure", measure).put("scope", scope).put("date", DAY.toString()), 0, false, -1);
+                        try (var source = flight.open(p, ask, 0, 1024)) {
+                            return source.schema().toJson() + String.join(" ", sent(flight, p, ask));
+                        } catch (com.ash.drishtiplatform.api.error.DrishtiException refused) {
+                            return String.valueOf(refused.getMessage());
+                        }
+                    };
+                    String none = read.apply(two[1]).replace("DESK-Q", "DESK-X").replace("LE-Q", "LE-A").replace("BOOK-Q", "BOOK-1");
+                    for (String text : List.of(read.apply(two[0]), VarEngineAsk.onOwnRoute(new InTreeDate(DAY, "the test asks the server's own route"), () -> read.apply(two[0])))) {
+                        if (two[0].equals(two[1])) {
+                            all.assertThat(text).as(role + ", Flight " + measure).doesNotContain(HIDDEN);
+                        } else {
+                            all.assertThat(text).as(role + ", Flight " + measure + " of " + two[0] + ": as one that does not exist").isEqualTo(none);
+                        }
+                    }
+                }
+            }
+        }
         MockHttpServletResponse made = as("desk-y-records", body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
         String id = json.readTree(made.getContentAsString()).get("id").asText();
         for (String f : List.of("/captures/" + id, "/captures/" + id + "/csv?part=components", "/captures/" + id + "/jsonl?part=components", "/compare?b=now&a=" + id)) {

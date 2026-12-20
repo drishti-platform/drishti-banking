@@ -44,6 +44,28 @@ public final class EngineNotes {
     }
 
     /**
+     * What the version watch of the server's own book says ({@code VersionWatch.check}), or null for null: {@code failed} when the newest load could not be
+     * loaded, not while it is loading. The watch's cause (in brackets) can name a row, so it is not in these words: {@link #causeLast} has it.
+     */
+    public static Before watched(String said) {
+        int[] c = said == null ? null : cause(said);
+        return said == null ? null : c == null ? new Before(said, false) : new Before(said.substring(0, c[0]) + said.substring(c[1]), true);
+    }
+
+    /** The watch's words with the cause after the rest, so that they begin with those of {@link #watched}: for the warning of the date itself. */
+    public static String causeLast(String said) {
+        int[] c = said == null ? null : cause(said);
+        return c == null ? said : watched(said).words() + said.substring(c[0], c[1]);
+    }
+
+    /** Where the cause of a failed load stands in the watch's words; null: it is loading. */
+    private static int[] cause(String said) {
+        int from = said.indexOf(" (");
+        int to = said.lastIndexOf("): ");
+        return from > 0 && to > from ? new int[] {from, to + 1} : null;
+    }
+
+    /**
      * How many trades of the date the engine left out because their pricer says they failed ({@code FAILED_TRADES n: ...}); null when the
      * answer does not say (an engine that does not count them): not read, never 0. An answer over two scenario sets says it for each: the larger.
      */
