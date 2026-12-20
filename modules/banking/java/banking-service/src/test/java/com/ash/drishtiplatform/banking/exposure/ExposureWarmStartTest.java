@@ -114,9 +114,12 @@ class ExposureWarmStartTest {
                 .as("no request read the paths a book is built from").isEmpty();
     }
 
-    /** The freshness check asks it of every date that is hot, every interval: while nothing moved it costs the tables' versions, no table is read. */
+    /**
+     * The freshness check asks it of every date that is hot, every interval: while nothing moved no path, no column and no row set of a table is read. It
+     * asks for the tables' versions, dates and row counts, and for a few sample rows to pick the connector.
+     */
     @Test
-    void checkingADateWhoseTablesDidNotMoveReadsNone() {
+    void checkingADateWhoseTablesDidNotMoveReadsNoPathsAndNoColumns() {
         Map<LocalDate, String> first = new TreeMap<>();
         DAYS.forEach(d -> first.put(d, service.loader().warmPlan(d).digest()));
         SourceRouter watched = spy(router);

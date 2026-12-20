@@ -71,7 +71,7 @@ class VarWarmStartTest {
         com.ash.drishtiplatform.framework.server.ConnectorFixtures.copy("var-currency-ahead");
     }
 
-    private static final List<LocalDate> DAYS = List.of(VarLakeFixture.DAY, VarLakeFixture.DAY.plusDays(7), VarLakeFixture.DAY.plusDays(14));
+    static final List<LocalDate> DAYS = List.of(VarLakeFixture.DAY, VarLakeFixture.DAY.plusDays(7), VarLakeFixture.DAY.plusDays(14));
 
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
@@ -90,22 +90,27 @@ class VarWarmStartTest {
     @Autowired HotMemory hot;
 
     /** The base books that are hot: the date and when its file was built. */
-    private Map<LocalDate, Object> books() {
+    Map<LocalDate, Object> books() {
         Map<LocalDate, Object> out = new TreeMap<>();
         hot.status(HotFilter.ALL).entries().stream().filter(e -> e.target().equals(VarTier.TARGET) && e.variant().isEmpty() && e.stamp() != null)
                 .forEach(e -> out.put(e.date(), List.of(e.stamp().inputsDigest(), e.stamp().refreshedAt())));
         return out;
     }
 
-    @Test
-    void theFirstAnswerOfAWindowDateComesFromAFileNoRequestBuilt() throws Exception {
+    /** The books once the warm-up has built them all. */
+    Map<LocalDate, Object> built() throws Exception {
         long end = System.nanoTime() + 60_000_000_000L;
         while (!books().keySet().containsAll(DAYS)) {
             assertThat(System.nanoTime()).as(() -> "the warm-up built the books: " + books().keySet() + " "
                     + hot.status(HotFilter.ALL).targets()).isLessThan(end);
             Thread.sleep(20);
         }
-        Map<LocalDate, Object> before = books();
+        return books();
+    }
+
+    @Test
+    void theFirstAnswerOfAWindowDateComesFromAFileNoRequestBuilt() throws Exception {
+        Map<LocalDate, Object> before = built();
         SourceRouter watched = spy(router);
         ReflectionTestUtils.setField(service.loader(), "router", watched);
         try {
@@ -116,16 +121,27 @@ class VarWarmStartTest {
             ReflectionTestUtils.setField(service.loader(), "router", router);
         }
         assertThat(books()).as("the same files").isEqualTo(before);
-        // a date opened from its file reads the day's intraday updates, once (five arguments, handed on with no key range); a build reads by range itself
-        List<Integer> reads = mockingDetails(watched).getInvocations().stream().filter(i -> i.getMethod().getName().equals("vectors")
-                && "scenario-pv".equals(i.getArgument(0))).map(i -> i.getArguments().length).toList();
-        assertThat(reads.stream().filter(n -> n == 5)).as("one look for intraday updates a date").hasSize(DAYS.size());
-        assertThat(reads).as("no request read the vectors to build a book").hasSize(2 * DAYS.size());
+        // a date opened from its file goes through the day's vectors once, for its intraday updates: one call, which the router hands on to itself with no
+        // key range and the same sink, so the spy sees two. A build asks with the six arguments itself: a call of its own, which is not here.
+        List<Object[]> calls = mockingDetails(watched).getInvocations().stream().filter(i -> i.getMethod().getName().equals("vectors")
+                && "scenario-pv".equals(i.getArgument(0))).map(i -> i.getArguments()).toList();
+        assertThat(calls).as("one read a date, seen twice").hasSize(2 * DAYS.size());
+        for (int i = 0; i < calls.size(); i += 2) {
+            Object[] asked = calls.get(i);
+            Object[] handedOn = calls.get(i + 1);
+            assertThat(asked).as("the look for intraday updates").hasSize(5);
+            assertThat(((com.ash.drishtiplatform.api.AsOf) asked[3]).businessDate()).isEqualTo(DAYS.get(i / 2));
+            assertThat(handedOn).as("the same read: kind, column, texts, date, no key range").startsWith(asked[0], asked[1], asked[2], asked[3], null).hasSize(6);
+            assertThat(handedOn[5]).as("into the same sink").isSameAs(asked[4]);
+        }
     }
 
-    /** The freshness check asks it of every date that is hot, every interval: while nothing moved it costs the tables' versions, no table is read. */
+    /**
+     * The freshness check asks it of every date that is hot, every interval: while nothing moved no vector, no column and no row set of a table is read. It
+     * asks for the tables' versions, dates and row counts, and for a few sample rows to pick the connector.
+     */
     @Test
-    void checkingADateWhoseTablesDidNotMoveReadsNone() {
+    void checkingADateWhoseTablesDidNotMoveReadsNoVectorsAndNoColumns() {
         Map<LocalDate, String> first = new TreeMap<>();
         DAYS.forEach(d -> first.put(d, service.loader().warmPlan(d).digest()));
         SourceRouter watched = spy(router);
