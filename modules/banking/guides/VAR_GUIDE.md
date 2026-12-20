@@ -4960,6 +4960,28 @@ P is the scope's positions, T its trades, S the scenarios (509), N the date's tr
 
 Scope membership itself adds nothing that grows with the date: a position costs its own trades.
 
+### 27a.8 Large books: the heap a build needs
+
+*Calculated, not yet measured on a book of this size.* A VaR build reserves **16 MB + 1,536 bytes for every vector row** of the date on the
+engines' memory (the rows themselves are streamed to the kept disk, never held on the heap). The engines pool is a share of the server's heap
+(about a quarter), and the market-risk engine has no ceiling of its own: `DRISHTI_MARKET_RISK_MEMORY_MB` defaults to 0 (none); the pool is the only
+limit beyond the engine's floor of a tenth of the heap.
+
+| Vector rows | One build reserves | Heap at least (pool a quarter of it) | Working figure |
+|---:|---:|---:|---:|
+| 100,000 | about 0.15 GB | 1 GB | 2 GB |
+| 400,000 | about 0.6 GB | 3 GB | 5 GB |
+| 1,000,000 | about 1.5 GB | 6 GB | 12 GB |
+
+The working figure leaves room for a second build, the dates and books already held, and the rest of the server. Production at 32 GB of
+heap has a pool of 8 GB: two builds of a million rows are both given.
+
+A build the memory cannot give is refused with `ENG-5002`, which names the rows, the memory the build needs, what the host held, and what to set:
+the server's heap (`-Xmx`), or, if `DRISHTI_MARKET_RISK_MEMORY_MB` has been set to a number, raise it or set it back to 0.
+
+**Heap size and the collector.** With the G1 collector set at most 31 GB of heap, not 32: from 32 GB Java uses larger internal pointers (the
+compressed object pointers stop), and the heap holds less than it should. This does not apply to ZGC.
+
 ## 28. Sharding across Drishti\*net
 
 Deploying a sharded cluster (owners and coordinators per role, shard sizes, zones, drains, failure timings): CLUSTER_GUIDE.md.
