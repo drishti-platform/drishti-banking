@@ -1957,6 +1957,8 @@ A pricing system may publish the same updates to a **PV topic** instead of writi
 `COMPUTED_AT` per trade winning across both. The market-risk pack's connector **`pv-updates`** (plugin `var-pv-stream`, **off by
 default**: `DRISHTI_VAR_PV_STREAM=true`) reads it like the Kafka connector (every partition from the beginning, no consumer group, its
 `bootstrap-servers`, security and `client.*` settings; KAFKA_CONNECTOR.md section 17).
+The intraday P&L vector stream starts reliably only when the module is already up, and it is not supported for production use in this
+release.
 
 ```text
 pricing system ──► PV topic (each message's value JSONL text: one or more records; the key not read)

@@ -57,6 +57,8 @@
   Drishti Risk 0.5.0) now refuses such a date, and the server answers it by its own route: the updates applied and labelled, `path: in-tree`, and a warning that gives
   the reason. The same holds for a date of two runs, one whose records contradict themselves and a source system pinned to a form or a grain (VAR_GUIDE section 8.4).
   Dates of one whole run are the engine's, with the same figures as before.
+- **The intraday P&L vector stream is not supported for production use in this release.** The stream (connector `pv-updates`, off by
+  default) starts reliably only when the module is already up. Updates loaded as files are not affected.
 - **Official records of earlier versions can hold a new trade of the day.** On the engine route, a record made when the day's updates already held a new trade has that trade in its
   VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
 - **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its
