@@ -111,7 +111,7 @@ class SourceModuleInstallTest {
         Files.writeString(folder.resolve("docs/README.md"), "---\nmodule: source_swapone\ntitle: Source SwapOne\ndomain: trading\nsummary: SwapOne trades\nkinds: [trade]\n---\n# Source SwapOne\n");
         Files.writeString(folder.resolve("module.yaml"), String.join("\n", "format: 1", "id: source_swapone", "version: 1.0.0", "title: Source SwapOne",
                 "about: 'SwapOne OTC swaps (a site module made of the swapone pack files)'", "domain: trading", "origin: first-party",
-                "publisher:", "  id: drishti", "  name: Ashutosh Sinha", "licence:", "  feature: trading", "kernel: '>=0.2 <1.0'", "rachana: '>=1.0'",
+                "publisher:", "  id: drishti", "  name: Ashutosh Sinha", "licence:", "  feature: trading", "kernel: '>=1.0 <2.0'", "rachana: '>=1.0'",
                 "contracts: '>=1.0'", "plugin-api: '>=2.0'", "elements: '>=4.0 <5'", "requires:", "  trading_systems: '>=1.0 <2'", "data:",
                 "  needs: data/needs.yaml", "dataload: dataload.yaml", "connectors:", "  folder: connectors", "mappings:",
                 "  trade: mappings/swapone-trade.yaml", "docs:", "  readme: docs/README.md", "resources:", "  memory-mb: 16", ""));

@@ -5,7 +5,7 @@
 
 # Changelog
 
-## Unreleased (i12 hybrid memory)
+## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
 - **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how
   many trades of the date failed in their pricer and are in no figure: `provenance.failed` (VaR), `provenance.failedTrades` and `provenance.intake.failed`
@@ -40,7 +40,7 @@
 - **`tools/app.py` reads the layered settings with the Drishti API's SDK** (`drishti_sdk.settings`, from the framework's pinned wheel
   through its `tools/sdkwheel.py`): the framework's `tools/settings_layers.py` is gone. The install and start tests check the new route
   (`tools/sdkwheel.py`, `tools/wheelpin.py`, `lib/api-wheel.pin` and the pinned wheel). Merges together with drishti's `i12/api-1-0`.
-- **`simmBucket` is gone from `/api/v1/risk/risk-factors` (i12, Risk 0.4.0).** `FactorDictionary.Factor` no longer carries `simmBucket` (the retired SIMM field, always null); `FrtbData` builds the factor without it and `FrtbController` drops the key. The `SIMM_BUCKET` column stays accepted and ignored.
+- **`simmBucket` is gone from `/api/v1/risk/risk-factors` (i12, Risk 0.5.0).** `FactorDictionary.Factor` no longer carries `simmBucket` (the retired SIMM field, always null); `FrtbData` builds the factor without it and `FrtbController` drops the key. The `SIMM_BUCKET` column stays accepted and ignored.
 
 - **A tier's hot window comes from its own hot-dates, only when the site sets it (G20 ruling).** `VarTier` and `ExposureTier` register their target with `HotSpec.windowDates` = `drishti.module.banking.var.hot-dates` / `drishti.ccr.exposure.hot-dates` when the site sets the key (one log line at start), else empty, so the server's `drishti.hot.window-dates` applies (the module default 10 never overrides it). Per target now, instead of the framework reading the module's keys. `SiteHotDates` decides; `VarTierWindowTest`, `ExposureTierWindowTest`.
 

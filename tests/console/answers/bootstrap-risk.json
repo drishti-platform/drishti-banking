@@ -1804,7 +1804,7 @@
       ],
       "state": "active",
       "title": "Trading systems",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "words": [
         "TRD",
         "CTRD",
@@ -1828,7 +1828,7 @@
       "requires": [],
       "state": "active",
       "title": "Rupaka",
-      "version": "0.11.0",
+      "version": "0.12.0",
       "words": []
     },
     {
@@ -2287,7 +2287,7 @@
       ],
       "state": "active",
       "title": "Risk",
-      "version": "1.4.0",
+      "version": "1.5.0",
       "words": [
         "VAR",
         "PVAR",
