@@ -314,4 +314,66 @@ class EngineScopeBookTest {
             }
         }
     }
+
+    /** A book of {@code rows} rows whose nodes are the runs given, nothing else in it. */
+    private static EngineScopeBook ofNodes(Map<String, double[]> runs) {
+        int n = runs.size();
+        Object[] id = runs.keySet().toArray();
+        Object[] h = new Object[n];
+        Object[] none = new Object[n];
+        java.util.Arrays.fill(h, "h");
+        Ans a = new Ans();
+        a.tabs.put("scope-nodes", new Tab("scope-nodes", n).col("NODE_ID", id).col("HIERARCHY", h).col("PARENT", none).col("NAME", none)
+                .col("LEVEL", none).col("LIMIT", none).col("RUNS", runs.values().toArray()));
+        return new EngineScopeBook(a);
+    }
+
+    /** Every {@code step}-th stretch of {@code len} rows of a date, as the engine sends a scattered node. */
+    private static double[] scattered(int from, int rows, int step, int len) {
+        return java.util.stream.IntStream.iterate(from, f -> f + len <= rows, f -> f + step).mapToObj(f -> new double[] {f, f + len})
+                .flatMapToDouble(java.util.Arrays::stream).toArray();
+    }
+
+    @Test
+    void aNodeIsKeptAsItsRunsWithTheMembersOfItsBitmap() {
+        int date = 1_000_000;
+        Map<String, double[]> runs = new LinkedHashMap<>();
+        runs.put("whole", new double[] {0, date});
+        runs.put("contiguous", new double[] {400_000, 400_500});
+        runs.put("last", new double[] {date - 1, date});
+        runs.put("scattered", scattered(3, date, 1_000, 7));
+        runs.put("touching", new double[] {10, 20, 20, 30, 40, 41});
+        runs.put("unordered", new double[] {70, 90, 5, 9, 80, 100});
+        runs.put("empty", new double[0]);
+        EngineScopeBook b = ofNodes(runs);
+        runs.forEach((id, r) -> {
+            OrdinalSet.Builder bits = new OrdinalSet.Builder();
+            for (int i = 0; i < r.length; i += 2) {
+                bits.addRange((int) r[i], (int) r[i + 1]);
+            }
+            OrdinalSet expected = bits.build();
+            OrdinalSet node = b.members(id);
+            assertThat(expected.isRuns()).as("the comparison's own form").isFalse();
+            assertThat(node.isRuns()).as(id + " is held as runs").isTrue();
+            assertThat(node.size()).as(id).isEqualTo(expected.size());
+            assertThat(node.digest()).as(id).isEqualTo(expected.digest());
+            assertThat(node.words()).as(id).isEqualTo(expected.words());
+            assertThat(node).as(id).isEqualTo(expected);
+        });
+        assertThat(b.members("whole").size()).isEqualTo(date);
+        assertThat(b.members("empty").isEmpty()).isTrue();
+    }
+
+    @Test
+    void theBookWeighsWhatItsNodesHold() {
+        int date = 1_000_000;
+        Map<String, double[]> runs = new LinkedHashMap<>();
+        for (int i = 0; i < 3_000; i++) {
+            runs.put("n" + i, scattered(i, date, 5_000, 1 + i % 3));      // 200 runs a node, over the whole date
+        }
+        EngineScopeBook b = ofNodes(runs);
+        long held = runs.keySet().stream().mapToLong(id -> b.members(id).heapBytes()).sum();
+        assertThat(held).as("runs, not 3,000 bitmaps of 125 KB").isLessThan(3_000L * 2_000);
+        assertThat(b.bytes()).as("the stated weight covers the node sets").isGreaterThanOrEqualTo(held).isLessThan(2 * held);
+    }
 }

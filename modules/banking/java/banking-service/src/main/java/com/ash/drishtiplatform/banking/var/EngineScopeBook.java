@@ -204,12 +204,8 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         EngineTable nodeTable = answer.table("scope-nodes");
         for (int r = 0; nodeTable != null && r < nodeTable.rows(); r++) {
             String id = String.valueOf(nodeTable.value("NODE_ID", r));
-            int[] runs = ints(nodeTable.list("RUNS", r));
-            OrdinalSet.Builder ob = new OrdinalSet.Builder();
-            for (int i = 0; i + 1 < runs.length; i += 2) {
-                ob.addRange(runs[i], runs[i + 1]);
-            }
-            nodes.put(id, ob.build());
+            OrdinalSet members = OrdinalSet.ofRuns(ints(nodeTable.list("RUNS", r)));    // kept as the engine's runs, never a bitmap of the date
+            nodes.put(id, members);
             if (!nodeTable.isNull("LIMIT", r)) {
                 nodeLimits.put(id, nodeTable.number("LIMIT", r));
             }
@@ -222,7 +218,7 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
             } else {
                 roots.putIfAbsent(String.valueOf(nodeTable.value("HIERARCHY", r)), id);
             }
-            b += 400 + 4L * runs.length;
+            b += 400 + members.heapBytes();                              // the node's entries in the maps, and what its set holds
         }
         EngineTable w = answer.table("scope-words");
         for (int r = 0; w != null && r < w.rows(); r++) {
