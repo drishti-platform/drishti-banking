@@ -246,6 +246,9 @@ From top to bottom:
   uncollateralised** (`collateral=lagged` or `none`); the **official** chip (whether the business date's official end-of-day capture
   exists, [section 20](#20-official-end-of-day-results)); the run (`run XR-2026-09-30-01 · 200 paths · 13 tenors · 2026-09-30`); the time
   from the click to the painted headline and the server's compute time and cache state; **?** (help: this guide).
+- **What is left out**: when trades of the business date failed in pricing, or rows could not be used, one line above the figures says how
+  many (*12 trades of the date left out: failed in pricing*). The count is for the whole date, not only for the scope on the page. **How this
+  number was built ›** opens Explain at Inputs & lineage, where a count the server did not read is shown as *not read*.
 - **The breadcrumb** with **Back**: Bank › legal entity › counterparty › netting set › trade. Every click on the tree, the board, a
   netting set or a trade moves the whole screen to the new scope in place, with no page load; Back returns to the scope before.
 - **The tree** (left): the bank, the legal entities, their counterparties (largest peak PFE first), the netting sets and, under the

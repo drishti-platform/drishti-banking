@@ -600,6 +600,11 @@ table's data version on the date, the batches and the scenario set.
 
 ![How this number was built: the rates desk without one book, from the hot file](../../../docs/guides/img/var/08-provenance.jpg)
 
+When trades of the business date failed in pricing, or rows could not be used, one line above the figures says how many were left out
+(*12 trades of the date left out: failed in pricing*). The count is for the whole date, not only for the scope on the page.
+**How this number was built ›** on that line opens Explain at Inputs & lineage, whose rows **Failed in pricing** and **Rows left out** give the
+counts; a count the server did not read is shown there as *not read*.
+
 ### 3.7 The portfolio and position pages
 
 The `system-basket` (`PORT <id>`, the system baskets of [section 5.7](#57-system-baskets)) and `position` kinds have pages of their own (Sutras). They store no figure: the VaR, ES and contributions on them are

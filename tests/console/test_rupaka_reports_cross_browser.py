@@ -31,7 +31,7 @@ pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import rupaka_report_stack  # noqa: E402
-from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
 from rupaka_report_stack import api  # noqa: E402
 
 COUNTERPARTY = "file:report:counterparty-risk"
@@ -87,9 +87,9 @@ def test_the_counterparty_report_shows_what_the_engine_answers(stack, browser):
 def test_a_report_scope_slicer_filters_every_visual_through_the_relationships(stack, browser):
     page = sign_in(browser, "rita")
     open_report(page, COUNTERPARTY)
-    settled(page)
-    pick_in_dropdown_slicer(page, "sector", "Banking")                    # the dropdown slicer: drishti-inputs' MultiSelect
-    settled(page)
+    row_settled(page)
+    pick_in_control(page, "exposure_sector", "Banking")                   # the slicer is a control of the page's controls row
+    row_settled(page)
     want = engine("rita", ["risk"], {"measures": ["Exposure (EE peak)"], "filters": [{"field": "counterparties.SECTOR", "op": "in", "values": ["Banking"]}]})["rows"][0][0]
     assert card_value(page, "ee") == int(want)
     mtm_sectors = [row[0] for row in grid_rows(page, "mtm-by-counterparty")]

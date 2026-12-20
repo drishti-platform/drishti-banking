@@ -34,7 +34,7 @@ pytest.importorskip("pyarrow")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import rupaka_report_stack  # noqa: E402
-from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_dropdown_slicer, settled, sign_in  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
 from rupaka_report_stack import ROOT, api  # noqa: E402
 
 REPORT = "file:report:pnl-vs-exposure"
@@ -121,8 +121,9 @@ def test_the_sample_report_answers_as_the_model_and_its_slicer_filters_every_vis
     total = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]})["rows"][0]
     assert card_value(page, "pnl") == int(total[0]) and card_value(page, "ee") == int(round(total[1]))
     sector = "Banking"
-    pick_in_dropdown_slicer(page, "sector", sector)                       # the dropdown slicer: drishti-inputs' MultiSelect
-    settled(page)
+    row_settled(page)
+    pick_in_control(page, "overview_sector", sector)                      # the slicer is a control of the page's controls row
+    row_settled(page)
     want = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]}, where=[{"field": "counterparties.SECTOR", "op": "in", "values": [sector]}])["rows"][0]
     assert card_value(page, "pnl") == int(want[0]) and card_value(page, "ee") == int(round(want[1]))       # one choice reached both facts, through the counterparty
     assert round(sum(chart(page, "exposure-by-sector")["series"][0]["values"])) == int(round(want[1]))

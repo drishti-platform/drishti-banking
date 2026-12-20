@@ -26,6 +26,7 @@ sync_api = pytest.importorskip("playwright.sync_api", reason="needs Playwright (
 expect = sync_api.expect
 
 from rupaka_runs_backend import REPORT_ID, RunsBackend, serve  # noqa: E402
+from rupaka_report_helpers import pick_in_control  # noqa: E402  (the controls row of the report page)
 
 from core.themes import IDS as THEMES  # noqa: E402  (the one list of themes: Elements' drishti_themes.json, read by the console)
 REPORT = f"/bi/r/{REPORT_ID}"
@@ -93,7 +94,7 @@ def test_run_in_background_shows_progress_then_draws_the_chart(ctx, stack):
     page.wait_for_selector(HEAVY + " [role=progressbar]", timeout=8000)
     card = page.inner_text(HEAVY + " [data-run-card]")
     assert "Running" in card and "bell" in card and "Open in Runs" in card
-    page.wait_for_selector(HEAVY + " .bi-chart", timeout=15000)
+    page.wait_for_selector(HEAVY + " :is(.bi-chart, .dv-report-chart, .dv-chart)", timeout=15000)
     assert page.locator(HEAVY + " [data-run-card]").count() == 0
     assert not page.errors, page.errors
 
@@ -126,16 +127,18 @@ def test_the_bell_counts_the_finished_run_and_its_notice_opens_the_stored_result
     assert link.count() == 1
     link.click()
     page.wait_for_url(f"**/overview?run={rid}", timeout=10000)
-    page.wait_for_selector(HEAVY + " .bi-chart", timeout=15000)
+    page.wait_for_selector(HEAVY + " :is(.bi-chart, .dv-report-chart, .dv-chart)", timeout=15000)
     assert "Drawn from the run" in page.inner_text("[data-run-banner]")
     assert page.locator(HEAVY + " [data-run-ask]").count() == 0                      # drawn from the result: nothing was asked again
     assert not page.errors, page.errors
 
 
 def test_a_slicer_redraws_a_covered_visual_at_once_and_offers_a_run_for_a_heavy_one(ctx, stack):
-    page = open_page(ctx, stack, REPORT, '[data-visual="desk"] [data-slicer-value]')
+    page = open_page(ctx, stack, REPORT, '[data-controls] [data-ctl="overview_desk"]')         # the slicer is a control of the page's controls row
     page.wait_for_selector(HEAVY + " [data-run-ask]", timeout=15000)
-    page.locator('[data-visual="desk"] [data-slicer-value="DESK-FX"]').check()
+    pick_in_control(page, "overview_desk", "DESK-FX")
+    asked_row = [b for _, p, b, _ in stack[1].bi_calls if p.endswith("/pages/overview/view") and (b or {}).get("controls")]
+    assert asked_row and asked_row[-1]["controls"] == {"overview_desk": "DESK-FX"} and asked_row[-1]["panels"] == []      # the pick went to the page route, the controls row only
     page.wait_for_selector(HEAVY + " [data-run-ask='DRS-9089']", timeout=10000)
     assert "This selection needs a background run" in page.inner_text(HEAVY) and "3 to 6 min" in page.inner_text(HEAVY)
     assert page.locator('[data-visual="mtm"] [data-run-card], [data-visual="mtm"] [data-run-ask]').count() == 0
@@ -187,7 +190,7 @@ def test_a_shared_run_shows_the_viewers_mask(ctx, stack):
     page.click('[data-run-form] [type="submit"]')
     page.wait_for_function("document.querySelector('[data-run-drawer]').innerText.includes('re-masked')", timeout=10000)
     backend.share_as_viewer(done["id"], "bob")
-    viewer = open_page(ctx, stack, f"{REPORT}/overview?run={done['id']}", HEAVY + " .bi-chart")
+    viewer = open_page(ctx, stack, f"{REPORT}/overview?run={done['id']}", HEAVY + " :is(.bi-chart, .dv-report-chart, .dv-chart)")
     shown = viewer.evaluate("fetch('/bi/api/runs/" + done["id"] + "/result?format=json').then(r => r.json())")
     assert all(row[1] is None for row in shown["rows"]) and shown["columns"][1]["masked"] is True       # the mask, never a value
     assert not viewer.errors, viewer.errors
