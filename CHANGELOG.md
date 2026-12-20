@@ -61,6 +61,8 @@
   VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
 - **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its
   morning run cannot be used, as the engine refuses it. The route `in-tree` is as before.
+- **In the first moments after a load that adds positions or trades, VaR says "ask again" (route `engine`).** The answer is `503` with the code of an engine that is opening a load, also
+  before the engine has noticed the load; `DRS-1022` stays for an engine and a server that disagree over the same load.
 - **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
   `drishti.security.roles.<role>.rows`. VAR_GUIDE section 9 says which rules hold on which route.
 - **Breaking: with `var.route: in-tree`, a viewer with a row rule on `pnl-vector` or `scenario-pv` gets no VaR (`403`).** That route applies no such rule. Limit the role with

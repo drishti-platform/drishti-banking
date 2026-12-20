@@ -76,8 +76,18 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
     /** About the bytes the book holds (the host's answer cache counts it with the index answer it is shaped from): its int arrays, the exact look-up tables. */
     private final long bytes;
 
+    /** What the engine read the index from, per input: the versions of its load. */
+    private final Map<String, String> stamps;
+
+    /** True when the engine's index and the server's own book {@code d} name two versions of one of {@code kinds}: one of the two has the newer load already. */
+    boolean ofAnotherLoad(VarDate d, List<String> kinds) {
+        Map<String, String> mine = VarRouteDates.versionsOf(stamps, kinds);
+        return mine.entrySet().stream().anyMatch(e -> d.versions().get(e.getKey()) != null && !e.getValue().equals(d.versions().get(e.getKey())));
+    }
+
     /** The book of an index answer, its tables read in place (no row boxed, no column copied). */
     EngineScopeBook(EngineAnswer answer) {
+        stamps = answer.inputStamps();
         EngineTable idx = answer.table("scope-index");
         int n = idx == null ? 0 : idx.rows();
         rows = n;

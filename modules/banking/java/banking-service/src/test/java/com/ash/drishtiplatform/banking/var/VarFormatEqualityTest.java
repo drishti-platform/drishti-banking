@@ -177,7 +177,7 @@ class VarFormatEqualityTest {
                     .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
                     .andReturn().getResponse().getContentAsString();
             a = json.readTree(body);
-            again = a.path("busy").asBoolean() || a.path("warnings").toString().contains("not of the newest load");
+            again = a.path("busy").asBoolean() || a.path("code").asText().equals("DRS-1024") || a.path("warnings").toString().contains("not of the newest load");
             if (again) {
                 Thread.sleep(500);
             }

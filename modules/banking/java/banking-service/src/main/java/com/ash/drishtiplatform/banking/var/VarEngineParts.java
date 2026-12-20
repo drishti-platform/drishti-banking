@@ -84,7 +84,7 @@ final class VarEngineParts {
                 int e = book.positionIndexAnyCase(pt.key());
                 if (e < 0) {
                     throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no position " + pt.key()
-                            + " on " + date);
+                            + " on " + date, svc, book, s.date());
                 }
                 book.forEachPositionRun(e, (from, to) -> {
                     for (int o = from; o < to; o++) {
@@ -104,7 +104,7 @@ final class VarEngineParts {
                 int e = book.tradeOrdinalAnyCase(pt.key());
                 if (e < 0 || !res.set().contains(e)) {
                     throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
-                            + " in " + res.canonical() + " on " + date);
+                            + " in " + res.canonical() + " on " + date, svc, book, s.date());
                 }
                 all.add(e);
                 all.add(-1);
@@ -705,7 +705,7 @@ final class VarEngineParts {
                 List<Integer> os = new ArrayList<>();
                 s.set().forEach(os::add);
                 for (int o : VarViews.largest(os, svc.props().maxParts(), z::trade)) {   // more than max-parts: the largest, as in-tree
-                    VarViews.Part pt = tradePart(p, b, book, res, date, o);
+                    VarViews.Part pt = tradePart(p, s.date(), book, res, date, o);
                     parts.add(pt);
                     rows.add(List.of(book.tradeOrdinalAnyCase(pt.key())));
                 }
@@ -718,7 +718,7 @@ final class VarEngineParts {
                         throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " listed a trade of "
                                 + res.canonical() + " the host does not hold on " + date);
                     }
-                    return tradePart(p, b, book, res, date, o);
+                    return tradePart(p, s.date(), book, res, date, o);
                 });
                 return new Plan(parts, rows, null, true, cut);
             }
@@ -727,12 +727,12 @@ final class VarEngineParts {
     }
 
     /** A trade part of the scope labelled by the host (its attributes masked for the caller), its row in the engine's index checked. */
-    private VarViews.Part tradePart(Principal p, VarBook b, EngineScopeBook book, ScopeResolver.Resolution res, LocalDate date, int o) {
-        VarViews.Part pt = VarViews.trade(b, o, false);
+    private VarViews.Part tradePart(Principal p, VarDate d, EngineScopeBook book, ScopeResolver.Resolution res, LocalDate date, int o) {
+        VarViews.Part pt = VarViews.trade(d.book(), o, false);
         int e = book.tradeOrdinalAnyCase(pt.key());
         if (e < 0 || !res.set().contains(e)) {
             throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
-                    + " in " + res.canonical() + " on " + date);
+                    + " in " + res.canonical() + " on " + date, svc, book, d);
         }
         Map<String, Object> attrs = new LinkedHashMap<>(pt.attrs());
         attrs.replaceAll((k, v) -> v != null && svc.access().masked(p, k) ? com.ash.drishtiplatform.api.DataNode.MASK : v);

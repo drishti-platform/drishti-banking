@@ -657,7 +657,8 @@ class VarIntradayEngineRouteTest {
     @Test
     void textsNameNoTradeOfAnotherDesk() throws Exception {
         headline(QUIET, null);                                          // the engine runs
-        java.util.regex.Pattern clock = java.util.regex.Pattern.compile("\"[^\"]*\\d{4}-\\d\\d-\\d\\dT\\d\\d:[^\"]*\"");       // a time holds T1 and T2 too
+        // a time holds T1 and T2 too (from 10 o'clock): in JSON between quotes, in a CSV without them
+        java.util.regex.Pattern clock = java.util.regex.Pattern.compile("\"[^\"]*\\d{4}-\\d\\d-\\d\\dT\\d\\d:[^\"]*\"|\\d{4}-\\d\\d-\\d\\dT\\d\\d:[0-9:.]+Z");
         Map<String, java.util.function.Supplier<MockHttpServletRequestBuilder>> ways = new java.util.LinkedHashMap<>();
         ways.put("headline", () -> get(VAR + "/scope").param("scope", "BANK"));
         ways.put("contributions", () -> get(VAR + "/scope/contributions").param("scope", "BANK").param("by", "trade"));

@@ -95,11 +95,12 @@ class EngineScopeBookTest {
 
     private static final class Ans implements EngineAnswer {
         final Map<String, Tab> tabs = new LinkedHashMap<>();
+        Map<String, String> stamps = Map.of();
 
         @Override public String status() { return "OK"; }
         @Override public List<String> missing() { return List.of(); }
         @Override public List<String> notes() { return List.of(); }
-        @Override public Map<String, String> inputStamps() { return Map.of(); }
+        @Override public Map<String, String> inputStamps() { return stamps; }
         @Override public String key() { return "k"; }
         @Override public EngineTable table(String o) { return tabs.get(o); }
         @Override public <T> T shaped(String n, Function<EngineAnswer, T> s) { return s.apply(this); }
@@ -249,6 +250,23 @@ class EngineScopeBookTest {
     @Test
     void ordinalsNotInRowOrder() {
         assertValues(new EngineScopeBook(answer(reversed())));
+    }
+
+    @Test
+    void anotherLoadIsToldByTheVersions() {
+        List<String> kinds = List.of("pnl-vector", "scenario-pv");
+        Ans a = answer(identity());
+        a.stamps = Map.of("vectors", "pnl-vector=v2;scenario-pv=v7");
+        EngineScopeBook b = new EngineScopeBook(a);
+        assertThat(b.ofAnotherLoad(held(Map.of("pnl-vector", "v2", "scenario-pv", "v7", "var-limits", "v1")), kinds)).isFalse();
+        assertThat(b.ofAnotherLoad(held(Map.of("pnl-vector", "v3", "scenario-pv", "v7")), kinds)).isTrue();
+        assertThat(b.ofAnotherLoad(held(Map.of()), kinds)).as("the server's book names none").isFalse();
+        a.stamps = Map.of();
+        assertThat(new EngineScopeBook(a).ofAnotherLoad(held(Map.of("pnl-vector", "v3")), kinds)).as("the engine names none").isFalse();
+    }
+
+    private static VarDate held(Map<String, String> versions) {
+        return new VarDate(java.time.LocalDate.of(2026, 9, 30), null, null, "v", null, 0, 0, null, versions, null, null, null);
     }
 
     @Test

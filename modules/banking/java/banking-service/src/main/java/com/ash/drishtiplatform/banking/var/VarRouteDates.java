@@ -102,8 +102,12 @@ final class VarRouteDates {
 
     /** The versions of {@code kinds} an answer was computed from, as its stamps name them ({@code <kind>=<version>}, split by {@code ;}). */
     static Map<String, String> versions(EngineAnswer answer, List<String> kinds) {
+        return versionsOf(answer == null ? null : answer.inputStamps(), kinds);
+    }
+
+    /** {@link #versions(EngineAnswer, List)} of the answer's stamps alone. */
+    static Map<String, String> versionsOf(Map<String, String> stamps, List<String> kinds) {
         Map<String, String> out = new TreeMap<>();
-        Map<String, String> stamps = answer == null ? null : answer.inputStamps();
         if (stamps != null) {
             for (String s : stamps.values()) {
                 for (String part : s.split(";")) {

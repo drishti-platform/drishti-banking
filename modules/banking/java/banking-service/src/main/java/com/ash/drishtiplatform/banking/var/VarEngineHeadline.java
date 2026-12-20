@@ -1106,7 +1106,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.position(b, s.set(), r[0], false);
             int e = book.positionIndexAnyCase(pt.key());
             if (e < 0) {
-                throw unlike("the engine " + ENGINE + " has no position " + pt.key() + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no position " + pt.key() + " on " + date, svc, book, s.date());
             }
             List<Integer> own = new ArrayList<>();
             book.forEachPositionRun(e, (from, to) -> {
@@ -1125,11 +1125,12 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     }
 
     /**
-     * The server holds a position or trade the engine does not. While the engine still answers of the load before, the server has the newer one already:
-     * ask again. Otherwise the two disagree for good ({@code what}).
+     * The server holds a position or trade the engine does not. While the engine still answers of the load before, the server has the newer one already
+     * (the engine says so, or has not noticed the load yet and its index names other versions): ask again. Otherwise the two disagree for good ({@code what}).
      */
-    static DrishtiException unlike(String what) {
-        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && !com.ash.drishtiplatform.banking.EngineNews.now().isEmpty();
+    static DrishtiException unlike(String what, VarService svc, EngineScopeBook book, VarDate held) {
+        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && (!com.ash.drishtiplatform.banking.EngineNews.now().isEmpty()
+                || book.ofAnotherLoad(held, List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv())));
         return opening ? new DrishtiException(ErrorCode.ENGINE_PREPARING, "the engine " + ENGINE + " is opening the newest load: ask again in a few seconds")
                 : new DrishtiException(ErrorCode.ENGINE_BLOCKED, what);
     }
@@ -1150,7 +1151,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.trade(b, o, false);
             int e = book.tradeOrdinalAnyCase(pt.key());
             if (e < 0 || !res.set().contains(e)) {
-                throw unlike("the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical() + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical() + " on " + date, svc, book, s.date());
             }
             Map<String, Object> attrs = new LinkedHashMap<>();
             pt.attrs().forEach((k, v) -> attrs.put(k, v != null && svc.access().masked(p, k) ? com.ash.drishtiplatform.api.DataNode.MASK : v));
