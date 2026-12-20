@@ -22,7 +22,7 @@ the framework, the Drishti Risk engines and Rūpaka; the framework names nothing
 
 | Part | What |
 |---|---|
-| `banking` module | the risk engines (`var`, `exposure`, `ccr`, `sensitivities`, `frtb-sa`, `mr-cube`, `market-risk`: one YAML each in `modules/banking/engines/`), the `/api/v1/risk/` API, the `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, role homes, a page per function under `/m/banking/`, the playgrounds, Help and eight guides |
+| `banking` module | the risk engines (`var`, `exposure`, `ccr`, `sensitivities`, `frtb-sa`, `mr-cube`, `market-risk`: one YAML each in `modules/banking/engines/`), the `/api/v1/risk/` API, the `market-risk` and `counterparty-risk` packs, the Risk and Trading lenses, role homes, a page per function under `/m/banking/`, the playgrounds, Help and seven guides |
 | `trading_systems` module | the trade kind, the live blotter, the six source-system packs (`endur`, `calypso`, `murex`, `wss`, `swapone`, `ici`), the trading home |
 | Console part | `console-plugin/banking/`, a console plugin loaded from the install folder, with the domain Elements library `drishti-risk` |
 | Drishti Risk engines | the two engine JARs of the pin, built from the Drishti Risk checkout and installed into the application's folder |

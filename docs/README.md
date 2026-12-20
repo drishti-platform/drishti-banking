@@ -47,6 +47,8 @@ reaches the framework's Help at run time, through the module, and shows only whe
 |---|---|
 | [FRTB.md](../modules/banking/docs/contracts/FRTB.md) | the data contract of the FRTB standardised approach |
 | [risk.md](../modules/banking/docs/knowledge/risk.md) | the risk knowledge pages the assistant reads |
+| [lenses/README.md](../modules/banking/lenses/README.md) | the Risk and Trading lenses, the role Homes and their panels |
+| [lenses/PROPOSALS.md](lenses/PROPOSALS.md) | the lens proposals not built yet: Risk, Trading, Oversight, the two cubes, CRO and CIO |
 | [23-the-risk-lake-on-iceberg.md](tutorials/23-the-risk-lake-on-iceberg.md) | tutorial: the risk lake on Iceberg |
 
 The pack data contracts under `contracts/packs`, the lens mock-ups under `lenses/mockups` and the architecture examples under
