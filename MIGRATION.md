@@ -3,6 +3,18 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Upgrading to 1.5.0
+
+Rebuild, pack and install the module with the Drishti Risk engines it pins, on a Java 25 framework with kernel API 1.0. What to check:
+
+1. **Java 25.** The module is built for Java 25 and no longer runs on Java 21; the test JVMs take `--enable-native-access=ALL-UNNAMED`.
+2. **Status answers lose four fields.** `tier.diskDates` and `tier.maxDiskBytes` (`GET /api/v1/risk/var/status` and `/risk/exposure/status`), `tier.keepOnShutdown` (both) and `tier.closeGraceSeconds` (VaR) are gone, not null. The node's hot memory owns the disk limits: read the cap and the free-space floor from `GET /api/v1/admin/hot/budgets` (`diskMaxGb`, `diskMinFreePct`).
+3. **Hot-file settings are no longer shipped.** `drishti.var.tier.dir`, `.disk-dates`, `.max-disk-gb`, `.keep-on-shutdown` and the exposure equivalents (`drishti.ccr.exposure.hot-folder`, `.disk-dates`, `.max-disk-gb`, `.keep-on-shutdown`) are gone from the shipped files. A node that did not set them changes nothing; a site that still sets one is told at start what replaces it.
+4. **A bad input row stops the date.** The engines refuse a date with a vector row they cannot use (`DRS-5203` for VaR; the inconsistent-run refusal on every exposure route), and the message names the row and the trade. Trades that fail in their pricer are left out and counted: `provenance.failed` (VaR), `provenance.failedTrades` and `provenance.intake.failed` (exposure); `null` means not read.
+5. **FRTB-SA parameter files** are the ones Drishti Risk carries; `drishti.module.banking.frtb.parameters-dir` (`DRISHTI_FRTB_PARAMETERS`) is blank as shipped. The files' SHA-256 in an answer changes once; figures do not.
+6. **`simmBucket`** is gone from `/api/v1/risk/risk-factors`.
+7. **Every module outside the Drishti repositories must be rebuilt** for kernel API 1.0.
+
 # Upgrading to 1.4.0 (SIMM removed)
 
 Rebuild, pack and install the module with Drishti Risk 0.4.0 on framework i11.3 or later (an older framework still loads the `simm` contracts of the demo lake). Nothing else is needed: the `simm` engine, routes, words, menu items and settings are gone, and a setting `drishti.module.banking.simm.*` left in a settings file is ignored. The market-risk columns `SIMM_*`, the API field `simmBucket` and the codes DRS-5331, DRS-5333 and DRS-5336 are retired (accepted, ignored, removed in i12).
