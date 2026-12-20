@@ -94,6 +94,19 @@ What each suite proves, the golden figures and how to report a failure: [docs/QA
 
 The three test-data folders are synthetic.
 
+## Large VaR books
+
+For a book of a million positions or more, five settings decide whether the first answer of a date is fast. The full text, with what each costs, what you see when it is too small and
+how to check it, is the VaR guide's [section 27b](modules/banking/guides/VAR_GUIDE.md#27b-large-books-what-to-set-and-how-to-check-it).
+
+| Setting | Shipped | Sets |
+|---|---|---|
+| `DRISHTI_MARKET_RISK_REQUEST_SECONDS` | 300 | the longest one request may take, the first build of a date included |
+| `DRISHTI_MARKET_RISK_PREWARM_DATES` | 5 | how many of the newest dates are prepared every night (`..._PREWARM_CRON`, `..._PREWARM_ZONE`: when) |
+| `DRISHTI_MARKET_RISK_HOT_DATES` | 10 | how many dates are held open at once |
+| `disk-dates`, `DRISHTI_MARKET_RISK_KEPT_GB` | 60, 0 | how many dates of kept files stay on disk, and the most disk they may take |
+| `drishti.engine-lib.answers-mb`, `.answers-mapped-mb` | from the heap | room for finished answers, in memory and in files |
+
 ## Documents
 
 | For | Read |
