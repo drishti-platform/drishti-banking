@@ -33,7 +33,7 @@ import org.springframework.context.event.EventListener;
  * of an input, and once at start for the newest date), and the exposure figures the netting-set and counterparty pages show.
  */
 @Configuration
-public class ExposureConfiguration implements org.springframework.beans.factory.DisposableBean {
+public class ExposureConfiguration {
 
     /** The settings: {@code drishti.ccr.exposure.*}, and the ones the banking module owns from {@code drishti.module.banking.*} (the manifest's settings). */
     @Bean
@@ -46,40 +46,39 @@ public class ExposureConfiguration implements org.springframework.beans.factory.
     /** The context the module runs in; none when a test makes this class itself. */
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.context.ApplicationContext context;
-    private Runnable takeBack = () -> { };
-
-    /** The module closes: its settings leave the server's environment. */
-    @Override
-    public void destroy() {
-        takeBack.run();
-    }
 
     /**
-     * The settings that change a figure, as the ccr engine's file takes them ({@code engines/ccr.yaml}): in the engine's words and with the server's
-     * defaults, so both routes compute the same. A value the engine cannot honour stops the start while its route is in use.
+     * The settings that change a figure are named by the ccr engine's file too ({@code engines/ccr.yaml}), so both routes compute the same. A value the
+     * engine would not compute with stops the start while its route is in use.
      */
     private void toTheEngine(org.springframework.core.env.Environment env, ExposureProperties p) {
-        takeBack = com.ash.drishtiplatform.banking.EngineSettings.handOver(env, context, ExposureEnginePath.ENGINE, java.util.Map.of(
-                "pfe-confidence", p.limitConfidence(), "rule", p.rankRule(), "model", p.model().text()));
-        if ("engine".equalsIgnoreCase(env.getProperty(ExposureEnginePath.SETTING, "in-tree").trim())) {
-            java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(env, ExposureEnginePath.ENGINE);
-            if (options != null) {
-                engineAgrees(p, options);
-            }
+        if (!"engine".equalsIgnoreCase(env.getProperty(ExposureEnginePath.SETTING, "in-tree").trim())) {
+            return;
         }
+        org.springframework.core.env.Environment server = com.ash.drishtiplatform.banking.EngineSettings.server(env, context);
+        java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(server, ExposureEnginePath.ENGINE);
+        if (options == null) {
+            return;
+        }
+        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, LIMIT, SITE_FILE, p.limitConfidence());
+        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, RULE, SITE_FILE, p.rankRule());
+        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, MODEL, SITE_FILE, p.model().text());
+        engineAgrees(p, options);
     }
 
+    private static final String LIMIT = "drishti.module.banking.exposure.limit-confidence";
+    private static final String RULE = "drishti.module.banking.exposure.rank-rule";
+    private static final String MODEL = "drishti.ccr.exposure.collateral-model";
     private static final String SITE_FILE = "config/engines/exposure.yaml";
 
     static void engineAgrees(ExposureProperties p, java.util.Map<String, String> options) {
-        String limit = "drishti.module.banking.exposure.limit-confidence";
         if (p.limitConfidence() > 0.9999) {
-            throw new IllegalStateException(limit + " is " + p.limitConfidence() + " in " + SITE_FILE + ": the engine " + ExposureEnginePath.ENGINE
+            throw new IllegalStateException(LIMIT + " is " + p.limitConfidence() + " in " + SITE_FILE + ": the engine " + ExposureEnginePath.ENGINE
                     + " takes at most 0.9999. Set it to 0.9999 or less, or answer exposure by the server's own route (" + ExposureEnginePath.SETTING + ": in-tree).");
         }
-        agrees(options, limit, p.limitConfidence(), "pfe-confidence", 0.95);
-        agrees(options, "drishti.module.banking.exposure.rank-rule", p.rankRule(), "rule", "kth");
-        agrees(options, "drishti.ccr.exposure.collateral-model", p.model().text(), "model", "lagged");
+        agrees(options, LIMIT, p.limitConfidence(), "pfe-confidence", 0.95);
+        agrees(options, RULE, p.rankRule(), "rule", "kth");
+        agrees(options, MODEL, p.model().text(), "model", "lagged");
     }
 
     private static void agrees(java.util.Map<String, String> options, String setting, Object value, String option, Object unset) {

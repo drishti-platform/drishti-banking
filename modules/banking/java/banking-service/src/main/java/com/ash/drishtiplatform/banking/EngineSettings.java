@@ -18,55 +18,55 @@ package com.ash.drishtiplatform.banking;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
-import java.util.Collections;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.springframework.context.ApplicationContext;
-import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
-import org.springframework.core.env.MapPropertySource;
 
 /**
- * The module's settings that an engine computes with too. The engine's file ({@code config/engines/<engine>.yaml}, {@code options:}) takes them in the
- * engine's words ({@link #handOver}); when the site's own file says another value than the module's labels, Banking does not start ({@link #same}).
+ * The module's settings that an engine computes with too. The engine's file ({@code config/engines/<engine>.yaml}, {@code options:}) names
+ * the same settings; when the engine would compute with another value than the module's labels say, Banking does not start ({@link #same}).
  */
 public final class EngineSettings {
 
     private EngineSettings() {}
 
     /**
-     * Puts settings as an engine takes them (its words, the module's defaults applied) where the engine's file reads them
-     * ({@code ${drishti.banking.<engine>.<option>:...}}): in this environment and, when the module runs in a context of its own, in the server's, which
-     * the engine host reads. Done before the engines start. Returns what takes them out again.
+     * The environment the engine host reads an engine's file with: the server's, which is the outermost context's when the module runs in a context of
+     * its own. The host reads the files when the server starts, before the module does: a value only the module knows never reaches an engine.
      *
-     * @param context the context the module runs in; null for this environment alone
+     * @param context the context the module runs in; null for {@code env} itself
      */
-    public static Runnable handOver(Environment env, ApplicationContext context, String engine, Map<String, ?> options) {
-        Map<String, Object> keys = new LinkedHashMap<>();
-        options.forEach((k, v) -> keys.put("drishti.banking." + engine + "." + k, String.valueOf(v)));   // text only: nothing of the module's loader is kept
-        String name = "the banking module's settings for the engine " + engine;
-        Set<ConfigurableEnvironment> all = Collections.newSetFromMap(new IdentityHashMap<>());
-        if (env instanceof ConfigurableEnvironment e) {
-            all.add(e);
+    public static Environment server(Environment env, ApplicationContext context) {
+        if (context == null || context.getParent() == null) {
+            return env;
         }
-        for (ApplicationContext c = context; c != null; c = c.getParent()) {
-            if (c.getEnvironment() instanceof ConfigurableEnvironment e) {
-                all.add(e);
-            }
+        ApplicationContext c = context;
+        while (c.getParent() != null) {
+            c = c.getParent();
         }
-        all.forEach(e -> {
-            e.getPropertySources().remove(name);
-            e.getPropertySources().addFirst(new MapPropertySource(name, keys));
-        });
-        return () -> all.forEach(e -> e.getPropertySources().remove(name));
+        return c.getEnvironment();
+    }
+
+    /**
+     * Refuses the start when a setting is written in another way than the engine takes it: the engine's file hands on the text the site wrote, and the
+     * module reads more spellings than the engine does.
+     *
+     * @param server the server's environment ({@link #server})
+     * @param value what the module made of the setting, in the engine's words
+     */
+    public static void inTheEnginesWords(Environment server, String engine, String setting, String file, Object value) {
+        String written = server.getProperty(setting);
+        if (written != null && !equal(written, value)) {
+            throw new IllegalStateException(setting + " is " + (written.isBlank() ? "(empty)" : "'" + written + "'") + " in " + file + ": Banking reads it as " + value
+                    + " and the engine " + engine + " takes the text as it is written, so Banking does not start. Write " + value + " there, or the value you mean.");
+        }
     }
 
     /**
      * The options of an engine's file as the host gives them to the engine: the module's default with the site's file over it, key over key, each
-     * placeholder read from this environment. Null when there is no such file: the engine does not run then.
+     * placeholder read from {@code env}: the server's ({@link #server}). Null when there is no such file: the engine does not run then.
      */
     public static Map<String, String> options(Environment env, String engine) {
         return block(env, engine, "options");

@@ -59,7 +59,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.sources.routes.credit-limit=ccr-lake", "drishti.sources.routes.exposure-result=exposure-engine",
         "drishti.ccr.exposure.official.on-start=false", "drishti.ccr.exposure.close-grace-seconds=0", "drishti.var.official.on-start=false",
         "drishti.module.banking.exposure.route=engine", "drishti.engine-lib.poll-seconds=1",
-        "drishti.module.banking.exposure.limit-confidence=0.75", "drishti.module.banking.exposure.rank-rule=Interp", "drishti.ccr.exposure.collateral-model=none",
+        "drishti.module.banking.exposure.limit-confidence=0.75", "drishti.module.banking.exposure.rank-rule=interpolated", "drishti.ccr.exposure.collateral-model=none",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
@@ -180,7 +180,6 @@ class ExposureEngineSettingsTest {
                 }
             } finally {
                 sources.remove("bad");
-                new ExposureConfiguration().exposureProperties(env);     // this server's own values again
             }
         }
     }
@@ -190,42 +189,47 @@ class ExposureEngineSettingsTest {
     private static final String RULE = "drishti.module.banking.exposure.rank-rule";
     private static final String MODEL = "drishti.ccr.exposure.collateral-model";
 
-    private static MockEnvironment site(String... settings) {
-        MockEnvironment env = new MockEnvironment();
-        env.setProperty(ROUTE, "in-tree");
+    /** This server's own start with other settings: the bean of the settings reads the shipped engine file under them. */
+    private void start(String... settings) {
+        Map<String, Object> m = new java.util.HashMap<>();
         for (int i = 0; i < settings.length; i += 2) {
-            env.setProperty(settings[i], settings[i + 1]);
+            m.put(settings[i], settings[i + 1]);
         }
-        new ExposureConfiguration().exposureProperties(env);
-        return env;
+        var sources = ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources();
+        sources.addFirst(new org.springframework.core.env.MapPropertySource("other", m));
+        try {
+            new ExposureConfiguration().exposureProperties(env);
+        } finally {
+            sources.remove("other");
+        }
     }
 
+    /** The engine takes the text as the site wrote it: another spelling stops the start on its route, and the message says what to write. */
     @Test
-    void theEngineGetsTheSitesSettingsInItsOwnWords() {
-        for (String[] w : new String[][] {{"kth", "kth"}, {"KTH", "kth"}, {"kth-worst", "kth"}, {"K-th", "kth"}, {"Interp", "interpolated"},
-                {"INTERPOLATED", "interpolated"}, {"interpolation", "interpolated"}, {"", "kth"}}) {
-            assertThat(site(RULE, w[0]).getProperty("drishti.banking.ccr.rule")).as(w[0]).isEqualTo(w[1]);
+    void aSpellingTheEngineDoesNotTakeStopsTheStart() {
+        for (String[] w : new String[][] {{RULE, "KTH", "kth"}, {RULE, "kth-worst", "kth"}, {RULE, "Interp", "interpolated"}, {RULE, "", "kth"},
+                {MODEL, "None", "none"}, {LIMIT, "1.2", "0.95"}}) {
+            assertThatThrownBy(() -> start(w[0], w[1])).as(w[0] + ": " + w[1]).hasMessageContaining(w[0]).hasMessageContaining(w[1].isEmpty() ? "(empty)" : "'" + w[1] + "'")
+                    .hasMessageContaining("config/engines/exposure.yaml").hasMessageContaining("Write " + w[2] + " there");
+            if (!w[0].equals(LIMIT)) {
+                assertThatCode(() -> start(w[0], w[1], ROUTE, "in-tree")).as("the server's own route reads it").doesNotThrowAnyException();
+            }
         }
-        assertThat(site(MODEL, " None ").getProperty("drishti.banking.ccr.model")).isEqualTo("none");
-        assertThat(site(LIMIT, "0.975").getProperty("drishti.banking.ccr.pfe-confidence")).isEqualTo("0.975");
-        assertThat(site(LIMIT, "1.2").getProperty("drishti.banking.ccr.pfe-confidence")).as("read as the default, as its label says").isEqualTo("0.95");
-        assertThat(site().getProperty("drishti.banking.ccr.rule")).isEqualTo("kth");
-        assertThatThrownBy(() -> site(RULE, "median")).rootCause().hasMessageContaining(RULE).hasMessageContaining("median");
+        assertThatCode(() -> start(RULE, "kth", MODEL, "current", LIMIT, "0.9750")).doesNotThrowAnyException();
+        assertThatThrownBy(() -> start(RULE, "median")).rootCause().hasMessageContaining(RULE).hasMessageContaining("median");
     }
 
-    /** A module runs in a context of its own with an environment of its own; the engine host reads the server's. */
+    /** A module runs in a context of its own; the engine host read the file with the server's environment, and that is the one the check reads. */
     @Test
-    void theServersEnvironmentGetsThemToo() {
+    void theCheckReadsWhatTheServerKnows() {
         try (var server = new org.springframework.context.support.GenericApplicationContext();
                 var module = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
             server.refresh();
             module.setParent(server);
             module.refresh();
-            Runnable takeBack = com.ash.drishtiplatform.banking.EngineSettings.handOver(module.getEnvironment(), module, "ccr", Map.of("rule", "interpolated"));
-            assertThat(module.getEnvironment().getProperty("drishti.banking.ccr.rule")).isEqualTo("interpolated");
-            assertThat(server.getEnvironment().getProperty("drishti.banking.ccr.rule")).isEqualTo("interpolated");
-            takeBack.run();
-            assertThat(server.getEnvironment().getProperty("drishti.banking.ccr.rule")).isNull();
+            module.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("the module's own", Map.of(RULE, "interpolated")));
+            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(module.getEnvironment(), module)).isSameAs(server.getEnvironment());
+            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(module.getEnvironment(), module).getProperty(RULE)).isNull();
         }
     }
 
