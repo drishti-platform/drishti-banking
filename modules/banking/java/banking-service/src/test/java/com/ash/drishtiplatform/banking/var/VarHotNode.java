@@ -35,6 +35,11 @@ public final class VarHotNode {
 
     /** The hot memory over {@code hotDir}. */
     public static HotMemoryService service(Path hotDir) {
+        return service(hotDir, java.time.Clock.systemUTC());
+    }
+
+    /** The same with the clock its checks go by. */
+    static HotMemoryService service(Path hotDir, java.time.Clock clock) {
         try {
             Map<String, String> cfg = Map.of("drishti.hot.dir", hotDir.toString());
             return new HotMemoryService(HotConfig.from(cfg::get, hotDir.getParent()), new HotPaths(hotDir, List.of()), HotMappers.files(),
@@ -43,7 +48,7 @@ public final class VarHotNode {
                         Thread t = new Thread(r, "test-hot-build");
                         t.setDaemon(true);
                         return t;
-                    }), java.time.Clock.systemUTC(), x -> { });
+                    }), clock, x -> { });
         } catch (IOException e) {
             throw new java.io.UncheckedIOException(e);
         }

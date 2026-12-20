@@ -540,7 +540,7 @@ final class VarTier implements AutoCloseable {
         return m;
     }
 
-    /** At shutdown: every lease released; the files stay (drishti.hot.keep-on-shutdown) and are reused at the next start when their digest matches. */
+    /** At shutdown: every lease released; the files stay and are reused at the next start when their digest matches. */
     @Override
     public void close() {
         open.close();
@@ -552,7 +552,7 @@ final class VarTier implements AutoCloseable {
      * date registers its {@link Plan} (the digest of the inputs and the way to build) before it leases; a build the hot memory starts itself (the
      * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
      */
-    static final class Hot implements HotStamping, HotOneSnapshot {
+    static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotOnRequest {
 
         static final String FORMAT = "DRSHVAR1";
 
@@ -586,6 +586,12 @@ final class VarTier implements AutoCloseable {
                 List<Plan> left = ps.stream().filter(p -> p != plan).toList();
                 return left.isEmpty() ? null : left;
             });
+        }
+
+        /** A currency's, a stress set's or a shard's book: only the request that opens it knows its inputs. */
+        @Override
+        public boolean onRequest(LocalDate date, String variant) {
+            return !variant.isEmpty() && !plans.containsKey(new Key(date, variant));
         }
 
         private Plan plan(LocalDate date, String variant) throws IOException {
