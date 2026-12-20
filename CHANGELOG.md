@@ -7,6 +7,8 @@
 
 ## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
+- **`app.py --offline` builds with a Maven folder that has not seen the SDK yet (fixed).** Maven's `-o` also refused the framework's `sdk/repo`, which is a folder on
+  this machine; the tool now tells Maven that such a folder may be read offline. Nothing is fetched from the network.
 - **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how
   many trades of the date failed in their pricer and are in no figure: `provenance.failed` (VaR), `provenance.failedTrades` and `provenance.intake.failed`
   (exposure). `null` means not read, never 0. The FRTB-SA answer has `leftOut`: the scope's sensitivities, default-risk rows and residual-risk rows without an FX rate, and

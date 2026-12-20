@@ -114,3 +114,11 @@ def test_install_refuses_the_wrong_folders_in_words(setup, capsys):
         app.install(SimpleNamespace(framework=str(setup.fw), app_home=None, envs=str(setup.envs), risk_home=None, console_plugins=None))
     assert "--app-home" in str(e.value)
     assert not (setup.envs / "banking.ini").exists()                                   # a refused install wrote no settings
+
+
+def test_an_offline_build_may_still_read_the_sdk_folder(tmp_path):
+    """The SDK's Maven repository is a folder of this machine: ``-o`` alone refuses it when the named Maven folder has not seen it yet."""
+    a = SimpleNamespace(maven_repo=str(tmp_path / "m2"), tail=None, offline=True)
+    assert app.maven_args(a, tmp_path)[-2:] == ["-o", "-Daether.offline.protocols=file"]
+    a.offline = False
+    assert not [x for x in app.maven_args(a, tmp_path) if x == "-o" or x.startswith("-Daether")]
