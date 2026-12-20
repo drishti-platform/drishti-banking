@@ -36,8 +36,8 @@ class ExposureTierHotTest {
     Path dir;
 
     static ExposureProperties props(Path hot) {
-        return new ExposureProperties(null, null, null, null, null, null, null, null, null, null, hot.toString(), "mapped", null, true, null,
-                null, null, null, null, null, null, null, null, null, null, null, null, null, null, null);
+        return new ExposureProperties(null, null, null, null, null, null, null, null, null, null, "mapped", null,
+                null, null, null, null, null, null, null, null, null, null, null, null, null, null);
     }
 
     @Test
@@ -47,7 +47,8 @@ class ExposureTierHotTest {
                 hot, dir, List.of("exposure-paths")).start();
         assertThat(tier.dates()).isEmpty();
         assertThat(tier.purgeDate(LocalDate.of(2026, 9, 30))).isZero();
-        assertThat(tier.describe()).containsEntry("mode", "mapped").containsEntry("files", 0);
+        assertThat(tier.describe()).containsEntry("mode", "mapped").containsEntry("files", 0)
+                .doesNotContainKeys("diskDates", "maxDiskBytes", "keepOnShutdown", "closeGraceSeconds");
         assertThat(hot.status(new HotFilter(java.util.Optional.empty(), java.util.Optional.empty(), java.util.Optional.empty())).entries()).isEmpty();
         var e = org.junit.jupiter.api.Assertions.assertThrows(RuntimeException.class,
                 () -> hot.warm(ExposureTier.TARGET, LocalDate.of(2026, 9, 30), "").join());

@@ -349,7 +349,6 @@ final class ExposureTier implements AutoCloseable {
         List<HotStatus.Entry> es = entries();
         m.put("mode", props.tier());
         m.put("folder", root.toString());
-        m.put("keepOnShutdown", props.keepOnShutdown());
         m.put("built", built.get());
         m.put("reopened", reopened.get());
         m.put("files", es.size());
