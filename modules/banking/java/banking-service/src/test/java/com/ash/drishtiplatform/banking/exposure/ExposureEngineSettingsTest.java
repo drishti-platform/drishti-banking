@@ -63,7 +63,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
-@Import(PinnedBusinessDate.class)
+@Import({PinnedBusinessDate.class, com.ash.drishtiplatform.banking.OlderLoadNote.class})
 class ExposureEngineSettingsTest {
 
     static {
@@ -159,6 +159,42 @@ class ExposureEngineSettingsTest {
         SoftAssertions soft = new SoftAssertions();
         same(soft, "pre-deal", engine, inTree, "/decision", "/limit/before", "/limit/after", "/limit/status", "/exposure/base/peakPfe", "/exposure/with/peakPfe");
         soft.assertAll();
+    }
+
+    @Autowired ExposureHomeMeasures home;
+    @Autowired ExposureFigures pages;
+
+    /** A newer load the engine could not open: the answers and the pages say so, a tile, which has no place for words, shows no figure. */
+    @Test
+    void theFiguresOfTheLoadBeforeSaySo() throws Exception {
+        ask(get(EXP + "/scope").param("scope", "CPTY:CP-ALFA"), null);
+        var rita = new com.ash.drishtiplatform.api.kernel.security.Principal("rita", List.of("risk"), null);
+        LocalDate day = LocalDate.of(2026, 10, 2);
+        assertThat(home.kpi(rita, "PFE", Map.of(), day)).isPresent();
+        assertThat(home.values(rita, "EXPOSURE", "counterparty", day)).isNotEmpty();
+        assertThat(note(day)).startsWith("computed by the exposure engine");
+        com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.PREPARING, () -> {
+            assertThat(home.kpi(rita, "PFE", Map.of(), day)).as("a load on its way").isPresent();
+            assertThat(note(day)).startsWith("not of the newest load");
+            return null;
+        });
+        com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.FAILED, () -> {
+            assertThat(home.kpi(rita, "PFE", Map.of(), day)).isEmpty();
+            assertThat(home.kpi(rita, "CPTY", Map.of(), day)).isEmpty();
+            assertThat(home.values(rita, "EXPOSURE", "counterparty", day)).isEmpty();
+            assertThat(home.limits(rita, "EXPOSURE", "counterparty", day)).isEmpty();
+            assertThat(note(day)).startsWith("not of the newest load, which the engine could not open");
+            assertThat(ask(get(EXP + "/scope").param("scope", "CPTY:CP-ALFA"), null).toString()).contains("not of the newest load, which the engine could not open");
+            return null;
+        });
+    }
+
+    /** The note the counterparty page draws. */
+    private String note(LocalDate day) throws Exception {
+        var ref = new com.ash.drishtiplatform.api.EntityRef("counterparty", "CP-ALFA");
+        var doc = new com.ash.drishtiplatform.api.EntityDocument(ref, new com.ash.drishtiplatform.api.DataNode.Obj(Map.of()), null, false);
+        return com.ash.drishtiplatform.api.compute.Viewer.call(new com.ash.drishtiplatform.api.compute.Viewer("rita", List.of("risk"), ""), () -> ((com.ash.drishtiplatform.api.DataNode.Obj) pages.augment(doc, com.ash.drishtiplatform.api.AsOf.of(day)).data()).get("EXPOSURE_ENGINE") instanceof com.ash.drishtiplatform.api.DataNode.Obj f
+                ? f.get("NOTE").toString().replaceFirst("^.*?(?=(not of|computed by))", "") : "");
     }
 
     /** What the engine is told in this server: the shipped file's three lines, with this site's values. */

@@ -77,8 +77,16 @@ final class ExposureFigures implements ViewAugmenter {
             figures = note("unavailable", scope, "the exposure figures are computed for a signed-in viewer");
         } else {
             try {
-                figures = figures(onEngine ? engine.figures(who.get(), scope, date) : views.scope(who.get(), scope, date,
-                        ExposureService.Ask.of(svc.props(), null, null, null, null)));
+                LocalDate day = date;
+                figures = com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+                    Map<String, Object> f = figures(onEngine ? engine.figures(who.get(), scope, day) : views.scope(who.get(), scope, day,
+                            ExposureService.Ask.of(svc.props(), null, null, null, null)));
+                    List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
+                    if (!news.isEmpty()) {
+                        f.put("NOTE", String.join("; ", news) + ". " + f.get("NOTE"));    // the page draws the note
+                    }
+                    return f;
+                });
             } catch (DrishtiException e) {
                 String why = String.valueOf(e.getMessage()).replaceFirst("^DRS-\\d{4} ", "");
                 boolean none = e.errorCode() == ErrorCode.ENTITY_NOT_FOUND && why.startsWith("no exposure paths for");

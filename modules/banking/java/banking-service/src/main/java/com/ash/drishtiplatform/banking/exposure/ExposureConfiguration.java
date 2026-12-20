@@ -56,7 +56,10 @@ public class ExposureConfiguration {
      */
     @Bean
     EngineAgrees exposureEngineAgrees(org.springframework.core.env.Environment env, ExposureProperties props) {
-        String why = differs(env, com.ash.drishtiplatform.banking.EngineSettings.server(env, context), props);
+        org.springframework.core.env.Environment server = com.ash.drishtiplatform.banking.EngineSettings.server(env, context);
+        com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(server, ExposureEnginePath.ENGINE, props.access().values().stream().anyMatch(l -> !l.isEmpty()),
+                "drishti.ccr.exposure.access", ExposureEnginePath.SETTING);
+        String why = differs(env, server, props);
         if (why != null) {
             org.slf4j.LoggerFactory.getLogger(ExposureConfiguration.class).atLevel("engine".equalsIgnoreCase(env.getProperty(ExposureEnginePath.SETTING, "in-tree").trim())
                     ? org.slf4j.event.Level.ERROR : org.slf4j.event.Level.WARN).log("exposure: the engine route answers nothing: {}", why);

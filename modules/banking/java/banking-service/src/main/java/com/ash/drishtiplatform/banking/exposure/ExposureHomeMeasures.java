@@ -66,6 +66,15 @@ final class ExposureHomeMeasures implements MeasureSource {
         return engine.engine(null) ? engine.running() : svc.running();
     }
 
+    /** A tile is a bare number with no place for a warning: none is shown of a load before one that could not be opened. */
+    private static <T> T newest(LocalDate date, java.util.function.Supplier<T> ask) {
+        return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            T v = ask.get();
+            com.ash.drishtiplatform.banking.EngineNews.nothingToKeep(com.ash.drishtiplatform.api.error.ErrorCode.EXPOSURE_INCONSISTENT_RUN, date);
+            return v;
+        });
+    }
+
     private ExposureService.Ask ask(Map<String, Object> args) {
         Object q = args.get("quantile");
         return ExposureService.Ask.of(svc.props(), q == null ? null : String.valueOf(q), null, null, null);
@@ -88,12 +97,10 @@ final class ExposureHomeMeasures implements MeasureSource {
         try {
             Object s = args.get("scope");
             String scope = s == null || "firm".equals(s) ? "BANK" : String.valueOf(s);
-            if (onEngine(p)) {
-                Object q = args.get("quantile");
-                return engine.scope(p, scope, date, new ExposureEnginePath.Measures(q == null ? null : String.valueOf(q), null)).get("peakPfe") instanceof Number n
-                        ? OptionalDouble.of(n.doubleValue()) : OptionalDouble.empty();
-            }
-            return views.scope(p, scope, date, ask(args)).get("peakPfe") instanceof Number n ? OptionalDouble.of(n.doubleValue()) : OptionalDouble.empty();
+            Object q = args.get("quantile");
+            Map<String, Object> a = newest(date, () -> onEngine(p) ? engine.scope(p, scope, date, new ExposureEnginePath.Measures(q == null ? null : String.valueOf(q), null))
+                    : views.scope(p, scope, date, ask(args)));
+            return a.get("peakPfe") instanceof Number n ? OptionalDouble.of(n.doubleValue()) : OptionalDouble.empty();
         } catch (RuntimeException e) {
             return OptionalDouble.empty();
         }
@@ -150,7 +157,7 @@ final class ExposureHomeMeasures implements MeasureSource {
         List<Counterparty> out = new ArrayList<>();
         if (onEngine(p)) {
             try {
-                for (Map<String, Object> c : engine.counterparties(p, date, new ExposureEnginePath.Measures(null, null))) {
+                for (Map<String, Object> c : newest(date, () -> engine.counterparties(p, date, new ExposureEnginePath.Measures(null, null)))) {
                     out.add(new Counterparty(String.valueOf(c.get("id")), ((Number) c.get("peakPfe")).doubleValue(),
                             c.get("limit") instanceof Number n ? n.doubleValue() : null));
                 }
@@ -161,7 +168,7 @@ final class ExposureHomeMeasures implements MeasureSource {
             return out;
         }
         try {
-            Map<String, Object> tree = views.tree(p, date, ask(Map.of()));
+            Map<String, Object> tree = newest(date, () -> views.tree(p, date, ask(Map.of())));
             for (Object g : tree.get("groups") instanceof List<?> gs ? gs : List.of()) {
                 for (Object c : ((Map<String, Object>) g).get("children") instanceof List<?> cs ? cs : List.of()) {
                     Map<String, Object> cp = (Map<String, Object>) c;

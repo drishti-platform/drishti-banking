@@ -482,6 +482,20 @@ class ExposureAccessEngineRouteTest {
         soft.assertAll();
     }
 
+    /** The host's own routes to the engine know no levels: a role with levels is refused there. */
+    @Test
+    void theEnginesOwnRoutesAreForAdministrators() throws Exception {
+        engineRuns();
+        for (String role : List.of("alfa", "alfa-sums", "one-set")) {
+            for (var ask : List.of(post("/api/v1/engines/ccr/output").contentType("application/json")
+                    .content("{\"outputs\": [\"counterparty-summary\"], \"snapshot\": {\"date\": \"" + DAY + "\"}}"), get("/api/v1/engines/ccr/outputs/counterparty-summary"))) {
+                var a = mvc.perform(ask.header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
+                assertThat(a.getStatus()).as(role + " " + a.getContentAsString()).isEqualTo(403);
+                assertThat(a.getContentAsString()).as(role).contains("ENG-4003").doesNotContain("CP-", "NS-");
+            }
+        }
+    }
+
     /** A level {@code none} alone: there is no exposure for them, and no name of it. */
     @Test
     void aRoleAtNoneIsToldNothing() throws Exception {

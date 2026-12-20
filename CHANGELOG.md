@@ -64,6 +64,7 @@
   reports, approvals and official records are refused to a viewer with a row rule. Sites that limit viewers by node should upgrade and compare VAR_GUIDE section 9 with their roles.
 - **Breaking: the engines' own routes answer administrators only.** The host's `/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…` answer `403 ENG-4003` to everybody but
   administrators (`access.direct: admin`): read the figures on Banking's routes. A site with its own copy of either engine file adds the setting. Needs the framework of this release.
+  With levels in `drishti.ccr.exposure.access` and another value of `access.direct` in a site's `ccr.yaml`, Banking does not start and says what to write.
 - **Breaking: a viewer with a row rule is refused what the server computes itself (route `engine`).** The playground, the basket sheet and hints, the scenario matrix, other currencies,
   matured items, `/scopes/{scope}` and `path=in-tree` answer `403`; so does VaR Explain of a scope with a trade the rule hides. A trade's page leaves out its base PV, currency and
   vector links.
@@ -85,7 +86,7 @@
   confidence read the 99% VaR and 97.5% ES under its own label. Its official records made on the engine route hold those figures; the upgrade changes no stored record. A
   limit for another confidence is shown as not comparable on both routes.
 - **Figures of the load before say so.** While an engine prepares a date's newest load, its answers carry a warning (`warnings`, and the header `X-Drishti-Warning`); when it
-  cannot open that load, no official record, capture, file or Arrow Flight read is made of the one before, and the VaR tiles of the Homes stay empty.
+  cannot open that load, no official record, capture, file or Arrow Flight read is made of the one before, and the VaR and exposure tiles of the Homes stay empty. The note on the counterparty and netting-set pages says it too.
 - **Fixed: a headline no longer fails when the engine holds a row that the server's own intake rejects.**
 - **Fixed: VaR Explain no longer says "none" about what it did not read.** When the date's book is not open on the server (the engine answered alone), the rows
   **By source system**, **Intraday** and **Warnings** say *not read*, as **Rows left out** already did; a warning that is there is still shown, with the words that the date's own were not read. No figure changes.
