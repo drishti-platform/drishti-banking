@@ -657,10 +657,16 @@ class VarIntradayEngineRouteTest {
     @Test
     void theIndexOfAFinishedDateIsMadeOnceForTwoAsks() throws Exception {
         headline(QUIET, null);                                          // the engine runs
-        assertThat(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()).as("outside a web request").isNull();
-        EngineScopeBook first = enginePath.index(RITA, QUIET, VarDate.USD);
-        assertThat(first).isNotNull();
-        assertThat(enginePath.index(RITA, QUIET, VarDate.USD)).as("the second ask").isSameAs(first);
+        var request = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();      // every test method has a web request of its own, which would hold the index itself
+        try {
+            assertThat(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()).as("outside a web request").isNull();
+            EngineScopeBook first = enginePath.index(RITA, QUIET, VarDate.USD);
+            assertThat(first).isNotNull();
+            assertThat(enginePath.index(RITA, QUIET, VarDate.USD)).as("the second ask").isSameAs(first);
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(request);
+        }
     }
 
     /** What a text must not name to a viewer of DESK-Y alone: the other desk, its books, its trades and their rows. */
