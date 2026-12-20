@@ -217,6 +217,9 @@ runs the hand-built cases of section 10 with no data.
   specification marked where it applied.
 - **Contributions**: by desk, book, legal entity, product type or position; the sum is shown beside the total.
 
+When rows of the scope are left out of the capital, one line above the capital stack says how many and why: sensitivities, default risk rows
+or residual risk rows without an exchange rate, and positions without a notional.
+
 The header names the date, the reporting currency and the binding scenario; *not the regulatory figure* appears whenever a switch differs
 from its default or a parameter is overridden.
 
