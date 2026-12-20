@@ -327,6 +327,12 @@ final class ExposureOfficial implements AutoCloseable {
             }
         }
         Map<String, Object> trades = figs != null ? figs.trades() : tradeContributions(d, ask);
+        if (figs != null) {
+            List<String> unnamed = engineRead.unnamed(d.versions(), List.of(svc.props().kinds().paths()));
+            if (!unnamed.isEmpty()) {
+                return EngineVersions.refuseUnnamed(out, unnamed);
+            }
+        }
         List<String> differ = engineRead.differ(d.versions());
         if (!differ.isEmpty()) {
             return EngineVersions.refuse(out, differ);

@@ -356,6 +356,12 @@ final class VarOfficial implements AutoCloseable {
             }
             return m;
         });
+        if (onEngine()) {
+            List<String> unnamed = engineRead.unnamed(d.versions(), List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv()));
+            if (!unnamed.isEmpty()) {
+                return EngineVersions.refuseUnnamed(out, unnamed);
+            }
+        }
         List<String> differ = new ArrayList<>(engineRead.differ(d.versions()));
         differ.remove(VarMatured.TRADE_KIND);                          // its flags are the host's own, read at the version the record names
         if (stressed != null && !svc.loader().bookStamp(stressed.versions()).equals(svc.loader().bookStamp(d.versions()))) {
