@@ -251,11 +251,11 @@ def test_an_analyst_sees_the_masked_name_as_dots_and_the_report_says_it_is_maske
     page = sign_in(browser, "ana")                                                              # the lane's masked reader: a role the models' row rules name, without the raw power
     open_report(page, COUNTERPARTY)
     settled(page)
-    bar = chart(page, "by-counterparty")
-    assert bar["categories"] == ["Restricted"]                                                 # every counterparty is the same mask: one bar
     assert "masked" in page.locator('[data-visual="by-counterparty"] .bi-vis-foot').inner_text()
     _no_counterparty_is_named(page)
     clean(page)
+    bar = chart(page, "by-counterparty")                                                        # last: the label of the mask hides none of the checks above
+    assert bar["categories"] == ["Restricted"]                                                 # every counterparty is the same mask: one bar
 
 
 def test_a_role_no_rule_names_gets_no_rows_and_the_report_says_so(stack, browser):
