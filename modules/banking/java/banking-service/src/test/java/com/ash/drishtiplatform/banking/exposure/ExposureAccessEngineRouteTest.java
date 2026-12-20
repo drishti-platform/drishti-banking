@@ -288,14 +288,31 @@ class ExposureAccessEngineRouteTest {
         }
     }
 
+    /** A data version as a member's whole value, {@code "<store or file>=<16 hex characters>"}: its checksum is sometimes all digits and is no amount. */
+    private static final java.util.regex.Pattern VERSION = java.util.regex.Pattern.compile("(?<=:)\"[\\w./-]+=[0-9a-f]{16}\"(?=[,}])");
+
     /** The amounts an answer holds, in whole units; small numbers are counts, shares and times every answer may hold. */
     private static Set<String> amounts(String text) {
         Set<String> out = new TreeSet<>();
-        var m = java.util.regex.Pattern.compile("(?<![\\w.-])-?\\d{5,}(?![\\w-])").matcher(text);
+        var m = java.util.regex.Pattern.compile("(?<![\\w.-])-?\\d{5,}(?![\\w-])").matcher(VERSION.matcher(text).replaceAll("\"\""));
         while (m.find()) {
             out.add(m.group().replace("-", ""));
         }
         return out;
+    }
+
+    /** Only a data version is left out: the same digits anywhere else, and an amount beside a version, are found. */
+    @Test
+    void anAmountIsFoundEverywhereButInADataVersion() {
+        assertThat(amounts("{\"collateral-balance\":\"ccr-lake=0622633495434245\",\"f\":\"a/b.csv=1234567890123456\"}")).isEmpty();
+        String digits = "0622633495434245";
+        for (String text : List.of("{\"v\":" + digits + "}", "{\"v\":\"" + digits + "\"}", "{\"v\":\"of ccr-lake=" + digits + "\"}", "{\"v\":\"ccr-lake=" + digits + " held\"}",
+                "{\"ccr-lake=" + digits + "\":1}", "[\"ccr-lake=" + digits + "\"]", "ccr-lake=" + digits, "{\"v\":\"=" + digits + "\"}")) {
+            assertThat(amounts(text)).as(text).containsExactly(digits);
+        }
+        assertThat(amounts("{\"v\":\"ccr-lake=062263349543424\"}")).as("15 digits").containsExactly("062263349543424");
+        assertThat(amounts("{\"v\":\"ccr-lake=06226334954342451\"}")).as("17 digits").containsExactly("06226334954342451");
+        assertThat(amounts("{\"s\":\"ccr-lake=0622633495434245\",\"mtm\":-1250000}")).containsExactly("1250000");
     }
 
     static Stream<String> names() {
