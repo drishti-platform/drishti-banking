@@ -111,7 +111,10 @@ class VarOneLoadTest {
 
     @BeforeEach
     void aDayOfItsOwn() throws Exception {
-        day = DAY.plusDays(7L * DAYS.incrementAndGet());      // after the fixture's scenario days
+        day = DAY;                                            // the next weekdays, after the fixture's scenario days and, for both classes in one JVM, before today
+        for (int n = DAYS.incrementAndGet(); n > 0; n--) {
+            day = day.plusDays(day.getDayOfWeek() == java.time.DayOfWeek.FRIDAY ? 3 : 1);
+        }
         load(1);
         watched = spy(router);
         ReflectionTestUtils.setField(service.loader(), "router", watched);
