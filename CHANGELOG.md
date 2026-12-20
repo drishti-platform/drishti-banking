@@ -11,7 +11,7 @@
   carries; the market-risk pack's copies (the same values) are gone. `drishti.module.banking.frtb.parameters-dir` (`DRISHTI_FRTB_PARAMETERS`)
   is blank as shipped and names a site's own folder with both files; a folder without them is `DRS-5329`, never another copy. Figures do not
   change. The files' SHA-256 in an answer changes once (their comments differ); a saved recipe keeps its own files.
-- **SETTINGS.md lists every setting the server reads.** `tools/settings_reference.py` adds the keys of the modules' settings records that no
+- **SETTINGS.md lists every key of the modules' settings records.** `tools/settings_reference.py` adds the keys of the modules' settings records that no
   shipped file sets (`drishti.var.sharding.*`, `drishti.var.hierarchies`, `drishti.var.root-names`, `drishti.var.inputs`,
   `drishti.ccr.exposure.kinds.valuation`), each with its text from the code.
 - Java 25 only: the build level is 25 (`maven.compiler.release`, enforcer `[25,26)`, compiler plugin 3.14.1); every mention of Java 21 in guides, scripts and comments is now Java 25; `--enable-native-access=ALL-UNNAMED` in the test JVMs.
