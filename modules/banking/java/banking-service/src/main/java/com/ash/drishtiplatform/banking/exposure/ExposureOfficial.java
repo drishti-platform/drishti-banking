@@ -336,6 +336,11 @@ final class ExposureOfficial implements AutoCloseable {
                 return EngineVersions.refuseUnnamed(out, unnamed);
             }
         }
+        if (engineRead.failed() != null) {
+            out.put("status", "skipped");
+            out.put("reason", engineRead.failed());
+            return out;
+        }
         List<String> differ = engineRead.differ(d.versions());
         if (!differ.isEmpty()) {
             return EngineVersions.refuse(out, differ);

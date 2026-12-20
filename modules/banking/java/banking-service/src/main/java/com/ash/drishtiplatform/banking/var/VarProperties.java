@@ -208,6 +208,11 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         return own != null ? own : inputs.getOrDefault("DEFAULT", new Input(null, null));
     }
 
+    /** True when a source system is pinned to a form or a grain: a record against its pin is rejected at the load. */
+    public boolean inputsPinned() {
+        return inputs.values().stream().anyMatch(i -> !i.form().equals("ANY") || !i.grain().equals("ANY"));
+    }
+
     /**
      * The intraday updates (VAR_GUIDE.md section 8.4).
      *

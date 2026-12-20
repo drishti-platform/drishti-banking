@@ -45,4 +45,23 @@ class EngineNotesTest {
         assertThat(read()).isNull();
         assertThat(EngineNotes.failedTrades(null)).isNull();
     }
+
+    private static EngineNotes.Before before(String... notes) {
+        EngineAnswer a = mock(EngineAnswer.class);
+        when(a.notes()).thenReturn(List.of(notes));
+        return EngineNotes.before(a);
+    }
+
+    /** The host's two notes of a newer load, wherever they stand among the others; the failure is the one said when both are there. */
+    @Test
+    void aNoteOfANewerLoadIsReadWithItsTime() {
+        assertThat(before("FAILED_TRADES 0: none")).isNull();
+        assertThat(EngineNotes.before(null)).isNull();
+        EngineNotes.Before preparing = before("FAILED_TRADES 0: none", OlderLoadNote.PREPARING);
+        assertThat(preparing.failed()).isFalse();
+        assertThat(preparing.words()).startsWith("not of the newest load, since 2026-12-20T06:14:05Z: ");
+        EngineNotes.Before failed = before(OlderLoadNote.PREPARING, OlderLoadNote.FAILED);
+        assertThat(failed.failed()).isTrue();
+        assertThat(failed.words()).contains("could not open, since 2026-12-20T06:14:05Z: ENG-9000 ");
+    }
 }

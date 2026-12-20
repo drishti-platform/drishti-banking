@@ -77,6 +77,14 @@ public final class VarResultEngine implements ComputeEngine {
 
     @Override
     public EngineResult compute(EngineRequest req, EngineInputs inputs, EngineProgress progress) throws Exception {
+        try {
+            return result(req, progress);
+        } catch (InTreeDate d) {
+            return VarEnginePath.onOwnRoute(d, () -> result(req, progress));
+        }
+    }
+
+    private EngineResult result(EngineRequest req, EngineProgress progress) throws EngineException {
         VarViews views = INSTALLED.get();
         if (views == null) {
             throw new EngineException("the VaR engine is not running on this server (config/engines/var.yaml, Admin → Engines)");
@@ -100,7 +108,7 @@ public final class VarResultEngine implements ComputeEngine {
             throw new EngineException(e.getMessage());
         }
         VarEnginePath engine = ENGINE.get();
-        boolean viaEngine = engine != null && engine.consumers() && lens == null && date != null;   // the offered lens, var.consumers.route engine
+        boolean viaEngine = engine != null && engine.consumers(date, p) && lens == null && date != null;   // the offered lens, var.consumers.route engine
         s = null;
         try {
             if (viaEngine) {                                          // the engine's figures with the one shaper's words: one computation
@@ -110,6 +118,8 @@ public final class VarResultEngine implements ComputeEngine {
                 Map<String, Object> asked;
                 try {
                     asked = engine.path(p, scope, date, 0, 1, ccy);
+                } catch (InTreeDate e) {
+                    throw e;
                 } catch (DrishtiException e) {                        // the engine's path is a node's or a trade's: the rest the host's
                     asked = views.path(p, scope, date, 0, 1, ccy, lens);
                 }
@@ -121,6 +131,8 @@ public final class VarResultEngine implements ComputeEngine {
                 path = views.path(p, scope, date, 0, 1, ccy, lens);
                 s = views.service().scoped(p, scope, date, ccy, lens);
             }
+        } catch (InTreeDate e) {
+            throw e;
         } catch (DrishtiException e) {
             throw new EngineException(e.getMessage());
         }
@@ -162,6 +174,8 @@ public final class VarResultEngine implements ComputeEngine {
         double[] vector;
         try {
             vector = viaEngine ? VarEnginePath.doubles(new VarEngineParts(views.service(), engine).path(p, scope, date, ccy).get("PNL")) : s.vector();
+        } catch (InTreeDate e) {
+            throw e;
         } catch (DrishtiException e) {
             throw new EngineException(e.getMessage());
         }
@@ -187,7 +201,7 @@ public final class VarResultEngine implements ComputeEngine {
             row.put("FAT_TAIL_ES_GAP", pm.get("esGap"));
             row.put("PARAMETRIC_OFFICIAL", false);
         }
-        row.put("PROVENANCE", upper(head.get("provenance")));
+        row.put("PROVENANCE", upper(VarReaderWords.provenance(head.get("provenance"))));
         Map<String, Object> meta = new LinkedHashMap<>();
         meta.put("engine", "var-engine");
         meta.put("tier", s == null ? "market-risk engine" : VarViews.tier(s));

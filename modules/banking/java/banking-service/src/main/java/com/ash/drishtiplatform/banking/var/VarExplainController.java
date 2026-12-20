@@ -73,6 +73,11 @@ public class VarExplainController {
             @RequestParam(required = false) String to, @RequestParam(required = false) Double confidence,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         VarExplain.Result r = explain.explain(p, scope(scope), date(from, "from"), date(to, "to"), confidence);
+        String failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+        if (failed != null) {
+            throw new com.ash.drishtiplatform.api.error.DrishtiException(com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE,
+                    "no workbook: " + failed);
+        }
         VarExplainBook book = new VarExplainBook(r, VarExplainBook.builtIn(), true, p == null ? "" : p.user(),
                 java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC).withNano(0).toString());
         String name = "var-explain_" + r.canonical().replaceAll("[^A-Za-z0-9_.~-]+", "-").replaceAll("^-+|-+$", "") + "_" + r.from() + "_" + r.to() + ".xlsx";

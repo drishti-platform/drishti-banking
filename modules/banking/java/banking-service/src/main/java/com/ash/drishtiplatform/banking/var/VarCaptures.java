@@ -121,6 +121,10 @@ final class VarCaptures {
             head.put("set", l.set());
             head.put("provenance", views.provenance(p, s));
         }
+        String failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+        if (failed != null) {
+            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, "no capture of " + s.date().date() + ": " + failed);
+        }
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("scope", scope);
         c.put("canonical", s.res().canonical());
@@ -204,6 +208,10 @@ final class VarCaptures {
             }
         } catch (IllegalArgumentException e) {
             // a scope the grammar of today no longer reads: the capture is shown as stored
+        }
+        if (!svc.access().mayName(p)) {
+            c = new LinkedHashMap<>(c);
+            c.put("provenance", VarReaderWords.provenance(c.get("provenance")));   // kept as its owner saw it
         }
         if (!gone.isEmpty()) {
             c.put("deletedBaskets", gone);

@@ -74,8 +74,8 @@ final class VarNumberExplainer implements Explainer {
         return this;
     }
 
-    private boolean onEngine() {
-        return vectors != null && vectors.on();
+    private boolean onEngine(Principal p, LocalDate date) {
+        return vectors != null && vectors.on(p, date);
     }
 
     /**
@@ -83,10 +83,10 @@ final class VarNumberExplainer implements Explainer {
      * in-tree), on the newest business date when none is named.
      */
     private Map<String, Object> headline(Principal p, String scope, LocalDate date, String ccy, VarLens lens) {
-        if (!onEngine()) {
+        LocalDate d = date != null || !onEngine(p, null) ? date : svc.loader().latest();
+        if (!onEngine(p, d)) {
             return lens == null ? views.headline(p, scope, date, ccy) : views.headline(p, scope, date, ccy, lens);
         }
-        LocalDate d = date != null ? date : svc.loader().latest();
         Map<String, Object> h = lens == null ? engine.headline(p, scope, d, ccy, (String) null) : engine.headline(p, scope, d, ccy, lens);
         return block.headline(p, scope, d, h, lens, () -> h);           // the parametric block, as the VaR routes add it
     }
@@ -129,6 +129,10 @@ final class VarNumberExplainer implements Explainer {
 
     @Override
     public Explanation explain(Principal p, ExplainRequest r) {
+        return VarEnginePath.routed(() -> explained(p, r));
+    }
+
+    private Explanation explained(Principal p, ExplainRequest r) {
         String scope = r.required("scope", "scope=BANK, DESK:RATES, NODE:<id>, PORT:<id> ...");
         String measure = r.measureOr("var");
         LocalDate date = r.date("date");
@@ -241,7 +245,7 @@ final class VarNumberExplainer implements Explainer {
             List<LocalDate> dates = s.date().book().scenarioDates();
             double[] v = s.vector();
             int at = s.measures().varScenario();
-            if (onEngine()) {                                         // the engine's vector, the same rank rule (a 1-day lens: no method)
+            if (onEngine(p, s.date().date())) {                                         // the engine's vector, the same rank rule (a 1-day lens: no method)
                 v = vectors.oneDay(p, s);
                 at = (lens == null ? svc.calc() : lens.calc(svc.calc())).measures(v).varScenario();
             }

@@ -65,7 +65,11 @@ final class VarHomeBacktest implements HomeTable {
     /** The firm's history as the person may read it (in-tree or the engine route); empty when the engine
      * is off or has none for the day; any other refusal propagates coded. */
     Map<String, Object> history(Context c) {
-        boolean viaEngine = engine.consumers();                  // R2: the family switch var.consumers.route
+        return VarEnginePath.routed(() -> read(c));
+    }
+
+    private Map<String, Object> read(Context c) {
+        boolean viaEngine = engine.consumers(c.today(), c.person());        // R2: the family switch var.consumers.route
         if (viaEngine ? !engine.running() : !svc.running()) {
             return Map.of();
         }
@@ -75,6 +79,8 @@ final class VarHomeBacktest implements HomeTable {
                 return engine.history(c.person(), "BANK", c.today(), null, n -> views.lensNote(l, n, null));
             }
             return views.history(c.person(), "BANK", c.today());
+        } catch (InTreeDate e) {
+            throw e;                                              // read again by the server's own route
         } catch (DrishtiException e) {
             if (e.errorCode() == ErrorCode.ENTITY_NOT_FOUND || e.errorCode() == ErrorCode.FORBIDDEN) {
                 return Map.of();                                  // no history for the date, or none the person may see: an empty panel

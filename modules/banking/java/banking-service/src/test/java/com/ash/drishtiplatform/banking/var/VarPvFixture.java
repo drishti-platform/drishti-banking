@@ -115,6 +115,16 @@ final class VarPvFixture {
         VarLakeFixture.table(root, work, "fx-spot", "PAIR", List.of(spot, cross), List.of("MID"), null);
     }
 
+    /** The date's scenario FX with USD per CAD beside EUR: the rates {@link #write} leaves to be derived from the USD/CAD history. */
+    static void writeRates(Path root, LocalDate day) throws Exception {
+        double[] cad = new double[N];
+        java.util.Arrays.fill(cad, 0.80);
+        cad[5] = 1.00;
+        cad[6] = 0.64;
+        VarLakeFixture.table(root, Files.createDirectories(root.resolve("_work")), "fx-scenario", "FX_SCENARIO_ID",
+                List.of(rate(day, "EUR", 1.20, eurRates()), rate(day, "CAD", 0.80, cad)), List.of("CURRENCY", "RATE", "SCENARIO_SET_ID"), null);
+    }
+
     static double[] plus(double base, double[] unit, double f) {
         double[] out = new double[unit.length];
         for (int i = 0; i < unit.length; i++) {

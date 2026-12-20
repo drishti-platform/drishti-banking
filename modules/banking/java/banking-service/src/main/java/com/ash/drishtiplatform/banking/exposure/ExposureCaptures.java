@@ -57,6 +57,10 @@ final class ExposureCaptures {
         Map<String, Object> inTree = views.scope(p, scope, date, ask);
         Map<String, Object> head = figures == null ? inTree : figures.over(p, scope, date, ask, inTree);
         ExposureService.Scoped s = svc.scoped(p, scope, date, ask);
+        String failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+        if (failed != null) {
+            throw ExposureLoader.inconsistent(s.date().date(), failed);
+        }
         Map<String, Object> c = new LinkedHashMap<>();
         for (String f : List.of("scope", "canonical", "kind", "label", "businessDate", "runId", "paths", "confidence", "collateralModel")) {
             c.put(f, head.get(f));

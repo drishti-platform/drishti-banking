@@ -237,7 +237,10 @@ final class VarEngineShape {
         boolean comparable = basis.matches(l);
         out.put("limitBasis", none ? null : basis.describe());
         out.put("limitComparable", none ? null : comparable);
-        Double use = out.get("limitUse") instanceof Number n ? n.doubleValue() : null;   // the engine's, comparable or null, as written
+        if (!comparable) {
+            out.put("limitUse", null);                                  // the engine compares the figure with the limit whatever the limit's basis
+        }
+        Double use = out.get("limitUse") instanceof Number n ? n.doubleValue() : null;
         out.put("limitStatus", limits == null ? null : limits.status(use));
         out.put("limitNear", limits == null ? null : limits.limitNear());
         if (!none && !comparable) {
@@ -285,7 +288,8 @@ final class VarEngineShape {
      */
     private Map<String, Object> provenance(Facts f, String kind) {
         VarDate d = dateFor(f);
-        Map<String, Object> m = d == null ? bare(f) : held(f, kind, d);
+        // the engine's rows are named in the host's book by their place: only while both hold the same rows (the intake may reject one the engine takes)
+        Map<String, Object> m = d == null || d.book().all().size() != f.book().rows() ? bare(f) : held(f, kind, d);
         if (f.failed() != null) {                                       // the figures are the engine's: so is the count of what it left out
             m.put("failed", f.failed());
         }
@@ -404,12 +408,13 @@ final class VarEngineShape {
         fx.put("rates", null);                                          // not read on the engine path
         fx.put("scenarioFx", NOT_READ);
         m.put("fx", fx);
-        m.put("resolved", res.notes());
+        boolean names = svc.access() == null || svc.access().mayName(f.who());
+        m.put("resolved", names ? res.notes() : VarReaderWords.notes(res.notes()));
         m.put("trades", res.set().size());
         m.put("positions", positions[0]);
         m.put("failed", f.failed());                                    // the engine's count of the date (null: it does not say)
         m.put("hidden", f.hidden());                                    // the engine's count of the rows the viewer may not see
-        m.put("unknown", res.unknown());
+        m.put("unknown", names ? res.unknown() : res.unknown().stream().filter(res.canonical()::contains).toList());
         m.put("notices", null);
         String version = svc.loader().version(f.date());
         m.put("vectors", svc.props().kinds().vector() + " · data version " + version);
@@ -422,7 +427,9 @@ final class VarEngineShape {
         m.put("scenarioPvTrades", null);
         m.put("excluded", 0);
         m.put("positionRules", svc.loader().rules().toString());
-        m.put("warnings", new ArrayList<>(res.warnings()));
+        List<String> warnings = new ArrayList<>(names ? res.warnings() : VarReaderWords.notes(res.warnings()));
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
+        m.put("warnings", warnings);
         m.put("scenarioSet", dates.isEmpty() ? "" : dates.size() + " scenarios · " + dates.get(0) + " .. " + dates.get(dates.size() - 1));
         String unit = l.method() == VarLens.Method.SUM ? " windows" : "";
         m.put("method", "historical, equal weights, " + l.label() + ", " + VarLens.pct(l.confidence())

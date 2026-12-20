@@ -41,7 +41,7 @@ public final class VarNodeParts {
                 d -> svc.loader().version(d), d -> svc.date(d)));
         return NewestDate.routed(() -> {
             VarEnginePath p = path.get();
-            return p != null && p.engine(null);
+            return p != null && p.engine(null, null, null);
         }, () -> {
             VarEnginePath p = path.get();
             return p == null ? null : p.preparing();

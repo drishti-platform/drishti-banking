@@ -58,6 +58,8 @@ final class VarShardIntake {
     /** The shards' intakes added up; refused when the date is not one run or a system sent two forms or grains across shards. */
     static VarIntake.Summary merge(LocalDate date, String setId, List<VarIntake.Summary> parts) {
         int rejected = 0;
+        int inRun = 0;
+        String firstInRun = null;
         int excluded = 0;
         int scenarioPv = 0;
         int setLength = 0;
@@ -77,6 +79,8 @@ final class VarShardIntake {
                 continue;
             }
             rejected += s.rejected();
+            inRun += s.rejectedOfRun();
+            firstInRun = firstInRun == null ? s.firstOfRun() : firstInRun;
             excluded += s.excluded();
             scenarioPv += s.scenarioPv();
             setLength = Math.max(setLength, s.setLength());
@@ -128,7 +132,7 @@ final class VarShardIntake {
                     + String.join(", ", other) + " beside the date's set " + setId);
         }
         return new VarIntake.Summary(rejected, List.copyOf(rejections), excluded, List.copyOf(batches), List.copyOf(sets), rules, rulesDigest,
-                Map.copyOf(notLive), scenarioPv, Set.copyOf(pvTrades), inputs, Map.copyOf(positionTrades), setLength, oldIds, VarMatured.merge(matured), null);
+                Map.copyOf(notLive), scenarioPv, Set.copyOf(pvTrades), inputs, Map.copyOf(positionTrades), setLength, oldIds, VarMatured.merge(matured), null, inRun, firstInRun);
     }
 
     private static int number(Object o) {

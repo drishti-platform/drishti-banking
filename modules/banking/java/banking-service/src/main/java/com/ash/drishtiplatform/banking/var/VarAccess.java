@@ -143,9 +143,22 @@ final class VarAccess {
         return p != null && entitlements.masked(p, field);
     }
 
-    /** True when the caller sees every node at positions level (the official history and the official captures are theirs to read). */
+    /**
+     * True when the caller sees every node at positions level and every trade (the official history and the official captures are theirs to
+     * read: a record covers all trades, also those a row rule hides).
+     */
     boolean seesAll(Principal p) {
-        return p == null || levels(p).isEmpty() && entitlements.mayOpen(p, props.kinds().vector());
+        return p == null || levels(p).isEmpty() && everyRow(p) && entitlements.mayOpen(p, props.kinds().vector());
+    }
+
+    /** True when none of the caller's roles has a row rule on the trades' kinds: what the engine answers them is read over every row. */
+    boolean everyRow(Principal p) {
+        return entitlements.rowRule(p, props.kinds().vector()).isEmpty() && entitlements.rowRule(p, props.kinds().scenarioPv()).isEmpty();
+    }
+
+    /** True when a text may name any trade of a date to {@code p}: no node level and no row rule limits them (null: the server itself). */
+    boolean mayName(Principal p) {
+        return p == null || p == EngineVectors.SYSTEM || levels(p).isEmpty() && everyRow(p);
     }
 
     /** Whether the viewer sees a node's numbers (some of its trades are visible). */

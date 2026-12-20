@@ -65,10 +65,16 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             m.put("var", VarViews.round(((Number) r.get("VAR")).doubleValue()));
             m.put("es", VarViews.round(((Number) r.get("ES")).doubleValue()));
             m.put("limit", r.get("LIMIT") == null ? null : VarViews.round(((Number) r.get("LIMIT")).doubleValue()));
-            m.put("limitUse", r.get("LIMIT_USE"));
+            m.put("limitUse", comparable(date, String.valueOf(r.get("NODE_ID"))) ? r.get("LIMIT_USE") : null);
             out.add(m);
         }
         return out;
+    }
+
+    /** Whether a node's limit is for the site's own lens; without the VaR service, as the engine compares it. */
+    private boolean comparable(LocalDate date, String node) {
+        VarService svc = service.get();
+        return svc == null || svc.loader() == null || svc.loader().limitBasis(date, node).matches(svc.props().defaultLens());
     }
 
     /** The history route's answer (its {@code backtest} block is the headline's); implemented by the history part of the chain. */
@@ -124,6 +130,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     Map<String, Object> backtestOf(Principal p, String scope, LocalDate date, String currency, com.ash.drishtiplatform.quant.var.VarLens through) {
         try {
             return history(p, scope, date, currency, through, n -> Map.of()).get("backtest") instanceof Map<?, ?> m ? castMap(m) : null;
+        } catch (InTreeDate e) {
+            throw e;            // the whole answer is the server's own route's
         } catch (DrishtiException e) {
             if (e.errorCode() == ErrorCode.ENGINE_PREPARING) {
                 throw e;        // the engine prepares the history's inputs (a capture just published): the answer is asked again, never sent without it
@@ -1165,6 +1173,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             OrdinalSet full;
             try {
                 full = resolve(p, book, text, date).set().and(res.set());
+            } catch (InTreeDate e) {
+                throw e;
             } catch (DrishtiException | IllegalArgumentException e) {
                 full = OrdinalSet.empty();
             }

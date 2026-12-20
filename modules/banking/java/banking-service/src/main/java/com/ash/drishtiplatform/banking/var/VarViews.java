@@ -443,7 +443,7 @@ final class VarViews {
     /** How the number was built: the members, the data, the method, the engine, the viewer's view, the time (from the result's stamp). */
     /** A scope's provenance as the headline gives it (with its matured items): host facts, the same on both paths (a capture keeps it). */
     Map<String, Object> provenance(Principal p, VarService.Scoped s) {
-        Map<String, Object> pv = provenance(s);
+        Map<String, Object> pv = provenance(svc.access() == null || svc.access().mayName(p) ? s : s.unnamed());
         Map<String, Object> matured = VarMaturedView.of(s, svc.tradeIdsMasked(p));
         if (matured != null) {
             pv.put("matured", matured);
@@ -499,6 +499,7 @@ final class VarViews {
         List<String> warnings = new ArrayList<>(s.date().warnings());
         warnings.addAll(svc.loader().hierarchyNotes(s.date()));        // 2.9.5: split positions, limits naming no node
         warnings.addAll(s.res().warnings());
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
         m.put("warnings", warnings);
         m.put("scenarioSet", b.scenarioSet() + " · " + b.scenarioDates().get(0) + " .. " + b.scenarioDates().get(b.width() - 1));
         VarLens l = lens(s);
@@ -1471,7 +1472,7 @@ final class VarViews {
         out.put("hierarchy", h);
         out.put("maturedSwitch", maturedSwitch(d, matured));
         out.put("currency", d.currency());
-        out.put("intraday", intradayNote(d));
+        out.put("intraday", intradayNote(svc.access() == null || svc.access().mayName(p) ? d : d.unnamed()));
         // the date's hierarchies: their ids in the configured order, and each with its title, word, levels and (Blank) label
         List<Map<String, Object>> info = svc.hierarchies().describe(present);
         out.put("hierarchies", info.stream().map(m -> String.valueOf(m.get("id"))).toList());

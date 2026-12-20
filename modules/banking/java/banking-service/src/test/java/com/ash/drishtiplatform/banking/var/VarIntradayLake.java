@@ -58,9 +58,11 @@ final class VarIntradayLake {
         d.put("DESK", desk);
         d.put("TT_BOOK", book);
         d.put("PORTFOLIO", book);
-        d.put("PRODUCT_GROUP", "Rates");
-        d.put("PRODUCT_TYPE", "IRS");
-        d.put("SECURITY_ID", null);
+        String security = VarLakeFixture.trades().stream().filter(t -> t.id().equals(id)).map(VarLakeFixture.Trade::security)
+                .filter(java.util.Objects::nonNull).findFirst().orElse(null);       // an update of a trade is of the morning's security
+        d.put("PRODUCT_GROUP", security == null ? "Rates" : "Fixed income");
+        d.put("PRODUCT_TYPE", security == null ? "IRS" : "GOVT_BOND");
+        d.put("SECURITY_ID", security);
         d.put("CURRENCY", ccy);
         d.put("COUNTERPARTY", "CP-1");
         d.put("DIRECTION", qty >= 0 ? "LONG" : "SHORT");
@@ -76,16 +78,19 @@ final class VarIntradayLake {
         return d;
     }
 
+    /**
+     * True while a twin on the engine route writes its lakes: the morning run without the fixture's unusable rows (T7, T8), and USD per CAD supplied
+     * as the server derives it from the history. The engine refuses a date with a row it cannot use ({@link VarBothRoutesTest} has each case).
+     */
+    static boolean whole;
+
     /** The morning run's P&amp;L vectors: {@link VarLakeFixture#trades()} as the fixture writes them, with the run columns. */
     static List<Map<String, Object>> morningVectors(LocalDate day) {
         List<Map<String, Object>> out = new ArrayList<>();
-        for (VarLakeFixture.Trade t : VarLakeFixture.trades()) {
+        for (VarLakeFixture.Trade t : whole ? VarLakeFixture.wholeTrades() : VarLakeFixture.trades()) {
             Map<String, Object> d = vector(day, t.id(), t.book(), t.desk(), t.le(), t.ccy(), t.qty(), null, t.status(), "FULL", "B-" + day + "-01",
                     day + MORNING_AT);
             d.put("VECTOR_ID", "PV-" + t.id());
-            d.put("PRODUCT_GROUP", t.security() == null ? "Rates" : "Fixed income");
-            d.put("PRODUCT_TYPE", t.security() == null ? "IRS" : "GOVT_BOND");
-            d.put("SECURITY_ID", t.security());
             d.put("PNL", t.v());
             out.add(d);
         }
@@ -130,6 +135,9 @@ final class VarIntradayLake {
         for (LocalDate day : days) {
             VarLakeFixture.write(root, day, 1.0, false, false);
             VarPvFixture.write(root, day);
+            if (whole) {
+                VarPvFixture.writeRates(root, day);
+            }
         }
         for (String t : List.of("pnl-vector", "scenario-pv")) {
             Path dir = root.resolve("risk").resolve(t);

@@ -142,6 +142,10 @@ final class VarExplain {
     }
 
     Result explain(Principal p, String scope, LocalDate from, LocalDate to, Double confidence, boolean drivers) {
+        return VarEnginePath.routed(() -> explained(p, scope, from, to, confidence, drivers));   // both dates by one route
+    }
+
+    private Result explained(Principal p, String scope, LocalDate from, LocalDate to, Double confidence, boolean drivers) {
         enabled();
         long t0 = System.nanoTime();
         VarCalc calc = calc(confidence);
@@ -170,19 +174,29 @@ final class VarExplain {
         String key = String.join("|", sFrom.date().date().toString(), sFrom.date().version(), "i" + sFrom.date().intradayStamp(), sTo.date().date().toString(),
                 sTo.date().version(), "i" + sTo.date().intradayStamp(), sTo.view().signature(), sFrom.view().signature(), sTo.res().canonical(),
                 sTo.set().digest(), sFrom.set().digest(), String.valueOf(calc.confidence()), String.valueOf(props.order()), props.windowLines(),
-                String.valueOf(props.splitAmendments()), String.valueOf(props.top()), String.valueOf(drivers), onEngine() ? "engine" : "in-tree");
+                String.valueOf(props.splitAmendments()), String.valueOf(props.top()), String.valueOf(drivers), onEngine(p, sFrom, sTo) ? "engine" : "in-tree",
+                svc.access().mayName(p) ? "named" : "counted");
         Result hit = cache.getIfPresent(key);
         if (hit != null) {
             return hit;
         }
-        Result r = new Run(p, sFrom, sTo, calc, drivers).result(t0);
-        cache.put(key, r);
-        return r;
+        return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            Result r = new Run(p, sFrom, sTo, calc, drivers).result(t0);
+            List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
+            if (news.isEmpty()) {
+                cache.put(key, r);
+                return r;
+            }
+            List<Object> warnings = new ArrayList<>(r.answer().get("warnings") instanceof List<?> w ? w : List.of());
+            warnings.addAll(news);
+            r.answer().put("warnings", warnings);                       // of the load before: said, and not kept
+            return r;
+        });
     }
 
     /** True when the explanation's vectors are the engine's (i9a step 10, {@code var.route} engine). */
-    private boolean onEngine() {
-        return engine != null && engine.on();
+    private boolean onEngine(Principal p, VarService.Scoped sFrom, VarService.Scoped sTo) {
+        return engine != null && engine.on(p, sFrom.date().date(), sTo.date().date());
     }
 
     /** The Matrix view: the scope and each child node (at most {@code matrix-max}), the steps across. */
@@ -284,7 +298,7 @@ final class VarExplain {
             this.tb = sTo.date().book();
             this.calc = calc;
             this.drivers = drivers;
-            if (onEngine()) {
+            if (onEngine(p, sFrom, sTo)) {
                 String fromCcy = sFrom.date().currency();
                 String toCcy = sTo.date().currency();
                 this.sums = (b, s, node) -> b == fb ? engine.vector(p, sFrom.date().date(), fromCcy, b, s, node)

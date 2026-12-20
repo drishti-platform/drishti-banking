@@ -192,6 +192,7 @@ final class ExposureEngineShape {
         m.put("proxiedTrades", intake.get("proxied"));
         List<String> warnings = new ArrayList<>(d.warnings());
         warnings.addAll(es.loader().warnings().values());
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
         m.put("warnings", warnings);
         Object paths = m.get("paths");
         m.put("method", "Monte Carlo post-processing (EXPOSURE_GUIDE.md section 18): netting per path, " + ask.collateral() + " collateral, PFE "

@@ -23,6 +23,31 @@
 - **SETTINGS.md lists every key of the modules' settings records.** `tools/settings_reference.py` adds the keys of the modules' settings records that no
   shipped file sets (`drishti.var.sharding.*`, `drishti.var.hierarchies`, `drishti.var.root-names`, `drishti.var.inputs`,
   `drishti.ccr.exposure.kinds.valuation`), each with its text from the code.
+- **Fixed: intraday updates count on the engine route.** With `drishti.module.banking.var.route=engine` (as shipped) a date with intraday rows was answered from all of its
+  rows as one run: a cancel was ignored, a new trade was counted without the intraday label, and an amended trade refused the date. The engine (market-risk of
+  Drishti Risk 0.5.0) now refuses such a date, and the server answers it by its own route: the updates applied and labelled, `path: in-tree`, and a warning that gives
+  the reason. The same holds for a date of two runs, one whose records contradict themselves and a source system pinned to a form or a grain (VAR_GUIDE section 8.4).
+  Dates of one whole run are the engine's, with the same figures as before.
+- **Official records of earlier versions can hold a new trade of the day.** On the engine route, a record made when the day's updates already held a new trade has that trade in its
+  VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
+- **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its
+  morning run cannot be used, as the engine refuses it. The route `in-tree` is as before.
+- **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
+  `drishti.security.roles.<role>.rows`. VAR_GUIDE section 9 says which rules hold on which route.
+- **Fixed: node rules (`drishti.var.access`) hold with the route `engine`.** The engine does not know them, so a viewer limited to some nodes was answered over the whole bank. Such
+  a viewer is now answered by the server's own route on every date and every way out, whatever `path` the request names, and refused when the rules cannot be read. With
+  node rules and a row rule: `403`. Viewers without rules are answered as before. The regulatory reports, approvals and official records are refused to a viewer with a row rule too.
+- **Breaking: a viewer with a row rule is refused what the server computes itself (route `engine`).** The playground, the basket sheet and hints, the scenario matrix, other currencies,
+  matured items, `/scopes/{scope}` and `path=in-tree` counted the rows the rule hides; they answer `403`.
+- **Fixed: texts no longer name what a limited viewer may not see.** The rows left out, the notes and the refusals of a date named trades of other desks, in provenance, captures, Explain
+  and files; such a viewer gets the code and the count.
+- **Fixed: FRTB asks for the default-risk and residual-risk kinds too.** A run over kinds the viewer may not open is refused.
+- **Fixed: the engine computes at the site's confidences.** `drishti.module.banking.var.confidence` and `.es-confidence` reach the market-risk engine: a site that set another
+  confidence read the 99% VaR and 97.5% ES under its own label. Its official records made on the engine route hold those figures; the upgrade changes no stored record. A
+  limit for another confidence is shown as not comparable on both routes.
+- **Figures of the load before say so.** While an engine prepares a date's newest load, its answers carry a warning (`warnings`, and the header `X-Drishti-Warning`); when it
+  cannot open that load, no official record, capture or workbook is made of the one before.
+- **Fixed: a headline no longer fails when the engine holds a row that the server's own intake rejects.**
 - **Fixed: VaR Explain no longer says "none" about what it did not read.** When the date's book is not open on the server (the engine answered alone), the rows
   **By source system**, **Intraday** and **Warnings** say *not read*, as **Rows left out** already did; a warning that is there is still shown. No figure changes.
 - **Breaking: four fields leave the status answers of VaR and exposure (decided 2026-12-19, before API 1.0).** `tier.diskDates` and `tier.maxDiskBytes`

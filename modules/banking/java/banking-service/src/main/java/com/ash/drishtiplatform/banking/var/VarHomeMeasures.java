@@ -68,7 +68,7 @@ final class VarHomeMeasures implements MeasureSource {
 
     @Override
     public boolean on() {
-        return engine.consumers() ? engine.running() : svc.running();     // R2: the family switch var.consumers.route
+        return engine.consumers(null, null) ? engine.running() : svc.running();     // R2: the family switch var.consumers.route
     }
 
     /** The firm's scope word; a KPI's {@code scope} arg names another ({@code own-desk} and {@code own-books} are the person's rows: the firm scope as they see it). */
@@ -84,22 +84,23 @@ final class VarHomeMeasures implements MeasureSource {
         }
         try {
             String scope = scope(args);
-            if (engine.consumers()) {
-                return engineKpi(p, measure, scope, date);
-            }
-            return switch (measure) {
-                case "VAR" -> number(views.headline(p, scope, date).get("var"));
-                case "ES" -> number(views.headline(p, scope, date).get("es"));
-                case "LIM_USE" -> number(views.headline(p, scope, date).get("limitUse"));
-                case "LIMIT" -> number(views.headline(p, scope, date).get("limit"));
-                case "PNL_DAY" -> lastPnl(views.history(p, scope, date));
-                case "BREACHES" -> breaches(views.history(p, scope, date));
-                default -> OptionalDouble.empty();                  // TODO(R2): PNL_MTD, DV01
-            };
+            return VarEnginePath.routed(() -> engine.consumers(date, p) ? engineKpi(p, measure, scope, date) : inTreeKpi(p, measure, scope, date));
         } catch (RuntimeException e) {
             fault(e);
             return OptionalDouble.empty();                          // no data for the date, or the person may see none: said by the Home
         }
+    }
+
+    private OptionalDouble inTreeKpi(Principal p, String measure, String scope, LocalDate date) {
+        return switch (measure) {
+            case "VAR" -> number(views.headline(p, scope, date).get("var"));
+            case "ES" -> number(views.headline(p, scope, date).get("es"));
+            case "LIM_USE" -> number(views.headline(p, scope, date).get("limitUse"));
+            case "LIMIT" -> number(views.headline(p, scope, date).get("limit"));
+            case "PNL_DAY" -> lastPnl(views.history(p, scope, date));
+            case "BREACHES" -> breaches(views.history(p, scope, date));
+            default -> OptionalDouble.empty();                  // TODO(R2): PNL_MTD, DV01
+        };
     }
 
     /**
@@ -256,11 +257,13 @@ final class VarHomeMeasures implements MeasureSource {
     @SuppressWarnings("unchecked")
     private List<Map<String, Object>> nodes(Principal p, LocalDate date) {
         try {
-            if (engine.consumers()) {
-                return once("nodes", p, "", date, () -> engine.nodes(p, date));
-            }
-            Object rows = views.tree(p, null, date).get("nodes");
-            return rows instanceof List<?> l ? (List<Map<String, Object>>) l : List.of();
+            return VarEnginePath.routed(() -> {
+                if (engine.consumers(date, p)) {
+                    return once("nodes", p, "", date, () -> engine.nodes(p, date));
+                }
+                Object rows = views.tree(p, null, date).get("nodes");
+                return rows instanceof List<?> l ? (List<Map<String, Object>>) l : List.<Map<String, Object>>of();
+            });
         } catch (RuntimeException e) {
             fault(e);
             return List.of();
@@ -277,7 +280,7 @@ final class VarHomeMeasures implements MeasureSource {
     }
 
     private void fault(RuntimeException e) {
-        if (engine.consumers()) {                                   // the engine path says why a Home panel is empty
+        if (engine.consumers(null, null)) {                                   // the engine path says why a Home panel is empty
             org.slf4j.LoggerFactory.getLogger(VarHomeMeasures.class).warn("role Home measure from the market-risk engine: {}", e.toString());
         }
     }

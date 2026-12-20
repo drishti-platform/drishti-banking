@@ -34,7 +34,8 @@ public class FrtbConfiguration {
     }
 
     @Bean
-    FrtbService frtbService(FrtbProperties props, SourceRouter router, ObjectProvider<VarService> var, ObjectProvider<LoadService> loads) {
+    FrtbService frtbService(FrtbProperties props, SourceRouter router, ObjectProvider<VarService> var, ObjectProvider<LoadService> loads,
+            com.ash.drishtiplatform.framework.server.security.Entitlements entitlements) {
         FrtbData data = new FrtbData((kind, asOf, sink) -> {
             try {
                 return router.documents(kind, asOf, (EntityDocument d) -> sink.accept(d.data()));
@@ -44,7 +45,7 @@ public class FrtbConfiguration {
             }
         }, props);
         VarService v = var.getIfAvailable();
-        FrtbService svc = new FrtbService(data, v == null ? null : v::scopeMembers, props);
+        FrtbService svc = new FrtbService(data, v == null ? null : v::scopeMembers, props, entitlements::mayOpen);
         LoadService l = loads.getIfAvailable();
         if (l != null) {
             l.onReady(r -> {

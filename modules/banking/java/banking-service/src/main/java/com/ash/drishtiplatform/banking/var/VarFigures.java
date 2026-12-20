@@ -65,8 +65,8 @@ final class VarFigures implements ViewAugmenter {
      * set, its parts by trade or by position measured by the engine's {@code scope-contributions} over the host's own parts, its P&amp;L
      * series from {@code scope-path}; ConsumersSideBySideTest).
      */
-    private boolean viaEngine(String kind) {
-        return engine != null && engine.consumers();
+    private boolean viaEngine(Principal p, LocalDate date) {
+        return engine != null && engine.consumers(date, p);
     }
 
     VarService service() {
@@ -93,11 +93,15 @@ final class VarFigures implements ViewAugmenter {
                 date = doc.provenance().businessDate();
             }
             try {
-                String kind = doc.ref().kind();
-                figures = kind.equals(svc.props().kinds().position()) ? position(who.get(), doc.ref().id(), date)
-                        : kind.equals(svc.props().kinds().systemBasket()) ? portfolio(who.get(), doc.ref().id(), date)
-                        : kind.equals(LEGAL_ENTITY) ? legalEntity(who.get(), doc.ref().id(), o, date)
-                        : desk(who.get(), doc.ref().id(), date);
+                LocalDate day = date;
+                figures = com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+                    Map<String, Object> f = VarEnginePath.routed(() -> figures(who.get(), doc.ref().kind(), doc.ref().id(), o, day));
+                    List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
+                    if (!news.isEmpty()) {
+                        f.put("WARNING", String.join("; ", news));
+                    }
+                    return f;
+                });
             } catch (DrishtiException | IllegalArgumentException e) {
                 figures = Map.of("STATUS", "unavailable", "NOTE", String.valueOf(e.getMessage()));
             }
@@ -105,6 +109,13 @@ final class VarFigures implements ViewAugmenter {
         Map<String, DataNode> fields = new LinkedHashMap<>(o.fields());
         fields.put(FIELD, DataNode.of(figures));
         return new EntityDocument(doc.ref(), new DataNode.Obj(fields), doc.provenance(), doc.deleted());
+    }
+
+    private Map<String, Object> figures(Principal p, String kind, String id, DataNode.Obj o, LocalDate date) {
+        return kind.equals(svc.props().kinds().position()) ? position(p, id, date)
+                : kind.equals(svc.props().kinds().systemBasket()) ? portfolio(p, id, date)
+                : kind.equals(LEGAL_ENTITY) ? legalEntity(p, id, o, date)
+                : desk(p, id, date);
     }
 
     /** The request's caller (the token's user), or the viewer a live view acts for; empty outside both. */
@@ -154,6 +165,8 @@ final class VarFigures implements ViewAugmenter {
                 return parts.rows(p, scope, date, by);
             }
             return (List<Map<String, Object>>) views.contributions(p, scope, date, by, null).getOrDefault("rows", List.of());
+        } catch (InTreeDate e) {
+            throw e;
         } catch (DrishtiException e) {
             return List.of();                                            // an aggregate-only viewer: no positions or trades
         }
@@ -161,7 +174,7 @@ final class VarFigures implements ViewAugmenter {
 
     private Map<String, Object> position(Principal p, String id, LocalDate date) {
         String scope = "POS:" + id;
-        boolean viaEngine = viaEngine(svc.props().kinds().position());
+        boolean viaEngine = viaEngine(p, date);
         Map<String, Object> m = head(p, scope, date, viaEngine, VarDate.USD);
         List<Map<String, Object>> trades = new ArrayList<>();
         for (Map<String, Object> r : rows(p, scope, date, "trade", viaEngine)) {
@@ -189,7 +202,7 @@ final class VarFigures implements ViewAugmenter {
 
     private Map<String, Object> portfolio(Principal p, String id, LocalDate date) {
         String scope = "PORT:" + id;
-        boolean viaEngine = viaEngine(svc.props().kinds().systemBasket());
+        boolean viaEngine = viaEngine(p, date);
         Map<String, Object> m = head(p, scope, date, viaEngine, VarDate.USD);
         List<Map<String, Object>> positions = new ArrayList<>();
         for (Map<String, Object> r : rows(p, scope, date, "position", viaEngine)) {
@@ -221,7 +234,7 @@ final class VarFigures implements ViewAugmenter {
     }
 
     private Map<String, Object> desk(Principal p, String id, LocalDate date) {
-        return head(p, "DESK:" + id, date, viaEngine("desk"));
+        return head(p, "DESK:" + id, date, viaEngine(p, date));
     }
 
     /**
@@ -229,7 +242,7 @@ final class VarFigures implements ViewAugmenter {
      * PNL, MTM, TRADES): the record stores no VaR since 2.9.2. A book the engine cannot answer for keeps its row with no VAR.
      */
     private Map<String, Object> legalEntity(Principal p, String id, DataNode.Obj doc, LocalDate date) {
-        boolean viaEngine = viaEngine(LEGAL_ENTITY);
+        boolean viaEngine = viaEngine(p, date);
         Map<String, Object> m = head(p, "LE:" + id, date, viaEngine);
         List<Map<String, Object>> books = new ArrayList<>();
         DataNode rows = doc.get("BOOKS");
@@ -242,6 +255,8 @@ final class VarFigures implements ViewAugmenter {
             try {
                 b.put("VAR", (viaEngine ? engine.headline(p, "BOOK:" + r.get("BOOK"), date, null, (String) null)
                         : views.headline(p, "BOOK:" + r.get("BOOK"), date)).get("var"));
+            } catch (InTreeDate e) {
+                throw e;
             } catch (DrishtiException | IllegalArgumentException e) {
                 b.put("VAR", null);
             }

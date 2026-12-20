@@ -1,0 +1,93 @@
+/*
+ * Project Drishti · Any data. Any domain. One grammar.
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY AND CONFIDENTIAL.
+ *
+ * This file is the confidential and proprietary property of Ashutosh Sinha.
+ * Unauthorised copying, use, modification, distribution or disclosure of this
+ * file, via any medium, is strictly prohibited except with the express prior
+ * written permission of the copyright holder.
+ *
+ * See the LICENSE file in the root of this repository for the full terms.
+ */
+package com.ash.drishtiplatform.banking;
+
+import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Supplier;
+import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.RequestContextHolder;
+
+/**
+ * What the engines said, while one answer was made, of a newer load their figures are not of ({@link EngineNotes#before}): every answer and file made
+ * from them says so. Heard per request, and per {@link #listening} piece of work outside one.
+ */
+public final class EngineNews {
+
+    private static final ScopedValue<Set<EngineNotes.Before>> HEARD = ScopedValue.newInstance();
+    private static final String ATTRIBUTE = EngineNews.class.getName();
+
+    private EngineNews() {}
+
+    /** An engine answered: its note, if any, is kept for the answer being made. */
+    public static EngineAnswer heard(EngineAnswer a) {
+        EngineNotes.Before b = EngineNotes.before(a);
+        if (b != null) {
+            if (HEARD.isBound()) {
+                HEARD.get().add(b);
+            }
+            RequestAttributes r = RequestContextHolder.getRequestAttributes();
+            if (r != null) {
+                ofRequest(r, true).add(b);
+            }
+        }
+        return a;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Set<EngineNotes.Before> ofRequest(RequestAttributes r, boolean make) {
+        Object o = r.getAttribute(ATTRIBUTE, RequestAttributes.SCOPE_REQUEST);
+        if (o == null && make) {
+            o = Collections.synchronizedSet(new LinkedHashSet<>());
+            r.setAttribute(ATTRIBUTE, o, RequestAttributes.SCOPE_REQUEST);
+        }
+        return o == null ? Set.of() : (Set<EngineNotes.Before>) o;
+    }
+
+    private static List<EngineNotes.Before> all() {
+        RequestAttributes r = RequestContextHolder.getRequestAttributes();
+        Set<EngineNotes.Before> s = HEARD.isBound() ? HEARD.get() : r == null ? Set.of() : ofRequest(r, false);
+        synchronized (s) {
+            return List.copyOf(s);
+        }
+    }
+
+    /** What was heard so far, in words for the answer's warnings; empty when every figure is of the newest load. */
+    public static List<String> now() {
+        return all().stream().map(EngineNotes.Before::words).toList();
+    }
+
+    /** The first newer load that could not be opened, in words, or null: no record, report, export or capture is made of the load before it. */
+    public static String failed() {
+        return all().stream().filter(EngineNotes.Before::failed).map(EngineNotes.Before::words).findFirst().orElse(null);
+    }
+
+    /** Runs {@code work} with its own ear: {@link #now} says what this work heard. The work around it hears it too. */
+    public static <T> T listening(Supplier<T> work) {
+        Set<EngineNotes.Before> mine = Collections.synchronizedSet(new LinkedHashSet<>());
+        try {
+            return ScopedValue.where(HEARD, mine).call(work::get);
+        } finally {
+            if (HEARD.isBound()) {
+                HEARD.get().addAll(new ArrayList<>(mine));
+            }
+        }
+    }
+}

@@ -63,7 +63,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.sources.connectors-dir=${drishti.test.dir}/connectors/var-explain-api", "drishti.rachana.hot-reload=false", "drishti.packs.enabled=finance",
         "drishti.sources.plugins.demo.enabled=false", "drishti.sources.routes.pnl-vector=risk-lake", "drishti.sources.routes.position=var-positions",
-        "drishti.sources.routes.scenario-set=risk-lake", "drishti.sources.routes.var-limit=risk-lake",
+        "drishti.sources.routes.scenario-set=risk-lake", "drishti.sources.routes.var-limit=risk-lake", "drishti.sources.routes.fx-scenario=risk-lake",
         "drishti.var.hierarchies.MGMT.title=Management", "drishti.var.hierarchies.MGMT.levels=DESK > TT_BOOK",
         "drishti.var.hierarchies.MGMT.level-names=desk > book", "drishti.var.hierarchies.MGMT.ids=leaf",
         "drishti.var.hierarchies.MGMT.limits=var-limit", "drishti.var.hierarchies.LEGAL.title=Legal entity",
@@ -193,6 +193,9 @@ class VarExplainApiTest {
         VarLakeFixture.table(root, work, "scenario-set", "SCENARIO_SET_ID", List.of(
                 Map.of("SCENARIO_SET_ID", "HS-" + N, "BUSINESS_DATE", D1.toString(), "SCENARIO_DATES", all.subList(0, N)),
                 Map.of("SCENARIO_SET_ID", "HS-" + N, "BUSINESS_DATE", D2.toString(), "SCENARIO_DATES", all.subList(1, N + 1))), List.of(), null);
+        VarLakeFixture.table(root, work, "fx-scenario", "FX_SCENARIO_ID", java.util.stream.Stream.of(D1, D2).map(day -> Map.<String, Object>of(
+                "FX_SCENARIO_ID", "FXS-EUR-HS-" + N, "BUSINESS_DATE", day.toString(), "SCENARIO_SET_ID", "HS-" + N, "CURRENCY", "EUR", "QUOTE", "USD per 1 EUR",
+                "RATE", 1.20, "RATES", java.util.Collections.nCopies(N, 1.20))).toList(), List.of("CURRENCY", "RATE", "SCENARIO_SET_ID"), null);
         // MGMT is built from the rows' DESK and TT_BOOK: BOOK-2's rows say DESK-X on the earlier date and DESK-Y on the later (the move);
         // each node's limit is a var-limit row
         List<Map<String, Object>> limits = new ArrayList<>();

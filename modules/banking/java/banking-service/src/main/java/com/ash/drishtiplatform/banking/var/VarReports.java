@@ -67,7 +67,7 @@ final class VarReports {
     }
 
     private boolean viaEngine() {
-        return engine != null && engine.consumers();
+        return engine != null && engine.consumers(null, null);              // the stored official records: no one date's rows
     }
 
     /**

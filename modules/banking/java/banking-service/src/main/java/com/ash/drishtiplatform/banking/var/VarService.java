@@ -66,6 +66,13 @@ public final class VarService implements AutoCloseable {
             this(date, view, res, set, hidden, vector, measures, kind, label, computeMs, cached, shards, null, vector);
         }
 
+        /** The same for a reader who does not see every trade of the date: its texts name no row and no member ({@link VarReaderWords}). */
+        Scoped unnamed() {
+            ScopeResolver.Resolution r = new ScopeResolver.Resolution(res.set(), res.canonical(), res.node(), res.position(), res.trade(),
+                    res.unknown().stream().filter(res.canonical()::contains).toList(), VarReaderWords.notes(res.notes()), VarReaderWords.notes(res.warnings()));
+            return new Scoped(date.unnamed(), view, r, set, hidden, vector, measures, kind, label, computeMs, cached, shards, lens, oneDay);
+        }
+
         /** The scenario (or window) dates of the answer: the scenario set's, or each 10-day window's last day. */
         java.util.List<java.time.LocalDate> dates() {
             java.util.List<java.time.LocalDate> d = date.book().scenarioDates();
@@ -340,10 +347,10 @@ public final class VarService implements AutoCloseable {
 
     /** The date a request reads: the one asked when it has vectors, else the newest on or before it. Its open book counts the reader. */
     VarDate date(LocalDate asked) {
-        return counted("VarService.date", () -> {
+        return forReader(asked, () -> counted("VarService.date", () -> {
             VarDate vd = live(asked);
             return MORNING.get() ? vd.morning() : vd;
-        });
+        }));
     }
 
     /** How often a hand-out resolves again when the book it found was retired before its reader was counted. */
@@ -441,7 +448,16 @@ public final class VarService implements AutoCloseable {
      * so the official capture (which reads the morning run) never leaves a currency without the day's updates for everyone else.
      */
     VarDate date(LocalDate asked, String ccy) {
-        return counted("VarService.date(currency)", () -> inCurrency(asked, ccy));
+        return forReader(asked, () -> counted("VarService.date(currency)", () -> inCurrency(asked, ccy)));
+    }
+
+    /** A date's refusal names the row that caused it: only to a reader who sees every trade. */
+    private VarDate forReader(LocalDate asked, java.util.function.Supplier<VarDate> date) {
+        try {
+            return date.get();
+        } catch (DrishtiException e) {
+            throw access == null || access.mayName(VarReaderWords.reader()) ? e : VarReaderWords.refusal(e, asked);
+        }
     }
 
     /** {@link #date(LocalDate, String)} resolved; null when the USD book it converts from was retired before its reader was counted. */
@@ -1385,6 +1401,7 @@ public final class VarService implements AutoCloseable {
     }
 
     List<Map<String, Object>> loaded() {
+        boolean names = access == null || access.mayName(VarReaderWords.reader());
         List<Map<String, Object>> out = new ArrayList<>();
         dates.forEach((d, f) -> {
             if (f.isDone() && !f.isCompletedExceptionally()) {
@@ -1401,7 +1418,7 @@ public final class VarService implements AutoCloseable {
                 m.put("rejected", vd.intake().rejected());
                 m.put("excluded", vd.intake().excluded());
                 m.put("batchIds", vd.intake().batchIds());
-                m.put("intraday", VarViews.intradayNote(vd));
+                m.put("intraday", VarViews.intradayNote(names ? vd : vd.unnamed()));
                 out.add(m);
             }
         });
@@ -1421,7 +1438,7 @@ public final class VarService implements AutoCloseable {
                 out.add(m);
             }
         });
-        refused.forEach((d, r) -> out.add(Map.of("businessDate", d.toString(), "refused", r[1])));
+        refused.forEach((d, r) -> out.add(Map.of("businessDate", d.toString(), "refused", names ? r[1] : VarReaderWords.REFUSED)));
         return out;
     }
 
@@ -1527,6 +1544,11 @@ public final class VarService implements AutoCloseable {
      * and cached beside it, so a 10-day sum is always the windowed sum of the same summed 1-day vector.
      */
     Scoped scoped(Principal p, String scope, LocalDate asked, String ccy, com.ash.drishtiplatform.quant.var.VarLens lens) {
+        Scoped s = scopedOver(p, scope, asked, ccy, lens);
+        return access == null || access.mayName(p) ? s : s.unnamed();
+    }
+
+    private Scoped scopedOver(Principal p, String scope, LocalDate asked, String ccy, com.ash.drishtiplatform.quant.var.VarLens lens) {
         boolean stressed = lens != null && lens.stressed();
         if (stressed && ccy != null && !ccy.isBlank() && !VarDate.USD.equals(VarCurrencies.normalise(ccy))) {   // none named: USD, the stress set's
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "stressed VaR is answered in USD, the stress set's own currency (asked: "

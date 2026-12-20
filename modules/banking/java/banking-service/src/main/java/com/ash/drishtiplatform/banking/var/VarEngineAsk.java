@@ -37,6 +37,8 @@ import org.springframework.core.env.Environment;
 /** The one place a VaR route asks the market-risk engine: the collaborators, the ask, the rows read from an answer, the request parameters, the scope index and resolver, and the small value helpers. Base of the VarEngine* chain (Ask, Parametric, Headline, History, WhatIf, Path); VarEnginePath is the one bean. */
 abstract class VarEngineAsk {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(VarEngineAsk.class);
+
     /** The engine's id (config/engines/market-risk.yaml). */
     public static final String ENGINE = "market-risk";
 
@@ -226,13 +228,282 @@ abstract class VarEngineAsk {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " is not running here (drishti-risk-market in "
                     + "lib/engines and config/engines/market-risk.yaml); the VaR routes answer nothing on the engine path without it");
         }
+        LocalDate date = snapshot.get("date") == null ? null : LocalDate.parse(snapshot.get("date"));
+        String own = ownRoute(date, p);
+        if (own != null) {
+            throw new InTreeDate(date, own);
+        }
         try {
-            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(e.ask(p, ENGINE, outputs, params, snapshot));
+            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
+                    current(p, date, e.ask(p, ENGINE, outputs, params, snapshot))));
         } catch (Kernel.Refused r) {
-            if ("ENG-3006".equals(r.code())) {                          // the engine refuses a date whose vectors are of another scenario set
-                throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, r.getMessage());
+            String cause = date == null ? null : VarRouteDates.REFUSALS.get(r.code());
+            if (cause != null) {
+                VarRouteDates.Mark held = routeDates.mark(date);
+                if (held == null || !held.reason().equals(cause)) {     // once, not per ask
+                    LOG.info("VaR of {} is answered by the server's own route: {} {}", date, r.code(), r.getMessage());
+                }
+                if (!VarRouteDates.OF_THE_SETS.contains(r.code())) {
+                    routeDates.mark(date, cause, refusedOn(e, p, snapshot));
+                }
+                mayAnswer(date, p, cause);
+                throw new InTreeDate(date, cause);
+            }
+            if ("ENG-3006".equals(r.code())) {                          // a row the engine cannot use, or vectors of another scenario set
+                DrishtiException why = new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, r.getMessage());
+                throw mayName(p) ? why : VarReaderWords.refusal(why, date);
             }
             throw new DrishtiException(r.status() == 403 ? ErrorCode.FORBIDDEN : ErrorCode.ENGINE_BLOCKED, r.getMessage());
+        }
+    }
+
+    // ------------------------------------------------------------------------------------ the dates answered by the server's own route
+
+    /** The dates the engine does not answer (VAR_GUIDE.md section 8.4). */
+    final VarRouteDates routeDates = new VarRouteDates();
+
+    /** Bound while a request is answered by the server's own route: every question which route answers says in-tree. */
+    private static final ScopedValue<InTreeDate> OWN_ROUTE = ScopedValue.newInstance();
+
+    /** The lake's versions of a date's trades' tables, read at most once a second per date; a signal of the date reads them again. */
+    private record Seen(Map<String, String> versions, long at) {}
+
+    private final Map<LocalDate, Seen> seen = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final long SEEN_NANOS = 1_000_000_000L;
+
+    /** Runs {@code work}; when the engine does not answer its date, runs it again with every figure from the server's own route. */
+    public static <T> T routed(java.util.function.Supplier<T> work) {
+        if (OWN_ROUTE.isBound()) {
+            return work.get();
+        }
+        try {
+            return work.get();
+        } catch (InTreeDate d) {
+            return onOwnRoute(d, work::get);
+        }
+    }
+
+    static <T, X extends Throwable> T onOwnRoute(InTreeDate why, ScopedValue.CallableOp<T, X> work) throws X {
+        return ScopedValue.where(OWN_ROUTE, why).call(work);
+    }
+
+    /** Why the server answers the date itself, or null: the date is the engine's. No date: the pins alone decide. */
+    String ownRoute(LocalDate date) {
+        if (OWN_ROUTE.isBound()) {
+            return OWN_ROUTE.get().reason();
+        }
+        VarService svc = service.get();
+        if (svc != null && svc.props() != null && svc.props().inputsPinned()) {
+            return PINNED;
+        }
+        return date != null && routeDates.stands(date, () -> lake(date)) ? routeDates.mark(date).reason() : null;
+    }
+
+    /**
+     * {@link #ownRoute(LocalDate)} for a viewer: where the server's own answer of a date begins, so where one is refused ({@link #mayAnswer}).
+     * A viewer limited to certain nodes ({@code drishti.var.access}) is answered by the server's own route on every date, whatever route the
+     * request names: it applies the node levels, the engine does not know them.
+     */
+    String ownRoute(LocalDate date, Principal p) {
+        boolean limited = limitedByNode(p);                             // first: rules that cannot be read refuse, whoever answers the date
+        String own = ownRoute(date);
+        if (own == null && limited) {
+            own = NODES;
+        }
+        if (own != null) {
+            mayAnswer(date, p, own);
+        }
+        return own;
+    }
+
+    /** The reason of every date for a viewer limited to certain nodes. */
+    static final String NODES = "your role is limited to certain nodes (drishti.var.access)";
+
+    /**
+     * Whether {@code p}'s roles limit them to certain nodes. The server itself (null, or the official capture's principal) is limited by none. When
+     * the rules cannot be read nobody is taken for a viewer without any: refused.
+     */
+    private boolean limitedByNode(Principal p) {
+        if (p == null || p == EngineVectors.SYSTEM) {
+            return false;
+        }
+        VarService svc = service.get();
+        VarAccess access = svc == null ? null : svc.access();
+        if (access == null) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES);
+        }
+        try {
+            return !access.levels(p).isEmpty();
+        } catch (RuntimeException e) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
+        }
+    }
+
+    /**
+     * Before an answer the server computes itself whoever asks and whatever the date (the playground, a basket's sheet, the scenario matrix, a request
+     * that names the in-tree route): while the site's route is the engine, a viewer with a row rule is refused, as on a date of the server's own
+     * ({@link #mayAnswer}): the engine's figures leave out the rows the rule hides, these would count them.
+     */
+    void alwaysOwn(Principal p) {
+        if (VarService.engineRoute(env)) {
+            mayAnswer(null, p, "the server's own route answers it");
+        }
+    }
+
+    private boolean mayName(Principal p) {
+        VarService svc = service.get();
+        return svc == null || svc.access() == null || svc.access().mayName(p);
+    }
+
+    private static final String NO_RULES = "no VaR: which nodes your role may see (drishti.var.access) cannot be read";
+
+    /**
+     * Refuses what the server's own answer must not give while the route is the engine. A viewer with a row rule on the trades' kinds ({@code
+     * drishti.security.roles.<role>.rows}) gets no figure: the engine applies the rule, the in-tree figures know the node levels of {@code
+     * drishti.var.access} alone, and nobody sees more because an update arrived. And a date whose morning run has rows the intake rejects is
+     * refused as the engine refuses it, naming the first and the count: the answer would be of fewer trades. A pinned system's rows
+     * are rejected by the site's own setting: they are counted in the answer. The server itself ({@code p} null, or the official capture's
+     * principal) is answered: {@link VarOfficial} refuses such a record in words of its own.
+     */
+    private void mayAnswer(LocalDate date, Principal p, String why) {
+        VarService svc = service.get();
+        if (p == null || p == EngineVectors.SYSTEM || svc == null || svc.access() == null) {
+            return;
+        }
+        if (!svc.access().everyRow(p)) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "no VaR of this date for your view: " + why + ", and your role limits you to certain trades (a row "
+                    + "rule). VaR for such a view is not available for this date");
+        }
+        if (date == null || PINNED.equals(why)) {
+            return;
+        }
+        VarDate held;
+        try {
+            held = svc.date(date);                                      // the date before it, when the server's own route refuses the whole date
+        } catch (DrishtiException refused) {
+            return;                                                     // the server's own route says so itself
+        }
+        if (held != null && held.intake() != null && held.intake().rejectedOfRun() > 0) {
+            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, unusable(date, why, mayName(p) ? held : held.unnamed()));
+        }
+    }
+
+    /** Why a date the server answers itself gives no figure and no official record: rows of its morning run cannot be used. */
+    static String unusable(LocalDate date, String why, VarDate held) {
+        return "no VaR of " + date + ": " + why + ", and " + held.intake().rejectedOfRun() + " row(s) of the morning run of " + held.date()
+                + " cannot be used, the first: " + held.intake().firstOfRun();
+    }
+
+    /** The reason of every date while a source system is pinned: the engine does not know the pins. */
+    static final String PINNED = "a source system is pinned to a form or a grain (drishti.var.inputs)";
+
+    private List<String> tradeKinds() {
+        VarProperties.Kinds k = service.get().props().kinds();
+        return List.of(k.vector(), k.scenarioPv());
+    }
+
+    private Map<String, String> lake(LocalDate date) {
+        Seen s = seen.get(date);
+        if (s != null && System.nanoTime() - s.at() < SEEN_NANOS) {
+            return s.versions();
+        }
+        long at = System.nanoTime();
+        Map<String, String> now = new java.util.TreeMap<>();
+        for (String kind : tradeKinds()) {
+            String v = com.ash.drishtiplatform.banking.hot.OneVersion.version(service.get().loader().router(), kind, date);
+            if (!com.ash.drishtiplatform.banking.hot.OneVersion.holdsNothing(v)) {
+                now.put(kind, v);
+            }
+        }
+        if (seen.size() > 256) {
+            seen.clear();
+        }
+        seen.put(date, new Seen(now, at));
+        return now;
+    }
+
+    /**
+     * True when one of the tables {@code now} names holds an intraday update of the date. Every row is looked at, whoever asks; the run column
+     * alone is read, never a vector. A table that does not keep the column holds none that anyone could tell.
+     */
+    private boolean hasUpdates(LocalDate date, java.util.Collection<String> now) {
+        com.ash.drishtiplatform.framework.engine.source.SourceRouter router = service.get().loader().router();
+        for (String kind : now) {
+            if (!router.columnar(kind).contains("RUN_KIND")) {
+                continue;
+            }
+            var c = router.columns(kind, List.of("RUN_KIND"), com.ash.drishtiplatform.api.AsOf.of(date), java.time.Duration.ofMinutes(5));
+            String[] runs = c.isEmpty() ? null : c.get().texts().get("RUN_KIND");
+            for (int i = 0; runs != null && i < c.get().size(); i++) {
+                if (VarIntake.INTRADAY.equalsIgnoreCase(runs[i])) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * The data-load signal of a date's trades, before anything is answered again: a date with intraday updates is the server's own from now on,
+     * so no figure of the engine's morning run is given after an update has arrived.
+     */
+    void arrived(LocalDate date) {
+        if (service.get() == null || !running()) {
+            return;
+        }
+        seen.remove(date);
+        Map<String, String> now = lake(date);
+        if (hasUpdates(date, now.keySet())) {
+            routeDates.mark(date, UPDATES, now);
+        }
+    }
+
+    private static final String UPDATES = VarRouteDates.REFUSALS.get("RSK-3170");
+
+    /**
+     * The engine's answer, when it may be given. Each version of the lake is looked at once for intraday updates, over every row: a viewer whose row
+     * rules hide the update is not refused by the engine, and the date is the server's own for them too. An answer of a load before, which the
+     * engine gives while it prepares the next one, is not given for a marked date. A mark is dropped by an answer over all rows of the versions
+     * the lake holds.
+     */
+    private EngineAnswer current(Principal p, LocalDate date, EngineAnswer answer) {
+        VarService svc = service.get();
+        if (date == null || svc == null || svc.loader() == null) {
+            return answer;
+        }
+        Map<String, String> now = lake(date);
+        if (!now.isEmpty() && !routeDates.isQuiet(date, now)) {
+            if (hasUpdates(date, now.keySet())) {
+                routeDates.mark(date, UPDATES, now);
+                mayAnswer(date, p, UPDATES);
+                throw new InTreeDate(date, UPDATES);
+            }
+            routeDates.quiet(date, now);
+        }
+        VarRouteDates.Mark mark = routeDates.mark(date);
+        if (mark == null) {
+            return answer;
+        }
+        if (!VarRouteDates.versions(answer, tradeKinds()).equals(now)) {
+            mayAnswer(date, p, mark.reason());
+            throw new InTreeDate(date, mark.reason());
+        }
+        if (svc.access().everyRow(p) && com.ash.drishtiplatform.banking.EngineNotes.before(answer) == null) {
+            routeDates.drop(date);
+        }
+        return answer;
+    }
+
+    /** The versions of the load the engine refused, from an output that opens no book; empty when it does not say (the engine is asked again). */
+    private Map<String, String> refusedOn(Engines e, Principal p, Map<String, String> snapshot) {
+        VarService svc = service.get();
+        if (svc == null || svc.loader() == null) {
+            return Map.of();
+        }
+        try {
+            return VarRouteDates.versions(e.ask(p, ENGINE, List.of("scope-words"), params(dateWindow(), null), snapshot), tradeKinds());
+        } catch (RuntimeException unknown) {
+            return Map.of();
         }
     }
 
