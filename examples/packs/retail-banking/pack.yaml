@@ -94,7 +94,7 @@ graph:
     card-account: fmt($.utilisation, 'pct0') + ' used'
 connectors:
   retail-store:
-    plugin: delta
+    plugin: lake
     enabled: ${DRISHTI_LAKE_ENABLED:true}
     kinds:
     - customer

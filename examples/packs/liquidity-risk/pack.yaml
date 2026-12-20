@@ -78,7 +78,7 @@ graph:
     liquidity-stress: $.survivalDays + ' days'
 connectors:
   liquidity-store:
-    plugin: delta
+    plugin: lake
     enabled: ${DRISHTI_LAKE_ENABLED:true}
     kinds:
     - lcr

@@ -87,7 +87,7 @@ graph:
     key-risk-indicator: $.status
 connectors:
   oprisk-store:
-    plugin: delta
+    plugin: lake
     enabled: ${DRISHTI_LAKE_ENABLED:true}
     kinds:
     - loss-event

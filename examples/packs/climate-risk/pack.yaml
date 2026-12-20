@@ -71,7 +71,7 @@ graph:
     climate-profile: '''transition '' + $.transitionScore'
 connectors:
   climate-store:
-    plugin: delta
+    plugin: lake
     enabled: ${DRISHTI_LAKE_ENABLED:true}
     kinds:
     - climate-profile
