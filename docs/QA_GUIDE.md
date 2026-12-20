@@ -53,7 +53,7 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | Part | Minutes | Command | What it proves |
 |---|---|---|---|
 | `preflight` | 1 | `app.py check` | the pin, Java, the machine's load; fails fast on a wrong framework revision |
-| `build` | 8 | `app.py build --tests` | both modules compile and their unit tests pass |
+| `build` | 10 | `app.py build --tests` | both modules compile and their unit tests pass |
 | `pack` | 3 | `app.py pack` | the two `.dmod` files and the conformance checks (a failed check fails the part) |
 | `install` | 1 | `app.py install` | the `.dmod` files, the distribution, the two Risk engine JARs and the console part land in the application's own folder (`--app-home`) and `banking.ini` in the settings folder |
 | `start` | 4 | `tests/test_start.py`, `tests/test_pin.py` | the install starts in one JVM, every module loads, the pin holds |
@@ -61,9 +61,9 @@ python3 tools/drill.py --framework <framework> --maven-repo <maven-repo> --resum
 | `it` | 40 | Maven, the rest of `tests/it` | every other integration and side-by-side test |
 | `lake` | 8 | `tools/itlake.py --shared` | the one lake the console and browser tests read is there before their workers start (built once, then found) |
 | `console` | 8 | pytest on four workers, the files of `tests/console` without a browser | the console part, the generated pages and contracts |
-| `browser` | 14 | pytest on two workers, the files named `*_browser` | the banking pages in a browser |
+| `browser` | 20 | pytest on two workers, the files named `*_browser` | the banking pages in a browser |
 
-About 110 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
+About 125 minutes in all. Other options: `--out <folder>` (default `target/drill`), `--offline`, `--tail <folder>`, `--risk-jars <folder>` (Risk's engine JARs for
 `tests/it`, default `<app-home>/engines`, where `install` put them), `--allow-blocked`, `--ignore-load` (the drill otherwise stops when the machine's load is above its core count).
 
 How it behaves:

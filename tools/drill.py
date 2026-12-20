@@ -7,10 +7,10 @@ command this repository already has (tools/app.py, pytest, Maven). Modelled on t
     python3 tools/drill.py [--framework DIR] [--maven-repo DIR] [--out DIR] [--heavy] [--parts a,b] [--resume] [--allow-blocked] [--list] [--dry]
 
 The framework is one folder (a checkout or an install: --framework, else DRISHTI_FRAMEWORK, else DRISHTI_HOME), pinned by .mvn/maven.config. The parts,
-in order, with the minutes each is budgeted (about 110 minutes in all; the goldens and it parts are most of it):
+in order, with the minutes each is budgeted (about 125 minutes in all; the goldens and it parts are most of it):
 
   preflight   1  the pin (app.py check), java, the machine's load
-  build       8  app.py build --tests: the modules and their unit tests
+  build      10  app.py build --tests: the modules and their unit tests
   pack        3  app.py pack: the .dmod files and the conformance checks (a failed check fails the part)
   install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the application's own folder (--app-home, else DRISHTI_APP_HOME), never into the framework
   start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
@@ -18,7 +18,7 @@ in order, with the minutes each is budgeted (about 110 minutes in all; the golde
   it         40  the rest of tests/it
   lake        8  tools/itlake.py --shared: the one lake the console and browser tests read, built before their workers start (found, not built, when it is there)
   console     8  every test file of tests/console that needs no browser, on four workers
-  browser    14  every file of tests/console named *_browser, on two workers: the VaR explorer, regulatory, exposure, cube, play, FRTB ...
+  browser    20  every file of tests/console named *_browser, on two workers: the VaR explorer, regulatory, exposure, cube, play, FRTB ...
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
 jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test
@@ -48,8 +48,8 @@ sys.path.insert(0, str(ROOT / "tools"))
 import framework  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
-PARTS = {"preflight": (1, "check"), "build": (8, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
-         "goldens": (30, "maven"), "it": (40, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (14, "pytest")}
+PARTS = {"preflight": (1, "check"), "build": (10, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
+         "goldens": (30, "maven"), "it": (40, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (20, "pytest")}
 #: the pytest workers of the two console parts (the lane servers are shared: one file, or one xdist group, stays on one worker)
 WORKERS = {"console": ("-n", "4", "--dist", "loadfile"), "browser": ("-n", "2", "--dist", "loadgroup")}
 GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
