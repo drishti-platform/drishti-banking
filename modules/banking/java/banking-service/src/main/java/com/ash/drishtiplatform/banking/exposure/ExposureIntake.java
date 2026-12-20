@@ -237,6 +237,45 @@ final class ExposureIntake {
         return m;
     }
 
+    /** The keys of {@link #summary} that hold lines naming trades and netting sets; the others are counts and the batches. */
+    static final List<String> LINES = List.of("rejections", "incomplete", "t0", "setsWithoutPathsListed");
+
+    /**
+     * A summary for a reader who sees some netting sets: its counts, and of its lines those whose trade ({@code trades}) or netting set
+     * ({@code sets}) they see, each list ending with {@link ExposureAccess#MORE}.
+     */
+    static Map<String, Object> lines(Map<String, Object> summary, java.util.function.Predicate<String> trades, java.util.function.Predicate<String> sets) {
+        Map<String, Object> out = new LinkedHashMap<>(summary);
+        for (String k : LINES) {
+            if (!(summary.get(k) instanceof List<?> all)) {
+                continue;
+            }
+            List<String> mine = new ArrayList<>();
+            for (Object o : all) {
+                String l = String.valueOf(o);
+                boolean shown = switch (k) {
+                    case "rejections" -> l.indexOf(' ') > 0 && l.indexOf(" #") > l.indexOf(' ') && trades.test(l.substring(l.indexOf(' ') + 1, l.indexOf(" #")));
+                    case "incomplete" -> l.endsWith(")") && l.lastIndexOf(" (") > 0 && sets.test(l.substring(l.lastIndexOf(" (") + 2, l.length() - 1));
+                    case "t0" -> l.contains(": paths' mean ") && trades.test(l.substring(0, l.indexOf(": paths' mean ")));
+                    default -> sets.test(l);
+                };
+                if (shown) {
+                    mine.add(l);
+                }
+            }
+            mine.add(ExposureAccess.MORE);
+            out.put(k, mine);
+        }
+        return out;
+    }
+
+    /** A summary's counts and batches alone: what is kept or shown where no reader's view applies. */
+    static Map<String, Object> counts(Map<String, Object> summary) {
+        Map<String, Object> out = new LinkedHashMap<>(summary);
+        LINES.forEach(out::remove);
+        return out;
+    }
+
     /** The keys of {@link #summary}, in its order: the engine path writes them all as not read (it reads no path rows on the host). */
     static final List<String> SUMMARY_KEYS = List.of("rows", "trades", "sets", "rejected", "rejections", "otherRuns", "failed", "proxied",
             "membershipCorrected", "incompleteTrades", "incomplete", "t0Departures", "t0", "setsWithoutPaths", "setsWithoutPathsListed", "batchIds");

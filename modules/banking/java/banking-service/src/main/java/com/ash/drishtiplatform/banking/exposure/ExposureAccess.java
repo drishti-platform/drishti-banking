@@ -21,6 +21,7 @@ import com.ash.drishtiplatform.banking.compute.ccr.ExposureBook;
 import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import com.ash.drishtiplatform.framework.server.security.Entitlements;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
+import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -36,7 +37,11 @@ import java.util.Map;
  * {@code NAME} mask shows a counterparty's id in place of its name.
  *
  * <p>On the engine path (i9a, decision D2) the levels are the person's row rules on the paths kind: the engine counts only the rows the viewer
- * may see ({@link #engineRows}, handed to the kernel with each ask); the host hides the netting-set rows and trades of the sets at {@code aggregate} ({@link #setLevels}).
+ * may see ({@link #engineRows}, handed to the kernel with each ask). A viewer with a level {@code aggregate} is answered by the server's own
+ * route, which knows what to leave out ({@link #figuresOnly}, {@link ExposureEnginePath#engine(String, Principal)}).
+ *
+ * <p>What an answer says beside its figures (names, groups, limits, the rows the load left out) is read from the date as the viewer sees
+ * it ({@link #seen}): what they may not see is as if the date did not hold it; {@code hiddenSets} and {@code hiddenTrades} count it.
  */
 final class ExposureAccess {
 
@@ -136,6 +141,108 @@ final class ExposureAccess {
             });
         }
         return out;
+    }
+
+    /** True when the viewer sees some netting sets only as figures (a level {@code aggregate}). */
+    boolean figuresOnly(Principal p) {
+        return p != null && levels(p).values().stream().anyMatch(l -> rank(l) == AGGREGATE);
+    }
+
+    /** True when the viewer's levels show some netting sets and not others. */
+    boolean limited(Principal p) {
+        return p != null && !levels(p).isEmpty();
+    }
+
+    /** True when everything {@code before} let someone see the viewer still sees, at that level or a wider one. */
+    boolean stillSees(Principal p, Map<?, ?> before) {
+        Map<String, String> now = levels(p);
+        return before.entrySet().stream().allMatch(e -> rank(String.valueOf(e.getValue())) == NONE
+                || rank(now.getOrDefault(String.valueOf(e.getKey()), "none")) >= rank(String.valueOf(e.getValue())));
+    }
+
+    /** The line that stands for the lines a limited viewer is not shown; the same whether there are any. */
+    static final String MORE = "further lines are not shown: your role sees only some counterparties";
+
+    /**
+     * The date as the viewer sees it: the netting sets, counterparties' names and limits and the groups' members they may see at any level,
+     * and the lines of the load's intake that name a netting set or a trade they see trade by trade; the date itself for who sees every one.
+     */
+    ExposureDate seen(Principal p, ExposureDate d) {
+        if (!limited(p)) {
+            return d;
+        }
+        Map<String, Integer> lv = setLevels(p, d);
+        Map<String, ExposureDate.Known> known = new LinkedHashMap<>();
+        java.util.Set<String> cps = new java.util.HashSet<>();
+        d.known().forEach((id, k) -> {
+            if (lv.getOrDefault(id, NONE) >= AGGREGATE) {
+                known.put(id, k);
+                cps.add(k.counterparty());
+            }
+        });
+        if (d.book() != null) {                                         // a set of the run the reference does not hold
+            View v = view(p, d);
+            for (int s = 0; s < d.book().sets().size(); s++) {
+                if (v.seesSet(s)) {
+                    cps.add(d.book().set(s).counterparty());
+                }
+            }
+        }
+        Map<String, List<String>> groups = new LinkedHashMap<>();
+        d.groups().forEach((g, ms) -> {
+            List<String> mine = ms.stream().filter(cps::contains).toList();
+            if (!mine.isEmpty()) {
+                groups.put(g, mine);
+            }
+        });
+        Map<String, String> names = new LinkedHashMap<>();
+        d.names().forEach((c, n) -> {
+            if (cps.contains(c)) {
+                names.put(c, n);
+            }
+        });
+        Map<String, ExposureDate.Limit> limits = new LinkedHashMap<>();
+        d.limits().forEach((c, l) -> {
+            if (cps.contains(c)) {
+                limits.put(c, l);
+            }
+        });
+        List<String> warnings = d.warnings().stream().map(ExposureAccess::warning).toList();
+        return new ExposureDate(d.date(), d.book(), known, names, groups, limits, d.version(), d.loadedAt(), d.loadMs(), intake(p, d, lv),
+                d.versions(), warnings);
+    }
+
+    /** A date's warning for a limited viewer: why a newer run was refused may name a row, so the reason is left out. */
+    static String warning(String w) {
+        return w.endsWith(" instead") && w.contains("; answered from ")
+                ? "the newest run is not consistent" + w.substring(w.lastIndexOf("; answered from ")) : w;
+    }
+
+    private Map<String, Object> intake(Principal p, ExposureDate d, Map<String, Integer> lv) {
+        if (d.intake() == null || d.intake().isEmpty() || d.book() == null) {
+            return d.intake();
+        }
+        View v = view(p, d);
+        return ExposureIntake.lines(d.intake(), trade -> {
+            int t = d.book().tradeOrdinal(trade);
+            return t >= 0 && v.detailed().contains(t);
+        }, set -> lv.getOrDefault(set, NONE) == TRADES);
+    }
+
+    /** True when the viewer sees every netting set of the counterparty the date holds trade by trade (at least one). */
+    boolean seesWhole(Principal p, ExposureDate d, String counterparty) {
+        if (!limited(p)) {
+            return true;
+        }
+        Map<String, Integer> lv = setLevels(p, d);
+        List<String> sets = d.known().values().stream().filter(k -> counterparty.equalsIgnoreCase(k.counterparty())).map(ExposureDate.Known::id).toList();
+        return !sets.isEmpty() && sets.stream().allMatch(s -> lv.getOrDefault(s, NONE) == TRADES);
+    }
+
+    /** A refusal of a date as the viewer is told it: the reason may name a row or a trade, which only who sees every counterparty is told. */
+    DrishtiException told(Principal p, LocalDate date, DrishtiException e) {
+        return e.errorCode() != ErrorCode.EXPOSURE_INCONSISTENT_RUN || !limited(p) ? e
+                : ExposureLoader.inconsistent(date, "a row of the date cannot be used; who sees every counterparty is told which");
     }
 
     private static int rank(String level) {

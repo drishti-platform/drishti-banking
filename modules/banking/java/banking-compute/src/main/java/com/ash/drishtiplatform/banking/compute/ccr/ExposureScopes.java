@@ -60,6 +60,10 @@ public final class ExposureScopes {
 
     private final ExposureBook book;
     private final Groups groups;
+    /** The trades the reader may see (null: every one): an id only other trades carry is unknown. */
+    private final OrdinalSet visible;
+    /** With {@link #visible}: a name the reader may use gives all its trades, the hidden ones too, to count them. */
+    private final boolean whole;
     /**
      * The configured hierarchies by scope word ({@code LL:LL-0003/DESK-RATES}) and by id ({@code MGMT:DIV-MARKETS/~}: the path of a node,
      * {@code ~} an empty value, so a (Blank) node has a scope of its own): word or id to its hierarchy.
@@ -72,6 +76,18 @@ public final class ExposureScopes {
 
     /** A resolver that also knows the configured hierarchies' words and ids ({@code LL:<letter>[/<desk>]}). */
     public ExposureScopes(ExposureBook book, Groups groups, List<com.ash.drishtiplatform.banking.compute.var.HierarchySpec> hierarchies) {
+        this(book, groups, hierarchies, null, false);
+    }
+
+    /**
+     * The resolver of a reader who sees {@code visible} alone: an id, a group member or a rule's match outside it is as if the date did not
+     * hold it. {@code whole}: the same names, each with every trade it covers (how many the answer leaves out); a rule still matches only
+     * what the reader sees, so that a rule cannot ask about the rest.
+     */
+    public ExposureScopes(ExposureBook book, Groups groups, List<com.ash.drishtiplatform.banking.compute.var.HierarchySpec> hierarchies,
+            OrdinalSet visible, boolean whole) {
+        this.visible = visible;
+        this.whole = whole;
         this.book = book;
         this.groups = groups == null ? g -> Optional.empty() : groups;
         for (com.ash.drishtiplatform.banking.compute.var.HierarchySpec s : hierarchies == null ? List.<com.ash.drishtiplatform.banking.compute.var.HierarchySpec>of() : hierarchies) {
@@ -147,7 +163,7 @@ public final class ExposureScopes {
         int n = book.trades().size();
         switch (r.word()) {
             case "BANK" -> {
-                return OrdinalSet.range(0, n);
+                return visible == null || whole ? OrdinalSet.range(0, n) : visible;
             }
             case "NSET" -> {
                 OrdinalSet.Builder b = new OrdinalSet.Builder();
@@ -160,7 +176,7 @@ public final class ExposureScopes {
                         b.addRange(info.from(), info.to());
                     }
                 }
-                return b.build();
+                return b.build();                                       // a set is seen whole or not at all
             }
             case "CPTY" -> {
                 OrdinalSet.Builder b = new OrdinalSet.Builder();
@@ -206,7 +222,7 @@ public final class ExposureScopes {
                 OrdinalSet.Builder b = new OrdinalSet.Builder();
                 for (String id : r.ids()) {
                     int o = book.tradeOrdinal(id);
-                    if (o < 0) {
+                    if (o < 0 || !sees(o)) {
                         unknown.add(id);
                     } else {
                         b.add(o);
@@ -217,21 +233,18 @@ public final class ExposureScopes {
             case "WHERE" -> {
                 PositionRule rule = new PositionRule(r.arg());
                 OrdinalSet.Builder b = new OrdinalSet.Builder();
-                int[] matched = {0};
-                addWhere(b, t -> {
-                    boolean m = rule.matches(f -> column(t, f));
-                    matched[0] += m ? 1 : 0;
-                    return m;
-                });
-                notes.add("rule matched " + matched[0] + " trades");
-                return b.build();
+                addSeen(b, t -> rule.matches(f -> column(t, f)));
+                OrdinalSet matched = b.build();
+                notes.add("rule matched " + matched.size() + " trades");
+                return matched;
             }
             default -> {
                 com.ash.drishtiplatform.banking.compute.var.HierarchySpec h = words.get(r.word());
                 if (h != null) {                                          // a node of a column hierarchy: its path of values (2.9.5)
                     OrdinalSet s = node(h, r.arg());
-                    if (s.isEmpty()) {
+                    if (s.isEmpty() || visible != null && !s.intersects(visible)) {
                         unknown.add(r.toString());
+                        return OrdinalSet.empty();
                     } else {
                         notes.add("node " + h.id() + "~" + r.arg() + ": " + s.size() + " trades");
                     }
@@ -271,12 +284,35 @@ public final class ExposureScopes {
     }
 
     private void addWhere(OrdinalSet.Builder b, java.util.function.Predicate<ExposureBook.TradeInfo> p) {
+        add(b, p, whole);
+    }
+
+    private void addSeen(OrdinalSet.Builder b, java.util.function.Predicate<ExposureBook.TradeInfo> p) {
+        add(b, p, false);
+    }
+
+    private void add(OrdinalSet.Builder b, java.util.function.Predicate<ExposureBook.TradeInfo> p, boolean hiddenToo) {
         List<ExposureBook.TradeInfo> ts = book.trades();
         for (int t = 0; t < ts.size(); t++) {
-            if (p.test(ts.get(t))) {
+            if ((hiddenToo || sees(t)) && p.test(ts.get(t))) {
                 b.add(t);
             }
         }
+    }
+
+    private boolean sees(int trade) {
+        return visible == null || visible.contains(trade);
+    }
+
+    /** True when a trade the reader sees matches. */
+    private boolean any(java.util.function.Predicate<ExposureBook.TradeInfo> p) {
+        List<ExposureBook.TradeInfo> ts = book.trades();
+        for (int t = 0; t < ts.size(); t++) {
+            if (sees(t) && p.test(ts.get(t))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** A trade's column for a rule ({@link #COLUMNS}, then the level columns it carries); numbers as numbers. */
@@ -303,13 +339,13 @@ public final class ExposureScopes {
         if (s < 0 && !id.toUpperCase(Locale.ROOT).startsWith("NS-")) {
             s = book.setOrdinal("NS-" + id);
         }
-        return s < 0 ? null : book.set(s).id();
+        return s < 0 || visible != null && visible.countIn(book.set(s).from(), book.set(s).to()) == 0 ? null : book.set(s).id();
     }
 
     private String cptyId(String id) {
         String a = id.toUpperCase(Locale.ROOT);
         for (String c : List.of(a, "CP-" + a)) {
-            if (book.trades().stream().anyMatch(t -> c.equals(t.counterparty()))) {
+            if (any(t -> c.equals(t.counterparty()))) {
                 return c;
             }
         }
@@ -319,7 +355,7 @@ public final class ExposureScopes {
     private String prefixed(String arg, String prefix, java.util.function.Function<ExposureBook.TradeInfo, String> col) {
         String a = arg.toUpperCase(Locale.ROOT);
         for (String c : List.of(a, prefix + a)) {
-            if (book.trades().stream().anyMatch(t -> c.equals(col.apply(t)))) {
+            if (any(t -> c.equals(col.apply(t)))) {
                 return c;
             }
         }

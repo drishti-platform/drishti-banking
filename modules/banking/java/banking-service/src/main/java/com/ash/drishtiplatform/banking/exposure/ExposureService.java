@@ -527,7 +527,7 @@ final class ExposureService implements AutoCloseable {
                 }
                 m.put("loadMs", xd.loadMs());
                 m.put("version", xd.version());
-                m.put("intake", xd.intake());
+                m.put("intake", ExposureIntake.counts(xd.intake()));      // the status is every role's: counts, no trade or netting set by name
                 out.add(m);
             }
         });
@@ -566,10 +566,25 @@ final class ExposureService implements AutoCloseable {
                 server ? 0 : props.maxScopeNettingSets());
     }
 
+    /** A date as the viewer sees it ({@link ExposureAccess#seen}); a refusal of it as they are told it. */
+    ExposureDate date(Principal p, LocalDate asked, boolean strict) {
+        try {
+            return access.seen(p, date(asked, strict));
+        } catch (DrishtiException e) {
+            throw access.told(p, asked == null ? loader.latest() : asked, e);
+        }
+    }
+
+    /** The scope words over a date as a view reads them; {@code whole}: with the trades the view leaves out. */
+    private ExposureScopes scopes(ExposureDate d, ExposureAccess.View view, boolean whole) {
+        return new ExposureScopes(d.book(), g -> Optional.ofNullable(d.groups().get(g)), loader.hierarchySpecs(), view.full() ? null : view.visible(),
+                whole);
+    }
+
     /** Resolves and computes a scope as the viewer (cached); a null viewer is the server (no interactive limit). */
     Scoped scoped(Principal p, String scope, LocalDate asked, Ask ask) {
         long t0 = System.nanoTime();
-        ExposureDate d = date(asked, ask.strict());
+        ExposureDate d = date(p, asked, ask.strict());
         if (!ask.run().isEmpty() && !ask.run().equals(d.book().runId())) {
             throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, "the run " + ask.run() + " is not loaded for " + d.date() + ": the date's "
                     + "newest complete run " + d.book().runId() + " answers (leave run empty)");
@@ -577,7 +592,7 @@ final class ExposureService implements AutoCloseable {
         ExposureAccess.View view = access.view(p, d);
         ExposureScopes.Resolution res;
         try {
-            res = new ExposureScopes(d.book(), g -> Optional.ofNullable(d.groups().get(g)), loader.hierarchySpecs()).resolve(scope);
+            res = scopes(d, view, false).resolve(scope);
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, e.getMessage());
         }
@@ -597,11 +612,12 @@ final class ExposureService implements AutoCloseable {
                     (System.nanoTime() - t0) / 1_000_000, true);
         }
         OrdinalSet set = view.full() ? res.trades() : res.trades().and(view.visible());
-        int hiddenTrades = res.trades().size() - set.size();
+        OrdinalSet covered = view.full() ? set : scopes(d, view, true).resolve(scope).trades();    // with what they do not see: counted, never named
+        int hiddenTrades = covered.andNot(set).size();
         int[] hiddenSets = {0};
         if (!view.full()) {
             java.util.Set<Integer> seen = new java.util.HashSet<>();
-            res.trades().forEach(t -> {
+            covered.forEach(t -> {
                 int s = d.book().trade(t).set();
                 if (seen.add(s) && !view.seesSet(s)) {
                     hiddenSets[0]++;

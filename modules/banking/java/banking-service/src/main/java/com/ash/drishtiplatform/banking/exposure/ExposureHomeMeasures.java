@@ -47,8 +47,8 @@ final class ExposureHomeMeasures implements MeasureSource {
     }
 
     /** True when the exposure family's switch sends what reads exposure inside Drishti to the engine. */
-    private boolean onEngine() {
-        return engine.engine(null);
+    private boolean onEngine(Principal p) {
+        return engine.engine(null, p);
     }
 
     @Override
@@ -63,7 +63,7 @@ final class ExposureHomeMeasures implements MeasureSource {
 
     @Override
     public boolean on() {
-        return onEngine() ? engine.running() : svc.running();
+        return engine.engine(null) ? engine.running() : svc.running();
     }
 
     private ExposureService.Ask ask(Map<String, Object> args) {
@@ -88,7 +88,7 @@ final class ExposureHomeMeasures implements MeasureSource {
         try {
             Object s = args.get("scope");
             String scope = s == null || "firm".equals(s) ? "BANK" : String.valueOf(s);
-            if (onEngine()) {
+            if (onEngine(p)) {
                 Object q = args.get("quantile");
                 return engine.scope(p, scope, date, new ExposureEnginePath.Measures(q == null ? null : String.valueOf(q), null)).get("peakPfe") instanceof Number n
                         ? OptionalDouble.of(n.doubleValue()) : OptionalDouble.empty();
@@ -148,7 +148,7 @@ final class ExposureHomeMeasures implements MeasureSource {
     @SuppressWarnings("unchecked")
     private List<Counterparty> counterparties(Principal p, LocalDate date) {
         List<Counterparty> out = new ArrayList<>();
-        if (onEngine()) {
+        if (onEngine(p)) {
             try {
                 for (Map<String, Object> c : engine.counterparties(p, date, new ExposureEnginePath.Measures(null, null))) {
                     out.add(new Counterparty(String.valueOf(c.get("id")), ((Number) c.get("peakPfe")).doubleValue(),

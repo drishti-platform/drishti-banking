@@ -62,13 +62,13 @@ final class ExposureFigures implements ViewAugmenter {
 
     @Override
     public EntityDocument augment(EntityDocument doc, AsOf asOf) {
-        boolean onEngine = engine != null && engine.engine(null);     // R2: the exposure family's switch (exposure.route)
+        Optional<Principal> who = caller();
+        boolean onEngine = engine != null && engine.engine(null, who.orElse(null));     // R2: the exposure family's switch (exposure.route)
         if (!(doc.data() instanceof DataNode.Obj o) || doc.deleted() || !(onEngine ? engine.running() : svc.running())) {
             return doc;
         }
         String scope = (doc.ref().kind().equals(svc.props().kinds().nettingSet()) ? "NSET:" : "CPTY:") + doc.ref().id();
         Map<String, Object> figures;
-        Optional<Principal> who = caller();
         LocalDate date = asOf == null ? null : asOf.businessDate();
         if (date == null) {
             date = doc.provenance().businessDate();
