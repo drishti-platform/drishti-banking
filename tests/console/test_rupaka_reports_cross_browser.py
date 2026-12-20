@@ -23,6 +23,7 @@ import testenv  # noqa: E402 - a missing artefact fails in a drill, skips elsewh
 import json
 import re
 import urllib.parse
+from pathlib import Path
 
 import pytest
 
@@ -31,7 +32,7 @@ pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import rupaka_report_stack  # noqa: E402
-from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, table_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
 from rupaka_report_stack import api  # noqa: E402
 
 COUNTERPARTY = "file:report:counterparty-risk"
@@ -54,6 +55,14 @@ def browser(stack):
             testenv.missing(f"needs Playwright's Chromium: {str(e)[:100]}")
         yield b
         b.close()
+
+
+@pytest.fixture(autouse=True)
+def _windows_closed(browser):
+    """Every chart of an open report is a live query of its person, who may hold 20 (drishti.model.mq.max-subscriptions-per-user): a test leaves no window open for the next one."""
+    yield
+    for context in list(browser.contexts):
+        context.close()
 
 
 def engine(user, roles, body, dataset="trading-risk"):
@@ -80,7 +89,7 @@ def test_the_counterparty_report_shows_what_the_engine_answers(stack, browser):
     assert [s["name"] for s in bar["series"]] == ["Exposure (EE peak)", "Exposure (PFE peak)"]
     donut = chart(page, "by-sector")
     assert round(sum(donut["series"][0]["values"])) == int(ee[0])
-    expect(page.locator('[data-visual="mtm-by-counterparty"] .dg-row').first).to_be_visible()           # the table, drawn by drishti-grid
+    assert table_rows(page, "mtm-by-counterparty")                                                       # the table has its rows
     clean(page)
 
 
@@ -88,13 +97,61 @@ def test_a_report_scope_slicer_filters_every_visual_through_the_relationships(st
     page = sign_in(browser, "rita")
     open_report(page, COUNTERPARTY)
     row_settled(page)
-    pick_in_control(page, "exposure_sector", "Banking")                   # the slicer is a control of the page's controls row
+    pick_in_control(page, "sector", "Banking")                   # the slicer is a control of the page's controls row
     row_settled(page)
     want = engine("rita", ["risk"], {"measures": ["Exposure (EE peak)"], "filters": [{"field": "counterparties.SECTOR", "op": "in", "values": ["Banking"]}]})["rows"][0][0]
     assert card_value(page, "ee") == int(want)
-    mtm_sectors = [row[0] for row in grid_rows(page, "mtm-by-counterparty")]
+    mtm_sectors = [row[0] for row in table_rows(page, "mtm-by-counterparty")]
     assert mtm_sectors == ["Banking"]                                                                   # the trades table was filtered by the counterparties' sector too
     expect(page.locator('[data-chip="slicer"]')).to_contain_text("Banking")
+    clean(page)
+
+
+SECOND_MARK = """([vis, category]) => {
+  const el = document.querySelector('[data-visual="' + vis + '"] :is(.bi-chart, .dv-report-chart, .dv-chart)');
+  const c = echarts.getInstanceByDom(el), o = c.getOption(), i = (o.yAxis[0].type === 'category' ? o.yAxis : o.xAxis)[0].data.indexOf(category);
+  const lay = c.getModel().getSeriesByIndex(1).getData().getItemLayout(i), r = el.getBoundingClientRect();
+  return { x: r.left + lay.x + lay.width / 2, y: r.top + lay.y + lay.height / 2 };
+}"""
+
+
+def test_a_chart_of_two_measures_names_them_as_the_model_does_everywhere_it_is_read(stack, browser):
+    names = ["Exposure (EE peak)", "Exposure (PFE peak)"]
+    page = sign_in(browser, "rita")
+    open_report(page, COUNTERPARTY)
+    settled(page)
+    box = page.locator('[data-visual="by-counterparty"] :is(.bi-chart, .dv-report-chart, .dv-chart)')
+    before = chart(page, "by-counterparty")
+    assert [s["name"] for s in before["series"]] == names
+    who = before["categories"][-1]
+    click_at = lambda: page.evaluate(SECOND_MARK, ["by-counterparty", who])  # noqa: E731
+    box.scroll_into_view_if_needed()
+    page.wait_for_timeout(600)                                                                          # the chart lays itself out again after the scroll
+    at = click_at()
+    page.mouse.move(at["x"] - 3, at["y"])
+    page.mouse.move(at["x"], at["y"])
+    expect(box).to_contain_text("Exposure (PFE peak)", timeout=10000)                                    # the tooltip: the measure's own name, and no identifier made of it
+    tip = box.inner_text()
+    assert "Exposure_" not in tip and "PFE_peak" not in tip, tip
+    page.mouse.click(at["x"], at["y"])                                                                  # a click on the SECOND measure's bar selects the counterparty
+    expect(page.locator('[data-chip="selection"]')).to_contain_text(who)
+    row_settled(page)
+    settled(page)
+    one = [{"field": "counterparties.NAME", "op": "eq", "values": [who]}]
+    want = engine("rita", ["risk"], {"measures": names, "filters": one})["rows"][0]
+    assert card_value(page, "ee") == int(want[0]) and card_value(page, "pfe") == int(want[1])            # the other visuals are filtered by it
+    after = chart(page, "by-counterparty")
+    assert [s["name"] for s in after["series"]] == names and after["categories"] == before["categories"]   # the chart drawn again keeps its names and its bars
+    assert [s["values"] for s in after["series"]] == [s["values"] for s in before["series"]]
+    page.locator('[data-visual="by-counterparty"] [data-act="clear"]').click()
+    expect(page.locator('[data-chip="selection"]')).to_have_count(0)
+    row_settled(page)
+    page.evaluate("() => document.querySelector('[data-export-scope]').component.setValue('by-counterparty')")
+    with page.expect_download(timeout=60000) as got:
+        page.click('[data-export-fmt="csv"]')
+    text = Path(got.value.path()).read_text(encoding="utf-8-sig")
+    assert all(n in text for n in names) and "Exposure_" not in text, text[:400]                        # the file's columns too
+    assert all(c in text for c in before["categories"]), text[:400]
     clean(page)
 
 
@@ -113,13 +170,13 @@ def test_drill_through_carries_the_counterparty_to_its_own_page_and_back(stack, 
     trades = engine("rita", ["risk"], {"measures": ["Trades"], "filters": one})["rows"][0][0]
     ee = engine("rita", ["risk"], {"measures": ["Exposure (EE peak)"], "filters": one})["rows"][0][0]
     assert card_value(page, "c-trades") == int(trades) and card_value(page, "c-ee") == int(ee)
-    rows = grid_rows(page, "c-trades-table")
+    rows = table_rows(page, "c-trades-table")
     assert len(rows) == min(int(trades), 200)                                                         # one row per trade of that counterparty (the visual's limit is 200)
-    link = page.locator('[data-visual="c-trades-table"] a[data-open-terminal="trade"]').first          # a trade is a Drishti kind: open it in the terminal
-    assert re.match(r"/v/trade/[^/]+$", link.get_attribute("href"))
+    page.locator('[data-visual="c-trades-table"] table.dv-tbl tbody tr').first.click()                  # a trade is a Drishti kind: its row offers to open it in the terminal
+    expect(page.locator('[data-visual="c-trades-table"] [data-act="open-terminal"]')).to_have_attribute("title", f"Open {rows[0][0]} in the terminal")
     assert page.locator('[data-pages] [data-page="exposure"]').count() == 1 and page.locator('[data-pages] [data-page="counterparty"]').count() == 1
     page.click("[data-back]")
-    page.wait_for_selector('[data-visual="by-counterparty"] .bi-chart')
+    page.wait_for_selector('[data-visual="by-counterparty"] :is(.bi-chart, .dv-report-chart, .dv-chart)')
     expect(page.locator('[data-chip="carry"]')).to_have_count(0)
     clean(page)
 
@@ -132,19 +189,25 @@ def test_a_trade_row_opens_in_the_terminal_and_an_unknown_counterparty_is_an_emp
     page = sign_in(browser, "rita")
     open_report(page, COUNTERPARTY, "/counterparty" + carry("counterparties.NAME", "No such counterparty plc"))
     settled(page)
-    expect(page.locator('[data-visual="c-trades-table"] .bi-vis-empty')).to_be_visible()
+    empty = page.locator('[data-visual="c-trades-table"] table.dv-tbl tbody tr')                        # no trade, and the table says so in words
+    expect(empty).to_have_count(1)
+    expect(empty).to_have_text("No data available")
+    expect(page.locator('[data-visual="c-trades-table"] .bi-vis-failed')).to_have_count(0)
     assert card_value(page, "c-trades") == 0
     open_report(page, COUNTERPARTY)
     settled(page)
     name = chart(page, "by-counterparty")["categories"][0]
     open_report(page, COUNTERPARTY, "/counterparty" + carry("counterparties.NAME", name))
     settled(page)
-    first = page.locator('[data-visual="c-trades-table"] .dg-row').first
-    trade_id = first.locator("a[data-open-terminal=trade]").inner_text()                                # the desk opens too, as a desk
-    first.locator(".dg-cell:not(:has(a))").first.click()                                                 # a click on a row (not on a link): its actions, the row selected
+    ids = [row[0] for row in table_rows(page, "c-trades-table")]
+    trade_id = ids[-1]                                                                                   # the last row, so that a way that always takes the first is found out
+    assert len(set(ids)) == len(ids) >= 2, ids
+    page.locator('[data-visual="c-trades-table"] table.dv-tbl tbody tr').last.click()                  # a click on a row: its actions, the row selected
     expect(page.locator('[data-chip="selection"]')).to_contain_text("trades.TRADE_ID")
+    expect(page.locator('[data-chip="selection"]')).to_contain_text(trade_id)
     page.locator('[data-visual="c-trades-table"] [data-act="open-terminal"]').click()
     page.wait_for_url(f"**/v/trade/{trade_id}")
+    expect(page.locator("main")).to_contain_text(trade_id, timeout=30000)                                # and the terminal shows that trade
     clean(page)
 
 
@@ -155,7 +218,7 @@ def test_a_desk_head_sees_her_desk_and_the_exposure_of_every_counterparty(stack,
     mine = engine("hana", ["desk-head"], {"measures": ["Trades"]})["rows"][0][0]
     everyone = engine("rita", ["risk"], {"measures": ["Trades"]})["rows"][0][0]
     assert mine < everyone
-    total = sum(int(row[1].replace(",", "")) for row in grid_rows(page, "mtm-by-counterparty"))
+    total = sum(int(row[1].replace(",", "")) for row in table_rows(page, "mtm-by-counterparty"))
     assert total == mine                                                                                 # the table counts only her desk's trades, whatever she clicks
     assert page.locator(".bi-vis-failed").count() == 0                                                # 2.2: the netting sets are a fact of their own, not cut by her trades' rule
     ee = engine("hana", ["desk-head"], {"measures": ["Exposure (EE peak)"]})["rows"][0][0]
@@ -164,13 +227,31 @@ def test_a_desk_head_sees_her_desk_and_the_exposure_of_every_counterparty(stack,
 
 
 def test_an_analyst_sees_the_masked_name_as_dots_and_the_report_says_it_is_masked(stack, browser):
-    page = sign_in(browser, "ann")
+    page = sign_in(browser, "ana")                                                              # the lane's masked reader: a role the models' row rules name, without the raw power
     open_report(page, COUNTERPARTY)
     settled(page)
     bar = chart(page, "by-counterparty")
     assert bar["categories"] == ["Restricted"]                                                 # every counterparty is the same mask: one bar
     assert "masked" in page.locator('[data-visual="by-counterparty"] .bi-vis-foot').inner_text()
+    _no_counterparty_is_named(page)
     clean(page)
+
+
+def test_a_role_no_rule_names_gets_no_rows_and_the_report_says_so(stack, browser):
+    page = sign_in(browser, "ann")                                                              # a reader whose role no row rule of the models names: closed, never open
+    open_report(page, COUNTERPARTY)
+    settled(page)
+    assert card_value(page, "sets") == 0
+    for visual in ("by-sector", "mtm-by-counterparty"):
+        expect(page.locator(f'[data-visual="{visual}"]')).to_contain_text("Your role has no rows of")
+    _no_counterparty_is_named(page)
+    clean(page)
+
+
+def _no_counterparty_is_named(page):
+    names = [r[0] for r in engine("rita", ["risk"], {"fields": ["counterparties.NAME"], "measures": ["Netting sets"]})["rows"]]
+    shown = page.evaluate("() => document.body.innerText") + json.dumps(chart(page, "by-counterparty")["categories"])
+    assert len(names) >= 3 and not [n for n in names if n and n in shown]
 
 
 # ---- the cashflow ladder ------------------------------------------------------------------------------------------------------

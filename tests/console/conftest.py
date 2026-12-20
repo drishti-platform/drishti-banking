@@ -120,9 +120,9 @@ _prepare_lane = lane_profile.prepare
 
 def _prepare_lane_with_masked_reader(work, lake=None):
     _prepare_lane(work, lake)
-    over = Path(work) / "overrides" / "banking" / "bi" / "tables" / "banking"
+    over = Path(work) / "overrides" / "banking" / "tables" / "banking"
     over.mkdir(parents=True, exist_ok=True)
-    for f in sorted((APP / "modules" / "banking" / "bi" / "tables" / "banking").glob("trading_risk_*.table.yaml")):
+    for f in sorted((APP / "modules" / "banking" / "tables" / "banking").glob("trading_risk_*.table.yaml")):
         text = f.read_text(encoding="utf-8")
         assert _MASKED_READER_RULES[0] in text, f"the shipped row rules of {f.name} changed: update tests/console/conftest.py"
         (over / f.name).write_text(text.replace(*_MASKED_READER_RULES), encoding="utf-8")

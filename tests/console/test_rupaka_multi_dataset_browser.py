@@ -34,7 +34,7 @@ pytest.importorskip("pyarrow")
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import rupaka_report_stack  # noqa: E402
-from rupaka_report_helpers import card_value, chart, clean, click_mark, grid_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, table_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
 from rupaka_report_stack import ROOT, api  # noqa: E402
 
 REPORT = "file:report:pnl-vs-exposure"
@@ -60,6 +60,14 @@ def browser(stack):
             testenv.missing(f"needs Playwright's Chromium: {str(e)[:100]}")
         yield b
         b.close()
+
+
+@pytest.fixture(autouse=True)
+def _windows_closed(browser):
+    """Every chart of an open report is a live query of its person, who may hold 20 (drishti.model.mq.max-subscriptions-per-user): a test leaves no window open for the next one."""
+    yield
+    for context in list(browser.contexts):
+        context.close()
 
 
 def ask(user, roles, model, select, **more):
@@ -122,19 +130,19 @@ def test_the_sample_report_answers_as_the_model_and_its_slicer_filters_every_vis
     assert card_value(page, "pnl") == int(total[0]) and card_value(page, "ee") == int(round(total[1]))
     sector = "Banking"
     row_settled(page)
-    pick_in_control(page, "overview_sector", sector)                      # the slicer is a control of the page's controls row
+    pick_in_control(page, "sector", sector)                      # the slicer is a control of the page's controls row
     row_settled(page)
     want = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]}, where=[{"field": "counterparties.SECTOR", "op": "in", "values": [sector]}])["rows"][0]
     assert card_value(page, "pnl") == int(want[0]) and card_value(page, "ee") == int(round(want[1]))       # one choice reached both facts, through the counterparty
     assert round(sum(chart(page, "exposure-by-sector")["series"][0]["values"])) == int(round(want[1]))
-    rows = grid_rows(page, "table")
+    rows = table_rows(page, "table")
     assert rows and all(row[1] == sector for row in rows)
     expect(page.locator('[data-chip="slicer"]')).to_contain_text(sector)
     clean(page)
 
 
 SLICE = """(name) => {
-  const el = document.querySelector('[data-visual="exposure-by-sector"] .bi-chart');
+  const el = document.querySelector('[data-visual="exposure-by-sector"] :is(.bi-chart, .dv-report-chart, .dv-chart)');
   const c = echarts.getInstanceByDom(el), data = c.getOption().series[0].data;
   const i = data.findIndex(d => d.name === name);
   const lay = c.getModel().getSeriesByIndex(0).getData().getItemLayout(i);                  // the slice, in the chart's own pixels
@@ -147,10 +155,10 @@ def test_a_click_on_the_donut_cross_filters_the_other_fact(stack, browser):
     page = sign_in(browser, "rita")
     open_report(page, REPORT)
     settled(page)
-    sectors = page.evaluate("() => echarts.getInstanceByDom(document.querySelector('[data-visual=\"exposure-by-sector\"] .bi-chart')).getOption().series[0].data.map(d => d.name)")
+    sectors = page.evaluate("() => echarts.getInstanceByDom(document.querySelector('[data-visual=\"exposure-by-sector\"] :is(.bi-chart, .dv-report-chart, .dv-chart)')).getOption().series[0].data.map(d => d.name)")
     assert len(sectors) >= 2
     sector = sectors[0]
-    page.locator('[data-visual="exposure-by-sector"] .bi-chart').scroll_into_view_if_needed()
+    page.locator('[data-visual="exposure-by-sector"] :is(.bi-chart, .dv-report-chart, .dv-chart)').scroll_into_view_if_needed()
     at = page.evaluate(SLICE, sector)
     page.mouse.click(at["x"], at["y"])                                                                    # a click on the slice, as a person makes it
     settled(page)

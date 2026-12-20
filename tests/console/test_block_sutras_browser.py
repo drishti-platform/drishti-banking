@@ -52,7 +52,13 @@ def test_block_sutras_draw_in_the_designer_from_the_deal_page_and_from_the_pack(
         q = urllib.parse.parse_qs(urllib.parse.urlparse(link.get_attribute("href")).query)
         assert q.get("kind") == ["trade"] and q.get("id") == [trade], (system, q)       # the page's record goes with the link
         link.click()
-        page.wait_for_url(lambda u: "/build/d/" in u, timeout=BROWSER_WAIT_MS)
+        page.wait_for_url(lambda u: "/sutra/view" in u, timeout=BROWSER_WAIT_MS)          # the Sutra's text first, read-only, with the way back to the record
+        assert page.locator("[data-sv-record]").get_attribute("href") == f"/v/trade/{trade}", system
+        page.locator("[data-sv-design]").click()
+        page.wait_for_url(lambda u: "/build/d/" in u or "/studio" in u, timeout=BROWSER_WAIT_MS)
+        if "/studio" in page.url:                                                         # the confirm page: its button starts the design
+            page.locator("[data-start-go]").click()
+            page.wait_for_url(lambda u: "/build/d/" in u, timeout=BROWSER_WAIT_MS)
         drawn_with_blocks(page)
         refs = [s.get("ref") for s in page.request.get(f"{base}/build/designs/" + page.evaluate("() => window.Drishti.workbench.store.state.id")).json()["samples"]]
         assert {"kind": "trade", "id": trade} in refs, (system, refs)

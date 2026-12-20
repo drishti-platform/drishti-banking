@@ -53,6 +53,8 @@ CONSOLE_PORT = worker_port(int(os.environ.get("DRISHTI_RUPAKA_REPORT_CONSOLE_POR
 #: the server and console the tests talk to: set by the stack's start (the lane's common server, or an own stack's ports)
 SERVER = f"http://127.0.0.1:{SERVER_PORT}"
 CONSOLE_URL = f"http://127.0.0.1:{CONSOLE_PORT}"
+#: true once a file has the lane's shared server (ReportStack.start): its cast has one copy per worker (lane_profile.cast_user), which rupaka_report_helpers.sign_in uses
+SHARED_LANE = False
 SECRET = lane_profile.TOKEN_SECRET
 PASSWORD = lane_profile.PASSWORD
 #: the fixtures a test computes its figures from (tools/lane_profile.py)
@@ -163,7 +165,7 @@ def _item_id(config: Path, f: Path) -> str | None:
 
 
 def _content(config: Path) -> dict[Path, tuple[int, int]]:
-    return {p: (p.stat().st_size, p.stat().st_mtime_ns) for d in ("bi", "tables") for p in (config / d).rglob("*.yaml") if p.is_file()}
+    return {p: (p.stat().st_size, p.stat().st_mtime_ns) for d in ("rupaka", "tables") for p in (config / d).rglob("*.yaml") if p.is_file()}
 
 
 class ReportStack:
@@ -180,10 +182,11 @@ class ReportStack:
         ``work/config/tables`` here, under names no other file uses (the folders are watched: the stack waits until each item is served)."""
 
     def start(self) -> "ReportStack":
-        global SERVER, CONSOLE_URL
+        global SERVER, CONSOLE_URL, SHARED_LANE
         import wb_live
         st = wb_live.lane_stack(self.factory)
         SERVER, CONSOLE_URL, self.work = st.server, str(st), st.work
+        SHARED_LANE = True
         config = Path(st.work) / "config"
         before = _content(config)
         self.prepare(Path(st.work))
