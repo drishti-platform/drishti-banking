@@ -274,14 +274,15 @@ final class VarNumberExplainer implements Explainer {
     }
 
     /** The provenance, row for row as the VaR page's How calculated box showed it. */
-    private static void inputs(Explanation x, Map<String, Object> h, Map<String, Object> p) {
+    static void inputs(Explanation x, Map<String, Object> h, Map<String, Object> p) {
+        boolean open = p.get("rejected") != null;                     // false: the date's in-tree book is not open (VarEngineShape.bare), what it would say was not read
         Map<String, Object> fx = map(p.get("fx"));
         Map<String, Object> intra = map(p.get("intraday"));
         x.input("Scope", h.get("kind") + " " + h.get("label"));
         x.input("Reporting currency", (p.get("currency") == null ? "USD" : p.get("currency")) + ", chosen in the header");
         x.input("Input", p.get("input") == null ? "P&L vectors (USD)" : p.get("input"));
-        x.input("By source system", bySystem(map(p.get("inputsBySystem"))));
-        x.input("Intraday", intra.isEmpty() ? "none: the morning run" : int0(intra.get("updates")) + " updates of " + int0(intra.get("trades")) + " trades in "
+        x.input("By source system", !open && map(p.get("inputsBySystem")).isEmpty() ? NOT_READ : bySystem(map(p.get("inputsBySystem"))));
+        x.input("Intraday", intra.isEmpty() ? open ? "none: the morning run" : NOT_READ : int0(intra.get("updates")) + " updates of " + int0(intra.get("trades")) + " trades in "
                 + int0(intra.get("batchCount")) + " batches, latest " + intra.get("lastAt") + "; the official records are the morning run's");
         x.input("Scenario FX", fx.get("scenarioFx") == null ? "none needed" : fx.get("scenarioFx"));
         x.input("Cross rates", "via USD");
@@ -295,9 +296,9 @@ final class VarNumberExplainer implements Explainer {
         List<String> unknown = strings(p.get("unknown"));
         x.input("Unknown ids", unknown.isEmpty() ? "none" : String.join(", ", unknown));
         List<String> warnings = strings(p.get("warnings"));
-        x.input("Warnings", warnings.isEmpty() ? "none" : String.join("; ", warnings));
+        x.input("Warnings", warnings.isEmpty() ? open ? "none" : NOT_READ : String.join("; ", warnings));
         List<String> rej = strings(p.get("rejections"));
-        x.input("Rows left out", p.get("rejected") == null ? NOT_READ : Explanation.number(int0(p.get("rejected"))) + " rejected" + (rej.isEmpty() ? "" : " (" + String.join("; ",
+        x.input("Rows left out", !open ? NOT_READ : Explanation.number(int0(p.get("rejected"))) + " rejected" + (rej.isEmpty() ? "" : " (" + String.join("; ",
                 rej.subList(0, Math.min(3, rej.size()))) + ")") + " · " + Explanation.number(int0(p.get("excluded"))) + " not live");
         matured(x, h, p);
         x.input("Vectors", str(p.get("vectors")) + (p.get("tier") != null ? " · " + p.get("tier") : ""));

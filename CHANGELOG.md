@@ -23,6 +23,8 @@
 - **SETTINGS.md lists every key of the modules' settings records.** `tools/settings_reference.py` adds the keys of the modules' settings records that no
   shipped file sets (`drishti.var.sharding.*`, `drishti.var.hierarchies`, `drishti.var.root-names`, `drishti.var.inputs`,
   `drishti.ccr.exposure.kinds.valuation`), each with its text from the code.
+- **Fixed: VaR Explain no longer says "none" about what it did not read.** When the date's book is not open on the server (the engine answered alone), the rows
+  **By source system**, **Intraday** and **Warnings** say *not read*, as **Rows left out** already did; a warning that is there is still shown. No figure changes.
 - **Breaking: four fields leave the status answers of VaR and exposure (decided 2026-12-19, before API 1.0).** `tier.diskDates` and `tier.maxDiskBytes`
   (`GET /api/v1/risk/var/status` and `GET /api/v1/risk/exposure/status`), `tier.keepOnShutdown` (both) and `tier.closeGraceSeconds` (VaR) are gone, not null.
   Why: the node's hot memory owns the disk limits, so a module has no value of its own to show. The node's disk cap and free-space floor are in

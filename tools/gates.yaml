@@ -30,16 +30,16 @@ generators:
     needs: framework env:DRISHTI_ITLAKE_MODULES
   - name: packgen-liquidity
     run: python3 tools/packgen/liquidity/make.py --check
-    needs: framework env:DRISHTI_ITLAKE_MODULES
+    needs: framework
   - name: packgen-climate
     run: python3 tools/packgen/climate/make.py --check
-    needs: framework env:DRISHTI_ITLAKE_MODULES
+    needs: framework
   - name: packgen-oprisk
     run: python3 tools/packgen/oprisk/make.py --check
-    needs: framework env:DRISHTI_ITLAKE_MODULES
+    needs: framework
   - name: packgen-retail
     run: python3 tools/packgen/retail/make.py --check
-    needs: framework env:DRISHTI_ITLAKE_MODULES
+    needs: framework
   - name: packgen-var
     run: python3 tools/packgen/var/make_var_data.py --check
     needs: framework env:DRISHTI_ITLAKE_MODULES
