@@ -7,6 +7,12 @@
 
 ## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
+- **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 600, ten minutes (it was 30), and covers the build of a date's book. A build that took longer was
+  ended and nothing was kept, so the date never opened. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` still sets another value. **What a site checks:** a site's own copy of `config/engines/market-risk.yaml`
+  keeps its 30: write `600` there, or set the variable.
+- **A kept VaR date takes far less memory.** The scope index of a date holds each node of the hierarchy as the runs of rows the engine answers, not as a bitmap of the whole date, and the
+  answer cache counts what the nodes hold. The figures do not change.
+- **The scenario matrix and the VaR page read their figures as Arrow again.** They named a version of the Arrow library the console does not serve, so they read the larger JSON answer.
 - **Exposure: access levels and row rules hold on every way out.** A site that uses `drishti.ccr.exposure.access.<role>` or row rules (`drishti.security.roles.<role>.rows`) should take this
   release (EXPOSURE_GUIDE.md, section 9). The figures of a person without levels and without row rules do not change.
   - Names, limits, group members, notes, the lines of the load's intake, captures and refusals are those the viewer may see; the counts stay (`hiddenSets`, `hiddenTrades`,
@@ -57,6 +63,8 @@
   Drishti Risk 0.5.0) now refuses such a date, and the server answers it by its own route: the updates applied and labelled, `path: in-tree`, and a warning that gives
   the reason. The same holds for a date of two runs, one whose records contradict themselves and a source system pinned to a form or a grain (VAR_GUIDE section 8.4).
   Dates of one whole run are the engine's, with the same figures as before.
+- **The intraday P&L vector stream is not supported for production use in this release.** The stream (connector `pv-updates`, off by
+  default) starts reliably only when the module is already up. Updates loaded as files are not affected.
 - **Official records of earlier versions can hold a new trade of the day.** On the engine route, a record made when the day's updates already held a new trade has that trade in its
   VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
 - **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its

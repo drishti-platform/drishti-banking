@@ -38,6 +38,7 @@ from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import test_w1_model_designer_browser as w1  # noqa: E402
 from rupaka_stack import listening  # noqa: E402
+from rupaka_report_helpers import table_rows  # noqa: E402
 
 pytestmark = [RA.requires_rupaka_pages]     # the module's pages are the rupaka console part's (tests/rupaka_assets.py); moved from the framework: its stack names the trading packs this repository ships
 
@@ -135,8 +136,7 @@ def made(browser, stack):
 
 
 def rows_of(page):
-    page.wait_for_selector('[data-visual="desks"] .dg-row', timeout=30000)              # the table, drawn by drishti-grid
-    return page.eval_on_selector_all('[data-visual="desks"] .dg-row', "rs => rs.map(r => [...r.querySelectorAll('.dg-cell')].map(c => c.textContent.trim()))")
+    return table_rows(page, "desks")
 
 
 def num(text):
@@ -182,7 +182,7 @@ def test_a_parameter_slicer_shocks_the_report(browser, made):
     expect(page.locator('[data-chip="param"]')).to_contain_text("shock: 0.5", timeout=15000)
     page.wait_for_timeout(1500)
     shoot(page, "[data-report]", "parameter-slicer")
-    page.wait_for_function("""(b) => { const r = [...document.querySelectorAll('[data-visual="desks"] .dg-row')].map(x => x.querySelectorAll('.dg-cell')[3].textContent.trim()); return r.length && r.join('|') !== b; }""",
+    page.wait_for_function("""(b) => { const r = [...document.querySelectorAll('[data-visual="desks"] table.dv-tbl tbody tr')].map(x => x.querySelectorAll('th,td')[3].textContent.trim()); return r.length && r.join('|') !== b; }""",
                            arg="|".join(r[3] for r in before), timeout=30000)
     after = rows_of(page)
     for b, x in zip(sorted(before), sorted(after)):

@@ -767,7 +767,7 @@ def test_what_if_beside_explain_opens_the_sheet_s_what_if(stack, browser, size):
 @pytest.mark.parametrize("size", SIZES, ids=["desktop", "phone"])
 def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xlsx_item(stack, browser, size):
     """The card's Download XLSX is the module proxy's /m/banking/api/var/explain.xlsx (the console's /api/var routes are retired): a valid xlsx
-    (a zip with xl/workbook.xml). The Explain panel's Workbook tab carries no xlsx item; its links look like links."""
+    (a zip with xl/workbook.xml). The Explain panel has no xlsx item, so its Workbook tab is not shown."""
     import zipfile
     pg = open_var(browser, str(stack), "/var?scope=BANK", size)
     painted(pg, "BANK")
@@ -783,8 +783,7 @@ def test_download_xlsx_on_the_card_gives_a_valid_workbook_and_explain_has_no_xls
     _action(pg, "data-explain-link").click()
     wait(pg, "(() => { const d = document.querySelector('[data-explain-drawer]'); return d && !d.hidden && d.dataset.state === 'ready'; })()", 90)
     drawer = pg.locator("[data-explain-drawer]")
-    drawer.locator("[data-dx-tab='workbook']").click()
-    wait(pg, "document.querySelector('[data-explain-drawer]').dataset.tab === 'workbook' && document.querySelector('[data-explain-drawer]').dataset.state === 'ready'", 60)
+    wait(pg, "document.querySelector(\"[data-explain-drawer] [data-dx-tab='workbook']\").hidden", 60)        # nothing to show there: the drawer asks the workbook part, then takes the tab away
     assert drawer.locator("a.dx-wb[href*='.xlsx'], a.dx-wb[href*='explain.xlsx']").count() == 0
     pg.close()
 

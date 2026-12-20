@@ -76,9 +76,9 @@ def browser(stack):
         b.close()
 
 
-BARS = """() => { const el = document.querySelector('[data-visual="volatility"] .bi-chart'); if (!el) return null;
+BARS = """() => { const el = document.querySelector('[data-visual="volatility"] :is(.bi-chart, .dv-report-chart, .dv-chart)'); if (!el) return null;
   const o = echarts.getInstanceByDom(el).getOption(); return { names: o.xAxis[0].data, values: o.series[0].data }; }"""
-HIST = """() => { const el = document.querySelector('[data-visual="histogram"] .bi-chart'); if (!el) return null;
+HIST = """() => { const el = document.querySelector('[data-visual="histogram"] :is(.bi-chart, .dv-report-chart, .dv-chart)'); if (!el) return null;
   const o = echarts.getInstanceByDom(el).getOption(); return { title: o.title[0].text, counts: o.series[0].data, labels: o.xAxis[0].data }; }"""
 
 

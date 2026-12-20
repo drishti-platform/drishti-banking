@@ -184,6 +184,7 @@ def test_outline_reorder_nest_unnest_and_add_a_section(browser, stack):
     pg.goto(stack + "/designer/outline?kind=portfolio-trades&id=BOOK-RATES-2&design=" + made["id"])
     wait(pg, "document.querySelector('[data-ol-rev]')")
     titles = lambda: pg.evaluate("[...document.querySelectorAll('[data-ol-panel] .dt-oname')].map(t => t.textContent)")  # noqa: E731
+    wait(pg, "document.querySelectorAll('[data-ol-panel] .dt-oname').length >= 4")          # the outline's rows are drawn after its revision is written
     first = titles()
     assert first[:4] == ["Payments, next 7 days", "Payments, next 30 days", "Payments, next 90 days", "Trades"]
     assert pg.locator('[data-ol-panel="trades"] .dt-odetail').inner_text().startswith("A table of trades")

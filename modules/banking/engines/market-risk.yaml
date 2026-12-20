@@ -102,7 +102,7 @@ drishti:
       limits:
         memory-share: 0.10   # its floor: a tenth of the heap, always its own; beyond it, a loan from the engines pool while it has room
         memory-mb: ${DRISHTI_MARKET_RISK_MEMORY_MB:0}   # the ceiling with the loan; 0 (the default): none, the engines pool is the only limit beyond the floor. A build reserves 16 MB + 1,536 bytes a row (~1.5 GB at a million rows; the build streams its scenario rows to the kept disk, so they are never on the heap); set a number of MB only to hold the engine to it
-        request-seconds: ${DRISHTI_MARKET_RISK_REQUEST_SECONDS:30}   # the longest one request may take (the engine library's default; ccr allows 300)
+        request-seconds: ${DRISHTI_MARKET_RISK_REQUEST_SECONDS:600}   # the longest one request may take, the opening of a date's book included: the first ask of a large date can take minutes, later ones use the kept file. A limit shorter than the build ends it each time and keeps nothing
         open-wait-seconds: 2               # an interactive ask waits at most this for an opening date, then "preparing" (ENG-5025)
         stuck-requests: 2   # requests that did not stop after cancel and interrupt (their caller has left) that quarantine the engine, ENG-5026; one stuck for 60 s does too
         disk-gb: ${DRISHTI_MARKET_RISK_KEPT_GB:0}   # its kept images' bytes on disk (GB); 0: no bound of its own: the node's kept-images cap applies (drishti.engine-lib.kept-max-gb, 0 = half the disk)

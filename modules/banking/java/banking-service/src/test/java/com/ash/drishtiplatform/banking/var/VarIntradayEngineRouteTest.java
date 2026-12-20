@@ -650,6 +650,25 @@ class VarIntradayEngineRouteTest {
         assertThat(a.at("/intraday/rejections").size()).as("the update of another scenario set: " + a).isPositive();
     }
 
+    /**
+     * The index of a finished date is made once and kept with the engine's answer: asked again outside a web request (a scheduled preparation, another
+     * person's request), where nothing is held on the request, it is the same one. Too heavy for the host's answer cache it would be made at every ask.
+     */
+    @Test
+    void theIndexOfAFinishedDateIsMadeOnceForTwoAsks() throws Exception {
+        headline(QUIET, null);                                          // the engine runs
+        var request = org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+        org.springframework.web.context.request.RequestContextHolder.resetRequestAttributes();      // every test method has a web request of its own, which would hold the index itself
+        try {
+            assertThat(org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()).as("outside a web request").isNull();
+            EngineScopeBook first = enginePath.index(RITA, QUIET, VarDate.USD);
+            assertThat(first).isNotNull();
+            assertThat(enginePath.index(RITA, QUIET, VarDate.USD)).as("the second ask").isSameAs(first);
+        } finally {
+            org.springframework.web.context.request.RequestContextHolder.setRequestAttributes(request);
+        }
+    }
+
     /** What a text must not name to a viewer of DESK-Y alone: the other desk, its books, its trades and their rows. */
     private static final String[] THEIRS = {"T1", "T2", "T3", "T7", "PV-T", "DESK-X", "BOOK-1", "BOOK-2"};
 
