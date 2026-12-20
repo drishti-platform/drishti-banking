@@ -52,6 +52,15 @@ final class VarIntradayRows {
         }
     }
 
+    /** A copy whose rejected rows are counted, not named ({@link VarReaderWords}). */
+    VarIntradayRows unnamed() {
+        VarIntradayRows c = copy();
+        List<String> counted = VarReaderWords.rows(c.rejections);
+        c.rejections.clear();
+        c.rejections.addAll(counted);
+        return c;
+    }
+
     synchronized List<String> rejections() {
         return List.copyOf(rejections);
     }

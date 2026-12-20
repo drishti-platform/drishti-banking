@@ -37,6 +37,16 @@ import java.util.Set;
  */
 final class VarCaptures {
 
+    /** The field that says why a capture lists no member trades: its owner saw the scope in aggregate only. */
+    static final String NO_MEMBERS = "membersNotListed";
+    /** True in a capture whose owner saw its trades one by one when they took it. */
+    static final String MEMBERS_SEEN = "membersSeen";
+
+    /** @param ruled the kind of a row rule on single trades or positions, null for a role at aggregate level */
+    static String notListed(String ruled) {
+        return "a role that sees this scope in aggregate only gets the number of its trades, not the list" + (ruled == null ? "" : VarAccess.why(ruled));
+    }
+
     private final VarService svc;
     private final VarViews views;
 
@@ -121,6 +131,10 @@ final class VarCaptures {
             head.put("set", l.set());
             head.put("provenance", views.provenance(p, s));
         }
+        String failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+        if (failed != null) {
+            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, "no capture of " + s.date().date() + ": " + failed);
+        }
         Map<String, Object> c = new LinkedHashMap<>();
         c.put("scope", scope);
         c.put("canonical", s.res().canonical());
@@ -164,7 +178,14 @@ final class VarCaptures {
         c.put("scenarioDates", engine == null ? s.dates().stream().map(LocalDate::toString).toList() : path.get("scenarioDates"));
         List<String> members = new ArrayList<>();
         s.set().forEach(o -> members.add(b.tradeId(o)));
-        c.put("members", members);
+        if (s.view().seesPositions(s.set())) {
+            c.put("members", members);
+            if (!svc.access().levels(p).isEmpty()) {                      // who has no node levels reads every list: nothing to say
+                c.put(MEMBERS_SEEN, true);
+            }
+        } else {
+            c.put(NO_MEMBERS, notListed(s.view().ruled()));
+        }
         c.put("memberCount", members.size());
         c.put("dataVersion", s.date().version());
         c.put("provenance", head.get("provenance"));
@@ -193,7 +214,7 @@ final class VarCaptures {
      * {@code basketNotice} says it in words.
      */
     Map<String, Object> get(Principal p, String id) {
-        Map<String, Object> c = svc.saved().capture(p, id).orElseThrow(() -> new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no capture " + id + " you may read"));
+        Map<String, Object> c = svc.capture(p, id).orElseThrow(() -> new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no capture " + id + " you may read"));
         List<String> gone = new ArrayList<>();
         try {
             Object text = c.get("canonical") != null ? c.get("canonical") : c.get("scope");
@@ -204,6 +225,10 @@ final class VarCaptures {
             }
         } catch (IllegalArgumentException e) {
             // a scope the grammar of today no longer reads: the capture is shown as stored
+        }
+        if (!svc.access().mayName(p)) {
+            c = new LinkedHashMap<>(c);
+            c.put("provenance", VarReaderWords.provenance(c.get("provenance")));   // kept as its owner saw it
         }
         if (!gone.isEmpty()) {
             c.put("deletedBaskets", gone);
@@ -274,7 +299,11 @@ final class VarCaptures {
             VarService.Scoped s = svc.scoped(p, scope, null, ccy);
             List<String> members = new ArrayList<>();
             s.set().forEach(o -> members.add(s.date().book().tradeId(o)));
-            cb.put("members", members);
+            if (s.view().seesPositions(s.set())) {
+                cb.put("members", members);
+            } else {
+                cb.put(NO_MEMBERS, notListed(s.view().ruled()));
+            }
             cb.put("memberCount", members.size());
         } else {
             cb = get(p, b);
@@ -291,8 +320,13 @@ final class VarCaptures {
         out.put("esChange", num(cb.get("es")) - num(ca.get("es")));
         Set<String> ma = new HashSet<>(svc.members(ca));
         Set<String> mb = new HashSet<>(svc.members(cb));
-        out.put("membersAdded", mb.stream().filter(x -> !ma.contains(x)).sorted().limit(200).toList());
-        out.put("membersRemoved", ma.stream().filter(x -> !mb.contains(x)).sorted().limit(200).toList());
+        if (ca.get(NO_MEMBERS) != null || cb.get(NO_MEMBERS) != null) {  // nothing to compare them with
+            ma = mb = Set.of();
+        }
+        Set<String> before = ma;
+        Set<String> after = mb;
+        out.put("membersAdded", after.stream().filter(x -> !before.contains(x)).sorted().limit(200).toList());
+        out.put("membersRemoved", before.stream().filter(x -> !after.contains(x)).sorted().limit(200).toList());
         Map<String, Map<String, Object>> rows = new LinkedHashMap<>();
         for (Map<String, Object> r : (List<Map<String, Object>>) ca.getOrDefault("components", List.of())) {
             Map<String, Object> m = rows.computeIfAbsent(String.valueOf(r.get("key")), k -> new LinkedHashMap<>(Map.of("key", k)));

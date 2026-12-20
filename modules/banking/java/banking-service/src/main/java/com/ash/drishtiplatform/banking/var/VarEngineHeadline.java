@@ -65,10 +65,16 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             m.put("var", VarViews.round(((Number) r.get("VAR")).doubleValue()));
             m.put("es", VarViews.round(((Number) r.get("ES")).doubleValue()));
             m.put("limit", r.get("LIMIT") == null ? null : VarViews.round(((Number) r.get("LIMIT")).doubleValue()));
-            m.put("limitUse", r.get("LIMIT_USE"));
+            m.put("limitUse", comparable(date, String.valueOf(r.get("NODE_ID"))) ? r.get("LIMIT_USE") : null);
             out.add(m);
         }
         return out;
+    }
+
+    /** Whether a node's limit is for the site's own lens; without the VaR service, as the engine compares it. */
+    private boolean comparable(LocalDate date, String node) {
+        VarService svc = service.get();
+        return svc == null || svc.loader() == null || svc.loader().limitBasis(date, node).matches(svc.props().defaultLens());
     }
 
     /** The history route's answer (its {@code backtest} block is the headline's); implemented by the history part of the chain. */
@@ -101,7 +107,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * {@code node-var-horizon} request): the engine's {@code scope-path} reads {@code K} and {@code ES_COUNT} on the lens's vector at the
      * lens's confidences, as the in-tree headline counts them ({@code node-var-horizon} answers the figures only); null when it answers none.
      */
-    private Map<String, Object> lensPathRow(Principal p, ScopeResolver.Resolution res, LocalDate date, Map<String, Object> params) {
+    Map<String, Object> lensPathRow(Principal p, ScopeResolver.Resolution res, LocalDate date, Map<String, Object> params) {
         Map<String, Object> q = new LinkedHashMap<>(params);
         q.put("rows", ordinals(res.set()));
         q.put("node", res.node() == null ? "" : res.node());
@@ -124,6 +130,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     Map<String, Object> backtestOf(Principal p, String scope, LocalDate date, String currency, com.ash.drishtiplatform.quant.var.VarLens through) {
         try {
             return history(p, scope, date, currency, through, n -> Map.of()).get("backtest") instanceof Map<?, ?> m ? castMap(m) : null;
+        } catch (InTreeDate e) {
+            throw e;            // the whole answer is the server's own route's
         } catch (DrishtiException e) {
             if (e.errorCode() == ErrorCode.ENGINE_PREPARING) {
                 throw e;        // the engine prepares the history's inputs (a capture just published): the answer is asked again, never sent without it
@@ -381,8 +389,6 @@ abstract class VarEngineHeadline extends VarEngineAsk {
                     ((Number) r.get("SCENARIOS")).intValue(), var, limit, dates, backtestOf(p, scope == null ? "" : scope.trim(), date, currency, lens),
                     (System.nanoTime() - t0) / 1_000_000, 0, EngineNotes.failedTrades(a));
             shape.headline(out, facts);
-            out.put("lens", shape.lensThrough(lens, facts.scenarios(), lens.method() == com.ash.drishtiplatform.quant.var.VarLens.Method.SUM
-                    ? facts.scenarios() : null, date));
             if (lens.stressed()) {
                 out.put("stressAverage", shape.stressAverage(facts));
             }
@@ -1100,7 +1106,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.position(b, s.set(), r[0], false);
             int e = book.positionIndexAnyCase(pt.key());
             if (e < 0) {
-                throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " has no position " + pt.key() + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no position " + pt.key() + " on " + date);
             }
             List<Integer> own = new ArrayList<>();
             book.forEachPositionRun(e, (from, to) -> {
@@ -1119,6 +1125,16 @@ abstract class VarEngineHeadline extends VarEngineAsk {
     }
 
     /**
+     * The server holds a position or trade the engine does not. While the engine still answers of the load before, the server has the newer one already:
+     * ask again. Otherwise the two disagree for good ({@code what}).
+     */
+    static DrishtiException unlike(String what) {
+        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && !com.ash.drishtiplatform.banking.EngineNews.now().isEmpty();
+        return opening ? new DrishtiException(ErrorCode.ENGINE_PREPARING, "the engine " + ENGINE + " is opening the newest load: ask again in a few seconds")
+                : new DrishtiException(ErrorCode.ENGINE_BLOCKED, what);
+    }
+
+    /**
      * The trades of a position as the in-tree route lists its parts (each trade's key, label, size and attributes, masked as in-tree), with
      * each one's row in the engine's index; empty for a viewer who sees the position in aggregate only.
      */
@@ -1134,8 +1150,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             VarViews.Part pt = VarViews.trade(b, o, false);
             int e = book.tradeOrdinalAnyCase(pt.key());
             if (e < 0 || !res.set().contains(e)) {
-                throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical()
-                        + " on " + date);
+                throw unlike("the engine " + ENGINE + " has no trade " + pt.key() + " in " + res.canonical() + " on " + date);
             }
             Map<String, Object> attrs = new LinkedHashMap<>();
             pt.attrs().forEach((k, v) -> attrs.put(k, v != null && svc.access().masked(p, k) ? com.ash.drishtiplatform.api.DataNode.MASK : v));
@@ -1165,6 +1180,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             OrdinalSet full;
             try {
                 full = resolve(p, book, text, date).set().and(res.set());
+            } catch (InTreeDate e) {
+                throw e;
             } catch (DrishtiException | IllegalArgumentException e) {
                 full = OrdinalSet.empty();
             }

@@ -126,14 +126,14 @@ public class VarRegulatoryController {
     @GetMapping("/backtesting")
     public ResponseEntity<Object> backtest(@RequestParam(required = false) String scope, @RequestParam(required = false) String format, AsOf asOf,
             @RequestParam(name = "path", required = false) String route, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        boolean engine = enginePath.engine(route);                    // R2: the market-risk engine's backtest (VarEnginePath.backtesting)
+        boolean engine = enginePath.engine(route, null, p);                    // R2: the market-risk engine's backtest (VarEnginePath.backtesting)
         String node;
         Map<String, Object> out;
         try {
             node = engine ? engineNode(p, scope) : node(p, scope);
             out = engine ? backtesting.answer(node, date(asOf), true, last -> enginePath.backtesting(p, last, backtesting,
                     props.backtesting().confidences(), props.backtesting().window())) : backtesting.answer(node, date(asOf), true);
-        } catch (InTreeShape shape) {                                  // answered in-tree by design (VarEnginePath.orInTree)
+        } catch (InTreeShape | InTreeDate own) {                                  // answered in-tree by design (VarEnginePath.orInTree)
             engine = false;
             node = node(p, scope);
             out = backtesting.answer(node, date(asOf), true);
@@ -165,11 +165,11 @@ public class VarRegulatoryController {
     public Map<String, Object> statistics(@RequestParam(required = false) String scope, @RequestParam(required = false) String period,
             @RequestParam(defaultValue = "var") String measure, @RequestParam(name = "path", required = false) String route,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
-        boolean engine = enginePath.engine(route);                    // R2: the market-risk engine's official-statistics (VarEnginePath)
+        boolean engine = enginePath.engine(route, null, p);                    // R2: the market-risk engine's official-statistics (VarEnginePath)
         String resolved;
         try {
             resolved = engine ? engineNode(p, scope) : node(p, scope);
-        } catch (InTreeShape shape) {                                  // no official record yet: answered in-tree by design
+        } catch (InTreeShape | InTreeDate own) {                                  // no official record yet: answered in-tree by design
             engine = false;
             resolved = node(p, scope);
         }

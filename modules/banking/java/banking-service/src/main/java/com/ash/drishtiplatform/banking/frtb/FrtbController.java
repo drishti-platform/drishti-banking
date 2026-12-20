@@ -106,8 +106,10 @@ public class FrtbController {
     }
 
     @GetMapping("/api/v1/risk/risk-factors")
-    public Map<String, Object> riskFactors(@RequestParam(required = false) String q, @RequestParam(defaultValue = "200") int limit, AsOf asOf) {
+    public Map<String, Object> riskFactors(@RequestParam(required = false) String q, @RequestParam(defaultValue = "200") int limit, AsOf asOf,
+            @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         svc.sensitivities();
+        svc.requireOpen(p, svc.props().factorKind());
         FrtbData.Day day = svc.data().day(new AsOf(date(asOf), null));
         List<Map<String, Object>> rows = new ArrayList<>();
         for (FactorDictionary.Factor f : day.dictionary().search(q, Math.max(1, Math.min(limit, 5000)))) {

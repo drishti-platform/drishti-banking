@@ -42,7 +42,7 @@ class VarHomeBacktestRefusalTest {
     private final HomeTable.Context ctx = new HomeTable.Context(new Principal("rita", List.of("risk"), null), null, LocalDate.of(2026, 9, 30), LocalDate.of(2026, 9, 29));
 
     private void engineAnswers(Object outcome) {
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         when(engine.running()).thenReturn(true);
         when(svc.props()).thenReturn(mock(VarProperties.class));
         if (outcome instanceof RuntimeException e) {
@@ -76,7 +76,7 @@ class VarHomeBacktestRefusalTest {
 
     @Test
     void anEngineThatIsNotRunningIsAnEmptyTable() {
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         when(engine.running()).thenReturn(false);
         assertThat(backtest.rows(ctx)).isEqualTo(List.<Map<String, Object>>of());
     }

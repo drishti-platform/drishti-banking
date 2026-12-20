@@ -63,12 +63,14 @@ public class VarBasketController {
     private final VarViews views;
     private final Entitlements entitlements;
     private final VarBasketCheck checks;
+    private final VarEnginePath enginePath;
 
-    VarBasketController(VarService svc, VarViews views, Entitlements entitlements) {
+    VarBasketController(VarService svc, VarViews views, Entitlements entitlements, VarEnginePath enginePath) {
         this.svc = svc;
         this.views = views;
         this.entitlements = entitlements;
         this.checks = new VarBasketCheck(svc);
+        this.enginePath = enginePath;
     }
 
     private static LocalDate date(AsOf asOf) {
@@ -86,6 +88,7 @@ public class VarBasketController {
     public Map<String, Object> check(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         entitlements.requireOpen(p, svc.props().kinds().vector());
+        enginePath.alwaysOwn(p);
         return checks.check(p, sheet(body), date(asOf), ccy);
     }
 
@@ -93,6 +96,7 @@ public class VarBasketController {
     @GetMapping("/sheet")
     public Map<String, Object> open(@RequestParam String scope, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         entitlements.requireOpen(p, svc.props().kinds().vector());
+        enginePath.alwaysOwn(p);
         java.util.Set<String> words = svc.words().keySet();
         ScopeExpr e;
         try {
@@ -159,6 +163,7 @@ public class VarBasketController {
     public ResponseEntity<byte[]> workbook(@RequestBody Map<String, Object> body, @RequestParam(required = false) String ccy, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         entitlements.requireOpen(p, svc.props().kinds().vector());
+        enginePath.alwaysOwn(p);
         VarBasketSheet sheet = sheet(body);
         Map<String, Object> answer = checks.check(p, sheet, date(asOf), ccy);
         Map<String, Object> m = sheet.toMap();

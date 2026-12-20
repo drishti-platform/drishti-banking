@@ -1892,6 +1892,40 @@ contributions and the tree, and in the provenance; the VaR page shows an **intra
 date's layer and `drishti.py var status` says it per date. **The official records are the morning run's**: the end-of-day capture and
 publishing read the date without its layer, and an intraday batch never restates them.
 
+**Which route answers a date** (`drishti.module.banking.var.route`, [section 12](#12-settings)). The shipped route is the market-risk engine
+of Drishti Risk. It answers one whole run. A date that is not one is answered by the server's own route (`in-tree`, the rules of this
+section), on every page, export and report that asks for it, and the answer says so: its `path` is `in-tree`, and the headline's
+`warnings` say *answered by the server's own route:* with the cause (the server's log has the engine's words).
+
+| The date's inputs | Engine route | In-tree route |
+|---|---|---|
+| one whole run | the engine | the server |
+| **intraday updates** (`RSK-3170`) | the server's own route: the updates are applied and labelled as above | the same |
+| two runs (`RSK-3171`), PVs valued on another date (`RSK-3172`), a supplied position that covers a trade also sent alone (`RSK-3173`), a record that contradicts itself or one system in two forms (`RSK-3174`), a trade twice (`RSK-3175`), two normal or two stress scenario sets (`RSK-3176`), scenario days out of order, twice or none (`RSK-3177`) | the server's own route: the same figures, or a refusal | the rules of [section 20](#20-validation-errors-and-data-quality) |
+| a source system pinned to a form or a grain (`drishti.var.inputs`) | the server's own route for every date: the engine does not know the pins | the same |
+| **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named | the row is left out, counted and listed (`rejected`, `rejections`); the rest is answered |
+
+A viewer whose role has a row rule on `pnl-vector` or `scenario-pv` (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
+while the route is the engine: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
+
+An update counts from its data-load signal on: from then no answer gives the engine's morning figure. A server that gets no signal sees the
+update when it next compares the lake's version with the one the engine read, at the latest one second after the lake shows it. A full run
+replaces the updates, and the engine answers the date again.
+
+While the engine prepares the newest load of a date it may answer from the load before. Such an answer says so, with the time: a warning *not of the
+newest load …* on the page, in the API's `warnings` and the header `X-Drishti-Warning` of every answer and file. When the engine cannot open the
+newest load, the warning says that instead, and the load before is given only where the warning can be read: no official record, capture, file (CSV, JSON
+Lines, workbook) or Arrow Flight read is made of it, and a Home's VaR tiles stay empty.
+
+While the route is the engine, a date the server answers itself is **refused** (`DRS-5203`, the first row, its reason and the count named) when its
+morning run has a row that cannot be used: on every page, export and report, and for the official record. No answer is given over fewer trades
+than were sent. An update that cannot be used refuses nothing: it is listed in `intraday.rejections`. A pinned system's dates are answered with the rows left out
+counted; only their official record is refused. With the route `in-tree` such rows are left out and counted (`rejected`, `rejections`), in the records too.
+
+A row with a blank `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM` is taken by the engine, since no figure needs the field, and rejected by the in-tree
+route (`DRS-5208`). The contract requires the fields: send them. A date whose scenario set holds a day on or after the business date is answered by the
+engine too, while the in-tree route refuses it (`DRS-5203`, as it also does when such a date has intraday updates): end the scenario days before the business date.
+
 **Measured** (`VarIntradayApiTest`, 200 batches of 3 trades on one date): the incremental result equals the same final data loaded as one
 run, to the cent, on every node, and a restart (the morning run and the 200 batches at once) equals it too; the time a batch takes does
 not grow with the batches before it (the first 50 and the last 50 the same, the lake's 1-second refresh dominating).
@@ -1999,11 +2033,31 @@ The engine reads as the server and answers as you:
 - a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403);
 - a role with no entry under `drishti.var.access` sees every node at **positions** level (numbers, children, positions, trades);
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
-  those of every node beneath it, never a position or a trade (the tree stops at books, *By position* is refused); a scope is computed
+  those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
   over the trades you may see and the rest counted (*Outside your view: 4 trades not included*, `hidden`); a node of no entry is not
   seen at all;
+- a node outside your entries is answered as one that does not exist: its name, its size and that it is there are not told;
 - a scope naming positions, trades, counterparties, a rule, a basket, a capture or a basket-type system basket may only name trades you see at
   positions level (403 otherwise: a rule could probe single trades through aggregates);
+- **node rules and row rules are two things, and the route decides which can be applied**; the table below says what each viewer gets;
+- **node rules limit VaR's answers, not the records behind them.** Who may open `pnl-vector`, `scenario-pv` or a sensitivity kind reads its
+  rows, every desk's, as records (entity pages, lists, the SDK, Arrow Flight). To limit the records too, give the role a row rule on those
+  kinds (`drishti.security.roles.<role>.rows`); with the route `engine` such a role then gets no VaR beside its node rules;
+- the engines' own routes (`/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…`) know no node rules, so they answer administrators only
+  (`access.direct: admin` in the engine's file; `403 ENG-4003` for everybody else): read the figures on the routes of this guide;
+- a text names a trade, a position or a node only to a viewer without node and row rules: the rows left out, the notes and the refusals of a
+  date say to everybody else how many and why (`DRS-5201 2 rows of the date left out`), in answers, captures, Explain and files alike;
+- what a person sets up and the server runs later (an alert, a scheduled run, a standing query, an Arrow Flight subscription) is computed and worded for
+  that person, by the same rules;
+- **a row rule on `trade` or `position`** (`drishti.security.roles.<role>.rows`) is not tested trade by trade in VaR: the person sees the figures of
+  every node they may see and nothing that names or shows one trade or position, also of trades the rule leaves them. Refused with `403` and the
+  kind of the rule: a scope of a trade, a position, a counterparty, a rule, a basket or a capture, contributions by trade, position or trade column, the
+  playground. The default parts below a book, the trades of a page, the members of a capture and the named rows of a note are left out;
+- a counterparty's id in a scope (`CPTY:`) or a trade row comes from the trades themselves; a row rule on `counterparty` limits the counterparties'
+  own records and changes nothing in VaR. To keep the id from a role, mask the field `COUNTERPARTY`;
+- a capture taken by a person who sees its scope in aggregate only counts its trades and does not list them, so it can't be used as a scope
+  (`CAPTURE:<id>`). A compare shows such a person the figures, the number of trades on both sides and the components by node, and no trades added or
+  removed. A stored capture that holds the list is read the same way;
 - field masks apply: a masked counterparty reads `•••` in trade rows, and `CPTY:` is refused to a role that sees it masked;
 - answers are cached per date, data version, view and scope: two people with different rights never share one; the computed kinds key
   their cache by the same view signature;
@@ -2012,6 +2066,20 @@ The engine reads as the server and answers as you:
   editing, retiring and importing them needs the permission `var:system-baskets` (a role that lists it, or an administrator; `403`
   otherwise); one person's own baskets are never another's unless shared;
 - every headline, capture, basket change, reload and official run is an audit entry (Admin → Audit).
+
+Which route answers, by viewer (`drishti.module.banking.var.route`; a request's own `path` changes none of it for a limited viewer):
+
+| Viewer | Route `engine` (as shipped) | Route `in-tree` |
+|---|---|---|
+| no node rule, no row rule | the engine | the server's own route |
+| node rules (`drishti.var.access`) | the server's own route on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views): `path: in-tree` and a warning that says why; a date that route cannot open is refused | the server's own route |
+| a row rule on `pnl-vector` or `scenario-pv` (the trades' P&L and PVs) | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix, VaR Explain (page, number and workbook) of a scope with a trade the rule hides, which tells the person that there is one and nothing else of it | the row rule is not applied: limit such viewers with node rules |
+| node rules and such a row rule | `403`: neither route applies both | the node rules alone |
+| a row rule on `trade` or `position`, with or without node rules | the server's own route on every date, **figures by node only** (see below): `path: in-tree` and a warning that says why | the same figures by node |
+| a row rule on `trade` or `position` and one on `pnl-vector` or `scenario-pv` | the engine, over the rows the second rule leaves, figures by node only (contributions by child node stay, those by desk, book or trade column are refused as well); `403` where the second rule alone gives it | figures by node only, the second rule not applied |
+| a row rule on another kind the engine reads (`scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history`, `risk-factor`), whatever other rules | `403`: one input would be cut and the others whole | `403` |
+| a row rule on `desk`, `book`, `legal-entity` or `division` | as without it: a row rule on these kinds limits the records; which nodes and names VaR shows is decided by `drishti.var.access`. Of a record VaR shows the `NAME` and nothing else | the same |
+| node rules that cannot be read | `403` | an error, no figure |
 
 ```yaml
 # config/application.yaml (or -D on the command line)

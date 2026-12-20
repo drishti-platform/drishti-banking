@@ -49,7 +49,7 @@ class VarHomeMeasuresTest {
         when(svc.loader()).thenReturn(loader);
         when(loader.holds(HELD)).thenReturn(true);
         when(loader.holds(NOT_HELD)).thenReturn(false);
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         when(engine.nodes(any(), any())).thenReturn(List.of(Map.of("id", "BANK", "level", "root", "var", 5.0)));
         when(engine.headline(any(), any(), any(), any(), (String) any())).thenReturn(Map.of("var", 5.0));
         Principal p = new Principal("rita", List.of("risk"), null);
@@ -74,7 +74,7 @@ class VarHomeMeasuresTest {
     void oneRequestAsksOneHeadlineAndOneTreeOfADayPerPerson() {
         VarService svc = mock(VarService.class);
         VarEnginePath engine = mock(VarEnginePath.class);
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         when(engine.headline(any(), any(), any(), any(), (String) any())).thenReturn(Map.of("var", 5.0, "es", 7.0, "limitUse", 0.5));
         when(engine.nodes(any(), any())).thenReturn(List.of(Map.of("id", "BANK", "level", "root", "var", 5.0, "limitUse", 0.5)));
         Principal rita = new Principal("rita", List.of("risk"), null);

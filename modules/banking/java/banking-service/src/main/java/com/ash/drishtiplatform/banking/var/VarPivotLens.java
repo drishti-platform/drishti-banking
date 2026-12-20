@@ -61,7 +61,7 @@ final class VarPivotLens {
     private final Supplier<FrtbService> frtb;
     private final Map<String, Map<String, Double>> sens = new HashMap<>();
     /** i9a step 10: the engine's vectors when {@code var.route} is engine (null or off: the in-tree book's sums). */
-    private final EngineVectors engine;
+    private EngineVectors engine;
     private double[] engineOneDay;
 
     private VarPivotLens(VarService svc, Principal p, String scope, String ccy, VarService.Scoped base, VarLens lens, MrCubeProperties props,
@@ -76,7 +76,7 @@ final class VarPivotLens {
         this.book = base.date().book();
         this.props = props;
         this.frtb = frtb == null ? () -> null : frtb;
-        this.engine = engine != null && engine.on() ? engine : null;
+        this.engine = engine != null && engine.on(p, base.date().date()) ? engine : null;
     }
 
     /**
@@ -131,9 +131,26 @@ final class VarPivotLens {
             return base.oneDay();
         }
         if (engineOneDay == null) {
-            engineOneDay = engine.oneDay(p, base);
+            engineOneDay = asked(() -> engine.oneDay(p, base), base::oneDay);
         }
         return engineOneDay;
+    }
+
+    /** The engine's vectors, or the in-tree book's for a date the engine does not answer: the view is then the server's own from here on. */
+    private <T> T asked(Supplier<T> fromEngine, Supplier<T> inTree) {
+        try {
+            // the cells are kept under the newest load's version: an answer of the load before is not for them
+            return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+                T t = fromEngine.get();
+                if (!com.ash.drishtiplatform.banking.EngineNews.now().isEmpty()) {
+                    throw new InTreeDate(date(), "the engine's newest load is not ready");
+                }
+                return t;
+            });
+        } catch (InTreeDate d) {
+            engine = null;
+            return inTree.get();
+        }
     }
 
     /** The summed 1-day vector of each set of the book's rows, in one batch in-tree (one call per remote shard), one engine ask each. */
@@ -141,7 +158,7 @@ final class VarPivotLens {
         if (engine == null) {
             return book.vectors(sets, svc.sums());
         }
-        return engine.vectors(p, date(), base.date().currency(), book, sets, EngineVectors.stressed(lens));
+        return asked(() -> engine.vectors(p, date(), base.date().currency(), book, sets, EngineVectors.stressed(lens)), () -> book.vectors(sets, svc.sums()));
     }
 
     /** One set's summed 1-day vector (the view's whole set: {@link #oneDay()}). */
@@ -152,7 +169,7 @@ final class VarPivotLens {
         if (engine == null) {
             return book.vector(set, svc.sums());
         }
-        return engine.vector(p, date(), base.date().currency(), book, set, null, EngineVectors.stressed(lens));
+        return asked(() -> engine.vector(p, date(), base.date().currency(), book, set, null, EngineVectors.stressed(lens)), () -> book.vector(set, svc.sums()));
     }
 
     /** The view scope's figures through the lens: the in-tree scope's own, or the same arithmetic on the engine's vector. */

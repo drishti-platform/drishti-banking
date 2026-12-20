@@ -56,7 +56,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @Tag("module")
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.packs.enabled=finance",
-        "drishti.sources.plugins.demo.enabled=false", "drishti.sources.connectors-dir=target/var-format-equality/connectors",
+        "drishti.sources.plugins.demo.enabled=false", "drishti.sources.connectors-dir=${drishti.test.dir}/var-format-equality/connectors",
         "drishti.sources.routes.pnl-vector=risk-lake", "drishti.sources.routes.position=var-positions",
         "drishti.sources.routes.scenario-set=risk-lake", "drishti.var.hierarchies.MGMT.title=Management", "drishti.var.hierarchies.MGMT.levels=DESK > TT_BOOK",
         "drishti.var.hierarchies.MGMT.level-names=desk > book", "drishti.var.hierarchies.MGMT.ids=leaf",
@@ -70,7 +70,7 @@ import org.springframework.test.web.servlet.MockMvc;
         "drishti.var.hierarchies.LL.title=Limit letters", "drishti.var.hierarchies.LL.levels=LIMIT_LETTER > DESK",
         "drishti.var.hierarchies.LL.word=LL", "drishti.var.hierarchies.LL.limits=var-limit",
         "drishti.var.official.on-start=false", "drishti.var.official.format=iceberg",
-        "drishti.var.official.root=target/var-format-equality/official",
+        "drishti.var.official.root=${drishti.test.dir}/var-format-equality/official",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.var.official.currencies[0]=EUR", "drishti.module.banking.var.threads=2", "drishti.var.tier.close-grace-seconds=0",
@@ -79,7 +79,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @Import(PinnedBusinessDate.class)
 class VarFormatEqualityTest {
 
-    static final Path BASE = Path.of(TestRoots.module(), "target", "var-format-equality").toAbsolutePath();
+    static final Path BASE = Path.of(System.getProperty("drishti.test.dir")).resolve("var-format-equality").toAbsolutePath();
     static final Path DELTA = BASE.resolve("delta");
     static final Path ICEBERG = BASE.resolve("iceberg");
     static final Path DELTA_INTRADAY = BASE.resolve("delta-intraday");
@@ -97,6 +97,11 @@ class VarFormatEqualityTest {
             "NODE:LEGAL~LE-B", "LL:LL-A", "LL:LL-B", "NODE:LL~LL-A/DESK-Y", "TRD:T1", "TRD:T1,T3,T5");
 
     static {
+        lakes();
+    }
+
+    /** The two lakes and the connector files, before the server's configuration is read (a twin class writes them again its own way). */
+    static void lakes() {
         try {
             if (Files.exists(BASE)) {
                 try (Stream<Path> s = Files.walk(BASE)) {
@@ -107,7 +112,11 @@ class VarFormatEqualityTest {
             }
             IcebergMirror.into(ICEBERG, () -> {
                 VarHierarchyFixture.write(DELTA);
-                VarPvFixture.write(DELTA, DAY);
+                if (VarIntradayLake.whole) {
+                    VarPvFixture.write(DELTA, DAY, 1, List.of("P1"));
+                } else {
+                    VarPvFixture.write(DELTA, DAY);
+                }
                 return null;
             });
             IcebergMirror.into(ICEBERG_INTRADAY, () -> {
@@ -160,10 +169,20 @@ class VarFormatEqualityTest {
     final ObjectMapper json = new ObjectMapper();
 
     private JsonNode get(String url, String scope, String ccy) throws Exception {
-        String body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
-                .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
-                .andReturn().getResponse().getContentAsString();
-        JsonNode a = json.readTree(body);
+        String body;
+        JsonNode a;
+        long until = System.currentTimeMillis() + 60_000;
+        boolean again;
+        do {                                                           // "preparing … ask again in a few seconds" (503), or still of the load before: asked again
+            body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
+                    .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
+                    .andReturn().getResponse().getContentAsString();
+            a = json.readTree(body);
+            again = a.path("busy").asBoolean() || a.path("warnings").toString().contains("not of the newest load");
+            if (again) {
+                Thread.sleep(500);
+            }
+        } while (again && System.currentTimeMillis() < until);
         assertThat(a.has("var") || a.has("rows") || a.has("contributions") || a.has("children")).as(url + " " + scope + " " + ccy + ": " + body).isTrue();
         return a;
     }
@@ -276,6 +295,7 @@ class VarFormatEqualityTest {
     @Test
     void varOnIcebergEqualsVarOnDeltaToTheCentInUsdAndEurIntradayAndOfficial() throws Exception {
         // 1. the morning, from Delta, then from Iceberg
+        svc.date(DAY);                                                  // open on either route: an answer lists its rejected rows once the server's own book is
         Map<String, JsonNode> delta = all();
         Map<String, Object> capturedDelta = official.capture(DAY);
         use("iceberg", ICEBERG);

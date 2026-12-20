@@ -36,9 +36,20 @@ public final class EngineVersions {
     /** Per kind, the versions on the record's date its answers named. */
     private final Map<String, Set<String>> seen = new TreeMap<>();
 
+    private volatile String failed;
+
+    /** A newer load of the date that the engine could not open, in words, or null: such a record is not made, and trying again at once does not help. */
+    public String failed() {
+        return failed;
+    }
+
     /** Runs {@code work} with every engine answer it asks for (on this thread) counted here. */
     public <T> T collect(Supplier<T> work) {
-        return ScopedValue.where(CURRENT, this).call(work::get);
+        return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            T made = ScopedValue.where(CURRENT, this).call(work::get);
+            failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+            return made;
+        });
     }
 
     /** An engine answered: its versions are counted when a record is being made. */

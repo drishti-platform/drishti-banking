@@ -96,6 +96,7 @@ public final class FrtbService {
     private final FrtbData data;
     private final Scopes scopes;
     private final FrtbProperties props;
+    private final java.util.function.BiPredicate<Principal, String> mayOpen;
     private final byte[] sbmBytes;
     private final byte[] drcBytes;
     private final FrtbParams params;
@@ -108,6 +109,12 @@ public final class FrtbService {
      * itself starts).
      */
     public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props) {
+        this(data, scopes, props, (p, kind) -> true);
+    }
+
+    /** As above; {@code mayOpen}: whether a person may open a kind. The data is read as the server, so its kinds are asked of it here. */
+    public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props, java.util.function.BiPredicate<Principal, String> mayOpen) {
+        this.mayOpen = mayOpen;
         this.data = data;
         this.scopes = scopes;
         this.props = props;
@@ -214,9 +221,17 @@ public final class FrtbService {
         }
     }
 
+    /** Refuses a person who may not open {@code kind} the figures made of its records. */
+    void requireOpen(Principal p, String kind) {
+        if (p != null && !mayOpen.test(p, kind)) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not open the kind " + kind + ", and these figures are made of its records");
+        }
+    }
+
     /** The records of a scope on a date, as the person may see them. */
     Scoped scoped(Principal p, String scope, AsOf asOf) {
         sensitivities();                                                // FRTB-SA itself is checked by run()
+        requireOpen(p, props.sensitivityKind());
         if (scope == null || scope.isBlank()) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "give a scope (scope=DESK:RATES, BANK, POS:<id>, or EXAMPLE for the hand-built cases)");
         }
@@ -333,6 +348,12 @@ public final class FrtbService {
             return hit;
         }
         Scoped s = scoped(p, scope, asOf);
+        if (s.day().defaultRisk() != null) {                            // null: no connector serves the kind
+            requireOpen(p, props.defaultRiskKind());
+        }
+        if (s.day().residualRisk() != null) {
+            requireOpen(p, props.residualRiskKind());
+        }
         Map<String, Integer> convRefusals = new TreeMap<>();
         FrtbInput in = input(s, reporting, prm, convRefusals);
         FrtbSa.Result r = FrtbSa.run(in, prm, choices);

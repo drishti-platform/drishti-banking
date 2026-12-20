@@ -83,7 +83,7 @@ public class VarConfiguration {
         svc.shards(new VarShards(props, sharding, shardSettings, loader, new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(), net::getIfAvailable, digests::getIfAvailable), access,
                 sums, executors).start());
         scope.hold(VarPositions.install(new VarPositions(svc)));
-        svc.onEngineRoute(() -> VarService.engineRoute(env));          // i9a heap A2: no in-tree currency books built ahead on the engine route
+        svc.onEngineRoute(() -> VarService.engineRoute(env) && !props.inputsPinned());          // i9a heap A2: no in-tree currency books built ahead on the engine route
         seedSystemBaskets(svc, packs, env);
         return svc;
     }

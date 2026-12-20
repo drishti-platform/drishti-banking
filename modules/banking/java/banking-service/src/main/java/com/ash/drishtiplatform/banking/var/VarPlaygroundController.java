@@ -53,14 +53,16 @@ import org.springframework.web.servlet.mvc.method.annotation.StreamingResponseBo
 public class VarPlaygroundController {
 
     private final VarPlayground playground;
+    private final VarEnginePath enginePath;
 
-    VarPlaygroundController(VarService svc, VarViews views, @Value("${drishti.var.playground.enabled:true}") boolean enabled,
+    VarPlaygroundController(VarService svc, VarViews views, VarEnginePath enginePath, @Value("${drishti.var.playground.enabled:true}") boolean enabled,
             @Value("${drishti.var.playground.max-positions:500}") int maxPositions,
             @Value("${drishti.var.playground.incremental-positions:50}") int incremental, @Value("${drishti.var.playground.max-ids:50}") int maxIds,
             @Value("${drishti.var.playground.template:}") String template,
             @Value("${drishti.var.playground.export-choices:100,500,1000,10000,0}") List<Integer> choices,
             @Value("${drishti.var.playground.export-default:500}") int exportDefault,
             @Value("${drishti.var.playground.export-max-cells:20000000}") long maxCells) {
+        this.enginePath = enginePath;
         this.playground = new VarPlayground(svc, views, new VarPlayground.Settings(enabled, maxPositions, incremental, maxIds, template, choices, maxCells,
                 exportDefault));
     }
@@ -77,6 +79,7 @@ public class VarPlaygroundController {
             @RequestParam(required = false) Double confidence, @RequestParam(required = false) Double esConfidence,
             @RequestParam(required = false) String set, @RequestParam(required = false) String view,
             @RequestParam(required = false) String measure, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
+        enginePath.alwaysOwn(p);
         VarPlayground.Ask a = ask(scope, ids, asOf, ccy, horizon, method, confidence, esConfidence, set);
         VarPlayground.Built b = playground.build(p, a, playground.settings().maxPositions());
         Map<String, Object> out = VarPlaygroundAnswer.grid(b, playground, view);
@@ -93,6 +96,7 @@ public class VarPlaygroundController {
     public Map<String, Object> estimate(@RequestParam(required = false) String scope, @RequestParam(required = false) String ids,
             @RequestParam(required = false) String ccy, @RequestParam(required = false) String set, AsOf asOf,
             @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
+        enginePath.alwaysOwn(p);
         VarPlayground.Built b = playground.build(p, ask(scope, ids, asOf, ccy, null, null, null, null, set), 1);
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("canonical", b.scoped().res().canonical());
@@ -109,6 +113,7 @@ public class VarPlaygroundController {
             @RequestParam(required = false) String set, @RequestParam(required = false) String count,
             @RequestParam(required = false) String measure, AsOf asOf, @RequestAttribute(Principal.ATTRIBUTE) Principal p) {
         int n = count(count);
+        enginePath.alwaysOwn(p);
         VarPlayground.Ask a = ask(scope, ids, asOf, ccy, horizon, method, confidence, esConfidence, set);
         VarPlayground.Built b = playground.build(p, a, n);                 // built before a byte is sent: a refusal is still a problem answer
         ExportSizing.Estimate est = playground.estimate(n, b.total(), b.model().n, b.model().fx.size());

@@ -286,7 +286,7 @@ public final class MrCubeExtras {
         }
         LocalDate date = VarPivotProvider.day(String.valueOf(a.get("date")));
         String ccy = view.options().get("ccy");
-        boolean onEngine = engine != null && engine.engine(null);
+        boolean onEngine = engine != null && engine.engine(null, date, p);
         List<Map<String, Object>> out = new ArrayList<>();
         for (int i = 0; i < scopes.size(); i++) {
             Map<String, Object> r = new LinkedHashMap<>();
@@ -304,7 +304,8 @@ public final class MrCubeExtras {
                 body.put("ccy", ccy);
             }
             try {
-                Map<String, Object> w = onEngine ? engine.whatIf(p, body, date) : whatIf.whatIf(p, body, date);
+                Map<String, Object> w = onEngine ? VarEnginePath.orInTree(() -> engine.whatIf(p, body, date), () -> whatIf.whatIf(p, body, date))
+                        : whatIf.whatIf(p, body, date);
                 r.put("before", ((Map<?, ?>) w.get("before")).get("var"));
                 r.put("after", ((Map<?, ?>) w.get("after")).get("var"));
                 r.put("incremental", ((Map<?, ?>) w.get("change")).get("var"));

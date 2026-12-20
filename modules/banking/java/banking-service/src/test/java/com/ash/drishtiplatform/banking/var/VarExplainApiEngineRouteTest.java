@@ -1,0 +1,40 @@
+/*
+ * Project Drishti · Any data. Any domain. One grammar.
+ *
+ * Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+ * All rights reserved.
+ *
+ * PROPRIETARY AND CONFIDENTIAL.
+ *
+ * This file is the confidential and proprietary property of Ashutosh Sinha.
+ * Unauthorised copying, use, modification, distribution or disclosure of this
+ * file, via any medium, is strictly prohibited except with the express prior
+ * written permission of the copyright holder.
+ *
+ * See the LICENSE file in the root of this repository for the full terms.
+ */
+package com.ash.drishtiplatform.banking.var;
+
+import com.ash.drishtiplatform.api.kernel.services.Engines;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.TestPropertySource;
+
+/** Every test of {@link VarExplainApiTest} again on the shipped route, Drishti Risk's market-risk engine ({@code drishti.module.banking.var.route=engine}). */
+@TestPropertySource(properties = {EngineRouteTwin.ROUTE, EngineRouteTwin.CONSUMERS, EngineRouteTwin.POLL})
+class VarExplainApiEngineRouteTest extends VarExplainApiTest {
+
+    @DynamicPropertySource
+    static void engine(DynamicPropertyRegistry r) throws Exception {
+        EngineRouteTwin.jars(r);
+    }
+
+    @Autowired Engines twinEngines;
+
+    @BeforeEach
+    void theEngineRuns() throws Exception {
+        EngineRouteTwin.running(twinEngines);
+    }
+}

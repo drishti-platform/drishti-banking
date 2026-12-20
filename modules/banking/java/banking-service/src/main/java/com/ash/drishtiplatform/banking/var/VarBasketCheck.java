@@ -61,7 +61,7 @@ final class VarBasketCheck {
         VarBook book = d.book();
         VarAccess.View view = svc.access().view(p, d);
         Map<String, String> words = svc.words();
-        ScopeResolver resolver = new ScopeResolver(book, svc.definitions(p, d), words);
+        ScopeResolver resolver = new ScopeResolver(svc.book(p, d), svc.definitions(p, d), words);
         boolean cptyMasked = svc.access().masked(p, "COUNTERPARTY");
         VarLens lens = svc.props().defaultLens();
 

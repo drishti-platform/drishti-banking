@@ -52,9 +52,9 @@ final class EngineVectors {
         this.engine = engine;
     }
 
-    /** True when the readers ask the engine: the VaR routes' switch, {@code drishti.module.banking.var.route} ({@code engine}). */
-    boolean on() {
-        return engine != null && engine.engine(null);
+    /** True when the readers ask the engine for every one of {@code dates} for the viewer {@code p}: the VaR routes' switch, {@code drishti.module.banking.var.route}. */
+    boolean on(Principal p, LocalDate... dates) {
+        return engine != null && java.util.Arrays.stream(dates).allMatch(d -> engine.engine(null, d, p));
     }
 
     /** One row set's figures as the engine answered them: VaR, ES (unrounded) and the summed 1-day scenario P&amp;L. */
@@ -142,6 +142,7 @@ final class EngineVectors {
             rows.add(e);
         });
         if (missing[0] != null) {
+            engine.hidden(p, date);                                     // a row rule leaves it out of the engine's rows: refused, and not named
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no trade " + missing[0] + " on "
                     + date + " that the host's book holds");
         }

@@ -126,7 +126,7 @@ class VarIntradayApiTest {
     @Autowired VarOfficial official;
     final ObjectMapper json = new ObjectMapper();
 
-    private JsonNode ask(String url, String scope, LocalDate day, String ccy) throws Exception {
+    JsonNode ask(String url, String scope, LocalDate day, String ccy) throws Exception {
         var req = get(url).param("scope", scope).param("asOf", day.toString()).header("Authorization", "Bearer " + tokens.mint("rita",
                 List.of("risk"), 300));
         if (ccy != null) {
@@ -153,6 +153,9 @@ class VarIntradayApiTest {
     interface Write {
         void run() throws Exception;
     }
+
+    /** The in-tree route gives the new run from its signal on. The engine gives the last one until it has prepared the new: its twin waits. */
+    void loadedAgain(java.util.concurrent.Callable<Boolean> newRun) throws Exception {}
 
     /** Writes to the lake, waits until the date's version shows it (the connector's own refresh), and sends the data-load signal. */
     private void land(LocalDate day, String kind, Write write) throws Exception {
@@ -298,6 +301,7 @@ class VarIntradayApiTest {
     @Order(5)
     void aFewHundredBatchesOnOneDateKeepOnlyTheLatestPerTradeAndDoNotSlowDown() throws Exception {
         ask("/api/v1/risk/var/scope", "BANK", MANY, null);
+        svc.date(MANY);                                                 // the server's own book open on either route: the badge counts the batches applied to it
         List<String> pool = List.of("T1", "T2", "T3", "T4", "T5", "T9");
         Map<String, VarLakeFixture.Trade> byId = new java.util.HashMap<>();
         VarLakeFixture.trades().forEach(t -> byId.put(t.id(), t));
@@ -351,6 +355,7 @@ class VarIntradayApiTest {
             v.add(row);
         }
         land(one, "pnl-vector", () -> VarIntradayLake.writeVectors(lake, v, "overwrite-dates"));
+        loadedAgain(() -> !ask("/api/v1/risk/var/scope/path?size=1", "NODE:MGMT~BANK", one, null).get("series").equals(stale.get("series")));
         assertThat(ask("/api/v1/risk/var/scope/path?size=1", "NODE:MGMT~BANK", one, null).get("series")).isNotEqualTo(stale.get("series"));
         for (String node : svc.date(MANY).book().nodes().keySet()) {
             JsonNode a = ask("/api/v1/risk/var/scope/path?size=1", "NODE:" + node, MANY, null);

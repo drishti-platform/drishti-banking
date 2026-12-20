@@ -188,7 +188,7 @@ final class VarEngineShape {
         out.putIfAbsent("horizon", l.horizon());
         out.putIfAbsent("method", l.methodName());
         out.putIfAbsent("set", l.set());
-        out.putIfAbsent("lens", lensThrough(l, f.scenarios() == null ? 0 : f.scenarios(), null, f.date()));
+        out.putIfAbsent("lens", lensThrough(l, oneDay(f), l.method() == VarLens.Method.SUM ? f.scenarios() : null, f.date()));
         out.putIfAbsent("empty", f.res().set().isEmpty());
         for (String k : List.of("children", "childKind", "sumStandalone", "diversification")) {
             out.putIfAbsent(k, null);                                   // present, null: a page reads === null, an absent key shows NaN
@@ -237,7 +237,10 @@ final class VarEngineShape {
         boolean comparable = basis.matches(l);
         out.put("limitBasis", none ? null : basis.describe());
         out.put("limitComparable", none ? null : comparable);
-        Double use = out.get("limitUse") instanceof Number n ? n.doubleValue() : null;   // the engine's, comparable or null, as written
+        if (!comparable) {
+            out.put("limitUse", null);                                  // the engine compares the figure with the limit whatever the limit's basis
+        }
+        Double use = out.get("limitUse") instanceof Number n ? n.doubleValue() : null;
         out.put("limitStatus", limits == null ? null : limits.status(use));
         out.put("limitNear", limits == null ? null : limits.limitNear());
         if (!none && !comparable) {
@@ -285,16 +288,63 @@ final class VarEngineShape {
      */
     private Map<String, Object> provenance(Facts f, String kind) {
         VarDate d = dateFor(f);
-        Map<String, Object> m = d == null ? bare(f) : held(f, kind, d);
+        // the engine's rows are named in the host's book by their place: only while both hold the same rows (the intake may reject one the engine takes)
+        Map<String, Object> m = d == null || d.book().all().size() != f.book().rows() ? bare(f) : held(f, kind, d);
         if (f.failed() != null) {                                       // the figures are the engine's: so is the count of what it left out
             m.put("failed", f.failed());
         }
+        through(m, f.lens(), oneDay(f), f.date());
         m.put("engine", "market-risk engine (" + com.ash.drishtiplatform.framework.common.Branding.current().feature("Risk") + ")");
         m.put("tier", "market-risk engine's index of the date");
         m.put("computedAt", Instant.now().toString());
         m.put("computeMs", f.computeMs());
         m.put("cache", "engine");
         return m;
+    }
+
+    /** The 1-day scenarios the figures were worked out from: the stress set's days, or those of the date's window; 10-day sums are fewer than their days. */
+    private int oneDay(Facts f) {
+        int days = f.lens().stressed() ? ((Number) stressSetNote(f.date()).get("scenarios")).intValue()
+                : f.scenarioDates() == null ? 0 : f.scenarioDates().size();
+        return days > 0 ? days : f.scenarios() == null ? 0 : f.scenarios();
+    }
+
+    /**
+     * The provenance's words of the lens, as in-tree: its confidences, horizon and method over {@code days} 1-day scenarios; on the stress set the
+     * scenarios are that set's days, used whole, for the date's window is not applied to them.
+     */
+    void through(Map<String, Object> m, VarLens l, int days, LocalDate date) {
+        if (l.stressed()) {
+            m.put("scenarioWindow", stressWindow(date));
+        }
+        m.put("confidence", l.confidence());
+        m.put("esConfidence", l.esConfidence());
+        m.put("horizon", l.horizon());
+        m.put("tenDayMethod", l.methodName());
+        m.put("lens", l.describe(days));
+    }
+
+    /** The provenance's words of the figures: their confidences and ranks over {@code entries} scenarios (10-day sums: windows). */
+    void ranks(Map<String, Object> m, VarLens l, Integer k, Integer esCount, Integer entries) {
+        String unit = l.method() == VarLens.Method.SUM ? " windows" : "";
+        m.put("method", "historical, equal weights, " + l.label() + ", " + VarLens.pct(l.confidence())
+                + (svc.props().rule() != com.ash.drishtiplatform.quant.var.VarMath.RankRule.KTH_WORST ? ", interpolated between the order statistics"
+                : k != null && entries != null ? ", k = " + VarNumberExplainer.ordinal(k) + " worst of " + entries + unit : "")
+                + (l.method() == VarLens.Method.SQRT ? ", the 1-day figures × √10" : ""));
+        m.put("es", VarLens.pct(l.esConfidence()) + ", mean of worst " + esCount + unit);
+    }
+
+    /** {@link VarViews#scenarioWindow} of a stressed answer: every day of the stress set. */
+    private Map<String, Object> stressWindow(LocalDate date) {
+        Map<String, Object> set = stressSetNote(date);
+        Map<String, Object> w = new LinkedHashMap<>();
+        w.put("setting", svc.props().scenarioWindow());
+        w.put("used", set.get("scenarios"));
+        w.put("of", set.get("scenarios"));
+        w.put("from", set.get("from"));
+        w.put("to", set.get("to"));
+        w.put("note", "all " + set.get("scenarios") + " scenarios (" + set.get("from") + " … " + set.get("to") + ")");
+        return w;
     }
 
     /** The date's USD book as the host holds it open, in the answer's reporting currency and (stressed lens) with its stress set's words. */
@@ -404,12 +454,13 @@ final class VarEngineShape {
         fx.put("rates", null);                                          // not read on the engine path
         fx.put("scenarioFx", NOT_READ);
         m.put("fx", fx);
-        m.put("resolved", res.notes());
+        boolean names = svc.access() == null || svc.access().mayName(f.who());
+        m.put("resolved", names ? res.notes() : VarReaderWords.notes(res.notes()));
         m.put("trades", res.set().size());
         m.put("positions", positions[0]);
         m.put("failed", f.failed());                                    // the engine's count of the date (null: it does not say)
         m.put("hidden", f.hidden());                                    // the engine's count of the rows the viewer may not see
-        m.put("unknown", res.unknown());
+        m.put("unknown", names ? res.unknown() : res.unknown().stream().filter(res.canonical()::contains).toList());
         m.put("notices", null);
         String version = svc.loader().version(f.date());
         m.put("vectors", svc.props().kinds().vector() + " · data version " + version);
@@ -422,14 +473,11 @@ final class VarEngineShape {
         m.put("scenarioPvTrades", null);
         m.put("excluded", 0);
         m.put("positionRules", svc.loader().rules().toString());
-        m.put("warnings", new ArrayList<>(res.warnings()));
+        List<String> warnings = new ArrayList<>(names ? res.warnings() : VarReaderWords.notes(res.warnings()));
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
+        m.put("warnings", warnings);
         m.put("scenarioSet", dates.isEmpty() ? "" : dates.size() + " scenarios · " + dates.get(0) + " .. " + dates.get(dates.size() - 1));
-        String unit = l.method() == VarLens.Method.SUM ? " windows" : "";
-        m.put("method", "historical, equal weights, " + l.label() + ", " + VarLens.pct(l.confidence())
-                + (svc.props().rule() == com.ash.drishtiplatform.quant.var.VarMath.RankRule.KTH_WORST && f.k() != null && f.scenarios() != null
-                ? ", k = " + VarNumberExplainer.ordinal(f.k()) + " worst of " + f.scenarios() + unit : "")
-                + (l.method() == VarLens.Method.SQRT ? ", the 1-day figures × √10" : ""));
-        m.put("es", VarLens.pct(l.esConfidence()) + ", mean of worst " + f.esCount() + unit);
+        ranks(m, l, f.k(), f.esCount(), f.scenarios());
         m.put("components", "Euler on the " + svc.props().componentWindow() + " scenarios around the VaR rank"
                 + (svc.props().componentScaleToVar() ? ", scaled to add up to the VaR" : ""));
         m.put("view", f.hidden() == 0 ? "every node at positions level" : "restricted by node (" + f.hidden() + " trades outside your entitlement)");

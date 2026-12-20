@@ -2033,7 +2033,8 @@ public class ExposureEnginePath {
             asked.remove("dates");
         }
         try {
-            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(e.ask(p, ENGINE, outputs, asked, Map.of("date", date.toString()), levelRows(p, date)));
+            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
+                    e.ask(p, ENGINE, outputs, asked, Map.of("date", date.toString()), levelRows(p, date))));
         } catch (Kernel.Refused r) {
             if (r.status() != 403 && r.code().equals("RSK-3105")) {     // a run not consistent or a row the engine cannot use: in-tree's words, the engine's reason (the row, the trade)
                 DrishtiException why = ExposureLoader.inconsistent(date, String.valueOf(r.getMessage()));

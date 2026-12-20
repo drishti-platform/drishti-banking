@@ -21,8 +21,27 @@ import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
 public final class EngineNotes {
 
     private static final String FAILED = "FAILED_TRADES ";
+    private static final String PREVIOUS = "PREVIOUS_VERSION ";
+    private static final String NEWER_FAILED = "NEWER_VERSION_FAILED ";
 
     private EngineNotes() {}
+
+    /** An answer of the load before the newest, in words; {@code failed}: the newest could not be opened, else it is being prepared. */
+    public record Before(String words, boolean failed) {}
+
+    /** What the answer says of a newer load it is not of, or null: it is of the newest. */
+    public static Before before(EngineAnswer a) {
+        Before preparing = null;
+        for (String n : a == null || a.notes() == null ? java.util.List.<String>of() : a.notes()) {
+            if (n.startsWith(NEWER_FAILED)) {
+                return new Before("not of the newest load, which the engine could not open, " + n.substring(NEWER_FAILED.length()), true);
+            }
+            if (n.startsWith(PREVIOUS)) {
+                preparing = new Before("not of the newest load, " + n.substring(PREVIOUS.length()), false);
+            }
+        }
+        return preparing;
+    }
 
     /**
      * How many trades of the date the engine left out because their pricer says they failed ({@code FAILED_TRADES n: ...}); null when the

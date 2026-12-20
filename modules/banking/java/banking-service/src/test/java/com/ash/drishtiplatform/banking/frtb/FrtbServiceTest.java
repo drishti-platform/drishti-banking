@@ -144,6 +144,25 @@ class FrtbServiceTest {
                 .isEqualTo(carried.run(null, "BOOK:BOOK-RATES-1", COB, null, "USD", FrtbChoices.defaults()).result().total());
     }
 
+    /** The data is read as the server: a person who may not open a kind gets no figure made of its records, and is told which kind. */
+    @Test
+    void aKindThePersonMayNotOpenGivesNoFigure() {
+        var ann = new com.ash.drishtiplatform.api.kernel.security.Principal("ann", List.of("reader"));
+        Map<String, List<com.ash.drishtiplatform.api.DataNode>> more = Map.of(
+                "default-risk", List.of(node(Map.of("DEFAULT_RISK_ID", "D1", "TRADE_ID", "1000003", "CURRENCY", "USD", "OBLIGOR", "O", "NOTIONAL", 1.0))),
+                "residual-risk", List.of(node(Map.of("RESIDUAL_RISK_ID", "R1", "TRADE_ID", "1000003", "CURRENCY", "USD", "NOTIONAL", 1.0))));
+        for (String closed : List.of("position-sensitivity", "default-risk", "residual-risk")) {
+            FrtbService svc = FrtbTestData.service(null, null, more, (p, kind) -> !kind.equals(closed));
+            assertThatThrownBy(() -> svc.run(ann, "BOOK:BOOK-RATES-1", COB, null, "USD", FrtbChoices.defaults())).as(closed)
+                    .hasMessageContaining("may not open the kind " + closed);
+        }
+        FrtbService sums = FrtbTestData.service(null, null, more, (p, kind) -> !kind.equals("position-sensitivity"));
+        assertThatThrownBy(() -> sums.sums(ann, "BOOK:BOOK-RATES-1", COB, null, "USD")).hasMessageContaining("may not open the kind position-sensitivity");
+        FrtbService undelivered = FrtbTestData.service(null, null, Map.of(), (p, kind) -> !kind.equals("default-risk"));
+        assertThat(undelivered.run(ann, "BOOK:BOOK-RATES-1", COB, null, "USD", FrtbChoices.defaults()).result().total())
+                .as("a kind no connector serves is in no figure: nothing to refuse").isPositive();
+    }
+
     @Test
     void theExampleScopeRunsTheHandBuiltCases() {
         FrtbService svc = FrtbTestData.service(null);

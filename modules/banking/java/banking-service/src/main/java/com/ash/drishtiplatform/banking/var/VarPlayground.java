@@ -177,7 +177,7 @@ final class VarPlayground {
         VarBook bu = su.date().book();
         boolean byTrade = scope.toUpperCase(Locale.ROOT).startsWith("TRD:") && !scope.trim().contains(" ");
         if (!byTrade && !s.view().seesPositions(s.set())) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: the playground works position by position");
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: the playground works position by position" + s.view().why());
         }
         VarCalc calc = new VarCalc(lens.confidence(), lens.esConfidence(), svc.props().rule(), svc.props().componentWindow(),
                 svc.props().componentScaleToVar());

@@ -43,9 +43,11 @@ import org.springframework.web.bind.annotation.RestController;
 public class VarMatrixController {
 
     private final VarMatrix matrix;
+    private final VarEnginePath enginePath;
 
-    VarMatrixController(VarService svc, VarViews views, Entitlements entitlements, @Value("${drishti.var.smat.max-days:60}") int maxDays,
+    VarMatrixController(VarService svc, VarViews views, VarEnginePath enginePath, Entitlements entitlements, @Value("${drishti.var.smat.max-days:60}") int maxDays,
             com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+        this.enginePath = enginePath;
         this.matrix = new VarMatrix(svc, views, new VarMatrixLake(svc.loader(), entitlements), maxDays, executors);
     }
 
@@ -83,6 +85,7 @@ public class VarMatrixController {
 
     private Map<String, Object> answer(String id, Integer days, String ccy, String by, String scenario, Double confidence, Double esConfidence,
             String window, Integer horizon, AsOf asOf, Principal p) {
+        enginePath.alwaysOwn(p);
         return matrix.matrix(p, new VarMatrix.Asked(id, asOf == null ? null : asOf.businessDate(), days, ccy, by, scenario, confidence,
                 esConfidence, window, horizon));
     }

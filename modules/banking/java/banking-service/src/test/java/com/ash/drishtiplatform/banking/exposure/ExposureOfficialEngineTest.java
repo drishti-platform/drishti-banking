@@ -55,7 +55,7 @@ import org.springframework.test.context.DynamicPropertySource;
         "drishti.security.roles.other.kinds[0]=*", "drishti.security.roles.other.raw=true", "drishti.ccr.exposure.access.other[CP-2]=trades",
         "drishti.security.roles.curves.kinds[0]=curve",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
-@Import(PinnedBusinessDate.class)
+@Import({PinnedBusinessDate.class, com.ash.drishtiplatform.banking.OlderLoadNote.class})
 class ExposureOfficialEngineTest {
 
     static {
@@ -70,6 +70,7 @@ class ExposureOfficialEngineTest {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "exposure-official-engine-" + System.nanoTime())).toAbsolutePath();
         write(1);
         ExposureLakeFixture.write(lake, FAILED_DAY, 1, null, true, true);
+        ExposureLakeFixture.write(lake, NOTED_DAY, 1, null, true);
         r.add("test-connectors.ccr-lake.root", lake::toString);
         r.add("drishti.ccr.exposure.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("ccr");
@@ -78,6 +79,9 @@ class ExposureOfficialEngineTest {
 
     /** A date with a trade F whose simulator failed at one grid point. */
     private static final LocalDate FAILED_DAY = DAY.minusDays(7);
+
+    /** A date no other test makes a record of. */
+    private static final LocalDate NOTED_DAY = DAY.minusDays(14);
 
     private static void write(double factor) throws Exception {
         ExposureLakeFixture.write(lake, DAY, factor, null, true);
@@ -151,6 +155,19 @@ class ExposureOfficialEngineTest {
         assertThat(prov.get("failedTrades")).isEqualTo(1);
         assertThat(((Map<?, ?>) prov.get("intake")).get("failed")).isEqualTo(1);
         assertThat(a.get("eepe")).as("F is in no figure: NS-X 1.4m and, of NS-Y, trade C alone 0.45m").isEqualTo(1_850_000L);
+    }
+
+    /** The engine's figure of the load before the newest says so; when the newest cannot be opened, no record is made of it. */
+    @Test
+    void aFigureOfTheLoadBeforeSaysSo() throws Exception {
+        record();
+        Map<String, Object> a = com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.PREPARING,
+                () -> com.ash.drishtiplatform.banking.EngineNews.listening(() -> path.scope(SERVER, "BANK", NOTED_DAY, new ExposureEnginePath.Measures(null, null))));
+        assertThat(String.valueOf(((Map<?, ?>) a.get("provenance")).get("warnings"))).contains("not of the newest load").contains("since 2026-12-20T06:14:05Z");
+        Map<String, Object> out = com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.FAILED,
+                () -> official.capture(NOTED_DAY));
+        assertThat(out.get("status")).isEqualTo("skipped");
+        assertThat(String.valueOf(out.get("reason"))).contains("ENG-9000");
     }
 
     /** What Banking ships sets none of the old hot-file settings: a node with its defaults starts without a warning about one. */

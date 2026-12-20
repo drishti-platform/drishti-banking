@@ -72,6 +72,12 @@ record VarDate(LocalDate date, VarBook book, Map<String, Double> portfolioLimits
         return book.intraday() == null ? 0 : book.intraday().info().updates();
     }
 
+    /** The same date for a reader who does not see every trade of it: its texts name no row ({@link VarReaderWords}). */
+    VarDate unnamed() {
+        return new VarDate(date, book, portfolioLimits, version, loadedAt, loadMs, vectorMs, intake == null ? null : intake.unnamed(), versions,
+                VarReaderWords.notes(warnings), currency, fx, intraday == null ? null : intraday.unnamed());
+    }
+
     /** The same date with a warning more (answered in place of a date that could not be loaded). */
     VarDate warned(String warning) {
         List<String> w = new ArrayList<>(warnings);

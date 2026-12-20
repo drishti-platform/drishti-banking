@@ -87,7 +87,7 @@ class VarEngineInconsistentDateTest {
         VarService svc = mock(VarService.class);
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
-        when(path.engine(null)).thenReturn(true);
+        when(path.engine(any(), any(), any())).thenReturn(true);
         when(path.headline(p, "BANK", ASKED, null, (String) null)).thenThrow(new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, ENGINE_WORDS));
         when(path.headline(p, "BANK", BEFORE, null, (String) null)).thenReturn(new java.util.LinkedHashMap<>(Map.of("var", 1234.5, "asOf", BEFORE.toString())));
         when(svc.date(ASKED)).thenReturn(held(BEFORE, List.of(HOST_WHY)));
@@ -103,7 +103,7 @@ class VarEngineInconsistentDateTest {
         VarService svc = mock(VarService.class);
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
-        when(path.engine(null)).thenReturn(true);
+        when(path.engine(any(), any(), any())).thenReturn(true);
         when(svc.date(null)).thenReturn(held(BEFORE, List.of()));
         when(path.headline(p, "BANK", BEFORE, null, (String) null)).thenReturn(new java.util.LinkedHashMap<>(Map.of("var", 167372692.0)));
         for (AsOf none : new AsOf[] {null, AsOf.LATEST}) {
@@ -117,7 +117,7 @@ class VarEngineInconsistentDateTest {
         VarService svc = mock(VarService.class);
         VarEnginePath path = mock(VarEnginePath.class);
         Principal p = mock(Principal.class);
-        when(path.engine(null)).thenReturn(true);
+        when(path.engine(any(), any(), any())).thenReturn(true);
         when(path.headline(p, "BANK", ASKED, null, (String) null)).thenThrow(new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, ENGINE_WORDS));
         when(svc.date(ASKED)).thenReturn(held(ASKED, List.of()));
         assertThatThrownBy(() -> controller(svc, path).headline("BANK", null, null, null, null, null, null, null, null, new AsOf(ASKED, null, false),

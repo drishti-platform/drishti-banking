@@ -16,6 +16,8 @@
 package com.ash.drishtiplatform.banking;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -44,5 +46,55 @@ class EngineNotesTest {
         assertThat(read("FAILED_TRADES some: words")).isNull();
         assertThat(read()).isNull();
         assertThat(EngineNotes.failedTrades(null)).isNull();
+    }
+
+    private static EngineNotes.Before before(String... notes) {
+        EngineAnswer a = mock(EngineAnswer.class);
+        when(a.notes()).thenReturn(List.of(notes));
+        return EngineNotes.before(a);
+    }
+
+    /** The host's two notes of a newer load, wherever they stand among the others; the failure is the one said when both are there. */
+    @Test
+    void aNoteOfANewerLoadIsReadWithItsTime() {
+        assertThat(before("FAILED_TRADES 0: none")).isNull();
+        assertThat(EngineNotes.before(null)).isNull();
+        EngineNotes.Before preparing = before("FAILED_TRADES 0: none", OlderLoadNote.PREPARING);
+        assertThat(preparing.failed()).isFalse();
+        assertThat(preparing.words()).startsWith("not of the newest load, since 2026-12-20T06:14:05Z: ");
+        EngineNotes.Before failed = before(OlderLoadNote.PREPARING, OlderLoadNote.FAILED);
+        assertThat(failed.failed()).isTrue();
+        assertThat(failed.words()).contains("could not open, since 2026-12-20T06:14:05Z: ENG-9000 ");
+    }
+
+    private static Object sent(String note, String type, String disposition, org.springframework.http.HttpHeaders headers) {
+        EngineAnswer a = mock(EngineAnswer.class);
+        when(a.notes()).thenReturn(List.of(note));
+        org.springframework.core.MethodParameter of = mock(org.springframework.core.MethodParameter.class);
+        doReturn(com.ash.drishtiplatform.banking.exposure.ExposureController.class).when(of).getContainingClass();
+        org.springframework.http.server.ServerHttpResponse out = mock(org.springframework.http.server.ServerHttpResponse.class);
+        when(out.getHeaders()).thenReturn(headers);
+        if (disposition != null) {
+            headers.set("Content-Disposition", disposition);
+        }
+        return EngineNews.listening(() -> {
+            EngineNews.heard(a);
+            return new EngineNewsAdvice().beforeBodyWrite(java.util.Map.of("epe", 1), of, org.springframework.http.MediaType.parseMediaType(type), null, null, out);
+        });
+    }
+
+    /** A file keeps no header once it is saved: it is refused when the newest load could not be opened. A page's answer and a load still being prepared are said. */
+    @Test
+    void aFileOfAReplacedLoadIsRefused() {
+        for (String type : List.of("text/csv", "application/x-ndjson", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")) {
+            assertThatThrownBy(() -> sent(OlderLoadNote.FAILED, type, null, new org.springframework.http.HttpHeaders())).as(type).hasMessageContaining("ENG-9000")
+                    .hasMessageContaining("no figures");
+            org.springframework.http.HttpHeaders said = new org.springframework.http.HttpHeaders();
+            sent(OlderLoadNote.PREPARING, type, null, said);
+            assertThat(said.getFirst("X-Drishti-Warning")).as(type).contains("not of the newest load");
+        }
+        assertThatThrownBy(() -> sent(OlderLoadNote.FAILED, "application/json", "attachment; filename=a.json", new org.springframework.http.HttpHeaders()))
+                .hasMessageContaining("ENG-9000");
+        assertThat(String.valueOf(sent(OlderLoadNote.FAILED, "application/json", null, new org.springframework.http.HttpHeaders()))).contains("warnings").contains("ENG-9000");
     }
 }

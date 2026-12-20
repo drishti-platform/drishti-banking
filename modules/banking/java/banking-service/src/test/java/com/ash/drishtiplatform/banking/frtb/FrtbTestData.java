@@ -83,6 +83,12 @@ final class FrtbTestData {
 
     /** The same with these rows beside the demo's, by kind (a kind the demo lacks is then delivered). */
     static FrtbService service(FrtbService.Scopes scopes, String parametersDir, Map<String, List<DataNode>> more) {
+        return service(scopes, parametersDir, more, (p, kind) -> true);
+    }
+
+    /** The same for people who may open the kinds {@code mayOpen} says. */
+    static FrtbService service(FrtbService.Scopes scopes, String parametersDir, Map<String, List<DataNode>> more,
+            java.util.function.BiPredicate<com.ash.drishtiplatform.api.kernel.security.Principal, String> mayOpen) {
         FrtbProperties props = new FrtbProperties(null, parametersDir, null, null, null, null, null, null,
                 Path.of(System.getProperty("java.io.tmpdir"), "frtb-recipes-test-" + ProcessHandle.current().pid()).toString(), null, null);
         FrtbData data = new FrtbData((kind, asOf, sink) -> {
@@ -102,6 +108,6 @@ final class FrtbTestData {
             rows.forEach(sink);
             return true;
         }, props);
-        return new FrtbService(data, scopes, props);
+        return new FrtbService(data, scopes, props, mayOpen);
     }
 }

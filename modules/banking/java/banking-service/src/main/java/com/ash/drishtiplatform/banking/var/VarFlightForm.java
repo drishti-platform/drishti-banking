@@ -235,7 +235,7 @@ final class VarFlightForm implements FlightForm {
 
     private VarService.Scoped scoped(Principal p, Call c) {
         try {
-            return svc.scoped(p, c.scope(), c.date(), c.ccy(), null);
+            return VarReaderWords.as(p, () -> svc.scoped(p, c.scope(), c.date(), c.ccy(), null));
         } catch (DrishtiException e) {
             throw FlightBackends.refusal(e);
         }
@@ -251,15 +251,35 @@ final class VarFlightForm implements FlightForm {
     }
 
     private Built build(Principal p, Call c, VarService.Scoped s) {
+        try {
+            return VarReaderWords.as(p, () -> heard(p, c, s));
+        } catch (DrishtiException e) {
+            throw FlightBackends.refusal(e);
+        }
+    }
+
+    private Built heard(Principal p, Call c, VarService.Scoped s) {
+        return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            Built b = VarEnginePath.routed(() -> built(p, c, s));
+            com.ash.drishtiplatform.banking.EngineNews.nothingToKeep(com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE, s.date().date());
+            return b;
+        });
+    }
+
+    private Built built(Principal p, Call c, VarService.Scoped s) {
         Map<String, String> meta = new LinkedHashMap<>();
         meta.put("drishti.measure", c.measure());
         meta.put("drishti.scope", s.res().canonical());
         meta.put("drishti.date", s.date().date().toString());
         meta.put("drishti.currency", s.date().currency());
-        EngineVectors.Figures ef = engine != null && engine.on() ? engine.figures(p, s) : null;   // var.route=engine: the engine's
+        EngineVectors.Figures ef = engine != null && engine.on(p, s.date().date()) ? engine.figures(p, s) : null;   // var.route=engine: the engine's
         meta.put("drishti.var", Double.toString(ef == null ? s.measures().var() : ef.var()));
         meta.put("drishti.es", Double.toString(ef == null ? s.measures().es() : ef.es()));
         meta.put("drishti.intraday", Long.toString(s.date().intradayStamp()));
+        List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
+        if (!news.isEmpty()) {
+            meta.put("drishti.warning", String.join("; ", news));
+        }
         List<LocalDate> dates = s.dates();
         if (c.measure().equals("var.scenarios")) {
             double[] v = ef == null ? s.vector() : ef.pnl();

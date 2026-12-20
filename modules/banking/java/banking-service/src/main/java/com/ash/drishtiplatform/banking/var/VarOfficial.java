@@ -102,8 +102,8 @@ final class VarOfficial implements AutoCloseable {
         return this;
     }
 
-    private boolean onEngine() {
-        return vectors != null && vectors.on();
+    private boolean onEngine(LocalDate date) {
+        return vectors != null && vectors.on(null, date);
     }
 
     /** A node's figures from the engine for its official record (see {@link #engine}). */
@@ -179,7 +179,11 @@ final class VarOfficial implements AutoCloseable {
         }
         if (kind.equals(p.kinds().vector()) || kind.equals(p.kinds().scenarioPv())) {
             // a trades' input on a loaded date: its new intraday batches applied in place, no reload, no official capture (the
-            // official records are the morning run's, VAR_GUIDE.md section 8.4); a full run reloads and captures as before
+            // official records are the morning run's, VAR_GUIDE.md section 8.4); a full run reloads and captures as before. Which route
+            // answers the date is settled first: no figure of the engine's morning run is given once an update has arrived
+            if (engine != null) {
+                engine.arrived(date);
+            }
             VarService.IntradayResult r = svc.intraday(date);
             if (!r.status().equals("reload") && !r.status().equals("not loaded")) {
                 LOG.info("VaR: the data-load signal of {} on {}: intraday {} ({} updates, batches {})", kind, date, r.status(), r.updates(), r.batches());
@@ -285,10 +289,10 @@ final class VarOfficial implements AutoCloseable {
 
     /** One currency's official capture of the date (USD: the record of section 19, published; another: kept beside it). */
     private Map<String, Object> captureIn(LocalDate date, String ccy) {
-        Map<String, Object> out = captureOnce(date, ccy);
+        Map<String, Object> out = VarEnginePath.routed(() -> captureOnce(date, ccy));
         if (Boolean.TRUE.equals(out.get(EngineVersions.RETRY))) {
             svc.reload(date);                                          // the book behind the trade list is read again from the lake as it is now
-            out = captureOnce(date, ccy);
+            out = VarEnginePath.routed(() -> captureOnce(date, ccy));
         }
         return out;
     }
@@ -328,6 +332,14 @@ final class VarOfficial implements AutoCloseable {
             out.put("resultVersion", prev.get("resultVersion"));
             return out;
         }
+        if (engine != null && engine.wanted(null) && !onEngine(date) && d.intake().rejectedOfRun() > 0) {
+            // the record of a date the server answers itself: as the engine refuses a date for one row it cannot use, so is this record
+            out.put("status", "skipped");
+            String own = engine.ownRoute(date);                        // null: the engine does not run here
+            out.put("reason", com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE.code() + " " + VarEnginePath.unusable(date,
+                    own == null ? "the server's own route answers it" : own, d));
+            return out;
+        }
         long version = prev == null ? 1 : ((Number) prev.get("resultVersion")).longValue() + 1;
         String computedAt = Instant.now().toString();
         // stressed VaR beside VaR (VAR_GUIDE.md section 18.8): the USD record, when the date has a stress set
@@ -356,7 +368,12 @@ final class VarOfficial implements AutoCloseable {
             }
             return m;
         });
-        if (onEngine()) {
+        if (engineRead.failed() != null) {
+            out.put("status", "skipped");
+            out.put("reason", engineRead.failed());
+            return out;
+        }
+        if (onEngine(date)) {
             List<String> unnamed = engineRead.unnamed(d.versions(), List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv()));
             if (!unnamed.isEmpty()) {
                 return EngineVersions.refuseUnnamed(out, unnamed);
@@ -567,7 +584,7 @@ final class VarOfficial implements AutoCloseable {
         String scope = "NODE:" + n.id();
         VarService.Scoped s = svc.scoped(null, scope, date, ccy);
         Map<String, Object> head = views.headline(null, scope, date, ccy);      // the words (and, in-tree, the figures)
-        EngineCapture ec = onEngine() ? engineCapture(s, scope, date, ccy) : null;
+        EngineCapture ec = onEngine(date) ? engineCapture(s, scope, date, ccy) : null;
         Map<String, Object> figures = head;
         if (ec != null) {                                              // the record's figures the engine's (i9a step 10)
             figures = new LinkedHashMap<>(head);

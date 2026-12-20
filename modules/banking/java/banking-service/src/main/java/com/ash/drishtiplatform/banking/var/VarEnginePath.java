@@ -17,6 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
+import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.api.kernel.services.Engines;
 import java.util.Locale;
 import org.springframework.beans.factory.ObjectProvider;
@@ -46,42 +47,57 @@ public class VarEnginePath extends VarEngineWhatIf {
     }
 
     /**
-     * True when this request is answered by the engine: its own {@code path}, else the family's switch. A smoothed view ({@code rankRule=smoothed})
-     * is answered in-tree: the same risk-market maths, the engine's outputs carry the instance's rule only.
+     * True when this request's figures of {@code date} are the engine's: its own {@code path}, else the family's switch, unless the server answers
+     * the date itself ({@link #ownRoute}: intraday updates, two runs, a pinned system ...). {@code date} null: a request without one date;
+     * {@code p}: the viewer, refused a date of the server's own when a row rule of theirs would not be applied to it (null: the server itself). A
+     * smoothed view ({@code rankRule=smoothed}) is answered in-tree: the same risk-market maths, the engine's outputs carry the instance's rule only.
      */
-    public boolean engine(String requested) {
+    public boolean engine(String requested, java.time.LocalDate date, Principal p) {
+        if (!wanted(requested)) {
+            alwaysOwn(p);
+            return false;
+        }
+        return ownRoute(date, p) == null;
+    }
+
+    /** True when the request, or the family's switch, names the engine, whatever the date. */
+    boolean wanted(String requested) {
         if (!Double.isNaN(VarTailRule.requested(tailDecayDefault()))) {
             return false;
         }
-        String p = requested != null && !requested.isBlank() ? requested : env.getProperty(SETTING, "in-tree");
-        return switch (p.trim().toLowerCase(Locale.ROOT)) {
+        return is(requested != null && !requested.isBlank() ? requested : env.getProperty(SETTING, "in-tree"), "path");
+    }
+
+    private static boolean is(String route, String name) {
+        return switch (route.trim().toLowerCase(Locale.ROOT)) {
             case "engine" -> true;
             case "in-tree" -> false;
-            default -> throw new DrishtiException(ErrorCode.BAD_REQUEST, "path is engine or in-tree, not " + p);
+            default -> throw new DrishtiException(ErrorCode.BAD_REQUEST, name + " is engine or in-tree, not " + route);
         };
     }
 
     /**
-     * The one router's fallback: the engine's answer, or, for a shape answered in-tree by design ({@link InTreeShape}), the in-tree code's.
-     * The engine's own refusals and faults pass through untouched.
+     * The one router's fallback: the engine's answer, or, for a shape answered in-tree by design ({@link InTreeShape}) and for a date the engine
+     * does not answer ({@link InTreeDate}), the in-tree code's. The engine's other refusals and faults pass through untouched.
      */
     public static <T> T orInTree(java.util.function.Supplier<T> engine, java.util.function.Supplier<T> inTree) {
         try {
             return engine.get();
         } catch (InTreeShape shape) {
             return inTree.get();
+        } catch (InTreeDate date) {
+            return onOwnRoute(date, inTree::get);
         }
     }
 
     static final String CONSUMERS_SETTING = "drishti.module.banking.var.consumers.route";   // engines/var.yaml
 
-    /** True when what reads VaR figures inside Drishti (the role Homes) asks the engine: the consumers' family switch. */
-    public boolean consumers() {
-        String p = env.getProperty(CONSUMERS_SETTING, "in-tree");
-        return switch (p.trim().toLowerCase(Locale.ROOT)) {
-            case "engine" -> true;
-            case "in-tree" -> false;
-            default -> throw new DrishtiException(ErrorCode.BAD_REQUEST, CONSUMERS_SETTING + " is engine or in-tree, not " + p);
-        };
+    /** True when what reads VaR figures of {@code date} inside Drishti (the role Homes) asks the engine: the consumers' switch, and the date. */
+    public boolean consumers(java.time.LocalDate date, Principal p) {
+        if (!is(env.getProperty(CONSUMERS_SETTING, "in-tree"), CONSUMERS_SETTING)) {
+            alwaysOwn(p);
+            return false;
+        }
+        return ownRoute(date, p) == null;
     }
 }

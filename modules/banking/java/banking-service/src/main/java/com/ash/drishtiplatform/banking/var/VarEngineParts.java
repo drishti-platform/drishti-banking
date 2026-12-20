@@ -69,7 +69,7 @@ final class VarEngineParts {
         VarService.Scoped s = VarEngineHeadline.hostScoped(svc, p, scope, date, VarDate.USD);
         VarBook b = s.date().book();
         if (!s.view().seesPositions(s.set())) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades");
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + s.view().why());
         }
         EngineScopeBook book = engine.index(p, date, VarDate.USD);
         ScopeResolver.Resolution res = engine.resolve(p, book, scope, date);
@@ -83,7 +83,7 @@ final class VarEngineParts {
                 VarViews.Part pt = VarViews.position(b, s.set(), r[0], false);
                 int e = book.positionIndexAnyCase(pt.key());
                 if (e < 0) {
-                    throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no position " + pt.key()
+                    throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no position " + pt.key()
                             + " on " + date);
                 }
                 book.forEachPositionRun(e, (from, to) -> {
@@ -103,7 +103,7 @@ final class VarEngineParts {
                 VarViews.Part pt = VarViews.trade(b, o, false);
                 int e = book.tradeOrdinalAnyCase(pt.key());
                 if (e < 0 || !res.set().contains(e)) {
-                    throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
+                    throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
                             + " in " + res.canonical() + " on " + date);
                 }
                 all.add(e);
@@ -273,7 +273,8 @@ final class VarEngineParts {
         Map<String, Object> h = engine.headline(p, scope, date, currency, (String) null);
         EngineScopeBook book = engine.index(p, date, currency);
         ScopeResolver.Resolution res = engine.resolve(p, book, scope, date);
-        Map<String, Object> r = scopeVar(p, res, date, scopeParams(res, currency, lens));
+        Map<String, Object> params = scopeParams(res, currency, lens);
+        Map<String, Object> r = scopeVar(p, res, date, params);
         double var = VarEnginePath.num(r.get("VAR"));
         double es = VarEnginePath.num(r.get("ES"));
         int entries = VarEnginePath.doubles(r.get("PNL")).length;
@@ -283,12 +284,22 @@ final class VarEngineParts {
         out.put("varExact", var);
         out.put("esExact", es);
         out.put("scenarios", entries);
+        ranks(out, engine.lensPathRow(p, res, date, params));
         out.put("confidence", lens.confidence());
         out.put("esConfidence", lens.esConfidence());
         out.put("horizon", lens.horizon());
         out.put("method", lens.methodName());
         out.put("set", lens.set());
-        out.put("lens", note.of(entries, lens.method() == VarLens.Method.SUM ? entries : null));
+        int days = scenarioCount(p, date, lens);                        // 10-day sums are fewer than their days
+        out.put("lens", note.of(days, lens.method() == VarLens.Method.SUM ? entries : null));
+        if (h.get("provenance") instanceof Map<?, ?> of) {              // the offered lens's: its words are this lens's here
+            Map<String, Object> m = new LinkedHashMap<>();
+            of.forEach((k, v) -> m.put(String.valueOf(k), v));
+            VarEngineShape words = new VarEngineShape(svc, null);
+            words.through(m, lens, days, date);
+            words.ranks(m, lens, (Integer) out.get("k"), (Integer) out.get("esCount"), entries);
+            out.put("provenance", m);
+        }
         if (h.get("limit") instanceof Number limit && res.canonical().startsWith("PORT:")) {
             boolean comparable = svc.loader().limitBasis(date, res.canonical().substring("PORT:".length())).matches(lens);
             out.put("limitComparable", comparable);
@@ -309,6 +320,12 @@ final class VarEngineParts {
         }
         out.put("path", "engine");
         return out;
+    }
+
+    /** The VaR rank and the ES count of the lens's own figures, not the date's headline's. */
+    private static void ranks(Map<String, Object> out, Map<String, Object> path) {
+        out.put("k", path == null ? null : ((Number) path.get("K")).intValue());
+        out.put("esCount", path == null ? null : ((Number) path.get("ES_COUNT")).intValue());
     }
 
     /**
@@ -361,6 +378,7 @@ final class VarEngineParts {
         out.put("varExact", var);
         out.put("esExact", es);
         out.put("scenarios", VarEnginePath.doubles(r.get("PNL")).length);
+        ranks(out, engine.lensPathRow(p, res, date, params));
         out.put("confidence", c);
         out.put("esConfidence", ec);
         out.put("override", o);
@@ -669,12 +687,18 @@ final class VarEngineParts {
             }
             case "part", "position" -> {
                 VarEngineHeadline.HostPositions hp = engine.hostPositions(p, svc, book, res, date, currency, false, child || mode.equals("part"));
+                if (hp.parts().isEmpty() && !child && mode.equals("position")) {   // asked by name: nothing to list, or not theirs to see
+                    VarService.Scoped s = VarEngineHeadline.hostScoped(svc, p, VarEngineHeadline.partScope(res), date, currency);
+                    if (!s.view().seesPositions(s.set())) {
+                        throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + s.view().why());
+                    }
+                }
                 return new Plan(hp.parts(), hp.rows(), null, hp.parts().size() > svc.props().maxParts() && mode.equals("position"));
             }
             case "trade" -> {
                 VarService.Scoped s = VarEngineHeadline.hostScoped(svc, p, VarEngineHeadline.partScope(res), date, currency);
                 if (!s.view().seesPositions(s.set())) {
-                    throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades");
+                    throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + s.view().why());
                 }
                 VarBook b = s.date().book();
                 VarViews.Sizer z = new VarViews.Sizer(b);
@@ -707,7 +731,7 @@ final class VarEngineParts {
         VarViews.Part pt = VarViews.trade(b, o, false);
         int e = book.tradeOrdinalAnyCase(pt.key());
         if (e < 0 || !res.set().contains(e)) {
-            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
+            throw VarEngineHeadline.unlike("the engine " + VarEnginePath.ENGINE + " has no trade " + pt.key()
                     + " in " + res.canonical() + " on " + date);
         }
         Map<String, Object> attrs = new LinkedHashMap<>(pt.attrs());

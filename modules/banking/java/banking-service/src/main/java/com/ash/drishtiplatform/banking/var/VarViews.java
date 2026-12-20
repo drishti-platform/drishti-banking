@@ -443,7 +443,7 @@ final class VarViews {
     /** How the number was built: the members, the data, the method, the engine, the viewer's view, the time (from the result's stamp). */
     /** A scope's provenance as the headline gives it (with its matured items): host facts, the same on both paths (a capture keeps it). */
     Map<String, Object> provenance(Principal p, VarService.Scoped s) {
-        Map<String, Object> pv = provenance(s);
+        Map<String, Object> pv = provenance(svc.access() == null || svc.access().mayName(p) ? s : s.unnamed());
         Map<String, Object> matured = VarMaturedView.of(s, svc.tradeIdsMasked(p));
         if (matured != null) {
             pv.put("matured", matured);
@@ -499,6 +499,7 @@ final class VarViews {
         List<String> warnings = new ArrayList<>(s.date().warnings());
         warnings.addAll(svc.loader().hierarchyNotes(s.date()));        // 2.9.5: split positions, limits naming no node
         warnings.addAll(s.res().warnings());
+        warnings.addAll(com.ash.drishtiplatform.banking.EngineNews.now());
         m.put("warnings", warnings);
         m.put("scenarioSet", b.scenarioSet() + " · " + b.scenarioDates().get(0) + " .. " + b.scenarioDates().get(b.width() - 1));
         VarLens l = lens(s);
@@ -510,7 +511,8 @@ final class VarViews {
         m.put("components", "Euler on the " + pr.componentWindow() + " scenarios around the VaR rank" + (pr.componentScaleToVar()
                 ? ", scaled to add up to the VaR" : ""));
         m.put("engine", "VaR engine in the server · " + ENGINE + " · " + svc.sums().threads() + " threads");
-        m.put("view", s.view().full() ? "every node at positions level" : "restricted by node (" + s.hidden() + " trades outside your entitlement)");
+        m.put("view", s.view().full() ? "every node at positions level" : s.view().ruled() != null ? "figures by node, no single position or trade (" + s.hidden()
+                + " trades outside your entitlement)" : "restricted by node (" + s.hidden() + " trades outside your entitlement)");
         m.put("tier", VarDate.USD.equals(s.date().currency()) ? tier(s)
                 : "per-trade-currency totals of the USD book (float64), converted with the scenario FX of " + s.date().currency());
         int all = s.date().book().tradeCount();
@@ -648,6 +650,9 @@ final class VarViews {
         VarBook b = s.date().book();
         String column = VarAttributeGroups.column(by);
         if (column != null) {
+            if (!s.view().seesPositions(s.set())) {                     // a group may be one trade, and a column may be its id
+                throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no groups of its trades by " + column + s.view().why());
+            }
             return VarAttributeGroups.PREFIX + column;                  // the groups of a trade column's values (2.9.11)
         }
         String mode = by == null || by.isBlank() ? "child" : by.trim().toLowerCase(java.util.Locale.ROOT);
@@ -671,7 +676,7 @@ final class VarViews {
             if (by == null || by.isBlank() || by.equals("child")) {
                 return "";                                               // an aggregate-only viewer: no position level below this node
             }
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades");
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + s.view().why());
         }
         if (!List.of("node", "part", "position", "trade", "desk", "book").contains(mode)) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "by is child, node, part, position, trade, desk, book or attribute:<COLUMN>");
@@ -1471,7 +1476,7 @@ final class VarViews {
         out.put("hierarchy", h);
         out.put("maturedSwitch", maturedSwitch(d, matured));
         out.put("currency", d.currency());
-        out.put("intraday", intradayNote(d));
+        out.put("intraday", intradayNote(svc.access() == null || svc.access().mayName(p) ? d : d.unnamed()));
         // the date's hierarchies: their ids in the configured order, and each with its title, word, levels and (Blank) label
         List<Map<String, Object>> info = svc.hierarchies().describe(present);
         out.put("hierarchies", info.stream().map(m -> String.valueOf(m.get("id"))).toList());
@@ -1482,8 +1487,9 @@ final class VarViews {
         out.put("nodes", rows);
         // var-limit rows of this hierarchy's nodes with no positions on the date: shown as "limit, no positions", never dropped
         List<Map<String, Object>> idle = new ArrayList<>();
+        boolean everyNode = svc.access().view(p, d).full();
         svc.loader().limitsWithoutNodes(d.date()).noPositions().forEach((id, hh) -> {
-            if (hh.equals(h)) {
+            if (hh.equals(h) && everyNode) {                             // a limited viewer is not told of a node they may not see
                 idle.add(Map.of("id", id, "status", "limit, no positions"));
             }
         });

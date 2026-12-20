@@ -57,11 +57,11 @@ class VarReportBacktestTest {
         VarBacktesting bt = mock(VarBacktesting.class);
         when(bt.answer("MGMT~BANK", LocalDate.parse("2026-10-31"), false)).thenReturn(stored);
         VarEnginePath engine = mock(VarEnginePath.class);
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         Principal who = mock(Principal.class);
         Map<String, Object> onEngine = reports(bt, engine).backtest(who, "MGMT~BANK", LocalDate.parse("2026-10-31"));
         VarEnginePath inTreeSwitch = mock(VarEnginePath.class);
-        when(inTreeSwitch.consumers()).thenReturn(false);
+        when(inTreeSwitch.consumers(any(), any())).thenReturn(false);
         Map<String, Object> inTree = reports(bt, inTreeSwitch).backtest(who, "MGMT~BANK", LocalDate.parse("2026-10-31"));
         assertThat(onEngine).as("the engine path's run of record is the in-tree run's figures").isEqualTo(inTree).isSameAs(stored);
         verify(bt, never()).answer(anyString(), any(), anyBoolean(), any());
@@ -73,7 +73,7 @@ class VarReportBacktestTest {
         VarBacktesting bt = mock(VarBacktesting.class);
         when(bt.answer(eq("MGMT~BANK"), eq(NOV06), eq(false), any())).thenReturn(Map.of("node", "MGMT~BANK"));
         VarEnginePath engine = mock(VarEnginePath.class);
-        when(engine.consumers()).thenReturn(true);
+        when(engine.consumers(any(), any())).thenReturn(true);
         reports(bt, engine).backtest(mock(Principal.class), "MGMT~BANK", LocalDate.parse("2026-11-08"));
         verify(bt).answer(eq("MGMT~BANK"), eq(LocalDate.parse("2026-11-08")), eq(false), any());
         verify(bt, never()).answer("MGMT~BANK", LocalDate.parse("2026-11-08"), false);

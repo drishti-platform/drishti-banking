@@ -66,17 +66,34 @@ final class VarIntake {
      * What the intake did, for the provenance of every answer of the date.
      *
      * @param scenarioPv the trades loaded from scenario PVs (converted to USD at load)
+     * @param rejectedInRun those of {@code rejected} that are rows of the morning run, not updates; {@code firstInRun} the first in words
      * @param pvTrades their ids (the first 200,000: a trade page links its scenario PVs rather than a P&amp;L vector)
      */
     record Summary(int rejected, List<String> rejections, int excluded, List<String> batchIds, List<String> scenarioSets, String rules,
             String rulesDigest, Map<String, String> notLive, int scenarioPv, java.util.Set<String> pvTrades,
             Map<String, Map<String, Object>> inputs, Map<String, List<String>> positionTrades, int setLength, Boolean oldPnlIds,
-            VarMatured matured, VarMaturedItems maturedItems) {
+            VarMatured matured, VarMaturedItems maturedItems, Integer rejectedInRun, String firstInRun) {
+
+        /** The rows of the morning run left out as rejected (a record kept without this count: every rejection). */
+        int rejectedOfRun() {
+            return rejectedInRun == null ? rejected : rejectedInRun;
+        }
+
+        /** The first of them in words, or null. */
+        String firstOfRun() {
+            return firstInRun != null ? firstInRun : rejectedInRun == null && rejections != null && !rejections.isEmpty() ? rejections.get(0) : null;
+        }
+
+        /** The same for a reader who does not see every trade: how many rows were left out, never which. */
+        Summary unnamed() {
+            return new Summary(rejected, VarReaderWords.rows(rejections), excluded, batchIds, scenarioSets, rules, rulesDigest, notLive, scenarioPv, pvTrades,
+                    inputs, positionTrades, setLength, oldPnlIds, matured, maturedItems, rejectedInRun, firstInRun == null ? null : "a row of it");
+        }
 
         /** The same record with the date's matured items checked. */
         Summary withMatured(VarMatured m) {
             return new Summary(rejected, rejections, excluded, batchIds, scenarioSets, rules, rulesDigest, notLive, scenarioPv, pvTrades, inputs,
-                    positionTrades, setLength, oldPnlIds, m, maturedItems);
+                    positionTrades, setLength, oldPnlIds, m, maturedItems, rejectedInRun, firstInRun);
         }
 
         /**
@@ -159,6 +176,8 @@ final class VarIntake {
     /** Per currency met in scenario PVs: how its rates were found, and today's rate (VarDate.fx). */
     private final Map<String, Object> fxUsed = new TreeMap<>();
     private int rejected;
+    private int rejectedInRun;
+    private String firstInRun;
     private int excluded;
     private int scenarioPv;
     /** Scenario-PV mode: the date's FX (asked on the first PV row) and scenario days; null while reading P&amp;L vectors. */
@@ -483,6 +502,10 @@ final class VarIntake {
 
     private void reject(String[] why, String trade) {
         rejected++;
+        if (!currentIntra) {
+            rejectedInRun++;
+            firstInRun = firstInRun == null ? why[0] + " " + trade + ": " + why[1] : firstInRun;
+        }
         if (rejections.size() < LISTED) {
             rejections.add(why[0] + " " + trade + ": " + why[1]);
         }
@@ -717,7 +740,7 @@ final class VarIntake {
     Summary summary() {
         return new Summary(rejected, List.copyOf(rejections), excluded, List.copyOf(batches), List.copyOf(sets), rules.toString(), rules.digest(),
                 Map.copyOf(notLive), scenarioPv, java.util.Set.copyOf(pvTrades), inputs.describe(), Map.copyOf(positionTrades), full, oldPnlIds, VarMatured.ofIntake(maturedRecords, liveUnnamed),
-                maturedItems == null ? null : maturedItems.build(booked));
+                maturedItems == null ? null : maturedItems.build(booked), rejectedInRun, firstInRun);
     }
 
 }
