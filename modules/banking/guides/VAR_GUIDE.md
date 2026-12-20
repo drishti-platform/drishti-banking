@@ -2480,7 +2480,8 @@ the kinds under `drishti.engines.market-risk.inputs`. And for the settings the e
 
 **Hierarchies and position rules are in two files.** `drishti.var.hierarchies` and `drishti.var.positions` (or the pack's `hierarchies:` and `positions:`) are not handed to the engine: whoever
 changes a hierarchy, the live statuses or a position rule changes `hierarchies`, `live-statuses` and `position-rules` under `drishti.engines.market-risk.options` in
-`config/engines/market-risk.yaml` as well. No check compares them.
+`config/engines/market-risk.yaml` as well. The engine route gives the reason instead of a figure when the live statuses differ, or when a level name of a hierarchy both files have
+stands for another column; the other differences are not checked.
 
 | Setting | application.yaml | Default when unset or invalid | Meaning |
 |---|---|---|---|

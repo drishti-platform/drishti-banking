@@ -67,7 +67,7 @@
   `drishti.var.access`, or use the route `engine`, which answers over the rows the rule leaves. Needs the framework of this release.
 - **A date whose morning run has records that cannot be used gives no smaller figure.** On a site with `var.route: engine`, what the server computes itself (viewers with node rules,
   `path=in-tree`, the playground, the basket sheet, the matrix) answers `422 DRS-5203` with the count and the first record. On every site a date of which no record can be used is
-  refused the same way. A site with `var.route: in-tree` leaves single records out and says so, as before.
+  refused the same way. A request without a date (a compare of two stored captures) is held to the newest one. A site with `var.route: in-tree` leaves single records out and says so, as before.
 - **Node rules (`drishti.var.access`) hold on every route.** A viewer limited to some nodes is answered by the server's own route on every date and every way out, whatever
   `path` the request names, and refused when the rules cannot be read. With node rules and a row rule: `403`. Viewers without rules are answered as before. The regulatory
   reports, approvals and official records are refused to a viewer with a row rule. Sites that limit viewers by node should upgrade and compare VAR_GUIDE section 9 with their roles.
@@ -109,7 +109,8 @@
   - `drishti.var.kinds.*` (vector, scenario-set, scenario-pv, fx-scenario, limit) and `drishti.regulatory.pnl-kind`: they name the kinds the engine reads (`inputs` of
     `market-risk.yaml`).
   - `drishti.regulatory.backtesting.*` (window, count, multipliers, green, amber) and `drishti.var.stress.id-prefix`: a value of your own goes into both files, VAR_GUIDE says under
-    which name; green and amber are 4 and 9 on this route. Hierarchies, live statuses and position rules of your own go into both files too; these are not checked.
+    which name; green and amber are 4 and 9 on this route. Hierarchies, live statuses and position rules of your own go into both files too; live
+    statuses and the columns of the hierarchies' levels are checked, the rest is not.
 - **A site that limits what a role sees closes the engine's own routes.** With `drishti.var.access` or a row rule, a `config/engines/market-risk.yaml` that sets `access.direct` to
   anything but `admin` stops the start, with the line to write.
 - **Fixed: a headline no longer fails when the engine holds a row that the server's own intake rejects.**

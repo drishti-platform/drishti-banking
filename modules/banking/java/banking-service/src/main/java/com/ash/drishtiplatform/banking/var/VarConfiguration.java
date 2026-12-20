@@ -58,7 +58,17 @@ public class VarConfiguration {
     }
 
     /** What the market-risk engine computes with against what the VaR settings say: {@code differs} in words, null when they are the same. */
-    record EngineAgrees(String differs) {}
+    record EngineAgrees(String fixed, Supplier<String> packs) {
+
+        EngineAgrees(String fixed) {
+            this(fixed, () -> null);
+        }
+
+        /** Why the engine's figures would not be the ones this site's settings name; null when they are. A pack's hierarchies and statuses are read as they are now. */
+        String differs() {
+            return fixed != null ? fixed : packs.get();
+        }
+    }
 
     private org.springframework.context.ApplicationContext context;
 
@@ -77,12 +87,73 @@ public class VarConfiguration {
         org.springframework.core.env.Environment server = com.ash.drishtiplatform.banking.EngineSettings.server(env, context);
         String limits = props.access() != null && !props.access().isEmpty() ? "drishti.var.access" : rowRules(env) ? "drishti.security.roles.<role>.rows" : null;
         com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(server, VarEnginePath.ENGINE, limits != null, limits, VarEnginePath.SETTING);
-        String why = differs(env, server, props);
+        EngineAgrees agrees = new EngineAgrees(differs(env, server, props), trades(server, props));
+        String why = agrees.differs();
         if (why != null) {
             org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).atLevel(VarService.engineRoute(env) ? org.slf4j.event.Level.ERROR : org.slf4j.event.Level.WARN)
                     .log("VaR: the engine route answers nothing: {}", why);
         }
-        return new EngineAgrees(why);
+        return agrees;
+    }
+
+    /** Whether the engine counts other trades than Banking under one name: {@link #otherStatuses}, {@link #otherLevel}. */
+    private Supplier<String> trades(org.springframework.core.env.Environment server, VarProperties props) {
+        Map<?, ?> options = com.ash.drishtiplatform.banking.EngineSettings.lists(server, VarEnginePath.ENGINE);
+        if (options == null) {
+            return () -> null;
+        }
+        ObjectProvider<PackRegistry> packs = context == null ? new org.springframework.beans.factory.support.StaticListableBeanFactory().getBeanProvider(PackRegistry.class)
+                : context.getBeanProvider(PackRegistry.class);
+        Supplier<PositionRules> rules = rules(props, packs);
+        Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);
+        return () -> {
+            String statuses = otherStatuses(rules.get(), options);
+            return statuses != null ? statuses : otherLevel(hierarchies.get(), options);
+        };
+    }
+
+    private static final String BOTH = " Write the same in both files.";
+
+    /** The live statuses of the engine's file against Banking's, as sets: with others the engine's figure is of other trades. Null when they are the same. */
+    static String otherStatuses(PositionRules own, Map<?, ?> options) {
+        Map<String, Object> section = new java.util.HashMap<>();
+        section.put("live-statuses", options.get("live-statuses"));         // none: the engine's default, which is Banking's too
+        java.util.Set<String> engine = PositionRules.of(section).liveStatuses();
+        return engine.equals(own.liveStatuses()) ? null : "drishti.var.positions.live-statuses (" + SITE_FILE + ", or the pack's positions: live-statuses) is "
+                + new java.util.TreeSet<>(own.liveStatuses()) + " and the engine " + VarEnginePath.ENGINE + " counts trades of the statuses " + new java.util.TreeSet<>(engine)
+                + " (drishti.engines." + VarEnginePath.ENGINE + ".options.live-statuses in config/engines/" + VarEnginePath.ENGINE + ".yaml)." + BOTH;
+    }
+
+    /**
+     * A level name that a hierarchy of both files has, over another column in the engine's: one scope word would name other trades. Null when there is none.
+     * Nothing else of the hierarchies is compared: what only one of them has is a node the other does not know.
+     */
+    static String otherLevel(Hierarchies own, Map<?, ?> options) {
+        if (!(options.get("hierarchies") instanceof List<?> all)) {
+            return null;
+        }
+        for (Object o : all) {
+            if (!(o instanceof Map<?, ?> m) || m.get("id") == null || own.spec(String.valueOf(m.get("id")).strip()) == null) {
+                continue;
+            }
+            com.ash.drishtiplatform.banking.compute.var.HierarchySpec ours = own.spec(String.valueOf(m.get("id")).strip());
+            com.ash.drishtiplatform.banking.compute.var.HierarchySpec engine = new com.ash.drishtiplatform.banking.compute.var.HierarchySpec(ours.id(), null, split(m.get("levels")),
+                    split(m.get("level-names")), null, null, false, null, null, null);
+            for (int i = 0; i < ours.levels().size(); i++) {
+                for (int j = 0; j < engine.levels().size(); j++) {
+                    if (ours.levelNames().get(i).equalsIgnoreCase(engine.levelNames().get(j)) && !ours.levels().get(i).equals(engine.levels().get(j))) {
+                        return "the level " + ours.levelNames().get(i) + " of the hierarchy " + ours.id() + " (drishti.var.hierarchies in " + SITE_FILE + ", or the pack's hierarchies:) is "
+                                + ours.levels().get(i) + " and the engine " + VarEnginePath.ENGINE + " reads " + engine.levels().get(j) + " (drishti.engines." + VarEnginePath.ENGINE
+                                + ".options.hierarchies in config/engines/" + VarEnginePath.ENGINE + ".yaml)." + BOTH;
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+    private static List<String> split(Object levels) {
+        return levels == null ? List.of() : levels instanceof List<?> l ? l.stream().map(String::valueOf).toList() : List.of(String.valueOf(levels).split(">"));
     }
 
     /** Whether any role has a row rule. */

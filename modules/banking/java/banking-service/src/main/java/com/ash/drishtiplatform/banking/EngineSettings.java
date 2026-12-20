@@ -57,6 +57,11 @@ public final class EngineSettings {
         return block(env, engine, "options");
     }
 
+    /** The options of an engine's file as they are written, for those that are lists of their own (hierarchies, rules). Null when there is no such file. */
+    public static Map<?, ?> lists(Environment env, String engine) {
+        return raw(env, engine, "options");
+    }
+
     /** The kinds each input of an engine's file is read from, as the host reads the file; an input that names none has an empty list. Null when there is no such file. */
     public static Map<String, List<String>> inputKinds(Environment env, String engine) {
         Map<?, ?> inputs = raw(env, engine, "inputs");
