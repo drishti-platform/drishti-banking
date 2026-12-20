@@ -39,7 +39,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
-import org.springframework.mock.env.MockEnvironment;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -48,7 +47,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 /**
  * A site's own {@code limit-confidence}, {@code rank-rule} and {@code collateral-model} on the shipped route: an answer that names none of them is
- * the engine's at the site's values, equal to the server's own route, and a value the engine does not take stops the start.
+ * the engine's at the site's values, equal to the server's own route, and where the engine would compute with another value its route gives the reason and no figure.
  */
 @Tag("module")
 @Tag("module-banking")
@@ -168,20 +167,7 @@ class ExposureEngineSettingsTest {
         assertThat(com.ash.drishtiplatform.banking.EngineSettings.options(env, "ccr")).containsEntry("pfe-confidence", "0.75").containsEntry("rule", "interpolated")
                 .containsEntry("model", "none");
         assertThat(com.ash.drishtiplatform.banking.EngineSettings.options(env, "no-such-engine")).isNull();
-        // the bean of the settings reads that file at the start: a value over the engine's range does not pass it on the engine route
-        var sources = ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources();
-        for (String route : List.of("engine", "in-tree")) {
-            sources.addFirst(new org.springframework.core.env.MapPropertySource("bad", Map.of("drishti.module.banking.exposure.limit-confidence", "0.99995", ROUTE, route)));
-            try {
-                if (route.equals("engine")) {
-                    assertThatThrownBy(() -> new ExposureConfiguration().exposureProperties(env)).hasMessageContaining(LIMIT).hasMessageContaining("at most 0.9999");
-                } else {
-                    assertThatCode(() -> new ExposureConfiguration().exposureProperties(env)).doesNotThrowAnyException();
-                }
-            } finally {
-                sources.remove("bad");
-            }
-        }
+        assertThat(differs(LIMIT, "0.99995")).contains(LIMIT).contains("at most 0.9999").contains("config/engines/exposure.yaml");
     }
 
     private static final String ROUTE = "drishti.module.banking.exposure.route";
@@ -189,57 +175,128 @@ class ExposureEngineSettingsTest {
     private static final String RULE = "drishti.module.banking.exposure.rank-rule";
     private static final String MODEL = "drishti.ccr.exposure.collateral-model";
 
-    /** This server's own start with other settings: the bean of the settings reads the shipped engine file under them. */
-    private void start(String... settings) {
+    private static org.springframework.core.env.StandardEnvironment over(org.springframework.core.env.Environment env, Map<String, Object> settings) {
+        var other = new org.springframework.core.env.StandardEnvironment();
+        ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources().stream().filter(x -> !x.getName().equals("configurationProperties") && !other.getPropertySources().contains(x.getName()))
+                .forEach(other.getPropertySources()::addLast);
+        other.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("other", settings));
+        org.springframework.boot.context.properties.source.ConfigurationPropertySources.attach(other);
+        return other;
+    }
+
+    private static String differs(org.springframework.core.env.Environment module, org.springframework.core.env.Environment server) {
+        return ExposureConfiguration.differs(module, server, new ExposureConfiguration().exposureProperties(module));
+    }
+
+    /** What this server says with other settings over its own: the shipped engine file read under them. */
+    private String differs(String... settings) {
         Map<String, Object> m = new java.util.HashMap<>();
         for (int i = 0; i < settings.length; i += 2) {
             m.put(settings[i], settings[i + 1]);
         }
-        var sources = ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources();
-        sources.addFirst(new org.springframework.core.env.MapPropertySource("other", m));
-        try {
-            new ExposureConfiguration().exposureProperties(env);
-        } finally {
-            sources.remove("other");
+        var other = over(env, m);
+        return differs(other, other);
+    }
+
+    /** The engine takes the text as the site wrote it: for another spelling the message names the file, the key, the value and the value to write. */
+    @Test
+    void aSpellingTheEngineDoesNotTakeIsSaid() {
+        for (String[] w : new String[][] {{RULE, "KTH", "kth"}, {RULE, "kth-worst", "kth"}, {RULE, "Interp", "interpolated"}, {RULE, "INTERPOLATED", "interpolated"},
+                {RULE, "", "kth"}, {RULE, "median", "kth"}, {MODEL, "None", "none"}, {LIMIT, "1.2", "0.95"}}) {
+            assertThat(differs(w[0], w[1])).as(w[0] + ": " + w[1]).contains(w[0] + " is " + (w[1].isEmpty() ? "(empty)" : "'" + w[1] + "'"))
+                    .contains("config/engines/exposure.yaml").contains("Write " + w[2] + " there");
         }
     }
 
-    /** The engine takes the text as the site wrote it: another spelling stops the start on its route, and the message says what to write. */
+    /** The documented words, and a number written another way. */
     @Test
-    void aSpellingTheEngineDoesNotTakeStopsTheStart() {
-        for (String[] w : new String[][] {{RULE, "KTH", "kth"}, {RULE, "kth-worst", "kth"}, {RULE, "Interp", "interpolated"}, {RULE, "", "kth"},
-                {MODEL, "None", "none"}, {LIMIT, "1.2", "0.95"}}) {
-            assertThatThrownBy(() -> start(w[0], w[1])).as(w[0] + ": " + w[1]).hasMessageContaining(w[0]).hasMessageContaining(w[1].isEmpty() ? "(empty)" : "'" + w[1] + "'")
-                    .hasMessageContaining("config/engines/exposure.yaml").hasMessageContaining("Write " + w[2] + " there");
-            if (!w[0].equals(LIMIT)) {
-                assertThatCode(() -> start(w[0], w[1], ROUTE, "in-tree")).as("the server's own route reads it").doesNotThrowAnyException();
+    void whatTheEngineTakesIsFine() {
+        for (String rule : List.of("kth", "interpolated")) {
+            for (String model : List.of("lagged", "current", "none")) {
+                for (String limit : List.of("0.95", "0.950", ".95", "0.9750", "0.9999")) {
+                    assertThat(differs(RULE, rule, MODEL, model, LIMIT, limit)).as(rule + " " + model + " " + limit).isNull();
+                }
             }
         }
-        assertThatCode(() -> start(RULE, "kth", MODEL, "current", LIMIT, "0.9750")).doesNotThrowAnyException();
-        assertThatThrownBy(() -> start(RULE, "median")).rootCause().hasMessageContaining(RULE).hasMessageContaining("median");
     }
 
-    /** A module runs in a context of its own; the engine host read the file with the server's environment, and that is the one the check reads. */
+    /** A module runs in a context of its own; the engine host reads the file with the server's environment, so a value only the module holds is said. */
     @Test
-    void theCheckReadsWhatTheServerKnows() {
+    void aValueOnlyTheModuleHoldsIsSaid() {
+        var module = over(env, Map.of(RULE, "kth"));
+        assertThat(differs(module, env)).contains(RULE + " is 'kth' in a place the engine ccr cannot read").contains("would compute with 'interpolated'")
+                .contains("Write " + RULE + ": kth in config/engines/exposure.yaml").doesNotContain("ccr.yaml");
         try (var server = new org.springframework.context.support.GenericApplicationContext();
-                var module = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
+                var context = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
             server.refresh();
-            module.setParent(server);
-            module.refresh();
-            module.getEnvironment().getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("the module's own", Map.of(RULE, "interpolated")));
-            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(module.getEnvironment(), module)).isSameAs(server.getEnvironment());
-            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(module.getEnvironment(), module).getProperty(RULE)).isNull();
+            context.setParent(server);
+            context.refresh();
+            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(context.getEnvironment(), context)).isSameAs(server.getEnvironment());
+            assertThat(com.ash.drishtiplatform.banking.EngineSettings.server(server.getEnvironment(), server)).isSameAs(server.getEnvironment());
+        }
+    }
+
+    /** Where they differ the engine route gives the reason and no figure; the server's own route answers as before. */
+    @Test
+    void theEngineRouteGivesTheReasonAndNoFigure() throws Exception {
+        String why = differs(RULE, "Interp");
+        var agrees = new org.springframework.beans.factory.support.StaticListableBeanFactory(Map.of("agrees", new ExposureConfiguration.EngineAgrees(why)));
+        try {
+            enginePath.agrees(agrees.getBeanProvider(ExposureConfiguration.EngineAgrees.class));
+            for (String at : List.of("/scope", "/scope/profile", "/scope/contributions", "/scope/distribution", "/tree")) {
+                var a = mvc.perform(get(EXP + at).param("scope", "CPTY:CP-ALFA").header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300))).andReturn().getResponse();
+                assertThat(a.getStatus()).as(at).isEqualTo(503);
+                assertThat(json.readTree(a.getContentAsString()).get("detail").asText()).as(at).contains(RULE).contains("Write interpolated there");
+            }
+            assertThat(enginePath.running()).as("the pages ask, and show the reason").isTrue();
+            assertThat(ask(get(EXP + "/scope").param("scope", "CPTY:CP-ALFA"), "in-tree").path("path").asText("")).isNotEqualTo("engine");
+        } finally {
+            enginePath.agrees(context.getBeanProvider(ExposureConfiguration.EngineAgrees.class));
+        }
+        assertThat(ask(get(EXP + "/scope").param("scope", "CPTY:CP-ALFA"), null).get("path").asText()).isEqualTo("engine");
+    }
+
+    @Autowired org.springframework.context.ApplicationContext context;
+
+    /** The values Banking holds for an option the file does not name are the engine's own defaults, and a word the engine does not know is none of its words. */
+    @Test
+    void theEnginesOwnDefaultsAreTheOnesTheCheckHolds() throws Exception {
+        Map<String, Object> options = new java.util.HashMap<>();
+        try (var jars = Files.list(RiskEngineJars.folder("ccr"))) {
+            for (Path jar : jars.filter(x -> x.toString().endsWith(".jar")).toList()) {
+                try (var zip = new java.util.zip.ZipFile(jar.toFile())) {
+                    for (var e : java.util.Collections.list(zip.entries())) {
+                        if (e.getName().endsWith("ccr.engine.yaml")) {
+                            String text = new String(zip.getInputStream(e).readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                            String block = text.substring(text.indexOf("\noptions:\n"), text.indexOf("\nparams:\n"));
+                            for (String line : block.lines().filter(l -> l.matches("  (pfe-confidence|rule|model): \\{.*")).toList()) {    // one line an option
+                                options.putAll(new org.yaml.snakeyaml.Yaml().<Map<String, Object>>load(line));
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assertThat(options).as("the engine's declaration in its JAR").hasSize(3);
+        assertThat(((Map<?, ?>) options.get("pfe-confidence")).get("default")).isEqualTo(0.95);
+        assertThat(((Map<?, ?>) options.get("rule")).get("default")).isEqualTo("kth");
+        assertThat(((Map<?, ?>) options.get("model")).get("default")).isEqualTo("lagged");
+        assertThat(((Map<?, ?>) options.get("rule")).get("options")).isEqualTo(List.of("kth", "interpolated"));
+        assertThat(((Map<?, ?>) options.get("model")).get("options")).isEqualTo(List.of("lagged", "current", "none"));
+        for (String o : List.of("rule", "model")) {
+            assertThat(((Map<?, ?>) options.get(o)).get("type")).as("the host refuses a word that is not one of them").isEqualTo("enum");
+        }
+        var shipped = over(env, Map.of(LIMIT, "0.95", RULE, "kth", MODEL, "lagged"));
+        for (String o : List.of("pfe-confidence", "rule", "model")) {
+            assertThat(com.ash.drishtiplatform.banking.EngineSettings.differs(shipped, shipped, "ccr", Map.of(), o.equals("pfe-confidence") ? LIMIT : o.equals("rule") ? RULE : MODEL,
+                    "config/engines/exposure.yaml", ((Map<?, ?>) options.get(o)).get("default"), o, ((Map<?, ?>) options.get(o)).get("default"))).isNull();
         }
     }
 
     /** The environment of another site with this server's settings and a {@code ccr.yaml} of its own. */
     private org.springframework.core.env.Environment siteWith(Path dir, String ccr) throws Exception {
         Files.writeString(dir.resolve("ccr.yaml"), ccr);
-        var other = new org.springframework.core.env.StandardEnvironment();
-        ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources().forEach(other.getPropertySources()::addLast);
-        other.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("site", Map.of("DRISHTI_ENGINES_DIR", dir.toString())));
-        return other;
+        return over(env, Map.of("DRISHTI_ENGINES_DIR", dir.toString()));
     }
 
     private static String old() throws Exception {
@@ -279,18 +336,17 @@ class ExposureEngineSettingsTest {
 
     /** A site's own {@code ccr.yaml} that says another value than the module's setting: the message names the file, the key and the value. */
     @Test
-    void anotherValueInTheSitesEngineFileStopsTheStart() {
-        MockEnvironment env = new MockEnvironment();
-        env.setProperty(ROUTE, "in-tree");
-        ExposureProperties p = new ExposureConfiguration().exposureProperties(env);
-        assertThatCode(() -> ExposureConfiguration.engineAgrees(p, Map.of())).as("the engine's own defaults are the shipped values").doesNotThrowAnyException();
-        assertThatCode(() -> ExposureConfiguration.engineAgrees(p, Map.of("pfe-confidence", "0.950", "rule", "kth", "model", "lagged"))).doesNotThrowAnyException();
-        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("model", "none"))).hasMessageContaining("config/engines/ccr.yaml")
-                .hasMessageContaining("options.model: none").hasMessageContaining(MODEL + " is lagged").hasMessageContaining("config/engines/exposure.yaml");
-        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("pfe-confidence", "0.99"))).hasMessageContaining(LIMIT + " is 0.95");
-        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("rule", "interpolated"))).hasMessageContaining(RULE + " is kth");
-        env.setProperty(LIMIT, "0.975");
-        ExposureProperties other = new ExposureConfiguration().exposureProperties(env);
-        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(other, Map.of())).as("not handed on at all").hasMessageContaining("has no").hasMessageContaining("compute with 0.95");
+    void anotherValueInTheSitesEngineFileIsSaid() throws Exception {
+        Path dir = com.ash.drishtiplatform.framework.server.TestRun.dir("site-engines/exposure-own-options");
+        String head = "drishti:\n  engines:\n    ccr:\n      options:\n        ";
+        for (String[] w : new String[][] {{"model: current", MODEL + " is none"}, {"pfe-confidence: 0.99", LIMIT + " is 0.75"}, {"rule: kth", RULE + " is interpolated"}}) {
+            var site = siteWith(dir, head + w[0] + "\n");
+            assertThat(differs(site, site)).contains("config/engines/ccr.yaml").contains("drishti.engines.ccr.options." + w[0].replace(": ", ": '") + "'").contains(w[1])
+                    .contains("config/engines/exposure.yaml");
+        }
+        var same = siteWith(dir, head + "pfe-confidence: 0.750\n");
+        assertThat(differs(same, same)).isNull();
+        assertThat(com.ash.drishtiplatform.banking.EngineSettings.differs(env, env, "ccr", Map.of(), LIMIT, "config/engines/exposure.yaml", 0.75, "pfe-confidence", 0.95))
+                .as("not named at all").contains("has no").contains("compute with 0.95");
     }
 }

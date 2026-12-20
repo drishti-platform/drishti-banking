@@ -147,6 +147,19 @@ public class ExposureEnginePath {
         return e == null ? null : e.preparing(ENGINE);
     }
 
+    private ObjectProvider<ExposureConfiguration.EngineAgrees> agrees;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void agrees(ObjectProvider<ExposureConfiguration.EngineAgrees> a) {
+        this.agrees = a;
+    }
+
+    /** Why the engine's figures would not be the ones this site's settings name; null when they are. */
+    private String differs() {
+        ExposureConfiguration.EngineAgrees a = agrees == null ? null : agrees.getIfAvailable();
+        return a == null ? null : a.differs();
+    }
+
     /** True when the engine {@code ccr} runs here (its JAR in lib/engines and config/engines/ccr.yaml on). */
     public boolean running() {
         Engines e = engines.get();
@@ -1992,6 +2005,10 @@ public class ExposureEnginePath {
 
     /** The engine {@code ccr}, refused in one sentence when it does not run here. */
     private Engines requireEngine() {
+        String why = differs();
+        if (why != null) {
+            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, why);
+        }
         Engines e = engines.get();
         if (e == null || !e.running(ENGINE)) {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + ENGINE + " is not running here (drishti-risk-ccr in lib/engines and "

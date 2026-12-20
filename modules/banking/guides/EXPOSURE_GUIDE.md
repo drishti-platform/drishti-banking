@@ -837,11 +837,11 @@ allow pruning. The demo lake (`lake build`) writes the same columns with the wri
 | `fiscal-year-end`, `pinned` | none, off | pinned dates, as VaR's (VAR_GUIDE section 26.8) |
 | `memory-budget-gb` | `0` (a quarter of the heap for statistics; matrices are mapped, not on the heap) | |
 
-`limit-confidence`, `rank-rule` and `collateral-model` also go to the ccr engine, so a figure and its label follow one setting. Write them in
-`config/engines/exposure.yaml`, never as `pfe-confidence`, `rule` or `model` in a `config/engines/ccr.yaml` of your own: with `exposure.route: engine`
-Banking does not start when the two files say different values, and the message names the file, the key and the value. Write `rank-rule`
-as `kth` or `interpolated` and `collateral-model` as `lagged`, `current` or `none`, in just these letters: the engine takes the text as it is
-written, and another spelling stops the start with the word to write. The values are read when the server starts.
+The ccr engine's file names `limit-confidence`, `rank-rule` and `collateral-model` too, so a figure and its label follow one setting. Write them in
+`config/engines/exposure.yaml`, never as `pfe-confidence`, `rule` or `model` in a `config/engines/ccr.yaml` of your own, and in just these words:
+`rank-rule` is `kth` or `interpolated`, `collateral-model` is `lagged`, `current` or `none`. They are read when the server starts; in a cluster every
+node has the same ones, as each node answers with its own engine. Where the engine would compute with another value than the labels say, its route answers
+`503 DRS-1022` with the file, the key, the value and the value to write; the server's own route (`exposure.route: in-tree`) and VaR answer as usual.
 
 **Implementation:** besides the above, `enabled`, `tier` (`mapped`: the hot file; `heap`: float64 matrices on the heap), `max-scope-netting-sets` (20,000; more: `503 DRS-5443`), `max-parts` (5,000),
 `histogram-bins` (42), `t0-tolerance` (0.10), `kinds.*`, `access.<role>[<counterparty, group or legal entity>]`, `official.*` and

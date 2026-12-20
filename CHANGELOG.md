@@ -22,14 +22,14 @@
     (`drishti.security.roles.<role>.kinds`) of a role with levels.
 - **A site's own exposure settings reach the ccr engine (fixed).** `drishti.module.banking.exposure.limit-confidence`, `.rank-rule` and `drishti.ccr.exposure.collateral-model` were not
   handed on: with `exposure.route: engine` an answer that named no `q` or `collateral` was computed at 0.95, k-th and lagged under the site's labels, and the use of a credit limit with it.
-  The shipped values and their figures do not change; a site that changed one reads other figures after the upgrade, the ones its labels name. **Before the upgrade, on
-  `exposure.route: engine`**, look at three places; a value that stays wrong stops Banking's start, with a message that names it:
+  The shipped values and their figures do not change; a site that changed one reads other figures after the upgrade, the ones its labels name. Where the engine would still compute
+  with another value than the labels say, exposure on `exposure.route: engine` answers `503 DRS-1022` with the file, the key, the value and the value to write, and the start's log says
+  it too. VaR and the rest of Banking run, and so does `exposure.route: in-tree`, as before. **Before the upgrade, on `exposure.route: engine`**, look at three places:
   - `config/engines/ccr.yaml` of the site, `drishti.engines.ccr.options`: take `pfe-confidence`, `rule` and `model` out, and write the value you mean in `config/engines/exposure.yaml` as
     `drishti.module.banking.exposure.limit-confidence` (shipped `0.95`), `drishti.module.banking.exposure.rank-rule` (`kth`) and `drishti.ccr.exposure.collateral-model` (`lagged`).
-  - `config/engines/exposure.yaml`, `drishti.module.banking.exposure.rank-rule`: write `kth` or `interpolated`, in just these letters: the engine takes
-    the text as it is written. On the engine route another spelling (`Interp`, `kth-worst`) stops the start, and the message says which word to write; a word that is neither stops
-    it on both routes. Write `drishti.ccr.exposure.collateral-model` in small letters too: `lagged`, `current` or `none`.
-  - `config/engines/exposure.yaml`, `drishti.module.banking.exposure.limit-confidence`: above 0.5 and at most 0.9999.
+  - `config/engines/exposure.yaml`, the two words: `rank-rule` is `kth` or `interpolated`, `collateral-model` is `lagged`, `current` or `none`, in just these letters. The engine takes the
+    text as it is written: write `interpolated` for `Interp` or `INTERPOLATED`, and `kth` for `KTH` or `kth-worst`.
+  - `config/engines/exposure.yaml`, `limit-confidence`: above 0.5 and at most 0.9999.
 - **`app.py --offline` builds with a Maven folder that has not seen the SDK yet (fixed).** Maven's `-o` also refused the framework's `sdk/repo`, which is a folder on
   this machine; the tool now tells Maven that such a folder may be read offline. Nothing is fetched from the network.
 - **What is left out of a figure is counted beside it.** With the engines of Drishti Risk (market-risk 0.2.8, ccr 0.3.1) the VaR and exposure answers say how

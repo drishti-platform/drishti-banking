@@ -146,10 +146,7 @@ public record ExposureProperties(Boolean enabled, List<Double> confidence, Doubl
                 : confidence.stream().filter(q -> q != null && q > 0.5 && q < 1).sorted().distinct().toList();
         limitConfidence = limitConfidence == null || limitConfidence <= 0.5 || limitConfidence >= 1 ? 0.95 : limitConfidence;
         rankRule = rankRule == null || rankRule.isBlank() ? "kth" : rankRule.trim().toLowerCase(Locale.ROOT);
-        rankRule = rankRule.startsWith("interp") ? "interpolated" : rankRule.startsWith("kth") || rankRule.startsWith("k-th") ? "kth" : rankRule;
-        if (!rankRule.equals("interpolated") && !rankRule.equals("kth")) {
-            throw new IllegalArgumentException("drishti.module.banking.exposure.rank-rule is kth or interpolated, not '" + rankRule + "'");
-        }
+        rankRule = rankRule.startsWith("interp") ? "interpolated" : "kth";
         collateralModel = collateralModel == null || collateralModel.isBlank() ? "lagged" : collateralModel.trim().toLowerCase(Locale.ROOT);
         ExposureMath.Model.of(collateralModel);
         imModel = imModel == null || imModel.isBlank() ? "current" : imModel.trim().toLowerCase(Locale.ROOT);

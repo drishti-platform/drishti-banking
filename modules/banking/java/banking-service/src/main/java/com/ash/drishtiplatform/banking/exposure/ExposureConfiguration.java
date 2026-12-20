@@ -39,7 +39,6 @@ public class ExposureConfiguration {
     @Bean
     public ExposureProperties exposureProperties(org.springframework.core.env.Environment env) {
         ExposureProperties p = com.ash.drishtiplatform.banking.ModuleBound.bind(env, "drishti.ccr.exposure", ExposureProperties.class, java.util.Map.ofEntries(java.util.Map.entry("limit-confidence", "exposure.limit-confidence"), java.util.Map.entry("rank-rule", "exposure.rank-rule")));
-        toTheEngine(env, p);
         return p;
     }
 
@@ -47,42 +46,47 @@ public class ExposureConfiguration {
     @org.springframework.beans.factory.annotation.Autowired(required = false)
     private org.springframework.context.ApplicationContext context;
 
+    /** What the ccr engine computes with against what the exposure settings say: {@code differs} in words, null when they are the same. */
+    record EngineAgrees(String differs) {}
+
     /**
-     * The settings that change a figure are named by the ccr engine's file too ({@code engines/ccr.yaml}), so both routes compute the same. A value the
-     * engine would not compute with stops the start while its route is in use.
+     * The settings that change a figure are named by the ccr engine's file too ({@code engines/ccr.yaml}), so both routes compute the same. Where the engine
+     * would compute with another value, its route answers nothing but the reason ({@link ExposureEnginePath}); the server's own route and the rest of
+     * Banking are as they were.
      */
-    private void toTheEngine(org.springframework.core.env.Environment env, ExposureProperties p) {
-        if (!"engine".equalsIgnoreCase(env.getProperty(ExposureEnginePath.SETTING, "in-tree").trim())) {
-            return;
+    @Bean
+    EngineAgrees exposureEngineAgrees(org.springframework.core.env.Environment env, ExposureProperties props) {
+        String why = differs(env, com.ash.drishtiplatform.banking.EngineSettings.server(env, context), props);
+        if (why != null) {
+            org.slf4j.LoggerFactory.getLogger(ExposureConfiguration.class).atLevel("engine".equalsIgnoreCase(env.getProperty(ExposureEnginePath.SETTING, "in-tree").trim())
+                    ? org.slf4j.event.Level.ERROR : org.slf4j.event.Level.WARN).log("exposure: the engine route answers nothing: {}", why);
         }
-        org.springframework.core.env.Environment server = com.ash.drishtiplatform.banking.EngineSettings.server(env, context);
-        java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(server, ExposureEnginePath.ENGINE);
-        if (options == null) {
-            return;
-        }
-        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, LIMIT, SITE_FILE, p.limitConfidence());
-        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, RULE, SITE_FILE, p.rankRule());
-        com.ash.drishtiplatform.banking.EngineSettings.inTheEnginesWords(server, ExposureEnginePath.ENGINE, MODEL, SITE_FILE, p.model().text());
-        engineAgrees(p, options);
+        return new EngineAgrees(why);
     }
 
     private static final String LIMIT = "drishti.module.banking.exposure.limit-confidence";
-    private static final String RULE = "drishti.module.banking.exposure.rank-rule";
-    private static final String MODEL = "drishti.ccr.exposure.collateral-model";
     private static final String SITE_FILE = "config/engines/exposure.yaml";
 
-    static void engineAgrees(ExposureProperties p, java.util.Map<String, String> options) {
-        if (p.limitConfidence() > 0.9999) {
-            throw new IllegalStateException(LIMIT + " is " + p.limitConfidence() + " in " + SITE_FILE + ": the engine " + ExposureEnginePath.ENGINE
-                    + " takes at most 0.9999. Set it to 0.9999 or less, or answer exposure by the server's own route (" + ExposureEnginePath.SETTING + ": in-tree).");
+    /** The first of the three settings the engine would not compute with, in words; null when there is none or no such engine file. */
+    static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, ExposureProperties p) {
+        java.util.Map<String, String> options = com.ash.drishtiplatform.banking.EngineSettings.options(server, ExposureEnginePath.ENGINE);
+        if (options == null) {
+            return null;
         }
-        agrees(options, LIMIT, p.limitConfidence(), "pfe-confidence", 0.95);
-        agrees(options, RULE, p.rankRule(), "rule", "kth");
-        agrees(options, MODEL, p.model().text(), "model", "lagged");
+        if (p.limitConfidence() > 0.9999) {
+            return LIMIT + " is " + p.limitConfidence() + " in " + SITE_FILE + ": the engine " + ExposureEnginePath.ENGINE
+                    + " takes at most 0.9999. Write 0.9999 or less there.";
+        }
+        return java.util.stream.Stream.<java.util.function.Supplier<String>>of(
+                () -> differs(env, server, options, LIMIT, p.limitConfidence(), "pfe-confidence", 0.95),
+                () -> differs(env, server, options, "drishti.module.banking.exposure.rank-rule", p.rankRule(), "rule", "kth"),
+                () -> differs(env, server, options, "drishti.ccr.exposure.collateral-model", p.model().text(), "model", "lagged"))
+                .map(java.util.function.Supplier::get).filter(java.util.Objects::nonNull).findFirst().orElse(null);
     }
 
-    private static void agrees(java.util.Map<String, String> options, String setting, Object value, String option, Object unset) {
-        com.ash.drishtiplatform.banking.EngineSettings.same(ExposureEnginePath.ENGINE, options, setting, SITE_FILE, value, option, unset);
+    private static String differs(org.springframework.core.env.Environment env, org.springframework.core.env.Environment server, java.util.Map<String, String> options,
+            String setting, Object value, String option, Object unset) {
+        return com.ash.drishtiplatform.banking.EngineSettings.differs(env, server, ExposureEnginePath.ENGINE, options, setting, SITE_FILE, value, option, unset);
     }
 
     @Bean(destroyMethod = "close")

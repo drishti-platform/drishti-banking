@@ -26,7 +26,7 @@ import org.springframework.core.env.Environment;
 
 /**
  * The module's settings that an engine computes with too. The engine's file ({@code config/engines/<engine>.yaml}, {@code options:}) names
- * the same settings; when the engine would compute with another value than the module's labels say, Banking does not start ({@link #same}).
+ * the same settings; {@link #differs} says when the engine would compute with another value than the module's labels say.
  */
 public final class EngineSettings {
 
@@ -47,21 +47,6 @@ public final class EngineSettings {
             c = c.getParent();
         }
         return c.getEnvironment();
-    }
-
-    /**
-     * Refuses the start when a setting is written in another way than the engine takes it: the engine's file hands on the text the site wrote, and the
-     * module reads more spellings than the engine does.
-     *
-     * @param server the server's environment ({@link #server})
-     * @param value what the module made of the setting, in the engine's words
-     */
-    public static void inTheEnginesWords(Environment server, String engine, String setting, String file, Object value) {
-        String written = server.getProperty(setting);
-        if (written != null && !equal(written, value)) {
-            throw new IllegalStateException(setting + " is " + (written.isBlank() ? "(empty)" : "'" + written + "'") + " in " + file + ": Banking reads it as " + value
-                    + " and the engine " + engine + " takes the text as it is written, so Banking does not start. Write " + value + " there, or the value you mean.");
-        }
     }
 
     /**
@@ -118,8 +103,11 @@ public final class EngineSettings {
     }
 
     /**
-     * Refuses the start when the engine's file says another value than the module reads: an option the site wrote in its own file.
+     * What is wrong when an engine would compute with another value than the module's labels say, with the file, the key, its value and the value to write;
+     * null when both are the same. The engine's file hands on the text a site wrote, and the module reads more spellings than the engine.
      *
+     * @param env the environment the module reads its settings with
+     * @param server the server's environment, the engine host's ({@link #server})
      * @param options the engine's options ({@link #options})
      * @param setting the module's setting, as the site writes it
      * @param file the file the module's setting is in, for the message
@@ -127,19 +115,32 @@ public final class EngineSettings {
      * @param option the engine's option
      * @param unset what the engine takes without the option
      */
-    public static void same(String engine, Map<String, String> options, String setting, String file, Object value, String option, Object unset) {
+    public static String differs(Environment env, Environment server, String engine, Map<String, String> options, String setting, String file, Object value,
+            String option, Object unset) {
+        String read = env.getProperty(setting);
+        String written = server.getProperty(setting);
         String told = options.get(option);
-        if (told == null && !equal(String.valueOf(unset), value)) {
-            throw new IllegalStateException("config/engines/" + engine + ".yaml has no drishti.engines." + engine + ".options." + option + " and " + setting + " is " + value
-                    + ": the engine would compute with " + unset + ", so Banking does not start. Its shipped file hands the value on: install the module's "
-                    + engine + ".yaml again.");
+        String own = "config/engines/" + engine + ".yaml";
+        String key = "drishti.engines." + engine + ".options." + option;
+        if (read != null && !read.equals(written)) {
+            return setting + " is " + shown(read) + " in a place the engine " + engine + " cannot read: it would compute with " + shown(told == null ? String.valueOf(unset) : told)
+                    + ". Write " + setting + ": " + value + " in " + file + ".";
         }
-        if (told != null && !equal(told, value)) {
-            throw new IllegalStateException("config/engines/" + engine + ".yaml sets drishti.engines." + engine + ".options." + option + ": "
-                    + (told.isBlank() ? "(empty)" : told) + " and " + setting + " is " + value + ": the engine would compute with the one and the labels say the other, "
-                    + "so Banking does not start. Take options." + option + " out of the site's config/engines/" + engine + ".yaml and write the value you mean as "
-                    + setting + " in " + file + ".");
+        if (written != null && !equal(written, value)) {
+            return setting + " is " + shown(written) + " in " + file + ": Banking reads it as " + value + " and the engine " + engine
+                    + " takes the text as it is written. Write " + value + " there, or the value you mean.";
         }
+        if (told == null) {
+            return equal(String.valueOf(unset), value) ? null : own + " has no " + key + " and " + setting + " is " + value + ": the engine would compute with " + unset
+                    + ". Its shipped file names the setting: install the module's " + engine + ".yaml again.";
+        }
+        return equal(told, value) ? null : own + " sets " + key + ": " + shown(told) + " and " + setting + " is " + value
+                + ": the engine would compute with the one and the labels say the other. Take options." + option + " out of the site's " + own
+                + " and write the value you mean as " + setting + " in " + file + ".";
+    }
+
+    private static String shown(String text) {
+        return text.isBlank() ? "(empty)" : "'" + text + "'";
     }
 
     private static boolean equal(String told, Object value) {

@@ -33,7 +33,7 @@ drishti:
       options:
         # the netting-set matrices as the exposure tier keeps them (drishti.ccr.exposure.tier): mapped = float32 rows as the hot file, so the two paths agree to the bit
         vector-tier: ${drishti.ccr.exposure.tier:${DRISHTI_EXPOSURE_TIER:mapped}}
-        # the next three are the site's own settings (engines/exposure.yaml), read when the server starts; Banking does not start when the engine would compute with another value than its labels say
+        # the next three are the site's own settings (engines/exposure.yaml), read when the server starts; the exposure routes do not use the engine when it would compute with another value than their labels say
         pfe-confidence: ${drishti.module.banking.exposure.limit-confidence:0.95}   # the PFE an answer that names no q is at
         rule: ${drishti.module.banking.exposure.rank-rule:kth}   # kth or interpolated
         model: ${drishti.ccr.exposure.collateral-model:lagged}   # lagged, current or none
