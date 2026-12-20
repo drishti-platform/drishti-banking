@@ -101,7 +101,7 @@ how to check it, is the VaR guide's [section 27b](modules/banking/guides/VAR_GUI
 
 | Setting | Shipped | Sets |
 |---|---|---|
-| `DRISHTI_MARKET_RISK_REQUEST_SECONDS` | 300 | the longest one request may take, the first build of a date included |
+| `DRISHTI_MARKET_RISK_REQUEST_SECONDS` | 600 | the longest one request may take, the first build of a date included |
 | `DRISHTI_MARKET_RISK_PREWARM_DATES` | 5 | how many of the newest dates are prepared every night (`..._PREWARM_CRON`, `..._PREWARM_ZONE`: when) |
 | `DRISHTI_MARKET_RISK_HOT_DATES` | 10 | how many dates are held open at once |
 | `disk-dates`, `DRISHTI_MARKET_RISK_KEPT_GB` | 60, 0 | how many dates of kept files stay on disk, and the most disk they may take |
