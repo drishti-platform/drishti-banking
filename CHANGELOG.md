@@ -7,6 +7,9 @@
 
 ## 1.5.0 (2026-12-22; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
+- **The first VaR of a large date is no longer ended after 30 seconds.** The market-risk engine's `limits.request-seconds` is 300 (it was 30) and covers the build of a date's book. A build that took longer was
+  ended and nothing was kept, so the date never opened. `DRISHTI_MARKET_RISK_REQUEST_SECONDS` still sets another value. **What a site checks:** a site's own copy of `config/engines/market-risk.yaml`
+  keeps its 30: write `300` there, or set the variable.
 - **Exposure: access levels and row rules hold on every way out.** A site that uses `drishti.ccr.exposure.access.<role>` or row rules (`drishti.security.roles.<role>.rows`) should take this
   release (EXPOSURE_GUIDE.md, section 9). The figures of a person without levels and without row rules do not change.
   - Names, limits, group members, notes, the lines of the load's intake, captures and refusals are those the viewer may see; the counts stay (`hiddenSets`, `hiddenTrades`,
