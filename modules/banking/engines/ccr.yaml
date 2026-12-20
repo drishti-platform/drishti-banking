@@ -65,3 +65,4 @@ drishti:
         disk-dates: 60   # the most business dates of paths kept on disk; the least recently used beyond are deleted, never one in use
       access:
         visibility: row-rules   # who sees which rows: row-rules (the row rules of the person)
+        direct: admin   # the host's own engine routes (/api/v1/engines/ccr/...): administrators only, the module's routes apply its limits
