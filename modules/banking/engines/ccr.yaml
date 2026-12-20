@@ -33,10 +33,10 @@ drishti:
       options:
         # the netting-set matrices as the exposure tier keeps them (drishti.ccr.exposure.tier): mapped = float32 rows as the hot file, so the two paths agree to the bit
         vector-tier: ${drishti.ccr.exposure.tier:${DRISHTI_EXPOSURE_TIER:mapped}}
-        # the host's own settings (engines/exposure.yaml): the figure and its label are one setting; the server does not start when the two differ
-        pfe-confidence: ${drishti.module.banking.exposure.limit-confidence:0.95}   # the PFE an answer that names no q is at
-        rule: ${drishti.module.banking.exposure.rank-rule:kth}   # kth or interpolated
-        model: ${drishti.ccr.exposure.collateral-model:lagged}   # lagged, current or none
+        # the next three: the site's settings (engines/exposure.yaml) in the engine's words. Banking makes drishti.banking.ccr.* at its start; they are not for a site to set. Without them the engine refuses to start
+        pfe-confidence: ${drishti.banking.ccr.pfe-confidence:not-handed-over}   # the PFE an answer that names no q is at: exposure.limit-confidence, made at start, not for a site to set
+        rule: ${drishti.banking.ccr.rule:not-handed-over}   # kth or interpolated: exposure.rank-rule, made at start, not for a site to set
+        model: ${drishti.banking.ccr.model:not-handed-over}   # lagged, current or none: exposure.collateral-model, made at start, not for a site to set
       # prepared dates (ENGINE_SPEC 9.3 rules 4 and 5, as market-risk.yaml): the newest date opened and its headline answers cached at start and
       # whenever a load commits a new date or a new version of one, so the first exposure ask is not the one that reads the paths. Each prepare ask is a
       # request the exposure routes make (modules/banking ExposureEnginePath): the tree and the counterparty summary at the limit confidence and
@@ -50,12 +50,12 @@ drishti:
       asks:
         # prepare-tree: the exposure tree and every counterparty of the latest date (the explorer's left column, the Exposure Home)
         prepare-tree: { prepare: true, as: system, snapshot: { date: latest }, outputs: [ exposure-tree, exposure-tree-ee, exposure-run, counterparty-summary ],
-                        params: { confidence: "${drishti.module.banking.exposure.limit-confidence:0.95}", collateral: "${drishti.ccr.exposure.collateral-model:lagged}" } }
+                        params: { confidence: "${drishti.banking.ccr.pfe-confidence:not-handed-over}", collateral: "${drishti.banking.ccr.model:not-handed-over}" } }
         # prepare-bank: the bank scope's figures, profile, flags and netting sets (the explorer's first answer)
         prepare-bank: { prepare: true, as: system, snapshot: { date: latest },
                         outputs: [ scope-resolution, exposure-summary, exposure-profile, exposure-flags, exposure-by-netting-set ],
-                        params: { scope: BANK, standalone: false, confidence: "${drishti.module.banking.exposure.limit-confidence:0.95}",
-                                  collateral: "${drishti.ccr.exposure.collateral-model:lagged}" } }
+                        params: { scope: BANK, standalone: false, confidence: "${drishti.banking.ccr.pfe-confidence:not-handed-over}",
+                                  collateral: "${drishti.banking.ccr.model:not-handed-over}" } }
       # the newest date pinned (its shared session yields last); at most 10 dates and 2 viewers a date open (each viewer's session holds its own
       # copy of the date's paths on the heap until ZC maps them once), the bytes deciding below those bounds
       snapshot: { hot: 10, viewers: 2, pinned: { date: [ latest ] } }

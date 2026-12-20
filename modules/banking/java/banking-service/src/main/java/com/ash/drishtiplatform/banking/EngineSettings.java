@@ -18,24 +18,62 @@ package com.ash.drishtiplatform.banking;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Path;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.springframework.context.ApplicationContext;
+import org.springframework.core.env.ConfigurableEnvironment;
 import org.springframework.core.env.Environment;
+import org.springframework.core.env.MapPropertySource;
 
 /**
- * A setting of the module that an engine computes with too: the engine's file ({@code config/engines/<engine>.yaml}, {@code options:}) hands it on.
- * When the engine would compute with another value than the module's words and labels say, the server does not start.
+ * The module's settings that an engine computes with too. The engine's file ({@code config/engines/<engine>.yaml}, {@code options:}) takes them in the
+ * engine's words ({@link #handOver}); when the site's own file says another value than the module's labels, Banking does not start ({@link #same}).
  */
 public final class EngineSettings {
 
     private EngineSettings() {}
 
     /**
+     * Puts settings as an engine takes them (its words, the module's defaults applied) where the engine's file reads them
+     * ({@code ${drishti.banking.<engine>.<option>:...}}): in this environment and, when the module runs in a context of its own, in the server's, which
+     * the engine host reads. Done before the engines start. Returns what takes them out again.
+     *
+     * @param context the context the module runs in; null for this environment alone
+     */
+    public static Runnable handOver(Environment env, ApplicationContext context, String engine, Map<String, ?> options) {
+        Map<String, Object> keys = new LinkedHashMap<>();
+        options.forEach((k, v) -> keys.put("drishti.banking." + engine + "." + k, String.valueOf(v)));   // text only: nothing of the module's loader is kept
+        String name = "the banking module's settings for the engine " + engine;
+        Set<ConfigurableEnvironment> all = Collections.newSetFromMap(new IdentityHashMap<>());
+        if (env instanceof ConfigurableEnvironment e) {
+            all.add(e);
+        }
+        for (ApplicationContext c = context; c != null; c = c.getParent()) {
+            if (c.getEnvironment() instanceof ConfigurableEnvironment e) {
+                all.add(e);
+            }
+        }
+        all.forEach(e -> {
+            e.getPropertySources().remove(name);
+            e.getPropertySources().addFirst(new MapPropertySource(name, keys));
+        });
+        return () -> all.forEach(e -> e.getPropertySources().remove(name));
+    }
+
+    /**
      * The options of an engine's file as the host gives them to the engine: the module's default with the site's file over it, key over key, each
      * placeholder read from this environment. Null when there is no such file: the engine does not run then.
      */
     public static Map<String, String> options(Environment env, String engine) {
+        return block(env, engine, "options");
+    }
+
+    /** A block ({@code options}, {@code access}) of an engine's file as the host reads it; null when there is no such file. */
+    private static Map<String, String> block(Environment env, String engine, String name) {
         List<Path> layers = com.ash.drishtiplatform.framework.packs.PackPaths.scan(env, "engines").stream()
                 .filter(l -> l.name().equals(engine + ".yaml")).map(l -> l.path()).toList();
         if (layers.isEmpty()) {
@@ -47,7 +85,7 @@ public final class EngineSettings {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        for (String k : List.of("drishti", "engines", engine, "options")) {
+        for (String k : List.of("drishti", "engines", engine, name)) {
             at = at instanceof Map<?, ?> m ? m.get(k) : null;
         }
         Map<String, String> out = new LinkedHashMap<>();
@@ -58,22 +96,49 @@ public final class EngineSettings {
     }
 
     /**
-     * Refuses the start unless the engine's option says what the module reads.
+     * Refuses the start when people are limited to a part of the figures and the engine's own routes ({@code /api/v1/engines/<engine>/...}), which do not
+     * know those limits, are open to others than administrators: {@code access.direct} in the engine's file is not {@code admin}. No file, no check.
+     *
+     * @param limited whether any role is limited
+     * @param levelsSetting the setting that limits them, for the message
+     * @param routeSetting the setting of the module's route to the engine, for the way out in the message
+     */
+    public static void directAdminOnly(Environment env, String engine, boolean limited, String levelsSetting, String routeSetting) {
+        Map<String, String> access = limited ? block(env, engine, "access") : null;
+        if (access == null) {
+            return;
+        }
+        String direct = access.getOrDefault("direct", "").trim();
+        if (!direct.equals("admin")) {
+            throw new IllegalStateException("config/engines/" + engine + ".yaml has drishti.engines." + engine + ".access.direct: " + (direct.isEmpty() ? "(empty)" : direct)
+                    + " and " + levelsSetting + " limits what a role sees: the engine's own routes do not know these limits and would show the whole bank, so Banking "
+                    + "does not start. Take access.direct out of the site's config/engines/" + engine + ".yaml, or write direct: admin there; or set " + routeSetting
+                    + ": in-tree and drishti.engines." + engine + ".enabled: false.");
+        }
+    }
+
+    /**
+     * Refuses the start when the engine's file says another value than the module reads: an option the site wrote in its own file.
      *
      * @param options the engine's options ({@link #options})
      * @param setting the module's setting, as the site writes it
-     * @param value what the module made of it
+     * @param file the file the module's setting is in, for the message
+     * @param value what the module made of it, in the engine's words
      * @param option the engine's option
      * @param unset what the engine takes without the option
-     * @param route the setting that names the route, for the way out in the message
      */
-    public static void same(Environment env, String engine, Map<String, String> options, String setting, Object value, String option, Object unset, String route) {
-        String told = options.getOrDefault(option, String.valueOf(unset));
-        if (!equal(told, value)) {
-            throw new IllegalStateException(setting + " is " + env.getProperty(setting, "not set") + ", read as " + value + ", and the engine " + engine
-                    + " would compute with " + (told.isBlank() ? "an empty value" : told) + " (options." + option + " in config/engines/" + engine
-                    + ".yaml). The figures would not be what their label says, so the server does not start: write a value both take, take options." + option
-                    + " out of the site's file, or set " + route + ": in-tree.");
+    public static void same(String engine, Map<String, String> options, String setting, String file, Object value, String option, Object unset) {
+        String told = options.get(option);
+        if (told == null && !equal(String.valueOf(unset), value)) {
+            throw new IllegalStateException("config/engines/" + engine + ".yaml has no drishti.engines." + engine + ".options." + option + " and " + setting + " is " + value
+                    + ": the engine would compute with " + unset + ", so Banking does not start. Its shipped file hands the value on: install the module's "
+                    + engine + ".yaml again.");
+        }
+        if (told != null && !equal(told, value)) {
+            throw new IllegalStateException("config/engines/" + engine + ".yaml sets drishti.engines." + engine + ".options." + option + ": "
+                    + (told.isBlank() ? "(empty)" : told) + " and " + setting + " is " + value + ": the engine would compute with the one and the labels say the other, "
+                    + "so Banking does not start. Take options." + option + " out of the site's config/engines/" + engine + ".yaml and write the value you mean as "
+                    + setting + " in " + file + ".");
         }
     }
 

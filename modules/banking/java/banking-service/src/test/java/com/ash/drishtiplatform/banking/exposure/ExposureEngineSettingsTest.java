@@ -59,7 +59,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.sources.routes.credit-limit=ccr-lake", "drishti.sources.routes.exposure-result=exposure-engine",
         "drishti.ccr.exposure.official.on-start=false", "drishti.ccr.exposure.close-grace-seconds=0", "drishti.var.official.on-start=false",
         "drishti.module.banking.exposure.route=engine", "drishti.engine-lib.poll-seconds=1",
-        "drishti.module.banking.exposure.limit-confidence=0.75", "drishti.module.banking.exposure.rank-rule=interpolated", "drishti.ccr.exposure.collateral-model=none",
+        "drishti.module.banking.exposure.limit-confidence=0.75", "drishti.module.banking.exposure.rank-rule=Interp", "drishti.ccr.exposure.collateral-model=none",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
@@ -174,38 +174,119 @@ class ExposureEngineSettingsTest {
             sources.addFirst(new org.springframework.core.env.MapPropertySource("bad", Map.of("drishti.module.banking.exposure.limit-confidence", "0.99995", ROUTE, route)));
             try {
                 if (route.equals("engine")) {
-                    assertThatThrownBy(() -> new ExposureConfiguration().exposureProperties(env)).hasMessageContaining("at most 0.9999");
+                    assertThatThrownBy(() -> new ExposureConfiguration().exposureProperties(env)).hasMessageContaining(LIMIT).hasMessageContaining("at most 0.9999");
                 } else {
                     assertThatCode(() -> new ExposureConfiguration().exposureProperties(env)).doesNotThrowAnyException();
                 }
             } finally {
                 sources.remove("bad");
+                new ExposureConfiguration().exposureProperties(env);     // this server's own values again
             }
         }
     }
 
-    private static void start(Map<String, String> site, Map<String, String> engine) {
+    private static final String ROUTE = "drishti.module.banking.exposure.route";
+    private static final String LIMIT = "drishti.module.banking.exposure.limit-confidence";
+    private static final String RULE = "drishti.module.banking.exposure.rank-rule";
+    private static final String MODEL = "drishti.ccr.exposure.collateral-model";
+
+    private static MockEnvironment site(String... settings) {
         MockEnvironment env = new MockEnvironment();
-        env.setProperty(ROUTE, "in-tree");                               // the check alone below: the engine's options are given
-        site.forEach(env::setProperty);
-        ExposureConfiguration.engineAgrees(env, new ExposureConfiguration().exposureProperties(env), engine);
+        env.setProperty(ROUTE, "in-tree");
+        for (int i = 0; i < settings.length; i += 2) {
+            env.setProperty(settings[i], settings[i + 1]);
+        }
+        new ExposureConfiguration().exposureProperties(env);
+        return env;
     }
 
-    private static final String ROUTE = "drishti.module.banking.exposure.route";
-
     @Test
-    void aValueTheEngineWouldNotComputeWithStopsTheStart() {
-        String limit = "drishti.module.banking.exposure.limit-confidence";
-        String rule = "drishti.module.banking.exposure.rank-rule";
-        String model = "drishti.ccr.exposure.collateral-model";
-        assertThatCode(() -> start(Map.of(), Map.of())).as("the engine's own defaults are the shipped values").doesNotThrowAnyException();
-        assertThatCode(() -> start(Map.of(limit, "0.975", rule, "interpolated", model, "none"), Map.of("pfe-confidence", "0.975", "rule", "interpolated", "model", "none")))
-                .doesNotThrowAnyException();
-        assertThatThrownBy(() -> start(Map.of(limit, "0.975"), Map.of())).hasMessageContaining(limit + " is 0.975").hasMessageContaining("compute with 0.95");
-        assertThatThrownBy(() -> start(Map.of(limit, "1.2"), Map.of("pfe-confidence", "1.2"))).as("read as 0.95").hasMessageContaining("read as 0.95");
-        assertThatThrownBy(() -> start(Map.of(limit, "0.99995"), Map.of("pfe-confidence", "0.99995"))).as("more than the engine takes").hasMessageContaining("at most 0.9999");
-        assertThatThrownBy(() -> start(Map.of(rule, "Interp"), Map.of("rule", "Interp"))).hasMessageContaining(rule).hasMessageContaining("read as interpolated");
-        assertThatThrownBy(() -> start(Map.of(rule, "median"), Map.of("rule", "median"))).hasMessageContaining("read as kth");
-        assertThatThrownBy(() -> start(Map.of(model, "current"), Map.of())).hasMessageContaining(model).hasMessageContaining("compute with lagged");
+    void theEngineGetsTheSitesSettingsInItsOwnWords() {
+        for (String[] w : new String[][] {{"kth", "kth"}, {"KTH", "kth"}, {"kth-worst", "kth"}, {"K-th", "kth"}, {"Interp", "interpolated"},
+                {"INTERPOLATED", "interpolated"}, {"interpolation", "interpolated"}, {"", "kth"}}) {
+            assertThat(site(RULE, w[0]).getProperty("drishti.banking.ccr.rule")).as(w[0]).isEqualTo(w[1]);
+        }
+        assertThat(site(MODEL, " None ").getProperty("drishti.banking.ccr.model")).isEqualTo("none");
+        assertThat(site(LIMIT, "0.975").getProperty("drishti.banking.ccr.pfe-confidence")).isEqualTo("0.975");
+        assertThat(site(LIMIT, "1.2").getProperty("drishti.banking.ccr.pfe-confidence")).as("read as the default, as its label says").isEqualTo("0.95");
+        assertThat(site().getProperty("drishti.banking.ccr.rule")).isEqualTo("kth");
+        assertThatThrownBy(() -> site(RULE, "median")).rootCause().hasMessageContaining(RULE).hasMessageContaining("median");
+    }
+
+    /** A module runs in a context of its own with an environment of its own; the engine host reads the server's. */
+    @Test
+    void theServersEnvironmentGetsThemToo() {
+        try (var server = new org.springframework.context.support.GenericApplicationContext();
+                var module = new org.springframework.context.annotation.AnnotationConfigApplicationContext()) {
+            server.refresh();
+            module.setParent(server);
+            module.refresh();
+            Runnable takeBack = com.ash.drishtiplatform.banking.EngineSettings.handOver(module.getEnvironment(), module, "ccr", Map.of("rule", "interpolated"));
+            assertThat(module.getEnvironment().getProperty("drishti.banking.ccr.rule")).isEqualTo("interpolated");
+            assertThat(server.getEnvironment().getProperty("drishti.banking.ccr.rule")).isEqualTo("interpolated");
+            takeBack.run();
+            assertThat(server.getEnvironment().getProperty("drishti.banking.ccr.rule")).isNull();
+        }
+    }
+
+    /** The environment of another site with this server's settings and a {@code ccr.yaml} of its own. */
+    private org.springframework.core.env.Environment siteWith(Path dir, String ccr) throws Exception {
+        Files.writeString(dir.resolve("ccr.yaml"), ccr);
+        var other = new org.springframework.core.env.StandardEnvironment();
+        ((org.springframework.core.env.ConfigurableEnvironment) env).getPropertySources().forEach(other.getPropertySources()::addLast);
+        other.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("site", Map.of("DRISHTI_ENGINES_DIR", dir.toString())));
+        return other;
+    }
+
+    private static String old() throws Exception {
+        try (var in = ExposureEngineSettingsTest.class.getResourceAsStream("/site-engines/ccr-1.4.0.yaml")) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
+    }
+
+    /** An upgraded site keeps its copy of the {@code ccr.yaml} of Banking 1.4.0, which names none of the three options: the shipped lines under it hand them on. */
+    @Test
+    void anOlderEngineFileOfTheSiteLeavesThemHandedOn() throws Exception {
+        Path dir = com.ash.drishtiplatform.framework.server.TestRun.dir("site-engines/exposure-upgraded");
+        var other = siteWith(dir, old());
+        assertThat(com.ash.drishtiplatform.framework.packs.PackPaths.scan(other, "engines").stream().filter(l -> l.name().equals("ccr.yaml")).map(l -> l.path().toString()))
+                .as("the module's file, then the site's").hasSize(2).last().asString().contains("exposure-upgraded");
+        assertThat(com.ash.drishtiplatform.banking.EngineSettings.options(other, "ccr")).containsEntry("pfe-confidence", "0.75").containsEntry("rule", "interpolated")
+                .containsEntry("model", "none");
+    }
+
+    /** Limits of the module beside open engine routes do not start. */
+    @Test
+    void limitsNeedTheEnginesOwnRoutesClosed() throws Exception {
+        String levels = "drishti.ccr.exposure.access";
+        String access = "        visibility: row-rules";
+        assertThat(old()).contains(access);
+        Path dir = com.ash.drishtiplatform.framework.server.TestRun.dir("site-engines/exposure-direct");
+        for (String open : List.of("all", "\"\"", "Admin")) {
+            var other = siteWith(dir, old().replace(access, "        direct: " + open + "\n" + access));
+            assertThatThrownBy(() -> com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(other, "ccr", true, levels, ROUTE)).as(open)
+                    .hasMessageContaining("config/engines/ccr.yaml").hasMessageContaining("access.direct").hasMessageContaining("direct: admin").hasMessageContaining(levels);
+            assertThatCode(() -> com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(other, "ccr", false, levels, ROUTE)).as("nobody is limited").doesNotThrowAnyException();
+        }
+        var closed = siteWith(dir, old().replace(access, "        direct: admin\n" + access));
+        assertThatCode(() -> com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(closed, "ccr", true, levels, ROUTE)).doesNotThrowAnyException();
+        assertThatCode(() -> com.ash.drishtiplatform.banking.EngineSettings.directAdminOnly(env, "no-such-engine", true, levels, ROUTE)).doesNotThrowAnyException();
+    }
+
+    /** A site's own {@code ccr.yaml} that says another value than the module's setting: the message names the file, the key and the value. */
+    @Test
+    void anotherValueInTheSitesEngineFileStopsTheStart() {
+        MockEnvironment env = new MockEnvironment();
+        env.setProperty(ROUTE, "in-tree");
+        ExposureProperties p = new ExposureConfiguration().exposureProperties(env);
+        assertThatCode(() -> ExposureConfiguration.engineAgrees(p, Map.of())).as("the engine's own defaults are the shipped values").doesNotThrowAnyException();
+        assertThatCode(() -> ExposureConfiguration.engineAgrees(p, Map.of("pfe-confidence", "0.950", "rule", "kth", "model", "lagged"))).doesNotThrowAnyException();
+        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("model", "none"))).hasMessageContaining("config/engines/ccr.yaml")
+                .hasMessageContaining("options.model: none").hasMessageContaining(MODEL + " is lagged").hasMessageContaining("config/engines/exposure.yaml");
+        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("pfe-confidence", "0.99"))).hasMessageContaining(LIMIT + " is 0.95");
+        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(p, Map.of("rule", "interpolated"))).hasMessageContaining(RULE + " is kth");
+        env.setProperty(LIMIT, "0.975");
+        ExposureProperties other = new ExposureConfiguration().exposureProperties(env);
+        assertThatThrownBy(() -> ExposureConfiguration.engineAgrees(other, Map.of())).as("not handed on at all").hasMessageContaining("has no").hasMessageContaining("compute with 0.95");
     }
 }
