@@ -32,21 +32,30 @@
   VaR and ES, though not in its members. Only dates with `INTRADAY` rows are concerned. The upgrade changes no stored record.
 - **No figure over fewer trades than were sent (route `engine`).** A date the server answers itself is refused, on screen and for the official record (`DRS-5203`), when a row of its
   morning run cannot be used, as the engine refuses it. The route `in-tree` is as before.
-- **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
+- **A viewer with a row rule gets no VaR of a date the server answers itself (route `engine`).** A row rule on any kind the engine reads counts. `403` with the cause: the in-tree figures follow `drishti.var.access`, not the row rules of
   `drishti.security.roles.<role>.rows`. VAR_GUIDE section 9 says which rules hold on which route.
 - **Fixed: node rules (`drishti.var.access`) hold with the route `engine`.** The engine does not know them, so a viewer limited to some nodes was answered over the whole bank. Such
   a viewer is now answered by the server's own route on every date and every way out, whatever `path` the request names, and refused when the rules cannot be read. With
   node rules and a row rule: `403`. Viewers without rules are answered as before. The regulatory reports, approvals and official records are refused to a viewer with a row rule too.
+- **Breaking: the engines' own routes answer administrators only.** `POST /api/v1/engines/market-risk/output`, `GET …/outputs/{output}` and `…/live`, and the same of `ccr`, know
+  no node rules and gave a limited viewer the whole bank. They answer `403 ENG-4003` to everybody but administrators (`access.direct: admin`): read the figures on
+  Banking's routes. Needs the framework of this release.
 - **Breaking: a viewer with a row rule is refused what the server computes itself (route `engine`).** The playground, the basket sheet and hints, the scenario matrix, other currencies,
   matured items, `/scopes/{scope}` and `path=in-tree` counted the rows the rule hides; they answer `403`.
+- **Fixed: a trade's page shows no base PV, currency or vector link to a viewer with a row rule on a kind the engine reads.** It was shown without asking for the rule.
 - **Fixed: texts no longer name what a limited viewer may not see.** The rows left out, the notes and the refusals of a date named trades of other desks, in provenance, captures, Explain
   and files; such a viewer gets the code and the count.
 - **Fixed: FRTB asks for the default-risk and residual-risk kinds too.** A run over kinds the viewer may not open is refused.
 - **Fixed: the engine computes at the site's confidences.** `drishti.module.banking.var.confidence` and `.es-confidence` reach the market-risk engine: a site that set another
   confidence read the 99% VaR and 97.5% ES under its own label. Its official records made on the engine route hold those figures; the upgrade changes no stored record. A
   limit for another confidence is shown as not comparable on both routes.
+- **Fixed: the engine computes by the site's rank rule and component settings.** `drishti.module.banking.var.rank-rule`, `drishti.var.component-window` and
+  `drishti.var.component-scale-to-var` reach the market-risk engine. A site that changed one read the k-th worst VaR, or components over 5 scenarios scaled to the VaR, under
+  its own label, on the engine route; its official records made there hold those figures, and the upgrade changes no stored record.
+- **Breaking: a `rank-rule` that means neither rule stops the start.** `kth-worst` and any word beginning `interp` are taken in any letter case; another word was read as
+  `kth-worst` without a message. With the route `engine` a `component-window` above 50 stops the start too: the engine averages over 50 scenarios at most.
 - **Figures of the load before say so.** While an engine prepares a date's newest load, its answers carry a warning (`warnings`, and the header `X-Drishti-Warning`); when it
-  cannot open that load, no official record, capture or workbook is made of the one before.
+  cannot open that load, no official record, capture, file or Arrow Flight read is made of the one before, and the VaR tiles of the Homes stay empty.
 - **Fixed: a headline no longer fails when the engine holds a row that the server's own intake rejects.**
 - **Fixed: VaR Explain no longer says "none" about what it did not read.** When the date's book is not open on the server (the engine answered alone), the rows
   **By source system**, **Intraday** and **Warnings** say *not read*, as **Rows left out** already did; a warning that is there is still shown. No figure changes.

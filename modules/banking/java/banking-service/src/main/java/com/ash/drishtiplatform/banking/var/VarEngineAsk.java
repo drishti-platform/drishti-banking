@@ -422,25 +422,41 @@ abstract class VarEngineAsk {
         return now;
     }
 
+    /** What a look for intraday updates found; {@code UNREAD}: not every row could be read, so nobody may say there is none. */
+    enum Updates { NONE, SOME, UNREAD }
+
     /**
-     * True when one of the tables {@code now} names holds an intraday update of the date. Every row is looked at, whoever asks; the run column
+     * Whether one of the tables {@code now} names holds an intraday update of the date. Every row is looked at, whoever asks; the run column
      * alone is read, never a vector. A table that does not keep the column holds none that anyone could tell.
      */
-    private boolean hasUpdates(LocalDate date, java.util.Collection<String> now) {
+    Updates updates(LocalDate date, java.util.Collection<String> now) {
         com.ash.drishtiplatform.framework.engine.source.SourceRouter router = service.get().loader().router();
+        Updates found = Updates.NONE;
         for (String kind : now) {
             if (!router.columnar(kind).contains("RUN_KIND")) {
                 continue;
             }
             var c = router.columns(kind, List.of("RUN_KIND"), com.ash.drishtiplatform.api.AsOf.of(date), java.time.Duration.ofMinutes(5));
-            String[] runs = c.isEmpty() ? null : c.get().texts().get("RUN_KIND");
-            for (int i = 0; runs != null && i < c.get().size(); i++) {
-                if (VarIntake.INTRADAY.equalsIgnoreCase(runs[i])) {
-                    return true;
-                }
+            Updates here = updates(c.orElse(null));
+            if (here == Updates.SOME) {
+                return here;
+            }
+            found = here == Updates.UNREAD ? here : found;
+        }
+        return found;
+    }
+
+    /** What the run column of one table says; null: the read failed or took too long. */
+    static Updates updates(com.ash.drishtiplatform.api.ColumnSet runs) {
+        if (runs == null) {
+            return Updates.UNREAD;
+        }
+        for (int i = 0; i < runs.size(); i++) {
+            if (VarIntake.INTRADAY.equalsIgnoreCase(String.valueOf(runs.value("RUN_KIND", i)))) {
+                return Updates.SOME;
             }
         }
-        return false;
+        return runs.incomplete() != null || runs.size() > 0 && !runs.has("RUN_KIND") ? Updates.UNREAD : Updates.NONE;
     }
 
     /**
@@ -453,17 +469,20 @@ abstract class VarEngineAsk {
         }
         seen.remove(date);
         Map<String, String> now = lake(date);
-        if (hasUpdates(date, now.keySet())) {
+        if (updates(date, now.keySet()) == Updates.SOME) {              // a look that could not read is made again by the next ask
             routeDates.mark(date, UPDATES, now);
         }
     }
 
     private static final String UPDATES = VarRouteDates.REFUSALS.get("RSK-3170");
 
+    /** The reason of one answer, never remembered: the next ask looks again. */
+    static final String UNREAD = "whether it has intraday updates cannot be read now";
+
     /**
      * The engine's answer, when it may be given. Each version of the lake is looked at once for intraday updates, over every row: a viewer whose row
-     * rules hide the update is not refused by the engine, and the date is the server's own for them too. An answer of a load before, which the
-     * engine gives while it prepares the next one, is not given for a marked date. A mark is dropped by an answer over all rows of the versions
+     * rules hide the update is not refused by the engine, and the date is the server's own for them too. While the rows cannot be read the engine's
+     * figure is not given, and the next ask looks again. An answer of a load before, which the engine gives while it prepares the next one, is not given for a marked date. A mark is dropped by an answer over all rows of the versions
      * the lake holds.
      */
     private EngineAnswer current(Principal p, LocalDate date, EngineAnswer answer) {
@@ -473,7 +492,13 @@ abstract class VarEngineAsk {
         }
         Map<String, String> now = lake(date);
         if (!now.isEmpty() && !routeDates.isQuiet(date, now)) {
-            if (hasUpdates(date, now.keySet())) {
+            Updates found = updates(date, now.keySet());
+            if (found == Updates.UNREAD) {
+                LOG.warn("VaR of {} is answered by the server's own route: {}", date, UNREAD);
+                mayAnswer(date, p, UNREAD);
+                throw new InTreeDate(date, UNREAD);
+            }
+            if (found == Updates.SOME) {
                 routeDates.mark(date, UPDATES, now);
                 mayAnswer(date, p, UPDATES);
                 throw new InTreeDate(date, UPDATES);

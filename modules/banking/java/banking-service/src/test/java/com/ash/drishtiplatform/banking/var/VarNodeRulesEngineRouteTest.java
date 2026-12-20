@@ -293,7 +293,6 @@ class VarNodeRulesEngineRouteTest {
                 all.assertThat(a.getStatus()).as(e.getKey() + ", path=" + route + ": " + a.getContentAsString()).isEqualTo(expected.getStatus());
                 all.assertThat(plain(a.getContentAsString())).as(e.getKey() + ", path=" + route).isEqualTo(plain(expected.getContentAsString()));
             }
-            System.out.println("NODE-RULES refused " + e.getKey() + ": " + expected.getStatus() + " " + expected.getContentAsString());
         }
         all.assertAll();
     }
@@ -461,11 +460,6 @@ class VarNodeRulesEngineRouteTest {
         Principal rita = new Principal("risk-user", List.of(RITA));
         assertThat(enginePath.engine(null, DAY, rita)).isTrue();
         assertThat(enginePath.ownRoute(DAY, rita)).isNull();
-        long t = System.nanoTime();
-        for (int i = 0; i < 200_000; i++) {
-            enginePath.ownRoute(DAY, rita);
-        }
-        System.out.println("NODE-RULES the question which route answers, a viewer without a limit: " + (System.nanoTime() - t) / 200_000 + " ns");
     }
 
     /**
@@ -487,17 +481,22 @@ class VarNodeRulesEngineRouteTest {
         assertThat(asks).containsExactly("VarEngineAsk.java");
     }
 
-    /** What the host's own engine address gives a limited viewer (printed). */
+    /** The host's own engine routes know no node rules: administrators only, for a viewer with node rules and for one without. */
     @Test
-    void probeOfTheHostsEngineAddress() throws Exception {
+    void theEnginesOwnAddressAnswersAdministratorsOnly() throws Exception {
         engineRuns();
-        for (String role : List.of(RITA, YAN)) {
-            MockHttpServletResponse a = mvc.perform(body("/api/v1/engines/market-risk/output", "{\"outputs\": [\"node-var\"], \"params\": {}, \"snapshot\": {\"date\": \""
-                    + DAY + "\"}}").header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
-            System.out.println("HOST-ENGINE " + role + ": " + a.getStatus() + " " + a.getContentAsString().substring(0, Math.min(1500, a.getContentAsString().length())));
-            MockHttpServletResponse v = mvc.perform(get("/api/v1/entities/pnl-vector/T1/raw").param("asOf", DAY.toString())
-                    .header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
-            System.out.println("HOST-VECTOR " + role + ": " + v.getStatus() + " " + v.getContentAsString().substring(0, Math.min(300, v.getContentAsString().length())));
+        String ask = "{\"outputs\": [\"node-var\"], \"params\": {}, \"snapshot\": {\"date\": \"" + DAY + "\"}}";
+        for (String role : List.of(YAN, RITA)) {
+            for (Supplier<MockHttpServletRequestBuilder> way : List.<Supplier<MockHttpServletRequestBuilder>>of(
+                    () -> body("/api/v1/engines/market-risk/output", ask), () -> get("/api/v1/engines/market-risk/outputs/node-var").param("date", DAY.toString()),
+                    () -> get("/api/v1/engines/market-risk/outputs/node-var/live").param("date", DAY.toString()))) {
+                MockHttpServletResponse a = as(role, way.get(), DAY, null);
+                assertThat(a.getStatus()).as(role + ": " + a.getContentAsString()).isEqualTo(403);
+                assertThat(a.getContentAsString()).contains("ENG-4003").doesNotContain("\"tables\"", "MGMT~");
+            }
         }
+        MockHttpServletResponse admin = as("admin", body("/api/v1/engines/market-risk/output", ask), DAY, null);
+        assertThat(admin.getStatus()).as(admin.getContentAsString()).isEqualTo(200);
+        assertThat(admin.getContentAsString()).contains("MGMT~BANK");
     }
 }

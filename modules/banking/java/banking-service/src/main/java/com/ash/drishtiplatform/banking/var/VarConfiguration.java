@@ -48,12 +48,36 @@ public class VarConfiguration {
     @Bean
     public VarProperties varProperties(org.springframework.core.env.Environment env) {
         VarCurrencies.reporting(env.getProperty("drishti.module.banking.var.reporting-currency", VarDate.USD));
-        return com.ash.drishtiplatform.banking.ModuleBound.bind(env, "drishti.var", VarProperties.class, java.util.Map.ofEntries(
+        VarProperties props = com.ash.drishtiplatform.banking.ModuleBound.bind(env, "drishti.var", VarProperties.class, java.util.Map.ofEntries(
                 java.util.Map.entry("scenario-window", "var.window"), java.util.Map.entry("confidence", "var.confidence"),
                 java.util.Map.entry("es-confidence", "var.es-confidence"), java.util.Map.entry("ten-day-method", "var.ten-day-method"),
                 java.util.Map.entry("rank-rule", "var.rank-rule"), java.util.Map.entry("threads", "var.threads"),
                 java.util.Map.entry("hot-dates", "var.hot-dates"), java.util.Map.entry("root-name", "var.root-name"),
                 java.util.Map.entry("hierarchy.empty-label", "var.hierarchy.empty-label")));
+        toTheEngine(env, props);
+        return props;
+    }
+
+    /** The most scenarios the market-risk engine averages a component over (its option {@code component-window}). */
+    static final int ENGINE_COMPONENT_WINDOW = 50;
+
+    /**
+     * The settings that change a figure, as the market-risk engine's file takes them ({@code engines/market-risk.yaml}): in the engine's words and with
+     * the server's defaults, so both routes compute the same. Put in the environment before the engines start. One the engine cannot honour stops the
+     * start while its route is in use: the figure would not be the one its label says.
+     */
+    static void toTheEngine(org.springframework.core.env.Environment env, VarProperties props) {
+        boolean used = VarService.engineRoute(env) || "engine".equalsIgnoreCase(env.getProperty(VarEnginePath.CONSUMERS_SETTING, "in-tree").trim());
+        if (used && props.componentWindow() > ENGINE_COMPONENT_WINDOW) {
+            throw new IllegalArgumentException("drishti.var.component-window is " + props.componentWindow() + ": the market-risk engine averages a component over at most "
+                    + ENGINE_COMPONENT_WINDOW + " scenarios. Set it to " + ENGINE_COMPONENT_WINDOW + " or less, or answer VaR by the server's own route ("
+                    + VarEnginePath.SETTING + " and " + VarEnginePath.CONSUMERS_SETTING + ": in-tree)");
+        }
+        if (env instanceof org.springframework.core.env.ConfigurableEnvironment e) {
+            e.getPropertySources().addFirst(new org.springframework.core.env.MapPropertySource("the VaR settings for the market-risk engine", java.util.Map.of(
+                    "drishti.banking.market-risk.rank-rule", props.rankRule(), "drishti.banking.market-risk.component-window", props.componentWindow(),
+                    "drishti.banking.market-risk.scale-to-var", props.componentScaleToVar())));
+        }
     }
 
     @Bean(destroyMethod = "close")

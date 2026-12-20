@@ -335,8 +335,9 @@ final class VarOfficial implements AutoCloseable {
         if (engine != null && engine.wanted(null) && !onEngine(date) && d.intake().rejectedOfRun() > 0) {
             // the record of a date the server answers itself: as the engine refuses a date for one row it cannot use, so is this record
             out.put("status", "skipped");
+            String own = engine.ownRoute(date);                        // null: the engine does not run here
             out.put("reason", com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE.code() + " " + VarEnginePath.unusable(date,
-                    engine.ownRoute(date), d));
+                    own == null ? "the server's own route answers it" : own, d));
             return out;
         }
         long version = prev == null ? 1 : ((Number) prev.get("resultVersion")).longValue() + 1;

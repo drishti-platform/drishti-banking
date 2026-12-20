@@ -151,9 +151,19 @@ final class VarAccess {
         return p == null || levels(p).isEmpty() && everyRow(p) && entitlements.mayOpen(p, props.kinds().vector());
     }
 
-    /** True when none of the caller's roles has a row rule on the trades' kinds: what the engine answers them is read over every row. */
+    /** The kinds the market-risk engine reads beside those of {@code drishti.var.kinds} (engines/market-risk.yaml, {@code inputs}). */
+    static final java.util.List<String> ENGINE_KINDS = java.util.List.of("var-official", "var-official-synthetic", "desk-pnl", "pnl-history", "risk-factor");
+
+    /** The kinds whose row rules the engine applies. */
+    java.util.List<String> engineKinds() {
+        VarProperties.Kinds k = props.kinds();
+        return java.util.stream.Stream.concat(java.util.stream.Stream.of(k.vector(), k.scenarioPv(), k.scenarioSet(), k.fxScenario(), k.limit()),
+                ENGINE_KINDS.stream()).toList();
+    }
+
+    /** True when none of the caller's roles has a row rule on a kind the engine reads: what it answers them is read over every row. */
     boolean everyRow(Principal p) {
-        return entitlements.rowRule(p, props.kinds().vector()).isEmpty() && entitlements.rowRule(p, props.kinds().scenarioPv()).isEmpty();
+        return engineKinds().stream().allMatch(k -> entitlements.rowRule(p, k).isEmpty());
     }
 
     /** True when a text may name any trade of a date to {@code p}: no node level and no row rule limits them (null: the server itself). */

@@ -16,6 +16,7 @@
 package com.ash.drishtiplatform.banking.var;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
@@ -69,6 +70,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.risk.kinds[0]=*", "drishti.security.roles.risk.raw=true",
         "drishti.security.roles.runonly.kinds[0]=*", "drishti.security.roles.runonly.raw=true", "drishti.security.roles.runonly.rows.pnl-vector=RUN_KIND = 'FULL'",
         "drishti.security.roles.without-t5.kinds[0]=*", "drishti.security.roles.without-t5.raw=true", "drishti.security.roles.without-t5.rows.pnl-vector=TRADE_ID <> 'T5'",
+        "drishti.security.roles.own-limits.kinds[0]=*", "drishti.security.roles.own-limits.raw=true", "drishti.security.roles.own-limits.rows.var-limit=HIERARCHY = 'MGMT'",
         "drishti.security.roles.desk-y.kinds[0]=*", "drishti.security.roles.desk-y.raw=true", "drishti.var.access.desk-y[MGMT~DESK-Y]=positions",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
@@ -111,6 +113,8 @@ class VarIntradayEngineRouteTest {
     static final LocalDate NAMED = QUIET.minusDays(21);
     /** A date whose morning run holds T1, of DESK-X, twice. */
     static final LocalDate TWICE = QUIET.minusDays(22);
+    /** A date whose rows cannot be read when it is first asked. */
+    static final LocalDate UNREAD = QUIET.minusDays(26);
     private static final String VAR = "/api/v1/risk/var";
     private static final String OWN_ROUTE = "answered by the server's own route: ";
     static Path lake;
@@ -118,7 +122,7 @@ class VarIntradayEngineRouteTest {
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-intraday-engine-" + System.nanoTime())).toAbsolutePath();
-        LocalDate[] days = {QUIET, LOADED, ARRIVING, RECORD, HOMES, SHORT, PVS, AGAIN, UNSAID, HIDDEN, LATER, REJECTED_UPDATE, SPOILT, DOUBLED, NAMED, TWICE};
+        LocalDate[] days = {QUIET, LOADED, ARRIVING, RECORD, HOMES, SHORT, PVS, AGAIN, UNSAID, HIDDEN, LATER, REJECTED_UPDATE, SPOILT, DOUBLED, NAMED, TWICE, UNREAD};
         VarIntradayLake.morning(lake, days);
         List<String> whole = VarLakeFixture.wholeTrades().stream().map(VarLakeFixture.Trade::id).toList();
         for (LocalDate d : days) {                                      // the engine refuses a vector that is short or holds a null, and CAD has no rates
@@ -172,6 +176,8 @@ class VarIntradayEngineRouteTest {
     @Autowired VarOfficial official;
     @Autowired VarHomeMeasures homes;
     @Autowired VarViews views;
+    @Autowired VarFacts facts;
+    @org.springframework.test.context.bean.override.mockito.MockitoSpyBean VarEnginePath enginePath;
     final ObjectMapper json = new ObjectMapper();
     static final Principal RITA = new Principal("rita", List.of("risk"));
 
@@ -186,7 +192,7 @@ class VarIntradayEngineRouteTest {
             if (a.getStatus() < 300) {
                 return json.readTree(a.getContentAsString());
             }
-            assertThat(a.getContentAsString()).as("an answer, or the engine still starting").contains("not running here");
+            assertThat(a.getContentAsString()).as("an answer, or the engine still starting, or the date still prepared: ask again").containsAnyOf("not running here", "\"busy\":true");
             assertThat(System.nanoTime()).as("the engine runs").isLessThan(end);
             Thread.sleep(250);
         }
@@ -217,7 +223,16 @@ class VarIntradayEngineRouteTest {
         org.assertj.core.api.SoftAssertions all = new org.assertj.core.api.SoftAssertions();
         for (var e : routes().entrySet()) {
             try {
-                all.assertThat(plain(send(e.getValue(), day, null))).as(e.getKey() + " on " + day).isEqualTo(plain(send(e.getValue(), day, "in-tree")));
+                JsonNode before;
+                JsonNode asked;
+                JsonNode after = plain(send(e.getValue(), day, "in-tree"));
+                int tries = 0;
+                do {                                                    // a record another load's signal makes meanwhile changes the backtest: compared between two equal answers
+                    before = after;
+                    asked = plain(send(e.getValue(), day, null));
+                    after = plain(send(e.getValue(), day, "in-tree"));
+                } while (!before.equals(after) && ++tries < 5);
+                all.assertThat(asked).as(e.getKey() + " on " + day).isEqualTo(after);
             } catch (AssertionError refused) {
                 all.fail(e.getKey() + " on " + day + ": " + refused.getMessage());
             }
@@ -376,7 +391,6 @@ class VarIntradayEngineRouteTest {
                 Thread.sleep(250);
                 text = as("risk", get(VAR + "/scope").param("scope", "BANK"), d, null).getContentAsString();
             } while (text.contains("\"path\":\"engine\"") && System.nanoTime() - from < 30_000_000_000L);
-            System.out.println("NEWER-LOAD " + d + " after " + (System.nanoTime() - from) / 1_000_000 + " ms: " + text.substring(0, Math.min(700, text.length())));
             all.assertThat(text).as(d + ": the engine's figure of the load before, 30 s after the new one").doesNotContain("\"path\":\"engine\"");
         }
         all.assertAll();
@@ -413,6 +427,75 @@ class VarIntradayEngineRouteTest {
     }
 
     // ------------------------------------------------------------------------------------------------------- viewers who may not see every trade
+
+    /**
+     * The look for updates cannot read the rows: the engine's morning figure is given to nobody, a viewer with a row rule gets none, and the next ask looks
+     * again.
+     */
+    @Test
+    void aDateWhoseUpdatesCannotBeReadIsNotTheEngines() throws Exception {
+        headline(QUIET, null);                                          // the engine runs
+        org.mockito.Mockito.doReturn(VarEngineAsk.Updates.UNREAD).when(enginePath).updates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
+        for (int i = 0; i < 2; i++) {
+            JsonNode a = headline(UNREAD, null);
+            assertThat(a.get("path").asText()).isEqualTo("in-tree");
+            assertThat(a.get("warnings").toString()).contains(VarEngineAsk.UNREAD);
+            MockHttpServletResponse limited = as("runonly", get(VAR + "/scope").param("scope", "BANK"), UNREAD, null);
+            assertThat(limited.getStatus()).as(limited.getContentAsString()).isEqualTo(403);
+            assertThat(limited.getContentAsString()).contains(VarEngineAsk.UNREAD).doesNotContain("\"var\"");
+        }
+        org.mockito.Mockito.doCallRealMethod().when(enginePath).updates(org.mockito.ArgumentMatchers.eq(UNREAD), org.mockito.ArgumentMatchers.any());
+        assertThat(headline(UNREAD, null).get("path").asText()).as("looked at again").isEqualTo("engine");
+        assertThat(as("runonly", get(VAR + "/scope").param("scope", "BANK"), UNREAD, null).getStatus()).isEqualTo(200);
+    }
+
+    /** A row rule on any kind the engine reads, here the limits alone: the server's own route applies none, so it answers no such viewer. */
+    @Test
+    void aRowRuleOnTheLimitsAloneIsARowRule() throws Exception {
+        headline(QUIET, null);
+        MockHttpServletResponse whole = as("own-limits", get(VAR + "/scope").param("scope", "BANK"), QUIET, null);
+        assertThat(whole.getStatus()).as(whole.getContentAsString()).isEqualTo(200);
+        assertThat(json.readTree(whole.getContentAsString()).get("path").asText()).isEqualTo("engine");
+        refused(as("own-limits", get(VAR + "/scope").param("scope", "BANK"), LOADED, null), "a date with updates");
+    }
+
+    /** The trade's page: its base PV and the names of its vectors come from the vector kinds, so a viewer with a row rule on one isn't shown them. */
+    @Test
+    void theTradePageShowsNoVectorOfAViewerWithARowRule() throws Exception {
+        svc.date(QUIET);
+        for (String role : List.of("risk", "runonly")) {
+            var doc = new com.ash.drishtiplatform.api.EntityDocument(new com.ash.drishtiplatform.api.EntityRef("trade", "T1"),
+                    com.ash.drishtiplatform.api.DataNode.of(Map.of("TRADE_ID", "T1")), null, false);
+            String page = String.valueOf(com.ash.drishtiplatform.api.compute.Viewer.call(new com.ash.drishtiplatform.api.compute.Viewer(role, List.of(role), ""),
+                    () -> new VarTradeLinks(svc).augment(doc, com.ash.drishtiplatform.api.AsOf.of(QUIET)).data().unwrap()));
+            if (role.equals("risk")) {
+                assertThat(page).contains("BASE_PV", "PNL_VECTOR_ID", "VAR_RESULT_ID");
+            } else {
+                assertThat(page).contains("(a row rule)").doesNotContain("BASE_PV", "TRADE_CURRENCY", "PNL_VECTOR_ID", "VAR_RESULT_ID");
+            }
+        }
+    }
+
+    /**
+     * What a limited person set up and the server runs later (an alert on a pivot, a scheduled run, a Rūpaka dataset, a fact of a page) has no request: the
+     * person is the one it was set up by, the figures are theirs and no text names a trade of another desk.
+     */
+    @Test
+    void workRunLaterForALimitedPersonIsTheirs() throws Exception {
+        headline(QUIET, null);
+        Principal yan = new Principal("yan", List.of("desk-y"));
+        JsonNode desk = json.valueToTree(facts.get(yan, QUIET, "/scope", Map.of("scope", "BANK")));
+        JsonNode asked = json.readTree(as("desk-y", get(VAR + "/scope").param("scope", "BANK"), QUIET, null).getContentAsString());
+        assertThat(desk.get("var").asDouble()).isEqualTo(asked.get("var").asDouble()).isNotEqualTo(headline(QUIET, null).get("var").asDouble());
+        VarPivotProvider pivot = new VarPivotProvider(svc);
+        com.ash.drishtiplatform.api.analytics.preview.Viewer later = new com.ash.drishtiplatform.api.analytics.preview.Viewer("yan", yan);
+        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable run : List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+                () -> facts.get(yan, TWICE, "/scope", Map.of("scope", "BANK")), () -> pivot.catalogue(later, "var", TWICE.toString()))) {
+            assertThatThrownBy(run).hasMessageContaining("DRS-52").satisfies(e -> assertThat(e.getMessage()).doesNotContain("T1", "DESK-X", "BOOK-1", "PV-T"));
+        }
+        assertThatThrownBy(() -> pivot.catalogue(new com.ash.drishtiplatform.api.analytics.preview.Viewer("rita", RITA), "var", TWICE.toString()))
+                .as("a person who sees every trade is told which").hasMessageContaining("T1");
+    }
 
     private static final String NOT_FOR_YOUR_VIEW = "VaR for such a view is not available for this date";
 
@@ -525,7 +608,7 @@ class VarIntradayEngineRouteTest {
         ways.put("headline", () -> get(VAR + "/scope").param("scope", "BANK"));
         ways.put("contributions", () -> get(VAR + "/scope/contributions").param("scope", "BANK").param("by", "trade"));
         ways.put("tree", () -> get(VAR + "/tree"));
-        ways.put("explain", () -> get("/api/v1/explain").param("kind", "var").param("scope", "BANK").param("from", PVS.toString()).param("to", NAMED.toString()).param("date", NAMED.toString()));
+        ways.put("explain", () -> get("/api/v1/explain").param("kind", "var").param("scope", "BANK").param("from", NAMED.toString()).param("to", PVS.toString()).param("date", PVS.toString()));
         ways.put("status", () -> get(VAR + "/status"));
         org.assertj.core.api.SoftAssertions all = new org.assertj.core.api.SoftAssertions();
         for (var w : ways.entrySet()) {

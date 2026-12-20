@@ -23,7 +23,6 @@ public final class EngineNotes {
     private static final String FAILED = "FAILED_TRADES ";
     private static final String PREVIOUS = "PREVIOUS_VERSION ";
     private static final String NEWER_FAILED = "NEWER_VERSION_FAILED ";
-    private static final String OF_THE_VERSION_BEFORE = "this answer is of the version before";
 
     private EngineNotes() {}
 
@@ -39,8 +38,6 @@ public final class EngineNotes {
             }
             if (n.startsWith(PREVIOUS)) {
                 preparing = new Before("not of the newest load, " + n.substring(PREVIOUS.length()), false);
-            } else if (n.contains(OF_THE_VERSION_BEFORE)) {
-                preparing = new Before("not of the newest load: " + n, false);
             }
         }
         return preparing;

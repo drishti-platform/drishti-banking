@@ -1905,7 +1905,10 @@ section), on every page, export and report that asks for it, and the answer says
 | a source system pinned to a form or a grain (`drishti.var.inputs`) | the server's own route for every date: the engine does not know the pins | the same |
 | **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named | the row is left out, counted and listed (`rejected`, `rejections`); the rest is answered |
 
-A viewer whose role has a row rule on the trades' kinds (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
+When the rows cannot all be read to see whether an update is among them (a source too slow, a file that is partly unreadable), the server's own route
+answers and the warning says *whether it has intraday updates cannot be read now*; the next request looks again.
+
+A viewer whose role has a row rule on a kind the engine reads (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself
 while the route is the engine: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
 
 An update counts from its data-load signal on: from then no answer gives the engine's morning figure. A server that gets no signal sees the
@@ -1914,7 +1917,8 @@ replaces the updates, and the engine answers the date again.
 
 While the engine prepares the newest load of a date it may answer from the load before. Such an answer says so, with the time: a warning *not of the
 newest load …* on the page, in the API's `warnings` and the header `X-Drishti-Warning` of every answer and file. When the engine cannot open the
-newest load, the warning says that instead, and no official record, capture or workbook is made of the load before.
+newest load, the warning says that instead, and the load before is given only where the warning can be read: no official record, capture, file (CSV, JSON
+Lines, workbook) or Arrow Flight read is made of it, and a Home's VaR tiles stay empty.
 
 While the route is the engine, a date the server answers itself is **refused** (`DRS-5203`, the first row, its reason and the count named) when its
 morning run has a row that cannot be used: on every page, export and report, and for the official record. No answer is given over fewer trades
@@ -1924,10 +1928,6 @@ counted; only their official record is refused. With the route `in-tree` such ro
 A row with a blank `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM` is taken by the engine, since no figure needs the field, and rejected by the in-tree
 route (`DRS-5208`). The contract requires the fields: send them. A date whose scenario set holds a day on or after the business date is answered by the
 engine too, while the in-tree route refuses it (`DRS-5203`, as it also does when such a date has intraday updates): end the scenario days before the business date.
-
-**Records made by Banking 1.4 or earlier.** On the engine route, an official record made when the day's updates already held a **new trade** has that
-trade in its figures, though not in its members or its trade count. Only dates with `INTRADAY` rows are concerned; a record made before the new
-trade arrived is right. No record is changed by an upgrade.
 
 **Measured** (`VarIntradayApiTest`, 200 batches of 3 trades on one date): the incremental result equals the same final data loaded as one
 run, to the cent, on every node, and a restart (the morning run and the 200 batches at once) equals it too; the time a batch takes does
@@ -2045,8 +2045,12 @@ The engine reads as the server and answers as you:
 - **node rules limit VaR's answers, not the records behind them.** Who may open `pnl-vector`, `scenario-pv` or a sensitivity kind reads its
   rows, every desk's, as records (entity pages, lists, the SDK, Arrow Flight). To limit the records too, give the role a row rule on those
   kinds (`drishti.security.roles.<role>.rows`); with the route `engine` such a role then gets no VaR beside its node rules;
+- the engines' own routes (`/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…`) know no node rules, so they answer administrators only
+  (`access.direct: admin` in the engine's file; `403 ENG-4003` for everybody else): read the figures on the routes of this guide;
 - a text names a trade, a position or a node only to a viewer without node and row rules: the rows left out, the notes and the refusals of a
   date say to everybody else how many and why (`DRS-5201 2 rows of the date left out`), in answers, captures, Explain and files alike;
+- what a person sets up and the server runs later (an alert, a scheduled run, a standing query, an Arrow Flight subscription) is computed and worded for
+  that person, by the same rules;
 - field masks apply: a masked counterparty reads `•••` in trade rows, and `CPTY:` is refused to a role that sees it masked;
 - answers are cached per date, data version, view and scope: two people with different rights never share one; the computed kinds key
   their cache by the same view signature;
@@ -2062,7 +2066,7 @@ Which route answers, by viewer (`drishti.module.banking.var.route`; a request's 
 |---|---|---|
 | no node rule, no row rule | the engine | the server's own route |
 | node rules (`drishti.var.access`) | the server's own route on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views): `path: in-tree` and a warning that says why; a date that route cannot open is refused | the server's own route |
-| a row rule on `pnl-vector` or `scenario-pv` | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix | the row rule is not applied: limit such viewers with node rules |
+| a row rule on a kind the engine reads: `pnl-vector`, `scenario-pv`, `scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history` or `risk-factor` | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix | the row rule is not applied: limit such viewers with node rules |
 | both | `403`: neither route applies both | the node rules alone |
 | node rules that cannot be read | `403` | an error, no figure |
 
@@ -2454,8 +2458,8 @@ The settings the banking module owns (`confidence`, `es-confidence`, `ten-day-me
 | `drishti.module.banking.var.ten-day-method` | `sqrt10` | `sqrt10` | what a 10-day answer without a method means: `sqrt10` (the 1-day × √10, the conservative common practice) or `sum` (10 consecutive days, overlapping windows); refused at start otherwise |
 | `drishti.module.banking.var.window` | `250` | 250 | N ≥ 20, the newest N scenarios of each date's set (250: one year, the Basel minimum), or `all` (the whole set, 509 in the demo); backtesting keeps `history-days` ([section 18.5](#185-the-scenario-window-and-the-confidences)) |
 | `drishti.var.explain.*` | `explain:` block | enabled, the default order, `two` window lines, amendments split, top 10, 2,000 drivers, 10 minutes, 32 MB, 60 children | why VaR moved ([section 3.11](#311-why-it-moved-the-var-change-explained)): `order` (the causes in sequence; a bad order refuses the start), `window-lines`, `split-amendments`, `top`, `drivers-max`, `cache-minutes`, `cache-mb`, `matrix-max`; off: the tab, the command and the API answer 403 in words |
-| `drishti.module.banking.var.rank-rule` | `kth-worst` | `kth-worst`; any value starting `interp` is `interpolated` | k = ceil(N (1 − a)): the 6th worst of 509; or `interpolated` ([section 18.1](#181-var)) |
-| `drishti.var.component-window` | `5` | 5 (below 1) | the scenarios around the VaR rank component VaR averages over |
+| `drishti.module.banking.var.rank-rule` | `kth-worst` | `kth-worst`; any value starting `interp` is `interpolated`, in any letter case; a word that means neither stops the start | k = ceil(N (1 − a)): the 6th worst of 509; or `interpolated` ([section 18.1](#181-var)) |
+| `drishti.var.component-window` | `5` | 5 (below 1) | the scenarios around the VaR rank component VaR averages over; at most 50 with the route `engine` (more stops the start) |
 | `drishti.var.component-scale-to-var` | `true` | `true` | scale components to add up to VaR (else to the smoothed VaR) |
 | `drishti.module.banking.var.threads` | `0` | every core (0 or less) | the sum pool's threads |
 | `drishti.var.parallel-rows` | `4096` | 4096 | fewest rows a sum splits across threads |

@@ -37,6 +37,10 @@ drishti:
         # the confidences of every VaR and ES, the host's own (engines/var.yaml): the figure and its label are one setting
         confidence: ${drishti.module.banking.var.confidence:0.99}   # VaR's confidence
         es-confidence: ${drishti.module.banking.var.es-confidence:0.975}   # expected shortfall's
+        # the next three: the site's settings in the engine's words, made by the server at its start (VarConfiguration.toTheEngine)
+        rank-rule: ${drishti.banking.market-risk.rank-rule:${drishti.module.banking.var.rank-rule:kth-worst}}   # kth-worst or interpolated
+        component-window: ${drishti.banking.market-risk.component-window:${drishti.var.component-window:5}}   # the scenarios a component VaR averages, 50 at most
+        scale-to-var: ${drishti.banking.market-risk.scale-to-var:${drishti.var.component-scale-to-var:true}}   # components scaled to add up to the VaR
         # the parametric cross-check's settings, the host's own (engines/var.yaml, drishti.var.parametric.*): the engine's scope-pvar and node-pvar apply them
         pvar-horizon-rule: ${drishti.var.parametric.horizon-rule:lens}   # lens or square-root-of-time
         pvar-weighting: ${drishti.var.parametric.weighting:equal}   # equal or ewma
@@ -105,3 +109,4 @@ drishti:
         disk-dates: 60                              # the most business dates of kept images on disk; the least recently used beyond are deleted, never one in use
       access:
         visibility: row-rules   # who sees which rows: row-rules (the row rules of the person)
+        direct: admin   # the host's own engine routes (/api/v1/engines/market-risk/...): administrators only, the module's routes apply its limits

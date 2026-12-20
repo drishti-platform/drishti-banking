@@ -301,6 +301,7 @@ class VarIntradayApiTest {
     @Order(5)
     void aFewHundredBatchesOnOneDateKeepOnlyTheLatestPerTradeAndDoNotSlowDown() throws Exception {
         ask("/api/v1/risk/var/scope", "BANK", MANY, null);
+        svc.date(MANY);                                                 // the server's own book open on either route: the badge counts the batches applied to it
         List<String> pool = List.of("T1", "T2", "T3", "T4", "T5", "T9");
         Map<String, VarLakeFixture.Trade> byId = new java.util.HashMap<>();
         VarLakeFixture.trades().forEach(t -> byId.put(t.id(), t));

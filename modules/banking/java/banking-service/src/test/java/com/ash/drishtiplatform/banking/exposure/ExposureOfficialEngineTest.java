@@ -70,6 +70,7 @@ class ExposureOfficialEngineTest {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "exposure-official-engine-" + System.nanoTime())).toAbsolutePath();
         write(1);
         ExposureLakeFixture.write(lake, FAILED_DAY, 1, null, true, true);
+        ExposureLakeFixture.write(lake, NOTED_DAY, 1, null, true);
         r.add("test-connectors.ccr-lake.root", lake::toString);
         r.add("drishti.ccr.exposure.official.root", lake::toString);
         Path engines = RiskEngineJars.folder("ccr");
@@ -78,6 +79,9 @@ class ExposureOfficialEngineTest {
 
     /** A date with a trade F whose simulator failed at one grid point. */
     private static final LocalDate FAILED_DAY = DAY.minusDays(7);
+
+    /** A date no other test makes a record of. */
+    private static final LocalDate NOTED_DAY = DAY.minusDays(14);
 
     private static void write(double factor) throws Exception {
         ExposureLakeFixture.write(lake, DAY, factor, null, true);
@@ -158,10 +162,10 @@ class ExposureOfficialEngineTest {
     void aFigureOfTheLoadBeforeSaysSo() throws Exception {
         record();
         Map<String, Object> a = com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.PREPARING,
-                () -> com.ash.drishtiplatform.banking.EngineNews.listening(() -> path.scope(SERVER, "BANK", DAY, new ExposureEnginePath.Measures(null, null))));
+                () -> com.ash.drishtiplatform.banking.EngineNews.listening(() -> path.scope(SERVER, "BANK", NOTED_DAY, new ExposureEnginePath.Measures(null, null))));
         assertThat(String.valueOf(((Map<?, ?>) a.get("provenance")).get("warnings"))).contains("not of the newest load").contains("since 2026-12-20T06:14:05Z");
         Map<String, Object> out = com.ash.drishtiplatform.banking.OlderLoadNote.with(com.ash.drishtiplatform.banking.OlderLoadNote.FAILED,
-                () -> official.capture(DAY));
+                () -> official.capture(NOTED_DAY));
         assertThat(out.get("status")).isEqualTo("skipped");
         assertThat(String.valueOf(out.get("reason"))).contains("ENG-9000");
     }

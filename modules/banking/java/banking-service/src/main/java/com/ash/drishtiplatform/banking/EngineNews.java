@@ -15,6 +15,8 @@
  */
 package com.ash.drishtiplatform.banking;
 
+import com.ash.drishtiplatform.api.error.DrishtiException;
+import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -77,6 +79,17 @@ public final class EngineNews {
     /** The first newer load that could not be opened, in words, or null: no record, report, export or capture is made of the load before it. */
     public static String failed() {
         return all().stream().filter(EngineNotes.Before::failed).map(EngineNotes.Before::words).findFirst().orElse(null);
+    }
+
+    /**
+     * Refuses when a newer load of the date could not be opened: for what is kept or shown without its warnings (a file, a stream of rows, a tile of a
+     * Home), the figures of the load before are not given.
+     */
+    public static void nothingToKeep(ErrorCode code, Object date) {
+        String failed = failed();
+        if (failed != null) {
+            throw new DrishtiException(code, "no figures%s: %s".formatted(date == null ? "" : " of " + date, failed));
+        }
     }
 
     /** Runs {@code work} with its own ear: {@link #now} says what this work heard. The work around it hears it too. */

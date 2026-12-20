@@ -65,7 +65,11 @@ final class VarHomeBacktest implements HomeTable {
     /** The firm's history as the person may read it (in-tree or the engine route); empty when the engine
      * is off or has none for the day; any other refusal propagates coded. */
     Map<String, Object> history(Context c) {
-        return VarEnginePath.routed(() -> read(c));
+        return VarReaderWords.as(c.person(), () -> com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
+            Map<String, Object> h = VarEnginePath.routed(() -> read(c));
+            com.ash.drishtiplatform.banking.EngineNews.nothingToKeep(com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE, c.today());     // a panel has no place for the warning
+            return h;
+        }));
     }
 
     private Map<String, Object> read(Context c) {

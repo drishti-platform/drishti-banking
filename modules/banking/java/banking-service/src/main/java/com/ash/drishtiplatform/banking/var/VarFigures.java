@@ -119,7 +119,7 @@ final class VarFigures implements ViewAugmenter {
     }
 
     /** The request's caller (the token's user), or the viewer a live view acts for; empty outside both. */
-    private static Optional<Principal> caller() {
+    static Optional<Principal> caller() {
         Optional<Principal> p = NetCaller.current().map(NetCaller.Caller::principal).filter(java.util.Objects::nonNull);
         return p.isPresent() ? p : Viewer.current().map(v -> new Principal(v.user(), v.roles()));
     }

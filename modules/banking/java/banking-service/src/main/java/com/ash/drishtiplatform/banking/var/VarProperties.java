@@ -385,6 +385,10 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
         esConfidence = esConfidence == null ? 0.975 : checkConfidence(esConfidence, "drishti.module.banking.var.es-confidence");
         scenarioWindow = checkWindow(scenarioWindow, "drishti.module.banking.var.window");
         rankRule = rankRule == null || rankRule.isBlank() ? "kth-worst" : rankRule.trim().toLowerCase(Locale.ROOT);
+        rankRule = rankRule.startsWith("interp") ? "interpolated" : rankRule.startsWith("kth") || rankRule.startsWith("k-th") ? "kth-worst" : rankRule;
+        if (!rankRule.startsWith("smooth") && !rankRule.equals("interpolated") && !rankRule.equals("kth-worst")) {
+            throw new IllegalArgumentException("drishti.module.banking.var.rank-rule is kth-worst or interpolated, not '" + rankRule + "'");
+        }
         if (rankRule.startsWith("smooth")) {
             throw new IllegalArgumentException("drishti.module.banking.var.rank-rule is kth-worst or interpolated: the smoothed tail rule is a per-view choice (rankRule=smoothed on a request), the official figure stays the k-th worst");
         }

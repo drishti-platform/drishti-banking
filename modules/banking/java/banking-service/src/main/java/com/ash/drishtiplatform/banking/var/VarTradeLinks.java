@@ -64,6 +64,10 @@ final class VarTradeLinks implements ViewAugmenter {
             if (!svc.running()) {
                 throw new DrishtiException(com.ash.drishtiplatform.api.error.ErrorCode.FORBIDDEN, "the VaR engine is off on this server");
             }
+            if (VarFigures.caller().filter(p -> !svc.access().everyRow(p)).isPresent()) {
+                throw new DrishtiException(com.ash.drishtiplatform.api.error.ErrorCode.FORBIDDEN, "your role opens certain rows only of the kinds VaR is made of "
+                        + "(a row rule), so this page doesn't show whether this trade has one");
+            }
             java.util.Optional<VarDate> loaded = svc.loadedDate(asOf == null ? null : asOf.businessDate());
             if (loaded.isEmpty()) {
                 throw new DrishtiException(com.ash.drishtiplatform.api.error.ErrorCode.ENTITY_NOT_FOUND, "the VaR engine has not loaded the day's vectors yet "
