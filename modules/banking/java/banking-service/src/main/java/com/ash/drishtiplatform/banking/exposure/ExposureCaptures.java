@@ -78,6 +78,7 @@ final class ExposureCaptures {
         c.put("dataVersion", s.date().version());
         c.put("inputs", s.date().inputs());
         c.put("provenance", head.get("provenance"));
+        c.put(LEVELS, new java.util.TreeMap<>(svc.access().levels(p)));
         if (head.get("figuresFrom") != null) {
             c.put("figuresFrom", head.get("figuresFrom"));
         }
@@ -93,7 +94,7 @@ final class ExposureCaptures {
     }
 
     Map<String, Object> get(Principal p, String id) {
-        return svc.official().capture(p, id).orElseThrow(() -> new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no exposure capture " + id
+        return svc.official().capture(p, id).filter(c -> covers(p, c)).map(c -> shown(p, c)).orElseThrow(() -> new DrishtiException(ErrorCode.ENTITY_NOT_FOUND, "no exposure capture " + id
                 + " you may read"));
     }
 
@@ -106,7 +107,105 @@ final class ExposureCaptures {
                 throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, e.getMessage());
             }
         }
-        return svc.official().captures(p, canonical);
+        return svc.official().captures(p, canonical, c -> covers(p, c));
+    }
+
+    /** The access levels a capture was made under (none: its maker saw everything); a capture of an earlier release has no such field. */
+    private static final String LEVELS = "accessLevels";
+
+    /** The date's reference as the reader sees it and their levels, or null when the date's reference cannot be read any more. */
+    private ExposureDate reference(Principal p, Map<String, Object> c) {
+        try {
+            return svc.access().seen(p, svc.loader().reference(LocalDate.parse(String.valueOf(c.get("businessDate")))).date());
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    /** True when the reader sees now all that the levels a capture was made under let its maker see. */
+    private boolean sameOrWider(Principal p, Map<String, Object> c) {
+        return c.get(LEVELS) instanceof Map<?, ?> made && !made.isEmpty() && svc.access().stillSees(p, made);
+    }
+
+    /**
+     * True when a capture's figures are of nothing its reader may not see now: a reader without levels, or one who sees all its maker saw. One made
+     * by someone who saw everything is not shown to a reader with levels. One of an earlier release does not say under which levels it was
+     * made: every netting set it lists and the counterparty or netting set it is of must be in the reader's view, and one of trades, a desk, a
+     * book or a rule is not shown, as nothing in it says whose trades they are.
+     */
+    private boolean covers(Principal p, Map<String, Object> c) {
+        if (!svc.access().limited(p)) {
+            return true;
+        }
+        if (c.get(LEVELS) instanceof Map<?, ?>) {
+            return sameOrWider(p, c);
+        }
+        if (c.get("provenance") instanceof Map<?, ?> pv && String.valueOf(pv.get("view")).startsWith("every counterparty")) {
+            return false;
+        }
+        ExposureDate d = reference(p, c);
+        if (d == null) {
+            return false;
+        }
+        for (Object o : c.get("byNettingSet") instanceof List<?> l ? l : List.of()) {
+            if (!(o instanceof Map<?, ?> r) || !d.known().containsKey(String.valueOf(r.get("nettingSet")))) {
+                return false;
+            }
+        }
+        String named = String.valueOf(c.get("canonical"));
+        return switch (String.valueOf(c.get("kind"))) {
+            case "netting-set" -> d.known().containsKey(named.replaceFirst("^NSET:", "")) || d.known().containsKey(named.replaceFirst("^NSET:", "NS-"));
+            case "counterparty" -> d.known().values().stream().anyMatch(k -> named.equals("CPTY:" + k.counterparty())
+                    || ("CPTY:CP-" + named.replaceFirst("^CPTY:", "")).equals("CPTY:" + k.counterparty()));
+            case "bank", "legal-entity", "group" -> true;
+            default -> false;
+        };
+    }
+
+    /** A capture as its reader is shown it: the netting sets, trades, group members and intake lines they see; the figures as captured. */
+    private Map<String, Object> shown(Principal p, Map<String, Object> c) {
+        Map<String, Object> out = new LinkedHashMap<>(c);
+        out.remove(LEVELS);                                             // the maker's coverage is not the reader's to know
+        if (!svc.access().limited(p)) {
+            return out;
+        }
+        ExposureDate d = reference(p, c);
+        Map<String, Integer> levels = d == null ? Map.of() : svc.access().setLevels(p, d);
+        java.util.function.Predicate<String> details = s -> levels.getOrDefault(s, ExposureAccess.NONE) == ExposureAccess.TRADES;
+        out.put("byNettingSet", (c.get("byNettingSet") instanceof List<?> l ? l : List.of()).stream()
+                .filter(r -> r instanceof Map<?, ?> m && details.test(String.valueOf(m.get("nettingSet")))).toList());
+        List<?> members = c.get("members") instanceof List<?> l && (sameOrWider(p, c) || !svc.access().figuresOnly(p)) ? l : List.of();
+        out.put("members", members);
+        if (c.get("provenance") instanceof Map<?, ?> pv) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            pv.forEach((k, v) -> m.put(String.valueOf(k), v));
+            if (m.get("intake") instanceof Map<?, ?> in) {
+                Map<String, Object> i = new LinkedHashMap<>();
+                in.forEach((k, v) -> i.put(String.valueOf(k), v));
+                Set<String> mine = new HashSet<>();
+                members.forEach(t -> mine.add(String.valueOf(t)));
+                m.put("intake", ExposureIntake.lines(i, mine::contains, details));
+            }
+            if (m.get("resolved") instanceof List<?> notes) {
+                Set<String> cps = new HashSet<>();
+                if (d != null) {
+                    d.known().values().forEach(k -> cps.add(k.counterparty()));
+                }
+                m.put("resolved", notes.stream().map(String::valueOf).map(n -> note(n, cps)).toList());
+            }
+            if (m.get("warnings") instanceof List<?> w) {
+                m.put("warnings", w.stream().map(x -> ExposureAccess.warning(String.valueOf(x))).toList());
+            }
+            out.put("provenance", m);
+        }
+        return out;
+    }
+
+    /** A resolver's note with the group members the reader sees ("group GRP-1: CP-A, CP-B"); any other note as it is. */
+    private static String note(String n, Set<String> counterparties) {
+        int at = n.indexOf(": ");
+        return !n.startsWith("group ") || at < 0 ? n : n.substring(0, at + 2) + String.join(", ", java.util.Arrays.stream(n.substring(at + 2).split(", "))
+                .filter(counterparties::contains).toList());
     }
 
     /** Two captures side by side, or a capture and now ({@code b = now}): the figures, the profile and the members added and removed. */
