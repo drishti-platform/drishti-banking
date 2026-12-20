@@ -196,7 +196,8 @@ def test_a_live_report_follows_pushed_answers_with_its_state_chip(browser, made,
     page = sign_in(browser, "wes")
     page.goto(CONSOLE_URL + "/bi/r/" + made["report"])
     page.wait_for_selector("[data-ready=yes]", state="attached", timeout=30000)
-    rows_of(page)
+    before = {r[0]: num(r[1]) for r in rows_of(page)}
+    shown = next(r[1] for r in rows_of(page) if r[0] == "DESK-FX")
     chip = page.locator('[data-visual="desks"] .bi-state-chip')
     # subscribed and waiting says Listening; Live only once a change has been pushed (asserted after the push below)
     expect(chip).to_have_attribute("data-state", re.compile("quiet|live|tick"), timeout=30000)
@@ -214,7 +215,10 @@ def test_a_live_report_follows_pushed_answers_with_its_state_chip(browser, made,
     s, r = w1.admin("POST", "/packs/trading/loads", {"kind": "trade", "businessDate": day, "status": "ready", "rows": 63, "batchId": "wave-b-push-" + day})
     assert s in (200, 201), r                                                                        # the data-load signal: the layer of that day is read again
     page.wait_for_function("(n) => Number(document.getElementById('biCanvas').getAttribute('data-pushed') || 0) > n", arg=pushed0, timeout=60000)
-    assert page.locator('[data-visual="desks"]').get_attribute("data-updated")
+    page.wait_for_function("""([desk, was]) => { const r = [...document.querySelectorAll('[data-visual="desks"] table.dv-tbl tbody tr')].find(x => x.querySelector('th,td').textContent.trim() === desk);
+      return r && r.querySelectorAll('th,td')[1].textContent.trim() !== was; }""", arg=["DESK-FX", shown], timeout=30000)
+    after = {r[0]: num(r[1]) for r in rows_of(page)}
+    assert after == {**before, "DESK-FX": before["DESK-FX"] + 3_000_000}, (before, after)            # the pushed figures are on the screen: the three new trades in their desk, the other desks as they were
     expect(chip).to_have_attribute("data-state", re.compile("live|tick|throttled"))
     expect(chip).to_contain_text(re.compile("Live|Every few seconds|Throttled"))
     clean(page)

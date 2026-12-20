@@ -127,13 +127,13 @@ def test_the_sample_report_answers_as_the_model_and_its_slicer_filters_every_vis
     open_report(page, REPORT)
     settled(page)
     total = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]})["rows"][0]
-    assert card_value(page, "pnl") == int(total[0]) and card_value(page, "ee") == int(round(total[1]))
+    assert card_value(page, "pnl") == int(round(total[0])) and card_value(page, "ee") == int(round(total[1]))
     sector = "Banking"
     row_settled(page)
     pick_in_control(page, "sector", sector)                      # the slicer is a control of the page's controls row
     row_settled(page)
     want = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]}, where=[{"field": "counterparties.SECTOR", "op": "in", "values": [sector]}])["rows"][0]
-    assert card_value(page, "pnl") == int(want[0]) and card_value(page, "ee") == int(round(want[1]))       # one choice reached both facts, through the counterparty
+    assert card_value(page, "pnl") == int(round(want[0])) and card_value(page, "ee") == int(round(want[1]))       # one choice reached both facts, through the counterparty
     assert round(sum(chart(page, "exposure-by-sector")["series"][0]["values"])) == int(round(want[1]))
     rows = table_rows(page, "table")
     assert rows and all(row[1] == sector for row in rows)
@@ -164,7 +164,7 @@ def test_a_click_on_the_donut_cross_filters_the_other_fact(stack, browser):
     settled(page)
     expect(page.locator('[data-chip="selection"]')).to_contain_text(sector)
     want = ask(*RISK, MODEL, {"measures": ["P&L 1d", "Exposure (EE peak)"]}, where=[{"field": "counterparties.SECTOR", "op": "in", "values": [sector]}])["rows"][0]
-    assert card_value(page, "pnl") == int(want[0]) and card_value(page, "ee") == int(round(want[1]))       # the click on an exposure mark reached the trades' card
+    assert card_value(page, "pnl") == int(round(want[0])) and card_value(page, "ee") == int(round(want[1]))       # the click on an exposure mark reached the trades' card
     bars = chart(page, "by-counterparty")
     assert 0 < len(bars["categories"]) <= 10
     clean(page)

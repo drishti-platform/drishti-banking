@@ -115,6 +115,13 @@ SECOND_MARK = """([vis, category]) => {
 }"""
 
 
+# every text the chart has painted in its canvas (the axes, the legend, the tooltip), piece by piece
+PAINTED = """(vis) => {
+  const c = echarts.getInstanceByDom(document.querySelector('[data-visual="' + vis + '"] :is(.bi-chart, .dv-report-chart, .dv-chart)'));
+  return c.getZr().storage.getDisplayList(true).filter(e => e.type === 'tspan' && !e.ignore && !e.invisible).map(e => e.style.text);
+}"""
+
+
 def test_a_chart_of_two_measures_names_them_as_the_model_does_everywhere_it_is_read(stack, browser):
     names = ["Exposure (EE peak)", "Exposure (PFE peak)"]
     page = sign_in(browser, "rita")
@@ -123,16 +130,21 @@ def test_a_chart_of_two_measures_names_them_as_the_model_does_everywhere_it_is_r
     box = page.locator('[data-visual="by-counterparty"] :is(.bi-chart, .dv-report-chart, .dv-chart)')
     before = chart(page, "by-counterparty")
     assert [s["name"] for s in before["series"]] == names
-    who = before["categories"][-1]
+    second = before["series"][1]["values"]
+    who = [c for c, v in zip(before["categories"], second) if v >= max(second) / 50][-1]                # the last bar wide enough to be clicked (the smallest counterparty's is thinner than a pixel)
     click_at = lambda: page.evaluate(SECOND_MARK, ["by-counterparty", who])  # noqa: E731
     box.scroll_into_view_if_needed()
     page.wait_for_timeout(600)                                                                          # the chart lays itself out again after the scroll
     at = click_at()
     page.mouse.move(at["x"] - 3, at["y"])
     page.mouse.move(at["x"], at["y"])
-    expect(box).to_contain_text("Exposure (PFE peak)", timeout=10000)                                    # the tooltip: the measure's own name, and no identifier made of it
-    tip = box.inner_text()
-    assert "Exposure_" not in tip and "PFE_peak" not in tip, tip
+    page.wait_for_function("(v) => (" + PAINTED + ")(v).some(t => t.startsWith('Exposure (PFE peak): '))", arg="by-counterparty", timeout=10000)   # the tooltip (drawn in the chart's canvas): the measure's own name
+    tip = page.evaluate(PAINTED, "by-counterparty")
+    shown = {t.split(": ")[0]: t.split(": ")[1] for t in tip if re.match(r"Exposure \(\w+ peak\): ", t)}
+    bar = before["categories"].index(who)
+    assert shown == {s["name"]: f'{round(s["values"][bar]):,}' for s in before["series"]}, tip             # both figures of that bar
+    assert tip.count(who) == 2, tip                                                                     # the bar's name: on the axis, and at the head of the tooltip
+    assert not any("Exposure_" in t or "PFE_peak" in t for t in tip), tip                              # and no identifier made of it
     page.mouse.click(at["x"], at["y"])                                                                  # a click on the SECOND measure's bar selects the counterparty
     expect(page.locator('[data-chip="selection"]')).to_contain_text(who)
     row_settled(page)
@@ -170,8 +182,17 @@ def test_drill_through_carries_the_counterparty_to_its_own_page_and_back(stack, 
     trades = engine("rita", ["risk"], {"measures": ["Trades"], "filters": one})["rows"][0][0]
     ee = engine("rita", ["risk"], {"measures": ["Exposure (EE peak)"], "filters": one})["rows"][0][0]
     assert card_value(page, "c-trades") == int(trades) and card_value(page, "c-ee") == int(ee)
+    sent, table = min(int(trades), 200), page.locator('[data-visual="c-trades-table"]')
+    if sent > 100:                                                                                      # the table draws its first 100 rows and offers the others
+        assert len(table_rows(page, "c-trades-table")) == 100
+        table.get_by_role("button", name=f"Show {sent - 100} more", exact=True).click()
     rows = table_rows(page, "c-trades-table")
-    assert len(rows) == min(int(trades), 200)                                                         # one row per trade of that counterparty (the visual's limit is 200)
+    assert len(rows) == sent == len({row[0] for row in rows})                          # one row per trade of that counterparty (the visual's limit is 200)
+    if int(trades) > 200:                                                                               # the visual says that it is cut, and gives the reader the rest
+        expect(table.locator(".bi-vis-foot")).to_contain_text(f"first 200 of {int(trades)}")
+        table.locator("[data-show-all]").click()
+        expect(table.locator(".bi-vis-foot")).to_contain_text(f"{int(trades)} rows", timeout=20000)
+        expect(table.locator(".bi-vis-cut")).to_have_count(0)
     page.locator('[data-visual="c-trades-table"] table.dv-tbl tbody tr').first.click()                  # a trade is a Drishti kind: its row offers to open it in the terminal
     expect(page.locator('[data-visual="c-trades-table"] [data-act="open-terminal"]')).to_have_attribute("title", f"Open {rows[0][0]} in the terminal")
     assert page.locator('[data-pages] [data-page="exposure"]').count() == 1 and page.locator('[data-pages] [data-page="counterparty"]').count() == 1
