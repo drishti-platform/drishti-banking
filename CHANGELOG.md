@@ -15,6 +15,9 @@
   `drishti.ccr.exposure.hot-folder`, `.disk-dates`, `.max-disk-gb` and `.keep-on-shutdown`. Nothing changes for a node that did not set them (the node's cap is
   `drishti.hot.disk.max-gb`, 50 GB, as before); a site that still sets one is told at start what replaces it. The old tier folders (`var/hot`, `ccr/hot`) are looked for in the
   server's own data folder, `drishti.data.dir` of a site's YAML included; only the old tiers' own files there are removed, and a folder a site named is left as it is, with one log line.
+- **A single node stops at once.** With sharding on, a node that is the only member waited up to 90 s at every stop for a next owner of its shards that could not come.
+  It is now safe to stop as soon as it drains: a shard's book is only ever built from the lake, so the next start builds it again or maps its hot file. A node whose other members
+  are down or still starting keeps the wait.
 - **The integration tests fail at once without Drishti Risk's engines.** The check looks for the market-risk and counterparty-risk JARs by name (the framework's own engine JARs passed it
   before) and runs before a server starts: one line says what is missing and how to install it.
 - Java 25 only: the build level is 25 (`maven.compiler.release`, enforcer `[25,26)`, compiler plugin 3.14.1); every mention of Java 21 in guides, scripts and comments is now Java 25; `--enable-native-access=ALL-UNNAMED` in the test JVMs.

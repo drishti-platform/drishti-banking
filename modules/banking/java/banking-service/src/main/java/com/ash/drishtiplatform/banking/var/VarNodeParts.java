@@ -66,7 +66,7 @@ public final class VarNodeParts {
         };
     }
 
-    /** The shards as a part of the drain: safe once this member holds none. */
+    /** The shards as a part of the drain: safe once this member holds none, or at once when it is the only member. */
     static Drainable drain(VarService svc) {
         return new Drainable() {
             public String name() {
@@ -89,7 +89,7 @@ public final class VarNodeParts {
             }
 
             public boolean safeToStop() {
-                return !on() || svc.shards().draining() && svc.shards().empty();
+                return !on() || svc.shards().safeToStop();
             }
 
             public String detail() {
@@ -101,7 +101,7 @@ public final class VarNodeParts {
                     return "owns shards";
                 }
                 int held = (int) s.books().keys().stream().filter(k -> k.ccy().equals(VarDate.USD)).count();
-                return held == 0 ? "drained: holds no shard" : "drained: " + held + " shard book(s) still held until their next owners are ready";
+                return held == 0 ? "drained: holds no shard" : s.alone() ? "drained: the only member: " + held + " shard book(s) are built again from the lake at the next start" : "drained: " + held + " shard book(s) still held until their next owners are ready";
             }
         };
     }

@@ -98,7 +98,7 @@ class VarShardSingleNodeTest {
     /**
      * Readiness that means ready (CD1) and the drain before a stop (CD2) on a sharded server: readiness opens the newest date itself and is
      * DOWN until it is open; a shard this member owns that is not ready keeps it DOWN, naming the shard, until the rebalancing round has
-     * built it again; drained, it is OUT_OF_SERVICE, and the only owner of its shards is never safe to stop (nobody takes them over).
+     * built it again; drained, it is OUT_OF_SERVICE, and as the only member it is safe to stop at once, its books still held (nobody can take them over).
      */
     @Test
     void readinessWaitsForTheNewestDateAndOwnedShardsAndTheDrainMakesItOutOfService() throws Exception {
@@ -133,8 +133,13 @@ class VarShardSingleNodeTest {
             java.util.Map<String, Object> s = drain.drain(true);
             assertThat(readiness.status()).isEqualTo(org.springframework.boot.actuate.health.Status.OUT_OF_SERVICE);
             assertThat(shards.draining()).isTrue();
-            assertThat(s.get("safeToStop")).as("the only owner: its shards have nowhere to go").isEqualTo(false);
-            assertThat(String.valueOf(s.get("parts"))).contains("var-shards").contains("still held");
+            assertThat(shards.books().keys()).as("it holds shard books").isNotEmpty();
+            assertThat(s.get("safeToStop")).as("the only member: nobody can take its shards, the lake has their data").isEqualTo(true);
+            assertThat(String.valueOf(s.get("parts"))).contains("var-shards").contains("the only member").contains("built again from the lake");
+            long t0 = System.nanoTime();
+            new com.ash.drishtiplatform.framework.server.node.NodeDrainOnStop(drain, true, 90).stop();
+            assertThat(java.time.Duration.ofNanos(System.nanoTime() - t0)).as("a lone node stops at once").isLessThan(java.time.Duration.ofSeconds(5));
+            assertThat(shards.books().keys()).as("stopped with its books still held, not released first").isNotEmpty();
             assertThat(readiness.waiting()).as("a drained member owns no shard").isEmpty();
         } finally {
             drain.drain(false);

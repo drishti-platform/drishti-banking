@@ -670,6 +670,17 @@ class VarShardClusterTest {
         HttpResponse<String> still = call(url(left), "/api/v1/risk/var/scope?" + q(scope, "USD"));
         assertThat(still.statusCode()).as(still.body()).isEqualTo(503);
         assertThat(still.body()).contains("DRS-5215");
+        // the other members are down, not unknown: a drain still waits for them, up to its limit
+        com.ash.drishtiplatform.framework.server.node.NodeDrain drain = cluster.node(left).bean(com.ash.drishtiplatform.framework.server.node.NodeDrain.class);
+        assertThat(ls.empty()).as("the member left holds shard books").isFalse();
+        try {
+            long t0 = System.nanoTime();
+            new com.ash.drishtiplatform.framework.server.node.NodeDrainOnStop(drain, true, 3).stop();
+            assertThat(java.time.Duration.ofNanos(System.nanoTime() - t0)).as("waited the whole limit: " + drain.status()).isGreaterThanOrEqualTo(java.time.Duration.ofSeconds(3));
+            assertThat(drain.safeToStop()).isFalse();
+        } finally {
+            drain.drain(false);
+        }
         JsonNode[] back = {null};
         assertThat(NetNodes.await(90_000, () -> {
             try {

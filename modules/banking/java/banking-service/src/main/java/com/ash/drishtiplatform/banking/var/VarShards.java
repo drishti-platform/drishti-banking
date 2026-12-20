@@ -786,7 +786,20 @@ final class VarShards implements AutoCloseable {
         return false;
     }
 
-    /** True when this member holds no shard: a draining member may stop. */
+    /** True when no other member is known to the cluster, reachable or not: nobody could take a shard over. */
+    boolean alone() {
+        return peers.alone();
+    }
+
+    /**
+     * True when a draining member may stop: it holds no shard, or it is alone. Alone, waiting hands nothing over; nothing is lost, since a shard
+     * book is only ever built from the lake ({@link VarLoader}) and is built again, or mapped from its hot file, at the next start.
+     */
+    boolean safeToStop() {
+        return draining && (empty() || alone());
+    }
+
+    /** True when this member holds no shard. */
     boolean empty() {
         return books.keys().isEmpty();
     }
@@ -800,7 +813,7 @@ final class VarShards implements AutoCloseable {
         m.put("clustered", peers.clustered());
         m.put("coordinatorOnly", own.coordinatorOnly());
         m.put("draining", draining);
-        m.put("safeToStop", draining && empty());
+        m.put("safeToStop", safeToStop());
         m.put("stableSeconds", own.stableSeconds());
         m.put("graceSeconds", own.graceSeconds());
         if (!own.zoneTag().isBlank()) {

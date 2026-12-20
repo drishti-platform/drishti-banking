@@ -143,6 +143,9 @@ final class RouteShapes {
             if (inTree.status() == 200 || inTree.status() == 201) {
                 o.set("figures", figures(inTree.json()));
                 o.set("shape", shape(inTree.json()));
+                if (o.at("/shape/currencies/builtAhead") instanceof ObjectNode ahead) {
+                    ahead.removeAll();                              // keys by what the server happened to open (VALUE_MAPS): never recorded
+                }
             } else {
                 o.put("refusal", inTree.text().substring(0, Math.min(300, inTree.text().length())));
             }
