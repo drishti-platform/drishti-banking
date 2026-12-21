@@ -8,6 +8,15 @@
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).
+- **On the shipped route too, a VaR date's build belongs to the server.** The market-risk engine builds a date's book inside the first question that
+  needs it; the server now runs that question on its own threads. A person waits `build-wait-seconds` (10), then the page shows **Preparing** with the
+  seconds and asks again by itself, while the build goes on; a second asker joins the same build; a person who leaves stops nothing. Same setting and
+  same words as the server's own route; a limited viewer is told the date and the seconds alone.
+- **Both VaR routes leave out the same unusable rows.** The server's own route now leaves out, counts and names the rows the market-risk engine
+  leaves out: a row in a currency without supplied scenario FX (rates derived from the FX history convert no row; they still serve a reporting
+  currency), a currency not written as its code in capitals (`eur`, `" EUR"`), a row without its scenario set, and a value that is not a number
+  before the VaR window. The figures of the shipped sample are unchanged (none of its rows is such a row). **What to check:** a source that sent
+  P&L vectors or scenario PVs in a currency without `fx-scenario` rates: send them, or its trades are in no figure (the answer names them).
 - **VaR dates are ready before people ask, and a date's build no longer dies with the person who asked for it.** The hot window of VaR dates
   (`drishti.hot.target.var.window-dates`, for example 15 or 90) is built each day at `drishti.hot.warmup.at` and as soon as a date's data has loaded,
   and the oldest date beyond it is retired (its prepared files only, never lake data). New `drishti.module.banking.var.build-ahead`: `auto` builds ahead

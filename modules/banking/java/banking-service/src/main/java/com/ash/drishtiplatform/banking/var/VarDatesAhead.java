@@ -75,8 +75,12 @@ final class VarDatesAhead {
      * date and how long it has been built; the bytes of the date's rows read so far only to a reader who may see every row of it ({@code full}).
      */
     static EnginePreparing beingBuilt(LocalDate date, Instant since, long bytesRead, boolean full, Instant now) {
+        return beingBuilt(date, since, full && bytesRead > 0 ? String.format(Locale.ROOT, "%,.0f MB of its rows read so far", bytesRead / 1e6) : null, now);
+    }
+
+    private static EnginePreparing beingBuilt(LocalDate date, Instant since, String progress, Instant now) {
         long secs = since == null ? 0 : Math.max(0, Duration.between(since, now).toSeconds());
-        String read = full && bytesRead > 0 ? String.format(Locale.ROOT, ", %,.0f MB of its rows read so far", bytesRead / 1e6) : "";
+        String read = progress == null ? "" : ", " + progress;
         String because = "being built, for " + secs + " s" + read + "; the build goes on whether or not this page waits";
         return new EnginePreparing("Preparing " + date, because, RETRY_SECONDS,
                 "the VaR of " + date + " is being built (" + secs + " s so far" + read + "): ask again in a few seconds");

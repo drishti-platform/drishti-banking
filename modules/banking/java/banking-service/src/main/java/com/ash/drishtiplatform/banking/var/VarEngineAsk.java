@@ -286,7 +286,7 @@ abstract class VarEngineAsk {
         closedToSingles(p, outputs, params);
         try {
             EngineAnswer a = com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
-                    current(p, date, e.ask(p, ENGINE, outputs, params, snapshot))));
+                    current(p, date, built(e, p, outputs, params, snapshot, date))));
             com.ash.drishtiplatform.banking.EngineNews.heard(com.ash.drishtiplatform.banking.EngineNotes.leftOut(a, mayName(p)));   // said wherever the figures go
             return a;
         } catch (Kernel.Refused r) {
@@ -309,6 +309,93 @@ abstract class VarEngineAsk {
             throw new DrishtiException(r.status() == 403 ? ErrorCode.FORBIDDEN : ErrorCode.ENGINE_BLOCKED, r.getMessage());
         }
     }
+
+    /**
+     * The engine's answer, its date's build owned by the server as on the server's own route (VAR_GUIDE.md section 26.10). The engine builds a date's
+     * book (its kept image) inside the first ask that needs it; here that ask runs on the server's own threads, so it goes on to its end whoever waits.
+     * A person's request waits at most {@code build-wait-seconds} for it, then is told "being built" ({@code 503 DRS-1024}, the page asks again);
+     * the same question asked meanwhile, by the same viewer or by the server, joins the ask that runs; the next one after it ends is answered from the
+     * engine's kept answers at once. The server's own work, and a person when the wait is 0, wait to the end.
+     */
+    EngineAnswer built(Engines e, Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot, LocalDate date) {
+        int wait = env == null ? VarDatesAhead.DEFAULT_WAIT_SECONDS
+                : Math.max(0, env.getProperty(VarDatesAhead.BUILD_WAIT, Integer.class, VarDatesAhead.DEFAULT_WAIT_SECONDS));
+        boolean person = VarDatesAhead.interactive() && p != null && p != EngineVectors.SYSTEM;
+        if (!person || wait <= 0 || date == null) {
+            return untilBuilt(e, p, outputs, params, snapshot, date);
+        }
+        String key = date + "|" + p.user() + "|" + new java.util.TreeSet<>(p.roles()) + "|" + outputs + "|" + new java.util.TreeMap<>(params) + "|"
+                + new java.util.TreeMap<>(snapshot);
+        Building[] made = {null};
+        Building f = building.computeIfAbsent(key, k -> made[0] = new Building(java.time.Instant.now(), new java.util.concurrent.CompletableFuture<>()));
+        if (made[0] == f) {
+            BUILDS.execute(() -> {
+                try {
+                    f.answer().complete(untilBuilt(e, p, outputs, params, snapshot, date));
+                } catch (Throwable t) {
+                    f.answer().completeExceptionally(t);
+                } finally {
+                    building.remove(key, f);
+                }
+            });
+        }
+        try {
+            return f.answer().get(wait, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException t) {
+            throw VarDatesAhead.beingBuilt(date, f.since(), 0, mayName(p), java.time.Instant.now());
+        } catch (InterruptedException i) {
+            Thread.currentThread().interrupt();                         // the asker left: the build does not
+            throw VarDatesAhead.beingBuilt(date, f.since(), 0, mayName(p), java.time.Instant.now());
+        } catch (java.util.concurrent.ExecutionException x) {
+            Throwable c = x.getCause();
+            if (c instanceof RuntimeException r) {
+                throw r;
+            }
+            if (c instanceof Error err) {
+                throw err;
+            }
+            throw new IllegalStateException(c);
+        }
+    }
+
+    /** An ask of the engine the server runs to its end: when it began, and its answer. */
+    private record Building(java.time.Instant since, java.util.concurrent.CompletableFuture<EngineAnswer> answer) {}
+
+    /** The asks running on the server's threads, by question and viewer: a second asker joins. */
+    private final Map<String, Building> building = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The server's threads for the engine's asks that build a date: virtual, one an ask. */
+    private static final java.util.concurrent.ExecutorService BUILDS = java.util.concurrent.Executors.newThreadPerTaskExecutor(
+            Thread.ofVirtual().name("drishti-var-engine-build-", 0).factory());
+
+    /** True while an ask of {@code date} runs on the server's threads (tests, the admin's window). */
+    boolean beingBuilt(LocalDate date) {
+        String head = date + "|";
+        return building.keySet().stream().anyMatch(k -> k.startsWith(head));
+    }
+
+    /** The engine's answer, asked again while the engine says it opens the date ({@code ENG-5025}), at most {@link #BUILD_LIMIT_SECONDS}. */
+    private static EngineAnswer untilBuilt(Engines e, Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot, LocalDate date) {
+        long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(BUILD_LIMIT_SECONDS);
+        while (true) {
+            try {
+                return e.ask(p, ENGINE, outputs, params, snapshot);
+            } catch (com.ash.drishtiplatform.api.error.EnginePreparing x) {
+                if (System.nanoTime() > end || date == null) {
+                    throw x;
+                }
+                try {
+                    Thread.sleep(250);                                  // the open goes on in the engine: asked again until it ends
+                } catch (InterruptedException i) {
+                    Thread.currentThread().interrupt();
+                    throw x;
+                }
+            }
+        }
+    }
+
+    /** The longest the server waits for a date the engine builds (the engine's own {@code request-seconds}, 600, bounds each ask too). */
+    static final long BUILD_LIMIT_SECONDS = 600;
 
     // ------------------------------------------------------------------------------------ the dates answered by the server's own route
 

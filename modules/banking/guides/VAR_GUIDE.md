@@ -114,7 +114,7 @@ USD per unit of `c`:
 P&L_USD(s) = PV(s) × FX_c(s) − PV(base) × FX_c(base)          s = 0 … N − 1, the scenario set's order
 ```
 
-The scenario FX is the batch's own (`fx-scenario`) when sent, else derived from the FX history of each scenario day. A source that already
+The scenario FX is the batch's own (`fx-scenario`): a row in a currency without supplied rates is left out, counted and named ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)). A source that already
 computes P&L sends **P&L vectors** instead (`pnl-vector`, [section 15.2](#152-pnl-vector-one-pl-vector-per-trade)); both forms
 may sit side by side on one date (a trade in one form only), and nothing downstream knows which form a trade came in.
 
@@ -1938,12 +1938,15 @@ out, without count or name. An update that cannot be used is listed in `intraday
 `RSK-3175`) are made over every row of the date, also those a viewer may not see; such a viewer is told the cause alone, never a row, a
 trade, a run or a count.
 
+**The same rows are left out on both routes** (one rule, `VarRows` of Drishti Quant, asked by the engine and by the server's own route): a row
+that names no scenario set; a row whose currency is not written as its code (capital letters, no spaces: `EUR`, never `eur` or `" EUR"`); a row in a
+currency without **supplied** scenario FX (rates derived from the FX history convert no row: they serve a reporting currency only); and a row with a
+value that is not a finite number anywhere in its vector, also before the VaR window. Each is counted and named with its reason
+(`DRS-5207` for a currency without supplied FX, `DRS-5206` for a scenario PV that failed to price, else `DRS-5201`), and the rest of the date is answered.
+
 A row with a blank `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM` is taken by the engine, since no figure needs the field, and rejected by the in-tree
 route (`DRS-5208`). The contract requires the fields: send them. A date whose scenario set holds a day on or after the business date is answered by the
 engine too, while the in-tree route refuses it (`DRS-5203`, as it also does when such a date has intraday updates): end the scenario days before the business date.
-The other way, the engine leaves a row out (counted and named) that the in-tree route takes: a trade in a currency without supplied scenario FX
-(the in-tree route derives the rates from the FX history), a currency in small letters or with spaces, a row without its scenario set, and a
-vector with a bad value outside the window. Send scenario FX for every currency, and clean rows.
 
 **Measured** (`VarIntradayApiTest`, 200 batches of 3 trades on one date): the incremental result equals the same final data loaded as one
 run, to the cent, on every node, and a restart (the morning run and the 200 batches at once) equals it too; the time a batch takes does
@@ -2925,8 +2928,8 @@ live side by side: a date may hold P&L vectors for some trades and scenario PVs 
 scenario PVs, section 15.13); a trade is in one form only (a trade id in both refuses the date, `DRS-5202`). 
 
 **The rules:** (1) PVs are in **each trade's own currency**, its `CURRENCY`; one stated currency for a
-whole file is the same thing; (2) scenario FX is **derived** from the FX history of each scenario's date, unless the batch **supplies** it
-(then the supplied rates are used); (3) every cross rate goes **through USD**; (4) the holding period stays **1 day**.
+whole file is the same thing; (2) a row's values are converted with the scenario FX the batch **supplies** (`fx-scenario`); rates derived from the FX history
+convert no row (such a row is left out, counted and named, on both routes), they serve a **reporting currency** only; (3) every cross rate goes **through USD**; (4) the holding period stays **1 day**.
 
 **The conversion at load** (`VarIntake`, `ScenarioFx.pnlFromPv`), for a trade in currency `c`, with `FX_c` in USD per unit of `c`:
 
@@ -2953,7 +2956,7 @@ CHF scenario FX (…)`; a length other than the set's, no `BASE_PV`, a `VALUATIO
 not the business date: `DRS-5201`. Every trade uses the scenario set's order: the order is the set's `SCENARIO_DATES`, the same for both
 forms, and its length is checked.
 
-**FX: `fx-scenario` (supplied) or `fx-spot` (derived).** For each currency met, the engine takes, in this order:
+**FX: `fx-scenario` (supplied) or `fx-spot` (derived).** A row is converted with supplied rates only; a reporting currency without supplied rates takes derived ones:
 
 | Source | Kind | What | Rates |
 |---|---|---|---|
@@ -4935,9 +4938,13 @@ memory's health (Admin → Health, `drishti.py hot health`) with its reason. The
 | Retire a date now (its hot files; never the lake) | `drishti.py hot delete --target var --date D` | `DELETE /api/v1/admin/hot?target=var&date=D` |
 | Keep a date beyond the window | `drishti.py hot pin --target var --date D` | `POST /api/v1/admin/hot/pin?target=var&date=D` |
 
-**The engine route.** The window above holds the hot files of the server's own route. The market-risk engine (the shipped route) keeps its own
+**The engine route.** A date's build belongs to the server on the shipped route too. The market-risk engine builds a date's book (its kept image)
+inside the first question that needs it, and the server runs that question on its own threads: a person waits `build-wait-seconds`, then gets the same
+`503 DRS-1024` *Preparing 2026-09-30: being built, for 14 s* while the build goes on; whoever asks the same question meanwhile joins it; a person who
+leaves stops nothing, and the next question is answered from the kept image at once. The server's own work (the official record, a report) waits to the end.
+A limited viewer is told the date and the seconds alone. The window above holds the hot files of the server's own route; the engine keeps its own
 kept images and prepares the newest dates by its triggers (`engines/market-risk.yaml`: at start, on each new data version, and the nightly pre-warm of
-`DRISHTI_MARKET_RISK_PREWARM_DATES` dates); an ask during its opening waits `open-wait-seconds`, then is told *Preparing* the same way.
+`DRISHTI_MARKET_RISK_PREWARM_DATES` dates), which Admin → Engines shows, not the hot window.
 
 ## 27. Sizes, performance and the benchmark
 
