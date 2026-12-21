@@ -4874,8 +4874,9 @@ built:* and why), and `GET /api/v1/risk/exposure/status` the same for exposure; 
 
 **What is built ahead.** The books of the hot window (the newest `drishti.hot.window-dates` dates, or the target's own
 `drishti.hot.target.var.window-dates`) are built by the hot memory before anyone asks: after the server has started, after a load and at
-`drishti.hot.warmup.at`, the newest date first, on low-priority threads; a request never waits behind them. Not on the heap tier, and not on a
-node that holds shards. An older date is built when somebody opens it.
+`drishti.hot.warmup.at`, the newest date first, on low-priority threads; a request never waits behind them. Not on the heap tier, not on a
+node that holds shards, and not where `build-ahead` says no ([section 26.10](#2610-dates-ready-before-people-ask-and-a-build-that-belongs-to-the-server)).
+An older date is built when somebody opens it.
 
 **Opening a date, by where it is.** Open: no cost. A hot file on disk: mapped again, seconds. Only in the lake: built once, then on disk.
 For dates people return to (a year-end, the stress window), raise `drishti.hot.window-dates` and `drishti.hot.disk.max-gb` or pin them; at 1,000,000 positions a
@@ -4889,6 +4890,54 @@ BENCHMARK.md section 4.8).
 ### 26.9 Faster paths and their precision
 
 Accelerated sums (memory-mapped access through `MemorySegment`, SIMD, BLAS for many scopes at once) are not built: [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md). The sums above are plain Java in a fixed order, so the answers do not depend on the machine.
+
+### 26.10 Dates ready before people ask, and a build that belongs to the server
+
+**The rolling window.** Each day the hot memory builds the window's dates before anyone asks and retires the oldest beyond it:
+
+| Setting | Default | What it decides |
+|---|---|---|
+| `drishti.hot.target.var.window-dates` (else `drishti.hot.window-dates`) | 15 | how many business dates are kept ready, for example 15 or 90 |
+| `drishti.hot.warmup.at` | 06:00 | when the daily run starts (the business calendar's zone); it also runs when a date's data has loaded (`drishti.hot.warmup.after-load`) and after a start |
+| `drishti.module.banking.var.build-ahead` | `auto` | `auto` builds ahead on a heap of 8 GB or more (a server: production runs 32 GB) and **not on a laptop**; `on`; `off` |
+| `drishti.hot.warmup.threads` | 2 | the most builds the job runs at once; none starts while a build a person waits for runs |
+| `drishti.hot.warmup.retry-after` | 1h | a failed date is built ahead again only after this |
+| `drishti.module.banking.var.build-wait-seconds` | 10 | how long a person's request waits for a date being built before the page says so (0: to the end) |
+
+The newest date is built as soon as its data has loaded; the oldest date beyond the window leaves it: its hot files are deleted after
+`drishti.hot.cleanup.grace` (unless pinned or read). **Only the prepared files the window owns are ever deleted, never lake data.** Each build streams its
+rows to disk (the heap holds no vector, section 26.2), so the job keeps within the heap the server has today; it reuses the hot memory's tiers (resident
+`drishti.hot.resident-dates` 5, mapped up to the window, cold in the lake) and its 15-minute freshness check, with no second cache.
+
+**A build belongs to the server, not to the request.** One build per date at a time on a server: whoever asks for a date being built (a person, the
+daily job, an administrator's Load) joins that build. A person's request waits up to `build-wait-seconds`; then the answer is `503 DRS-1024`
+*Preparing 2026-09-30: being built, for 14 s* and the VaR page shows **Preparing** with its countdown and asks again by itself until the date is ready.
+If the person leaves, or the request times out, the build goes on to its end; the next ask is answered from it at once. The server's own work (the
+official record, a scheduled report) waits for the same build. **What a limited viewer is told:** the asked date and how long it has been built, nothing
+else; the bytes of the date's rows read so far are shown only to a viewer who sees every row of the date, since they describe the whole date.
+
+**On a cluster.** With sharding on (section 28) each shard of a date has one owner, which builds it; the other members put the date together from
+the owners' skeletons and build nothing of it. Without sharding every member keeps its own hot folder, and the daily job builds each date on **one
+member**: the first by rendezvous hashing of the date over the live members (the dates spread over the members, the same answer on each). The other
+members build that date only when a person asks them for it (one build on that member, joined by its other askers). Admin → Caches → Hot memory
+(target `var`) lists such a date as *on request*.
+
+**A failed build** (a missing scenario set, a full disk) is named once in the server log and, until it is built or leaves the window, in the hot
+memory's health (Admin → Health, `drishti.py hot health`) with its reason. The daily job does not retry it in a loop: it builds it again after
+`drishti.hot.warmup.retry-after`; a person's request or Load builds it at once.
+
+**Admin controls** (administrators only; Admin → Caches → Hot memory, filtered on the target `var`, or the commands):
+
+| Task | Command line | API |
+|---|---|---|
+| See the window: built, building, failed (why, next try), waiting, on request | `drishti.py hot window --target var` | `GET /api/v1/admin/hot/window?target=var` |
+| Build a date now | `drishti.py hot load --target var --date D` | `POST /api/v1/admin/hot/load?target=var&date=D` |
+| Retire a date now (its hot files; never the lake) | `drishti.py hot delete --target var --date D` | `DELETE /api/v1/admin/hot?target=var&date=D` |
+| Keep a date beyond the window | `drishti.py hot pin --target var --date D` | `POST /api/v1/admin/hot/pin?target=var&date=D` |
+
+**The engine route.** The window above holds the hot files of the server's own route. The market-risk engine (the shipped route) keeps its own
+kept images and prepares the newest dates by its triggers (`engines/market-risk.yaml`: at start, on each new data version, and the nightly pre-warm of
+`DRISHTI_MARKET_RISK_PREWARM_DATES` dates); an ask during its opening waits `open-wait-seconds`, then is told *Preparing* the same way.
 
 ## 27. Sizes, performance and the benchmark
 
