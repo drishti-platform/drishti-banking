@@ -4629,10 +4629,11 @@ again from the lake.
 reference the float32 rows are measured against (the market-risk engine's kept file; the server's own route keeps float32 rows). The file
 says which form it holds and is never read as the other.
 
-**What float32 rows change.** A node's or book's VaR and ES are the same in both forms: they are read from the float64 aggregates. A scope that
-is not a whole node (a position, a counterparty, a basket) adds float32 rows. Measured on a date of 100,000 positions against `mapped-double`:
-the largest relative difference is 1.5e-7 on a scenario P&L, 1.2e-7 on a VaR and 3.9e-8 on an ES, at most 25 cents; once rounded to whole
-units about one VaR in a thousand of single positions differs by one.
+**What float32 rows change.** The stored rows are float32 by default; every sum and quantile is made in float64. **The VaR and ES of every
+node and book are exact**: they are read from float64 aggregates and are the same in both forms. **A position's own figure, or a scope that
+is not a whole node (a counterparty, a basket), can differ by one in the last shown unit**, because it adds float32 rows. Measured against
+`mapped-double`: the largest relative difference is 1.5e-7 on a scenario P&L, 1.2e-7 on a VaR and 3.9e-8 on an ES (100,000 positions;
+1.1e-7, 1.0e-7 and 3.1e-8 on a million); about one position VaR in a thousand differs by one whole unit.
 
 ### 26.2 The life of a date
 
