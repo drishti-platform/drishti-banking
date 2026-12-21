@@ -465,6 +465,8 @@ public final class VarService implements AutoCloseable {
         VarDate d;
         try {
             d = date.get();
+        } catch (com.ash.drishtiplatform.api.error.EnginePreparing e) {
+            throw e;                                                     // "being built": its words name the asked date alone, the rows only to a full reader
         } catch (DrishtiException e) {
             throw access == null || access.mayName(VarReaderWords.reader()) ? e : VarReaderWords.refusal(e, asked);
         }
@@ -503,6 +505,45 @@ public final class VarService implements AutoCloseable {
             vd = vd.warned(w);
         }
         return vd;
+    }
+
+    /** The dates being built by this server now, with when their build began (the "being built" answer). */
+    private final Map<LocalDate, java.time.Instant> building = new ConcurrentHashMap<>();
+    /** A person's wait for a date being built ({@code drishti.module.banking.var.build-wait-seconds}); 0 waits to the end. */
+    private volatile int buildWaitSeconds = VarDatesAhead.DEFAULT_WAIT_SECONDS;
+    /** Runs at the start of every date's build, on the load pool (tests: a build held open while its askers come and go). */
+    volatile java.util.function.Consumer<LocalDate> beforeLoad = d -> { };
+
+    void buildWaitSeconds(int seconds) {
+        this.buildWaitSeconds = Math.max(0, seconds);
+    }
+
+    /** True while this server builds the date (a first load, a reload after a change). */
+    boolean beingBuilt(LocalDate d) {
+        return building.containsKey(d);
+    }
+
+    /**
+     * The date's build waited for: to its end by the server's own work and when no wait is set; a person's request at most
+     * {@code build-wait-seconds}, then told "being built" ({@code 503 DRS-1024}, the page asks again) while the build goes on: it is the server's,
+     * and every asker of the date, now or later, joins the same one.
+     */
+    private VarDate awaited(LocalDate d, CompletableFuture<VarDate> f) {
+        int wait = buildWaitSeconds;
+        if (f.isDone() || wait <= 0 || !VarDatesAhead.interactive()) {
+            return f.join();
+        }
+        try {
+            return f.get(wait, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (java.util.concurrent.TimeoutException | InterruptedException e) {
+            if (e instanceof InterruptedException) {
+                Thread.currentThread().interrupt();                     // the asker left: the build does not
+            }
+            com.ash.drishtiplatform.api.kernel.security.Principal p = VarDatesAhead.person();
+            throw VarDatesAhead.beingBuilt(d, building.get(d), loader.tier().readBytes(d), access == null || access.mayName(p), java.time.Instant.now());
+        } catch (java.util.concurrent.ExecutionException e) {
+            throw new java.util.concurrent.CompletionException(e.getCause());
+        }
     }
 
     /** The USD date {@code d} when it is open now (loaded, not failed); never starts a load (R2 zero copy: the rows the engine may read). */
@@ -582,20 +623,25 @@ public final class VarService implements AutoCloseable {
         CompletableFuture<VarDate> f = dates.computeIfAbsent(d, x -> {
             com.ash.drishtiplatform.framework.server.admission.AdmissionGate.Slot slot = loadSlot(x);   // busy protection: refused here, nothing is held
             try {
+                building.put(x, java.time.Instant.now());
+                // the server's build, not the request's: it runs on the load pool to its end whether its askers wait, leave or time out
                 return new CompletableFuture<VarDate>().completeAsync(() -> {
                     try {
+                        beforeLoad.accept(x);
                         return sharded() ? shards.assemble(x) : loader.load(x);
                     } finally {
+                        building.remove(x);
                         slot.close();
                     }
                 }, loads);
             } catch (RuntimeException e) {
+                building.remove(x);
                 slot.close();
                 throw e;
             }
         });
         try {
-            VarDate vd = f.join();
+            VarDate vd = awaited(d, f);
             evictOld(d);
             buildAhead(vd);
             // O9: the lake moved on without a signal: reload in the background, answer from this one meanwhile (with a warning). A date with

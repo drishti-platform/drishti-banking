@@ -86,6 +86,11 @@ final class VarTier implements AutoCloseable {
     private final java.util.concurrent.atomic.AtomicLong built = new java.util.concurrent.atomic.AtomicLong();
     private final java.util.concurrent.atomic.AtomicLong reopened = new java.util.concurrent.atomic.AtomicLong();
     private final ThreadLocal<Path> scratch = new ThreadLocal<>();
+    /** The dates being built here and the bytes of their rows read so far (the "being built" answer, VAR_GUIDE.md section 26.10). */
+    private final Map<LocalDate, java.util.concurrent.atomic.AtomicLong> reading = new ConcurrentHashMap<>();
+    private final ThreadLocal<LocalDate> buildingDate = new ThreadLocal<>();
+    /** Whether this node builds a date of the window ahead (a cluster without sharding: the date's one builder); the others build it when asked. */
+    private volatile java.util.function.Predicate<LocalDate> aheadHere = d -> true;
     private final List<String> tables;
 
     /** What a request got: the book, and whether this very call built it (else it was found, or built by another request). */
@@ -115,6 +120,18 @@ final class VarTier implements AutoCloseable {
     VarTier ahead(boolean on) {
         this.ahead = on;
         return this;
+    }
+
+    /** Which dates of the window this node builds ahead ({@link VarDatesAhead#builder}); the rest are built here when somebody asks. */
+    VarTier aheadHere(java.util.function.Predicate<LocalDate> dates) {
+        this.aheadHere = dates == null ? d -> true : dates;
+        return this;
+    }
+
+    /** The bytes of the date's rows read so far by a build running here; 0 when none runs (or it has not spilled its first 64 MB). */
+    long readBytes(LocalDate date) {
+        java.util.concurrent.atomic.AtomicLong n = reading.get(date);
+        return n == null ? 0 : n.get();
     }
 
     /** The server's settings, set before {@link #start()}: where the old tier folder was ({@link com.ash.drishtiplatform.banking.hot.OldHotFolder}). */
@@ -359,11 +376,16 @@ final class VarTier implements AutoCloseable {
         try {
             Path dir = Files.createDirectories(root.resolve("building").resolve("banking-var-" + java.util.UUID.randomUUID()));
             scratch.set(dir);
+            buildingDate.set(date);
+            java.util.concurrent.atomic.AtomicLong read = reading.computeIfAbsent(date, x -> new java.util.concurrent.atomic.AtomicLong());
             String d = digest.isEmpty() ? "unversioned-" + System.nanoTime() : digest;
             Path spill = TempFiles.createFile(dir, "spill-", ".f64");
             Path part = TempFiles.createFile(dir, "build-", ".w");
             Path file = dir.resolve(PREFIX + (digest.isEmpty() ? d : digest.substring(0, 16)) + VarHotFile.SUFFIX);
-            return new VarBook.HotTarget(spill, part, file, d, written -> spillRoom(date, written));
+            return new VarBook.HotTarget(spill, part, file, d, written -> {
+                read.accumulateAndGet(written, Math::max);
+                spillRoom(date, written);
+            });
         } catch (IOException e) {
             throw new UncheckedIOException("the VaR hot folder " + root + " cannot be written: " + e.getMessage(), e);
         }
@@ -378,6 +400,11 @@ final class VarTier implements AutoCloseable {
     void cleanScratch() {
         Path dir = scratch.get();
         scratch.remove();
+        LocalDate d = buildingDate.get();
+        buildingDate.remove();
+        if (d != null) {
+            reading.remove(d);
+        }
         if (dir == null) {
             return;
         }
@@ -533,6 +560,7 @@ final class VarTier implements AutoCloseable {
      * warm-up of a date) takes the plan the loader makes by default. The currency and shard books are variants of the date.
      */
     static final class Hot implements HotStamping, HotOneSnapshot, com.ash.drishtiplatform.framework.common.support.HotReadyDates,
+            com.ash.drishtiplatform.framework.common.support.HotBuildsAhead,
             com.ash.drishtiplatform.framework.common.support.HotOnRequest {
 
         static final String FORMAT = "DRSHVAR1";
@@ -602,6 +630,11 @@ final class VarTier implements AutoCloseable {
         /** The dates every table the book needs is loaded for; the loader sets them. */
         void ready(Supplier<java.util.Optional<java.util.Collection<LocalDate>>> dates) {
             this.ready = dates;
+        }
+
+        @Override
+        public boolean buildsAhead(LocalDate date) {
+            return tier.aheadHere.test(date);
         }
 
         @Override

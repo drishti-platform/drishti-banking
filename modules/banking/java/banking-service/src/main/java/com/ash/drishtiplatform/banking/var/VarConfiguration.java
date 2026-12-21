@@ -257,15 +257,26 @@ public class VarConfiguration {
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(!shardSettings.get().enabled()).site(env).start().budget(disk.getIfAvailable()),
-                hierarchies);
+        com.ash.drishtiplatform.framework.server.shard.ShardPeers peers = new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(),
+                net::getIfAvailable, digests::getIfAvailable);
+        // the window built ahead (VAR_GUIDE.md section 26.10): on a server-sized heap unless set; sharded, each shard's owner builds it instead; on a
+        // cluster without sharding, each date by one member (the others build it when a person asks them)
+        boolean ahead = !shardSettings.get().enabled() && VarDatesAhead.buildsAhead(env.getProperty(VarDatesAhead.BUILD_AHEAD, "auto"), Runtime.getRuntime().maxMemory());
+        VarTier tier = new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props))
+                .window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(ahead)
+                .aheadHere(d -> !peers.clustered() || peers.self().equals(VarDatesAhead.builder(d,
+                        peers.peers(com.ash.drishtiplatform.framework.server.shard.ShardPeers.State.NONE, "").stream().filter(x -> x.routable())
+                                .map(x -> x.node()).toList(), peers.self())))
+                .site(env).start().budget(disk.getIfAvailable());
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), tier, hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),
                 audit.getIfAvailable(), sums, executors);
         svc.saved().words(() -> svc.words().keySet());
         com.ash.drishtiplatform.framework.engine.time.BusinessDates bd = businessDates.getIfAvailable();
         svc.calendar(bd == null ? null : bd.calendar());                 // the pinned dates' calendars (VAR_GUIDE.md section 26.8)
-        svc.shards(new VarShards(props, sharding, shardSettings, loader, new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(), net::getIfAvailable, digests::getIfAvailable), access,
+        svc.buildWaitSeconds(env.getProperty(VarDatesAhead.BUILD_WAIT, Integer.class, VarDatesAhead.DEFAULT_WAIT_SECONDS));
+        svc.shards(new VarShards(props, sharding, shardSettings, loader, peers, access,
                 sums, executors).start());
         scope.hold(VarPositions.install(new VarPositions(svc)));
         svc.onEngineRoute(() -> VarService.engineRoute(env) && !props.inputsPinned());          // i9a heap A2: no in-tree currency books built ahead on the engine route

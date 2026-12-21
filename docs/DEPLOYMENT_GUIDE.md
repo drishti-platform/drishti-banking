@@ -296,6 +296,13 @@ framework with `--settings <settings>/base.ini` alone. Rolling back to the singl
 
 Each item says what you see and what to do; commands are given for Linux and for PowerShell.
 
+### VaR dates built ahead on a cluster without sharding
+
+Each date of the VaR window is built ahead by one member; another member builds it the first time a person asks it for that date, and that person sees
+**Preparing** until it is ready. For every member to answer every date of the window at once, switch VaR sharding on (VAR_GUIDE.md section 28), or set
+`drishti.hot.target.var.window-dates` lower so the first builds are short. The market-risk engine's own kept images (the shipped route) are prepared by its
+triggers, not by this window (VAR_GUIDE.md section 26.10).
+
 ### Building a module from the quickstart
 
 Name the framework folder by its full path, for the module's conformance step and for Maven alike.
