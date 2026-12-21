@@ -7,6 +7,15 @@
 
 ## Unreleased (needs Drishti Risk with market-risk 0.3.0)
 
+- **VaR dates are ready before people ask, and a date's build no longer dies with the person who asked for it.** The hot window of VaR dates
+  (`drishti.hot.target.var.window-dates`, for example 15 or 90) is built each day at `drishti.hot.warmup.at` and as soon as a date's data has loaded,
+  and the oldest date beyond it is retired (its prepared files only, never lake data). New `drishti.module.banking.var.build-ahead`: `auto` builds ahead
+  on a server's heap (8 GB or more) and not on a laptop; `on`; `off`. A date being built is built once, whoever asks; a person who asks waits up to
+  `drishti.module.banking.var.build-wait-seconds` (10), then the page says **Preparing** with how long it has been built and asks again by itself; the
+  build goes on if they leave or time out. A limited viewer is told the asked date alone. On a cluster without sharding, each date is built ahead by one
+  member. A failed build is named once in health and tried again an hour later, not in a loop. Administrators see the window, date by date, in
+  Admin → Caches → Hot memory (target `var`) or `drishti.py hot window --target var`, and build or retire a date there (VAR_GUIDE.md section 26.10).
+  **What to check:** on a laptop the window is no longer built ahead; set `build-ahead: on` to keep the earlier behaviour.
 - **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
   without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
   date is answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records
