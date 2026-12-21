@@ -285,8 +285,10 @@ abstract class VarEngineAsk {
         }
         closedToSingles(p, outputs, params);
         try {
-            return com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
+            EngineAnswer a = com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
                     current(p, date, e.ask(p, ENGINE, outputs, params, snapshot))));
+            com.ash.drishtiplatform.banking.EngineNews.heard(com.ash.drishtiplatform.banking.EngineNotes.leftOut(a, mayName(p)));   // said wherever the figures go
+            return a;
         } catch (Kernel.Refused r) {
             String cause = date == null ? null : VarRouteDates.REFUSALS.get(r.code());
             if (cause != null) {
@@ -300,7 +302,7 @@ abstract class VarEngineAsk {
                 mayAnswer(date, p, cause);
                 throw new InTreeDate(date, cause);
             }
-            if ("ENG-3006".equals(r.code())) {                          // a row the engine cannot use, or vectors of another scenario set
+            if ("ENG-3006".equals(r.code())) {                          // no row the engine can use, or vectors of another scenario set
                 DrishtiException why = new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, r.getMessage());
                 throw mayName(p) ? why : VarReaderWords.refusal(why, date);
             }
@@ -426,11 +428,11 @@ abstract class VarEngineAsk {
     }
 
     /** The words for a viewer who does not see every trade: neither how many nor which. */
-    static final String LEFT_OUT = "records of the morning run are left out of the figures: they cannot be used";
+    static final String LEFT_OUT = com.ash.drishtiplatform.banking.EngineNotes.LEFT_OUT;
 
     /**
-     * The server's own figures of a date leave out the records of its morning run it cannot use (the engine refuses such a date, or takes them): the
-     * answer, the file and the capture say so. The figures stay as they are.
+     * The server's own figures of a date leave out the records of its morning run it cannot use, as the engine's do: the answer, the file and the
+     * capture say so. The figures stay as they are.
      */
     void leftOut(LocalDate date, Principal p) {
         VarService svc = service.get();
@@ -450,7 +452,7 @@ abstract class VarEngineAsk {
         int left = in.rejectedOfRun();
         com.ash.drishtiplatform.banking.EngineNews.heard(new com.ash.drishtiplatform.banking.EngineNotes.Before(!mayName(p) ? LEFT_OUT : left + " of "
                 + (held.book().tradeCount() + in.excluded() + left) + " records of the morning run of " + held.date()
-                + " are left out of the figures: they cannot be used, the first: " + in.firstOfRun(), false));
+                + " are left out of the figures: they cannot be used, the first: " + in.firstOfRun(), false, true));
     }
 
     /** Refuses what is worked out with the server's own book when the engine's rows for {@code p} lack one of its trades: a row rule hides it. */
@@ -472,10 +474,8 @@ abstract class VarEngineAsk {
     /**
      * Refuses what the server's own answer must not give while the route is the engine. A viewer with a row rule on the trades' kinds ({@code
      * drishti.security.roles.<role>.rows}) gets no figure: the engine applies the rule, the in-tree figures know the node levels of {@code
-     * drishti.var.access} alone, and nobody sees more because an update arrived. And a date whose morning run has rows the intake rejects is
-     * refused as the engine refuses it, naming the first and the count: the answer would be of fewer trades. A pinned system's rows
-     * are rejected by the site's own setting: they are counted in the answer. The server itself ({@code p} null, or the official capture's
-     * principal) is answered: {@link VarOfficial} refuses such a record in words of its own.
+     * drishti.var.access} alone, and nobody sees more because an update arrived. Rows of the morning run that cannot be used are left out and
+     * said, as the engine leaves them out ({@link #leftOut}). The server itself ({@code p} null, or the official capture's principal) is answered.
      */
     private void mayAnswer(LocalDate date, Principal p, String why) {
         VarService svc = service.get();
@@ -487,26 +487,6 @@ abstract class VarEngineAsk {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "no VaR of this date for your view: " + why + ", and your role limits you to certain trades (a row "
                     + "rule). VaR for such a view is not available for this date");
         }
-        if (svc.props() != null && svc.props().inputsPinned()) {
-            return;
-        }
-        VarDate held;
-        try {
-            held = svc.date(date);                                      // null: the newest; the date before it, when the server's own route refuses the whole date
-        } catch (VarService.NoneLeft none) {
-            throw none;
-        } catch (DrishtiException refused) {
-            return;                                                     // the server's own route says so itself
-        }
-        if (held != null && held.intake() != null && held.intake().rejectedOfRun() > 0) {
-            throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, unusable(date == null ? held.date() : date, why, mayName(p) ? held : held.unnamed()));
-        }
-    }
-
-    /** Why a date the server answers itself gives no figure and no official record: rows of its morning run cannot be used. */
-    static String unusable(LocalDate date, String why, VarDate held) {
-        return "no VaR of " + date + ": " + why + ", and " + held.intake().rejectedOfRun() + " row(s) of the morning run of " + held.date()
-                + " cannot be used, the first: " + held.intake().firstOfRun();
     }
 
     /** The reason of every date while a source system is pinned: the engine does not know the pins. */

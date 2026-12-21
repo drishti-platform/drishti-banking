@@ -142,7 +142,7 @@ final class VarPivotLens {
             // the cells are kept under the newest load's version: an answer of the load before is not for them
             return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
                 T t = fromEngine.get();
-                if (!com.ash.drishtiplatform.banking.EngineNews.now().isEmpty()) {
+                if (!com.ash.drishtiplatform.banking.EngineNews.olderLoad().isEmpty()) {
                     throw new InTreeDate(date(), "the engine's newest load is not ready");
                 }
                 return t;

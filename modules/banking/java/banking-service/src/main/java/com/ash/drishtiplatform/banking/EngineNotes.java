@@ -26,8 +26,37 @@ public final class EngineNotes {
 
     private EngineNotes() {}
 
-    /** An answer of the load before the newest, in words; {@code failed}: the newest could not be opened, else it is being prepared. */
-    public record Before(String words, boolean failed) {}
+    /**
+     * What is said of an answer's figures, in words: of the load before the newest ({@code failed}: the newest could not be opened, else it is being
+     * prepared), or ({@code leftOut}) that records of the date are left out of them because they cannot be used.
+     */
+    public record Before(String words, boolean failed, boolean leftOut) {
+        public Before(String words, boolean failed) {
+            this(words, failed, false);
+        }
+    }
+
+    private static final String LEFT = "ROWS_LEFT_OUT ";
+
+    /** The words for a viewer who does not see every trade: neither how many nor which. */
+    public static final String LEFT_OUT = "records of the morning run are left out of the figures: they cannot be used";
+
+    /**
+     * The rows of the date the engine left out because they cannot be used ({@code ROWS_LEFT_OUT n: ...}), in words, or null when none (or the answer does
+     * not say). {@code names}: the viewer may read which records (else {@link #LEFT_OUT}, without count or name).
+     */
+    public static Before leftOut(EngineAnswer a, boolean names) {
+        for (String n : a == null || a.notes() == null ? java.util.List.<String>of() : a.notes()) {
+            int end = n.indexOf(':');
+            if (n.startsWith(LEFT) && end > LEFT.length() && !n.substring(LEFT.length(), end).strip().equals("0")) {
+                String rest = n.substring(end + 1).strip();
+                int first = rest.indexOf(": ");
+                return new Before(!names ? LEFT_OUT : n.substring(LEFT.length(), end).strip() + " records of the date are left out of the figures: they cannot be "
+                        + "used" + (first < 0 ? "" : ", the first: " + rest.substring(first + 2)), false, true);
+            }
+        }
+        return null;
+    }
 
     /** What the answer says of a newer load it is not of, or null: it is of the newest. */
     public static Before before(EngineAnswer a) {

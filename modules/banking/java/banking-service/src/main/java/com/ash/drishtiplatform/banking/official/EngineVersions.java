@@ -38,6 +38,13 @@ public final class EngineVersions {
 
     private volatile String failed;
 
+    private String leftOut;
+
+    /** The records of the date the engine's answers left out because they cannot be used, in words, or null: none. */
+    public String leftOut() {
+        return leftOut;
+    }
+
     /** A newer load of the date that the engine could not open, in words, or null: such a record is not made, and trying again at once does not help. */
     public String failed() {
         return failed;
@@ -48,6 +55,7 @@ public final class EngineVersions {
         return com.ash.drishtiplatform.banking.EngineNews.listening(() -> {
             T made = ScopedValue.where(CURRENT, this).call(work::get);
             failed = com.ash.drishtiplatform.banking.EngineNews.failed();
+            leftOut = com.ash.drishtiplatform.banking.EngineNews.leftOut();
             return made;
         });
     }

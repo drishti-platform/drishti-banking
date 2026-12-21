@@ -5,6 +5,21 @@
 
 # Changelog
 
+## Unreleased (needs Drishti Risk with market-risk 0.3.0)
+
+- **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
+  without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
+  date is answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records
+  were left out and names the first with the reason. A viewer who does not see every trade reads that records were left out, without count or
+  name. A date none of whose records can be used is refused, as before. **What a site checks:** official records of such dates are now made.
+- **A VaR date's checks cover the whole date.** A trade sent twice, or two runs or valuation dates in one date, refuse the date even when the rows
+  lie outside the viewer's rights; such a viewer is told the cause alone, never a row, a trade or a count.
+- **Kept VaR rows in double precision, as a reference.** `drishti.var.tier.mode: mapped-double` keeps the hot file's rows in float64 (twice
+  the disk) to compare against the default float32 rows. Node and book figures are the same in both forms; see the VaR guide, section 26.1,
+  for the measured differences on positions and baskets.
+- **The first VaR question of a large date is answered sooner.** The market-risk engine builds a date's book by column and on all cores: on a
+  date of a million positions its own part takes about 8 seconds (it took about 18).
+
 ## 1.5.1 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
 - **A tidier VaR page.** The VaR and ES cards each keep only their own Explain: **Explain VaR ›** and **Explain ES ›**. **What if ›**, **Playground ›**,

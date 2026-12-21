@@ -44,7 +44,12 @@ final class VarRuleBooks {
          * The engine answers where the in-tree route does not: it takes a row the in-tree route rejects (a blank field that no figure needs), or a date
          * it refuses (a scenario day not before the business date). The known differences between the routes.
          */
-        TAKEN
+        TAKEN,
+        /**
+         * The engine leaves a row out, counted and named, where the in-tree route takes it (it derives rates, reads a currency in small letters, or needs
+         * no value outside the window). The known differences the other way.
+         */
+        LEFT
     }
 
     /**
@@ -251,13 +256,19 @@ final class VarRuleBooks {
         rule(no, name, Route.OWN, code, inTree, Map.of(), book);
     }
 
+    /** A row neither route can use: both leave it out, count it and name it, and answer with the same figures. */
     private static void refused(int no, String name, String inTree, Consumer<Book> book) {
-        rule(no, name, Route.REFUSED, "ENG-3006", inTree, Map.of(), book);
+        rule(no, name, Route.ENGINE, null, inTree, Map.of(), book);
     }
 
-    /** The server's own route would leave the row out: the date is refused, as by the engine (DRS-5203). */
+    /** The engine leaves the row out (counted and named); the in-tree route takes it. */
+    private static void left(int no, String name, String inTree, Consumer<Book> book) {
+        rule(no, name, Route.LEFT, null, inTree, Map.of(), book);
+    }
+
+    /** The engine refuses the date's rows with the code named ({@code ENG-3006}: it leaves the row out); the server's own route leaves the row out. */
     private static void unusable(int no, String name, String code, String inTree, Consumer<Book> book) {
-        rule(no, name, Route.REFUSED, code, inTree, Map.of(), book);
+        rule(no, name, "ENG-3006".equals(code) ? Route.ENGINE : Route.OWN, "ENG-3006".equals(code) ? null : code, inTree, Map.of(), book);
     }
 
     static {
@@ -366,7 +377,7 @@ final class VarRuleBooks {
         // ---------------------------------------------------------------------------------------------------------------- a row is changed
         same(58, "a P&L vector in another currency", null, b -> foreign(b, "EUR"));
         same(59, "scenario PVs to USD", null, b -> b.pv());
-        refused(60, "rates derived from the FX history", null, b -> {
+        left(60, "rates derived from the FX history", null, b -> {
             b.cadHistory();
             b.pv("CAD", VarPvFixture.plus(2000, V, 5));
         });
@@ -384,7 +395,7 @@ final class VarRuleBooks {
             }
         });
         same(66, "no product type: the instrument's name", null, b -> b.third().put("PRODUCT_TYPE", null));
-        refused(67, "a currency in small letters, with spaces", null, b -> {
+        left(67, "a currency in small letters, with spaces", null, b -> {
             Map<String, Object> t = b.third();
             t.put("CURRENCY", " eur ");
             t.put("REPORTING_CCY", null);
@@ -398,10 +409,10 @@ final class VarRuleBooks {
             other.put("NODE_ID", "OTHER~BANK");
             b.limits.add(other);
         });
-        refused(70, "a bad value outside the window", null, b -> b.third(holding(null, 2)));
-        refused(71, "a row without its scenario set", null, b -> b.third().put("SCENARIO_SET_ID", null));
+        left(70, "a bad value outside the window", null, b -> b.third(holding(null, 2)));
+        left(71, "a row without its scenario set", null, b -> b.third().put("SCENARIO_SET_ID", null));
         same(72, "a maturity date that is no date", null, b -> b.third().put("MATURITY_DATE", "2026-13-45"));
-        refused(74, "no scenario FX at all", null, b -> {
+        left(74, "no scenario FX at all", null, b -> {
             b.fx.clear();
             b.cadHistory();
             b.pvs.clear();
