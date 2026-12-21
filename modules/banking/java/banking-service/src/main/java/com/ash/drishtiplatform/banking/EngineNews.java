@@ -100,6 +100,16 @@ public final class EngineNews {
         return now().stream().filter(n -> said.stream().noneMatch(s -> String.valueOf(s).startsWith(n))).toList();
     }
 
+    /** What was heard of a load before the newest (not the records left out), in words; empty when every figure is of the newest load. */
+    public static List<String> olderLoad() {
+        return all().stream().filter(b -> !b.leftOut()).map(EngineNotes.Before::words).toList();
+    }
+
+    /** The records left out of the figures heard so far, in words, or null: none. */
+    public static String leftOut() {
+        return all().stream().filter(EngineNotes.Before::leftOut).map(EngineNotes.Before::words).findFirst().orElse(null);
+    }
+
     /** The first newer load that could not be opened, in words, or null: no record, report, export or capture is made of the load before it. */
     public static String failed() {
         return all().stream().filter(EngineNotes.Before::failed).map(EngineNotes.Before::words).findFirst().orElse(null);

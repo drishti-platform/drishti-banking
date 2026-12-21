@@ -19,7 +19,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
-import com.ash.drishtiplatform.api.kernel.security.Principal;
 import com.ash.drishtiplatform.banking.official.RiskEngineJars;
 import com.ash.drishtiplatform.framework.server.PinnedBusinessDate;
 import com.ash.drishtiplatform.framework.server.security.TokenVerifier;
@@ -44,7 +43,6 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
-import org.springframework.web.context.request.RequestContextHolder;
 
 /**
  * Records of the morning run the server cannot use, on a site whose route is the engine: what the server computes itself (a viewer limited to a node, a
@@ -150,23 +148,45 @@ class VarRejectedRecordsEngineRouteTest {
         out.put("page of the desk", () -> get(VAR + "/scope").param("scope", "DESK:DESK-Y"));
         out.put("contributions", () -> get(VAR + "/scope/contributions").param("scope", "BANK"));
         out.put("tree", () -> get(VAR + "/tree"));
-        out.put("CSV", () -> get(VAR + "/matrix.csv").param("id", "T5"));
+        out.put("CSV", () -> get(VAR + "/matrix.csv").param("id", "BANK"));
         out.put("playground", () -> get(VAR + "/playground").param("scope", "BANK"));
         out.put("basket sheet", () -> get(VAR + "/basket/sheet").param("scope", "DESK:DESK-Y"));
         out.put("capture", () -> post(VAR + "/captures").contentType("application/json").content("{\"scope\": \"BANK\"}"));
         return out;
     }
 
-    private void refused(SoftAssertions all, String as, MockHttpServletResponse a, int lacking) throws Exception {
-        String text = a.getContentAsString();
-        all.assertThat(a.getStatus()).as(as + ": " + text).isEqualTo(422);
-        all.assertThat(text).as(as).contains("DRS-5203").contains(lacking + " row(s)").contains("VALUE_TYPE").doesNotContain("\"var\"");
-        all.assertThat(a.getHeader("Content-Disposition")).as(as).isNull();
+    /**
+     * Answered without the records, and said: the count and the first, with its reason, to a viewer who sees every trade; neither to any other. A date
+     * none of whose records can be used has no figure.
+     */
+    private void refused(SoftAssertions all, String as, MockHttpServletResponse a, int lacking, boolean names) throws Exception {
+        String text = a.getContentAsString() + a.getHeaders("X-Drishti-Warning");
+        if (as.contains("basket sheet")) {                              // the scope's members, no figure: answered, also of a date without one
+            all.assertThat(a.getStatus()).as(as + ": " + text).isEqualTo(200);
+            return;
+        }
+        if (as.contains(ALL.toString())) {
+            all.assertThat(a.getStatus()).as(as + ": " + text).isEqualTo(422);
+            all.assertThat(text).as(as).contains("DRS-5203").contains("none of the records of its morning run can be used").contains(lacking + " row(s)").doesNotContain("\"var\"");
+            all.assertThat(a.getHeader("Content-Disposition")).as(as).isNull();
+            return;
+        }
+        all.assertThat(a.getStatus()).as(as + ": " + text).isLessThan(300);
+        if (!names) {
+            String said = a.getHeaders("X-Drishti-Warning") + (a.getContentAsString().startsWith("{")
+                    ? String.valueOf(json.readTree(a.getContentAsString()).path("warnings")) : "");
+            all.assertThat(said).as(as + ": no trade is named").doesNotContainPattern("\\b[TP]\\d\\b");
+        }
+        if (names) {
+            all.assertThat(text).as(as).contains(lacking + " of ").contains("are left out of the figures").contains("VALUE_TYPE");
+        } else {
+            all.assertThat(text).as(as).contains(com.ash.drishtiplatform.banking.EngineNotes.LEFT_OUT).doesNotContain(lacking + " of ");
+        }
     }
 
     /** A viewer limited to DESK-Y is answered by the server's own route whatever the request names; a viewer without limits when it names that route. */
     @Test
-    void theServersOwnRouteGivesNoFigureOfADateWithRecordsItCannotUse() throws Exception {
+    void theServersOwnRouteLeavesOutTheRecordsItCannotUseAndSaysSo() throws Exception {
         engineRuns();
         SoftAssertions all = new SoftAssertions();
         for (LocalDate day : new LocalDate[] {HALF, ALL, null}) {
@@ -174,19 +194,16 @@ class VarRejectedRecordsEngineRouteTest {
             for (var way : ways(day).entrySet()) {
                 for (String route : new String[] {null, "engine", "in-tree"}) {
                     MockHttpServletResponse a = as("desk-y", way.getValue().get(), day, route);
-                    refused(all, "desk-y, " + way.getKey() + ", " + day + ", path=" + route, a, lacking);
-                    all.assertThat(a.getContentAsString()).as(way.getKey() + ": no trade is named").doesNotContainPattern("\\b[TP]\\d\\b");
+                    refused(all, "desk-y, " + way.getKey() + ", " + day + ", path=" + route, a, lacking, false);
                 }
-                refused(all, "risk, " + way.getKey() + ", " + day, as("risk", way.getValue().get(), day, "in-tree"), lacking);
+                refused(all, "risk, " + way.getKey() + ", " + day, as("risk", way.getValue().get(), day, "in-tree"), lacking, true);
             }
             if (day != null) {
                 String view = "{\"view\": {\"source\": \"var\", \"date\": \"" + day + "\", \"rows\": [\"MGMT.DESK\"], \"columns\": [], \"values\": ["
                         + "{\"measure\": \"var()\", \"as\": \"VaR\"}], \"options\": {\"scope\": \"BANK\"}}}";
-                refused(all, "desk-y, pivot, " + day, as("desk-y", post("/api/v1/pivot/query").contentType("application/json").content(view), day, null), lacking);
-                RequestContextHolder.resetRequestAttributes();
-                for (String m : List.of("VAR", "ES", "PNL_DAY")) {
-                    all.assertThat(homes.kpi(new Principal("desk-y-user", List.of("desk-y")), m, Map.of(), day)).as("Home tile " + m + ", " + day).isEmpty();
-                }
+                MockHttpServletResponse cube = as("desk-y", post("/api/v1/pivot/query").contentType("application/json").content(view), day, null);
+                // the MR cube gives the same figures; it carries no warnings of its own
+                all.assertThat(cube.getStatus()).as("desk-y, pivot, " + day + ": " + cube.getContentAsString()).isEqualTo(day.equals(ALL) ? 422 : 200);
             }
         }
         all.assertThat(as("desk-y", get(VAR + "/scope").param("scope", "BANK"), WHOLE, null).getStatus()).as("a whole date").isEqualTo(200);

@@ -345,6 +345,10 @@ $env:DRISHTI_MARKET_RISK_REQUEST_SECONDS = "900"
 
 A page stops waiting for a VaR answer after one minute (two for some pages). Open the page again a little later.
 
+The first question of a date of about a million positions takes up to about 40 seconds on a 24-core server, most of it reading the date
+from the lake on one thread; later questions take milliseconds. Prepare the newest dates ahead (the nightly preparation, or one question
+after the load) so that nobody waits for the first one.
+
 ### Many people on live pages
 
 The console keeps a pool of connections to the server (`backend.pool_size`, 512 per console process, four processes by default); the sizing rule is in the framework operations guide, section 5.6a.

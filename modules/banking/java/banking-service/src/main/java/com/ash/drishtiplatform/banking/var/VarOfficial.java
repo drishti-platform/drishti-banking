@@ -332,14 +332,6 @@ final class VarOfficial implements AutoCloseable {
             out.put("resultVersion", prev.get("resultVersion"));
             return out;
         }
-        if (engine != null && engine.wanted(null) && !onEngine(date) && d.intake().rejectedOfRun() > 0) {
-            // the record of a date the server answers itself: as the engine refuses a date for one row it cannot use, so is this record
-            out.put("status", "skipped");
-            String own = engine.ownRoute(date);                        // null: the engine does not run here
-            out.put("reason", com.ash.drishtiplatform.api.error.ErrorCode.VAR_INCONSISTENT_DATE.code() + " " + VarEnginePath.unusable(date,
-                    own == null ? "the server's own route answers it" : own, d));
-            return out;
-        }
         long version = prev == null ? 1 : ((Number) prev.get("resultVersion")).longValue() + 1;
         String computedAt = Instant.now().toString();
         // stressed VaR beside VaR (VAR_GUIDE.md section 18.8): the USD record, when the date has a stress set
@@ -415,6 +407,9 @@ final class VarOfficial implements AutoCloseable {
         }
         Object left = made.values().stream().findFirst().map(c -> c.capture().get("provenance")).orElse(null);
         index.put("failed", left instanceof Map<?, ?> pv ? pv.get("failed") : null);   // the date's trades without a vector, in no figure; null: not read
+        // the rows of the date left out because they cannot be used, said as every answer of the figures says it; null: none
+        index.put("rowsLeftOut", onEngine(date) ? engineRead.leftOut() : d.intake().rejectedOfRun() == 0 ? null : d.intake().rejectedOfRun()
+                + " records of the morning run of " + date + " are left out of the figures: they cannot be used, the first: " + d.intake().firstOfRun());
         index.put("positionRules", d.intake().rules());
         index.put("membership", membership);
         index.put("nodes", nodes);

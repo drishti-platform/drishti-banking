@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -200,9 +201,12 @@ class VarConfidenceEngineRouteTest {
         }
     }
 
-    /** Where the route is the engine, the server's own figures leave no record out: refused, with the count and the field, and the trade to a viewer of every trade alone. */
+    /**
+     * The server's own figures leave the record out and say so: the count, the field and the trade to a viewer of every trade; that records are left out,
+     * without count or name, to any other.
+     */
     @Test
-    void whatTheServersOwnFiguresWouldLeaveOutIsRefused() throws Exception {
+    void whatTheServersOwnFiguresLeaveOutIsSaid() throws Exception {
         LocalDate day = rule(LEFT_OUT);
         assertThat(ask(day, Map.of(), null).get("path").asText()).as("the engine takes the record").isEqualTo("engine");
         for (String role : List.of("risk", "counted")) {
@@ -215,14 +219,19 @@ class VarConfidenceEngineRouteTest {
                 MockHttpServletResponse a = mvc.perform(way.getValue().get().param("asOf", day.toString())
                         .header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300))).andReturn().getResponse();
                 String as = role + ", " + way.getKey();
-                String text = a.getContentAsString();
-                assertThat(a.getStatus()).as(as + ": " + text).isEqualTo(422);
-                assertThat(text).as(as).contains("1 row(s)").contains("VALUE_TYPE").doesNotContain("\"var\"");
-                assertThat(a.getHeader("Content-Disposition")).as(as).isNull();
+                boolean trade = Set.of("matrix", "file").contains(way.getKey());
+                if (trade && !role.equals("risk")) {                             // this role sees trades in aggregate only
+                    continue;
+                }
+                String text = a.getContentAsString() + a.getHeaders("X-Drishti-Warning");
+                assertThat(a.getStatus()).as(as + ": " + text).isLessThan(300);
+                if (trade) {                                                     // the engine's own, which takes the record
+                    continue;
+                }
                 if (role.equals("risk")) {
-                    assertThat(text).as(as).containsPattern("the first: DRS-5208 \\S+: no VALUE_TYPE");
+                    assertThat(text).as(as).contains("1 of 4 records").containsPattern("the first: DRS-5208 \\S+: no VALUE_TYPE");
                 } else {
-                    assertThat(text).as(as).contains("the first: a row of it without VALUE_TYPE");
+                    assertThat(text).as(as).contains(com.ash.drishtiplatform.banking.EngineNotes.LEFT_OUT).doesNotContain("1 of 4").doesNotContain("VALUE_TYPE");
                 }
             }
         }

@@ -602,7 +602,9 @@ table's data version on the date, the batches and the scenario set.
 ![How this number was built: the rates desk without one book, from the hot file](../../../docs/guides/img/var/08-provenance.jpg)
 
 When trades of the business date failed in pricing, or rows could not be used, one line above the figures says how many were left out
-(*12 trades of the date left out: failed in pricing*). The count is for the whole date, not only for the scope on the page.
+(*12 trades of the date left out: failed in pricing*; *3 records of the date are left out of the figures: they cannot be used, the first: …*).
+The count is for the whole date, not only for the scope on the page; a viewer who does not see every trade is told that records were left
+out, without count or name.
 **How this number was built ›** on that line opens Explain at Inputs & lineage, whose rows **Failed in pricing** and **Rows left out** give the
 counts; a count the server did not read is shown there as *not read*.
 
@@ -1906,7 +1908,7 @@ section), on every page, export and report that asks for it, and the answer says
 | **intraday updates** (`RSK-3170`) | the server's own route: the updates are applied and labelled as above | the same |
 | two runs (`RSK-3171`), PVs valued on another date (`RSK-3172`), a supplied position that covers a trade also sent alone (`RSK-3173`), a record that contradicts itself or one system in two forms (`RSK-3174`), a trade twice (`RSK-3175`), two normal or two stress scenario sets (`RSK-3176`), scenario days out of order, twice or none (`RSK-3177`) | the server's own route: the same figures, or a refusal | the rules of [section 20](#20-validation-errors-and-data-quality) |
 | a source system pinned to a form or a grain (`drishti.var.inputs`) | the server's own route for every date: the engine does not know the pins | the same |
-| **one row that cannot be used** (a short vector, a missing value, no FX ...) | **the date is refused** (`DRS-5203`) and the row is named; so is what the server computes itself on this site, `path=in-tree` included | the row is left out, counted and listed (`rejected`, `rejections`), and the answer, the file and the capture say so; the rest is answered. No record left: the date is refused |
+| **a row that cannot be used** (a short vector, a missing value, no FX, no key ...) | the row is **left out, counted and named**: every answer, file, capture and official record says how many rows of the date were left out and names the first with the reason (`ROWS_LEFT_OUT` of the engine); the rest is answered. A date none of whose rows can be used, or with more than 100,000 of them, is refused (`DRS-5203`) | the same: left out, counted and listed (`rejected`, `rejections`). No record left: the date is refused |
 
 A viewer whose role has a row rule on `pnl-vector` or `scenario-pv` (`drishti.security.roles.<role>.rows`) gets no figure of a date the server answers itself,
 whichever route the site has: the answer is `403` with the cause ([section 9](#9-who-sees-what-entitlements-and-audit)).
@@ -1929,14 +1931,19 @@ morning run it cannot use (no `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM`), the ans
 a viewer who does not see every trade reads that records are left out, without count or name. The position, system basket, desk and legal-entity pages say it in
 `VAR_ENGINE.NOTE`.
 
-While the route is the engine, a date the server answers itself is **refused** (`DRS-5203`, the first row, its reason and the count named) when its
-morning run has a row that cannot be used: on every page, export and report, and for the official record. No answer is given over fewer trades
-than were sent. An update that cannot be used refuses nothing: it is listed in `intraday.rejections`. A pinned system's dates are answered with the rows left out
-counted; only their official record is refused. With the route `in-tree` such rows are left out and counted (`rejected`, `rejections`), in the records too.
+**One rule on both routes for a row that cannot be used.** It is left out of every figure, counted and named, whichever route answers: the
+answer's `warnings`, the header `X-Drishti-Warning` of every file, the capture and the official record (`rowsLeftOut` of its index) say how
+many rows of the date were left out and name the first with the reason. A viewer who does not see every trade reads that records are left
+out, without count or name. An update that cannot be used is listed in `intraday.rejections`. The checks of a date's rows (`RSK-3170` to
+`RSK-3175`) are made over every row of the date, also those a viewer may not see; such a viewer is told the cause alone, never a row, a
+trade, a run or a count.
 
 A row with a blank `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM` is taken by the engine, since no figure needs the field, and rejected by the in-tree
 route (`DRS-5208`). The contract requires the fields: send them. A date whose scenario set holds a day on or after the business date is answered by the
 engine too, while the in-tree route refuses it (`DRS-5203`, as it also does when such a date has intraday updates): end the scenario days before the business date.
+The other way, the engine leaves a row out (counted and named) that the in-tree route takes: a trade in a currency without supplied scenario FX
+(the in-tree route derives the rates from the FX history), a currency in small letters or with spaces, a row without its scenario set, and a
+vector with a bad value outside the window. Send scenario FX for every currency, and clean rows.
 
 **Measured** (`VarIntradayApiTest`, 200 batches of 3 trades on one date): the incremental result equals the same final data loaded as one
 run, to the cent, on every node, and a restart (the morning run and the 200 batches at once) equals it too; the time a batch takes does
@@ -4618,7 +4625,14 @@ again from the lake.
 | **The page cache** | the mapped pages a sum touches | float32 | resident while used; the operating system keeps or drops them |
 
 `drishti.var.tier.mode: heap` keeps vectors on the heap instead: every trade's vector in float64 on the heap
-([section 25](#25-one-business-date-in-memory)).
+([section 25](#25-one-business-date-in-memory)). `mapped-double` keeps the hot file's position and trade rows in float64, twice the disk: the
+reference the float32 rows are measured against (the market-risk engine's kept file; the server's own route keeps float32 rows). The file
+says which form it holds and is never read as the other.
+
+**What float32 rows change.** A node's or book's VaR and ES are the same in both forms: they are read from the float64 aggregates. A scope that
+is not a whole node (a position, a counterparty, a basket) adds float32 rows. Measured on a date of 100,000 positions against `mapped-double`:
+the largest relative difference is 1.5e-7 on a scenario P&L, 1.2e-7 on a VaR and 3.9e-8 on an ES, at most 25 cents; once rounded to whole
+units about one VaR in a thousand of single positions differs by one.
 
 ### 26.2 The life of a date
 
@@ -5100,7 +5114,7 @@ setting costs, what you see when it is too small, and how to check that it works
 ### 27b.1 What happens, in order
 
 1. **A date's book is built** the first time anyone (or the pre-warm) asks for it: the vectors are read from the lake and written, once, to a kept file on the node's disk.
-   For one million positions that takes about 50 seconds a date on a 24-core server, and the kept file is about 3.8 GB.
+   For one million positions that takes at most about 50 seconds a date on a 24-core server, most of it reading the date from the lake, and the kept file is about 3.8 GB.
 2. **The date's index of positions and nodes, and its headline answers, are made** from the kept file and kept as answers: on the heap for the small ones, in mapped
    files for the large ones. About 650 MB of mapped answers a date (50 MB of it counted against the heap tier), a million positions; the live heap of the dates held open is in BENCHMARK.md section 11.
 3. **Every later ask, also after a restart, reads the kept file and the kept answers.** A first answer of a prepared date comes in under a second.
@@ -5127,7 +5141,7 @@ and set only the variables.
 | `drishti.engine-lib.answers-mapped-mb` | empty: 13 times `answers-mb`, at most a quarter of the disk free at start, never under 1024 | the mapped (file) tier of the answers, disk and page cache, never heap; 0: no files | the same, for the large answers: about 650 MB a date a million positions | large answers computed again at every ask (`oversized`, and a slow second ask) | disk, page cache |
 | the server's heap (`-Xmx`) | | everything above on the heap, and the build (section 27a.8) | the table below | `ENG-5002`: a build refused, with the numbers | memory |
 | `drishti.hot.resident-dates`, `drishti.hot.window-dates` | 5, 15 | the node's hot memory (OPERATIONS_GUIDE.md section 7.7): the newest 5 dates resident, 15 in all with the next 10 mapped | users read other tables (not the VaR engine's files) from the lake in bulk at the same pace | those dates are read through the lake instead of a hot file | RAM for the resident dates (locked where the system allows), disk for the rest |
-| `drishti.var.tier.mode` | `mapped` | position rows as a mapped float32 file; `heap` keeps float64 rows on the heap | keep `mapped` for a large book | with `heap`, every date's vectors sit on the heap (section 26.1) | heap |
+| `drishti.var.tier.mode` | `mapped` | position rows as a mapped float32 file; `mapped-double` the same file with float64 rows (the reference, twice the disk); `heap` keeps float64 rows on the heap | keep `mapped` for a large book | with `heap`, every date's vectors sit on the heap (section 26.1) | heap |
 
 The two answer limits follow the heap when they are not set:
 

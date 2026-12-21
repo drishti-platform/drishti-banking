@@ -205,11 +205,17 @@ class VarBothRoutesTest {
                     all.assertThat(route.body().path("businessDate").asText()).as("the engine answers the date").isEqualTo(rule.day().toString());
                     all.assertThat(inTree.body().path("businessDate").asText()).as("in-tree: the date before").isLessThan(rule.day().toString());
                 } else if (screen.getKey().equals("headline")) {
-                    all.assertThat(inTree.status()).as("in-tree: refused, " + inTree.text()).isEqualTo(422);
-                    all.assertThat(inTree.text()).as("in-tree: the count").contains("1 row(s)");
+                    all.assertThat(inTree.status()).as("in-tree: answered without the row, " + inTree.text()).isEqualTo(200);
+                    all.assertThat(inTree.text()).as("in-tree: the count").contains("1 of ").contains("are left out of the figures");
                     VarDate own = svc.date(rule.day());
                     all.assertThat(own.intake().rejectedOfRun()).as("the server's own date: rejected and listed").isEqualTo(1);
                     all.assertThat(route.body().at("/trades").asInt()).as("the engine takes it").isEqualTo(own.book().tradeCount() + 1);
+                }
+            } else if (rule.route() == VarRuleBooks.Route.LEFT) {
+                if (screen.getKey().equals("headline")) {
+                    all.assertThat(route.status()).as("the engine answers without the row: " + route.text()).isEqualTo(200);
+                    all.assertThat(route.text()).as("and says so").contains("1 records of the date are left out of the figures");
+                    all.assertThat(route.body().at("/trades").asInt()).as("one trade fewer than in-tree").isEqualTo(inTree.body().at("/trades").asInt() - 1);
                 }
             } else if (route.status() < 300) {
                 all.assertThat(inTree.status()).as(screen.getKey() + ": a figure the in-tree route refuses to give: " + inTree.text()).isLessThan(300);

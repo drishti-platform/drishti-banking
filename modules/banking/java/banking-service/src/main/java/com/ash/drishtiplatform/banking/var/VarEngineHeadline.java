@@ -1129,7 +1129,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
      * (the engine says so, or has not noticed the load yet and its index names other versions): ask again. Otherwise the two disagree for good ({@code what}).
      */
     static DrishtiException unlike(String what, VarService svc, EngineScopeBook book, VarDate held) {
-        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && (!com.ash.drishtiplatform.banking.EngineNews.now().isEmpty()
+        boolean opening = com.ash.drishtiplatform.banking.EngineNews.failed() == null && (!com.ash.drishtiplatform.banking.EngineNews.olderLoad().isEmpty()
                 || book.ofAnotherLoad(held, List.of(svc.props().kinds().vector(), svc.props().kinds().scenarioPv())));
         return opening ? new DrishtiException(ErrorCode.ENGINE_PREPARING, "the engine " + ENGINE + " is opening the newest load: ask again in a few seconds")
                 : new DrishtiException(ErrorCode.ENGINE_BLOCKED, what);

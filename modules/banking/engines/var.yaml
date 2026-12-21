@@ -123,7 +123,7 @@ drishti:
     sharding:                        # VaR sharding (docs/architecture/DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): on only with the market-risk pack's sharding: block or enabled: true
       release-after-seconds: 900     # a shard book of a date nobody has open (outside the newest hot-dates), unread this long, is released
     tier:                            # the tiered memory (modules/banking/guides/VAR_GUIDE.md section 26): where a loaded date's vectors live
-      mode: ${DRISHTI_VAR_TIER:mapped}                 # mapped: each date a float32 hot file, memory-mapped (heap: aggregates, columns, links); heap: float64 rows on the heap
+      mode: ${DRISHTI_VAR_TIER:mapped}                 # mapped: each date a float32 hot file, memory-mapped (heap: aggregates, columns, links); mapped-double: float64 rows (the engine's kept file only); heap: float64 rows on the heap
     kinds:                         # the kinds the engine reads (the market-risk pack's), and the kind its derived positions are served as
       vector: pnl-vector  # the kind of the stored P&L vectors
       position: position  # the kind the engine's derived positions are served as (the var-positions connector)

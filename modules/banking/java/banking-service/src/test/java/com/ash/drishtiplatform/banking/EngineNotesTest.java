@@ -48,6 +48,23 @@ class EngineNotesTest {
         assertThat(EngineNotes.failedTrades(null)).isNull();
     }
 
+    /** The engine's rows left out: the count and the first named to a viewer who sees every trade, neither to any other; nothing when none. */
+    @Test
+    void theRowsLeftOutAreSaidAndNamedOnlyToWhoMaySeeThem() {
+        EngineAnswer a = mock(EngineAnswer.class);
+        when(a.notes()).thenReturn(List.of("FAILED_TRADES 0: none", "ROWS_LEFT_OUT 2: rows of the scenario set HS-4 that cannot be used; they are in no figure: "
+                + "V3: the trade T3 is in EUR and the scenario set HS-4 has no rates for it (fx-scenario) | V4: the trade T4 has 3 scenario P&Ls"));
+        EngineNotes.Before named = EngineNotes.leftOut(a, true);
+        assertThat(named.leftOut()).isTrue();
+        assertThat(named.failed()).isFalse();
+        assertThat(named.words()).isEqualTo("2 records of the date are left out of the figures: they cannot be used, the first: V3: the trade T3 is in EUR and the "
+                + "scenario set HS-4 has no rates for it (fx-scenario) | V4: the trade T4 has 3 scenario P&Ls");
+        assertThat(EngineNotes.leftOut(a, false).words()).isEqualTo(EngineNotes.LEFT_OUT);
+        when(a.notes()).thenReturn(List.of("ROWS_LEFT_OUT 0: rows of the scenario set HS-4 that cannot be used; they are in no figure"));
+        assertThat(EngineNotes.leftOut(a, true)).isNull();
+        assertThat(EngineNotes.leftOut(null, true)).isNull();
+    }
+
     private static EngineNotes.Before before(String... notes) {
         EngineAnswer a = mock(EngineAnswer.class);
         when(a.notes()).thenReturn(List.of(notes));

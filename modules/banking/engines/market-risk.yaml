@@ -58,7 +58,8 @@ drishti:
           - { name: listed, types: [ BOND_FUTURE, STIR_FUTURE, STIR_FUT_OPT, EQ_FUTURE_SINGLE, EQ_INDEX_FUTURE, EQ_OPTION_LISTED, EQ_INDEX_OPTION, CMD_FUTURE,
               CMD_FUT_OPTION, ComFut, EMISSIONS_FUTURE ], key: [ SECURITY_ID, CONTRACT ] }
           - { name: otc }
-        # the rows as the VaR tier keeps them (drishti.var.tier.mode): mapped = float32 position rows as the hot file, so the two paths agree to the bit
+        # the rows as the VaR tier keeps them (drishti.var.tier.mode): mapped = float32 position rows as the hot file, so the two paths agree to the bit;
+        # mapped-double = the same kept file with float64 rows (the reference, twice the disk)
         vector-tier: ${drishti.var.tier.mode:${DRISHTI_VAR_TIER:mapped}}
         linear-algebra: ${drishti.native.blas.mode:auto}   # auto: the engine's bundled OpenBLAS, Java when it does not load (the card says which); java: Java always
       # prepared dates (ENGINE_SPEC 9.3 rules 4 and 5): the newest date opened and its headline answers cached at start and whenever a load

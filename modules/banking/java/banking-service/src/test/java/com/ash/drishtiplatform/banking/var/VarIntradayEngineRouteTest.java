@@ -378,7 +378,10 @@ class VarIntradayEngineRouteTest {
         assertThat(a.get("var")).isEqualTo(headline(QUIET, null).get("var"));
     }
 
-    /** A newer load the engine cannot use never leaves the figure of the load before standing without a word. */
+    /**
+     * A newer load never leaves the figure of the load before standing: a load with a trade twice is refused; a load with a row that cannot be used is
+     * answered without it, and says so.
+     */
     @Test
     void theFigureOfTheLoadBeforeIsNotGivenForALoadThatCannotBeUsed() throws Exception {
         List<String> whole = VarLakeFixture.wholeTrades().stream().map(VarLakeFixture.Trade::id).toList();
@@ -398,23 +401,24 @@ class VarIntradayEngineRouteTest {
             do {
                 Thread.sleep(250);
                 text = as("risk", get(VAR + "/scope").param("scope", "BANK"), d, null).getContentAsString();
-            } while (text.contains("\"path\":\"engine\"") && System.nanoTime() - from < 30_000_000_000L);
-            all.assertThat(text).as(d + ": the engine's figure of the load before, 30 s after the new one").doesNotContain("\"path\":\"engine\"");
+            } while ((d.equals(SPOILT) ? !text.contains("are left out of the figures") : text.contains("\"path\":\"engine\"")) && System.nanoTime() - from < 30_000_000_000L);
+            if (d.equals(SPOILT)) {
+                all.assertThat(text).as(d + ": the new load without its row, said").contains("are left out of the figures").contains("T7")
+                        .contains("\"trades\":" + whole.size());
+            } else {
+                all.assertThat(text).as(d + ": the engine's figure of the load before, 30 s after the new one").doesNotContain("\"path\":\"engine\"");
+            }
         }
         all.assertAll();
     }
 
-    /**
-     * A date with updates and a row of the morning run that cannot be used: no official record is made of the others. The engine refuses such a
-     * date, and the record of the engine route never says less.
-     */
+    /** A date with updates and a row of the morning run that cannot be used: the official record is made of the others and says which was left out. */
     @Test
-    void officialRecordOfAMarkedDateWithARejectedRowIsRefused() throws Exception {
+    void officialRecordOfAMarkedDateWithARejectedRowSaysItIsLeftOut() throws Exception {
         headline(QUIET, null);                                          // the engine runs
         Map<String, Object> out = official.capture(SHORT);
-        assertThat(out.get("status")).isEqualTo("skipped");
-        assertThat(String.valueOf(out.get("reason"))).contains("DRS-5203").contains("T7").contains("1 row(s)");
-        assertThat(svc.official().index(SHORT, VarDate.USD)).as("nothing is written").isEmpty();
+        assertThat(out.get("status")).as(String.valueOf(out)).isNotEqualTo("skipped");
+        assertThat(String.valueOf(svc.official().index(SHORT, VarDate.USD).orElseThrow().get("rowsLeftOut"))).contains("1 records of the morning run").contains("T7");
     }
 
     @Test
@@ -591,23 +595,23 @@ class VarIntradayEngineRouteTest {
         assertThat(desk.get("warnings").toString()).containsAnyOf(OWN_ROUTE + "it has intraday updates", OWN_ROUTE + VarEngineAsk.NODES);
     }
 
-    /** The server's own route would leave a row of the morning run out: the date is refused as the engine refuses it, on every route, and the row is named. */
+    /** The server's own route leaves a row of the morning run out, as the engine does: every route answers and names it. */
     @Test
-    void fallbackDateWithARejectedMorningRowIsRefusedOnScreen() throws Exception {
+    void fallbackDateWithARejectedMorningRowIsLeftOutAndNamedOnScreen() throws Exception {
         headline(QUIET, null);                                          // the engine runs
         for (var e : routes().entrySet()) {
             MockHttpServletResponse a = as("risk", e.getValue().get(), SHORT, null);
-            assertThat(a.getContentAsString()).as(e.getKey()).contains("DRS-5203").contains("T7").contains("1 row(s)").contains("it has intraday updates");
-            assertThat(a.getStatus()).as(e.getKey()).isGreaterThanOrEqualTo(400);
+            assertThat(a.getStatus()).as(e.getKey() + " " + a.getContentAsString()).isLessThan(300);
+            assertThat(a.getContentAsString() + a.getHeaders("X-Drishti-Warning")).as(e.getKey()).contains("T7").contains("are left out of the figures");
         }
         MockHttpServletResponse asked = as("risk", get(VAR + "/scope").param("scope", "BANK"), SHORT, "in-tree");
-        assertThat(asked.getStatus()).as(asked.getContentAsString()).isEqualTo(422);
-        assertThat(asked.getContentAsString()).contains("the request names path=in-tree").contains("T7").contains("1 row(s)");
+        assertThat(asked.getStatus()).as(asked.getContentAsString()).isEqualTo(200);
+        assertThat(asked.getContentAsString()).contains("T7").contains("are left out of the figures");
     }
 
     /**
      * The engine answers a date whose records partly lack VALUE_TYPE, GRAIN and SOURCE_SYSTEM; then one update arrives, and the server's own route leaves
-     * those records out. No smaller figure takes the first one's place: page, file and record say how many rows are left out and why.
+     * those records out. Page, file and record say how many rows are left out and why.
      */
     @Test
     void recordsOnlyTheEngineCountsAreNotLeftOutSilentlyAfterAnUpdate() throws Exception {
@@ -615,8 +619,8 @@ class VarIntradayEngineRouteTest {
         assertThat(morning.get("path").asText()).isEqualTo("engine");
         assertThat(morning.get("var")).as("the engine counts every trade").isEqualTo(headline(QUIET, null).get("var"));
         MockHttpServletResponse inTree = as("risk", get(VAR + "/scope").param("scope", "BANK"), UNMARKED, "in-tree");
-        assertThat(inTree.getStatus()).as(inTree.getContentAsString()).isEqualTo(422);
-        assertThat(inTree.getContentAsString()).contains("the request names path=in-tree").contains(NO_FIELDS.size() + " row(s)").contains("VALUE_TYPE");
+        assertThat(inTree.getStatus()).as(inTree.getContentAsString()).isEqualTo(200);
+        assertThat(inTree.getContentAsString()).contains(NO_FIELDS.size() + " of ").contains("are left out of the figures").contains("VALUE_TYPE");
         assertThat(headline(UNMARKED, null).get("path").asText()).as("the engine again, with the server's own date open").isEqualTo("engine");
         String before = svc.loader().version(UNMARKED);
         VarIntradayLake.writeVectors(lake, updates(UNMARKED), "append");
@@ -630,12 +634,12 @@ class VarIntradayEngineRouteTest {
         asked.put("capture", () -> post(VAR + "/captures").contentType("application/json").content("{\"scope\": \"BANK\"}"));
         for (var e : asked.entrySet()) {
             MockHttpServletResponse a = as("risk", e.getValue().get(), UNMARKED, null);
-            all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isGreaterThanOrEqualTo(400);
-            all.assertThat(a.getContentAsString()).as(e.getKey()).contains(NO_FIELDS.size() + " row(s)", "VALUE_TYPE", "it has intraday updates");
+            all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isLessThan(300);
+            all.assertThat(a.getContentAsString() + a.getHeaders("X-Drishti-Warning")).as(e.getKey()).contains(NO_FIELDS.size() + " of ", "VALUE_TYPE", "are left out of the figures");
         }
         Map<String, Object> record = official.capture(UNMARKED);
-        all.assertThat(record.get("status")).as("the official record").isEqualTo("skipped");
-        all.assertThat(String.valueOf(record.get("reason"))).contains(NO_FIELDS.size() + " row(s)", "VALUE_TYPE");
+        all.assertThat(record.get("status")).as("the official record: " + record).isNotEqualTo("skipped");
+        all.assertThat(String.valueOf(svc.official().index(UNMARKED, VarDate.USD).map(i -> i.get("rowsLeftOut")).orElse(null))).contains(NO_FIELDS.size() + " records", "VALUE_TYPE");
         all.assertAll();
     }
 
@@ -706,10 +710,10 @@ class VarIntradayEngineRouteTest {
             }
         }
 
-        // the refusals: a row that cannot be used, and a trade twice
+        // a row that cannot be used is left out and said; a trade twice refuses the date
         for (LocalDate d : List.of(SHORT, TWICE)) {
             MockHttpServletResponse a = as("desk-y", ways.get("headline").get(), d, null);
-            all.assertThat(a.getStatus()).as(d + " " + a.getContentAsString()).isEqualTo(422);
+            all.assertThat(a.getStatus()).as(d + " " + a.getContentAsString()).isEqualTo(d.equals(SHORT) ? 200 : 422);
             all.assertThat(clock.matcher(a.getContentAsString()).replaceAll("")).as("refusal of " + d).doesNotContain(THEIRS);
             String told = as("risk", ways.get("headline").get(), d, null).getContentAsString();
             all.assertThat(told).as("a person who sees every trade is told which, " + d).contains(d.equals(SHORT) ? "T7" : "T1");
