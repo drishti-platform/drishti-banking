@@ -32,7 +32,7 @@ pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install
 from playwright.sync_api import expect, sync_playwright  # noqa: E402
 
 import rupaka_report_stack  # noqa: E402
-from rupaka_report_helpers import card_value, chart, clean, click_mark, table_rows, open_report, pick_in_control, row_settled, settled, sign_in  # noqa: E402
+from rupaka_report_helpers import card_value, chart, clean, click_mark, table_rows, open_report, pick_in_control, row_settled, settled, sign_in, still  # noqa: E402
 from rupaka_report_stack import api  # noqa: E402
 
 COUNTERPARTY = "file:report:counterparty-risk"
@@ -134,7 +134,7 @@ def test_a_chart_of_two_measures_names_them_as_the_model_does_everywhere_it_is_r
     who = [c for c, v in zip(before["categories"], second) if v >= max(second) / 50][-1]                # the last bar wide enough to be clicked (the smallest counterparty's is thinner than a pixel)
     click_at = lambda: page.evaluate(SECOND_MARK, ["by-counterparty", who])  # noqa: E731
     box.scroll_into_view_if_needed()
-    page.wait_for_timeout(600)                                                                          # the chart lays itself out again after the scroll
+    still(page, "by-counterparty")                                                                      # the chart lays itself out again after the scroll: waited for until its place and data stop changing
     at = click_at()
     page.mouse.move(at["x"] - 3, at["y"])
     page.mouse.move(at["x"], at["y"])
