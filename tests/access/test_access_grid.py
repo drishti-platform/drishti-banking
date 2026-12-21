@@ -74,3 +74,20 @@ def test_the_grid_reports_its_gaps():
     gaps = sorted(c["id"] for c in cells() if c["status"] == "GAP")
     print(f"access grid: {dict(n)}; gaps: {len(gaps)}")
     assert n["COVERED"] > 0 and gaps == sorted(set(gaps))
+
+
+def test_a_gap_or_an_out_cell_says_why_in_words():
+    """A GAP is a finding and an OUT cell a module outside these repositories: each says what is missing, never a test's name or a stock line."""
+    for c in cells():
+        if c["status"] in ("GAP", "OUT", "NA"):
+            why = c["evidence"]
+            assert "#" not in why and len(why) >= 40 and why != "no test names this cell", c["id"]
+
+
+def test_sa_ccr_and_sa_cva_have_no_route_here_while_their_cells_are_out():
+    """The OUT cells of SA-CCR and SA-CVA hold while neither has a route in these repositories: one that appears makes its cells tests to write."""
+    out = {c["module"] for c in cells() if c["status"] == "OUT"}
+    mapping = re.compile(r'@(Get|Post|Put|Delete|Request)Mapping\("[^"]*(sa-?ccr|sa-?cva)', re.I)
+    found = [str(p.relative_to(ROOT)) for p in (ROOT / "modules").rglob("*.java") if "/src/main/" in str(p) and mapping.search(p.read_text(encoding="utf-8"))]
+    if out & {"sa-ccr", "sa-cva"}:
+        assert found == [], f"a route of SA-CCR or SA-CVA exists ({found}): its grid cells are tests to write, not OUT"

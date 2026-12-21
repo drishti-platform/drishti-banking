@@ -87,6 +87,11 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.vectors.kinds[0]=*", "drishti.security.roles.vectors.raw=true", "drishti.security.roles.vectors.rows.pnl-vector=TRADE_ID <> 'T1'",
         "drishti.security.roles.vectors-trades.kinds[0]=*", "drishti.security.roles.vectors-trades.raw=true",
         "drishti.security.roles.vectors-trades.rows.pnl-vector=TRADE_ID <> 'T1'", "drishti.security.roles.vectors-trades.rows.trade=DESK = 'DESK-Y'",
+        "drishti.security.roles.no-var.kinds[0]=trade", "drishti.security.roles.no-var.kinds[1]=desk", "drishti.security.roles.no-var.raw=true",
+        "drishti.sources.routes.position-sensitivity=frtb-files", "drishti.frtb.factor-kind=" + VarNodeRulesEngineRouteTest.FRTB_FACTORS,
+        "drishti.sources.routes." + VarNodeRulesEngineRouteTest.FRTB_FACTORS + "=frtb-files", "drishti.security.redact[0]=LEGAL_ENTITY",
+        "drishti.security.roles.sens-y.kinds[0]=*", "drishti.security.roles.sens-y.raw=true", "drishti.security.roles.sens-y.rows.position-sensitivity=DESK = 'DESK-Y'",
+        "drishti.security.roles.masked.kinds[0]=*", "drishti.security.roles.masked.raw=false",
         "drishti.engines.mr-cube.enabled=true", "drishti.pivot.max-holistic-cells=20",
         "drishti.module.banking.var.threads=2", "drishti.var.currencies[0]=USD", "drishti.var.tier.close-grace-seconds=0",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
@@ -98,6 +103,8 @@ class VarNodeRulesEngineRouteTest {
         Path file = com.ash.drishtiplatform.framework.server.ConnectorFixtures.copy("var-intraday-api").resolve("risk-lake.yaml");
         try {                                                           // the desks' own records are served, so the nodes have names
             Files.writeString(file, Files.readString(file).replace("  - fx-spot\n", "  - fx-spot\n  - desk\n"));
+            Files.writeString(file.resolveSibling("frtb-files.yaml"), "plugin: file\nkinds:\n  - position-sensitivity\n  - " + VarNodeRulesEngineRouteTest.FRTB_FACTORS
+                    + "\nsettings:\n  rescan-seconds: \"3600\"\n  root: \"${test-connectors.frtb-files.root}\"\n");   // FRTB over the same trades (the grid's FRTB cells)
         } catch (java.io.IOException e) {
             throw new java.io.UncheckedIOException(e);
         }
@@ -131,6 +138,8 @@ class VarNodeRulesEngineRouteTest {
                 Map.<String, Object>of("DESK_ID", "DESK-X", "BUSINESS_DATE", d.toString(), "NAME", "Xenon desk", "HEAD", "Harriet Head"),
                 Map.<String, Object>of("DESK_ID", "DESK-Y", "BUSINESS_DATE", d.toString(), "NAME", "Yankee desk", "HEAD", "Henry Head"))).toList(), List.of(), null);
         r.add("test-connectors.risk-lake.root", lake::toString);
+        Path frtb = frtbFiles(lake.resolve("frtb-files"));
+        r.add("test-connectors.frtb-files.root", frtb::toString);
         r.add("drishti.var.official.root", lake::toString);
         r.add("drishti.var.tier.dir", () -> lake.resolve("hot").toString());
         Path engines = RiskEngineJars.folder("market");
@@ -140,6 +149,68 @@ class VarNodeRulesEngineRouteTest {
             r.add("drishti.security.roles.only-" + kind + ".raw", () -> "true");
             r.add("drishti.security.roles.only-" + kind + ".rows." + kind, () -> CLOSED.get(kind));
         }
+    }
+
+    /** The factor dictionary's kind for FRTB here: the VaR engine reads risk-factor, and its figures stay as they were without one. */
+    static final String FRTB_FACTORS = "frtb-test-factor";
+
+    /** Five GIRR sensitivity records of the demo, one for each of the trades T1 to T5 (their desks, books and entities), and their factors. */
+    static Path frtbFiles(Path root) throws java.io.IOException {
+        Path day = Files.createDirectories(root.resolve(DAY.toString()));
+        Path data = Path.of(com.ash.drishtiplatform.lake.tck.TestRoots.repo(), "testdata", "market-risk");
+        Map<String, VarLakeFixture.Trade> trades = new LinkedHashMap<>();
+        VarLakeFixture.wholeTrades().stream().filter(t -> List.of("T1", "T2", "T3", "T4", "T5").contains(t.id())).forEach(t -> trades.put(t.id(), t));
+        List<String> lines = new java.util.ArrayList<>();
+        java.util.Set<String> factors = new java.util.HashSet<>();
+        var it = trades.values().iterator();
+        for (Map<String, Object> rec : gz(data.resolve("position-sensitivity"))) {
+            @SuppressWarnings("unchecked") List<Map<String, Object>> sens = (List<Map<String, Object>>) rec.get("SENSITIVITIES");
+            if (!it.hasNext() || !"DESK-RATES".equals(rec.get("DESK")) || !sens.stream().allMatch(x -> "GIRR".equals(x.get("RISK_CLASS")) && "USD".equals(x.get("CURRENCY")))) {
+                continue;
+            }
+            VarLakeFixture.Trade t = it.next();
+            Map<String, Object> r = new LinkedHashMap<>(rec);
+            r.put("id", "SENS-" + t.id());
+            r.put("SENSITIVITY_ID", "SENS-" + t.id());
+            r.put("GRAIN", "TRADE");
+            r.put("POSITION_ID", null);
+            r.put("TRADE_ID", t.id());
+            r.put("TRADE_IDS", List.of(t.id()));
+            r.put("DESK", t.desk());
+            r.put("TT_BOOK", t.book());
+            r.put("LEGAL_ENTITY", t.le());
+            lines.add(JSON.writeValueAsString(r));
+            sens.forEach(x -> factors.add(String.valueOf(x.get("RISK_FACTOR"))));
+        }
+        Files.write(day.resolve("position-sensitivity.jsonl"), lines);
+        List<String> dict = new java.util.ArrayList<>();
+        for (Map<String, Object> f : gz(data.resolve("risk-factor"))) {
+            if (factors.contains(String.valueOf(f.get("RISK_FACTOR")))) {
+                Map<String, Object> r = new LinkedHashMap<>(f);
+                r.put("id", String.valueOf(f.get("RISK_FACTOR")).replace("/", "~"));
+                dict.add(JSON.writeValueAsString(r));
+            }
+        }
+        Files.write(day.resolve(FRTB_FACTORS + ".jsonl"), dict);
+        return root;
+    }
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @SuppressWarnings("unchecked")
+    private static List<Map<String, Object>> gz(Path dir) throws java.io.IOException {
+        List<Map<String, Object>> out = new java.util.ArrayList<>();
+        try (Stream<Path> files = Files.list(dir)) {
+            for (Path f : files.filter(x -> x.toString().endsWith(".jsonl.gz")).sorted().toList()) {
+                try (var r = new java.io.BufferedReader(new java.io.InputStreamReader(new java.util.zip.GZIPInputStream(Files.newInputStream(f)),
+                        java.nio.charset.StandardCharsets.UTF_8))) {
+                    for (String line = r.readLine(); line != null; line = r.readLine()) {
+                        out.add(JSON.readValue(line, Map.class));
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     /** The kinds whose row rule leaves no VaR figure, the engine's inputs beside the trades, with a rule on each. */
@@ -790,5 +861,246 @@ class VarNodeRulesEngineRouteTest {
         MockHttpServletResponse admin = as("admin", body("/api/v1/engines/market-risk/output", ask), DAY, null);
         assertThat(admin.getStatus()).as(admin.getContentAsString()).isEqualTo(200);
         assertThat(admin.getContentAsString()).contains("MGMT~BANK");
+    }
+
+    /** The role of the grid's "none" class: it opens trades and desks, never the VaR kind. */
+    static final String NONE = "no-var";
+
+    static Stream<String> gridCells() {
+        return com.ash.drishtiplatform.banking.AccessGrid.cells("theAccessGridsVarCells");
+    }
+
+    /** The access grid's VaR cells (tests/access/access_grid.tsv), each against this one server: a limited viewer (desk DESK-Y) and a role without the kind. */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("gridCells")
+    void theAccessGridsVarCells(String cell) throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        switch (cell) {
+            case "var.page.none" -> {
+                for (String id : List.of("DESK-Y", "BANK")) {
+                    com.ash.drishtiplatform.api.EntityDocument page = new com.ash.drishtiplatform.api.EntityDocument(com.ash.drishtiplatform.api.EntityRef.of("desk", id),
+                            com.ash.drishtiplatform.api.DataNode.of(Map.of("DESK", id)), new com.ash.drishtiplatform.api.Provenance("t", 1, java.time.Instant.now(), false, DAY));
+                    JsonNode f = caller(NONE, null, () -> json.readTree(json.writeValueAsString(figures.augment(page,
+                            com.ash.drishtiplatform.api.AsOf.of(DAY)).data().unwrap())).get(VarFigures.FIELD));
+                    all.assertThat(f.path("STATUS").asText()).as(id + ": " + f).isEqualTo("unavailable");
+                    all.assertThat(f.has("VAR")).as(id).isFalse();
+                    all.assertThat(f.path("NOTE").asText()).as(id + ": in words").contains("may not");
+                }
+            }
+            case "var.json-api.none" -> {
+                for (var e : ways().entrySet()) {
+                    MockHttpServletResponse a = as(NONE, e.getValue().get(), DAY, null);
+                    String text = a.getContentAsString();
+                    all.assertThat(text).as(e.getKey()).doesNotContain(HIDDEN).doesNotContain("DESK-Y", "\"T5\"", "2026-09-2");
+                    if (a.getStatus() == 200) {                                 // a way that names nothing of VaR (the basket's hints) may answer empty
+                        all.assertThat(text).as(e.getKey() + ": no figure").doesNotContainPattern("\\d{4,}");
+                    } else {
+                        all.assertThat(a.getStatus()).as(e.getKey() + ": " + text).isEqualTo(403);
+                        all.assertThat(text).as(e.getKey() + ": in words").contains("may not");
+                    }
+                }
+            }
+            case "var.file-export.none" -> {
+                Map<String, Supplier<MockHttpServletRequestBuilder>> files = new LinkedHashMap<>();
+                files.put("playground.xlsx", () -> get(VAR + "/playground.xlsx").param("scope", "BANK").param("count", "all"));
+                files.put("sheet.xlsx", () -> body(VAR + "/basket/sheet.xlsx", "{\"op\": [\"+\"], \"DESK\": [\"DESK-Y\"]}"));
+                files.put("explain.xlsx", () -> get(VAR + "/explain.xlsx").param("scope", "BANK").param("from", BEFORE.toString()).param("to", DAY.toString()));
+                files.put("matrix.csv", () -> get(VAR + "/matrix.csv").param("id", "P1"));
+                for (var e : files.entrySet()) {
+                    MockHttpServletResponse a = as(NONE, e.getValue().get(), DAY, null);
+                    all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isEqualTo(403);
+                }
+            }
+            case "var.print-pdf.limited", "var.print-pdf.none" -> {
+                String role = cell.endsWith("none") ? NONE : YAN;
+                for (Supplier<MockHttpServletRequestBuilder> way : List.<Supplier<MockHttpServletRequestBuilder>>of(() -> get(VAR + "/reports"),
+                        () -> post(VAR + "/reports/annual-report-var/runs").param("period", BEFORE + ".." + DAY),
+                        () -> get(VAR + "/reports/annual-report-var/runs/" + BEFORE + ".." + DAY),
+                        () -> get(VAR + "/reports/annual-report-var/runs/" + BEFORE + ".." + DAY + "/file").param("format", "pdf"),
+                        () -> get(VAR + "/reports/annual-report-var/runs/" + BEFORE + ".." + DAY + "/file").param("format", "pdf").param("draft", "true"),
+                        () -> get(VAR + "/reports/annual-report-var/runs/" + BEFORE + ".." + DAY + "/file").param("format", "csv"))) {
+                    MockHttpServletResponse a = as(role, way.get(), DAY, null);
+                    all.assertThat(a.getStatus()).as(role + ": " + a.getContentAsString()).isEqualTo(403);
+                    all.assertThat(a.getContentAsString()).doesNotContain(HIDDEN).doesNotContain("%PDF");
+                }
+            }
+            case "var.live-stream.limited" -> {
+                MockHttpServletResponse a = as(YAN, body("/api/v1/pivot/live", VIEW), DAY, null);
+                all.assertThat(a.getStatus()).as("a live pivot: " + a.getContentAsString()).isIn(200, 403);
+                all.assertThat(a.getContentAsString()).doesNotContain(HIDDEN);
+                Principal yan = new Principal("desk-y-user", List.of(YAN));
+                var live = new com.ash.drishtiplatform.framework.flight.FlightRequest(com.ash.drishtiplatform.framework.flight.FlightRequest.Form.MEASURE,
+                        json.createObjectNode().put("measure", "var.scenarios").put("scope", "BANK").put("date", DAY.toString()), 0, true, -1);
+                double desk = value(as(RITA, get(VAR + "/scope").param("scope", "DESK:DESK-Y"), DAY, null), "var");
+                all.assertThat(new VarFlightForm(svc, views, new EngineVectors(enginePath)).subscribe(yan, live, 0, 1024).schema().getCustomMetadata()
+                        .get("drishti.var")).as("the live Flight stream").isEqualTo(Double.toString(desk));
+            }
+            case "var.live-stream.none" -> {
+                MockHttpServletResponse a = as(NONE, body("/api/v1/pivot/live", VIEW), DAY, null);
+                all.assertThat(a.getStatus()).as("a live pivot: " + a.getContentAsString()).isEqualTo(403);
+                var live = new com.ash.drishtiplatform.framework.flight.FlightRequest(com.ash.drishtiplatform.framework.flight.FlightRequest.Form.MEASURE,
+                        json.createObjectNode().put("measure", "var.scenarios").put("scope", "BANK").put("date", DAY.toString()), 0, true, -1);
+                VarFlightForm flight = new VarFlightForm(svc, views, new EngineVectors(enginePath));
+                all.assertThatThrownBy(() -> flight.subscribe(new Principal("no-var-user", List.of(NONE)), live, 0, 1024)).as("the live Flight stream")
+                        .hasMessageContaining("may not");
+            }
+            case "var.flight.none" -> {
+                VarFlightForm flight = new VarFlightForm(svc, views, new EngineVectors(enginePath));
+                Principal none = new Principal("no-var-user", List.of(NONE));
+                for (String measure : List.of("var.scenarios", "var.parts")) {
+                    var ask = new com.ash.drishtiplatform.framework.flight.FlightRequest(com.ash.drishtiplatform.framework.flight.FlightRequest.Form.MEASURE,
+                            json.createObjectNode().put("measure", measure).put("scope", "BANK").put("date", DAY.toString()), 0, false, -1);
+                    all.assertThatThrownBy(() -> sent(flight, none, ask)).as(measure).hasMessageContaining("may not");
+                }
+            }
+            case "var.ask-ai.limited", "var.ask-ai.none" -> {
+                String role = cell.endsWith("none") ? NONE : YAN;
+                double other = value(as(RITA, get(VAR + "/scope").param("scope", "DESK:DESK-X"), DAY, null), "var");
+                double mine = value(as(RITA, get(VAR + "/scope").param("scope", "DESK:DESK-Y"), DAY, null), "var");
+                for (String id : List.of("DESK-X", "DESK-Y")) {           // what Ask hands the model: the asker's own page explanation (AskService)
+                    MockHttpServletResponse a = as(role, get("/api/v1/views/desk/" + id + "/explain"), DAY, null);
+                    String text = a.getContentAsString();
+                    all.assertThat(a.getStatus()).as(id + ": " + text).isIn(200, 403);
+                    all.assertThat(text).as(id).doesNotContain(digits(other));
+                    if (role.equals(NONE)) {
+                        all.assertThat(text).as(id).doesNotContain(digits(mine));
+                    }
+                }
+            }
+            case "var.official.limited" -> {                                    // another person's capture of the whole bank, read by the limited viewer
+                MockHttpServletResponse made = as(RITA, body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
+                all.assertThat(made.getStatus()).as(made.getContentAsString()).isEqualTo(201);
+                String id = json.readTree(made.getContentAsString()).get("id").asText();
+                for (String way : List.of("/captures/" + id, "/captures/" + id + "/csv", "/captures/" + id + "/jsonl", "/compare?b=now&a=" + id, "/captures", "/official")) {
+                    MockHttpServletResponse a = as(YAN, get(VAR + way), DAY, null);
+                    all.assertThat(a.getStatus()).as(way + ": " + a.getContentAsString()).isIn(200, 403, 404);
+                    all.assertThat(a.getContentAsString()).as(way).doesNotContain(HIDDEN);
+                }
+            }
+            case "var.official.none" -> {
+                MockHttpServletResponse made = as(RITA, body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
+                String id = json.readTree(made.getContentAsString()).get("id").asText();
+                all.assertThat(as(NONE, body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null).getStatus()).as("a capture").isEqualTo(403);
+                for (String way : List.of("/captures", "/captures/" + id, "/captures/" + id + "/csv", "/captures/" + id + "/jsonl", "/compare?b=now&a=" + id, "/official")) {
+                    MockHttpServletResponse a = as(NONE, get(VAR + way), DAY, null);
+                    all.assertThat(a.getStatus()).as(way + ": " + a.getContentAsString()).isEqualTo(403);
+                }
+            }
+            default -> throw new AssertionError("the grid names a VaR cell this test has no check for: " + cell);
+        }
+        all.assertAll();
+    }
+
+    static Stream<String> frtbCells() {
+        return com.ash.drishtiplatform.banking.AccessGrid.cells("theAccessGridsFrtbCells");
+    }
+
+    private static final String FRTB = "/api/v1/risk/frtb";
+    /** FRTB's names outside desk DESK-Y: the trades T1 to T4, their desk and books. */
+    private static final String[] FRTB_HIDDEN = {"\"T1\"", "\"T2\"", "\"T3\"", "\"T4\"", "SENS-T1", "SENS-T2", "SENS-T3", "SENS-T4", "DESK-X", "BOOK-1", "BOOK-2"};
+
+    /** The ways FRTB figures leave over HTTP: what the FRTB page draws (the playground) and the API beside it. */
+    private static Map<String, Supplier<MockHttpServletRequestBuilder>> frtbWays(boolean page) {
+        Map<String, Supplier<MockHttpServletRequestBuilder>> out = new LinkedHashMap<>();
+        out.put("playground", () -> get(FRTB + "/playground").param("scope", "BANK"));
+        if (page) {
+            return out;
+        }
+        out.put("capital", () -> get(FRTB + "/sa").param("scope", "BANK"));
+        out.put("capital of desk X", () -> get(FRTB + "/sa").param("scope", "DESK:DESK-X"));
+        out.put("steps", () -> get(FRTB + "/sa/explain").param("scope", "BANK").param("class", "GIRR"));
+        for (String by : List.of("DESK", "TT_BOOK", "LEGAL_ENTITY")) {
+            out.put("parts by " + by, () -> get(FRTB + "/sa/contributions").param("scope", "BANK").param("by", by));
+            out.put("sensitivities by " + by, () -> get("/api/v1/risk/sensitivities").param("scope", "BANK").param("by", by));
+        }
+        return out;
+    }
+
+    /** The roles of the grid's FRTB cells: their class, and whether FRTB answers them at all. */
+    private static final Map<String, Boolean> FRTB_LIMITED = new LinkedHashMap<>(Map.of(YAN, true, "trades-y", false, "sens-y", false, "masked", true));
+
+    /** The access grid's FRTB cells, on this server's VaR book and five sensitivity records of the trades T1 to T5 (frtb-files). */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("frtbCells")
+    void theAccessGridsFrtbCells(String cell) throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        JsonNode mine = json.readTree(as(RITA, get(FRTB + "/sa").param("scope", "DESK:DESK-Y"), DAY, null).getContentAsString());
+        JsonNode bank = json.readTree(as(RITA, get(FRTB + "/sa").param("scope", "BANK"), DAY, null).getContentAsString());
+        assertThat(bank.path("total").asDouble()).as("FRTB has figures here: " + bank).isNotEqualTo(mine.path("total").asDouble());
+        String way = cell.split("\\.")[1];
+        boolean none = cell.endsWith(".none");
+        switch (way) {
+            case "page", "json-api" -> {
+                for (var e : frtbWays(way.equals("page")).entrySet()) {
+                    if (none) {
+                        MockHttpServletResponse a = as(NONE, e.getValue().get(), DAY, null);
+                        all.assertThat(a.getStatus()).as(e.getKey() + ": " + a.getContentAsString()).isEqualTo(403);
+                        continue;
+                    }
+                    for (var r : FRTB_LIMITED.entrySet()) {
+                        MockHttpServletResponse a = as(r.getKey(), e.getValue().get(), DAY, null);
+                        String text = a.getContentAsString();
+                        all.assertThat(a.getStatus()).as(r.getKey() + ", " + e.getKey() + ": " + text).isEqualTo(r.getValue() ? 200 : 403);
+                        if (r.getKey().equals(YAN) && e.getKey().equals("capital of desk X")) {      // a desk outside their view: nothing of it
+                            all.assertThat(json.readTree(text).path("total").asDouble()).as("desk X for them").isZero();
+                        } else if (r.getKey().equals(YAN)) {
+                            all.assertThat(text).as(r.getKey() + ", " + e.getKey()).doesNotContain(FRTB_HIDDEN);
+                            if (e.getKey().equals("capital")) {
+                                all.assertThat(json.readTree(text).path("total").asDouble()).as("their bank is their desk").isEqualTo(mine.path("total").asDouble());
+                            }
+                        }
+                        if (r.getKey().equals("masked")) {
+                            all.assertThat(text).as(r.getKey() + ", " + e.getKey()).doesNotContain("LE-A", "LE-B");
+                        }
+                    }
+                }
+            }
+            case "file-export" -> {
+                Supplier<MockHttpServletRequestBuilder> book = () -> get(FRTB + "/playground.xlsx").param("scope", "BANK").param("saveRecipe", "false");
+                for (String role : none ? List.of(NONE) : List.copyOf(FRTB_LIMITED.keySet())) {
+                    var started = mvc.perform(book.get().param("asOf", DAY.toString()).header("Authorization", "Bearer " + tokens.mint(role + "-user", List.of(role), 300)))
+                            .andReturn();
+                    if (started.getRequest().isAsyncStarted()) {
+                        started = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.asyncDispatch(started)).andReturn();
+                    }
+                    MockHttpServletResponse a = started.getResponse();
+                    boolean answered = !none && FRTB_LIMITED.get(role);
+                    all.assertThat(a.getStatus()).as(role + ": " + (a.getStatus() == 200 ? "" : a.getContentAsString())).isEqualTo(answered ? 200 : 403);
+                    if (a.getStatus() == 200) {
+                        StringBuilder text = new StringBuilder();
+                        try (var zip = new java.util.zip.ZipInputStream(new java.io.ByteArrayInputStream(a.getContentAsByteArray()))) {
+                            while (zip.getNextEntry() != null) {
+                                text.append(new String(zip.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
+                            }
+                        }
+                        all.assertThat(text.toString()).as(role + ": the workbook").doesNotContain(role.equals(YAN) ? FRTB_HIDDEN : new String[] {"LE-A", "LE-B"});
+                    }
+                }
+            }
+            case "ask-ai" -> {                                                  // Ask about a sensitivity record: the asker must open its kind in full first
+                for (String role : none ? List.of(NONE) : List.of("sens-y")) {
+                    for (String id : List.of("SENS-T1", "SENS-T5")) {
+                        MockHttpServletResponse a = as(role, body("/api/v1/views/position-sensitivity/" + id + "/ask", "{\"question\": \"What is the largest sensitivity?\"}"), DAY, null);
+                        all.assertThat(a.getStatus()).as(role + " " + id + ": " + a.getContentAsString()).isEqualTo(403);
+                        all.assertThat(a.getContentAsString()).doesNotContain("IR/CURVE");
+                    }
+                }
+                if (!none) {
+                    MockHttpServletResponse a = as("masked", get("/api/v1/views/position-sensitivity/SENS-T1/explain"), DAY, null);
+                    all.assertThat(a.getStatus()).as("masked: " + a.getContentAsString()).isIn(200, 404);
+                    all.assertThat(a.getContentAsString()).as("masked: what Ask would read").doesNotContain("LE-A");
+                }
+            }
+            default -> throw new AssertionError("the grid names an FRTB cell this test has no check for: " + cell);
+        }
+        all.assertAll();
+    }
+
+    /** A figure's whole units as text (a figure under 1,000 is never looked for: too likely to stand for something else). */
+    private static String[] digits(double v) {
+        long n = (long) Math.abs(v);
+        return n < 1000 ? new String[] {"\u0000"} : new String[] {Long.toString(n), String.format(java.util.Locale.ROOT, "%,d", n)};
     }
 }

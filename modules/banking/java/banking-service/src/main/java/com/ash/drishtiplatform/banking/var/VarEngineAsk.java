@@ -161,6 +161,10 @@ abstract class VarEngineAsk {
      * the inputs' data versions and the caller's visibility: a new load or another viewer's rows is another book, never this one).
      */
     EngineScopeBook index(Principal p, LocalDate date, String currency) {
+        VarService svc = service.get();
+        if (p != null && p != EngineVectors.SYSTEM && svc != null && svc.access() != null) {
+            svc.access().requireVar(p);          // before the engine is asked: a role without VaR is refused in words, never told which dates the lake holds
+        }
         // once per request: a route (and the screen's blocks it adds: the parametric figures, the node's name) reads one index of the
         // date, kept on the request (never beyond it, never another person's)
         org.springframework.web.context.request.RequestAttributes request = org.springframework.web.context.request.RequestContextHolder

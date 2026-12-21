@@ -107,10 +107,7 @@ final class VarAccess {
         if (p == null) {
             return views.get(date.date() + "@" + date.version() + "@" + date.currency() + "|server", s -> build(Map.of(), date.book(), s));
         }
-        if (!mayKind(p, props.kinds().vector())) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see VaR (the kind " + props.kinds().vector() + ")");
-        }
-        open(p);
+        requireVar(p);
         Map<String, String> levels = levels(p);
         String ruled = ruled(p);
         String sig = date.date() + "@" + date.version() + "@" + date.currency() + "|" + new java.util.TreeMap<>(levels) + (ruled == null ? "" : "|figures:" + ruled);
@@ -124,6 +121,14 @@ final class VarAccess {
      * The kind of single trades or positions on which one of the caller's roles has a row rule ({@code drishti.security.roles.<role>.rows}), or null. VaR
      * does not test the rule trade by trade: such a viewer sees the figures of the nodes and nothing that names or shows one position or trade.
      */
+    /** {@code 403} in words unless the person may see VaR at all (its kind) and no row rule on another input closes it ({@link #open}). */
+    void requireVar(Principal p) {
+        if (!mayKind(p, props.kinds().vector())) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see VaR (the kind " + props.kinds().vector() + ")");
+        }
+        open(p);
+    }
+
     String ruled(Principal p) {
         return java.util.stream.Stream.of("trade", props.kinds().position()).filter(k -> entitlements.rowRule(p, k).isPresent()).findFirst().orElse(null);
     }

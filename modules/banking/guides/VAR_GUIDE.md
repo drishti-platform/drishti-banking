@@ -2051,7 +2051,8 @@ copy of a booked trade's vector stands in for it.
 
 The engine reads as the server and answers as you:
 
-- a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403);
+- a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403, *your role may not see VaR*), on the
+  engine route as on the server's own: it is refused before the engine is asked, so it is not told which dates the lake holds;
 - a role with no entry under `drishti.var.access` sees every node at **positions** level (numbers, children, positions, trades);
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
   those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
