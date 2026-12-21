@@ -18,6 +18,7 @@ package com.ash.drishtiplatform.banking.var;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.var.PositionRules;
 import com.ash.drishtiplatform.banking.compute.var.ScenarioFx;
+import com.ash.drishtiplatform.quant.var.VarRows;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -382,16 +383,21 @@ final class VarIntake {
         double pvUsd = Double.NaN;
         String[] why = null;
         String vectorCcy = null;                                        // a P&L vector's CURRENCY when it is not USD (converted)
-        if (live || kept) {
+        if ((live || kept) && !(length0 < 0 && "failed".equalsIgnoreCase(text(row, "STATUS")))) {      // a failed row: counted, as the engine counts it
+            why = unusable(set, row, values0, length0, values != values0);   // the rule the market-risk engine applies too (VarRows)
+        }
+        if (why == null && (live || kept)) {
             if (fx == null) {
                 // a P&L vector's values are in its CURRENCY
                 String ccy = currency(row);
                 String w = check(values, length, text(row, "STATUS"), null);
                 why = w == null ? null : new String[] {ErrorCode.VAR_ROW_REJECTED.code(), w};
                 if (why == null && length >= 0 && !ccy.equals(ScenarioFx.USD)) {
-                    java.util.Optional<ScenarioFx.Rates> r = pnlFx == null ? java.util.Optional.empty() : pnlFx.get().rates(ccy);
+                    java.util.Optional<ScenarioFx.Rates> r = pnlFx == null ? java.util.Optional.empty()
+                            : pnlFx.get().rates(ccy).filter(x -> VarRows.convertsRows(x.source()));     // supplied scenario FX only
                     if (r.isEmpty()) {
-                        why = new String[] {ErrorCode.VAR_NO_FX.code(), "its P&L vector is in " + ccy + " and the date has no " + ccy + " scenario FX"};
+                        why = new String[] {ErrorCode.VAR_NO_FX.code(), "its P&L vector is in " + ccy + " and the date has no " + ccy
+                                + " scenario FX supplied (rates derived from the FX history convert no row)"};
                     } else {
                         // each scenario's P&L at that scenario's FX into USD: approximate, the currency move inside the trade is
                         // already folded into the vector (tradesWithoutPv; VAR_GUIDE.md section 15.13)
@@ -657,6 +663,29 @@ final class VarIntake {
         }
     }
 
+    /**
+     * Why a row cannot be used by the rule both routes share ({@link VarRows}; VAR_GUIDE.md section 8.4), or null: it names no scenario set, its
+     * currency is not written as a code, or a value of the whole vector before the window ({@code cut}) is not a finite number. The values inside
+     * the window are {@link #check}'s and {@link #checkPv}'s.
+     */
+    private String[] unusable(String set, String[] row, double[] whole, int length, boolean cut) {
+        String bad = ErrorCode.VAR_ROW_REJECTED.code();
+        if (!VarRows.namesSet(set)) {
+            return new String[] {bad, "has no SCENARIO_SET_ID and its values need one (the date's set is " + setId + ")"};
+        }
+        String written = VarRows.currencyFault(text(row, "CURRENCY"));
+        if (written != null) {
+            return new String[] {fx == null ? bad : ErrorCode.VAR_NO_FX.code(), written};
+        }
+        int j = cut && length == full ? VarRows.firstNotFinite(whole, full - width) : -1;
+        if (j >= 0) {
+            return new String[] {fx == null ? bad : ErrorCode.VAR_SCENARIO_FAILED.code(), "has " + whole[j] + " under the scenario " + j
+                    + (scenarioDates == null || j >= scenarioDates.size() ? "" : " (" + scenarioDates.get(j) + ")")
+                    + ", before the window, and every scenario of the set needs a finite number"};
+        }
+        return null;
+    }
+
     /** Why a row is rejected, or null: the vector's length and values, its currency, a failed row's vector. */
     private String check(double[] values, int length, String status, String currency) {
         if (length < 0) {
@@ -721,9 +750,10 @@ final class VarIntake {
                     + " failed to price: " + b + (failed.size() > 5 ? ", ..." : "") + "; the trade is not loaded (never filled with zero)"};
         }
         String ccy = currency(row);
-        if (fx.get().rates(ccy).isEmpty()) {
-            String note = fx.get().notes().stream().filter(n -> n.startsWith(ccy + ":")).findFirst().orElse(ccy + ": no rates");
-            return new String[] {ErrorCode.VAR_NO_FX.code(), "its PVs are in " + ccy + " and the date has no " + ccy + " scenario FX (" + note + ")"};
+        if (fx.get().rates(ccy).filter(x -> VarRows.convertsRows(x.source())).isEmpty()) {
+            String note = fx.get().rates(ccy).isPresent() ? ccy + ": rates derived from the FX history convert no row"
+                    : fx.get().notes().stream().filter(n -> n.startsWith(ccy + ":")).findFirst().orElse(ccy + ": no rates");
+            return new String[] {ErrorCode.VAR_NO_FX.code(), "its PVs are in " + ccy + " and the date has no " + ccy + " scenario FX supplied (" + note + ")"};
         }
         return null;
     }

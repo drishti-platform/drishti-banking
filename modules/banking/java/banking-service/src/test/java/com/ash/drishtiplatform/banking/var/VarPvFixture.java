@@ -31,9 +31,10 @@ import java.util.Map;
  *   <li>{@code P1}: a EUR trade worth 1,000 EUR, {@code 1000 + 10 U(s)} under the scenarios. The supplied EUR rate is 1.20 USD today and
  *       under every scenario but scenario 7 (1.00, the euro falls on the instrument's worst day) and 12 (1.30). Its USD P&amp;L is
  *       {@code (1000 + 10 U(s)) × FX(s) − 1200}: -300 on scenario 7, its USD VaR 300; in EUR its P&amp;L is {@code 10 U(s)}, VaR 100.</li>
- *   <li>{@code P2}: a CAD trade worth 2,000 CAD, {@code 2000 + 5 V(s)}. No CAD rates are supplied: they are derived from the FX history
- *       of {@code FX-USDCAD} (1.25 CAD per USD every day but scenario 5's day, 1.00): USD per CAD 0.80 today, 1.00 under scenario 5, 0.64
- *       under scenario 6 (the day after, back to 1.25). Its USD P&amp;L on scenario 6 is {@code 1990 × 0.64 − 1600 = -326.4}, its VaR.</li>
+ *   <li>{@code P2}: a CAD trade worth 2,000 CAD, {@code 2000 + 5 V(s)}. Its CAD rates are supplied as the FX history of {@code FX-USDCAD}
+ *       gives them (1.25 CAD per USD every day but scenario 5's day, 1.00): USD per CAD 0.80 today, 1.00 under scenario 5, 0.64 under scenario 6
+ *       (the day after, back to 1.25); rates derived from the history alone convert no row (VAR_GUIDE.md section 8.4). Its USD P&amp;L on
+ *       scenario 6 is {@code 1990 × 0.64 − 1600 = -326.4}, its VaR.</li>
  *   <li>{@code P3}: a EUR trade whose scenario 4 failed to price (a null): rejected, {@code DRS-5206}.</li>
  *   <li>{@code P4}: a CHF trade, and the date has no CHF FX at all: rejected, {@code DRS-5207}.</li>
  *   <li>{@code P5}: a EUR trade whose scenario PVs are valued on the day before: rejected, {@code DRS-5201}.</li>
@@ -92,6 +93,7 @@ final class VarPvFixture {
         double[] gbp = new double[N];
         java.util.Arrays.fill(gbp, 1.25);
         fx.add(rate(day, "GBP", 1.25, gbp));
+        fx.add(rate(day, "CAD", 1 / 1.25, cadRates()));
         VarLakeFixture.table(root, work, "fx-scenario", "FX_SCENARIO_ID", fx, List.of("CURRENCY", "RATE", "SCENARIO_SET_ID"), null);
         // the FX history: USD/CAD 1.25 every day but scenario 5's (1.00); from the business day before the first scenario day
         List<String> days = VarLakeFixture.scenarioDates();
@@ -115,7 +117,7 @@ final class VarPvFixture {
         VarLakeFixture.table(root, work, "fx-spot", "PAIR", List.of(spot, cross), List.of("MID"), null);
     }
 
-    /** The date's scenario FX with USD per CAD beside EUR: the rates {@link #write} leaves to be derived from the USD/CAD history. */
+    /** The date's scenario FX with USD per CAD beside EUR only (no GBP). */
     static void writeRates(Path root, LocalDate day) throws Exception {
         double[] cad = new double[N];
         java.util.Arrays.fill(cad, 0.80);
@@ -123,6 +125,18 @@ final class VarPvFixture {
         cad[6] = 0.64;
         VarLakeFixture.table(root, Files.createDirectories(root.resolve("_work")), "fx-scenario", "FX_SCENARIO_ID",
                 List.of(rate(day, "EUR", 1.20, eurRates()), rate(day, "CAD", 0.80, cad)), List.of("CURRENCY", "RATE", "SCENARIO_SET_ID"), null);
+    }
+
+    /** USD per CAD under each scenario, as the USD/CAD history of {@link #write} gives them, step by step as the server derives them. */
+    static double[] cadRates() {
+        double[] cad = new double[N];
+        double today = 1 / 1.25;
+        for (int j = 0; j < N; j++) {                                   // today's rate moved by each scenario day's 1-day move, in the same steps
+            double now = 1 / (j == 5 ? 1.00 : 1.25);
+            double before = 1 / (j - 1 == 5 ? 1.00 : 1.25);
+            cad[j] = today * now / before;
+        }
+        return cad;
     }
 
     static double[] plus(double base, double[] unit, double f) {
