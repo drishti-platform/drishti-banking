@@ -7,6 +7,10 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
+  (page, API, file, print, live, Flight, Ask, official records, admin) and role class with the result expected; a covered cell names the test that proves it, and a gap stays
+  listed until a test covers it. Today VaR and exposure are covered on their pages, API, files, Flight (VaR), official records and admin routes; the gaps are listed in the table.
+
 - **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
   without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
   date is answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records
