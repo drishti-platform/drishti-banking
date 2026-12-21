@@ -36,7 +36,7 @@
     <!-- Drishti Risk (github.com/drishti-platform/drishti-risk): the market-risk and ccr engine JARs this application's install places in <home>/lib/engines
          (tools/app.py install-risk-engines), the ones the default route (var.route = engine; in-tree asks the in-tree path) asks. Pinned to one exact version.
          drishti.risk.home is the built drishti-risk checkout (java/risk-engine-*/target holds the JARs); DRISHTI_RISK_HOME or -Ddrishti.risk.home names another. -->
-    <drishti.risk.version>0.5.0</drishti.risk.version>
+    <drishti.risk.version>0.6.0</drishti.risk.version>
     <drishti.engine.api.version>1.0.0</drishti.engine.api.version>   <!-- engine-api of the framework revision: StrictYaml for Drishti Quant's parameter readers -->
     <drishti.risk.home>${env.DRISHTI_RISK_HOME}</drishti.risk.home>
     <!-- Rupaka (github.com/drishti-platform/drishti-rupaka): the module both distributions require (BI). drishti.rupaka.home is its checkout (modules/rupaka holds the manifest the

@@ -5,7 +5,7 @@
 
 # Changelog
 
-## Unreleased (needs Drishti Risk with market-risk 0.3.0)
+## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
 - **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
   without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
