@@ -87,7 +87,33 @@ class VarEngineBuildWaitTest {
     final Held engine = new Held();
     final VarEngineAsk asks = new VarEngineAsk(new StaticListableBeanFactory().getBeanProvider(Engines.class),
             new MockEnvironment().withProperty(VarDatesAhead.BUILD_WAIT, "1"), new StaticListableBeanFactory().getBeanProvider(VarService.class),
-            new StaticListableBeanFactory().getBeanProvider(com.ash.drishtiplatform.banking.RiskLimits.class)) { };
+            new StaticListableBeanFactory().getBeanProvider(com.ash.drishtiplatform.banking.RiskLimits.class)) {
+        {
+            StaticListableBeanFactory f = new StaticListableBeanFactory();
+            f.addBean("executors", new com.ash.drishtiplatform.api.kernel.services.ModuleExecutors() {      // the module's executors as the host gives them: one virtual thread a task
+                @Override
+                public java.util.concurrent.ExecutorService pool(String name, int threads) {
+                    return java.util.concurrent.Executors.newFixedThreadPool(threads);
+                }
+
+                @Override
+                public java.util.concurrent.ExecutorService perTask(String name) {
+                    return java.util.concurrent.Executors.newVirtualThreadPerTaskExecutor();
+                }
+
+                @Override
+                public java.util.concurrent.ScheduledExecutorService scheduler(String name) {
+                    return java.util.concurrent.Executors.newSingleThreadScheduledExecutor();
+                }
+
+                @Override
+                public java.util.concurrent.ForkJoinPool forkJoin(String name, int parallelism) {
+                    return new java.util.concurrent.ForkJoinPool(parallelism);
+                }
+            });
+            executors(f.getBeanProvider(com.ash.drishtiplatform.api.kernel.services.ModuleExecutors.class));
+        }
+    };
 
     @AfterEach
     void done() {

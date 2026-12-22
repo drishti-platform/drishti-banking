@@ -351,7 +351,7 @@ abstract class VarEngineAsk {
         Building[] made = {null};
         Building f = building.computeIfAbsent(key, k -> made[0] = new Building(java.time.Instant.now(), new java.util.concurrent.CompletableFuture<>()));
         if (made[0] == f) {
-            BUILDS.execute(() -> {
+            builds().execute(() -> {
                 try {
                     f.answer().complete(untilBuilt(e, p, outputs, params, snapshot, date));
                 } catch (Throwable t) {
@@ -386,9 +386,33 @@ abstract class VarEngineAsk {
     /** The asks running on the server's threads, by question and viewer: a second asker joins. */
     private final Map<String, Building> building = new java.util.concurrent.ConcurrentHashMap<>();
 
-    /** The server's threads for the engine's asks that build a date: virtual, one an ask. */
-    private static final java.util.concurrent.ExecutorService BUILDS = java.util.concurrent.Executors.newThreadPerTaskExecutor(
-            Thread.ofVirtual().name("drishti-var-engine-build-", 0).factory());
+    /** The module's executors (its context's bean): the engine's asks that build a date run on them, never on a thread of the module's own (rule C15). */
+    private ObjectProvider<com.ash.drishtiplatform.api.kernel.services.ModuleExecutors> executors;
+
+    /** The server's threads for the engine's asks that build a date: one virtual thread an ask, made once. */
+    private volatile java.util.concurrent.ExecutorService builds;
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void executors(ObjectProvider<com.ash.drishtiplatform.api.kernel.services.ModuleExecutors> m) {
+        this.executors = m;
+    }
+
+    private java.util.concurrent.ExecutorService builds() {
+        java.util.concurrent.ExecutorService b = builds;
+        if (b == null) {
+            synchronized (this) {
+                if (builds == null) {
+                    com.ash.drishtiplatform.api.kernel.services.ModuleExecutors m = executors == null ? null : executors.getIfAvailable();
+                    if (m == null) {
+                        throw new IllegalStateException("the banking module's executors are not in its context: a date's build has no thread to run on");
+                    }
+                    builds = m.perTask("var-engine-build");
+                }
+                b = builds;
+            }
+        }
+        return b;
+    }
 
     /** True while an ask of {@code date} runs on the server's threads (tests, the admin's window). */
     boolean beingBuilt(LocalDate date) {
