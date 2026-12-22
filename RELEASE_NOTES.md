@@ -3,6 +3,26 @@
   Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 -->
 
+# Drishti Banking 1.6.0: release notes
+
+Release date: 2026-12-22. Runs on Drishti framework i13 (`v2.9.11.i_13`, kernel API level 1.1) with Drishti Risk 0.6.0 and Rūpaka 0.13.0. The figures of the shipped sample are unchanged (acceptance VaR 99% 167,372,692, ES 97.5% 210,131,972). The full list is in [CHANGELOG.md](CHANGELOG.md).
+
+## What a site checks before upgrading
+
+- **VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` sees no node, on every page, route, file, live view, Ask and official record, and is told why in words. Give each role that reads VaR its nodes (for the whole bank: `drishti.var.access.<role>[MGMT~BANK]=positions`), or set `drishti.module.banking.var.access-default: all` to keep the earlier behaviour. At start the server logs one warning naming each such role, and Admin → Health lists them.
+- **Exposure what-if and the pre-deal check need the SA-CCR module.** Banking keeps no SA-CCR table of its own: the `addon` what-if and the pre-deal check ask the SA-CCR module (`sa_ccr_py`), as the person asking, and give the same figures as before, to the bit. Without the module they answer 503 in words that name it; everything else in exposure works as before. The supplied SA-CCR figures are shown by the module's page.
+- **VaR dates are built ahead on a server, not on a laptop.** `drishti.module.banking.var.build-ahead` (`auto`, `on`, `off`): `auto` builds the hot window of VaR dates ahead on a server's heap (8 GB or more); a person who asks for a date still being built sees **Preparing** and the page asks again by itself. On a cluster each date is built by one member, and the official VaR capture at start runs on one member.
+
+## What changes for users
+
+- A record that cannot be used no longer stops a VaR date: both VaR routes leave out the same rows, count them and name the first with the reason.
+- A role that may not open VaR is refused in words (403) on the engine route, before the engine is asked.
+- The exposure guide points to the Large exposures module (`large_exposures_py`: OSFI B-2 concentration against Tier 1).
+
+## Upgrade
+
+Rebuild, pack and install the module as for any Banking version (the kernel API level of i13 is 1.1). Install `sa_ccr_py` (and `large_exposures_py` if you read concentration) with `module install`.
+
 # Drishti Banking 1.5.1: release notes
 
 Release date: 2026-12-20. A patch of 1.5.0 (framework i12, Drishti Risk 0.5.0, Rūpaka 0.12.0); the console only, no figure changes, no upgrade steps beyond rebuilding and installing the module.
