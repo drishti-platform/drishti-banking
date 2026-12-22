@@ -157,24 +157,22 @@ class VarOfficialEngineTest {
     }
 
     /**
-     * A trade the host's book holds and the engine's does not: no record is made of the others, and the refusal names the trade, the engine's own (it has
-     * no rates for the trade's currency) or the host's (the engine's answer lacks the trade), whichever the ask meets first.
+     * A trade in CAD with supplied CAD scenario FX: the host's book and the engine's both hold it, since both routes convert a row by supplied rates
+     * alone (VarRows: rates derived from the FX history convert no row, so the two books can no longer differ by a currency), and the record is made.
      */
     @Test
-    void aRecordNeverLacksATradeTheEngineDoesNotHold() throws Exception {
+    void aTradeBothRoutesHoldIsInTheRecord() throws Exception {
         long end = System.nanoTime() + 90_000_000_000L;
-        String why = "";
-        while (!why.contains("P2")) {
-            assertThat(System.nanoTime()).as("the refusal names the trade, it said: " + why).isLessThan(end);
+        Map<String, Object> out = null;
+        while (out == null || !"captured".equals(out.get("status"))) {
+            assertThat(System.nanoTime()).as("the record is made: " + out).isLessThan(end);
             Thread.sleep(20);
             try {
-                Map<String, Object> out = official.capture(CAD_DAY);
-                assertThat(out.get("status")).as("no record without P2: " + out).isEqualTo("skipped");
-                why = String.valueOf(out.get("reason"));
+                out = official.capture(CAD_DAY);
             } catch (com.ash.drishtiplatform.api.error.DrishtiException e) {
-                why = e.getMessage();
+                out = Map.of("status", e.getMessage());
             }
         }
-        assertThat(service.official().index(CAD_DAY, VarDate.USD)).as("nothing is written").isEmpty();
+        assertThat(service.official().index(CAD_DAY, VarDate.USD)).as("written").isNotEmpty();
     }
 }

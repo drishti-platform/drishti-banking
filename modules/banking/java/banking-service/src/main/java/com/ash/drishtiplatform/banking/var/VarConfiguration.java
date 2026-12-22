@@ -249,23 +249,36 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates,
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
-            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
+            ObjectProvider<VarEnginePath> enginePath) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
-        VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env));
+        VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env), closedByDefault(env));
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
-        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props)).window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(!shardSettings.get().enabled()).site(env).start().budget(disk.getIfAvailable()),
-                hierarchies);
+        com.ash.drishtiplatform.framework.server.shard.ShardPeers peers = new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(),
+                net::getIfAvailable, digests::getIfAvailable);
+        // the window built ahead (VAR_GUIDE.md section 26.10): on a server-sized heap unless set; sharded, each shard's owner builds it instead; on a
+        // cluster without sharding, each date by one member (the others build it when a person asks them)
+        boolean ahead = !shardSettings.get().enabled() && VarDatesAhead.buildsAhead(env.getProperty(VarDatesAhead.BUILD_AHEAD, "auto"), Runtime.getRuntime().maxMemory());
+        VarTier tier = new VarTier(props.tier(), hot.getObject(), hot.getObject().root(), tables(props))
+                .window(com.ash.drishtiplatform.banking.hot.SiteHotDates.of(env, "drishti.module.banking.var.hot-dates", props.hotDates())).ahead(ahead)
+                .aheadHere(d -> !peers.clustered() || peers.self().equals(VarDatesAhead.builder(d,
+                        peers.peers(com.ash.drishtiplatform.framework.server.shard.ShardPeers.State.NONE, "").stream().filter(x -> x.routable())
+                                .map(x -> x.node()).toList(), peers.self())))
+                .engineAhead(() -> VarService.engineRoute(env), d -> enginePath.getObject().prepareAhead(d))   // the shipped route's dates in the same window
+                .site(env).start().budget(disk.getIfAvailable());
+        VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), tier, hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)
         VarService svc = new VarService(props, loader, access, new VarSaved(store, access::seesAll), new VarOfficialStore(store),
                 audit.getIfAvailable(), sums, executors);
         svc.saved().words(() -> svc.words().keySet());
         com.ash.drishtiplatform.framework.engine.time.BusinessDates bd = businessDates.getIfAvailable();
         svc.calendar(bd == null ? null : bd.calendar());                 // the pinned dates' calendars (VAR_GUIDE.md section 26.8)
-        svc.shards(new VarShards(props, sharding, shardSettings, loader, new com.ash.drishtiplatform.framework.server.shard.ShardPeers(VarSharding.MEASURE.service(), net::getIfAvailable, digests::getIfAvailable), access,
+        svc.buildWaitSeconds(env.getProperty(VarDatesAhead.BUILD_WAIT, Integer.class, VarDatesAhead.DEFAULT_WAIT_SECONDS));
+        svc.shards(new VarShards(props, sharding, shardSettings, loader, peers, access,
                 sums, executors).start());
         scope.hold(VarPositions.install(new VarPositions(svc)));
         svc.onEngineRoute(() -> VarService.engineRoute(env) && !props.inputsPinned());          // i9a heap A2: no in-tree currency books built ahead on the engine route
@@ -343,6 +356,52 @@ public class VarConfiguration {
             @Override
             public Object value() {
                 return Hierarchies.warnings();
+            }
+        };
+    }
+
+    /**
+     * Whether a role without an entry in {@code drishti.var.access} sees no node (VAR_GUIDE.md section 9): {@code drishti.module.banking.var.access-default} is
+     * {@code none} (the default) or {@code all}; with security off nobody has roles to close, and VaR stays open.
+     */
+    static boolean closedByDefault(org.springframework.core.env.Environment env) {
+        String d = env.getProperty(VarAccess.DEFAULT_SETTING, env.getProperty("DRISHTI_VAR_UNLISTED_ROLES", "none")).trim().toLowerCase(java.util.Locale.ROOT);
+        if (!d.equals("none") && !d.equals("all")) {
+            throw new IllegalStateException(VarAccess.DEFAULT_SETTING + " is none or all, not " + d);
+        }
+        return d.equals("none") && env.getProperty("drishti.security.enabled", Boolean.class, false);
+    }
+
+    /**
+     * {@code /api/v1/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
+     * no node while {@code drishti.module.banking.var.access-default} is none; logged once at start too. Empty when there are none.
+     */
+    @Bean
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures varAccessHealth(VarService svc, VarProperties props,
+            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog) {
+        java.util.function.Supplier<String> words = () -> {
+            com.ash.drishtiplatform.framework.server.security.RoleCatalog roles = catalog.getIfAvailable();
+            if (roles == null || svc.access() == null) {
+                return null;
+            }
+            Map<String, Boolean> opens = new java.util.TreeMap<>();
+            roles.all().forEach(r -> opens.put(r.name(), r.mayOpen(props.kinds().vector())));
+            return VarAccess.unlistedWarning(svc.access().unlisted(r -> Boolean.TRUE.equals(opens.get(r)), opens.keySet()));
+        };
+        String now = words.get();
+        if (now != null) {
+            org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(now);
+        }
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
+            @Override
+            public String key() {
+                return "varAccessWarnings";
+            }
+
+            @Override
+            public Object value() {
+                String w = words.get();
+                return w == null ? List.of() : List.of(w);
             }
         };
     }

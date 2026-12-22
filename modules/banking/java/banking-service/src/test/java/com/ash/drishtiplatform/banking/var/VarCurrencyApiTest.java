@@ -48,7 +48,7 @@ import org.springframework.test.web.servlet.MockMvc;
 /**
  * VaR from scenario PVs, in any reporting currency (VAR_GUIDE.md sections 15.9 and 15.10), over {@link VarLakeFixture}'s P&amp;L vectors
  * and {@link VarPvFixture}'s scenario PVs on the same date: both forms load side by side; a EUR trade's USD P&amp;L comes from its PVs
- * and the supplied scenario FX, a CAD trade's from FX derived from the history; a failed scenario, a currency without FX and a
+ * and the supplied scenario FX, a CAD trade's from the supplied CAD rates; a failed scenario, a currency without FX and a
  * valuation date of another day reject their trades with their codes; every answer takes {@code ccy} and says its currency; the same
  * trade has a different VaR per currency (the currency move is part of the risk); captures, compare, hints, the tree, the history,
  * the computed kind {@code var-result} and the official record take it too; a currency without FX is refused in words.
@@ -127,11 +127,11 @@ class VarCurrencyApiTest {
         assertThat(why).contains("DRS-5206 P3: 1 scenario failed to price: 4 (" + VarLakeFixture.scenarioDates().get(4) + ")")
                 .contains("DRS-5207 P4: its PVs are in CHF").contains("DRS-5201 P5: the scenario PVs are valued on 2026-09-29");
         assertThat(bank.at("/provenance/fx/rates/EUR/source").asText()).isEqualTo("supplied");
-        assertThat(bank.at("/provenance/fx/rates/CAD/source").asText()).isEqualTo("derived");
+        assertThat(bank.at("/provenance/fx/rates/CAD/source").asText()).isEqualTo("supplied");
         assertThat(bank.at("/provenance/fx/crosses").asText()).isEqualTo("through USD");
         // P1: (1000 + 10 U(s)) x FX(s) - 1200, worst on scenario 7 where the euro falls to 1.00: -300
         assertThat(ask("/api/v1/risk/var/scope", "TRD:P1", null).get("var").asDouble()).isEqualTo(300);
-        // P2: CAD rates derived from the history: 1990 x 0.64 - 1600 = -326.4 on scenario 6
+        // P2: CAD rates as the history gives them: 1990 x 0.64 - 1600 = -326.4 on scenario 6
         JsonNode p2 = ask("/api/v1/risk/var/scope/path?size=3", "TRD:P2", null);
         assertThat(p2.get("var").asDouble()).isEqualTo(326);
         assertThat(p2.at("/worst/0/index").asInt()).isEqualTo(6);
@@ -160,7 +160,7 @@ class VarCurrencyApiTest {
         assertThat(ask("/api/v1/risk/var/scope", "TRD:T1", "EUR").get("var").asDouble()).isEqualTo(833);
         // a currency whose rate never moves only rescales: T1's USD VaR 1,000 is 800 GBP
         assertThat(ask("/api/v1/risk/var/scope", "TRD:T1", "GBP").get("var").asDouble()).isEqualTo(800);
-        // CAD is derived from the history, so it is a reporting currency too: P2 in CAD is its own P&L, 5 V(s), worst -45
+        // CAD has rates, so it is a reporting currency too: P2 in CAD is its own P&L, 5 V(s), worst -45
         assertThat(ask("/api/v1/risk/var/scope", "TRD:P2", "CAD").get("var").asDouble()).isEqualTo(45);
         // the node limits convert at today's rate: DESK-Y's 600 USD is 500 EUR
         JsonNode desk = ask("/api/v1/risk/var/scope", "DESK:DESK-Y", "EUR");

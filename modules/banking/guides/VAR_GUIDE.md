@@ -114,7 +114,7 @@ USD per unit of `c`:
 P&L_USD(s) = PV(s) × FX_c(s) − PV(base) × FX_c(base)          s = 0 … N − 1, the scenario set's order
 ```
 
-The scenario FX is the batch's own (`fx-scenario`) when sent, else derived from the FX history of each scenario day. A source that already
+The scenario FX is the batch's own (`fx-scenario`): a row in a currency without supplied rates is left out, counted and named ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)). A source that already
 computes P&L sends **P&L vectors** instead (`pnl-vector`, [section 15.2](#152-pnl-vector-one-pl-vector-per-trade)); both forms
 may sit side by side on one date (a trade in one form only), and nothing downstream knows which form a trade came in.
 
@@ -1063,7 +1063,7 @@ Euler components that add up to the parametric VaR, and the workbook's Parametri
 batch, scenario window and scenario set the engine used, and says so in the Provenance tab: the **scenario PVs** of each position in its
 own currency (`scenario-pv`, the preferred input; [section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) or
 its **P&L vector** (`pnl-vector`, flagged *input form PnL*, base PV *n/a*); the **scenario FX** per currency and its base rate
-(`fx-scenario` as supplied, or derived from the FX history: each currency's column says *supplied* or *derived*); the scenario dates,
+(`fx-scenario` as supplied for every position's currency; a reporting currency's may be derived from the FX history: each currency's column says *supplied* or *derived*); the scenario dates,
 window, set id and stress flag; the rank rule, component window, confidences, horizon and 10-day method (`drishti.var.*` and the
 pickers, written to Main as inputs); and the engine's own figures for the same scope and pickers (Main's check cells). A trade or position
 the engine refused (a missing PV, an unknown currency) is listed in Provenance with its DRS code and left out, as the engine leaves it
@@ -1938,12 +1938,15 @@ out, without count or name. An update that cannot be used is listed in `intraday
 `RSK-3175`) are made over every row of the date, also those a viewer may not see; such a viewer is told the cause alone, never a row, a
 trade, a run or a count.
 
+**The same rows are left out on both routes** (one rule, `VarRows` of Drishti Quant, asked by the engine and by the server's own route): a row
+that names no scenario set; a row with no CURRENCY (never taken as USD) or whose currency is not written as its code (capital letters, no
+spaces: `EUR`, never `eur` or `" EUR"`); a row in a currency without **supplied** scenario FX (rates derived from the FX history convert no row: they serve a reporting currency only); and a row with a
+value that is not a finite number anywhere in its vector, also before the VaR window. Each is counted and named with its reason
+(`DRS-5207` for a currency without supplied FX, `DRS-5206` for a scenario PV that failed to price, else `DRS-5201`), and the rest of the date is answered.
+
 A row with a blank `VALUE_TYPE`, `GRAIN` or `SOURCE_SYSTEM` is taken by the engine, since no figure needs the field, and rejected by the in-tree
 route (`DRS-5208`). The contract requires the fields: send them. A date whose scenario set holds a day on or after the business date is answered by the
 engine too, while the in-tree route refuses it (`DRS-5203`, as it also does when such a date has intraday updates): end the scenario days before the business date.
-The other way, the engine leaves a row out (counted and named) that the in-tree route takes: a trade in a currency without supplied scenario FX
-(the in-tree route derives the rates from the FX history), a currency in small letters or with spaces, a row without its scenario set, and a
-vector with a bad value outside the window. Send scenario FX for every currency, and clean rows.
 
 **Measured** (`VarIntradayApiTest`, 200 batches of 3 trades on one date): the incremental result equals the same final data loaded as one
 run, to the cent, on every node, and a restart (the morning run and the 200 batches at once) equals it too; the time a batch takes does
@@ -2051,8 +2054,14 @@ copy of a booked trade's vector stands in for it.
 
 The engine reads as the server and answers as you:
 
-- a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403);
-- a role with no entry under `drishti.var.access` sees every node at **positions** level (numbers, children, positions, trades);
+- a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403, *your role may not see VaR*), on the
+  engine route as on the server's own: it is refused before the engine is asked, so it is not told which dates the lake holds;
+- **VaR is closed by default**: a role that opens the vector kind and has no entry under `drishti.var.access` sees no node (403, *VaR shows you no
+  node: none of your roles is given nodes in drishti.var.access …*), on both routes and every way out (pages, the API, files, live views, Arrow
+  Flight, Ask, the official records). A person with several roles sees the nodes of the roles that have entries. The site setting
+  `drishti.module.banking.var.access-default: all` (default `none`) gives such a role every node at **positions** level instead, as before. At start the server logs
+  one warning naming each role that opens VaR and has no entry, and Admin → Health shows it (`varAccessWarnings`) until each has its entry or the
+  setting is `all`. With security off (`drishti.security.enabled: false`) there are no roles to close and VaR stays open;
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
   those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
   over the trades you may see and the rest counted (*Outside your view: 4 trades not included*, `hidden`); a node of no entry is not
@@ -2531,7 +2540,7 @@ stands for another column; the other differences are not checked.
 | `drishti.var.playground.export-max-cells` | `${DRISHTI_VAR_PLAYGROUND_EXPORT_MAX_CELLS:20000000}` | 20,000,000 | the most cells one export may hold on the server; larger is refused in words |
 | `drishti.var.kinds.vector`, `.position`, `.scenario-set`, `.system-basket`, `.limit` | the market-risk kinds | `pnl-vector`, `position`, `scenario-set`, `system-basket`, `var-limit` | the kinds read (and `position`, `system-basket`: the kinds the derived positions and the system baskets are served as) |
 | `drishti.module.banking.var.system-baskets.seed` (`DRISHTI_VAR_SYSTEM_BASKETS_SEED`) | follows `DRISHTI_DEMO_ENABLED` (`true`) | `true` | import a loaded pack's seed of system baskets once into an empty system scope at start ([section 5.7](#57-system-baskets)); a bank's installation sets `false` |
-| `drishti.var.kinds.scenario-pv`, `.fx-scenario`, `.fx-spot` | `scenario-pv`, `fx-scenario`, `fx-spot` | the same | scenario PVs, supplied scenario FX, the FX history derived FX comes from ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
+| `drishti.var.kinds.scenario-pv`, `.fx-scenario`, `.fx-spot` | `scenario-pv`, `fx-scenario`, `fx-spot` | the same | scenario PVs, supplied scenario FX, the FX history (it derives the rates of a reporting currency only; trades convert by supplied scenario FX) ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
 | `drishti.var.currencies` | `${DRISHTI_VAR_CURRENCIES:USD,EUR,CAD,JPY,GBP}` | `[USD, EUR, CAD, JPY, GBP]` (USD always first) | the reporting currencies **built ahead**: after a date's USD book loads, each listed currency's book is built in the background into its own hot file, so a VaR in it never waits on its first ask; the console's picker lists them ([section 15.11](#1511-reporting-currencies-built-ahead-per-trade-currency-totals-and-the-picker)) |
 | `drishti.module.banking.var.root-name` | `""` | blank: the hierarchy data's `NAME` | the name of every hierarchy's root node (the top of the tree, breadcrumbs, headline, CLI, `var-result`, captures and new official records; older records keep theirs); applied when a date loads and part of the hot file's digest, so a running server shows it after a restart or a reload of the dates |
 | `drishti.var.inputs` | none | `default: {form: any, grain: any}` | an optional pin per source system (`{ENDUR: {form: pv, grain: position}}`): a record that disagrees is refused (`DRS-5209`); read at start ([section 15.13](#1513-inputs-any-form-any-grain)) |
@@ -2636,7 +2645,7 @@ the same engine's. What is not built is listed in [UNDER_CONSTRUCTION.md](../../
 | The computed kind `var-result` (`VRES`, the Java engine through the reactive connector `var-engine`) and the pre-deal what-if (`POST /api/v1/risk/var/what-if`, the same engine: copies of booked trades or scopes, trades priced elsewhere, the stressed window) | Built | §8 |
 | VaR by a trade column (`by=attribute:TRADER_ID`), summed over every trade of the scope, the column's mask honoured | Built | §11.3 |
 | The command line `drishti.py var` (show, parts, path, history, tree, status, captures, baskets, official, reload, whatif) | Built | §10 |
-| **Scenario PVs** in each trade's currency (`scenario-pv`) beside or instead of P&L vectors, converted to USD P&L at load; scenario FX supplied (`fx-scenario`) or derived from the FX history (`fx-spot`); crosses through USD; a failed scenario `DRS-5206`, no FX `DRS-5207` | Built | §15.9 |
+| **Scenario PVs** in each trade's currency (`scenario-pv`) beside or instead of P&L vectors, converted to USD P&L at load; scenario FX supplied (`fx-scenario`); a reporting currency's rates may be derived from the FX history (`fx-spot`); crosses through USD; a failed scenario `DRS-5206`, no FX `DRS-5207` | Built | §15.9 |
 | **Reporting currency** `ccy=` on every answer, `--ccy` on the command line; USD built at load, other currencies on first ask, kept per date on the tiered memory; official records per `drishti.var.official.currencies` | Built (the console's picker: mock-ups first) | §15.10 |
 
 ## 15. Inputs from upstream engines
@@ -2680,7 +2689,7 @@ promotes, and every field's type, is its data contract (each section below links
 | [`pnl-vector`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `vector` (`pnl-vector`) | `VECTOR_ID` | 23 ([section 15.2](#152-pnl-vector-one-pl-vector-per-trade)) | `PNL` |
 | [`scenario-pv`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv` (`scenario-pv`) | `SCENARIO_PV_ID` | 24 ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | `SCENARIO_PV` |
 | [`fx-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario` (`fx-scenario`) | `FX_SCENARIO_ID` | `CURRENCY`, `RATE`, `SCENARIO_SET_ID` | none (`RATES` stays in the document) |
-| `fx-spot` (contract) (market_data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
+| `fx-spot` (contract) (market_data pack, read for a reporting currency's derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
 | [`scenario-set`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set` (`scenario-set`) | `SCENARIO_SET_ID` | none | none |
 | [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `limit` (`var-limit`) | `LIMIT_ID` | `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY` | none |
 | `position` (served, not stored) | `position` (`position`) | `POSITION_ID` | (the `var-positions` connector) | none |
@@ -2925,8 +2934,8 @@ live side by side: a date may hold P&L vectors for some trades and scenario PVs 
 scenario PVs, section 15.13); a trade is in one form only (a trade id in both refuses the date, `DRS-5202`). 
 
 **The rules:** (1) PVs are in **each trade's own currency**, its `CURRENCY`; one stated currency for a
-whole file is the same thing; (2) scenario FX is **derived** from the FX history of each scenario's date, unless the batch **supplies** it
-(then the supplied rates are used); (3) every cross rate goes **through USD**; (4) the holding period stays **1 day**.
+whole file is the same thing; (2) a row's values are converted with the scenario FX the batch **supplies** (`fx-scenario`); rates derived from the FX history
+convert no row (such a row is left out, counted and named, on both routes), they serve a **reporting currency** only; (3) every cross rate goes **through USD**; (4) the holding period stays **1 day**.
 
 **The conversion at load** (`VarIntake`, `ScenarioFx.pnlFromPv`), for a trade in currency `c`, with `FX_c` in USD per unit of `c`:
 
@@ -2953,7 +2962,7 @@ CHF scenario FX (…)`; a length other than the set's, no `BASE_PV`, a `VALUATIO
 not the business date: `DRS-5201`. Every trade uses the scenario set's order: the order is the set's `SCENARIO_DATES`, the same for both
 forms, and its length is checked.
 
-**FX: `fx-scenario` (supplied) or `fx-spot` (derived).** For each currency met, the engine takes, in this order:
+**FX: `fx-scenario` (supplied) or `fx-spot` (derived).** A row is converted with supplied rates only; a reporting currency without supplied rates takes derived ones:
 
 | Source | Kind | What | Rates |
 |---|---|---|---|
@@ -4874,8 +4883,9 @@ built:* and why), and `GET /api/v1/risk/exposure/status` the same for exposure; 
 
 **What is built ahead.** The books of the hot window (the newest `drishti.hot.window-dates` dates, or the target's own
 `drishti.hot.target.var.window-dates`) are built by the hot memory before anyone asks: after the server has started, after a load and at
-`drishti.hot.warmup.at`, the newest date first, on low-priority threads; a request never waits behind them. Not on the heap tier, and not on a
-node that holds shards. An older date is built when somebody opens it.
+`drishti.hot.warmup.at`, the newest date first, on low-priority threads; a request never waits behind them. Not on the heap tier, not on a
+node that holds shards, and not where `build-ahead` says no ([section 26.10](#2610-dates-ready-before-people-ask-and-a-build-that-belongs-to-the-server)).
+An older date is built when somebody opens it.
 
 **Opening a date, by where it is.** Open: no cost. A hot file on disk: mapped again, seconds. Only in the lake: built once, then on disk.
 For dates people return to (a year-end, the stress window), raise `drishti.hot.window-dates` and `drishti.hot.disk.max-gb` or pin them; at 1,000,000 positions a
@@ -4889,6 +4899,60 @@ BENCHMARK.md section 4.8).
 ### 26.9 Faster paths and their precision
 
 Accelerated sums (memory-mapped access through `MemorySegment`, SIMD, BLAS for many scopes at once) are not built: [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md). The sums above are plain Java in a fixed order, so the answers do not depend on the machine.
+
+### 26.10 Dates ready before people ask, and a build that belongs to the server
+
+**The rolling window.** Each day the hot memory builds the window's dates before anyone asks and retires the oldest beyond it:
+
+| Setting | Default | What it decides |
+|---|---|---|
+| `drishti.hot.target.var.window-dates` (else `drishti.hot.window-dates`) | 15 | how many business dates are kept ready, for example 15 or 90 |
+| `drishti.hot.warmup.at` | 06:00 | when the daily run starts (the business calendar's zone); it also runs when a date's data has loaded (`drishti.hot.warmup.after-load`) and after a start |
+| `drishti.module.banking.var.build-ahead` | `auto` | `auto` builds ahead on a heap of 8 GB or more (a server: production runs 32 GB) and **not on a laptop**; `on`; `off` |
+| `drishti.hot.warmup.threads` | 2 | the most builds the job runs at once; none starts while a build a person waits for runs |
+| `drishti.hot.warmup.retry-after` | 1h | a failed date is built ahead again only after this |
+| `drishti.module.banking.var.build-wait-seconds` | 10 | how long a person's request waits for a date being built before the page says so (0: to the end) |
+
+The newest date is built as soon as its data has loaded; the oldest date beyond the window leaves it: its hot files are deleted after
+`drishti.hot.cleanup.grace` (unless pinned or read). **Only the prepared files the window owns are ever deleted, never lake data.** Each build streams its
+rows to disk (the heap holds no vector, section 26.2), so the job keeps within the heap the server has today; it reuses the hot memory's tiers (resident
+`drishti.hot.resident-dates` 5, mapped up to the window, cold in the lake) and its 15-minute freshness check, with no second cache.
+
+**A build belongs to the server, not to the request.** One build per date at a time on a server: whoever asks for a date being built (a person, the
+daily job, an administrator's Load) joins that build. A person's request waits up to `build-wait-seconds`; then the answer is `503 DRS-1024`
+*Preparing 2026-09-30: being built, for 14 s* and the VaR page shows **Preparing** with its countdown and asks again by itself until the date is ready.
+If the person leaves, or the request times out, the build goes on to its end; the next ask is answered from it at once. The server's own work (the
+official record, a scheduled report) waits for the same build. **What a limited viewer is told:** the asked date and how long it has been built, nothing
+else; the bytes of the date's rows read so far are shown only to a viewer who sees every row of the date, since they describe the whole date.
+
+**On a cluster.** With sharding on (section 28) each shard of a date has one owner, which builds it; the other members put the date together from
+the owners' skeletons and build nothing of it. Without sharding every member keeps its own hot folder, and the daily job builds each date on **one
+member**: the first by rendezvous hashing of the date over the live members (the dates spread over the members, the same answer on each). The other
+members build that date only when a person asks them for it (one build on that member, joined by its other askers). Admin → Caches → Hot memory
+(target `var`) lists such a date as *on request*.
+
+**A failed build** (a missing scenario set, a full disk) is named once in the server log and, until it is built or leaves the window, in the hot
+memory's health (Admin → Health, `drishti.py hot health`) with its reason. The daily job does not retry it in a loop: it builds it again after
+`drishti.hot.warmup.retry-after`; a person's request or Load builds it at once.
+
+**Admin controls** (administrators only; Admin → Caches → Hot memory, filtered on the target `var`, or the commands):
+
+| Task | Command line | API |
+|---|---|---|
+| See the window: built, building, failed (why, next try), waiting, on request | `drishti.py hot window --target var` | `GET /api/v1/admin/hot/window?target=var` |
+| Build a date now | `drishti.py hot load --target var --date D` | `POST /api/v1/admin/hot/load?target=var&date=D` |
+| Retire a date now (its hot files; never the lake) | `drishti.py hot delete --target var --date D` | `DELETE /api/v1/admin/hot?target=var&date=D` |
+| Keep a date beyond the window | `drishti.py hot pin --target var --date D` | `POST /api/v1/admin/hot/pin?target=var&date=D` |
+
+**The engine route.** A date's build belongs to the server on the shipped route too. The market-risk engine builds a date's book (its kept image)
+inside the first question that needs it, and the server runs that question on its own threads: a person waits `build-wait-seconds`, then gets the same
+`503 DRS-1024` *Preparing 2026-09-30: being built, for 14 s* while the build goes on; whoever asks the same question meanwhile joins it; a person who
+leaves stops nothing, and the next question is answered from the kept image at once. The server's own work (the official record, a report) waits to the end.
+A limited viewer is told the date and the seconds alone. The engine's ask waits as long (`limits.open-wait-seconds` is `build-wait-seconds`).
+While the route is the engine, the same window job builds each date of the window ahead on the engine too: a second entry of the date, `engine`, which
+asks the engine to build and keep the date's book (the entry itself is a small marker; the engine holds the book). It follows the same rules: `build-ahead`,
+one builder of a cluster, rebuilt when the date's inputs change, and Admin → Hot memory lists it beside the date's own book (built, building, failed).
+The engine's own triggers (`engines/market-risk.yaml`: at start, on each new data version, and the nightly pre-warm) still run.
 
 ## 27. Sizes, performance and the benchmark
 

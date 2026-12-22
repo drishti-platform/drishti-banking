@@ -157,7 +157,14 @@
             <drishti.items.governance.imports-dir>${project.build.directory}/test-run/fork${surefire.forkNumber}/bi-imports</drishti.items.governance.imports-dir>
             <!-- the cluster tests' three scratch ports (NetNodes): this application's own, not the framework's 18783-18785 that another lane may hold; -Dbanking.net.ports=a,b,c moves them -->
             <drishti.net.it.ports>${banking.net.ports}</drishti.net.it.ports>
+            <!-- the VaR window built ahead in every test, as on a server (auto: only on a heap of 8 GB or more); a test of the rule sets it itself -->
+            <drishti.module.banking.var.build-ahead>on</drishti.module.banking.var.build-ahead>
           </systemPropertyVariables>
+          <environmentVariables>
+            <!-- VaR open to a role without a drishti.var.access entry, as before (the figures of every test unchanged), unless a test closes it
+                 (VarAccessClosedByDefaultTest) -->
+            <DRISHTI_VAR_UNLISTED_ROLES>all</DRISHTI_VAR_UNLISTED_ROLES>
+          </environmentVariables>
         </configuration>
       </plugin>
     </plugins>

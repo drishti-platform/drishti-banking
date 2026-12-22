@@ -45,7 +45,7 @@ public class FrtbConfiguration {
             }
         }, props);
         VarService v = var.getIfAvailable();
-        FrtbService svc = new FrtbService(data, v == null ? null : v::scopeMembers, props, entitlements::mayOpen);
+        FrtbService svc = new FrtbService(data, v == null ? null : v::scopeMembers, props, entitlements::mayOpen, entitlements::masked);
         LoadService l = loads.getIfAvailable();
         if (l != null) {
             l.onReady(r -> {

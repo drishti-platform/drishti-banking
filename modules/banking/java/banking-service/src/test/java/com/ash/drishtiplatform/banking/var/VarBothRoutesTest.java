@@ -211,12 +211,6 @@ class VarBothRoutesTest {
                     all.assertThat(own.intake().rejectedOfRun()).as("the server's own date: rejected and listed").isEqualTo(1);
                     all.assertThat(route.body().at("/trades").asInt()).as("the engine takes it").isEqualTo(own.book().tradeCount() + 1);
                 }
-            } else if (rule.route() == VarRuleBooks.Route.LEFT) {
-                if (screen.getKey().equals("headline")) {
-                    all.assertThat(route.status()).as("the engine answers without the row: " + route.text()).isEqualTo(200);
-                    all.assertThat(route.text()).as("and says so").contains("1 records of the date are left out of the figures");
-                    all.assertThat(route.body().at("/trades").asInt()).as("one trade fewer than in-tree").isEqualTo(inTree.body().at("/trades").asInt() - 1);
-                }
             } else if (route.status() < 300) {
                 all.assertThat(inTree.status()).as(screen.getKey() + ": a figure the in-tree route refuses to give: " + inTree.text()).isLessThan(300);
                 all.assertThat(figures(route.body())).as(screen.getKey()).isEqualTo(figures(inTree.body()));
@@ -257,6 +251,6 @@ class VarBothRoutesTest {
             places.put(name, n);
         }
         assertThat(places).as("a new refusal in the intake: give it a book in VarRuleBooks first, then count it here")
-                .isEqualTo(Map.of("VarIntake", 18, "VarInputs", 7, "VarIntradayRows", 0, "VarLoader", 21));
+                .isEqualTo(Map.of("VarIntake", 21, "VarInputs", 7, "VarIntradayRows", 0, "VarLoader", 21));
     }
 }
