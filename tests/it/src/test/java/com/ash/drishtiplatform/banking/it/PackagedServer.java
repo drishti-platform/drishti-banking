@@ -357,6 +357,15 @@ final class PackagedServer implements AutoCloseable {
         return home.toAbsolutePath().normalize();
     }
 
+    /** The Python the server's Python engine workers run on: {@code -Ddrishti.python}, else {@code DRISHTI_PYTHON}, else the server's own choice. */
+    static String serverPython() {
+        String py = System.getProperty("drishti.python", "").trim();
+        if (py.isEmpty()) {
+            py = System.getenv().getOrDefault("DRISHTI_PYTHON", "").trim();
+        }
+        return py.isEmpty() ? null : py;
+    }
+
     /**
      * The Python that builds the tests' lakes: the one Python Drishti runs its Python work with, {@code DRISHTI_PYTHON} (the environment the test
      * run inherits). It must import {@code drishti_lake} (installed there, or the pinned wheel in {@code lib/wheels}, tools/lake/lakewheel.py); when
@@ -762,9 +771,14 @@ final class PackagedServer implements AutoCloseable {
         }
         env.putAll(profile.env());
         Map<String, Object> spec = new java.util.LinkedHashMap<>();
-        spec.put("argv", List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx" + System.getProperty("sbs.shared.xmx", "1536m"),
-                "-Djava.io.tmpdir={work}/jvm-tmp", "-Ddrishti.home={work}", "-Ddrishti.data.dir={work}/data", "-Ddrishti.modules.home={work}/modules",
-                "-jar", execJar().toString()));
+        List<String> argv = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx" + System.getProperty("sbs.shared.xmx", "1536m"),
+                "-Djava.io.tmpdir={work}/jvm-tmp", "-Ddrishti.home={work}", "-Ddrishti.data.dir={work}/data", "-Ddrishti.modules.home={work}/modules"));
+        String python = serverPython();
+        if (python != null) {                                       // the Python engines' workers (the SA-CCR module's): the run's Python, not the PATH's
+            argv.add("-Ddrishti.python=" + python);
+        }
+        argv.addAll(List.of("-jar", execJar().toString()));
+        spec.put("argv", argv);
         spec.put("env", env);
         spec.put("env_inherit", inherit);                                          // names only: the values travel in the process environment
         spec.put("dirs", List.of("jvm-tmp", "home", "config/connectors", "modules"));
@@ -921,8 +935,13 @@ final class PackagedServer implements AutoCloseable {
             port = socket.getLocalPort();
         }
         Path jvmTmp = Files.createDirectories(work.resolve("jvm-tmp"));
-        List<String> cmd = List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx" + System.getProperty("sbs.xmx", "1536m"), "-Djava.io.tmpdir=" + jvmTmp,
-                "-Ddrishti.home=" + work, "-Ddrishti.data.dir=" + work.resolve("data"), "-Ddrishti.modules.home=" + modules, "-jar", execJar().toString());
+        List<String> cmd = new ArrayList<>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx" + System.getProperty("sbs.xmx", "1536m"),
+                "-Djava.io.tmpdir=" + jvmTmp, "-Ddrishti.home=" + work, "-Ddrishti.data.dir=" + work.resolve("data"), "-Ddrishti.modules.home=" + modules));
+        String python = serverPython();
+        if (python != null) {                                       // the Python engines' workers (the SA-CCR module's): the run's Python, not the PATH's
+            cmd.add("-Ddrishti.python=" + python);
+        }
+        cmd.addAll(List.of("-jar", execJar().toString()));
         ProcessBuilder pb = new ProcessBuilder(cmd).directory(work.toFile()).redirectErrorStream(true).redirectOutput(work.resolve("server.log").toFile());
         isolate(pb.environment(), work.resolve("home"), Set.of());
         Map<String, String> env = pb.environment();

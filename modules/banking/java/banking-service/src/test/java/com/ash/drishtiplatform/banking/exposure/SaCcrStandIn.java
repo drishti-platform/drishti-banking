@@ -43,6 +43,8 @@ import org.springframework.context.annotation.Bean;
 public class SaCcrStandIn {
 
     private static volatile boolean installed = true;
+    /** Who asked the module, in order: a test reads and clears it. */
+    static final List<Principal> ASKED = new java.util.concurrent.CopyOnWriteArrayList<>();
     private static final JsonNode RULE;
 
     static {
@@ -114,13 +116,22 @@ public class SaCcrStandIn {
 
         @Override
         public EngineAnswer ask(Principal p, String engine, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
-            return SaCcrProxy.ENGINE.equals(engine) ? answer(params) : host.ask(p, engine, outputs, params, snapshot);
+            return SaCcrProxy.ENGINE.equals(engine) ? answer(asked(p, params)) : host.ask(p, engine, outputs, params, snapshot);
         }
 
         @Override
         public EngineAnswer ask(Principal p, String engine, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot,
                 Map<String, String> rowRules) {
-            return SaCcrProxy.ENGINE.equals(engine) ? answer(params) : host.ask(p, engine, outputs, params, snapshot, rowRules);
+            return SaCcrProxy.ENGINE.equals(engine) ? answer(asked(p, params)) : host.ask(p, engine, outputs, params, snapshot, rowRules);
+        }
+
+        /** The host refuses an ask without a caller: so does the stand-in, and it keeps who asked. */
+        private static Map<String, Object> asked(Principal p, Map<String, Object> params) {
+            if (p == null) {
+                throw new IllegalStateException("the engine " + SaCcrProxy.ENGINE + " is asked without a caller");
+            }
+            ASKED.add(p);
+            return params;
         }
 
         private static EngineAnswer answer(Map<String, Object> params) {

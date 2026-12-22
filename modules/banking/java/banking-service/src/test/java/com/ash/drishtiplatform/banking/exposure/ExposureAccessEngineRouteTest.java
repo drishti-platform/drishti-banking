@@ -465,6 +465,37 @@ class ExposureAccessEngineRouteTest {
         return new com.ash.drishtiplatform.api.kernel.security.Principal(role + "-user", List.of(role), null);
     }
 
+    /**
+     * The proxy what-if and the pre-deal check ask the SA-CCR module as the caller, never as the server: a viewer limited to one counterparty gets
+     * their counterparty's answer through the module, on both paths, and nothing of the other: the other counterparty is refused in words.
+     */
+    @Test
+    void aLimitedCallersWhatIfAsksTheModuleAsThemAndSeesTheirCounterpartyAlone() throws Exception {
+        engineRuns();
+        String cand = "[{\"tradeId\": \"NEW\", \"assetClass\": \"FX\", \"notional\": 10000000, \"maturityDate\": \"2027-10-02\", \"mtm\": 0}]";
+        SoftAssertions soft = new SoftAssertions();
+        for (String route : ROUTES) {
+            SaCcrStandIn.ASKED.clear();
+            MockHttpServletResponse mine = as("alfa", body(EXP + "/what-if", "{\"scope\": \"CPTY:CP-ALFA\", \"method\": \"addon\", \"candidates\": " + cand + "}"), route);
+            soft.assertThat(mine.getStatus()).as("path=" + route + ": " + mine.getContentAsString()).isEqualTo(200);
+            soft.assertThat(mine.getContentAsString()).as("path=" + route).contains("CP-ALFA").doesNotContain("BETA", "Beta");
+            soft.assertThat(SaCcrStandIn.ASKED).as("path=" + route + ": the module is asked as the caller").isNotEmpty()
+                    .allSatisfy(p -> assertThat(p.roles()).containsExactly("alfa"));
+            SaCcrStandIn.ASKED.clear();
+            MockHttpServletResponse deal = as("alfa", body(EXP + "/predeal", "{\"command\": \"PREDEAL CP-ALFA RATES 10M 5Y\"}"), route);
+            soft.assertThat(deal.getStatus()).as("pre-deal, path=" + route + ": " + deal.getContentAsString()).isEqualTo(200);
+            soft.assertThat(deal.getContentAsString()).as("pre-deal, path=" + route).doesNotContain("BETA", "Beta");
+            soft.assertThat(SaCcrStandIn.ASKED).as("pre-deal, path=" + route).isNotEmpty().allSatisfy(p -> assertThat(p.roles()).containsExactly("alfa"));
+            SaCcrStandIn.ASKED.clear();
+            MockHttpServletResponse other = as("alfa", body(EXP + "/what-if", "{\"scope\": \"CPTY:CP-BETA\", \"method\": \"addon\", \"candidates\": " + cand + "}"), route);
+            soft.assertThat(other.getStatus()).as("the other, path=" + route + ": " + other.getContentAsString()).isNotEqualTo(200);
+            soft.assertThat(other.getContentAsString()).as("the other, path=" + route).doesNotContain("Beta Bank", "LIM-BETA", "BOOK-BETA");
+            soft.assertThat(SaCcrStandIn.ASKED).as("the other, path=" + route + ": the module only ever as the caller")
+                    .allSatisfy(p -> assertThat(p.roles()).containsExactly("alfa"));
+        }
+        soft.assertAll();
+    }
+
     /** One counterparty trade by trade and the other as figures: the whole bank's figures, and no netting set or trade of the other. */
     @Test
     void aCounterpartyAtAggregateGivesItsFiguresAlone() throws Exception {

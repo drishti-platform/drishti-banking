@@ -124,7 +124,7 @@ final class ExposureWhatIf {
                     String.valueOf(c.getOrDefault("assetClass", "")), num(c.get("notional")), c.get("delta") == null ? 1 : num(c.get("delta")),
                     maturity(b.businessDate(), c.get("maturityDate"))));
         }
-        double[] scales = saCcr.scales(asked);                        // SF x d x |delta| of each candidate: the SA-CCR module's answer
+        double[] scales = saCcr.scales(p, asked);                        // SF x d x |delta| of each candidate: the SA-CCR module's answer
         for (int k = 0; k < cands.size(); k++) {
             double mtm = num(cands.get(k).get("mtm"));
             double m = asked.get(k).lifeYears();

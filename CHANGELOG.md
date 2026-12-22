@@ -17,6 +17,7 @@
   netting set, the supplied one and the difference. The supplied figures still load the same way, into the same table (`credit.sa-ccr` of
   the lake `demo`); without the module they are not shown. A netting set's `SACCR` field is unchanged and links to its figure when the module
   is installed. **What a site checks:** install and switch on the SA-CCR module where people read supplied SA-CCR figures.
+- **The proxy what-if and the pre-deal check ask the SA-CCR module as you.** The supervisory factors come from the SA-CCR module under the access of the person asking, never the server's own, so a viewer limited to some counterparties gets the same answers and refusals through the module as everywhere else in exposure.
 - **Large exposures sit beside exposure.** The exposure guide points to the Large exposures module (`large_exposures_py`: OSFI B-2
   concentration against Tier 1) and the access grid covers its page, JSON API, file export and Ask cells.
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).

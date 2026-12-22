@@ -1847,7 +1847,7 @@ public class ExposureEnginePath {
                 asked.add(new SaCcrProxy.Candidate(String.valueOf(r.get("ID")), String.valueOf(r.get("ASSET_CLASS")), (Double) r.get("NOTIONAL"),
                         (Double) r.get("DELTA"), ((Number) r.get("LIFE_YEARS")).doubleValue()));
             }
-            double[] scales = saCcr.scales(asked);
+            double[] scales = saCcr.scales(p, asked);
             for (int i = 0; i < rows.size(); i++) {
                 rows.get(i).put("SA_CCR_SCALE", scales[i]);
             }

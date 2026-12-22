@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Supplier;
 
 /**
@@ -34,7 +35,7 @@ import java.util.function.Supplier;
  * {@code SF x d x |delta|} (the supervisory factor of its asset class, its adjusted notional, its delta), asked of the SA-CCR module's engine
  * ({@code sa-ccr}, output {@code saccr-proxy}) through the kernel's engine host by its id. Banking holds no SA-CCR parameter and does not depend
  * on the module at build time: when the module is not installed or is off, the two proxy answers are refused in words, and everything else in
- * exposure works as before. The ask is the server's own (the candidates are the request's, no data of the lake is read).
+ * exposure works as before. The module is asked as the caller, so its answer keeps to what they may read.
  */
 final class SaCcrProxy {
 
@@ -67,9 +68,11 @@ final class SaCcrProxy {
     /**
      * Each candidate's scale {@code SF x d x |delta|}, in the candidates' order.
      *
+     * @param p the caller: the module is asked as them, so its answer keeps to what they may read (never null, never the server)
      * @throws DrishtiException {@code ENGINE_BLOCKED} when the module is not installed or is off, or refuses a candidate (its words)
      */
-    double[] scales(List<Candidate> candidates) {
+    double[] scales(Principal p, List<Candidate> candidates) {
+        Objects.requireNonNull(p, "the SA-CCR module is asked as the caller, never without one");
         Engines e = engines.get();
         if (e == null || !e.running(ENGINE)) {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, absent());
@@ -86,7 +89,7 @@ final class SaCcrProxy {
         }
         EngineAnswer a;
         try {
-            a = e.ask((Principal) null, ENGINE, List.of(OUTPUT), Map.of("candidates", rows), Map.of());
+            a = e.ask(p, ENGINE, List.of(OUTPUT), Map.of("candidates", rows), Map.of());
         } catch (Kernel.Refused r) {
             throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the SA-CCR module (engine " + ENGINE + ") refused the candidates: " + r.getMessage());
         }
