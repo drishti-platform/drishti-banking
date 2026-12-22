@@ -12,6 +12,8 @@
   depend on the module to build. The figures are the same as before, to the bit. Without the module those two answer in words that it is
   not installed or is off (`503 DRS-1022`); everything else in exposure works as before. The exposure guide now says credit is taken at a
   BBB single name (0.54%), as the factor always was.
+- **Large exposures sit beside exposure.** The exposure guide points to the Large exposures module (`large_exposures_py`: OSFI B-2
+  concentration against Tier 1) and the access grid covers its page, JSON API, file export and Ask cells.
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).
 - **VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` now sees no node, on every page, route, file,
   live view, Ask and official record, and is told why in words. `drishti.module.banking.var.access-default: all` restores the earlier behaviour (every node).

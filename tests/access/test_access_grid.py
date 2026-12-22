@@ -26,7 +26,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 GRID = Path(__file__).with_name("access_grid.tsv")
-MODULES = ["var", "exposure", "frtb", "sa-ccr", "sa-cva", "rupaka-reports", "console-pages"]
+MODULES = ["var", "exposure", "frtb", "sa-ccr", "sa-cva", "large-exposures", "rupaka-reports", "console-pages"]
 WAYS = ["page", "json-api", "file-export", "print-pdf", "live-stream", "flight", "ask-ai", "official", "admin"]
 ROLES = ["limited", "none"]
 STATUS = {"COVERED", "GAP", "NA", "OUT"}

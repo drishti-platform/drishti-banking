@@ -95,6 +95,11 @@ a legal entity, a desk, a book, a list of trades, a rule over trades, the whole 
 3. floors the collateralised value at zero (the exposure E), adds exposures of different netting sets path by path;
 4. takes the mean over paths (EE), the quantile (PFE), the running maximum (EEE) and the first-year time averages (EPE, EEPE).
 
+Exposure here is the simulated future exposure of a scope. The regulatory concentration measure, each counterparty and group of connected
+counterparties after credit risk mitigation as a share of Tier 1 under OSFI Guideline B-2, is the Large exposures module (`large_exposures_py`,
+engine `large-exposures`); its guide is `docs/GUIDE.md` in that module. It takes derivatives at the SA-CCR module's EAD when that module is
+installed, else at the EAD supplied, and says which.
+
 There are no stored `exposure-profile` records ([section 22](#22-exposure-is-computed-not-stored)):
 `EXP` is computed when asked, like `VAR`.
 
