@@ -300,8 +300,14 @@ Each item says what you see and what to do; commands are given for Linux and for
 
 Each date of the VaR window is built ahead by one member; another member builds it the first time a person asks it for that date, and that person sees
 **Preparing** until it is ready. For every member to answer every date of the window at once, switch VaR sharding on (VAR_GUIDE.md section 28), or set
-`drishti.hot.target.var.window-dates` lower so the first builds are short. The market-risk engine's own kept images (the shipped route) are prepared by its
-triggers, not by this window (VAR_GUIDE.md section 26.10).
+`drishti.hot.target.var.window-dates` lower so the first builds are short. On the shipped route the same member also has the engine build the date (the
+date's `engine` entry in Admin → Hot memory; VAR_GUIDE.md section 26.10).
+
+### VaR shows no node to a role without an access entry
+
+With security on, VaR is closed by default: a role that opens VaR and has no entry in `drishti.var.access` is refused with *VaR shows you no node*,
+and Admin → Health (`varAccessWarnings`) names each such role. Give the role its nodes (`drishti.var.access.<role>[MGMT~BANK]=positions` for the whole
+bank), or set `drishti.module.banking.var.access-default: all` (environment `DRISHTI_VAR_UNLISTED_ROLES=all`) for every role without an entry to see every node.
 
 ### Building a module from the quickstart
 

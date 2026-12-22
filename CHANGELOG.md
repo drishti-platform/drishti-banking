@@ -8,6 +8,11 @@
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).
+- **VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` now sees no node, on every page, route, file,
+  live view, Ask and official record, and is told why in words. `drishti.module.banking.var.access-default: all` restores the earlier behaviour (every node).
+  At start the server logs one warning naming each such role, and Admin → Health lists them. **What a site checks:** before upgrading, give each
+  role that reads VaR its nodes under `drishti.var.access` (for a role that should see the whole bank: `drishti.var.access.<role>[MGMT~BANK]=positions`),
+  or set `drishti.module.banking.var.access-default: all` (`DRISHTI_VAR_UNLISTED_ROLES=all`).
 - **On the shipped route too, a VaR date's build belongs to the server.** The market-risk engine builds a date's book inside the first question that
   needs it; the server now runs that question on its own threads. A person waits `build-wait-seconds` (10), then the page shows **Preparing** with the
   seconds and asks again by itself, while the build goes on; a second asker joins the same build; a person who leaves stops nothing. Same setting and

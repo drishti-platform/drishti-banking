@@ -254,7 +254,7 @@ public class VarConfiguration {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
-        VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env));
+        VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env), closedByDefault(env));
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
@@ -356,6 +356,52 @@ public class VarConfiguration {
             @Override
             public Object value() {
                 return Hierarchies.warnings();
+            }
+        };
+    }
+
+    /**
+     * Whether a role without an entry in {@code drishti.var.access} sees no node (VAR_GUIDE.md section 9): {@code drishti.module.banking.var.access-default} is
+     * {@code none} (the default) or {@code all}; with security off nobody has roles to close, and VaR stays open.
+     */
+    static boolean closedByDefault(org.springframework.core.env.Environment env) {
+        String d = env.getProperty(VarAccess.DEFAULT_SETTING, env.getProperty("DRISHTI_VAR_UNLISTED_ROLES", "none")).trim().toLowerCase(java.util.Locale.ROOT);
+        if (!d.equals("none") && !d.equals("all")) {
+            throw new IllegalStateException(VarAccess.DEFAULT_SETTING + " is none or all, not " + d);
+        }
+        return d.equals("none") && env.getProperty("drishti.security.enabled", Boolean.class, false);
+    }
+
+    /**
+     * {@code /api/v1/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
+     * no node while {@code drishti.module.banking.var.access-default} is none; logged once at start too. Empty when there are none.
+     */
+    @Bean
+    com.ash.drishtiplatform.api.kernel.health.HealthFigures varAccessHealth(VarService svc, VarProperties props,
+            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog) {
+        java.util.function.Supplier<String> words = () -> {
+            com.ash.drishtiplatform.framework.server.security.RoleCatalog roles = catalog.getIfAvailable();
+            if (roles == null || svc.access() == null) {
+                return null;
+            }
+            Map<String, Boolean> opens = new java.util.TreeMap<>();
+            roles.all().forEach(r -> opens.put(r.name(), r.mayOpen(props.kinds().vector())));
+            return VarAccess.unlistedWarning(svc.access().unlisted(r -> Boolean.TRUE.equals(opens.get(r)), opens.keySet()));
+        };
+        String now = words.get();
+        if (now != null) {
+            org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(now);
+        }
+        return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
+            @Override
+            public String key() {
+                return "varAccessWarnings";
+            }
+
+            @Override
+            public Object value() {
+                String w = words.get();
+                return w == null ? List.of() : List.of(w);
             }
         };
     }

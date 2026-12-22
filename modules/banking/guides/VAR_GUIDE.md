@@ -2056,7 +2056,12 @@ The engine reads as the server and answers as you:
 
 - a role that may not open the vector kind `pnl-vector` (`Entitlements.mayOpen`) sees no VaR at all (403, *your role may not see VaR*), on the
   engine route as on the server's own: it is refused before the engine is asked, so it is not told which dates the lake holds;
-- a role with no entry under `drishti.var.access` sees every node at **positions** level (numbers, children, positions, trades);
+- **VaR is closed by default**: a role that opens the vector kind and has no entry under `drishti.var.access` sees no node (403, *VaR shows you no
+  node: none of your roles is given nodes in drishti.var.access …*), on both routes and every way out (pages, the API, files, live views, Arrow
+  Flight, Ask, the official records). A person with several roles sees the nodes of the roles that have entries. The site setting
+  `drishti.module.banking.var.access-default: all` (default `none`) gives such a role every node at **positions** level instead, as before. At start the server logs
+  one warning naming each role that opens VaR and has no entry, and Admin → Health shows it (`varAccessWarnings`) until each has its entry or the
+  setting is `all`. With security off (`drishti.security.enabled: false`) there are no roles to close and VaR stays open;
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
   those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
   over the trades you may see and the rest counted (*Outside your view: 4 trades not included*, `hidden`); a node of no entry is not

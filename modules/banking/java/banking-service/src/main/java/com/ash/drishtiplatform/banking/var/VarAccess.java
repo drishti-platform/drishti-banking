@@ -71,8 +71,23 @@ final class VarAccess {
 
     private final java.util.function.BooleanSupplier engineRoute;
 
+    /** The setting that opens VaR to a role without an entry in {@code drishti.var.access}: {@code none} (the default) or {@code all}. */
+    static final String DEFAULT_SETTING = "drishti.module.banking.var.access-default";
+
+    /**
+     * Whether a role without an entry in {@code drishti.var.access} sees no node ({@code drishti.module.banking.var.access-default: none}, the default, with security on);
+     * false: it sees every node ({@code all}, and always with security off).
+     */
+    private final boolean closedByDefault;
+
     /** @param engineRoute whether the site's route is the engine ({@code drishti.module.banking.var.route}) */
     VarAccess(VarProperties props, Entitlements entitlements, java.util.function.BooleanSupplier engineRoute) {
+        this(props, entitlements, engineRoute, false);
+    }
+
+    /** @param closedByDefault a role without an entry sees no node ({@link #DEFAULT_SETTING} {@code none}, security on) */
+    VarAccess(VarProperties props, Entitlements entitlements, java.util.function.BooleanSupplier engineRoute, boolean closedByDefault) {
+        this.closedByDefault = closedByDefault;
         this.engineRoute = engineRoute;
         this.props = props;
         this.entitlements = entitlements;
@@ -203,7 +218,7 @@ final class VarAccess {
      * read: a record covers all trades, also those a row rule hides).
      */
     boolean seesAll(Principal p) {
-        return p == null || levels(p).isEmpty() && ruled(p) == null && everyRow(p) && mayKind(p, props.kinds().vector());
+        return p == null || levels(p).isEmpty() && !noEntry(p) && ruled(p) == null && everyRow(p) && mayKind(p, props.kinds().vector());
     }
 
     /** The kinds the market-risk engine reads beside those of {@code drishti.var.kinds} (engines/market-risk.yaml, {@code inputs}). */
@@ -226,10 +241,43 @@ final class VarAccess {
         if (p == null || p == EngineVectors.SYSTEM) {
             return null;
         }
+        if (noEntry(p)) {
+            return NO_NODES;
+        }
         java.util.List<String> trades = java.util.List.of(props.kinds().vector(), props.kinds().scenarioPv());
         String part = engineKinds().stream().filter(k -> !trades.contains(k) && entitlements.rowRule(p, k).isPresent()).findFirst().orElse(null);
         return part == null ? null : "VaR gives you no figure: your role has a row rule on the kind " + part + ", and a figure over part of it and the whole of the other inputs "
                 + "would be wrong. VaR takes row rules on " + String.join(" and ", trades) + "; drishti.var.access limits a role to nodes";
+    }
+
+    /**
+     * True when VaR is closed to {@code p} by default: none of their roles has an entry in {@code drishti.var.access} and the site closes such roles
+     * ({@link #DEFAULT_SETTING} {@code none}). The server itself never is.
+     */
+    boolean noEntry(Principal p) {
+        return closedByDefault && p != null && p != EngineVectors.SYSTEM && levels(p).isEmpty();
+    }
+
+    /** What a person whose roles have no entry is told, on every way out ({@link #closed}). */
+    static final String NO_NODES = "VaR shows you no node: none of your roles is given nodes in drishti.var.access, and a role without an entry sees nothing ("
+            + DEFAULT_SETTING + " is none). An administrator gives your role its nodes there, or sets " + DEFAULT_SETTING + " to all";
+
+    /**
+     * The roles that open the VaR kind and have no entry in {@code drishti.var.access}, while the site closes such roles (Admin → Health and the
+     * start-up warning); empty otherwise. {@code roles}: the configured roles, each to whether it opens {@code kind}.
+     */
+    java.util.List<String> unlisted(java.util.function.Predicate<String> opensVar, java.util.Collection<String> roles) {
+        if (!closedByDefault) {
+            return java.util.List.of();
+        }
+        return roles.stream().filter(r -> !props.access().containsKey(r) && opensVar.test(r)).sorted().toList();
+    }
+
+    /** The warning that names {@link #unlisted} roles, or null when there are none. */
+    static String unlistedWarning(java.util.List<String> roles) {
+        return roles.isEmpty() ? null : "VaR shows no node to the role" + (roles.size() == 1 ? " " : "s ") + String.join(", ", roles)
+                + ": each opens the VaR kind and has no entry in drishti.var.access (" + DEFAULT_SETTING + " is none). Give each role its nodes, "
+                + "or set " + DEFAULT_SETTING + " to all for every node, as before";
     }
 
     /** Refuses, with the cause, a caller no route gives a VaR figure ({@link #closed}). */
@@ -247,7 +295,7 @@ final class VarAccess {
 
     /** True when a text may name any trade of a date to {@code p}: no node level and no row rule limits them (null: the server itself). */
     boolean mayName(Principal p) {
-        return p == null || p == EngineVectors.SYSTEM || levels(p).isEmpty() && ruled(p) == null && everyRow(p);
+        return p == null || p == EngineVectors.SYSTEM || levels(p).isEmpty() && !noEntry(p) && ruled(p) == null && everyRow(p);
     }
 
     /** Whether the viewer sees a node's numbers (some of its trades are visible). */
