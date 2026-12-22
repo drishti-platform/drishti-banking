@@ -1796,6 +1796,7 @@ public class ExposureEnginePath {
         if (!method.equals("paths") && !method.equals("addon")) {
             throw new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, "method is addon or paths, not " + method);
         }
+        es.access().requireOpen(p);                                         // a refused person is told so before the SA-CCR module is asked (as the server's route)
         RunShape shape = null;                                              // the date's run grid and paths, asked once for an Arrow candidate
         List<Map<String, Object>> rows = new ArrayList<>();
         for (Map<String, Object> c : cands) {

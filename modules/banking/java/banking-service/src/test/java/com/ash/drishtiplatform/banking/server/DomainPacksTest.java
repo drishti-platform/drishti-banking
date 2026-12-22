@@ -96,7 +96,7 @@ class DomainPacksTest {
                         .allSatisfy(l -> assertThat(l.status()).as(ref + " -> " + l.text()).isNotEqualTo("missing"));
             }
         }
-        assertThat(opened).as("examples opened").isGreaterThan(20);
+        assertThat(opened).as("examples opened").isGreaterThanOrEqualTo(20);     // 20 since the SA-CCR example went to the SA-CCR module (sa_ccr_py)
     }
 
     /** A core counterparty links across packs: its country of risk to the world-economy pack's economy, its agreement to counterparty-risk. */

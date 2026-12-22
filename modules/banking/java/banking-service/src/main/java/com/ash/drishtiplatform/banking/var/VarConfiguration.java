@@ -385,9 +385,7 @@ public class VarConfiguration {
             if (roles == null || svc.access() == null) {
                 return null;
             }
-            Map<String, Boolean> opens = new java.util.TreeMap<>();
-            roles.all().forEach(r -> opens.put(r.name(), r.mayOpen(props.kinds().vector())));
-            return VarAccess.unlistedWarning(svc.access().unlisted(r -> Boolean.TRUE.equals(opens.get(r)), opens.keySet()));
+            return svc.access().unlistedWarning(roles, props.kinds().vector());
         };
         String now = words.get();
         if (now != null) {

@@ -273,6 +273,16 @@ final class VarAccess {
         return roles.stream().filter(r -> !props.access().containsKey(r) && opensVar.test(r)).sorted().toList();
     }
 
+    /**
+     * The warning of {@link #unlisted} over the configured roles, each asked here whether it opens {@code kind} (the one place that asks who may
+     * open the vectors); null when there is none.
+     */
+    String unlistedWarning(com.ash.drishtiplatform.framework.server.security.RoleCatalog roles, String kind) {
+        Map<String, Boolean> opens = new java.util.TreeMap<>();
+        roles.all().forEach(r -> opens.put(r.name(), r.mayOpen(kind)));
+        return unlistedWarning(unlisted(r -> Boolean.TRUE.equals(opens.get(r)), opens.keySet()));
+    }
+
     /** The warning that names {@link #unlisted} roles, or null when there are none. */
     static String unlistedWarning(java.util.List<String> roles) {
         return roles.isEmpty() ? null : "VaR shows no node to the role" + (roles.size() == 1 ? " " : "s ") + String.join(", ", roles)
