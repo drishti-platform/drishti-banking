@@ -648,7 +648,7 @@ final class VarIntake {
     }
 
     private String currency(String[] row) {
-        String c = text(row, "CURRENCY");
+        String c = text(row, "CURRENCY");                               // a used row always has one (VarRows.currencyFault leaves it out)
         return c == null ? ScenarioFx.USD : c.trim().toUpperCase(java.util.Locale.ROOT);
     }
 

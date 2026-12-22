@@ -1063,7 +1063,7 @@ Euler components that add up to the parametric VaR, and the workbook's Parametri
 batch, scenario window and scenario set the engine used, and says so in the Provenance tab: the **scenario PVs** of each position in its
 own currency (`scenario-pv`, the preferred input; [section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) or
 its **P&L vector** (`pnl-vector`, flagged *input form PnL*, base PV *n/a*); the **scenario FX** per currency and its base rate
-(`fx-scenario` as supplied, or derived from the FX history: each currency's column says *supplied* or *derived*); the scenario dates,
+(`fx-scenario` as supplied for every position's currency; a reporting currency's may be derived from the FX history: each currency's column says *supplied* or *derived*); the scenario dates,
 window, set id and stress flag; the rank rule, component window, confidences, horizon and 10-day method (`drishti.var.*` and the
 pickers, written to Main as inputs); and the engine's own figures for the same scope and pickers (Main's check cells). A trade or position
 the engine refused (a missing PV, an unknown currency) is listed in Provenance with its DRS code and left out, as the engine leaves it
@@ -1939,8 +1939,8 @@ out, without count or name. An update that cannot be used is listed in `intraday
 trade, a run or a count.
 
 **The same rows are left out on both routes** (one rule, `VarRows` of Drishti Quant, asked by the engine and by the server's own route): a row
-that names no scenario set; a row whose currency is not written as its code (capital letters, no spaces: `EUR`, never `eur` or `" EUR"`); a row in a
-currency without **supplied** scenario FX (rates derived from the FX history convert no row: they serve a reporting currency only); and a row with a
+that names no scenario set; a row with no CURRENCY (never taken as USD) or whose currency is not written as its code (capital letters, no
+spaces: `EUR`, never `eur` or `" EUR"`); a row in a currency without **supplied** scenario FX (rates derived from the FX history convert no row: they serve a reporting currency only); and a row with a
 value that is not a finite number anywhere in its vector, also before the VaR window. Each is counted and named with its reason
 (`DRS-5207` for a currency without supplied FX, `DRS-5206` for a scenario PV that failed to price, else `DRS-5201`), and the rest of the date is answered.
 
@@ -2534,7 +2534,7 @@ stands for another column; the other differences are not checked.
 | `drishti.var.playground.export-max-cells` | `${DRISHTI_VAR_PLAYGROUND_EXPORT_MAX_CELLS:20000000}` | 20,000,000 | the most cells one export may hold on the server; larger is refused in words |
 | `drishti.var.kinds.vector`, `.position`, `.scenario-set`, `.system-basket`, `.limit` | the market-risk kinds | `pnl-vector`, `position`, `scenario-set`, `system-basket`, `var-limit` | the kinds read (and `position`, `system-basket`: the kinds the derived positions and the system baskets are served as) |
 | `drishti.module.banking.var.system-baskets.seed` (`DRISHTI_VAR_SYSTEM_BASKETS_SEED`) | follows `DRISHTI_DEMO_ENABLED` (`true`) | `true` | import a loaded pack's seed of system baskets once into an empty system scope at start ([section 5.7](#57-system-baskets)); a bank's installation sets `false` |
-| `drishti.var.kinds.scenario-pv`, `.fx-scenario`, `.fx-spot` | `scenario-pv`, `fx-scenario`, `fx-spot` | the same | scenario PVs, supplied scenario FX, the FX history derived FX comes from ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
+| `drishti.var.kinds.scenario-pv`, `.fx-scenario`, `.fx-spot` | `scenario-pv`, `fx-scenario`, `fx-spot` | the same | scenario PVs, supplied scenario FX, the FX history (it derives the rates of a reporting currency only; trades convert by supplied scenario FX) ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) |
 | `drishti.var.currencies` | `${DRISHTI_VAR_CURRENCIES:USD,EUR,CAD,JPY,GBP}` | `[USD, EUR, CAD, JPY, GBP]` (USD always first) | the reporting currencies **built ahead**: after a date's USD book loads, each listed currency's book is built in the background into its own hot file, so a VaR in it never waits on its first ask; the console's picker lists them ([section 15.11](#1511-reporting-currencies-built-ahead-per-trade-currency-totals-and-the-picker)) |
 | `drishti.module.banking.var.root-name` | `""` | blank: the hierarchy data's `NAME` | the name of every hierarchy's root node (the top of the tree, breadcrumbs, headline, CLI, `var-result`, captures and new official records; older records keep theirs); applied when a date loads and part of the hot file's digest, so a running server shows it after a restart or a reload of the dates |
 | `drishti.var.inputs` | none | `default: {form: any, grain: any}` | an optional pin per source system (`{ENDUR: {form: pv, grain: position}}`): a record that disagrees is refused (`DRS-5209`); read at start ([section 15.13](#1513-inputs-any-form-any-grain)) |
@@ -2639,7 +2639,7 @@ the same engine's. What is not built is listed in [UNDER_CONSTRUCTION.md](../../
 | The computed kind `var-result` (`VRES`, the Java engine through the reactive connector `var-engine`) and the pre-deal what-if (`POST /api/v1/risk/var/what-if`, the same engine: copies of booked trades or scopes, trades priced elsewhere, the stressed window) | Built | §8 |
 | VaR by a trade column (`by=attribute:TRADER_ID`), summed over every trade of the scope, the column's mask honoured | Built | §11.3 |
 | The command line `drishti.py var` (show, parts, path, history, tree, status, captures, baskets, official, reload, whatif) | Built | §10 |
-| **Scenario PVs** in each trade's currency (`scenario-pv`) beside or instead of P&L vectors, converted to USD P&L at load; scenario FX supplied (`fx-scenario`) or derived from the FX history (`fx-spot`); crosses through USD; a failed scenario `DRS-5206`, no FX `DRS-5207` | Built | §15.9 |
+| **Scenario PVs** in each trade's currency (`scenario-pv`) beside or instead of P&L vectors, converted to USD P&L at load; scenario FX supplied (`fx-scenario`); a reporting currency's rates may be derived from the FX history (`fx-spot`); crosses through USD; a failed scenario `DRS-5206`, no FX `DRS-5207` | Built | §15.9 |
 | **Reporting currency** `ccy=` on every answer, `--ccy` on the command line; USD built at load, other currencies on first ask, kept per date on the tiered memory; official records per `drishti.var.official.currencies` | Built (the console's picker: mock-ups first) | §15.10 |
 
 ## 15. Inputs from upstream engines
@@ -2683,7 +2683,7 @@ promotes, and every field's type, is its data contract (each section below links
 | [`pnl-vector`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#pnlv-pl-vector-one-pl-per-scenario-pnl-vector)) | `vector` (`pnl-vector`) | `VECTOR_ID` | 23 ([section 15.2](#152-pnl-vector-one-pl-vector-per-trade)) | `PNL` |
 | [`scenario-pv`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv)) | `scenario-pv` (`scenario-pv`) | `SCENARIO_PV_ID` | 24 ([section 15.9](#159-scenario-pv-scenario-pvs-per-trade-in-the-trades-currency)) | `SCENARIO_PV` |
 | [`fx-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario)) | `fx-scenario` (`fx-scenario`) | `FX_SCENARIO_ID` | `CURRENCY`, `RATE`, `SCENARIO_SET_ID` | none (`RATES` stays in the document) |
-| `fx-spot` (contract) (market_data pack, read for derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
+| `fx-spot` (contract) (market_data pack, read for a reporting currency's derived FX) | `fx-spot` (`fx-spot`) | `PAIR` | (the market-data pack's) | none |
 | [`scenario-set`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#sset-scenario-set-scenario-set)) | `scenario-set` (`scenario-set`) | `SCENARIO_SET_ID` | none | none |
 | [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit)) | `limit` (`var-limit`) | `LIMIT_ID` | `LIMIT_ID`, `HIERARCHY`, `NODE_ID`, `LIMIT_VAR`, `CURRENCY` | none |
 | `position` (served, not stored) | `position` (`position`) | `POSITION_ID` | (the `var-positions` connector) | none |
@@ -4942,9 +4942,11 @@ memory's health (Admin → Health, `drishti.py hot health`) with its reason. The
 inside the first question that needs it, and the server runs that question on its own threads: a person waits `build-wait-seconds`, then gets the same
 `503 DRS-1024` *Preparing 2026-09-30: being built, for 14 s* while the build goes on; whoever asks the same question meanwhile joins it; a person who
 leaves stops nothing, and the next question is answered from the kept image at once. The server's own work (the official record, a report) waits to the end.
-A limited viewer is told the date and the seconds alone. The window above holds the hot files of the server's own route; the engine keeps its own
-kept images and prepares the newest dates by its triggers (`engines/market-risk.yaml`: at start, on each new data version, and the nightly pre-warm of
-`DRISHTI_MARKET_RISK_PREWARM_DATES` dates), which Admin → Engines shows, not the hot window.
+A limited viewer is told the date and the seconds alone. The engine's ask waits as long (`limits.open-wait-seconds` is `build-wait-seconds`).
+While the route is the engine, the same window job builds each date of the window ahead on the engine too: a second entry of the date, `engine`, which
+asks the engine to build and keep the date's book (the entry itself is a small marker; the engine holds the book). It follows the same rules: `build-ahead`,
+one builder of a cluster, rebuilt when the date's inputs change, and Admin → Hot memory lists it beside the date's own book (built, building, failed).
+The engine's own triggers (`engines/market-risk.yaml`: at start, on each new data version, and the nightly pre-warm) still run.
 
 ## 27. Sizes, performance and the benchmark
 

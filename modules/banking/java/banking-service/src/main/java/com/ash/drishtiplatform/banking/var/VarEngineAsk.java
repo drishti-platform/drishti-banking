@@ -177,6 +177,24 @@ abstract class VarEngineAsk {
         return b;
     }
 
+    /**
+     * The date made ready on the engine by the server (the hot window's {@code engine} entry, VAR_GUIDE.md section 26.10): the engine builds the date's
+     * book and keeps the headline's index, as the first person would have it built; the server waits for it to the end. A date the server answers
+     * itself (intraday updates, a pinned system, a refused load) is left to its own route; the route's marks are a person's ask's to keep or drop.
+     */
+    void prepareAhead(LocalDate date) {
+        Engines e = engines.get();
+        if (e == null || !e.running(ENGINE)) {
+            throw new IllegalStateException("the engine " + ENGINE + " does not run here: the date is built when a person asks");
+        }
+        if (differs() != null || ownRoute(date) != null) {
+            return;
+        }
+        built(e, EngineVectors.SYSTEM, List.of("scope-index", "scope-positions", "scope-position-values", "scope-nodes", "scope-words", "scope-limits"),
+                params(dateWindow(), env == null ? "USD" : env.getProperty("drishti.module.banking.var.reporting-currency", "USD")),
+                Map.of("date", date.toString()), date);
+    }
+
     EngineScopeBook indexAsked(Principal p, LocalDate date, String currency) {
         EngineAnswer a = ask(p, List.of("scope-index", "scope-positions", "scope-position-values", "scope-nodes", "scope-words",
                 "scope-limits"), params(dateWindow(), currency), Map.of("date", date.toString()));

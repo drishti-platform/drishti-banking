@@ -249,7 +249,8 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.framework.engine.time.BusinessDates> businessDates,
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
-            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
+            ObjectProvider<VarEnginePath> enginePath) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
@@ -267,6 +268,7 @@ public class VarConfiguration {
                 .aheadHere(d -> !peers.clustered() || peers.self().equals(VarDatesAhead.builder(d,
                         peers.peers(com.ash.drishtiplatform.framework.server.shard.ShardPeers.State.NONE, "").stream().filter(x -> x.routable())
                                 .map(x -> x.node()).toList(), peers.self())))
+                .engineAhead(() -> VarService.engineRoute(env), d -> enginePath.getObject().prepareAhead(d))   // the shipped route's dates in the same window
                 .site(env).start().budget(disk.getIfAvailable());
         VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), tier, hierarchies);
         loader.reads(reads.options());                                  // a first open's files decoded several at once (VAR_GUIDE.md 27a.6)

@@ -93,6 +93,26 @@ final class VarTier implements AutoCloseable {
     private volatile java.util.function.Predicate<LocalDate> aheadHere = d -> true;
     private final List<String> tables;
 
+    /** Whether the site's route is the engine, and how a date is made ready on it ({@link #engineAhead}); null: no engine entry. */
+    private volatile java.util.function.BooleanSupplier engineRoute = () -> false;
+    private volatile java.util.function.Consumer<LocalDate> engineAhead;
+
+    /**
+     * The shipped route's dates in the same window (VAR_GUIDE.md section 26.10): while {@code route} says the site's route is the engine, each date of
+     * the window has a second entry, the variant {@link Hot#ENGINE}, built by {@code prepare} (the engine builds and keeps the date's book; the entry
+     * is a small marker of it), by the same job, the same builder of a cluster and the same admin view as the server's own books.
+     */
+    VarTier engineAhead(java.util.function.BooleanSupplier route, java.util.function.Consumer<LocalDate> prepare) {
+        this.engineRoute = route == null ? () -> false : route;
+        this.engineAhead = prepare;
+        return this;
+    }
+
+    /** The hot memory's builder of this target (tests: the window's entries). */
+    Hot builder() {
+        return builder;
+    }
+
     /** What a request got: the book, and whether this very call built it (else it was found, or built by another request). */
     record Acquired(VarBook book, boolean built) {
     }
@@ -520,7 +540,7 @@ final class VarTier implements AutoCloseable {
         long bytes = 0;
         int files = 0;
         for (HotStatus.Entry e : entries()) {
-            if (!e.variant().isEmpty() && !e.variant().startsWith("shard-") && !"DELETED".equals(e.state())) {
+            if (!e.variant().isEmpty() && !e.variant().startsWith("shard-") && !Hot.ENGINE.equals(e.variant()) && !"DELETED".equals(e.state())) {
                 bytes += e.bytes();
                 files++;
             }
@@ -598,10 +618,20 @@ final class VarTier implements AutoCloseable {
             });
         }
 
-        /** A currency's, a stress set's or a shard's book: only the request that opens it knows its inputs. */
+        /** The variant of a date made ready on the engine (the shipped route): a marker file; the engine keeps the book. */
+        static final String ENGINE = "engine";
+        private static final byte[] ENGINE_MAGIC = "DRSHVENG".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
+
+        /** The engine's entry of each date while the site's route is the engine ({@link VarTier#engineAhead}). */
+        @Override
+        public List<String> variants(LocalDate date) {
+            return tier.engineAhead != null && tier.engineRoute.getAsBoolean() ? List.of(ENGINE) : List.of();
+        }
+
+        /** A currency's, a stress set's or a shard's book: only the request that opens it knows its inputs. The engine's entry is the window's. */
         @Override
         public boolean onRequest(LocalDate date, String variant) {
-            return !variant.isEmpty() && !plans.containsKey(new Key(date, variant));
+            return !variant.isEmpty() && !ENGINE.equals(variant) && !plans.containsKey(new Key(date, variant));
         }
 
         private Plan plan(LocalDate date, String variant) throws IOException {
@@ -649,6 +679,13 @@ final class VarTier implements AutoCloseable {
 
         @Override
         public String inputsDigest(HotInputs in) {
+            if (ENGINE.equals(in.variant())) {
+                Plan p = defaults.apply(in.date());                     // the same inputs as the date's own book: a new load builds both again
+                if (p == null) {
+                    throw new UncheckedIOException(new IOException("the inputs of " + in.date() + " are not loaded"));
+                }
+                return p.digest() + "|" + ENGINE;
+            }
             try {
                 return plan(in.date(), in.variant()).digest();
             } catch (IOException e) {
@@ -669,6 +706,20 @@ final class VarTier implements AutoCloseable {
 
         @Override
         public void build(HotInputs in, String digest, Path out) throws IOException {
+            if (ENGINE.equals(in.variant())) {
+                java.util.function.Consumer<LocalDate> prepare = tier.engineAhead;
+                if (prepare == null) {
+                    throw new IOException("the engine's entry of " + in.date() + " has nobody to build it");
+                }
+                try {
+                    prepare.accept(in.date());                          // the engine builds and keeps the date's book; the server waits to the end
+                } catch (RuntimeException e) {
+                    throw new IOException("the engine did not make " + in.date() + " ready: " + e.getMessage(), e);
+                }
+                Files.write(out, (new String(ENGINE_MAGIC, java.nio.charset.StandardCharsets.US_ASCII) + "\n" + in.date() + "\n" + digest + "\n")
+                        .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                return;
+            }
             Plan p = plan(in.date(), in.variant(), digest);
             try {
                 VarBook book = p.build().get();
@@ -688,8 +739,19 @@ final class VarTier implements AutoCloseable {
 
         @Override
         public HotView open(Path file, HotMapper mapper) throws IOException {
+            if (engineMarker(file)) {
+                return () -> { };                                       // the engine holds the book: nothing is mapped here
+            }
             // the matrices are mapped through the hot memory's mapper: its entry holds the mappings (resident lock and touch cover VaR as any module)
             return new View(VarHotFile.open(file, 0, (offset, length) -> mapper.map(file, offset, length).buffer()));
+        }
+
+        /** True for the engine's entry of a date ({@link #ENGINE}). */
+        static boolean engineMarker(Path file) throws IOException {
+            byte[] head = new byte[ENGINE_MAGIC.length];
+            try (java.io.InputStream in = Files.newInputStream(file)) {
+                return in.readNBytes(head, 0, head.length) == head.length && java.util.Arrays.equals(head, ENGINE_MAGIC);
+            }
         }
 
         /** The opened book, closed (unmapped) by the hot memory once the entry is retired and its last lease is released. */

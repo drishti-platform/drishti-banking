@@ -145,4 +145,38 @@ class VarEngineBuildWaitTest {
         assertThat(VarDatesAhead.beingBuilt(D, since, 3_000_000_000L, true, now).because()).as("a full reader also reads the rows read so far")
                 .contains("3,000 MB of its rows read so far");
     }
+
+    /**
+     * The window job covers the shipped route's dates: while the route is the engine each date has the entry {@code engine}, built by the server (the
+     * engine builds and keeps the book; the entry is a marker), never left to a request; in a cluster exactly one member builds a date ahead.
+     */
+    @Test
+    void theWindowJobBuildsTheEnginesDatesOnOneMember(@org.junit.jupiter.api.io.TempDir java.nio.file.Path dir) throws Exception {
+        boolean[] engine = {true};
+        List<LocalDate> prepared = new java.util.concurrent.CopyOnWriteArrayList<>();
+        VarTier tier = new VarTier(null, org.mockito.Mockito.mock(com.ash.drishtiplatform.api.kernel.hot.HotMemory.class), dir, List.of())
+                .engineAhead(() -> engine[0], prepared::add);
+        VarTier.Hot hot = tier.builder();
+        assertThat(hot.variants(D)).as("the engine's entry while the route is the engine").containsExactly(VarTier.Hot.ENGINE);
+        assertThat(hot.onRequest(D, VarTier.Hot.ENGINE)).as("built ahead, not on request").isFalse();
+        assertThat(hot.onRequest(D, "eur")).as("a currency's book stays on request").isTrue();
+        java.nio.file.Path out = dir.resolve("engine.hot");
+        hot.build(new com.ash.drishtiplatform.api.hot.HotInputs("var", D, VarTier.Hot.ENGINE, Map.of(), Map.of()), "d1|engine", out);
+        assertThat(prepared).as("the engine made the date ready once").containsExactly(D);
+        assertThat(VarTier.Hot.engineMarker(out)).isTrue();
+        hot.open(out, null).close();                                    // nothing mapped
+        engine[0] = false;
+        assertThat(hot.variants(D)).as("the server's own route: no engine entry").isEmpty();
+
+        List<String> members = List.of("node-a", "node-b", "node-c");
+        for (int i = 0; i < 30; i++) {
+            LocalDate d = D.minusDays(i);
+            long builders = members.stream().filter(self -> {
+                VarTier t = new VarTier(null, org.mockito.Mockito.mock(com.ash.drishtiplatform.api.kernel.hot.HotMemory.class), dir, List.of())
+                        .engineAhead(() -> true, x -> { }).aheadHere(x -> self.equals(VarDatesAhead.builder(x, members, self)));
+                return t.builder().buildsAhead(d);
+            }).count();
+            assertThat(builders).as(d + ": one member builds it ahead, the engine's entry with the rest").isEqualTo(1);
+        }
+    }
 }
