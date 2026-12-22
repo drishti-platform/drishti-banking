@@ -309,6 +309,14 @@ With security on, VaR is closed by default: a role that opens VaR and has no ent
 and Admin → Health (`varAccessWarnings`) names each such role. Give the role its nodes (`drishti.var.access.<role>[MGMT~BANK]=positions` for the whole
 bank), or set `drishti.module.banking.var.access-default: all` (environment `DRISHTI_VAR_UNLISTED_ROLES=all`) for every role without an entry to see every node.
 
+### The exposure proxy and the pre-deal check without a template need the SA-CCR module
+
+The `addon` what-if and a pre-deal check of a described trade (asset class, notional, maturity) take each trade's SA-CCR supervisory factor
+from the SA-CCR module (`sa_ccr_py`). Without it they answer *the proxy what-if ... take each trade's SA-CCR supervisory factor from the
+SA-CCR module ..., which is not installed or is off on this server* (`503 DRS-1022`); the exact method, a check `LIKE` a booked trade and
+every other exposure figure work as before. Install the module's `.dmod` into the modules folder and switch it on for the roles that use
+exposure (Admin → Modules), as for any module; the node needs Python 3.11 with PyYAML and PyArrow (`DRISHTI_PYTHON`).
+
 ### Building a module from the quickstart
 
 Name the framework folder by its full path, for the module's conformance step and for Maven alike.

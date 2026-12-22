@@ -444,7 +444,7 @@ field: value` lines and then the profile.
 | Method | How | Where it runs | Flag |
 |---|---|---|---|
 | **`paths`** (exact) | the candidate's values on every path of **the same run** are added to its netting set's V; the set's collateral and exposure are computed again, then the scope's figures; incremental = with − without, per figure and per primary date | the Java engine (`ExposureWhatIfMath` with `ExposureMath`, the same code as every exposure figure) | none (`exact`) |
-| **`addon`** (conservative proxy) | the candidate as a netting set of its own, no netting, no collateral: PFE add-on `max(MTM, 0) + z_q · SF · d · |δ| · sqrt(min(t, M))`, EE add-on with `1/sqrt(2π)` in place of z_q, with SA-CCR's supervisory factor SF | the Java engine | `proxy` |
+| **`addon`** (conservative proxy) | the candidate as a netting set of its own, no netting, no collateral: PFE add-on `max(MTM, 0) + z_q · SF · d · |δ| · sqrt(min(t, M))`, EE add-on with `1/sqrt(2π)` in place of z_q; the scale `SF · d · |δ|` is the SA-CCR module's answer | the Java engine, with the SA-CCR module | `proxy` |
 
 **Both methods run in the server's exposure engine**, wherever exposure runs: no compute pool, no worker, no setting of their own.
 
@@ -457,6 +457,20 @@ field: value` lines and then the profile.
 Paths of another run or another length are refused (`400 DRS-5442`). A candidate with `nettingSet` joins that set (netting and
 collateral with it); without, it is a netting set of its own, uncollateralised. For `addon` give `assetClass`, `notional`,
 `maturityDate`, `mtm` and `delta`.
+
+**The proxy needs the SA-CCR module.** The supervisory factor, the supervisory duration and the reading of the asset class belong to the
+SA-CCR module (`sa_ccr_py`, its parameter file cites OSFI CAR Chapter 7 by paragraph); exposure asks its engine `sa-ccr` for each candidate's
+scale `SF · d · |δ|` by engine id, and Banking holds no SA-CCR number of its own. The asset class is read from its words: `fx` or `foreign`
+is FX (4%), `credit` is credit at a BBB single name (0.54%), `equity` or `structured` is equity (32%), `commodity` is commodity (18%),
+anything else interest rate (0.5%, with d the notional times the supervisory duration `(1 − e^(−0.05 M)) / 0.05`). When the module is not
+installed or is off, the `addon` what-if and the pre-deal check without a template answer `503 DRS-1022` in words:
+
+> the proxy what-if (method addon) and the pre-deal check without a template take each trade's SA-CCR supervisory factor from the SA-CCR
+> module (sa_ccr_py, engine sa-ccr), which is not installed or is off on this server: install or switch on the module, or use the exact
+> method (paths, or a pre-deal check LIKE a booked trade), which does not need it
+
+The exact method, the pre-deal check `LIKE` a booked trade and every other exposure figure do not need the module. Install it as any module
+(`.dmod`; see the module's README); the figures are the same as before, to the bit.
 
 **On the screen: Counterparties → Pre-deal check** (`PREDEAL <GO>`, the menu Counterparties, or **Pre-deal check ›** in the explorer
 at a counterparty or a netting set; `/predeal`). One screen for the question, built on the Drishti Elements libraries; every number on it
@@ -969,8 +983,10 @@ interactive time.
 
 **Implementation:** `POST /api/v1/risk/exposure/what-if` with `method: addon` answers in Java (`ExposureWhatIf`): each candidate's PFE add-on
 is `max(MTM, 0) + z_q · SF · d · |δ| · sqrt(min(t_k, M))` and its EE add-on `max(MTM, 0) + SF · d · |δ| · sqrt(min(t_k, M)) / sqrt(2π)` (the
-mean positive part of a normal of that spread), added to the scope's profile; SF by asset class (rates 0.5%, FX 4%, credit 0.54%, equity
-32%, commodity 18%), d the notional (rates: times the supervisory duration), z the normal quantile; flagged `proxy`. `method: paths` is
+mean positive part of a normal of that spread), added to the scope's profile; the scale `SF · d · |δ|` of each candidate is the SA-CCR
+module's (engine `sa-ccr`, output `saccr-proxy`: SF by asset class, interest rate 0.5%, FX 4%, credit 0.54% (a BBB single name), equity 32%,
+commodity 18%; d the notional, for interest rate times the supervisory duration), z the normal quantile; flagged `proxy`. On the engine route
+the scales go to Drishti Risk's ccr engine as `SA_CCR_SCALE`. `method: paths` is
 answered by the same engine (below); candidate paths of another run are refused with `400 DRS-5442`.
 
 **Implementation:** `method: paths` (the default of the CLI and the explorer) is `ExposureWhatIfPaths` in the server, computed by

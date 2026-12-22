@@ -74,7 +74,7 @@ import org.springframework.test.web.servlet.ResultMatcher;
         "drishti.security.roles.curves.kinds[0]=curve",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
-@Import(PinnedBusinessDate.class)
+@Import({PinnedBusinessDate.class, SaCcrStandIn.class})
 class ExposurePreDealApiTest {
 
     static {
@@ -208,6 +208,16 @@ class ExposurePreDealApiTest {
         assertThat(proxy.at("/limit/useAfter").asDouble()).isLessThan(0.01);
         // a tight limit under the proxy: still refer (a proxy neither approves nor declines)
         assertThat(check(rita, TIGHT, "PREDEAL CP-1 FX 10M 2027-09-30").get("decision").asText()).isEqualTo("refer");
+        // without the SA-CCR module the proxy check is refused in words (never a zero add-on); a check LIKE a booked trade needs no module
+        SaCcrStandIn.installed(false);
+        try {
+            JsonNode off = check(rita, DAY, json.writeValueAsString(Map.of("command", "PREDEAL CP-1 RATES 10M 1Y")), status().isServiceUnavailable());
+            assertThat(off.get("code").asText()).isEqualTo("DRS-1022");
+            assertThat(off.get("detail").asText()).contains("SA-CCR module").contains("LIKE a booked trade");
+            assertThat(check(rita, NO_LIMIT, "PREDEAL CP-1 LIKE A 5M").get("decision").asText()).isEqualTo("refer");
+        } finally {
+            SaCcrStandIn.installed(true);
+        }
         // no credit limit on record
         JsonNode none = check(rita, NO_LIMIT, "PREDEAL CP-1 LIKE A 5M");
         assertThat(none.get("decision").asText()).isEqualTo("refer");

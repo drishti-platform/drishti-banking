@@ -47,8 +47,9 @@ public class ExposurePreDealController {
     private final ExposureEnginePath enginePath;
     private final double near;
 
-    ExposurePreDealController(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits, ExposureEnginePath enginePath) {
-        this.preDeal = new ExposurePreDeal(svc, new ExposureWhatIf(svc), limits);
+    ExposurePreDealController(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits, ExposureEnginePath enginePath,
+            org.springframework.beans.factory.ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
+        this.preDeal = new ExposurePreDeal(svc, new ExposureWhatIf(svc, engines::getIfAvailable), limits);
         this.enginePath = enginePath;
         this.near = (limits == null ? com.ash.drishtiplatform.banking.RiskLimits.defaults() : limits).limitNear();
     }

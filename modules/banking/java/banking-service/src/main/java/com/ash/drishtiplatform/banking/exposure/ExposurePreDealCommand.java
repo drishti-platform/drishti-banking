@@ -176,7 +176,7 @@ record ExposurePreDealCommand(String counterparty, String like, Double notional,
         Double mtm = m == null ? null : m instanceof Number x ? Double.valueOf(x.doubleValue()) : signedAmount(String.valueOf(m).trim());
         String cls = str(body.get("assetClass"));
         if (cls != null && !CLASSES.contains(cls)) {                    // as the trades name it (Interest Rate, Foreign Exchange ...)
-            cls = ExposureWhatIf.factor(cls).toUpperCase(Locale.ROOT);
+            cls = classWord(cls);
         }
         String mat = str(body.get("maturity"));
         if (mat != null && mat.length() > 10 && DATE.matcher(mat.substring(0, 10)).matches()) {
@@ -278,5 +278,20 @@ record ExposurePreDealCommand(String counterparty, String like, Double notional,
 
     private static DrishtiException bad(String why) {
         return new DrishtiException(ErrorCode.EXPOSURE_BAD_PARAMETER, why);
+    }
+
+    /** The command's class word of an asset class as the trades name it (Interest Rate, Foreign Exchange, Credit, Equity, Commodity and their kin). */
+    static String classWord(String assetClass) {
+        String a = assetClass == null ? "" : assetClass.trim().toLowerCase(Locale.ROOT);
+        if (a.contains("fx") || a.contains("foreign")) {
+            return "FX";
+        }
+        if (a.contains("credit")) {
+            return "CREDIT";
+        }
+        if (a.contains("equity") || a.contains("structured")) {
+            return "EQUITY";
+        }
+        return a.contains("commodity") ? "COMMODITY" : "RATES";
     }
 }

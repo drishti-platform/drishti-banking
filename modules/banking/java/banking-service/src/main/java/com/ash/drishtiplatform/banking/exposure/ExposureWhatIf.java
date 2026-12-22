@@ -33,39 +33,22 @@ import java.util.Map;
  * Incremental exposure before dealing (EXPOSURE_GUIDE.md section 18.7). The {@code addon} method, a conservative proxy computed here: each candidate
  * is its own netting set (no netting benefit, no collateral) whose PFE at a primary date is
  * {@code max(MTM, 0) + z_q SF d delta sqrt(min(t, M))} and whose EE is {@code max(MTM, 0) + SF d sqrt(min(t, M)) / sqrt(2 pi)} (the mean
- * of the positive part of a normal of that spread), added to the scope's profile; SF is SA-CCR's supervisory factor of the candidate's
- * asset class, d its adjusted notional (an interest-rate trade's notional times its supervisory duration), delta its sign. The exact
+ * of the positive part of a normal of that spread), added to the scope's profile; {@code SF d delta} is the candidate's SA-CCR scale, asked of the
+ * SA-CCR module ({@link SaCcrProxy}: SF the supervisory factor of its asset class, d its adjusted notional, delta its sign); without the module
+ * the proxy is refused in words. The exact
  * {@code paths} method (the candidate's paths on the date's run added to its netting set per path, collateral and exposure computed
  * again) is {@link ExposureWhatIfPaths}, in this engine too; a candidate's paths of another run are refused (DRS-5442) either way.
  */
 final class ExposureWhatIf {
 
-    /** SA-CCR's supervisory factors by asset class (CRE52; single-name credit at an A rating). */
-    static final Map<String, Double> SF = Map.of("rates", 0.005, "fx", 0.04, "credit", 0.0054, "equity", 0.32, "commodity", 0.18);
     private final ExposureService svc;
     private final ExposureWhatIfPaths paths;
+    private final SaCcrProxy saCcr;
 
-    ExposureWhatIf(ExposureService svc) {
+    ExposureWhatIf(ExposureService svc, java.util.function.Supplier<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
         this.svc = svc;
         this.paths = new ExposureWhatIfPaths(svc);
-    }
-
-    /** The factor class of an asset class as the trades name it (Rates, FX, Credit, Equity, Commodity and their kin). */
-    static String factor(String assetClass) {
-        String a = assetClass == null ? "" : assetClass.trim().toLowerCase(Locale.ROOT);
-        if (a.contains("fx") || a.contains("foreign")) {
-            return "fx";
-        }
-        if (a.contains("credit")) {
-            return "credit";
-        }
-        if (a.contains("equity") || a.contains("structured")) {
-            return "equity";
-        }
-        if (a.contains("commodity")) {
-            return "commodity";
-        }
-        return "rates";
+        this.saCcr = new SaCcrProxy(engines);
     }
 
     /** The standard normal quantile (Acklam's approximation; |error| below 1.2e-9 over (0, 1)). */
@@ -135,16 +118,19 @@ final class ExposureWhatIf {
         double[] times = com.ash.drishtiplatform.banking.compute.ccr.ExposureCalc.times(g);
         double[] addPfe = new double[times.length];
         double[] addEe = new double[times.length];
+        List<SaCcrProxy.Candidate> asked = new ArrayList<>();
         for (Map<String, Object> c : cands) {
-            double mtm = num(c.get("mtm"));
-            double notional = Math.abs(num(c.get("notional")));
-            double delta = c.get("delta") == null ? 1 : num(c.get("delta"));
-            String cls = factor(String.valueOf(c.getOrDefault("assetClass", "")));
-            double m = maturity(b.businessDate(), c.get("maturityDate"));
-            double dAdj = cls.equals("rates") ? notional * (1 - Math.exp(-0.05 * m)) / 0.05 : notional;
+            asked.add(new SaCcrProxy.Candidate(String.valueOf(c.getOrDefault("tradeId", "CANDIDATE-" + (asked.size() + 1))),
+                    String.valueOf(c.getOrDefault("assetClass", "")), num(c.get("notional")), c.get("delta") == null ? 1 : num(c.get("delta")),
+                    maturity(b.businessDate(), c.get("maturityDate"))));
+        }
+        double[] scales = saCcr.scales(asked);                        // SF x d x |delta| of each candidate: the SA-CCR module's answer
+        for (int k = 0; k < cands.size(); k++) {
+            double mtm = num(cands.get(k).get("mtm"));
+            double m = asked.get(k).lifeYears();
             for (int i = 0; i < times.length; i++) {
                 double alive = times[i] <= m ? 1 : 0;
-                double spread = SF.get(cls) * dAdj * Math.abs(delta) * Math.sqrt(Math.min(times[i], m));
+                double spread = scales[k] * Math.sqrt(Math.min(times[i], m));
                 addPfe[i] += alive * (Math.max(mtm, 0) + zq * spread);
                 addEe[i] += alive * (Math.max(mtm, 0) + spread / Math.sqrt(2 * Math.PI));
             }

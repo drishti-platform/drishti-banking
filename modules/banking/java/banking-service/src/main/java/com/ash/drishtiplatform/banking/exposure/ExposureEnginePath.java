@@ -58,6 +58,7 @@ public class ExposureEnginePath {
     private final org.springframework.util.function.SingletonSupplier<ExposureViews> views;
     private final ObjectProvider<ExposureService> svcProvider;
     private final ObjectProvider<ExposureViews> viewsProvider;
+    private final SaCcrProxy saCcr;
 
     ExposureEnginePath(ObjectProvider<Engines> engines, Environment env, ObjectProvider<ExposureService> svc, ObjectProvider<ExposureViews> views) {
         this.engines = org.springframework.util.function.SingletonSupplier.of(engines::getIfAvailable);
@@ -66,6 +67,7 @@ public class ExposureEnginePath {
         this.views = org.springframework.util.function.SingletonSupplier.of(views::getIfAvailable);
         this.svcProvider = svc;
         this.viewsProvider = views;
+        this.saCcr = new SaCcrProxy(this.engines);
     }
 
     /** The exposure service (resolved once); none here is the bean factory's own refusal. */
@@ -1839,7 +1841,19 @@ public class ExposureEnginePath {
             }
             rows.add(r);
         }
-        List<String> cols = List.of("ID", "LABEL", "RUN_ID", "NETTING_SET", "COPY_OF", "FACTOR", "MTM", "MTM0", "LIFE_YEARS", "ASSET_CLASS", "NOTIONAL", "DELTA");
+        if (method.equals("addon")) {                                   // each candidate's SA-CCR scale SF x d x |delta|: the SA-CCR module's answer
+            List<SaCcrProxy.Candidate> asked = new ArrayList<>();
+            for (Map<String, Object> r : rows) {
+                asked.add(new SaCcrProxy.Candidate(String.valueOf(r.get("ID")), String.valueOf(r.get("ASSET_CLASS")), (Double) r.get("NOTIONAL"),
+                        (Double) r.get("DELTA"), ((Number) r.get("LIFE_YEARS")).doubleValue()));
+            }
+            double[] scales = saCcr.scales(asked);
+            for (int i = 0; i < rows.size(); i++) {
+                rows.get(i).put("SA_CCR_SCALE", scales[i]);
+            }
+        }
+        List<String> cols = List.of("ID", "LABEL", "RUN_ID", "NETTING_SET", "COPY_OF", "FACTOR", "MTM", "MTM0", "LIFE_YEARS", "ASSET_CLASS", "NOTIONAL", "DELTA",
+                "SA_CCR_SCALE");
         for (int i = 0; i < rows.size(); i++) {                         // every row the same columns (the engine's table takes the first row's)
             Map<String, Object> full = new LinkedHashMap<>();
             for (String c : cols) {

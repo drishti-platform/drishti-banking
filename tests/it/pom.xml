@@ -48,6 +48,9 @@
     <!-- the pinned framework: a checkout built with `build jar` and `build sdk` (framework tier), or an install (tools/app.py passes -Ddrishti.framework; not -Ddrishti.home, which Maven would hand to every test JVM as the anchor of its relative paths) -->
     <drishti.framework>${env.DRISHTI_FRAMEWORK}</drishti.framework>
     <drishti.rupaka.home>${env.DRISHTI_RUPAKA_HOME}</drishti.rupaka.home>
+    <!-- a drishti-modules checkout: its SA-CCR module (modules/sa_ccr_py) is packed into the test servers' modules, for the exposure what-if's
+         proxy and the pre-deal check without a template; without it those two answer that the module is not installed -->
+    <drishti.modules.repo>${env.DRISHTI_MODULES_HOME}</drishti.modules.repo>
     <drishti.app.root>${project.basedir}/../..</drishti.app.root>
     <drishti.exec.jar>${drishti.framework}/lib/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
     <!-- Drishti Risk's engine JARs copied into each test server's lib/engines; empty: the framework install's lib/engines (tools/app.py install-risk-engines put the pinned ones there) -->
@@ -73,7 +76,7 @@
             <phase>pre-integration-test</phase>
             <goals><goal>run</goal></goals>
             <configuration>
-              <target>
+              <target xmlns:if="ant:if" xmlns:unless="ant:unless">
                 <fail message="no ${drishti.exec.jar}: name the framework with -Ddrishti.framework=&lt;framework&gt; (python3 tools/app.py does)">
                   <condition><not><available file="${drishti.exec.jar}"/></not></condition>
                 </fail>
@@ -89,6 +92,13 @@
                   <fileset dir="${drishti.app.root}/target/dmod" includes="banking-*.dmod,trading_systems-*.dmod"/>
                   <fileset dir="${drishti.rupaka.home}/target/dmod" includes="rupaka-*.dmod"/>
                 </copy>
+                <!-- the SA-CCR module, packed by the install's own packer from the drishti-modules checkout when one is named -->
+                <condition property="saccr.module.here"><available file="${drishti.modules.repo}/modules/sa_ccr_py/module.yaml"/></condition>
+                <echo level="warning" message="no SA-CCR module (DRISHTI_MODULES_HOME names no drishti-modules checkout): the proxy what-if and the pre-deal check without a template are refused" unless:set="saccr.module.here"/>
+                <java jar="${drishti.exec.jar}" fork="true" failonerror="true" dir="${project.build.directory}" if:set="saccr.module.here">
+                  <env key="DRISHTI_HOME" value="${drishti.framework}"/>
+                  <arg value="module"/><arg value="pack"/><arg value="${drishti.modules.repo}/modules/sa_ccr_py"/><arg value="--out"/><arg value="${drishti.modules.home}"/>
+                </java>
                 <!-- the kernel of the in-process tests: the install's own drishti-server jar, from inside its exec jar (the stamp the packages were
                      packed for; the SDK repository's drishti-server jar is a later build of the same revision, which refuses them) -->
                 <delete dir="${project.build.directory}/install-kernel"/>
