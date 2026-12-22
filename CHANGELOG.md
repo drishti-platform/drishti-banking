@@ -11,8 +11,10 @@
 - **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
   (page, API, file, print, live, Flight, Ask, official records, admin) and role class (limited: row rules, node limits, masks; none: no right to the kind) with the
   result expected. A covered cell names its test; the VaR, FRTB and exposure tests read their cells from the table and run each against one server, and a cell
-  they do not know fails. Covered now: VaR, FRTB and exposure on every way they offer, the console's ways, and the BI model query behind the reports; the
-  table says why each remaining cell is open (report files, print, Flight, Ask, kept runs and governance as a masked or closed role) or not offered.
+  they do not know fails. Every cell is now covered or says why the way is not offered: VaR, FRTB and exposure on every way they offer; SA-CCR through
+  the exposure routes that serve it (the add-on what-if and the pre-deal proxy); SA-CVA's page, API, Playground book, files and Ask hand-over on its own
+  server; the reports' files, PDF, Flight model form, what Ask reads, kept runs and governance on one shared server as a masked and as a closed role; and
+  the console's ways. Flight's kind form reads stored datasets only, so the computed exposure results are refused to every role there.
 - **FRTB-SA shows a masked field as the mask.** A role without raw access saw the real value of a masked attribute (a legal entity, say) as the name of a
   group in the parts and sums by that field, in the playground and in its workbook; it now reads the mask there, as on every page. **What a site checks:**
   roles without `raw` that read FRTB, if `drishti.security.redact` names a placement field (`LEGAL_ENTITY`, `DESK`, `TT_BOOK` ...).
