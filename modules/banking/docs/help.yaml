@@ -80,9 +80,6 @@ sections:
   - title: 'Bring your data: Netting set'
     file: bring-your-data/netting-set.md
     group: 'Counterparty credit risk'
-  - title: 'Bring your data: SA-CCR exposure'
-    file: bring-your-data/sa-ccr.md
-    group: 'Counterparty credit risk'
   - title: 'Bring your data: Exposure simulation run'
     file: bring-your-data/simulation-run.md
     group: 'Counterparty credit risk'

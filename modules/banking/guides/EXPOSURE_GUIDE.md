@@ -100,6 +100,12 @@ counterparties after credit risk mitigation as a share of Tier 1 under OSFI Guid
 engine `large-exposures`); its guide is `docs/GUIDE.md` in that module. It takes derivatives at the SA-CCR module's EAD when that module is
 installed, else at the EAD supplied, and says which.
 
+SA-CCR itself is the SA-CCR module's (`sa_ccr_py`): the word `SACCR` opens its page of a netting set, which computes the EAD under OSFI CAR
+Chapter 7 and, where the bank supplies its own SA-CCR figure for that netting set, shows the supplied figure and the difference. The bank's
+supplied figures (the kind `sa-ccr`, with its contract) moved to that module from this one; their table did not move (`credit.sa-ccr` of the
+lake `demo`), so they load the same way as before and read the same. The netting set's field `SACCR` still names its supplied figure and
+links to it when the module is installed.
+
 There are no stored `exposure-profile` records ([section 22](#22-exposure-is-computed-not-stored)):
 `EXP` is computed when asked, like `VAR`.
 
@@ -2244,7 +2250,7 @@ Each kind is read from the Delta Lake folder of its **data domain** (`data/delta
 | Connector | Folder | Domain | Tables | Kinds |
 |---|---|---|---|---|
 | `legal-store` | `data/delta/demo/legal/` | Legal agreements: ISDA masters and credit support annexes | effective (a row when an entity changes) | `agreement`, `csa` |
-| `credit-store` | `data/delta/demo/credit/` | Counterparty-credit results: exposure, CVA, SA-CCR, limits | snapshot (every business date) | `netting-set`, `credit-limit`, `cva`, [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) |
+| `credit-store` | `data/delta/demo/credit/` | Counterparty-credit results: exposure, CVA, SA-CCR, limits | snapshot (every business date) | `netting-set`, `credit-limit`, `cva` (the table `sa-ccr` beside them is read by the SA-CCR module) |
 | `collateral-store` | `data/delta/demo/collateral/` | Collateral and margin: balances, calls | snapshot (every business date) | `collateral-balance`, [`margin-call`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call)) |
 
 #### Exposure: the exposure engine
@@ -2264,7 +2270,6 @@ Load real data into each domain's folder, or point a domain at a database instea
 | `netting-set` | Netting set | `NSET` | `NS-…` | `NETTING_SET_ID` | Trades that net on close-out under one agreement and CSA, with exposure and collateral. |
 | `credit-limit` | Credit limit | `LIM` | `LIM-…` | `LIMIT_ID` | PFE limit by tenor bucket for a counterparty, with utilisation. |
 | `cva` | CVA / XVA | `CVA` | `CVA-…` | `RESULT_ID` | Credit, debit and funding valuation adjustments with sensitivities. |
-| `sa-ccr` | SA-CCR exposure | `SACCR` | `SACCR-…` | `CALC_ID` | Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier. |
 | `collateral-balance` | Collateral balance | `COLL` | `COLL-…` | `BALANCE_ID` | Collateral held and posted under a CSA, by asset, after haircuts. |
 | `margin-call` | Margin call | `MC` | `MC-…` | `CALL_ID` | A variation or initial margin call and its settlement status. |
 

@@ -27,7 +27,6 @@ kinds:
 - netting-set
 - credit-limit
 - cva
-- sa-ccr
 - collateral-balance
 - margin-call
 - simulation-run
@@ -42,7 +41,6 @@ commands:
   NSET: netting-set
   LIM: credit-limit
   CVA: cva
-  SACCR: sa-ccr
   COLL: collateral-balance
   MC: margin-call
   XRUN: simulation-run
@@ -187,7 +185,7 @@ Fields, from 66 sample documents:
 | `CSA` | string | `CSA-ALDERSHOT-FRA` | link to `csa` |
 | `CREDIT_LIMIT` | string | `LIM-ALDERSHOT` | link to `credit-limit` |
 | `CVA_RESULT` | string | `CVA-ALDERSHOT-FRA` | link to `cva` |
-| `SACCR` | string | `SACCR-ALDERSHOT-FRA` | link to `sa-ccr` |
+| `SACCR` | string | `SACCR-ALDERSHOT-FRA` | the bank's supplied SA-CCR figure (`sa-ccr`, the SA-CCR module's kind) |
 | `COLLATERAL_BALANCE` | string | `COLL-ALDERSHOT-FRA` | link to `collateral-balance` |
 | `LEGAL_ENTITY` | string | `LE-FRA` | The bank's legal entity |
 | `NETTING_ENFORCEABLE` | boolean | `true` | Whether close-out netting is enforceable |
@@ -199,7 +197,7 @@ Nested structures:
 | `TRADES[]` | `TRADE_ID` (string): The member trade., `STATUS` (string), `PRODUCT` (string): The kind of instrument the trade is., `ASSET_CLASS` (string), `CURRENCY` (string), `BOOK` (string), `NOTIONAL` (number): The reference amount of the trade, in the trade's own currency. (trade currency), `MATURITY` (date): The date the trade ends., `MATURITY_BUCKET` (string), `MTM` (integer): The trade's current value, from the bank's side. (USD) |
 | `BY_ASSET[]` | `ASSET` (string), `MTM` (integer) |
 
-Links: `AGREEMENT` → `agreement`, `COLLATERAL_BALANCE` → `collateral-balance`, `CREDIT_LIMIT` → `credit-limit`, `CSA` → `csa`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`.
+Links: `AGREEMENT` → `agreement`, `COLLATERAL_BALANCE` → `collateral-balance`, `CREDIT_LIMIT` → `credit-limit`, `CSA` → `csa`, `CVA_RESULT` → `cva` (and `SACCR` → `sa-ccr` with the SA-CCR module).
 
 ### `credit-limit`
 
@@ -260,36 +258,6 @@ Nested structures:
 |---|---|
 | `COMPONENTS[]` | `NAME` (string), `AMOUNT` (integer) |
 | `SENSITIVITIES[]` | `FACTOR` (string): The market input that is bumped to see how the adjustment changes., `BUMP` (string): The size of the move applied to the factor., `DELTA` (integer): The change in the adjustment for the bump. (USD) |
-
-Links: `NETTING_SET` → `netting-set`.
-
-### `sa-ccr`
-
-**SA-CCR exposure** · mnemonic `SACCR` · read through connector `credit-store`.
-
-**Id:** field `CALC_ID`; pattern `^SACCR-`; for example `SACCR-ALDERSHOT-FRA`.
-
-Fields, from 66 sample documents:
-
-| Field | Type | Example | Description |
-|---|---|---|---|
-| `CALC_ID` | string | `SACCR-ALDERSHOT-FRA` | The document's id |
-| `REPLACEMENT_COST` | integer | `0` | The loss if the counterparty defaulted today and the trades were replaced at current market value, less collateral; never below zero. (USD) |
-| `ADD_ON` | integer | `791562` | The potential increase in exposure over the next year, built from the add-ons of each asset class with supervisory factors and correlations. (USD) |
-| `MULTIPLIER` | number | `0.933` | A factor between 5% and 1 that reduces the add-on when the netting set is over-collateralised or its value is negative. (factor) |
-| `EAD` | integer | `1033938` | The SA-CCR exposure: 1.4 times the replacement cost plus the potential future exposure, where the potential future exposure is the multiplier times the add-on. (USD) |
-| `RWA` | integer | `206788` | The exposure at default multiplied by the risk weight of the counterparty. Capital is a percentage of it. (USD) |
-| `ADD_ONS` | list of objects |  | Add-ons by asset class |
-| `HEDGING_SETS` | list of objects |  | Hedging sets |
-| `NETTING_SET` | string | `NS-ALDERSHOT-FRA` | link to `netting-set` |
-| `ALPHA` | number | `1.4` | The SA-CCR alpha (1.4) |
-
-Nested structures:
-
-| Path | Fields |
-|---|---|
-| `ADD_ONS[]` | `ASSET_CLASS` (string), `ADD_ON` (integer) |
-| `HEDGING_SETS[]` | `ASSET_CLASS` (string): The regulatory asset class: interest rate, FX, credit, equity or commodity., `HEDGING_SET` (string): The group of trades within an asset class that can offset one another, for example by currency for interest rates., `EFFECTIVE_NOTIONAL` (integer): The hedging set's notional after supervisory delta and maturity adjustments and netting inside the set. (USD), `SF` (number): The regulatory percentage applied to the effective notional to get the add-on. (% of effective notional) |
 
 Links: `NETTING_SET` → `netting-set`.
 
@@ -510,7 +478,6 @@ No samples ship: documents are read live from its connector `ccr-derived` (plugi
 | `NSET` | `netting-set` | Netting set |
 | `LIM` | `credit-limit` | Credit limit |
 | `CVA` | `cva` | CVA / XVA |
-| `SACCR` | `sa-ccr` | SA-CCR exposure |
 | `COLL` | `collateral-balance` | Collateral balance |
 | `MC` | `margin-call` | Margin call |
 | `XRUN` | `simulation-run` | Exposure simulation run |
@@ -529,7 +496,6 @@ Examples:
 | `NSET NS-ALDERSHOT-NY` | Netting set · its trades, the exposure computed from the paths, CVA |
 | `LIM LIM-SUMMIT` | Credit limit · utilisation by tenor |
 | `CVA CVA-SUMMIT-NY` | CVA / XVA |
-| `SACCR SACCR-SUMMIT-NY` | SA-CCR exposure at default |
 | `EXP NSET:NS-ALDERSHOT-FRA` | Exposure profile of a netting set · EE, PFE 95 and 99, EPE, EEPE computed from the paths |
 | `EXP CPTY:CP-ALDERSHOT` | A counterparty's exposure · its four netting sets summed path by path (PFE is not a sum of PFEs) |
 
@@ -545,7 +511,6 @@ Screens (Sutras):
 | `cva` | `cva` | Credit, debit and funding valuation adjustments with sensitivities. |
 | `exposure-result` | `exposure-result` | The exposure profile of any counterparty scope (a netting set, a counterparty, a group, a legal entity, a trade alone), computed from the simulated paths. |
 | `netting-set` | `netting-set` | Trades that net on close-out under one agreement and CSA, with exposure and collateral. |
-| `sa-ccr` | `sa-ccr` | Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier. |
 
 ## Data sources and licences
 
@@ -564,7 +529,7 @@ The connectors it brings (written once to `config/connectors/<name>.yaml`, then 
 | Connector | Plugin | Kinds | Enabled |
 |---|---|---|---|
 | `legal-store` | `delta` | `agreement`, `csa` | `${DRISHTI_LAKE_ENABLED:true}` |
-| `credit-store` | `delta` | `netting-set`, `credit-limit`, `cva`, `sa-ccr` | `${DRISHTI_LAKE_ENABLED:true}` |
+| `credit-store` | `delta` | `netting-set`, `credit-limit`, `cva` | `${DRISHTI_LAKE_ENABLED:true}` |
 | `collateral-store` | `delta` | `collateral-balance`, `margin-call` | `${DRISHTI_LAKE_ENABLED:true}` |
 | `ccr-derived` | `derived` | `nset-mtm`, `cpty-mtm` | `${DRISHTI_CCR_DERIVED_ENABLED:true}` |
 | `exposure-results` | `delta` | `exposure-official-cpty` | `${DRISHTI_EXPOSURE_ENABLED:true}` |
@@ -588,7 +553,6 @@ Every kind of the pack has a data contract: a YAML file beside the pack (`module
 | `NSET` | `netting-set` | fundamental | `NETTING_SET_ID` | One row per netting set per business date, keyed by NETTING_SET_ID. | [NSET: Netting set](../../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set) (`contracts/netting-set.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `LIM` | `credit-limit` | fundamental | `LIMIT_ID` | One row per credit limit per business date, keyed by LIMIT_ID. | [LIM: Credit limit](../../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit) (`contracts/credit-limit.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `CVA` | `cva` | fundamental | `RESULT_ID` | One row per cva / xva per business date, keyed by RESULT_ID. | [CVA: CVA / XVA](../../docs/contracts/packs/counterparty-risk.md#cva-cva--xva-cva) (`contracts/cva.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
-| `SACCR` | `sa-ccr` | fundamental | `CALC_ID` | One row per sa-ccr exposure per business date, keyed by CALC_ID. | [SACCR: SA-CCR exposure](../../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr) (`contracts/sa-ccr.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `COLL` | `collateral-balance` | fundamental | `BALANCE_ID` | One row per collateral balance per business date, keyed by BALANCE_ID. | [COLL: Collateral balance](../../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance) (`contracts/collateral-balance.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `MC` | `margin-call` | fundamental | `CALL_ID` | One row per margin call per business date, keyed by CALL_ID. | [MC: Margin call](../../docs/contracts/packs/counterparty-risk.md#mc-margin-call-margin-call) (`contracts/margin-call.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
 | `XRUN` | `simulation-run` | input | `RUN_ID` | One row per simulation run and business date, keyed by RUN_ID; the newest complete run of a date answers. | [XRUN: Exposure simulation run](../../docs/contracts/packs/counterparty-risk.md#xrun-exposure-simulation-run-simulation-run) (`contracts/simulation-run.contract.yaml`) | [example](../../docs/contracts/packs/counterparty-risk.md) |
@@ -611,7 +575,6 @@ Where each kind's data comes from, how it reaches the lake and how to check it. 
 | `NSET` | `netting-set` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/netting-set/` → `lake demo` → connector `credit-store` |
 | `LIM` | `credit-limit` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/credit-limit/` → `lake demo` → connector `credit-store` |
 | `CVA` | `cva` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/cva/` → `lake demo` → connector `credit-store` |
-| `SACCR` | `sa-ccr` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/sa-ccr/` → `lake demo` → connector `credit-store` |
 | `COLL` | `collateral-balance` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/collateral-balance/` → `lake demo` → connector `collateral-store` |
 | `MC` | `margin-call` | synthetic: `python3 tools/testdata/make_testdata.py` (and `python3 tools/packgen/banking/make_data.py` for samples/) | `data/testdata/counterparty-risk/margin-call/` → `lake demo` → connector `collateral-store` |
 | `XRUN` | `simulation-run` | synthetic: `python3 tools/packgen/ccr/make_ccr_data.py` | `data/testdata/counterparty-risk/simulation-run/` → `lake demo` → connector `exposure-store` |

@@ -53,7 +53,7 @@ def test_every_registered_place_exists_and_the_document_is_current():
 def test_banking_registers_its_unbuilt_work_in_its_console_part():
     plugin = yaml.safe_load((APP / "modules" / "banking" / "console" / "plugin.yaml").read_text(encoding="utf-8"))
     mine = {i["id"]: i for i in plugin["under-construction"]}
-    assert {"ccr-cube-preset", "sa-ccr-figures", "cva-figures"} <= set(mine)
+    assert {"ccr-cube-preset", "cva-figures"} <= set(mine)
     assert all(i["treatment"] in ("hidden", "under-construction") for i in mine.values())
 
 

@@ -520,11 +520,6 @@
       "module": "banking",
       "pack": "market-risk"
     },
-    "SACCR": {
-      "loaded": true,
-      "module": "banking",
-      "pack": "counterparty-risk"
-    },
     "SCN": {
       "loaded": true,
       "module": "banking",
@@ -2402,7 +2397,6 @@
         "NSET",
         "LIM",
         "CVA",
-        "SACCR",
         "COLL",
         "MC",
         "XRUN",

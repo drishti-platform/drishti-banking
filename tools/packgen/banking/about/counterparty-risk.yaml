@@ -232,35 +232,6 @@ kinds:
       SENSITIVITIES.FACTOR: { term: "Market factor", means: "The market input that is bumped to see how the adjustment changes." }
       SENSITIVITIES.BUMP: { term: "Bump", means: "The size of the move applied to the factor." }
       SENSITIVITIES.DELTA: { term: "Change in CVA", means: "The change in the adjustment for the bump.", unit: "USD" }
-  sa-ccr:
-    title: SA-CCR exposure
-    about: >-
-      The regulatory exposure at default of ${$.NETTING_SET} is ${fmt($.EAD, 'compact')} USD: replacement cost ${fmt($.REPLACEMENT_COST, 'compact')}
-      plus an add-on of ${fmt($.ADD_ON, 'compact')} scaled by a multiplier of ${fmt($.MULTIPLIER, 'price2')}; its risk-weighted assets are
-      ${fmt($.RWA, 'compact')}.
-    guide: docs-guides-exposure-guide
-    glossary:
-      REPLACEMENT_COST:
-        term: "Replacement cost"
-        means: "The loss if the counterparty defaulted today and the trades were replaced at current market value, less collateral; never below zero."
-        unit: "USD"
-      ADD_ON:
-        term: "Aggregate add-on"
-        means: "The potential increase in exposure over the next year, built from the add-ons of each asset class with supervisory factors and correlations."
-        unit: "USD"
-      MULTIPLIER:
-        term: "PFE multiplier"
-        means: "A factor between 5% and 1 that reduces the add-on when the netting set is over-collateralised or its value is negative."
-        unit: "factor"
-      EAD:
-        term: "Exposure at default"
-        means: "The SA-CCR exposure: 1.4 times the replacement cost plus the potential future exposure, where the potential future exposure is the multiplier times the add-on."
-        unit: "USD"
-      RWA: { term: "Risk-weighted assets", means: "The exposure at default multiplied by the risk weight of the counterparty. Capital is a percentage of it.", unit: "USD" }
-      HEDGING_SETS.ASSET_CLASS: { term: "Asset class", means: "The regulatory asset class: interest rate, FX, credit, equity or commodity." }
-      HEDGING_SETS.HEDGING_SET: { term: "Hedging set", means: "The group of trades within an asset class that can offset one another, for example by currency for interest rates." }
-      HEDGING_SETS.EFFECTIVE_NOTIONAL: { term: "Effective notional", means: "The hedging set's notional after supervisory delta and maturity adjustments and netting inside the set.", unit: "USD", sign: "Positive is net long, negative net short." }
-      HEDGING_SETS.SF: { term: "Supervisory factor", means: "The regulatory percentage applied to the effective notional to get the add-on.", unit: "% of effective notional" }
   collateral-balance:
     title: Collateral balance
     about: >-
@@ -350,10 +321,6 @@ intro:
       COMPONENTS: CVA components
       SENSITIVITIES: CVA sensitivities
       CREDIT_CURVE: The counterparty's credit curve
-    sa-ccr:
-      ADD_ONS: Add-ons by asset class
-      HEDGING_SETS: Hedging sets
-      ALPHA: The SA-CCR alpha (1.4)
     collateral-balance:
       POSITIONS: Collateral positions held and posted
     margin-call:

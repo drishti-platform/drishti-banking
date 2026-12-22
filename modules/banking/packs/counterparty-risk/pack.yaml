@@ -28,7 +28,6 @@ kinds:
 - netting-set
 - credit-limit
 - cva
-- sa-ccr
 - collateral-balance
 - margin-call
 - simulation-run
@@ -55,9 +54,6 @@ mnemonics:
   CVA:
     kind: cva
     label: CVA / XVA
-  SACCR:
-    kind: sa-ccr
-    label: SA-CCR exposure
   COLL:
     kind: collateral-balance
     label: Collateral balance
@@ -94,8 +90,6 @@ graph:
     kind: credit-limit
   - pattern: ^CVA-
     kind: cva
-  - pattern: ^SACCR-
-    kind: sa-ccr
   - pattern: ^COLL-
     kind: collateral-balance
   - pattern: ^MC-
@@ -138,9 +132,6 @@ graph:
     RUN_ID:
       kind: simulation-run
       label: Simulation run
-    SACCR:
-      kind: sa-ccr
-      label: SA-CCR
   badges:
     csa: '''threshold '' + fmt($.THRESHOLD_THEM, ''compact'')'
     netting-set: '''net '' + fmt($.NET_MTM, ''compact'')'
@@ -179,18 +170,15 @@ connectors:
     - netting-set
     - credit-limit
     - cva
-    - sa-ccr
     settings:
       lake: demo
-      lake-tables: credit.netting-set,credit.credit-limit,credit.cva,credit.sa-ccr
+      lake-tables: credit.netting-set,credit.credit-limit,credit.cva
       layout:
         netting-set:
           search: true
         credit-limit:
           search: true
         cva:
-          search: true
-        sa-ccr:
           search: true
   collateral-store:
     plugin: delta
@@ -382,7 +370,6 @@ routes:
   netting-set: credit-store
   credit-limit: credit-store
   cva: credit-store
-  sa-ccr: credit-store
   collateral-balance: collateral-store
   margin-call: collateral-store
   simulation-run: exposure-store
@@ -495,25 +482,6 @@ form:
     type: text
   - path: CS01
     label: CS01
-    type: text
-  sa-ccr:
-  - path: CALC_ID
-    label: Calc id
-    type: id
-  - path: REPLACEMENT_COST
-    label: Replacement cost
-    type: amount
-  - path: ADD_ON
-    label: Add on
-    type: text
-  - path: MULTIPLIER
-    label: Multiplier
-    type: text
-  - path: EAD
-    label: Ead
-    type: text
-  - path: RWA
-    label: Rwa
     type: text
   collateral-balance:
   - path: BALANCE_ID
@@ -646,8 +614,6 @@ console:
     - Credit limit · utilisation by tenor
   - - CVA CVA-SUMMIT-NY
     - CVA / XVA
-  - - SACCR SACCR-SUMMIT-NY
-    - SA-CCR exposure at default
   - - EXP NSET:NS-ALDERSHOT-FRA
     - Exposure profile of a netting set · EE, PFE 95 and 99, EPE, EEPE computed from the paths
   - - EXP CPTY:CP-ALDERSHOT
@@ -667,7 +633,6 @@ lake:
     credit.netting-set: null
     credit.credit-limit: null
     credit.cva: null
-    credit.sa-ccr: null
     collateral.collateral-balance: null
     collateral.margin-call: null
     risk-results.exposure-official-cpty:

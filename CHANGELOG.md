@@ -12,6 +12,11 @@
   depend on the module to build. The figures are the same as before, to the bit. Without the module those two answer in words that it is
   not installed or is off (`503 DRS-1022`); everything else in exposure works as before. The exposure guide now says credit is taken at a
   BBB single name (0.54%), as the factor always was.
+- **SA-CCR is the SA-CCR module's alone.** The word `SACCR` and the bank's supplied SA-CCR figures (the kind `sa-ccr` and its contract)
+  moved to the SA-CCR module (`sa_ccr_py`): its page of a netting set shows the module's EAD and, where a supplied figure exists for that
+  netting set, the supplied one and the difference. The supplied figures still load the same way, into the same table (`credit.sa-ccr` of
+  the lake `demo`); without the module they are not shown. A netting set's `SACCR` field is unchanged and links to its figure when the module
+  is installed. **What a site checks:** install and switch on the SA-CCR module where people read supplied SA-CCR figures.
 - **Large exposures sit beside exposure.** The exposure guide points to the Large exposures module (`large_exposures_py`: OSFI B-2
   concentration against Tier 1) and the access grid covers its page, JSON API, file export and Ask cells.
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).

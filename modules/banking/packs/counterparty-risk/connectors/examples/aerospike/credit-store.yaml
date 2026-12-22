@@ -19,4 +19,4 @@ plugin: aerospike
 description: credit-store read from an Aerospike lake (the counterparty-risk pack's credit domain; Delta stays the default)
 settings:
   lake: bank-aerospike
-  lake-tables: credit.netting-set,credit.credit-limit,credit.cva,credit.sa-ccr
+  lake-tables: credit.netting-set,credit.credit-limit,credit.cva

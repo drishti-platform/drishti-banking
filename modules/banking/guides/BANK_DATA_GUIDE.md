@@ -694,7 +694,7 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `ORIGINAL_COUNTERPARTY` | Original counterparty | `counterparty` | `core` | `reference` |
 | `PORTFOLIO` | Portfolio | `book` | `core` | `reference` |
 | `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market_data` | `market` |
-| `SACCR` | SA-CCR | [`sa-ccr`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#saccr-sa-ccr-exposure-sa-ccr)) | `counterparty-risk` | `credit` |
+| `SACCR` | SA-CCR | `sa-ccr` (the SA-CCR module's supplied figures; its data guide holds the contract) | `sa_ccr_py` | `credit` |
 | `SCENARIO` | Scenario | [`stress-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
 | `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market_data` | `market` |
 | `TRADER` | Trader | `trader` | `core` | `reference` |

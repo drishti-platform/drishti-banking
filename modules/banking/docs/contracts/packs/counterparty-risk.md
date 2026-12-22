@@ -26,7 +26,6 @@ One section per command of the pack: the shape of its data, how it is stored and
 | [NSET](#nset-netting-set-netting-set) | `netting-set` | fundamental | active | 18 | 9 |
 | [LIM](#lim-credit-limit-credit-limit) | `credit-limit` | fundamental | active | 11 | 5 |
 | [CVA](#cva-cva--xva-cva) | `cva` | fundamental | active | 10 | 6 |
-| [SACCR](#saccr-sa-ccr-exposure-sa-ccr) | `sa-ccr` | fundamental | active | 10 | 8 |
 | [COLL](#coll-collateral-balance-collateral-balance) | `collateral-balance` | fundamental | active | 8 | 5 |
 | [MC](#mc-margin-call-margin-call) | `margin-call` | fundamental | active | 11 | 6 |
 | [XRUN](#xrun-exposure-simulation-run-simulation-run) | `simulation-run` | input | active | 24 | 3 |
@@ -282,7 +281,7 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 | `CSA` | id | optional |  | The CSA margining the set: a CSA_ID of the csa kind (CSA-…), one per agreement and bank legal entity (decision 9); absent for an unmargined set. | `CSA-ALDERSHOT-FRA` (pattern `^CSA-`) | `csa` |
 | `CREDIT_LIMIT` | id | optional |  | The counterparty's credit limit: a LIMIT_ID of the credit-limit kind (LIM-…). | `LIM-ALDERSHOT` (pattern `^LIM-`) | `credit-limit` |
 | `CVA_RESULT` | id | optional |  | The set's valuation adjustments: a RESULT_ID of the cva kind (CVA-<counterparty>-<legal entity>). | `CVA-ALDERSHOT-FRA` (pattern `^CVA-`) | `cva` |
-| `SACCR` | id | optional |  | The set's SA-CCR exposure calculation: a CALC_ID of the sa-ccr kind (SACCR-…). | `SACCR-ALDERSHOT-FRA` (pattern `^SACCR-`) | `sa-ccr` |
+| `SACCR` | id | optional |  | The set's SA-CCR exposure calculation supplied by the bank: a CALC_ID of the SA-CCR module's sa-ccr kind (SACCR-…), linked when that module is installed. | `SACCR-ALDERSHOT-FRA` (pattern `^SACCR-`) |  |
 | `COLLATERAL_BALANCE` | id | optional |  | The set's collateral balance: a BALANCE_ID of the collateral-balance kind (COLL-…). | `COLL-ALDERSHOT-FRA` (pattern `^COLL-`) | `collateral-balance` |
 | `LEGAL_ENTITY` | id | required |  | The bank's legal entity on the bank's side of the set: an ENTITY_ID of the core pack's legal-entity kind (LE-…). | `LE-FRA` (pattern `^LE-`) | `legal-entity` |
 | `NETTING_ENFORCEABLE` | boolean | required |  | true when a legal opinion confirms close-out netting is enforceable for the set; false treats the trades gross. | `True` |  |
@@ -310,7 +309,7 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 | `ASSET` | text | required |  | An asset class of the set's trades. | `Securities financing` |  |
 | `MTM` | amount | required | USD | The net mark to market of the set's trades in that asset class, from the bank's side. | `-339550` |  |
 
-**Links:** `COUNTERPARTY` → `counterparty`, `AGREEMENT` → `agreement`, `CSA` → `csa`, `CREDIT_LIMIT` → `credit-limit`, `CVA_RESULT` → `cva`, `SACCR` → `sa-ccr`, `COLLATERAL_BALANCE` → `collateral-balance`, `LEGAL_ENTITY` → `legal-entity`, `TRADE_IDS` → `trade`, `TRADES[].TRADE_ID` → `trade`, `TRADES[].BOOK` → `book`.
+**Links:** `COUNTERPARTY` → `counterparty`, `AGREEMENT` → `agreement`, `CSA` → `csa`, `CREDIT_LIMIT` → `credit-limit`, `CVA_RESULT` → `cva`, `COLLATERAL_BALANCE` → `collateral-balance`, `LEGAL_ENTITY` → `legal-entity`, `TRADE_IDS` → `trade`, `TRADES[].TRADE_ID` → `trade`, `TRADES[].BOOK` → `book`.
 
 **Validation**
 
@@ -323,7 +322,6 @@ Trades that net on close-out under one agreement and CSA, with exposure and coll
 - link: field CSA; kind csa
 - link: field CREDIT_LIMIT; kind credit-limit
 - link: field CVA_RESULT; kind cva
-- link: field SACCR; kind sa-ccr
 - link: field COLLATERAL_BALANCE; kind collateral-balance
 - link: field LEGAL_ENTITY; kind legal-entity
 - link: field TRADE_IDS; kind trade
@@ -630,121 +628,6 @@ A real record, the most complete of the first rows (the one with the most non-em
   ],
   "NETTING_SET": "NS-CASCADIA-FRA",
   "CREDIT_CURVE": "CDS-CASCADIA"
-}
-```
-
-## SACCR: SA-CCR exposure (`sa-ccr`)
-
-Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier.
-
-|  |  |
-|---|---|
-| Contract | [sa-ccr.contract.yaml](../../../packs/counterparty-risk/contracts/sa-ccr.contract.yaml) · version 1.0 |
-| Class | fundamental |
-| Status | active |
-| Source | capital-engine |
-| Grain | One row per sa-ccr exposure per business date, keyed by CALC_ID. |
-| Key | `CALC_ID` |
-| Id pattern | `^SACCR-` |
-| Dated by | `business_date` |
-| Cadence | daily (due: to be confirmed) |
-| Binding hint | lake table `credit.sa-ccr`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Test data | data/testdata/counterparty-risk/sa-ccr |
-
-**Fields**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `CALC_ID` | id | required |  | The record's id (the business key) | `SACCR-ALDERSHOT-FRA` (pattern `^SACCR-`) |  |
-| `REPLACEMENT_COST` | amount | required | USD | The loss if the counterparty defaulted today and the trades were replaced at current market value, less collateral; never below zero. | `0` |  |
-| `ADD_ON` | amount | required | USD | The potential increase in exposure over the next year, built from the add-ons of each asset class with supervisory factors and correlations. | `791562` |  |
-| `MULTIPLIER` | rate | required | factor | A factor between 5% and 1 that reduces the add-on when the netting set is over-collateralised or its value is negative. | `0.933` |  |
-| `EAD` | amount | required | USD | The SA-CCR exposure: 1.4 times the replacement cost plus the potential future exposure, where the potential future exposure is the multiplier times the add-on. | `1033938` |  |
-| `RWA` | amount | required | USD | The exposure at default multiplied by the risk weight of the counterparty. Capital is a percentage of it. | `206788` |  |
-| `ADD_ONS` | record list | required |  | The potential-future-exposure add-ons, one element per asset class present (Interest rate, Foreign exchange, Credit, Equity, Commodity): ASSET_CLASS and ADD_ON in USD. |  |  |
-| `HEDGING_SETS` | record list | required |  | The hedging sets of the calculation, one element per asset class and hedging set (a currency for rates and FX): EFFECTIVE_NOTIONAL in USD and the supervisory factor SF (a fraction). |  |  |
-| `NETTING_SET` | id | required |  | The netting set the calculation is for: a NETTING_SET_ID of the netting-set kind (NS-<counterparty>-<legal entity>). | `NS-ALDERSHOT-FRA` (pattern `^NS-`) | `netting-set` |
-| `ALPHA` | rate | required | factor | The SA-CCR alpha multiplier applied to replacement cost plus PFE (regulatory 1.4). | `1.4` |  |
-
-**Nested `ADD_ONS[]`**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `ASSET_CLASS` | text | required |  | The SA-CCR asset class: Interest rate, Foreign exchange, Credit, Equity or Commodity. | `Commodity`, `Credit`, `Equity`, `Foreign exchange`, `Interest rate` |  |
-| `ADD_ON` | amount | required | USD | The asset class's aggregate add-on (sum of its hedging sets' effective notionals times their supervisory factors). | `791562` |  |
-
-**Nested `HEDGING_SETS[]`**
-
-| Field | Type | Presence | Unit | Description | Example or values | Link |
-|---|---|---|---|---|---|---|
-| `ASSET_CLASS` | text | required |  | The regulatory asset class: interest rate, FX, credit, equity or commodity. | `Commodity`, `Credit`, `Equity`, `Foreign exchange`, `Interest rate` |  |
-| `HEDGING_SET` | text | required |  | The group of trades within an asset class that can offset one another, for example by currency for interest rates. | `AUD`, `CAD`, `CHF`, `EUR`, `GBP`, `JPY`, `USD` |  |
-| `EFFECTIVE_NOTIONAL` | amount | required | USD | The hedging set's notional after supervisory delta and maturity adjustments and netting inside the set. | `-89605479` |  |
-| `SF` | amount | required | fraction of the effective notional (0.005 is 0.5%) | The supervisory factor, as a fraction, applied to the effective notional to get the add-on. | `0.005` |  |
-
-**Links:** `NETTING_SET` → `netting-set`.
-
-**Validation**
-
-- required: fields `CALC_ID`, `REPLACEMENT_COST`, `ADD_ON`, `MULTIPLIER`, `EAD`, `RWA`, `ADD_ONS`, `HEDGING_SETS`, `NETTING_SET`, `ALPHA`
-- unique: key `CALC_ID`; per business_date
-- pattern: field CALC_ID; pattern ^SACCR-
-- link: field NETTING_SET; kind netting-set
-- enum: field ADD_ONS[].ASSET_CLASS; values `Commodity`, `Credit`, `Equity`, `Foreign exchange`, `Interest rate`
-- enum: field HEDGING_SETS[].ASSET_CLASS; values `Commodity`, `Credit`, `Equity`, `Foreign exchange`, `Interest rate`
-- enum: field HEDGING_SETS[].HEDGING_SET; values `AUD`, `CAD`, `CHF`, `EUR`, `GBP`, `JPY`, `USD`
-
-**Notes**
-
-- Dated by the lake's business_date partition: `drishti.py lake build` writes each test-data file's day into it; the documents carry no date field of their own.
-
-**To review (8)**
-
-- required inferred from 100% coverage in 142 documents (66 samples and 76 test-data documents (data/testdata/counterparty-risk/sa-ccr/sa-ccr.2026-07-08.jsonl.gz, data/testdata/counterparty-risk/sa-ccr/sa-ccr.2026-09-30.jsonl.gz)): confirm each required field is mandatory upstream, and each optional one may be empty.
-- source 'capital-engine' is the test data's _meta.source (synthetic): name the production system that delivers it.
-- due time of each business date is not known: state it (for example, by 06:00 New York the next business day).
-- EAD is a column a compute engine produces (docs/contracts/README.md section 14) on a record that keeps it: confirm whether it is computed and removed.
-- enum values inferred from the data, not from a glossary: ADD_ONS[].ASSET_CLASS, HEDGING_SETS[].ASSET_CLASS, HEDGING_SETS[].HEDGING_SET: confirm they are closed lists.
-- number types decided by the field's name: ALPHA rate, ADD_ONS[].ADD_ON amount: confirm amount, rate or integer.
-- no unit stated for the amounts ADD_ONS[].ADD_ON (docs/contracts/README.md section 7: USD unless stated): confirm the currency.
-- ALPHA (1.4) is a regulatory parameter: confirm it becomes a setting of the SA-CCR engine.
-
-<a id="example-counterparty-risk-sa-ccr"></a>
-**Example: `data/testdata/counterparty-risk/sa-ccr`**
-
-A real record, the most complete of the first rows (the one with the most non-empty fields), two-space indents. A string such as `"… 506 more numbers"` inside an array marks a fold: it stands for the elements left out and is not part of the data.
-
-```json
-{
-  "CALC_ID": "SACCR-ALDERSHOT-FRA",
-  "REPLACEMENT_COST": 0,
-  "ADD_ON": 9479416,
-  "MULTIPLIER": 0.6819,
-  "EAD": 9049620,
-  "RWA": 1809924,
-  "ADD_ONS": [
-    {
-      "ASSET_CLASS": "Interest rate",
-      "ADD_ON": 9479416
-    }
-  ],
-  "HEDGING_SETS": [
-    {
-      "ASSET_CLASS": "Interest rate",
-      "HEDGING_SET": "JPY",
-      "EFFECTIVE_NOTIONAL": -216135527,
-      "SF": 0.005
-    },
-    {
-      "ASSET_CLASS": "Interest rate",
-      "HEDGING_SET": "USD",
-      "EFFECTIVE_NOTIONAL": -667293465,
-      "SF": 0.005
-    },
-    "… 3 more elements of the same shape"
-  ],
-  "NETTING_SET": "NS-ALDERSHOT-FRA",
-  "ALPHA": 1.4
 }
 ```
 

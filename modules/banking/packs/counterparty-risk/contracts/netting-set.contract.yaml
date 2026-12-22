@@ -128,10 +128,10 @@ fields:
 - name: SACCR
   type: id
   presence: optional
-  description: 'The set''s SA-CCR exposure calculation: a CALC_ID of the sa-ccr kind (SACCR-…).'
+  description: 'The set''s SA-CCR exposure calculation supplied by the bank: a CALC_ID of the SA-CCR module''s sa-ccr kind (SACCR-…),
+    linked when that module is installed.'
   example: SACCR-ALDERSHOT-FRA
   pattern: ^SACCR-
-  link: sa-ccr
 - name: COLLATERAL_BALANCE
   type: id
   presence: optional
@@ -236,8 +236,6 @@ links:
   kind: credit-limit
 - field: CVA_RESULT
   kind: cva
-- field: SACCR
-  kind: sa-ccr
 - field: COLLATERAL_BALANCE
   kind: collateral-balance
 - field: LEGAL_ENTITY
@@ -281,9 +279,6 @@ validation:
 - rule: link
   field: CVA_RESULT
   kind: cva
-- rule: link
-  field: SACCR
-  kind: sa-ccr
 - rule: link
   field: COLLATERAL_BALANCE
   kind: collateral-balance

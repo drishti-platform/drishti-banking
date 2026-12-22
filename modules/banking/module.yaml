@@ -69,7 +69,6 @@ provides:
     - netting-set
     - credit-limit
     - cva
-    - sa-ccr
     - collateral-balance
     - margin-call
     - simulation-run
@@ -413,7 +412,6 @@ functions:
 - NSET
 - LIM
 - CVA
-- SACCR
 - COLL
 - MC
 - XRUN

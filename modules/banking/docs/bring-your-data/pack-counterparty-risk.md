@@ -35,7 +35,6 @@ Module `banking` · pack `counterparty-risk` · 10 kinds you can load from your 
 | `exposure-path` | `XPATH` | One trade's mark to market on every path of a simulation run at one grid date, in USD (the vector column MTM); the grain every exposure is netted, collateralised and... | [Exposure path (a trade's MtM on every path at a grid date)](exposure-path.md) |
 | `margin-call` | `MC` | A variation or initial margin call and its settlement status. | [Margin call](margin-call.md) |
 | `netting-set` | `NSET` | Trades that net on close-out under one agreement and CSA, with exposure and collateral. | [Netting set](netting-set.md) |
-| `sa-ccr` | `SACCR` | Regulatory EAD: replacement cost, PFE add-ons by asset class, multiplier. | [SA-CCR exposure](sa-ccr.md) |
 | `simulation-run` | `XRUN` | An upstream exposure simulation of a business date: its paths, its grid of future dates (primary and look-back), its model and seed; the exposure engine reads it... | [Exposure simulation run](simulation-run.md) |
 
 ## How a file gets in

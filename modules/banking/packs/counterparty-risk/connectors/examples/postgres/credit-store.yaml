@@ -19,4 +19,4 @@ plugin: postgres
 description: credit-store read from a PostgreSQL lake (the counterparty-risk pack's credit domain; Delta stays the default)
 settings:
   lake: bank-postgres
-  lake-tables: credit.netting-set,credit.credit-limit,credit.cva,credit.sa-ccr
+  lake-tables: credit.netting-set,credit.credit-limit,credit.cva
