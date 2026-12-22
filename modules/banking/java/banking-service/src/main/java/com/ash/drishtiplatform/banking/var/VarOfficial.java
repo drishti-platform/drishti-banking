@@ -144,6 +144,10 @@ final class VarOfficial implements AutoCloseable {
                 try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-official at start")) {     // one attempt, one reader scope (i12 H8-4)
                     LocalDate d = date.get();
                     if (d != null) {
+                        if (!svc.loader().tier().startWorkHere(d, java.time.Duration.ofNanos(Math.max(0, until - System.nanoTime())))) {
+                            LOG.info("official VaR capture of {} at start: left to the Drishti*net member that builds the date ahead", d);
+                            return;
+                        }
                         if (svc.props().official().currencies().stream().anyMatch(c -> svc.official().index(d, c).isEmpty())) {
                             LOG.info("official VaR capture of {}: {}", d, settle(d));
                         }
@@ -151,6 +155,9 @@ final class VarOfficial implements AutoCloseable {
                     }
                 } catch (RuntimeException e) {
                     last = e.getMessage();
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
                 }
                 try {
                     Thread.sleep(START_RETRY_MS);

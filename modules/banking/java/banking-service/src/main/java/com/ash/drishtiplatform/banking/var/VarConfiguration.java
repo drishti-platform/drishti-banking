@@ -268,6 +268,7 @@ public class VarConfiguration {
                 .aheadHere(d -> !peers.clustered() || peers.self().equals(VarDatesAhead.builder(d,
                         peers.peers(com.ash.drishtiplatform.framework.server.shard.ShardPeers.State.NONE, "").stream().filter(x -> x.routable())
                                 .map(x -> x.node()).toList(), peers.self())))
+                .member(() -> !peers.alone())                           // a Drishti*net member: its start-up work waits for the members to settle
                 .engineAhead(() -> VarService.engineRoute(env), d -> enginePath.getObject().prepareAhead(d))   // the shipped route's dates in the same window
                 .site(env).start().budget(disk.getIfAvailable());
         VarLoader loader = new VarLoader(router, props, sums, rules(props, packs), tier, hierarchies);
@@ -668,6 +669,10 @@ public class VarConfiguration {
             java.time.LocalDate before = newest == null ? null : svc.loader().previous(newest);
             if (before == null) {
                 log.info("VaR: no business date before the newest to open at start");
+                return;
+            }
+            if (!svc.loader().tier().startWorkHere(before, java.time.Duration.ofMinutes(10))) {
+                log.info("VaR: {}, the date before the newest, is opened at start by the Drishti*net member that builds it ahead", before);
                 return;
             }
             long t0 = System.nanoTime();

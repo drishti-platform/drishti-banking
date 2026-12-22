@@ -91,6 +91,10 @@ final class VarTier implements AutoCloseable {
     private final ThreadLocal<LocalDate> buildingDate = new ThreadLocal<>();
     /** Whether this node builds a date of the window ahead (a cluster without sharding: the date's one builder); the others build it when asked. */
     private volatile java.util.function.Predicate<LocalDate> aheadHere = d -> true;
+    /** Open once the hot memory's warm-up has started (a Drishti*net member: once its members have settled, HotBuildsAhead.settled). */
+    private final java.util.concurrent.CountDownLatch settled = new java.util.concurrent.CountDownLatch(1);
+    /** True on a Drishti*net member (drishti.net on): only there does the start-up work wait for {@link #settled}. */
+    private volatile java.util.function.BooleanSupplier member = () -> false;
     private final List<String> tables;
 
     /** Whether the site's route is the engine, and how a date is made ready on it ({@link #engineAhead}); null: no engine entry. */
@@ -142,10 +146,33 @@ final class VarTier implements AutoCloseable {
         return this;
     }
 
+    /** Whether this node is a Drishti*net member (its start-up work then waits for the members to settle). */
+    VarTier member(java.util.function.BooleanSupplier on) {
+        this.member = on == null ? () -> false : on;
+        return this;
+    }
+
     /** Which dates of the window this node builds ahead ({@link VarDatesAhead#builder}); the rest are built here when somebody asks. */
     VarTier aheadHere(java.util.function.Predicate<LocalDate> dates) {
         this.aheadHere = dates == null ? d -> true : dates;
         return this;
+    }
+
+    /**
+     * Whether work done once per cluster at start for {@code date} (the official capture of the newest date, the date before opened) runs on
+     * this node: it waits until the members have settled (at most {@code wait}; then it runs here, as on a node alone), then the date's one
+     * builder ahead ({@link #aheadHere}) is the member that does it. Alone, always true.
+     */
+    boolean startWorkHere(LocalDate date, java.time.Duration wait) throws InterruptedException {
+        if (member.getAsBoolean() && !settled.await(wait.toMillis(), java.util.concurrent.TimeUnit.MILLISECONDS)) {
+            LOG.warn("VaR: the Drishti*net members did not settle in {} s; the start-up work of {} runs here", wait.toSeconds(), date);
+            return true;
+        }
+        try {
+            return aheadHere.test(date);
+        } catch (RuntimeException e) {
+            return true;                                                // the members cannot be read now: done here, as before
+        }
     }
 
     /** The bytes of the date's rows read so far by a build running here; 0 when none runs (or it has not spilled its first 64 MB). */
@@ -665,6 +692,11 @@ final class VarTier implements AutoCloseable {
         @Override
         public boolean buildsAhead(LocalDate date) {
             return tier.aheadHere.test(date);
+        }
+
+        @Override
+        public void settled() {
+            tier.settled.countDown();
         }
 
         @Override

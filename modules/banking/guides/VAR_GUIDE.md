@@ -4149,7 +4149,7 @@ fields byte-identical with and without the block) and `PvarPlaygroundWorkbookTes
 nodes), the server captures **every node of every hierarchy** as the **official** record,
 as the server itself (every node at positions level; every **configured** hierarchy, the limit letters' too: 131 nodes in the
 test data, [section 15.14](#1514-hierarchies-from-promoted-columns)): after the data-load signal of an input kind ([section 15.8](#158-cadence-delivery-and-the-load-signal)),
-at start for the newest date without a record (`drishti.var.official.on-start`), and by an administrator (`POST /official`,
+at start for the newest date without a record (`drishti.var.official.on-start`; on a Drishti\*net member once the members have settled, and only by the member that builds that date ahead), and by an administrator (`POST /official`,
 `drishti.py var official --capture`). One capture runs at a time, in the background (`VarOfficial`, its own thread); a date captured
 from the same inputs (the same versions and batch ids) is not captured again (`unchanged`); a restated date is captured anew with the
 next **result version**, the earlier captures kept. A record names one state of the data: when its figures come from the VaR engine, the versions the engine read are compared with

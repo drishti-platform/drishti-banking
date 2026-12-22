@@ -7,6 +7,9 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
+  opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
+  run it, and the record is taken once. A single server is unchanged.
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).
 - **VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` now sees no node, on every page, route, file,
   live view, Ask and official record, and is told why in words. `drishti.module.banking.var.access-default: all` restores the earlier behaviour (every node).

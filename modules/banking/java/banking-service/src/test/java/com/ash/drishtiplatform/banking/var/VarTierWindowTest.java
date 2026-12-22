@@ -68,6 +68,23 @@ class VarTierWindowTest {
     }
 
     @Test
+    void theStartUpWorkOfADateWaitsForTheMembersToSettleAndRunsOnlyOnItsBuilder() throws Exception {
+        List<HotSpec> specs = new ArrayList<>();
+        java.time.LocalDate today = java.time.LocalDate.of(2026, 12, 21);
+        java.time.LocalDate before = today.minusDays(3);
+        VarTier alone = new VarTier(new VarProperties.Tier("mapped"), recording(specs), dir, List.of("var-test")).aheadHere(d -> d.equals(today));
+        assertThat(alone.startWorkHere(today, java.time.Duration.ZERO)).as("no Drishti*net member: no wait, the builder rule alone").isTrue();
+        assertThat(alone.startWorkHere(before, java.time.Duration.ZERO)).isFalse();
+
+        VarTier member = new VarTier(new VarProperties.Tier("mapped"), recording(specs), dir, List.of("var-test")).aheadHere(d -> d.equals(today))
+                .member(() -> true).start();
+        assertThat(member.startWorkHere(before, java.time.Duration.ZERO)).as("members not settled in time: done here, as on a node alone").isTrue();
+        ((com.ash.drishtiplatform.framework.common.support.HotBuildsAhead) specs.getLast().builder()).settled();
+        assertThat(member.startWorkHere(today, java.time.Duration.ofSeconds(5))).as("settled: the date's builder does it").isTrue();
+        assertThat(member.startWorkHere(before, java.time.Duration.ofSeconds(5))).as("settled: another member's date is left to it").isFalse();
+    }
+
+    @Test
     void withoutTheKeyTheServersWindowApplies() {
         assertThat(registered(new MockEnvironment(), 10).windowDates()).isEmpty();
         assertThat(registered(new MockEnvironment().withProperty(KEY, " "), 10).windowDates()).isEmpty();
