@@ -53,4 +53,10 @@ class VarFormatEqualityEngineRouteTest extends VarFormatEqualityTest {
     void theEngineRuns() throws Exception {
         EngineRouteTwin.running(twinEngines);
     }
+
+    /** The intraday figures on the route the engine route answers an intraday date by: the server's own (RSK-3170). */
+    @Override
+    String intradayRoute() {
+        return "in-tree";
+    }
 }
