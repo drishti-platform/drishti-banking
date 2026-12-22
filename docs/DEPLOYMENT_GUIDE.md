@@ -174,6 +174,7 @@ The framework starts and stops everything; the application has no process of its
 ```bash
 export DRISHTI_ENVS=<settings>
 export DRISHTI_CONSOLE__PLUGINS__DIRS=<app-home>/console-plugins           # the console reads the application's plugin folder
+export DRISHTI_VAR_UNLISTED_ROLES=all                                      # the demo only: VaR shows every node to a role without an access entry
 python3 tools/drishti.py --app banking start all --demo
 python3 tools/drishti.py --app banking status
 python3 tools/drishti.py --app banking stop all
@@ -182,10 +183,16 @@ python3 tools/drishti.py --app banking stop all
 ```powershell
 $env:DRISHTI_ENVS = "<settings>"
 $env:DRISHTI_CONSOLE__PLUGINS__DIRS = "<app-home>\console-plugins"
+$env:DRISHTI_VAR_UNLISTED_ROLES = "all"
 py -3.13 tools\drishti.py --app banking start all --demo
 py -3.13 tools\drishti.py --app banking status
 py -3.13 tools\drishti.py --app banking stop all
 ```
+
+**VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` sees no node, the administrator of the demo included, so the
+acceptance check of section 7 would be refused. The demo opens it with `DRISHTI_VAR_UNLISTED_ROLES=all` in the window that starts it (above; a cluster: the same
+line before `start cluster`). A shared or production site leaves it unset and gives each role its nodes instead (Known limitations: *VaR shows no node to a role
+without an access entry*).
 
 **A cluster** (three servers on 18480, 18791 and 18792 and the console on 17480) takes the application through **layered settings files** and **Banking's own cluster file**. The framework's shipped
 `deploy/stack/stack.yaml` is stock-only (no `lakes:`, and no `lake:`, `packs:` or `off:` per node): started as shipped, a Banking cluster's other nodes point at a lake that does not exist and
