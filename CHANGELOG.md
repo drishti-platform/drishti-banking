@@ -13,50 +13,29 @@
   At start the server logs one warning naming each such role, and Admin → Health lists them. **What a site checks:** before upgrading, give each
   role that reads VaR its nodes under `drishti.var.access` (for a role that should see the whole bank: `drishti.var.access.<role>[MGMT~BANK]=positions`),
   or set `drishti.module.banking.var.access-default: all` (`DRISHTI_VAR_UNLISTED_ROLES=all`).
-- **On the shipped route too, a VaR date's build belongs to the server.** The market-risk engine builds a date's book inside the first question that
-  needs it; the server now runs that question on its own threads. A person waits `build-wait-seconds` (10), then the page shows **Preparing** with the
-  seconds and asks again by itself, while the build goes on; a second asker joins the same build; a person who leaves stops nothing. Same setting and
-  same words as the server's own route; a limited viewer is told the date and the seconds alone. The window job now builds the shipped route's dates
-  ahead as well (an `engine` entry of each date in Admin → Hot memory), and the engine's wait for an opening date is `build-wait-seconds`.
-- **Both VaR routes leave out the same unusable rows.** The server's own route now leaves out, counts and names the rows the market-risk engine
-  leaves out: a row in a currency without supplied scenario FX (rates derived from the FX history convert no row; they still serve a reporting
-  currency), a currency not written as its code in capitals (`eur`, `" EUR"`), a row without its scenario set, a row with no CURRENCY (never
-  taken as USD), and a value that is not a number before the VaR window. The figures of the shipped sample are unchanged (none of its rows is such a row). **What to check:** a source that sent
-  P&L vectors or scenario PVs in a currency without `fx-scenario` rates: send them, or its trades are in no figure (the answer names them).
-- **VaR dates are ready before people ask, and a date's build no longer dies with the person who asked for it.** The hot window of VaR dates
-  (`drishti.hot.target.var.window-dates`, for example 15 or 90) is built each day at `drishti.hot.warmup.at` and as soon as a date's data has loaded,
-  and the oldest date beyond it is retired (its prepared files only, never lake data). New `drishti.module.banking.var.build-ahead`: `auto` builds ahead
-  on a server's heap (8 GB or more) and not on a laptop; `on`; `off`. A date being built is built once, whoever asks; a person who asks waits up to
-  `drishti.module.banking.var.build-wait-seconds` (10), then the page says **Preparing** with how long it has been built and asks again by itself; the
-  build goes on if they leave or time out. A limited viewer is told the asked date alone. On a cluster without sharding, each date is built ahead by one
-  member. A failed build is named once in health and tried again an hour later, not in a loop. Administrators see the window, date by date, in
-  Admin → Caches → Hot memory (target `var`) or `drishti.py hot window --target var`, and build or retire a date there (VAR_GUIDE.md section 26.10).
-  **What to check:** on a laptop the window is no longer built ahead; set `build-ahead: on` to keep the earlier behaviour.
-- **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
-  (page, API, file, print, live, Flight, Ask, official records, admin) and role class (limited: row rules, node limits, masks; none: no right to the kind) with the
-  result expected. A covered cell names its test; the VaR, FRTB and exposure tests read their cells from the table and run each against one server, and a cell
-  they do not know fails. Every cell is now covered or says why the way is not offered: VaR, FRTB and exposure on every way they offer; SA-CCR through
-  the exposure routes that serve it (the add-on what-if and the pre-deal proxy); SA-CVA's page, API, Playground book, files and Ask hand-over on its own
-  server; the reports' files, PDF, Flight model form, what Ask reads, kept runs and governance on one shared server as a masked and as a closed role; and
-  the console's ways. Flight's kind form reads stored datasets only, so the computed exposure results are refused to every role there.
-- **FRTB-SA shows a masked field as the mask.** A role without raw access saw the real value of a masked attribute (a legal entity, say) as the name of a
-  group in the parts and sums by that field, in the playground and in its workbook; it now reads the mask there, as on every page. **What a site checks:**
-  roles without `raw` that read FRTB, if `drishti.security.redact` names a placement field (`LEGAL_ENTITY`, `DESK`, `TT_BOOK` ...).
-- **A FRTB recipe replayed by someone else no longer tells its recorded figures.** Replaying another person's recipe over inputs the reader does not read alike
-  (a desk outside their view) listed the recorded figures beside their own; the replay is now the reader's own figures, and the recorded ones are named as
-  the maker's and not shown. **What a site checks:** nothing to change; recipes kept before are replayed the same way.
 - **A role without VaR is refused in words on the engine route.** A role that may not open the VaR kind was answered 404 *no rows on this date* with the
   dates the lake holds; it is now refused (403, *your role may not see VaR*) before the engine is asked, on every VaR route and page. **What a site checks:**
   nothing to change.
-- **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
-  (page, API, file, print, live, Flight, Ask, official records, admin) and role class with the result expected; a covered cell names the test that proves it, and a gap stays
-  listed until a test covers it. Today VaR and exposure are covered on their pages, API, files, Flight (VaR), official records and admin routes; the gaps are listed in the table.
-
-- **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
-  without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
-  date is answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records
-  were left out and names the first with the reason. A viewer who does not see every trade reads that records were left out, without count or
-  name. A date none of whose records can be used is refused, as before. **What a site checks:** official records of such dates are now made.
+- **VaR dates are ready before people ask, and a date's build no longer dies with the person who asked for it.** The hot window of VaR dates
+  (`drishti.hot.target.var.window-dates`, for example 15 or 90) is built each day at `drishti.hot.warmup.at` and as soon as a date's data has loaded,
+  and the oldest date beyond it is retired (its prepared files only, never lake data). New `drishti.module.banking.var.build-ahead`: `auto` builds ahead
+  on a server's heap (8 GB or more) and not on a laptop; `on`; `off`. A date being built is built once, whoever asks, on both VaR routes: on the shipped
+  route the market-risk engine builds a date's book inside the first question that needs it, and the server now runs that question on its own threads.
+  A person who asks waits up to `drishti.module.banking.var.build-wait-seconds` (10), then the page says **Preparing** with how long the date has been
+  built and asks again by itself; a second asker joins the same build; the build goes on if they leave or time out. A limited viewer is told the asked
+  date and the seconds alone. The window job builds both routes' dates ahead (an `engine` entry of each date in Admin → Hot memory). On a cluster without
+  sharding, each date is built ahead by one member. A failed build is named once in health and tried again an hour later, not in a loop. Administrators
+  see the window, date by date, in Admin → Caches → Hot memory (target `var`) or `drishti.py hot window --target var`, and build or retire a date there
+  (VAR_GUIDE.md section 26.10). **What to check:** on a laptop the window is no longer built ahead; set `build-ahead: on` to keep the earlier behaviour.
+- **A record that cannot be used no longer stops a VaR date, and both VaR routes leave out the same rows.** A row of the date's run with a short vector,
+  a missing value, no key, no scenario set, no CURRENCY (never taken as USD), a currency not written as its code in capitals (`eur`, `" EUR"`), a currency
+  without supplied scenario FX (rates derived from the FX history convert no row; they still serve a reporting currency) or a value that is not a number
+  before the VaR window is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the date is
+  answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records were left out and
+  names the first with the reason. A viewer who does not see every trade reads that records were left out, without count or name. A date none of whose
+  records can be used is refused, as before. The figures of the shipped sample are unchanged (none of its rows is such a row). **What a site checks:**
+  official records of such dates are now made; a source that sent P&L vectors or scenario PVs in a currency without `fx-scenario` rates: send them,
+  or its trades are in no figure (the answer names them).
 - **A VaR date's checks cover the whole date.** A trade sent twice, or two runs or valuation dates in one date, refuse the date even when the rows
   lie outside the viewer's rights; such a viewer is told the cause alone, never a row, a trade or a count.
 - **Kept VaR rows in double precision, as a reference.** `drishti.var.tier.mode: mapped-double` keeps the hot file's rows in float64 (twice
@@ -64,6 +43,19 @@
   for the measured differences on positions and baskets.
 - **The first VaR question of a large date is answered sooner.** The market-risk engine builds a date's book by column and on all cores: on a
   date of a million positions its own part takes about 8 seconds (it took about 18).
+- **FRTB-SA shows a masked field as the mask.** A role without raw access saw the real value of a masked attribute (a legal entity, say) as the name of a
+  group in the parts and sums by that field, in the playground and in its workbook; it now reads the mask there, as on every page. **What a site checks:**
+  roles without `raw` that read FRTB, if `drishti.security.redact` names a placement field (`LEGAL_ENTITY`, `DESK`, `TT_BOOK` ...).
+- **A FRTB recipe replayed by someone else no longer tells its recorded figures.** Replaying another person's recipe over inputs the reader does not read alike
+  (a desk outside their view) listed the recorded figures beside their own; the replay is now the reader's own figures, and the recorded ones are named as
+  the maker's and not shown. **What a site checks:** nothing to change; recipes kept before are replayed the same way.
+- **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
+  (page, API, file, print, live, Flight, Ask, official records, admin) and role class (limited: row rules, node limits, masks; none: no right to the kind) with the
+  result expected. A covered cell names its test; the VaR, FRTB and exposure tests read their cells from the table and run each against one server, and a cell
+  they do not know fails. Every cell is now covered or says why the way is not offered: VaR, FRTB and exposure on every way they offer; SA-CCR through
+  the exposure routes that serve it (the add-on what-if and the pre-deal proxy); SA-CVA's page, API, Playground book, files and Ask hand-over on its own
+  server; the reports' files, PDF, Flight model form, what Ask reads, kept runs and governance on one shared server as a masked and as a closed role; and
+  the console's ways. Flight's kind form reads stored datasets only, so the computed exposure results are refused to every role there.
 
 ## 1.5.1 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 
