@@ -7,6 +7,11 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **The exposure proxy takes its SA-CCR factor from the SA-CCR module.** The `addon` what-if and the pre-deal check without a template ask
+  the SA-CCR module (`sa_ccr_py`) for each trade's supervisory scale by engine id; Banking keeps no SA-CCR table of its own and does not
+  depend on the module to build. The figures are the same as before, to the bit. Without the module those two answer in words that it is
+  not installed or is off (`503 DRS-1022`); everything else in exposure works as before. The exposure guide now says credit is taken at a
+  BBB single name (0.54%), as the factor always was.
 - Builds on the engine API 1.1.0 the framework ships (`drishti.engine.api.version`; the parameter readers are unchanged).
 - **VaR is closed by default.** A role that opens VaR and has no entry in `drishti.var.access` now sees no node, on every page, route, file,
   live view, Ask and official record, and is told why in words. `drishti.module.banking.var.access-default: all` restores the earlier behaviour (every node).

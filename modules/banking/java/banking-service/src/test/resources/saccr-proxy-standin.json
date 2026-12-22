@@ -1,0 +1,9 @@
+{
+  "about": "The SA-CCR module's proxy answer as Banking's tests stand it in (sa_ccr_py, engine sa-ccr, output saccr-proxy): scale = SF x d x |delta|, d = notional x (1 - exp(-r life)) / r for interest rate, else the notional. The module's own test (test_sa_ccr_py_proxy.py) reads this file and asserts its answer equals it for every class, notional, delta and life below.",
+  "rate": 0.05,
+  "keywords": [["fx", "FX"], ["foreign", "FX"], ["credit", "CREDIT"], ["equity", "EQUITY"], ["structured", "EQUITY"], ["commodity", "COMMODITY"]],
+  "otherwise": "IR",
+  "factors": {"IR": 0.005, "FX": 0.04, "CREDIT": 0.0054, "EQUITY": 0.32, "COMMODITY": 0.18},
+  "checks": {"classes": ["Rates", "RATES", "FX", "Foreign Exchange", "Credit", "Equity", "Structured", "Commodity", "Inflation"],
+             "notionals": [100.0, 10000000.0, -5000000.0], "deltas": [1.0, -1.0, 0.5], "lives": [0.0027397260273972603, 0.5, 1.0, 1.0027397260273974, 4.75, 10.0]}
+}

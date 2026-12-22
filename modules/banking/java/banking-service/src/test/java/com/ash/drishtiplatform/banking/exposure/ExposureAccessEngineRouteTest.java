@@ -87,7 +87,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.alfa-closed.raw=true", "drishti.ccr.exposure.access.alfa-closed[CP-ALFA]=trades",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
-@Import(PinnedBusinessDate.class)
+@Import({PinnedBusinessDate.class, SaCcrStandIn.class})
 class ExposureAccessEngineRouteTest {
 
     static {

@@ -378,9 +378,9 @@ class ExposureTierBenchmark {
             double proxyOnly = best(() -> {
                 double[] add = new double[gp];
                 for (int c = 0; c < 10; c++) {
-                    double sf = ExposureWhatIf.SF.get(ExposureWhatIf.factor(CLASSES[c % CLASSES.length]));
+                    double scale = SaCcrStandIn.scale(CLASSES[c % CLASSES.length], 1e7, 1, 5);   // the SA-CCR module's answer, as the tests stand it in
                     for (int i = 0; i < gp; i++) {
-                        add[i] += Math.max(1e5, 0) + zq * sf * 1e7 * Math.sqrt(Math.min(times[i], 5));
+                        add[i] += Math.max(1e5, 0) + zq * scale * Math.sqrt(Math.min(times[i], 5));
                     }
                 }
                 assertThat(add[0]).isPositive();

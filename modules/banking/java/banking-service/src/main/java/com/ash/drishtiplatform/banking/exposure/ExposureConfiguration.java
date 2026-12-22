@@ -216,8 +216,9 @@ public class ExposureConfiguration {
 
     /** Explain a pre-deal check (kind predeal: the decision, the limit's use, headroom and buckets; EXPOSURE_GUIDE.md section 18.9). */
     @Bean
-    com.ash.drishtiplatform.api.kernel.explain.Explainer exposurePreDealExplainer(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits) {
-        return new ExposurePreDealExplainer(new ExposurePreDeal(svc, new ExposureWhatIf(svc), limits));
+    com.ash.drishtiplatform.api.kernel.explain.Explainer exposurePreDealExplainer(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits,
+            org.springframework.beans.factory.ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
+        return new ExposurePreDealExplainer(new ExposurePreDeal(svc, new ExposureWhatIf(svc, engines::getIfAvailable), limits));
     }
 
     @Bean
