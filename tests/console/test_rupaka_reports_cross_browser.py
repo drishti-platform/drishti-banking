@@ -298,9 +298,14 @@ def test_the_ladder_drills_from_year_to_quarter_and_the_legs_matrix_has_totals(s
     page.click('[data-pages] [data-page="legs"]')
     settled(page)
     matrix = page.locator('[data-visual="leg-matrix"]')
-    expect(matrix.locator("tr[data-grandtotal]")).to_have_count(1)
+    total = matrix.locator("table.dv-tbl tfoot tr.dv-total")                                          # the Sutra matrix's grand-total line
+    expect(total).to_have_count(1)
+    heads = matrix.locator("table.dv-tbl thead tr:last-child th").all_inner_texts()[1:]                # each figure column's measure (the first head is the rows' field)
+    cells = total.locator("td").all_inner_texts()
+    assert len(cells) == len(heads)
     legs = engine("rita", ["risk"], {"measures": ["Legs"]}, "trading-cashflows")["rows"][0][0]
-    assert int(matrix.locator('tr[data-grandtotal] td[data-measure="Legs"]').last.inner_text().replace(",", "")) == legs
+    at = len(heads) - 1 - [h.strip() for h in heads][::-1].index("Legs")                                 # the Legs of the last column group: the row total
+    assert int(cells[at].replace(",", "")) == legs
     clean(page)
 
 

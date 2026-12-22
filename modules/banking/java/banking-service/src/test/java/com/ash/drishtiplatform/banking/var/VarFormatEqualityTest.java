@@ -167,14 +167,27 @@ class VarFormatEqualityTest {
     @Autowired com.ash.drishtiplatform.framework.server.connectors.ConnectorManager manager;
     final ObjectMapper json = new ObjectMapper();
 
+    /** The route the intraday figures are asked on ({@code path}); null: the configured one (see {@link #intradayRoute()}). */
+    private String route;
+
+    /**
+     * The route the intraday figures of both lakes are asked on: null, the configured route. The engine route's twin names the server's own: an
+     * intraday date is the server's own there (RSK-3170), and whether an answer carries that mark depends on when the engine's refusal of the
+     * date's new versions arrived, which this test does not compare.
+     */
+    String intradayRoute() {
+        return null;
+    }
+
     private JsonNode get(String url, String scope, String ccy) throws Exception {
         String body;
         JsonNode a;
         long until = System.currentTimeMillis() + 60_000;
         boolean again;
         do {                                                           // "preparing … ask again in a few seconds" (503), or still of the load before: asked again
-            body = mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
-                    .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300)))
+            var ask = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get(url).param("scope", scope)
+                    .param("asOf", DAY.toString()).param("ccy", ccy).header("Authorization", "Bearer " + tokens.mint("rita", List.of("risk"), 300));
+            body = mvc.perform(route == null ? ask : ask.param("path", route))
                     .andReturn().getResponse().getContentAsString();
             a = json.readTree(body);
             again = a.path("busy").asBoolean() || a.path("code").asText().equals("DRS-1024") || a.path("warnings").toString().contains("not of the newest load");
@@ -318,6 +331,7 @@ class VarFormatEqualityTest {
                         "INTRADAY", "B-I1", at + "0:00:00Z")));
         batch("scenario-pv", List.of(
                 VarIntradayLake.pv(DAY, "P1", "EUR", 1200, VarPvFixture.plus(1200, VarLakeFixture.U, 30), "INTRADAY", "B-I2", at + "1:00:00Z", "HS-20")));
+        route = intradayRoute();
         Map<String, JsonNode> icebergIntraday = all(INTRADAY_SCOPES);
         assertThat(icebergIntraday.get("TRD:T1 in USD")).as("the batch applied").isNotEqualTo(morning.get("TRD:T1 in USD"));
         assertThat(icebergIntraday.get("TRD:P1 in EUR")).as("the PV batch applied").isNotEqualTo(morning.get("TRD:P1 in EUR"));
@@ -325,6 +339,7 @@ class VarFormatEqualityTest {
         Map<String, JsonNode> deltaIntraday = all(INTRADAY_SCOPES);
         assertThat(icebergIntraday.keySet()).isEqualTo(deltaIntraday.keySet());
         deltaIntraday.forEach((k, v) -> assertThat(icebergIntraday.get(k)).as("intraday " + k).isEqualTo(v));
+        route = null;
 
         // 3. the official records of the morning, captured from Delta and from Iceberg (both published to the Iceberg official table)
         assertThat(capturedDelta.get("published")).as(capturedDelta.toString()).isEqualTo(true);
