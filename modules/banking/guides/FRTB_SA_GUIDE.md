@@ -208,7 +208,8 @@ excluded entirely; a listed or centrally clearable one only from the other-resid
 ## 7. Scopes and the capital screen (FRSA)
 
 **Any scope.** FRTB-SA takes the VaR scopes (a hierarchy node, a desk, a book, a portfolio, a basket, positions or trades, with `+` and
-`−`), resolved as VaR resolves them, as you: your roles and masks apply, and a role that sees a scope only in aggregate is refused. `EXAMPLE`
+`−`), resolved as VaR resolves them, as you: your roles and masks apply (a field masked for you, such as `LEGAL_ENTITY`, reads as the mask in
+the parts, the sums, the playground and its workbook), and a role that sees a scope only in aggregate is refused. `EXAMPLE`
 runs the hand-built cases of section 10 with no data.
 
 **`FRSA <scope> <GO>`** opens the capital screen:
@@ -256,7 +257,9 @@ to 0.970446); the difference arises in the correlations within the bucket."*
 parameter files themselves (their bytes and SHA-256), every switch and override, the engine version and the figures. It gets an id
 (`FR-…`); **`PLAY FRTB RUN <id> <GO>`** (or `drishti.py play frtb --recipe <id>`) reads the inputs as known then, runs the recorded
 parameters and choices, and compares: *reproduced to the cent* when the input digest and every figure are equal, otherwise the
-differences named. Every export saves a recipe; its id is on the workbook's Main and Provenance tabs.
+differences named. Every export saves a recipe; its id is on the workbook's Main and Provenance tabs. A recipe kept by someone else is replayed
+as you: the figures are yours, and its recorded figures are shown only when you read the same inputs it recorded (else the answer
+says they are its maker's and not shown).
 
 ### 8.3 The workbook of live formulas
 

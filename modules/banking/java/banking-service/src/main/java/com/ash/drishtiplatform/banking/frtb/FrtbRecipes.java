@@ -140,6 +140,12 @@ public final class FrtbRecipes {
         if (!FrtbSa.ENGINE.equals(rec.engine())) {
             diffs.add("the engine was " + rec.engine() + ", is " + FrtbSa.ENGINE);
         }
+        if (!inputs && p != null && !p.user().equals(rec.user())) {
+            // another person's recipe over inputs this reader does not read alike (a narrower view, or restated data): the recorded figures are
+            // the maker's and are not told; the reader's own run is the answer
+            diffs.removeIf(d -> d.contains(": recorded "));
+            diffs.add("the recipe's recorded figures are its maker's and are not shown: the inputs you read differ from the recorded ones");
+        }
         return new Replay(rec, run, inputs, diffs.isEmpty(), List.copyOf(diffs));
     }
 }

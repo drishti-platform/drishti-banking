@@ -74,6 +74,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
         "drishti.security.roles.alfa-sums.kinds[0]=*", "drishti.security.roles.alfa-sums.raw=true", "drishti.ccr.exposure.access.alfa-sums[CP-ALFA]=aggregate",
         "drishti.security.roles.alfa-masked.kinds[0]=*", "drishti.security.roles.alfa-masked.raw=false", "drishti.ccr.exposure.access.alfa-masked[CP-ALFA]=trades",
         "drishti.security.roles.curves.kinds[0]=curve",
+        "drishti.security.roles.pages-only.kinds[0]=counterparty", "drishti.security.roles.pages-only.kinds[1]=netting-set", "drishti.security.roles.pages-only.raw=true",
         "drishti.security.roles.one-set.kinds[0]=*", "drishti.security.roles.one-set.raw=true", "drishti.ccr.exposure.access.one-set[NS-ALFA1]=trades",
         "drishti.security.roles.alfa-none.kinds[0]=*", "drishti.security.roles.alfa-none.raw=true", "drishti.ccr.exposure.access.alfa-none[CP-ALFA]=trades",
         "drishti.ccr.exposure.access.alfa-none[CP-BETA]=none",
@@ -739,5 +740,50 @@ class ExposureAccessEngineRouteTest {
             SiteFiles.delete(connectors, "exposure-engine");
             manager.scan();
         }
+    }
+
+    static Stream<String> gridCells() {
+        return com.ash.drishtiplatform.banking.AccessGrid.cells("theAccessGridsExposureCells");
+    }
+
+    /**
+     * The access grid's exposure cells (tests/access/access_grid.tsv) against this one server: the limited roles (a counterparty, its figures
+     * only, a netting set) and the two of the "none" class (a level none alone; a role that opens counterparties and netting sets, never the
+     * exposure kinds).
+     */
+    @ParameterizedTest(name = "{0}")
+    @MethodSource("gridCells")
+    void theAccessGridsExposureCells(String cell) throws Exception {
+        engineRuns();
+        SoftAssertions soft = new SoftAssertions();
+        String beta = Long.toString((long) ok(as(EVERYONE, get(EXP + "/scope").param("scope", "CPTY:CP-BETA"), null)).get("peakPfe").asDouble());
+        switch (cell) {
+            case "exposure.live-stream.limited", "exposure.live-stream.none" -> {
+                List<String> roles = cell.endsWith("none") ? List.of("nothing", "pages-only") : LIMITED;
+                for (String role : roles) {                             // a live view's push: the page computed as its viewer (Viewer), as each change arrives
+                    for (String ref : List.of("counterparty/CP-BETA", "netting-set/NS-BETA1")) {
+                        soft.assertThat(page(role, ref)).as(role + ": the live page " + ref).doesNotContain("PEAK_PFE", beta);
+                    }
+                    if (cell.endsWith("none")) {
+                        soft.assertThat(page(role, "counterparty/CP-ALFA")).as(role + ": the live page of CP-ALFA").doesNotContain("PEAK_PFE");
+                    }
+                    MockHttpServletResponse a = as(role, get("/api/v1/engines/ccr/outputs/counterparty-summary/live").param("date", DAY.toString()), null);
+                    soft.assertThat(a.getStatus()).as(role + ": the engine's live route: " + a.getContentAsString()).isIn(403, 404);
+                    soft.assertThat(a.getContentAsString()).as(role).doesNotContain("CP-", "NS-");
+                }
+            }
+            case "exposure.ask-ai.limited", "exposure.ask-ai.none" -> {
+                List<String> roles = cell.endsWith("none") ? List.of("nothing", "pages-only") : LIMITED;
+                for (String role : roles) {                             // what Ask hands the model: the asker's own page explanation (AskService)
+                    for (String ref : List.of("counterparty/CP-BETA", "netting-set/NS-BETA1", "counterparty/CP-ALFA")) {
+                        MockHttpServletResponse a = as(role, get("/api/v1/views/" + ref + "/explain"), null);
+                        soft.assertThat(a.getStatus()).as(role + " " + ref + ": " + a.getContentAsString()).isIn(200, 403, 404);
+                        soft.assertThat(a.getContentAsString()).as(role + " " + ref).doesNotContain(beta);
+                    }
+                }
+            }
+            default -> throw new AssertionError("the grid names an exposure cell this test has no check for: " + cell);
+        }
+        soft.assertAll();
     }
 }

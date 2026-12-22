@@ -97,6 +97,7 @@ public final class FrtbService {
     private final Scopes scopes;
     private final FrtbProperties props;
     private final java.util.function.BiPredicate<Principal, String> mayOpen;
+    private final java.util.function.BiPredicate<Principal, String> masked;
     private final byte[] sbmBytes;
     private final byte[] drcBytes;
     private final FrtbParams params;
@@ -114,7 +115,17 @@ public final class FrtbService {
 
     /** As above; {@code mayOpen}: whether a person may open a kind. The data is read as the server, so its kinds are asked of it here. */
     public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props, java.util.function.BiPredicate<Principal, String> mayOpen) {
+        this(data, scopes, props, mayOpen, (p, field) -> false);
+    }
+
+    /**
+     * As above; {@code masked}: whether a field is masked for a person. A record attribute masked for the person reads as the mask in every
+     * answer made for them (a group of parts, a sum by it, the playground and its workbook), as on any page.
+     */
+    public FrtbService(FrtbData data, Scopes scopes, FrtbProperties props, java.util.function.BiPredicate<Principal, String> mayOpen,
+            java.util.function.BiPredicate<Principal, String> masked) {
         this.mayOpen = mayOpen;
+        this.masked = masked;
         this.data = data;
         this.scopes = scopes;
         this.props = props;
@@ -263,10 +274,28 @@ public final class FrtbService {
                 recs.add(r);
             }
         }
-        return new Scoped(day, recs, canonical, members);
+        return new Scoped(day, masked(p, recs), canonical, members);
     }
 
     /** A scope's records with the date they were read on and the VaR resolver's answer (null: the records' attributes). */
+    /** The records as the person may read them: each attribute masked for them is the mask (the records themselves are shared, never changed). */
+    private List<FrtbData.Record> masked(Principal p, List<FrtbData.Record> recs) {
+        if (p == null) {
+            return recs;
+        }
+        List<String> hidden = FrtbData.ATTRIBUTES.stream().filter(a -> masked.test(p, a)).toList();
+        if (hidden.isEmpty()) {
+            return recs;
+        }
+        List<FrtbData.Record> out = new ArrayList<>(recs.size());
+        for (FrtbData.Record r : recs) {
+            Map<String, String> a = new LinkedHashMap<>(r.attributes());
+            hidden.forEach(f -> a.computeIfPresent(f, (k, v) -> com.ash.drishtiplatform.api.DataNode.MASK));
+            out.add(new FrtbData.Record(r.id(), r.grain(), r.positionId(), r.tradeId(), r.tradeIds(), a, r.elements()));
+        }
+        return out;
+    }
+
     record Scoped(FrtbData.Day day, List<FrtbData.Record> records, String canonical, VarService.ScopeMembers members) {}
 
     /** The records' own scope words, when no VaR engine resolves scopes: BANK, DESK:, BOOK:, LE:, DIV:, LL:, FDESK:, POS:, TRD:, joined by + and −. */

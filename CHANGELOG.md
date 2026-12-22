@@ -27,6 +27,21 @@
   member. A failed build is named once in health and tried again an hour later, not in a loop. Administrators see the window, date by date, in
   Admin → Caches → Hot memory (target `var`) or `drishti.py hot window --target var`, and build or retire a date there (VAR_GUIDE.md section 26.10).
   **What to check:** on a laptop the window is no longer built ahead; set `build-ahead: on` to keep the earlier behaviour.
+- **One access grid shows, for every module with its own limits, what each role gets on each way out.** A table (`tests/access/access_grid.tsv`) lists module, way out
+  (page, API, file, print, live, Flight, Ask, official records, admin) and role class (limited: row rules, node limits, masks; none: no right to the kind) with the
+  result expected. A covered cell names its test; the VaR, FRTB and exposure tests read their cells from the table and run each against one server, and a cell
+  they do not know fails. Covered now: VaR, FRTB and exposure on every way they offer, the console's ways, and the BI model query behind the reports; the
+  table says why each remaining cell is open (report files, print, Flight, Ask, kept runs and governance as a masked or closed role) or not offered.
+- **FRTB-SA shows a masked field as the mask.** A role without raw access saw the real value of a masked attribute (a legal entity, say) as the name of a
+  group in the parts and sums by that field, in the playground and in its workbook; it now reads the mask there, as on every page. **What a site checks:**
+  roles without `raw` that read FRTB, if `drishti.security.redact` names a placement field (`LEGAL_ENTITY`, `DESK`, `TT_BOOK` ...).
+- **A FRTB recipe replayed by someone else no longer tells its recorded figures.** Replaying another person's recipe over inputs the reader does not read alike
+  (a desk outside their view) listed the recorded figures beside their own; the replay is now the reader's own figures, and the recorded ones are named as
+  the maker's and not shown. **What a site checks:** nothing to change; recipes kept before are replayed the same way.
+- **A role without VaR is refused in words on the engine route.** A role that may not open the VaR kind was answered 404 *no rows on this date* with the
+  dates the lake holds; it is now refused (403, *your role may not see VaR*) before the engine is asked, on every VaR route and page. **What a site checks:**
+  nothing to change.
+
 - **A record that cannot be used no longer stops a VaR date.** A row of the date's run with a short vector, a missing value, no key or a currency
   without scenario rates is left out of every figure, counted and named, on the engine route and the server's own route alike; the rest of the
   date is answered. Every answer, file (`X-Drishti-Warning`), capture and official record (`rowsLeftOut` in its index) says how many records
