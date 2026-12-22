@@ -172,6 +172,7 @@ class ExposureAccessEngineRouteTest {
     @Autowired ExposureEnginePath enginePath;
     @Autowired ExposureService service;
     @Autowired ExposureFigures figures;
+    @Autowired com.ash.drishtiplatform.framework.server.flight.ServerFlightBackend flight;
     final ObjectMapper json = new ObjectMapper();
 
     private MockHttpServletResponse as(String role, MockHttpServletRequestBuilder request, String route) throws Exception {
@@ -679,11 +680,14 @@ class ExposureAccessEngineRouteTest {
                 () -> String.valueOf(figures.augment(doc, com.ash.drishtiplatform.api.AsOf.of(DAY)).data()));
     }
 
-    /** What reads exposure without a path of its own: Explain, the computed kind exposure-result, the netting-set and counterparty pages. */
-    @Test
-    void whatReadsExposureElsewhereShowsTheirCounterpartyAlone() throws Exception {
-        engineRuns();
-        SiteFiles.write(connectors, "exposure-engine", """
+    private static List<String> concat(String first, List<String> rest) {
+        List<String> out = new java.util.ArrayList<>(List.of(first));
+        out.addAll(rest);
+        return out;
+    }
+
+    /** The computed kind exposure-result, as a site declares it (a reactive connector on the engine). */
+    static final String EXPOSURE_ENGINE = """
                 plugin: reactive
                 mode: reactive
                 kinds:
@@ -696,7 +700,13 @@ class ExposureAccessEngineRouteTest {
                 triggers:
                   - { on: data-version, kinds: [exposure-path], affects: all }
                 limits: { wait: 5s }
-                """);
+                """;
+
+    /** What reads exposure without a path of its own: Explain, the computed kind exposure-result, the netting-set and counterparty pages. */
+    @Test
+    void whatReadsExposureElsewhereShowsTheirCounterpartyAlone() throws Exception {
+        engineRuns();
+        SiteFiles.write(connectors, "exposure-engine", EXPOSURE_ENGINE);
         manager.scan();
         try {
             SoftAssertions soft = new SoftAssertions();
@@ -780,6 +790,40 @@ class ExposureAccessEngineRouteTest {
                         soft.assertThat(a.getStatus()).as(role + " " + ref + ": " + a.getContentAsString()).isIn(200, 403, 404);
                         soft.assertThat(a.getContentAsString()).as(role + " " + ref).doesNotContain(beta);
                     }
+                }
+            }
+            case "exposure.flight.limited", "exposure.flight.none" -> {
+                List<String> roles = cell.endsWith("none") ? List.of("nothing", "pages-only") : LIMITED;
+                SiteFiles.write(connectors, "exposure-engine", EXPOSURE_ENGINE);
+                manager.scan();
+                try {
+                    for (String role : concat("risk", roles)) {         // Flight's KIND form over the computed kind, as a client reads it
+                        var caller = new com.ash.drishtiplatform.framework.flight.FlightBackend.Caller(role + "-user", null, "t", Set.of(role),
+                                Set.of(com.ash.drishtiplatform.framework.server.flight.ServerFlightBackend.SCOPE));
+                        String offered = flight.catalogue(caller).toString();
+                        var ask = new com.ash.drishtiplatform.framework.flight.FlightRequest(com.ash.drishtiplatform.framework.flight.FlightRequest.Form.KIND,
+                                json.createObjectNode().put("kind", "exposure-result").put("on", DAY.toString()), -1, false, -1);
+                        String read;
+                        try (var source = flight.open(caller, flight.resolve(caller, ask), 0); var memory = new org.apache.arrow.memory.RootAllocator();
+                                var root = org.apache.arrow.vector.VectorSchemaRoot.create(source.schema(), memory)) {
+                            StringBuilder rows = new StringBuilder();
+                            while (source.next(root)) {
+                                rows.append(root.contentToTSVString());
+                            }
+                            read = rows.toString();
+                        } catch (RuntimeException e) {
+                            read = "refused: " + e.getMessage();
+                        }
+                        // the KIND form reads stored datasets: the computed kind is refused to every role, the one that sees every counterparty included
+                        soft.assertThat(read).as(role + ": the kind exposure-result over Flight").startsWith("refused: DRS-1002").doesNotContain("BETA", beta);
+                        soft.assertThat(offered).as(role + ": the catalogue").doesNotContain("exposure-result", "BETA");
+                        if (cell.endsWith("none")) {
+                            soft.assertThat(read).as(role).doesNotContain("PEAK_PFE\t", "ALFA");
+                        }
+                    }
+                } finally {
+                    SiteFiles.delete(connectors, "exposure-engine");
+                    manager.scan();
                 }
             }
             default -> throw new AssertionError("the grid names an exposure cell this test has no check for: " + cell);
