@@ -19,7 +19,7 @@
 
 [Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Exposure simulation run
 
-Previous: [SA-CCR exposure](sa-ccr.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Netting set](netting-set.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
 
 Your own exposure simulation run data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `XRUN` · kind `simulation-run` · pack `counterparty-risk` · module `banking`.
 
@@ -283,4 +283,4 @@ schtasks /Create /F /TN "Drishti load simulation-run" /SC WEEKLY /D MON,TUE,WED,
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
 
-Previous: [SA-CCR exposure](sa-ccr.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Netting set](netting-set.md) · Next: none (last kind of the pack) · [All kinds of the pack](pack-counterparty-risk.md)

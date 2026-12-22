@@ -69,7 +69,7 @@ import org.springframework.test.web.servlet.MockMvc;
         "drishti.security.roles.curves.kinds[0]=curve",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
-@Import(PinnedBusinessDate.class)
+@Import({PinnedBusinessDate.class, SaCcrStandIn.class})
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class ExposureApiTest {
 
@@ -302,6 +302,15 @@ class ExposureApiTest {
         assertThat(w.get("flags").toString()).contains("proxy");
         // at 1Y: 1.645 x 0.04 x 10m x sqrt(1) = 658k more PFE at that date
         assertThat(w.at("/incremental/profile/2/incrementalPfe").asLong()).isBetween(657_000L, 659_000L);
+        // without the SA-CCR module the proxy says so in words (never a zero add-on); the exact method needs no module
+        SaCcrStandIn.installed(false);
+        try {
+            mvc.perform(post("/api/v1/risk/exposure/what-if").header("Authorization", as("rita", "risk")).param("asOf", ExposureLakeFixture.DAY.toString())
+                    .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isServiceUnavailable())
+                    .andExpect(jsonPath("$.code").value("DRS-1022")).andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("SA-CCR module")));
+        } finally {
+            SaCcrStandIn.installed(true);
+        }
         // paths: unwinding both of NS-X's trades leaves the set worth nothing on every path (EPE 0.95m before, nothing after)
         String unwind = "{\"scope\": \"NSET:NS-X\", \"method\": \"paths\", \"q\": 0.75, \"candidates\": ["
                 + "{\"tradeId\": \"UNWIND-A\", \"nettingSet\": \"NS-X\", \"paths\": {\"copyOf\": \"A\", \"factor\": -1}},"

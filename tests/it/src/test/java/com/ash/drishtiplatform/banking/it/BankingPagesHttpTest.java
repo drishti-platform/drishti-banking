@@ -232,7 +232,7 @@ class BankingPagesHttpTest {
 
     @Test
     void theCheckPanelsShowOnTheirPages() throws Exception {
-        for (String page : List.of("collateral-balance/COLL-ALDERSHOT-FRA", "credit-limit/LIM-ALDERSHOT", "sa-ccr/SACCR-ALDERSHOT-FRA")) {
+        for (String page : List.of("collateral-balance/COLL-ALDERSHOT-FRA", "credit-limit/LIM-ALDERSHOT")) {   // the supplied SA-CCR figures are the SA-CCR module's (its server test)
             JsonNode p = panel(view(page), "checks");
             assertThat(p.path("empty").asBoolean()).as(page).isFalse();
             assertThat(p.toString()).as(page).doesNotContain("\"error\":\"");
@@ -258,7 +258,7 @@ class BankingPagesHttpTest {
     void theAboutTextOfTheKindsRendersOverTheirPagesWithNoFailedExpression() throws Exception {
         List<String> failures = new ArrayList<>();
         for (String page : List.of("trade/MX-20000001", "trade/1000001", "netting-set/NS-ALDERSHOT-FRA", "collateral-balance/COLL-ALDERSHOT-FRA",
-                "credit-limit/LIM-ALDERSHOT", "sa-ccr/SACCR-ALDERSHOT-FRA", "pnl-explain/PNL-COMM-1")) {
+                "credit-limit/LIM-ALDERSHOT", "pnl-explain/PNL-COMM-1")) {
             JsonNode explain = server.get("/api/v1/views/" + page + "/explain");
             String text = explain.path("about").path("text").asText();
             if (text.isBlank() || text.contains("⚠") || explain.path("glossary").isEmpty()) {

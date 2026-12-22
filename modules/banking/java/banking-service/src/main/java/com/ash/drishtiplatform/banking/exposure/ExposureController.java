@@ -69,12 +69,13 @@ public class ExposureController {
     private final Entitlements entitlements;
     private final ExposureEnginePath enginePath;
 
-    ExposureController(ExposureService svc, ExposureViews views, ExposureOfficial official, Entitlements entitlements, ExposureEnginePath enginePath) {
+    ExposureController(ExposureService svc, ExposureViews views, ExposureOfficial official, Entitlements entitlements, ExposureEnginePath enginePath,
+            org.springframework.beans.factory.ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
         this.svc = svc;
         this.views = views;
         this.official = official;
         this.captures = new ExposureCaptures(svc, views);
-        this.whatIf = new ExposureWhatIf(svc);
+        this.whatIf = new ExposureWhatIf(svc, engines::getIfAvailable);
         this.entitlements = entitlements;
         this.enginePath = enginePath;
     }

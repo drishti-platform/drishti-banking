@@ -19,7 +19,7 @@
 
 [Index](README.md) › [Counterparty credit risk](pack-counterparty-risk.md) › Netting set
 
-Previous: [Margin call](margin-call.md) · Next: [SA-CCR exposure](sa-ccr.md) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Margin call](margin-call.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)
 
 Your own netting set data, loaded into Drishti from a file: what it is, the shape of one line, a sample, the three ways to load it (the server's data inbox first, then the Upload screen, then a script straight into the lake), how to check it, the daily routine and the errors in words. Command `NSET` · kind `netting-set` · pack `counterparty-risk` · module `banking`.
 
@@ -58,7 +58,7 @@ A file is **JSON Lines**: one JSON object per line, one line per record, `UPPER_
 | `CSA` | id | optional | `csa` |
 | `CREDIT_LIMIT` | id | optional | `credit-limit` |
 | `CVA_RESULT` | id | optional | `cva` |
-| `SACCR` | id | optional | `sa-ccr` |
+| `SACCR` | id | optional | `sa-ccr` (the SA-CCR module's supplied figures) |
 | `COLLATERAL_BALANCE` | id | optional | `collateral-balance` |
 | `LEGAL_ENTITY` | id | required | `legal-entity` |
 | `NETTING_ENFORCEABLE` | boolean | required |  |
@@ -262,4 +262,4 @@ schtasks /Create /F /TN "Drishti load netting-set" /SC WEEKLY /D MON,TUE,WED,THU
 
 More: the Data lake and data load guide (Help), section 8, checking a load.
 
-Previous: [Margin call](margin-call.md) · Next: [SA-CCR exposure](sa-ccr.md) · [All kinds of the pack](pack-counterparty-risk.md)
+Previous: [Margin call](margin-call.md) · Next: [Exposure simulation run](simulation-run.md) · [All kinds of the pack](pack-counterparty-risk.md)

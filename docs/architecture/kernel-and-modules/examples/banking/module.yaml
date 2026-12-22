@@ -76,7 +76,7 @@ provides:
     market-risk: [stress-scenario, stress-result, frtb-sensitivity, pnl-explain, trade-valuation, portfolio, pnl-vector, scenario-pv,
                   fx-scenario, scenario-set, var-limit, desk-pnl, pnl-history, position-sensitivity, risk-factor,
                   var-official, stress-scenario-pnl]
-    counterparty-risk: [agreement, csa, netting-set, credit-limit, cva, sa-ccr, collateral-balance, margin-call, simulation-run,
+    counterparty-risk: [agreement, csa, netting-set, credit-limit, cva, collateral-balance, margin-call, simulation-run,
                         exposure-path, exposure-official-cpty, nset-mtm, cpty-mtm]
   computed:                               # KindProviders: never bindable, always the module's
     - { kind: position,        by: com.ash.drishtiplatform.banking.var.PositionKind }       # was the var-positions connector plugin

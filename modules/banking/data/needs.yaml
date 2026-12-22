@@ -101,9 +101,6 @@ needs:
 - kind: cva
   contract: '>=1.0 <2'
   required: false
-- kind: sa-ccr
-  contract: '>=1.0 <2'
-  required: false
 - kind: collateral-balance
   contract: '>=1.0 <2'
   required: false

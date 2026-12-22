@@ -485,8 +485,9 @@ without it. Collateral the bank *holds* always lowers exposure.
 have a large PFE in a month.
 
 **Stored or computed?** Drishti stores no exposure profile per netting set made elsewhere. `EXP` is
-computed from the trades' paths when asked, for any scope. **CVA and SA-CCR** are still **stored** results from upstream
-engines: Drishti shows them (`CVA`, `SACCR`) but does not compute them. Wrong-way risk is designed in the contracts and not
+computed from the trades' paths when asked, for any scope. **CVA** is still a **stored** result from an upstream
+engine: Drishti shows it (`CVA`) but does not compute it. **SA-CCR** is the SA-CCR module's (`SACCR`): it computes the EAD and sets the
+bank's own supplied figure beside it. Wrong-way risk is designed in the contracts and not
 computed yet.
 
 **EAD is informational.** Drishti shows alpha (1.4) × EEPE as EAD under the internal model method. It is not a regulatory capital
@@ -690,7 +691,7 @@ booked the trade. See Entities and ownership.
 | <a id="term-official-exposure"></a>**Official exposure** | The end-of-day exposure figures of every netting set and counterparty, captured and published once a day as the record of the date. | `drishti.py exposure official` |
 | <a id="term-cva"></a>**CVA** (credit valuation adjustment) | The market price of the counterparty's possible default, taken off the trades' value: roughly loss given default times EE weighted by default probability. Stored from an upstream XVA engine; Drishti does not compute it yet. | `CVA CVA-ALDERSHOT-FRA <GO>` |
 | <a id="term-dva"></a>**DVA** (debit valuation adjustment) | CVA's mirror: the value of the bank's own possible default. FVA prices funding and KVA the cost of capital. All stored on the CVA record; not computed by Drishti. | `CVA CVA-ALDERSHOT-FRA <GO>` |
-| <a id="term-sa-ccr"></a>**SA-CCR** (standardised approach for counterparty credit risk) | Basel's formula for EAD without a model: 1.4 times (replacement cost plus multiplier times add-ons by asset class). Stored from an upstream engine; Drishti does not compute it. | `SACCR SACCR-ALDERSHOT-FRA <GO>` |
+| <a id="term-sa-ccr"></a>**SA-CCR** (standardised approach for counterparty credit risk) | Basel's formula for EAD without a model: 1.4 times (replacement cost plus multiplier times add-ons by asset class). Computed by the SA-CCR module (`sa_ccr_py`), which also shows a bank's own supplied figure beside its own. | `SACCR <id> <GO>` (with the SA-CCR module) |
 | <a id="term-ccp"></a>**CCP** (central counterparty) | A clearing house that steps between the two sides of a cleared trade, with its own margin model and default fund. | `CCP CCP-CME <GO>` |
 | <a id="term-wrong-way-risk"></a>**Wrong-way risk** | When exposure to a counterparty rises as its credit worsens (it sold you protection on itself, or on its own country). Designed in the contracts; not computed by Drishti yet. |  |
 | <a id="term-trade"></a>**Trade** | One deal as the booking system holds it: who, what, how much, when, in which book and legal entity, with its legs and cash-flow events. | `TRD 1000001 <GO>` |

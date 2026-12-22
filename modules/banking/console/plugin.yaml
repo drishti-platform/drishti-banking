@@ -203,11 +203,6 @@ routes:
   sutra: counterparty-risk/cva
   function: CVA
   title: CVA / XVA
-- id: saccr
-  path: /counterparty-risk/sa-ccr/{id}
-  sutra: counterparty-risk/sa-ccr
-  function: SACCR
-  title: SA-CCR exposure
 - id: coll
   path: /counterparty-risk/collateral-balance/{id}
   sutra: counterparty-risk/collateral-balance
@@ -250,9 +245,6 @@ under-construction:
     treatment: under-construction
     menus: [ccr-cube]
     about: "The CCR cube, the Pivot's preset ccr (Counterparties -> CCR cube): the preset, its door and its landing are defined; its source, the CCR provider, comes with the counterparty engines"
-  - id: sa-ccr-figures
-    treatment: under-construction
-    about: "SA-CCR exposure at default, replacement cost, add-ons, multiplier and RWA: stored figures of the sa-ccr kind, not computed by an SA-CCR engine"
   - id: cva-figures
     treatment: under-construction
     about: "CVA, DVA, FVA, KVA and CS01: stored figures of the cva kind, not computed by an xVA engine"

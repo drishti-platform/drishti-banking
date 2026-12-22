@@ -57,7 +57,7 @@ PACKS = {
         "description": "ISDA master agreements and CSAs, netting sets, exposure and PFE, CVA/XVA, SA-CCR, credit limits, collateral "
                        "and margin calls.",
         "kinds": {"legal": ["agreement", "csa"],
-                  "credit": ["netting-set", "credit-limit", "cva", "sa-ccr"],
+                  "credit": ["netting-set", "credit-limit", "cva"],
                   "collateral": ["collateral-balance", "margin-call"]}},
 }
 
