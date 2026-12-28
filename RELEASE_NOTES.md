@@ -5,7 +5,7 @@
 
 # Drishti Banking 1.6.0: release notes
 
-Release date: 2026-12-22. Runs on Drishti framework i13 (`v2.9.11.i_13`, kernel API level 1.1) with Drishti Risk 0.6.0 and Rūpaka 0.13.0. The figures of the shipped sample are unchanged (acceptance VaR 99% 167,372,692, ES 97.5% 210,131,972). The full list is in [CHANGELOG.md](CHANGELOG.md).
+Release date: 2026-12-28. Runs on Drishti framework i13 (`v2.9.11.i_13`, kernel API level 1.1) with Drishti Risk 0.6.0 and Rūpaka 0.13.0. The figures of the shipped sample are unchanged (acceptance VaR 99% 167,372,692, ES 97.5% 210,131,972). The full list is in [CHANGELOG.md](CHANGELOG.md).
 
 ## What a site checks before upgrading
 
