@@ -49,7 +49,7 @@ class ModuleSettingsTest {
         assertThat(s.items()).extracting(ModuleSettingsSchema.Item::key).contains("var.window", "var.confidence", "var.hierarchy.empty-label",
                 "var.system-baskets.seed", "exposure.limit-confidence", "frtb.parameters-dir", "sensitivities.cache-minutes",
                 "mr-cube.sbm-max-cells");
-        java.util.Set<String> born = java.util.Set.of("var.reporting-currency", "var.tail-decay");   // new since the rename: no old name
+        java.util.Set<String> born = java.util.Set.of("var.reporting-currency", "var.tail-decay", "var.build-ahead", "var.build-wait-seconds");   // new since the rename: no old name
         assertThat(s.items()).allSatisfy(i -> {
             if (!born.contains(i.key())) {
                 assertThat(i.retired()).as(i.key()).startsWith("drishti.");
