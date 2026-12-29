@@ -297,6 +297,15 @@ final class VarAccess {
         return roles.stream().filter(r -> !props.access().containsKey(r) && opensVar.test(r)).sorted().toList();
     }
 
+    /**
+     * The warning when security is off and {@code drishti.var.access} has entries (one per role): with security off there are no roles, so every
+     * person sees every node and the entries limit nobody. Null otherwise.
+     */
+    static String securityOffWarning(boolean securityOn, int roles) {
+        return securityOn || roles == 0 ? null : "Security is off (drishti.security.enabled: false): VaR shows every node to everyone, and the entries of "
+                + "drishti.var.access (" + roles + (roles == 1 ? " role" : " roles") + ") limit nobody. Switch security on for the node limits to apply";
+    }
+
     /** The warning that names {@link #unlisted} roles, or null when there are none. */
     static String unlistedWarning(java.util.List<String> roles) {
         return roles.isEmpty() ? null : "VaR shows no node to the role" + (roles.size() == 1 ? " " : "s ") + String.join(", ", roles)

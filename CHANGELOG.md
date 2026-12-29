@@ -17,6 +17,11 @@
     not have. Before, a node of another desk could read VaR 0 and a trade of another desk was refused, which said that it exists;
   - **every date the engine answers.** Such a person reads the same dates as everyone, and a person with node limits and a row rule on the
     P&L vectors now gets the figures of the rows both leave on the engine route (before: refused on both routes);
+  - **the replay, the matured items and the basket limits follow the same rule**: a person's history is the replay of their rows (the official
+    history stays the full viewer's); matured items are counted over their rows only; a system basket's limit and limit use show only when
+    every trade of the basket is theirs;
+  - **security off is said loudly**: with security off the entries of `drishti.var.access` limit nobody; the server now says so at start and on
+    Admin → Health;
   - what stays: on a date the server answers itself for everyone, a person with a row rule on the P&L vectors gets no figure (Known
     limitations in the deployment guide).
 

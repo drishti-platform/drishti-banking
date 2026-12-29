@@ -2061,7 +2061,9 @@ The engine reads as the server and answers as you:
   Flight, Ask, the official records). A person with several roles sees the nodes of the roles that have entries. The site setting
   `drishti.module.banking.var.access-default: all` (default `none`) gives such a role every node at **positions** level instead, as before. At start the server logs
   one warning naming each role that opens VaR and has no entry, and Admin → Health shows it (`varAccessWarnings`) until each has its entry or the
-  setting is `all`. With security off (`drishti.security.enabled: false`) there are no roles to close and VaR stays open;
+  setting is `all`. With security off (`drishti.security.enabled: false`) there are no roles, so VaR shows every node to everyone and the entries
+  of `drishti.var.access` limit nobody: the server says so in one warning at start and on Admin → Health (`varAccessWarnings`) while there are
+  entries. Switch security on for the node limits to apply;
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
   those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
   over the trades you may see and nothing else: what is left out is not counted (`hidden` is 0 and *View* reads *restricted by node*, because a count
@@ -2148,7 +2150,9 @@ access:
 | Visible trades | the union of the members of the listed nodes (either level); the answer is computed over them, the rest not counted (`hidden` is 0) |
 | Positions level | the union of the members of the `positions` nodes; scopes naming positions, trades, counterparties, rules, baskets, basket-type system baskets or captures must stay inside it |
 | Tree | a node is listed when the caller sees at least one of its trades; `expandable` when it has children or the caller sees its positions |
-| History | the official node history only for a viewer at full `positions` level; others get the replay, with a note. The official captures and records likewise |
+| History | the official node history only for a viewer at full `positions` level; others get the replay of the rows they see, with a note. The official captures and records likewise |
+| Basket limits | a system basket's limit and limit use only when every trade of the basket is one the viewer sees; a basket that mixes desks, or another desk's, shows no limit |
+| Matured items | counted over the viewer's rows only: the date's excluded records, the positions that could not be checked and a count of what is not named are told only to a viewer who sees every node |
 | Cache | answers are keyed by the view's signature, so two viewers with different rights never share one |
 | Masks | a contribution row's attribute the viewer sees masked reads `•••` (`drishti.security.redact`, the platform's masks: `COUNTERPARTY` in trade rows); `CPTY:` is refused to a viewer who sees the counterparty masked; the page figures ([section 3.7](#37-the-portfolio-and-position-pages)) are computed as the viewer |
 | Tokens | writes (`POST /baskets`, `DELETE /baskets/*/*`, `DELETE /baskets/*`, `POST /captures`) need the token scope `risk:write` (an administrator's token deletes anyone's basket, as its user may); `POST /reload` and `POST /official` are never open to a token |

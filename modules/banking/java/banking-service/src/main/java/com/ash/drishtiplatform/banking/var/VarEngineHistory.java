@@ -91,7 +91,8 @@ abstract class VarEngineHistory extends VarEngineParametric {
                         + " (" + stored + " days), kept in the host's store");
             }
         }
-        boolean officialToo = stored > 1;
+        // a limited viewer asks scope-backtest alone (the replay over their rows); the official history and backtest stay the full viewer's
+        boolean officialToo = stored > 1 && (svc.access() == null || svc.access().seesAll(p));
         Map<String, Object> params = params(window, currency);
         params.put("rows", ordinals(res.set()));
         params.put("node", res.node() == null ? "" : res.node());

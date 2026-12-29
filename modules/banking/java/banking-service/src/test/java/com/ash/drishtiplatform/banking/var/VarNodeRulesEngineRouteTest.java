@@ -149,6 +149,17 @@ class VarNodeRulesEngineRouteTest {
         r.add("drishti.var.tier.dir", () -> lake.resolve("hot").toString());
         Path engines = RiskEngineJars.folder("market");
         r.add("drishti.engine-lib.path", engines::toString);
+        for (int i = 0; i < SIGNATURES; i++) {                         // 30 roles, each limited to another set of nodes: 30 signatures on one date
+            String role = "sig-" + i;
+            r.add("drishti.security.roles." + role + ".kinds[0]", () -> "*");
+            r.add("drishti.security.roles." + role + ".raw", () -> "true");
+            for (int k = 0; k < SIGNATURE_NODES.size(); k++) {
+                if (((i + 1) >> k & 1) == 1) {
+                    String level = k % 2 == 0 ? "positions" : "aggregate";
+                    r.add("drishti.var.access." + role + "[" + SIGNATURE_NODES.get(k) + "]", () -> level);
+                }
+            }
+        }
         for (String kind : CLOSED.keySet()) {
             r.add("drishti.security.roles.only-" + kind + ".kinds[0]", () -> "*");
             r.add("drishti.security.roles.only-" + kind + ".raw", () -> "true");
@@ -170,6 +181,11 @@ class VarNodeRulesEngineRouteTest {
         out.put("PNL", java.util.Arrays.stream(pnl).map(x -> x * times).toArray());
         return out;
     }
+
+    /** How many distinct limited signatures one date carries in {@link #thirtyLimitedSignaturesStayUnderTheBudget}. */
+    static final int SIGNATURES = 30;
+    /** The nodes the 30 roles are made of: each role a distinct subset (its number plus one, in binary). */
+    static final List<String> SIGNATURE_NODES = List.of("MGMT~DESK-X", "MGMT~DESK-Y", "MGMT~BOOK-1", "MGMT~BOOK-3", "LEGAL~LE-B");
 
     /** The factor dictionary's kind for FRTB here: the VaR engine reads risk-factor, and its figures stay as they were without one. */
     static final String FRTB_FACTORS = "frtb-test-factor";
@@ -671,6 +687,8 @@ class VarNodeRulesEngineRouteTest {
             asks.put(scope + " contributions", () -> get(VAR + "/scope/contributions").param("scope", scope));
         }
         asks.put("tree", () -> get(VAR + "/tree"));
+        asks.put("history of BANK", () -> get(VAR + "/scope/history").param("scope", "BANK"));
+        asks.put("matured of BANK", () -> get(VAR + "/scope/matured").param("scope", "BANK"));
         asks.put("a copy of T1", () -> body(VAR + "/what-if", "{\"scope\": \"BANK\", \"items\": [{\"copyOf\": \"T1\", \"factor\": -1}]}"));
         assertThat(value(as(RITA, get(VAR + "/scope").param("scope", "BANK"), TWIN_A, null), "var"))
                 .as("the two lakes differ for who sees everything").isNotEqualTo(value(as(RITA, get(VAR + "/scope").param("scope", "BANK"), TWIN_B, null), "var"));
@@ -705,6 +723,57 @@ class VarNodeRulesEngineRouteTest {
             o.remove(List.of("version", "dataVersion", "versions", "inputs", "vectors", "batchIds", "loadedMs", "builtAt", "openedAt"));
         }
         n.forEach(VarNodeRulesEngineRouteTest::unversioned);
+    }
+
+    /** Two people with the same roles share one copy of the date's index (the host's cache, keyed by the visibility signature, not the person). */
+    @Test
+    void twoPeopleWithTheSameRolesShareOneIndex() throws Exception {
+        engineRuns();
+        EngineScopeBook one = enginePath.indexAsked(new Principal("yan-1", List.of(YAN)), DAY, "USD");
+        EngineScopeBook two = enginePath.indexAsked(new Principal("yan-2", List.of(YAN)), DAY, "USD");
+        assertThat(two).isSameAs(one);
+        assertThat(enginePath.indexAsked(new Principal("sum-1", List.of("desk-y-sum")), DAY, "USD")).as("other grants: another copy").isNotSameAs(one);
+    }
+
+    /**
+     * Thirty distinct limited signatures on one date: each is answered (the engine's books and the host's cached indexes sit under the one memory
+     * budget, the idle ones dropped first), and the viewer who sees everything is never refused meanwhile.
+     */
+    @Test
+    void thirtyLimitedSignaturesStayUnderTheBudget() throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        for (int round = 0; round < 2; round++) {
+            for (int i = 0; i < SIGNATURES; i++) {
+                MockHttpServletResponse a = as("sig-" + i, get(VAR + "/scope").param("scope", "BANK"), DAY, null);
+                all.assertThat(a.getStatus()).as("sig-" + i + ": " + a.getContentAsString()).isEqualTo(200);
+                MockHttpServletResponse full = as(RITA, get(VAR + "/scope").param("scope", "BANK"), DAY, null);
+                all.assertThat(full.getStatus()).as("everyone, after sig-" + i + ": " + full.getContentAsString()).isEqualTo(200);
+            }
+        }
+        all.assertAll();
+    }
+
+    /** The server asks the engine as itself only to build a date ahead and for the official captures: no other caller of the server's door. */
+    @Test
+    void onlyTheDatesPreparationAndTheOfficialCapturesAskAsTheServer() throws Exception {
+        java.util.regex.Pattern asServer = java.util.regex.Pattern.compile("[(,]\\s*EngineVectors\\.SYSTEM\\s*[,)]");
+        Map<String, Integer> by = new java.util.TreeMap<>();
+        try (Stream<Path> files = Files.walk(Path.of(TestRoots.module(), "src/main/java/com/ash/drishtiplatform/banking"))) {
+            for (Path f : files.filter(x -> x.toString().endsWith(".java")).toList()) {
+                var m = asServer.matcher(Files.readString(f));
+                while (m.find()) {
+                    by.merge(f.getFileName().toString(), 1, Integer::sum);
+                }
+            }
+        }
+        assertThat(by.keySet()).containsExactlyInAnyOrder("VarEngineAsk.java", "VarOfficial.java");
+        String ask = Files.readString(Path.of(TestRoots.module(), "src/main/java/com/ash/drishtiplatform/banking/var/VarEngineAsk.java"));
+        java.util.regex.Matcher m = asServer.matcher(ask);
+        while (m.find()) {
+            int method = ask.lastIndexOf("\n    void ", m.start());
+            assertThat(ask.substring(method, ask.indexOf('(', method))).as("the one ask as the server in VarEngineAsk").endsWith("prepareAhead");
+        }
     }
 
     /** Two people at once, one limited and one who sees everything, 200 asks each interleaved: each gets their own answer every time. */

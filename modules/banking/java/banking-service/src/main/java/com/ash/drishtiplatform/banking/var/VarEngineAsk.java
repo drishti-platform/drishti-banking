@@ -422,11 +422,11 @@ abstract class VarEngineAsk {
 
     /**
      * One ask of the engine: as the person ({@code p}: the engine is given their node grants and row rules by the server and answers over their rows
-     * only), or, for the server itself ({@link EngineVectors#SYSTEM}: the official captures and the date's preparation), as the server, every row and
-     * every node.
+     * only), or, for the server itself ({@link EngineVectors#SYSTEM}: the official captures and the date's preparation, nothing else), as the
+     * server, every row and every node. A null caller is asked as before (the host's own rule for an ask without a person).
      */
     private static EngineAnswer asked(Engines e, Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
-        return p == null || p == EngineVectors.SYSTEM ? e.askAsServer("banking", ENGINE, outputs, params, snapshot) : e.ask(p, ENGINE, outputs, params, snapshot);
+        return p == EngineVectors.SYSTEM ? e.askAsServer("banking", ENGINE, outputs, params, snapshot) : e.ask(p, ENGINE, outputs, params, snapshot);
     }
 
     /** The engine's answer, asked again while the engine says it opens the date ({@code ENG-5025}), at most {@link #BUILD_LIMIT_SECONDS}. */

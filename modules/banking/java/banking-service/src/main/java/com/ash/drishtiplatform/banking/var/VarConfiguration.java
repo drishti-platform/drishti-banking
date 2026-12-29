@@ -379,12 +379,14 @@ public class VarConfiguration {
 
     /**
      * {@code /api/v1/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
-     * no node while {@code drishti.module.banking.var.access-default} is none; logged once at start too. Empty when there are none.
+     * no node while {@code drishti.module.banking.var.access-default} is none; and, with security off, that the entries of {@code drishti.var.access}
+     * limit nobody. Logged once at start too. Empty when there is nothing to say.
      */
     @Bean
     com.ash.drishtiplatform.api.kernel.health.HealthFigures varAccessHealth(VarService svc, VarProperties props,
-            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog) {
-        java.util.function.Supplier<String> words = () -> {
+            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog, org.springframework.core.env.Environment env) {
+        String off = VarAccess.securityOffWarning(env.getProperty("drishti.security.enabled", Boolean.class, false), props.access().size());
+        java.util.function.Supplier<String> unlisted = () -> {
             com.ash.drishtiplatform.framework.server.security.RoleCatalog roles = catalog.getIfAvailable();
             if (roles == null || svc.access() == null) {
                 return null;
@@ -393,10 +395,18 @@ public class VarConfiguration {
             roles.all().forEach(r -> opens.put(r.name(), r.mayOpen(props.kinds().vector())));
             return VarAccess.unlistedWarning(svc.access().unlisted(r -> Boolean.TRUE.equals(opens.get(r)), opens.keySet()));
         };
-        String now = words.get();
-        if (now != null) {
-            org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(now);
-        }
+        java.util.function.Supplier<List<String>> words = () -> {
+            List<String> w = new java.util.ArrayList<>();
+            if (off != null) {
+                w.add(off);
+            }
+            String u = unlisted.get();
+            if (u != null) {
+                w.add(u);
+            }
+            return w;
+        };
+        words.get().forEach(w -> org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(w));
         return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
             @Override
             public String key() {
@@ -405,8 +415,7 @@ public class VarConfiguration {
 
             @Override
             public Object value() {
-                String w = words.get();
-                return w == null ? List.of() : List.of(w);
+                return words.get();
             }
         };
     }
