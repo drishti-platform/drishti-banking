@@ -7,6 +7,9 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **Sutras that use a Rachana library are written at language level 1.9, and the modules declare Elements `>=5.0 <6`.** The libraries'
+  fragments are written for 1.9 and a Sutra uses fragments of its own level or below: the market-risk correlation matrix, the retail-banking,
+  finance and logistics examples and the VaR reports page check now declare `rachana: 1.9`; nothing else in them changes.
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
   opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
   run it, and the record is taken once. A single server is unchanged.
