@@ -18,7 +18,8 @@ pack's contract rows of N positions (one OTC trade each, so N positions) over D 
     python3 tools/bench/vargen.py --out <scratch>/vargen --positions 200000 --portfolios 1500 --dates 2026-09-29,2026-09-30
 
 Per date, under <out>/<kind>/: ``pnl-vector`` (509 USD P&Ls a trade from a 40-factor model, split into --parts gzip files),
-``scenario-set`` (HS-509) and ``var-limit`` (the bank, divisions and desks); and once, <out>/system-baskets.yaml (--portfolios: a hierarchy
+``scenario-set`` (HS-509), ``fx-scenario`` (each non-USD currency of the trades: its rate today and under each scenario, USD per unit) and
+``var-limit`` (the bank, divisions and desks); and once, <out>/system-baskets.yaml (--portfolios: a hierarchy
 system basket per book and desk, rule baskets, and baskets of positions, --big-baskets of them with --basket-size positions): the system
 baskets are no data (VAR_GUIDE.md section 5.7), imported with ``drishti.py var baskets import <out>/system-baskets.yaml --apply``. Every vector row carries DIVISION, LEGAL_ENTITY, DESK,
 TT_BOOK and LIMIT_LETTER: the market-risk pack's hierarchies (MGMT: bank, --divisions, --desks, --books; LEGAL: bank, --les, desks, books)
@@ -42,6 +43,9 @@ _fw.reach()
 import feedfiles as FF  # noqa: E402  (our dated feed files and tars)
 
 N_SCEN = 509
+#: USD per one unit of each non-USD trade currency on the business date (round figures: the bench's vectors are USD already, the rates make
+#: the date's currency set complete, as a bank's batch is) and its daily volatility
+FX_TODAY = {"EUR": (1.17, 0.0055), "GBP": (1.34, 0.0060), "JPY": (0.0067, 0.0065), "CAD": (0.73, 0.0045), "CHF": (1.25, 0.0060)}
 FACTORS = 40
 PRODUCTS = [("Rates", "IRS"), ("Rates", "XCCY_SWAP"), ("Rates", "SWAPTION"), ("FX", "FX_FORWARD"), ("FX", "FX_OPTION"),
             ("Credit", "CDS"), ("Commodities", "CMD_SWAP"), ("Equities", "EQ_SWAP")]
@@ -174,6 +178,15 @@ def limits(bank: Bank, bd: str) -> list[dict]:
             for n in nodes]
 
 
+def fx_rows(a, bd: str, d_index: int) -> list[dict]:
+    """The date's fx-scenario rows: one per non-USD currency of CCYS, today's rate and a rate per scenario (deterministic for --seed)."""
+    rng = np.random.default_rng(a.seed + 500 + d_index)
+    assert sorted(FX_TODAY) == sorted(c for c in CCYS if c != "USD"), "every non-USD trade currency has a rate"
+    return [{"FX_SCENARIO_ID": f"FXS-{c}-HS-{N_SCEN}", "BUSINESS_DATE": bd, "SCENARIO_SET_ID": f"HS-{N_SCEN}", "CURRENCY": c,
+             "QUOTE": f"USD per 1 {c}", "RATE": r, "RATES": np.round(r * (1.0 + vol * rng.standard_normal(N_SCEN)), 10).tolist(),
+             "SOURCE": "benchmark", "BATCH_ID": f"B-{bd}-01"} for c, (r, vol) in sorted(FX_TODAY.items())]
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--out", required=True, help="the folder the files go to (never the repository's data/)")
@@ -191,7 +204,7 @@ def main(argv=None) -> int:
     ap.add_argument("--rules", type=int, default=300)
     ap.add_argument("--parts", type=int, default=20, help="pnl-vector files a date")
     ap.add_argument("--seed", type=int, default=20261031)
-    ap.add_argument("--kinds", default="pnl-vector,scenario-set,var-limit,system-baskets",
+    ap.add_argument("--kinds", default="pnl-vector,scenario-set,fx-scenario,var-limit,system-baskets",
                     help="what to write; system-baskets: <out>/system-baskets.yaml, to import (not data)")
     a = ap.parse_args(argv)
     out = Path(a.out).resolve()
@@ -213,6 +226,8 @@ def main(argv=None) -> int:
                 "SCENARIO_SET_ID": "HS-509", "BUSINESS_DATE": d, "SCENARIO_DATES": ds, "SCENARIO_COUNT": N_SCEN, "WINDOW_START": ds[0],
                 "WINDOW_END": ds[-1], "HORIZON_DAYS": 1, "REVALUATION": "full", "WEIGHTS": None, "SOURCE_BATCH": f"B-{d}-01",
                 "DESCRIPTION": "Historical simulation, 509 business days, equal weights (benchmark)"})])
+        if "fx-scenario" in kinds:
+            write_lines(out / "fx-scenario" / f"{stem.format(kind='fx-scenario')}.jsonl.gz", (json.dumps(r) for r in fx_rows(a, d, d_index)))
         if "var-limit" in kinds:
             write_lines(out / "var-limit" / f"{stem.format(kind='var-limit')}.jsonl.gz", (json.dumps(r) for r in limits(bank, d)))
         if "pnl-vector" in kinds:

@@ -343,7 +343,7 @@ public class VarConfiguration {
     }
 
     /**
-     * {@code /api/v1/health}'s {@code hierarchyWarnings} (KERNEL_AND_MODULES.md J4): a level column the VaR or exposure engine's source does not
+     * {@code /api/v1/admin/health}'s {@code hierarchyWarnings} (KERNEL_AND_MODULES.md J4): a level column the VaR or exposure engine's source does not
      * promote (its rows sit under (Blank) at that level), "var LL LIMIT_LETTER scenario-pv" to the words and the fix (DRS-5211, a warning).
      */
     @Bean
@@ -374,7 +374,7 @@ public class VarConfiguration {
     }
 
     /**
-     * {@code /api/v1/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
+     * {@code /api/v1/admin/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
      * no node while {@code drishti.module.banking.var.access-default} is none; logged once at start too. Empty when there are none.
      */
     @Bean
@@ -405,7 +405,7 @@ public class VarConfiguration {
         };
     }
 
-    /** {@code /api/v1/health}'s {@code varMaturedWarnings}: per open date, the matured records excluded and the matured trades inside live positions. */
+    /** {@code /api/v1/admin/health}'s {@code varMaturedWarnings}: per open date, the matured records excluded and the matured trades inside live positions. */
     @Bean
     com.ash.drishtiplatform.api.kernel.health.HealthFigures varMaturedHealth(VarService svc) {
         return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
@@ -685,7 +685,7 @@ public class VarConfiguration {
         }
     }
 
-    /** {@code /api/v1/health}'s {@code varOfficialNotMade}: per date, why its official record was not made in the background (Admin, Health). */
+    /** {@code /api/v1/admin/health}'s {@code varOfficialNotMade}: per date, why its official record was not made in the background (Admin, Health). */
     @Bean
     com.ash.drishtiplatform.api.kernel.health.HealthFigures varOfficialNotMadeHealth(VarOfficial official) {
         return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {

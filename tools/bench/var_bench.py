@@ -17,7 +17,13 @@ three-node sharded cluster on this machine, on a lake of tools/bench/vargen.py (
 histograms after a full GC, the NMT summary and GC logs; one JSON line per measure (tools/bench/report.py's format) appended to --out.
 
     python3 tools/bench/var_bench.py load --data <bench>/vargen --lake <bench>/lake --engine java --out results.jsonl
-    python3 tools/bench/var_bench.py run --mode single --java 25 --gc g1 --lake <bench>/lake --work <bench>/run-single-25 --out results.jsonl
+    python3 tools/bench/var_bench.py run --mode single --java 25 --gc g1 --lake <bench>/lake --work <bench>/run-single-25 --out results.jsonl \
+        --modules-home <installed application>/modules
+
+Both need DRISHTI_FRAMEWORK (the framework install or checkout): the server jar is the one in its lib/, and its tools (the lake build, the
+connector files, the users' mix) are its own. ``run`` starts that jar with the installed application's modules (``--modules-home``, else
+DRISHTI_MODULES_HOME), so the packs come from the modules; the first answer of each date records the answer's words (its warnings) and the
+records left out.
 
 ``run``: start the server(s) (ports --base-port.., never the product owner's 18480, 18791, 18792, 17480), a histogram at start (no date
 open), the first open of each date timed (its own JFR recording, for the stages), histograms with one and two dates open, an idle window
@@ -59,7 +65,8 @@ from javacmd import java_cmd  # noqa: E402
 
 FORBIDDEN = {18480, 18791, 18792, 17480}                 # the product owner's own stack: never touched
 JAVAS = {"25": "/usr/lib/jvm/java-25-openjdk-amd64"}
-KEYS = {"pnl-vector": "VECTOR_ID", "scenario-set": "SCENARIO_SET_ID", "var-limit": "LIMIT_ID"}   # system baskets: no data (imported)
+KEYS = {"pnl-vector": "VECTOR_ID", "scenario-set": "SCENARIO_SET_ID", "fx-scenario": "FX_SCENARIO_ID",
+        "var-limit": "LIMIT_ID"}                                                     # system baskets: no data (imported)
 PACKS = "trading,counterparty-risk,market-risk"
 ADMIN = "drishti-dev-admin"
 
@@ -173,6 +180,66 @@ def gc_flags(gc: str, java: str) -> list[str]:
     return ["-XX:+UseZGC"]
 
 
+def server_jar(fw: Path) -> str:
+    """The framework's server jar (its lib/, the one place a build or an install puts it), in the framework's own words when it is missing."""
+    try:
+        return str(javacmd.server_jar(home=fw))
+    except javacmd.JarError as e:
+        raise SystemExit(str(e)) from None
+
+
+def modules_home(a) -> Path:
+    """The installed application's modules folder: --modules-home, else DRISHTI_MODULES_HOME (the server reads its packs and engines there)."""
+    given = a.modules_home or os.environ.get("DRISHTI_MODULES_HOME")
+    if not given or not Path(given).is_dir():
+        raise SystemExit("name the installed application's modules folder: --modules-home <folder> or DRISHTI_MODULES_HOME (tools/app.py install writes it)")
+    return Path(given).resolve()
+
+
+def pack_folders(fw: Path) -> dict[str, Path]:
+    """Every pack the run may read, by name: the framework's (its kernel and modules) and this repository's modules' packs."""
+    import resolved                                   # the framework's tools/resolved.py: where its packs are
+    out = dict(resolved.pack_dirs())
+    for d in sorted(ROOT.glob("modules/*/packs/*")):
+        if (d / "pack.yaml").is_file():
+            out[d.name] = d
+    return out
+
+
+def connector_files(fw: Path, lake: Path, work: Path) -> dict[str, str]:
+    """The connector files that switch off each Delta connector of PACKS whose tables the lake holds none of (the framework's
+    tools/bench/net_soak.py, the one writer), read over a site folder in --work that names every pack the run may read."""
+    sys.path.insert(0, str(fw / "tools" / "bench"))
+    import net_soak
+    site = work / "packs"
+    if not site.is_dir():
+        site.mkdir(parents=True)
+        for name, folder in pack_folders(fw).items():
+            (site / name).symlink_to(folder, target_is_directory=True)
+    return net_soak.connector_files(lake, PACKS, site)
+
+
+LEFT_OUT = re.compile(r"([\d,]+) records of the date are left out")
+
+
+def answer_words(answer: dict) -> list[str]:
+    """What the answer says beside its figures: its warnings (an engine's note, a load before, records left out), as written."""
+    return [str(w) for w in answer.get("warnings") or []]
+
+
+def left_out(answer: dict, words: list[str]) -> int | None:
+    """The records of the date left out of the figures: the answer's own count, else the count its words give; None when it says none."""
+    for where in (answer, answer.get("provenance") or {}):
+        for key in ("rowsLeftOut", "leftOut"):
+            if isinstance(where.get(key), int):
+                return where[key]
+    for w in words:
+        m = LEFT_OUT.search(w)
+        if m:
+            return int(m.group(1).replace(",", ""))
+    return None
+
+
 class Bench:
     def __init__(self, a):
         self.a = a
@@ -182,10 +249,9 @@ class Bench:
             (self.work / d).mkdir(exist_ok=True)
         self.java = JAVAS[a.java]
         self.host = hostaddr.primary_ipv4()
-        jars = sorted(javacmd.lib_dir(ROOT).glob(javacmd.JAR_GLOB), key=os.path.getmtime, reverse=True)
-        if not jars:
-            raise SystemExit("needs the server jar in <home>/lib: python tools/drishti.py build jar")
-        self.jar = str(jars[0])
+        self.fw = _fw.root()                                        # the framework: its lib/ jar and its own tools
+        self.jar = server_jar(self.fw)
+        self.modules = modules_home(a)
         self.secret, self.net_key = secrets.token_urlsafe(48), secrets.token_urlsafe(48)
         self.tok = token(self.secret)
         (self.work / "token.txt").write_text(self.tok, encoding="utf-8")
@@ -202,12 +268,11 @@ class Bench:
         home = self.work / "nodes" / n
         for d in ("data", "connectors", "net/peers"):
             (home / d).mkdir(parents=True, exist_ok=True)
-        import net_soak
-        for cname, text in net_soak.connector_files(Path(self.a.lake), PACKS).items():
+        for cname, text in connector_files(self.fw, Path(self.a.lake), self.work).items():
             (home / "connectors" / f"{cname}.yaml").write_text(text, encoding="utf-8")
         env = dict(os.environ, JAVA_HOME=self.java, DRISHTI_TOKEN_SECRET=self.secret, DRISHTI_NET_SECRET=self.net_key,
                    DRISHTI_SECURITY_ENABLED="true", DRISHTI_DEMO_ENABLED="false", DRISHTI_OFFLINE="true", DRISHTI_DATA_DIR=str(home / "data"),
-                   **{LC.DEMO_ROOT_ENV: str(Path(self.a.lake).resolve())}, DRISHTI_PACKS=PACKS, DRISHTI_PACKS_DIR=str(ROOT / "config" / "packs"),
+                   **{LC.DEMO_ROOT_ENV: str(Path(self.a.lake).resolve())}, DRISHTI_PACKS=PACKS, DRISHTI_MODULES_HOME=str(self.modules),
                    DRISHTI_CONNECTORS_DIR=str(home / "connectors"), DRISHTI_STORE_ROOT=str(home / "data" / "fstore"), MALLOC_ARENA_MAX="2")
         jfr = self.work / "jfr" / f"{n}-run.jfr"
         flags = [f"-Xmx{self.a.heap}", *gc_flags(self.a.gc, self.a.java), "-XX:MaxDirectMemorySize=256m", "-XX:TrimNativeHeapInterval=60000",
@@ -288,9 +353,11 @@ class Bench:
         self.jcmd(n, "JFR.stop", f"name=open-{date}")
         self.out.put("first_open_s", round(secs, 2), "s", businessDate=date, http=st, error=None if st == 200 else body[:300])
         if st == 200:
-            prov = json.loads(body).get("provenance", {})
-            self.out.put("first_open_answer", json.loads(body).get("var"), "USD", businessDate=date, positions=prov.get("positions"),
-                         trades=prov.get("trades"), tier=prov.get("tier"))
+            answer = json.loads(body)
+            prov = answer.get("provenance", {})
+            words = answer_words(answer)
+            self.out.put("first_open_answer", answer.get("var"), "USD", businessDate=date, positions=prov.get("positions"),
+                         trades=prov.get("trades"), tier=prov.get("tier"), words=words, left_out=left_out(answer, words))
         for d in self.status(n).get("loaded", []) if isinstance(self.status(n).get("loaded"), list) else []:
             if d.get("businessDate") == date and "currency" not in d:
                 self.out.put("server_load_ms", d.get("loadMs"), "ms", businessDate=date, positions=d.get("positions"), trades=d.get("trades"),
@@ -299,11 +366,11 @@ class Bench:
     def users(self, users: int, seconds: int, label: str) -> dict:
         servers = ",".join(self.url(n) for n in self.names)
         py = str(Path(os.environ.get("DRISHTI_PYTHON") or _sys.executable))
-        cmd = [py, str(ROOT / "tools" / "bench" / "users.py"), "--server", servers, "--token-file", str(self.work / "token.txt"),
+        cmd = [py, str(self.fw / "tools" / "bench" / "users.py"), "--server", servers, "--token-file", str(self.work / "token.txt"),
                "--users", str(users), "--seconds", str(seconds), "--ids", str(self.a.trade_ids), "--counterparties", str(self.a.counterparties),
                "--dates", self.a.trade_dates, "--var-share", str(self.a.var_share), "--var-dates", self.a.dates]
         swap0 = swap_io()
-        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, cwd=ROOT)
+        p = subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True, cwd=self.fw)
         low = False
         while p.poll() is None:
             if available_gb() < self.a.min_free_gb:
@@ -395,7 +462,7 @@ def main(argv=None) -> int:
     lp.add_argument("--data", required=True)
     lp.add_argument("--lake", required=True)
     lp.add_argument("--engine", choices=("drishti", "java", "deltalake"), required=True)
-    lp.add_argument("--kinds", default="scenario-set,var-limit,pnl-vector")
+    lp.add_argument("--kinds", default="scenario-set,fx-scenario,var-limit,pnl-vector")
     lp.add_argument("--loader-set", action="append")
     rp = sub.add_parser("run")
     rp.add_argument("--mode", choices=("single", "cluster"), required=True)
@@ -403,6 +470,7 @@ def main(argv=None) -> int:
     rp.add_argument("--heap", default="8g")
     rp.add_argument("--lake", required=True)
     rp.add_argument("--work", required=True)
+    rp.add_argument("--modules-home", help="the installed application's modules folder (default DRISHTI_MODULES_HOME)")
     rp.add_argument("--base-port", type=int, default=19480)
     rp.add_argument("--dates", default="2026-09-29,2026-09-30")
     rp.add_argument("--trade-dates", default="2026-09-29,2026-09-30")
