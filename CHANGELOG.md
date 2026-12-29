@@ -10,8 +10,8 @@
 **What a site checks:** the module needs a framework that reads `actions:` in a module manifest.
 
 - **Golden applications for generated screens** (`modules/banking/examples/apps`): the official VaR board with drill, the counterparty
-  exposure desk and the trade concentration view (Elements components, level 1.11), the temporary limit flow, a headroom what-if (its compute
-  contract is proposed, not yet offered) and a bullet view drawn by a code panel (level 1.12). Each has a scenario file.
+  exposure desk and the trade concentration view (Elements components, level 1.11), the temporary limit flow, a what-if limit (headroom on the figures the page reads)
+  and a bullet view drawn by a code panel (level 1.12). Each has a scenario file.
 - **The limit breach flow on a VaR limit's page.** VaR limits get their own page (VLIM): the limit, and two changes a risk manager makes when the
   node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
   temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are

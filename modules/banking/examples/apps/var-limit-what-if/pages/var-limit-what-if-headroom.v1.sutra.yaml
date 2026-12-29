@@ -4,42 +4,45 @@ rachana: 1.10
 sutra: var-limit-what-if-headroom
 version: 1
 app: var-limit-what-if
-title: {id: '''Headroom what-if'''}
-controls:
-- {id: shock, kind: segmented, label: VaR moves by (%), options: ['-10', '0', '10', '25', '50'], default: '10'}
+title: {id: '''Limit what-if'''}
+state:
+  node: {type: text}
+  limit: {type: number}
 data:
-  today: {table: banking.market_risk_var_latest, key: NODE_ID}
-  scenario:
-    what-if: var-limit.headroom
-    inputs: {shock_pct: value(ctl.shock)}
-    as: rows
+  nodes: {table: banking.market_risk_var_latest, key: NODE_ID}
+  picked: {table: banking.market_risk_var_latest, key: NODE_ID, where: '@.NODE_ID == state.node'}
 panels:
 - id: today
   kind: table
-  title: Official figures today
-  rows: $.today
+  title: Official figures today (pick a node)
+  rows: $.nodes
+  search: true
   columns:
   - {label: Node, bind: '@.NODE_NAME'}
   - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
   - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
   - {label: Use, bind: '@.LIMIT_USE', fmt: pct}
-- id: chart
-  kind: hbar
-  title: Scenario headroom by node
-  rows: $.scenario
-  label: node_name
-  value: headroom_usd
-  fmt: amount0
-- id: detail
+  on:
+    row-click:
+    - set: {state: node, to: '@.NODE_ID'}
+    - refresh: {data: [picked]}
+- id: ask
+  kind: form
+  title: What if the limit were
+  form:
+    fields:
+    - {id: new_limit, label: Limit to try (USD), type: money, currency: USD, required: true, min: 0}
+  submitLabel: Show headroom
+  on:
+    submit:
+    - set: {state: limit, to: event.new_limit}
+- id: scenario
   kind: table
-  title: Scenario figures
-  rows: $.scenario
+  title: What-if, not an official figure
+  rows: $.picked
   columns:
-  - {label: Node, bind: '@.node_name'}
-  - {label: Scenario VaR (USD), bind: '@.scenario_var_usd', fmt: amount0}
-  - {label: Limit (USD), bind: '@.limit_usd', fmt: amount0}
-  - {label: Headroom (USD), bind: '@.headroom_usd', fmt: amount0}
-  actions:
-  - label: Export
-    do:
-    - export: {panel: detail, format: xlsx}
+  - {label: Node, bind: '@.NODE_NAME'}
+  - {label: Official VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: Official limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Limit tried (USD), bind: state.limit, fmt: amount0}
+  - {label: Headroom at the limit tried (USD), bind: state.limit - @.VAR, fmt: amount0}
