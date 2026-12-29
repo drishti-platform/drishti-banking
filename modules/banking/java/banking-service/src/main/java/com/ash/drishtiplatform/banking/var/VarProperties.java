@@ -106,7 +106,7 @@ public record VarProperties(Boolean enabled, Double confidence, Double esConfide
      * What every hierarchy shares (VAR_GUIDE.md section 15.14).
      *
      * @param emptyLabel the name of a (Blank) node: the node a row whose level column is empty (or not promoted by its source) sits under,
-     *     at that level ({@code (Blank)}, as Power BI names it); a hierarchy's own {@code empty-label} wins
+     *     at that level ({@code (Blank)}); a hierarchy's own {@code empty-label} wins
      */
     public record Hierarchy(String emptyLabel) {
         public Hierarchy {
