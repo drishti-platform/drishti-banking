@@ -7,8 +7,8 @@
 
 A lens is a workspace: a person opens it for their own session and it arranges what the distribution has for a role (the starting Home, the order of the
 menus, the placeholder of the command line). It never hides anything; what exists is the distribution's, and what runs where is the module and engine
-switches'. The framework's lens guide is the home of the mechanism; this page says what the Banking lenses arrange. What is not built yet is in
-[docs/lenses/PROPOSALS.md](../../../docs/lenses/PROPOSALS.md); the pictures of the designs are in [docs/lenses/mockups](../../../docs/lenses/mockups).
+switches'. The framework's lens guide is the home of the mechanism; this page says what the Banking lenses arrange. The pictures of the designs are in
+[docs/lenses/mockups](../../../docs/lenses/mockups).
 
 | Lens | File | Opens the Home | Top menus, in order | Risk menu items |
 |---|---|---|---|---|
@@ -58,5 +58,4 @@ and `max-rows` (20,000 trade valuations per date for a scope; more is shown as p
 ## Mock-ups
 
 `docs/lenses/mockups/<name>/` holds the design pictures: `risk`, `trading`, `trading-blotter`, `var`, `var-layout`, `var-matured`, `parametric-var`,
-`frtb-sa`, `fva`, `saccr`, `risk-factors` (screens that exist in some form), and `mr-cube`, `ccr-cube`, `cro`, `cio` (the proposals of
-[PROPOSALS.md](../../../docs/lenses/PROPOSALS.md)). A mock-up is a design, not a screenshot of the product.
+`frtb-sa`, `fva`, `saccr`, `risk-factors` (screens that exist in some form), and `mr-cube`, `ccr-cube`, `cro`, `cio` (designs not built yet). A mock-up is a design, not a screenshot of the product.
