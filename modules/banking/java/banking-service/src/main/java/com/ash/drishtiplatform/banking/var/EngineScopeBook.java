@@ -300,8 +300,8 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
 
     /** The id of a position by its index. */
     String positionId(int position) {
-        int r = positionRow(position);
-        return r < 0 ? "" : String.valueOf(positionIdColumn.value(r));   // a hole: a position the caller does not see
+        int r = positionIdColumn == null || position < 0 || position >= positions ? -1 : positionRow(position);
+        return r < 0 ? "" : String.valueOf(positionIdColumn.value(r));   // a hole or none: a position the caller does not see
     }
 
     /** A node's limit (USD), NaN when it has none. */

@@ -410,5 +410,9 @@ class EngineScopeBookTest {
         assertThat(runsOf(b, 4)).hasSize(1);
         assertThat(b.positionValue("DESK", 4)).isEqualTo("FX");
         assertThat(b.positionValue("DESK", 3)).isNull();
+        Ans none = new Ans();                                           // a node seen at aggregate level only: no single position is listed
+        none.tabs.put("scope-index", a.tabs.get("scope-index"));
+        EngineScopeBook agg = new EngineScopeBook(none);
+        assertThat(agg.positionId(agg.positionOfTrade(9))).isEmpty();
     }
 }
