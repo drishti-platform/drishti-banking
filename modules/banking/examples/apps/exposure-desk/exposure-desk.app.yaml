@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application (level 1.11): counterparty exposure with two Elements components, a bubble chart and a grid.
+# Reads the official end-of-day exposure results; it computes and writes nothing. Names are masked by the table's own rule.
+rachana: 1.11
+app: exposure-desk
+version: 1
+title: Counterparty exposure desk
+doc: {summary: "Compare counterparties by expected and potential exposure and see the netting sets of the one you pick."}
+requires: [exposure.read]
+start: overview
+pages:
+  overview: {sutra: exposure-desk-overview@1, title: Overview}

@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application (level 1.11): where the notional sits, desk to product group, with the trades behind a cell.
+# Row rules and masks of banking.trading_risk_trades apply to both components; nothing is written.
+rachana: 1.11
+app: trade-concentration
+version: 1
+title: Trade concentration
+doc: {summary: "See notional flowing from desks to product groups and list the trades behind a desk."}
+requires: [trades.read]
+start: flow
+pages:
+  flow: {sutra: trade-concentration-flow@1, title: Concentration}
+  trade: {sutra: trade-concentration-trade@1, title: Trade}
+nav:
+- label: Trades
+  entries:
+  - {page: flow}

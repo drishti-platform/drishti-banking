@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.12
+sutra: var-limit-bullet-board
+version: 1
+app: var-limit-bullet
+title: {id: '''VaR against limit'''}
+state:
+  picked: {type: text}
+data:
+  nodes: {table: banking.market_risk_var_latest, key: NODE_ID}
+  detail: {table: banking.market_risk_var_latest, key: NODE_ID, where: '@.NODE_ID == state.picked'}
+panels:
+- id: bullet
+  kind: code
+  title: VaR against limit
+  bundle: "sha256:a6cec18a7c20dcad8a2720b0d6148a0ff875fb18dd28ca48b9c534ad8153c4d8"
+  why: "A bullet bar with a limit marker and a pick per node; no Core kind and no element chart kind draws it"
+  alt: "Bullet chart of official VaR against limit by node; the figures are in the table of the picked node"
+  reads: {nodes: nodes}
+  state: {out: [picked]}
+  emits: {node-picked: {node: text}}
+  on:
+    node-picked:
+    - set: {state: picked, to: event.node}
+    - refresh: {data: [detail]}
+- id: detail
+  kind: table
+  title: The picked node
+  rows: $.detail
+  columns:
+  - {label: Node, bind: '@.NODE_NAME'}
+  - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Use, bind: '@.LIMIT_USE', fmt: pct}

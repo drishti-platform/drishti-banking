@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for var-limit-what-if. NOT runnable until a module offers the compute contract var-limit.headroom.
+app: var-limit-what-if
+needs: {permissions: [var.read], tables: [banking.market_risk_var_latest], actions: [var-limit.headroom]}
+steps:
+- {open: headroom}
+- expect: {panel: detail, scenario: true}
+- expect: {panel: chart, scenario: true}
+- expect: {panel: today, scenario: false}
+- set: {control: shock, value: '25'}
+- expect: {computed: {action: var-limit.headroom, inputs: {shock_pct: '25'}}}
+- expect: {panel: today, unchanged: true}
+- action: Export
+  expect: {file: "carries the scenario mark"}
+outcomes:
+- The painter computes no figure: every scenario number comes from the server.
+- No write action is offered.

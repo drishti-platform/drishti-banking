@@ -1,0 +1,54 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.11
+sutra: trade-concentration-flow
+version: 1
+app: trade-concentration
+title: {id: '''Trade concentration'''}
+state:
+  desk: {type: text}
+data:
+  trades: {table: banking.trading_risk_trades, key: VALUATION_ID}
+  picked: {table: banking.trading_risk_trades, key: VALUATION_ID, where: '@.DESK == state.desk'}
+panels:
+- id: sankey
+  kind: el.chart
+  title: Notional from desk to product group
+  props:
+    spec: {kind: sankey, source: DESK, target: PRODUCT_GROUP, value: NOTIONAL}
+    height: 420
+  data: {spec.data: trades}
+  alt: "Sankey chart of notional from each desk to each product group"
+- id: desks
+  kind: el.grid
+  title: Trades by desk
+  props:
+    columns:
+    - {field: DESK, header: Desk}
+    - {field: PRODUCT_GROUP, header: Product group}
+    - {field: NOTIONAL, header: Notional, type: number, format: amount0, agg: sum}
+    - {field: MTM, header: MTM, type: number, format: signed0, agg: sum}
+    pivot:
+      rows: [DESK, PRODUCT_GROUP]
+      values: [{colId: NOTIONAL, agg: sum}, {colId: MTM, agg: sum}]
+  data: {rows: trades}
+  on:
+    drill-through:
+    - set: {state: desk, to: event.context.coords.DESK}
+    - refresh: {data: [picked]}
+  alt: "Grid of desks and product groups with notional and MTM"
+- id: list
+  kind: table
+  title: Trades of the picked desk
+  rows: $.picked
+  search: true
+  columns:
+  - label: Trade
+    bind: '@.TRADE_ID'
+    link:
+      page: trade
+      args: {id: '@.VALUATION_ID'}
+  - {label: Counterparty, bind: '@.COUNTERPARTY'}
+  - {label: Product, bind: '@.PRODUCT_TYPE'}
+  - {label: Notional, bind: '@.NOTIONAL', fmt: amount0}
+  - {label: MTM, bind: '@.MTM', fmt: signed0}

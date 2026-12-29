@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application: what would the headroom of each limit be if VaR moved by a chosen percentage. The server computes the scenario
+# (compute contract var-limit.headroom, PROPOSED: see proposed-contracts.yaml; no module declares it yet). Scenario figures are marked
+# and are never stored, compared with a limit for the record, or sent to an action.
+rachana: 1.10
+app: var-limit-what-if
+version: 1
+title: VaR headroom what-if
+doc: {summary: "Move VaR by a percentage and see each limit's headroom, apart from today's figures."}
+requires: [var.read]
+start: headroom
+pages:
+  headroom: {sutra: var-limit-what-if-headroom@1, title: Headroom what-if}
+actions: [var-limit.headroom]

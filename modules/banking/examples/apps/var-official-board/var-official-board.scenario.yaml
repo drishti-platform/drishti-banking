@@ -1,0 +1,21 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for var-official-board. Runner steps over synthetic rows; no writes.
+app: var-official-board
+needs: {permissions: [var.read], tables: [banking.market_risk_var_latest]}
+steps:
+- {open: board}
+- expect: {panel: nodes, rows: "one per node of the MGMT hierarchy"}
+- set: {control: hierarchy, value: LEGAL}
+- expect: {panel: nodes, rows: "one per node of the LEGAL hierarchy, no MGMT node"}
+- expect: {panel: over, rows: "only nodes with Use at or above 100 %"}
+- follow: {panel: nodes, row: 1}
+- expect: {page: node, args: {id: "the NODE_ID of row 1"}}
+- expect: {panel: children, rows: "only nodes whose PARENT_ID is that id"}
+- follow: {panel: children, row: 1}
+- expect: {page: node, args: {id: "the child's NODE_ID"}}
+- action: Back to the board
+- expect: {page: board}
+outcomes:
+- No write and no action is offered anywhere in the application.
+- A reader without var.read is not offered the application (RCH-5001).

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application (level 1.12): a bullet chart of official VaR against limit, drawn by a code panel (no Core kind and no Elements
+# chart kind draws a bullet bar with a limit marker). Picking a bar shows the node in a Core panel. It reads one table and writes nothing.
+rachana: 1.12
+app: var-limit-bullet
+version: 1
+title: VaR against limit, bullet view
+doc: {summary: "A bar per node against its limit marker; pick one to read its official figures."}
+requires: [var.read]
+start: board
+pages:
+  board: {sutra: var-limit-bullet-board@1, title: Bullet view}

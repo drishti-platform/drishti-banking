@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application: a temporary VaR limit request as a three-step flow with a review step. It sends through the declared action
+# var-limit.request-increase; one approver who is never the requester decides (the host's Approvals).
+rachana: 1.10
+app: var-limit-increase-flow
+version: 1
+title: Temporary limit, step by step
+doc: {summary: "Pick a VaR limit and ask for a temporary increase in three steps: amount, dates, review."}
+requires: [var.propose]
+start: list
+pages:
+  list: {sutra: var-limit-increase-flow-list@1, title: VaR limits}
+  request: {sutra: var-limit-increase-flow-request@1, title: Request an increase}
+events:
+  limit-changed: {id: text}
+actions: [var-limit.request-increase]

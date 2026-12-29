@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.11
+sutra: trade-concentration-trade
+version: 1
+app: trade-concentration
+title: {id: args.id}
+args:
+  id: {type: text, required: true}
+data:
+  trade: {table: banking.trading_risk_trades, key: VALUATION_ID, as: record, where: '@.VALUATION_ID == args.id'}
+panels:
+- id: terms
+  kind: kv
+  title: The trade
+  rows: $.trade
+  fields:
+  - {label: Trade, bind: '@.TRADE_ID'}
+  - {label: Desk, bind: '@.DESK'}
+  - {label: Counterparty, bind: '@.COUNTERPARTY'}
+  - {label: Netting set, bind: '@.NETTING_SET'}
+  - {label: Product, bind: '@.PRODUCT_TYPE'}
+  - {label: Notional, bind: '@.NOTIONAL', fmt: amount0}
+  - {label: MTM, bind: '@.MTM', fmt: signed0}
+  - {label: DV01, bind: '@.DV01', fmt: signed0}
+  - {label: Maturity, bind: '@.MATURITY_DATE', fmt: date}
+  actions:
+  - label: Back
+    do:
+    - {go: flow}
