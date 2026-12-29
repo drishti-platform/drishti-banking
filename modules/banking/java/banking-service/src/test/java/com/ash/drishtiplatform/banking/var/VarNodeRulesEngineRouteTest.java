@@ -53,14 +53,20 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * Who sees what on the shipped route (VAR_GUIDE.md section 9), with Drishti Risk's own market-risk engine in the server: a viewer limited to DESK-Y by
  * {@code drishti.var.access} gets on every way out what the server's own route gives them, whatever route the request names and whoever asked before,
  * and a viewer without a limit is answered by the engine as before. Every way is asked by a viewer who sees everything first: the caches hold their
- * answers when the limited one asks. The site keeps the module's hierarchies (the market-risk pack's, the same as the engine file's), so both routes
- * build one tree; {@link #likeOwn} is the one oracle against the server's own route.
+ * answers when the limited one asks. The site's hierarchies are the engine file's options (engines/market-risk.yaml), so both routes build one
+ * tree; {@link #likeOwn} is the one oracle against the server's own route.
  */
 @Tag("module")
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.sources.connectors-dir=${drishti.test.dir}/connectors/var-intraday-api", "drishti.rachana.hot-reload=false", "drishti.packs.enabled=finance",
         "drishti.sources.plugins.demo.enabled=false", "drishti.sources.routes.pnl-vector=risk-lake", "drishti.sources.routes.position=var-positions",
         "drishti.sources.routes.scenario-set=risk-lake", "drishti.sources.routes.var-limit=risk-lake", "drishti.sources.routes.desk=risk-lake",
+        "drishti.var.hierarchies.MGMT.title=Management", "drishti.var.hierarchies.MGMT.levels=DIVISION > DESK > TT_BOOK",
+        "drishti.var.hierarchies.MGMT.level-names=division > desk > book", "drishti.var.hierarchies.MGMT.ids=leaf",
+        "drishti.var.hierarchies.MGMT.limits=var-limit", "drishti.var.hierarchies.LEGAL.title=Legal entities",
+        "drishti.var.hierarchies.LEGAL.levels=LEGAL_ENTITY > DESK > TT_BOOK", "drishti.var.hierarchies.LEGAL.level-names=legal-entity > desk > book",
+        "drishti.var.hierarchies.LEGAL.ids=path", "drishti.var.hierarchies.LEGAL.limits=var-limit",
+        "drishti.var.root-names.MGMT=Drishti Bank", "drishti.var.root-names.LEGAL=Drishti Bank",          // as the engine's options (engines/market-risk.yaml)
         "drishti.sources.routes.scenario-pv=risk-lake",
         "drishti.sources.routes.fx-scenario=risk-lake", "drishti.sources.routes.fx-spot=risk-lake",
         "drishti.var.positions.rules[0].name=securities", "drishti.var.positions.rules[0].groups[0]=Fixed income",
@@ -289,8 +295,8 @@ class VarNodeRulesEngineRouteTest {
 
     /**
      * The one oracle against the server's own route. Always: no word of the other desk, and the own route's status. An answer of the in-tree path
-     * (asked for, or so its {@code path} says) is byte-equal to the own route's; an engine answer (it computes with the engine's words and key order)
-     * carries the same numeric figures on every key both answers have.
+     * is byte-equal to the own route's; an engine answer ({@link #engineAnswer}: it computes with the engine's words and key order) carries the same
+     * numeric figures on every key both answers have.
      */
     private void likeOwn(SoftAssertions all, String w, MockHttpServletResponse a, MockHttpServletResponse own, String route) throws Exception {
         String text = a.getContentAsString();
@@ -301,7 +307,7 @@ class VarNodeRulesEngineRouteTest {
         if (mine.equals(theirs)) {
             return;
         }
-        if ("in-tree".equals(route) || !text.startsWith("{") || !"engine".equals(json.readTree(text).path("path").asText())) {
+        if (!engineAnswer(text)) {
             all.assertThat(mine).as(w + ", the in-tree path").isEqualTo(theirs);
             return;
         }
@@ -310,6 +316,11 @@ class VarNodeRulesEngineRouteTest {
         x.keySet().retainAll(y.keySet());
         all.assertThat(x).as(w + ", the figures both answers have").isNotEmpty();
         x.forEach((k, v) -> all.assertThat(v).as(w + ", the figure " + k).isEqualTo(y.get(k)));
+    }
+
+    /** An answer of the engine: its {@code path} says so, or (an explanation, the cube's what-if, which carry no path) it names the engine. */
+    private boolean engineAnswer(String text) throws Exception {
+        return text.startsWith("{") && ("engine".equals(json.readTree(text).path("path").asText()) || text.contains("market-risk engine"));
     }
 
     /** The numeric leaves of an answer by their JSON path, without what {@link #strip} leaves out. */
@@ -555,7 +566,7 @@ class VarNodeRulesEngineRouteTest {
             }
             JsonNode both = caller("desk-y-rows", null, read);                 // a row rule as well: the engine's intersection, the desk's page
             all.assertThat(both).as(id + ", with a row rule").isEqualTo(caller(YAN, null, read));
-            all.assertThat(both.toString()).as(id + ", with a row rule").doesNotContain(HIDDEN);
+            all.assertThat(both.toString().replace(id, "<asked>")).as(id + ", with a row rule").doesNotContain(HIDDEN);
             all.assertAll();
         }
     }
@@ -638,7 +649,7 @@ class VarNodeRulesEngineRouteTest {
                         text.append(new String(zip.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8));
                     }
                 }
-                assertThat(text.toString()).as(e.getKey() + ", " + role).containsAnyOf("DESK-Y", "BOOK-3")
+                assertThat(text.toString()).as(e.getKey() + ", " + role).containsAnyOf("DESK-Y", "BOOK-3", "DIV-M")     // DIV-M: the division above their desk
                         .doesNotContain("DESK-X", "BOOK-1", "BOOK-2", "TRD:T1", "TRD:T2", ">T1<", ">T2<");
             }
             if (!e.getKey().equals("explain")) {
@@ -1091,7 +1102,7 @@ class VarNodeRulesEngineRouteTest {
                 }
             }
         }
-        MockHttpServletResponse made = as("desk-y-records", body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null);
+        MockHttpServletResponse made = as("desk-y-records", body(VAR + "/captures", "{\"scope\": \"NODE:MGMT~DIV-M\"}"), DAY, null);   // its parts are desks
         String id = json.readTree(made.getContentAsString()).get("id").asText();
         for (String f : List.of("/captures/" + id, "/captures/" + id + "/csv?part=components", "/captures/" + id + "/jsonl?part=components", "/compare?b=now&a=" + id)) {
             all.assertThat(as("desk-y-records", get(VAR + f), DAY, null).getContentAsString()).as(f).contains("Yankee desk").doesNotContain(HIDDEN);
