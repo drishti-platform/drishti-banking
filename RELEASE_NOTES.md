@@ -29,9 +29,25 @@ Release date: 2026-12-20. A patch of 1.5.0 (framework i12, Drishti Risk 0.5.0, R
 
 - **A tidier VaR page.** The VaR and ES cards each keep only their own Explain (**Explain VaR ›**, **Explain ES ›**). The actions that were repeated on both cards, **What if ›**, **Playground ›**, **Scenario matrix ›** and **↓ XLSX**, now appear once, in the toolbar beside **Backtest ›** and **MR cube ›**; each acts on the scope on screen, as before. On a narrow screen the toolbar wraps.
 
+# Drishti Banking 1.5.0: release notes
+
+Release date: 2026-12-20. Runs on Drishti framework i12 (`v2.9.11.i_12`) with Drishti Risk 0.5.0 and Rūpaka 0.12.0.
+
+## Upgrade from 1.4.0
+
+Rebuild, pack and install the module with the Drishti Risk engines it pins, on a Java 25 framework with kernel API 1.0. What to check:
+
+1. **Java 25.** The module is built for Java 25 and does not run on Java 21; the test JVMs take `--enable-native-access=ALL-UNNAMED`.
+2. **Status answers lose four fields.** `tier.diskDates` and `tier.maxDiskBytes` (`GET /api/v1/risk/var/status` and `/risk/exposure/status`), `tier.keepOnShutdown` (both) and `tier.closeGraceSeconds` (VaR) are gone, not null. The node's hot memory owns the disk limits: read the cap and the free-space floor from `GET /api/v1/admin/hot/budgets` (`diskMaxGb`, `diskMinFreePct`).
+3. **Hot-file settings are not shipped.** `drishti.var.tier.dir`, `.disk-dates`, `.max-disk-gb`, `.keep-on-shutdown` and the exposure equivalents (`drishti.ccr.exposure.hot-folder`, `.disk-dates`, `.max-disk-gb`, `.keep-on-shutdown`) are gone from the shipped files. A node that did not set them changes nothing; a site that still sets one is told at start what replaces it.
+4. **A bad input row stops the date.** The engines refuse a date with a vector row they cannot use (`DRS-5203` for VaR; the inconsistent-run refusal on every exposure route), and the message names the row and the trade. Trades that fail in their pricer are left out and counted: `provenance.failed` (VaR), `provenance.failedTrades` and `provenance.intake.failed` (exposure); `null` means not read.
+5. **FRTB-SA parameter files** are the ones Drishti Risk carries; `drishti.module.banking.frtb.parameters-dir` (`DRISHTI_FRTB_PARAMETERS`) is blank as shipped. The files' SHA-256 in an answer changes once; figures do not.
+6. **`simmBucket`** is gone from `/api/v1/risk/risk-factors`.
+7. **Every module outside the Drishti repositories must be rebuilt** for kernel API 1.0.
+
 # Drishti Banking 1.4.0: release notes
 
-Release date: 2026-12-17. ISDA SIMM is removed from the platform (owner decision). Pairs: Banking 1.4.0 needs **Drishti Risk 0.4.0** (`v0.4.0`, pinned in `pom.xml`) and **Drishti framework i11.3 (`v2.9.11.i_11.3`) or later**, because the demo lake and the pack drop the SIMM contracts together. Rūpaka 0.11.0 and Elements 4.1.0 are unchanged.
+Release date: 2026-12-17. ISDA SIMM is removed from the platform. Pairs: Banking 1.4.0 needs **Drishti Risk 0.4.0** (`v0.4.0`, pinned in `pom.xml`) and **Drishti framework i11.3 (`v2.9.11.i_11.3`) or later**, because the demo lake and the pack drop the SIMM contracts together. Rūpaka 0.11.0 and Elements 4.1.0 are unchanged.
 
 **Removed.** The `simm` engine (`DRISHTI_SIMM_ENABLED`), the routes `/simm`, `/play/simm`, `/api/v1/risk/simm*` and `/api/v1/simm`, the words SIMM, SIMMP and PLAY SIMM, their menu items, Help pages and the SIMM guide, the settings `drishti.module.banking.simm.*`, the kinds `simm` and `simm-parameters` of the counterparty-risk pack and the lake tables `collateral.simm*`, the netting-set field `SIMM`. The engine count is 5 and the Risk menu column "Capital and margin" is "Capital". Help slugs are renumbered (`module-banking-6` is the correlations guide). Exposure, pre-deal, what-if, VaR, ES and FRTB-SA are unchanged; the acceptance figures (VaR 167,372,692 and ES 210,131,972) are unchanged.
 

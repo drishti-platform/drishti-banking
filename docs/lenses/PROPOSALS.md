@@ -1332,7 +1332,7 @@ seen only in aggregate shows the aggregate and says drill is not allowed); **sta
 The MR cube's field list (about 45 chips in four rows: every hierarchy level and every column it is built from) left the grid a quarter of
 the screen. Three mock-ups (README (`LENSES.md` of the framework)): A · panes of a BI report,
 B · trader view first, C · saved views + B.
-**Decided (owner, 2026-11-08): C + B is the default** (the View picker in front of B's compact line) **everywhere a pivot opens; A is behind
+**C + B is the default** (the View picker in front of B's compact line) **everywhere a pivot opens; A is behind
 Customize ›** (`\`); the BI designer, an authoring tool, keeps its panes. A preset names the view it opens with; any number of rows and
 columns; every value's function chosen in plain words from those valid for its field, show-as where the engine computes it. The guide is
 PIVOT.md section 2 (`PIVOT.md` of the framework); the component is drishti-grid's wells (one model, three arrangements).

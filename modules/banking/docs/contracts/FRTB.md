@@ -730,7 +730,7 @@ The input records of this example, as an upstream team would send them, are in
 
 ## 16. Open questions and decisions
 
-**Decided** (product owner; the list with reasons: [FRTB_SA_GUIDE.md section 15](../../guides/FRTB_SA_GUIDE.md#15-decisions-and-the-screens-chosen)):
+**Decided** (the list with reasons: [FRTB_SA_GUIDE.md section 15](../../guides/FRTB_SA_GUIDE.md#15-decisions-and-the-screens-chosen)):
 curvature from gamma accepted and labelled an estimate, an analysis figure until the supervisor accepts it (2, 7); rates vega in
 lognormal points by default, normal declared per source (3); Basel MAR21 to MAR23 first, then OSFI CAR chapter 9 (4); credit indices one
 qualifier (5); FX curvature ÷ 1.5 on by default for options not referencing the reporting currency, every FX instrument only with
