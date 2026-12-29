@@ -23,7 +23,7 @@ and each kind's page under `modules/banking/docs/bring-your-data/`.
 **Contents**
 
 - **Trading**: [the trading pack](#trading-pack) (its commands, kinds and contracts are generated into its README),
-  [the trading products](#trading-products) by asset class, [the trading module](#8-the-trading-module) and [source systems](#source-systems) (Endur, Calypso, Murex, WSS, SwapOne, ICI)
+  [the trading products](#trading-products) by asset class, [the trading systems module](#8-the-trading-module) and [source systems](#source-systems) (Endur, Calypso, Murex, WSS, SwapOne, ICI)
 - **Market data**: [the market-data pack](#market-data-pack) and [the market-data catalogue](#market-data-catalogue)
 - **Reference data**: [the core pack](#core-pack) and [the banking data model](#the-banking-data-model)
 
@@ -488,7 +488,7 @@ Run these from the Drishti folder (the repository root, or the install folder of
 ```bash
 # 1. the module is on (Admin -> Modules, or the distribution lists it)
 drishti.py module list | grep trading
-# trading  1.0.0  first-party  content  on
+# trading_systems  1.5.1  first-party  ...  on
 
 # 2. the trade kind is bound with a live source (section 8.2), then the blotter answers
 curl -s -H "Authorization: Bearer $DRISHTI_TOKEN" $B/live | jq '.sets[].id'
@@ -506,7 +506,7 @@ bindings:
   trade:
     read: [trade-endur, trade-murex]   # the durable store: the snapshot
     union: true
-    live: trade-kafka                  # the messaging connector: the changes, merged in by key and version
+    live: trade-endur-live             # the messaging connector: the changes, merged in by key and version
 ```
 
 The Kafka connector reads its topic as the latest record per trade (`kind.<topic>: trade`, `id-field.<topic>: TRADE_ID`); RabbitMQ and
@@ -551,34 +551,67 @@ The same guard runs again when the change is applied at the source (the *Live re
 
 ### 8.4 Source systems
 
-The `trade` kind is one canonical kind (the trading pack's `trade` contract; every row carries `SOURCE_SYSTEM`). Each trading system that
+The `trade` kind is one canonical kind (the `trading` pack's `trade` contract; every row carries `SOURCE_SYSTEM`). Each trading system that
 feeds it is a **pack of its own** in the module `trading_systems` (`modules/trading_systems/packs/<system>/`), which extends the `trading` pack
-and is switched on and off alone (Admin → Artifacts, the pack is the switch; off, the system's trades leave the kind and nothing else changes).
-Six ship, all off until the site switches one on (the demo profile has the first three on): `endur`, `calypso`, `murex` (their data is already in
-the canonical schema) and `wss` (treasury, FX and money markets), `swapone` (OTC swaps) and `ici` (a generic cross-asset booking system; its
-data is mocked). Who sees which system's trades is a row rule on `SOURCE_SYSTEM`: each pack ships an example
-role, `trader-<system>` (`rows: trade: "SOURCE_SYSTEM = 'MUREX'"`, `edit-systems: [MUREX]`). The data of the last three is **mocked** (`tools/samplegen/src_*.py`; each in its own native field style; no
-positions and no scenario P&L, so the VaR does not move).
+and is switched on and off alone (Admin → Artifacts; the pack is the switch: off, the system's trades leave the kind, its connectors stop, and
+nothing else changes). Six ship, on by default like every shipped pack: `endur`, `calypso`, `murex` (their data is already in the canonical
+schema), `wss` (treasury, FX and money markets), `swapone` (OTC swaps) and `ici` (a generic cross-asset booking system). The data of the last
+three is **mocked** (`tools/samplegen/src_*.py`; each in its own native field style; no positions and no scenario P&L, so the VaR does not
+move). Who sees which system's trades is a row rule on `SOURCE_SYSTEM`: each pack ships an example role, `trader-<system>`
+(`rows: trade: "SOURCE_SYSTEM = 'MUREX'"`, `edit-systems: [MUREX]`).
 
-A module's manifest names its parts with one set of keys: `connectors` (the folder of connector templates), `mappings` (kind to map file),
-`dataload` (the inbox rules file) and `sections` (what it adds to the kind's page). These templates are the one home of the system's
-connectors: the trading pack declares none of them. A file dropped in the inbox (`swapone-2026-11-03.jsonl.gz`; no `.ready` is needed, the
-rule's `date-pattern` reads the date from the name) goes by the module's rule to its own table `trading.trade_swapone`, its connector's `set:` stamps `SOURCE_SYSTEM = SWAPONE` into each stored row, and `TRD` lists
-it; switch `source_swapone` off and it is gone, on and it is back.
+## Source systems
 
-A module ships: `connectors/` (read from Delta, Iceberg and files; a Kafka live stream whose `writes:` is the write-back of
-the *Live results and blotters* guide, section 8), `mappings/<system>-trade.yaml` (the native fields to the canonical ones), `dataload.yaml` (the inbox routing rules, in the
-format of `config/dataload.yaml`; the inbox reads the site's rules first) and a short guide. A connector's source options:
+Each source pack keeps its system's trades in one table of its own and maps them to the one trade kind. Its `pack.yaml` declares two
+connectors, so there is nothing to bind by hand:
+
+| Connector | Plugin | Reads | Enabled |
+|---|---|---|---|
+| `trade-<system>` | `delta` | the table `trading.trade_<system>` of the lake `demo`; rows are stamped `SOURCE_SYSTEM` | `${DRISHTI_LAKE_ENABLED:true}` |
+| `trade-<system>-live` | `kafka` | the topic `drishti.trading.<system>.trades` (`DRISHTI_<SYSTEM>_TOPIC`); it also writes the blotter's amendments back | off until `DRISHTI_STREAM_<SYSTEM>=true` |
+
+A site changes a connector with a file of the same name in `config/connectors/`, which is merged over the pack's one (for example
+`enabled: true` for the live connector). To read a system's trades from somewhere else, copy a template of the pack's
+`connectors/examples/` (files, Iceberg and, for `endur`, Cassandra and S3 forms) to `config/connectors/trade-<system>.yaml`:
+
+```yaml
+# config/connectors/trade-wss.yaml (from the wss pack's connectors/examples/files.yaml)
+plugin: file
+kinds:
+- trade
+settings:
+  root: ${DRISHTI_FILES_ROOT:${drishti.data.dir}/files}
+  domain: trading
+  source-name: trade-wss
+  where: SOURCE_SYSTEM = 'WSS'
+  set:
+    SOURCE_SYSTEM: WSS
+  map: mappings/wss-trade.yaml
+```
+
+### What a source pack ships
+
+| File or folder | What |
+|---|---|
+| `pack.yaml` | the two connectors, the inbox rules (`dataload:`), the map (`mappings:`), the lake table's layout (`lake:`), the sections added to the trade page and the example role |
+| `connectors/examples/` | templates to copy to `config/connectors/` |
+| `mappings/<system>-trade.yaml` | the native fields to the canonical trade fields |
+| `dataload.yaml` | the inbox routing rule |
+| `sutras/` | the system's own deal screens and native-field section |
+
+### A connector's source options
 
 | Option | Meaning |
 |---|---|
 | `lake-tables` | the table read: a table of the system's own, or one several systems share |
 | `where` | a predicate that selects this system's rows of a shared table |
 | `set` | constants stamped into the rows this connector reads and into the rows the inbox stores (`SOURCE_SYSTEM`) |
-| `map` | the native-to-canonical field map (the module's `mappings/` file) |
+| `map` | the native-to-canonical field map (the pack's `mappings/` file) |
 
-**The map file** (`mappings/<system>-trade.yaml`, `format: 1`): under `map:` each line is a canonical field and where its value comes from.
-Real feeds nest and rename, so one line can be:
+### The map file
+
+`mappings/<system>-trade.yaml` (`format: 1`): under `map:` each line is a canonical field and where its value comes from. Real feeds nest and
+rename, so one line can be:
 
 | Form | Meaning |
 |---|---|
@@ -600,39 +633,48 @@ map:
 ```
 
 A map may also use `fields:` (native field to canonical field). A map that cannot be used refuses the connector (`DRS-5034`, shown
-on Admin -> Connectors). A field built from a nested path, alternatives, a scale or a reading is served from the documents, not from
+on Admin → Connectors). A field built from a nested path, alternatives, a scale or a reading is served from the documents, not from
 columns. `drishti.py pack new --source-for KIND` proposes dotted paths for nested native fields.
 
-**The date of a file in the inbox.** The module's rule names it from the file name: `date-from: name` with `date-pattern`, a regular
-expression with one capture group around the date, `-(\d{4}-\d{2}-\d{2})\.` for `swapone-2026-11-03.jsonl.gz`. A date written
-`20261103` takes `date-format: YYYYMMDD`. A `.ready` file's `business-date:` still wins; a name the pattern does not match is refused.
+### Load a file
 
-**One table a trading system, always** (Endur, Calypso, Murex, WSS, SwapOne and ICI: `trading.trade_<system>`): the connector reads
-its own table, no `where` is needed, and a day's file of one system replaces that system's date and nothing else.
+The inbox takes `<system>-<date>.jsonl.gz` by the pack's rule (the site's own rules are read first):
 
-```yaml
-# config/connectors/trade-endur.yaml
-plugin: delta
-settings:
-  lake: main
-  lake-tables: trading.trade_endur
-  set: { SOURCE_SYSTEM: ENDUR }
-  map: mappings/endur-trade.yaml
+```bash
+cp endur-2026-11-03.jsonl.gz data/dataload/inbox/
+touch data/dataload/inbox/endur-2026-11-03.jsonl.gz.ready      # the marker goes in last: a file without it is never touched
 ```
 
-The `trade` kind reads the connectors of every trading-system module that is on as a union; `drishti.py lake demo` writes no bindings file for it (to add a connector by hand, see section 8.2).
+The file is JSON Lines in the system's own native style; the connector's `set:` stamps `SOURCE_SYSTEM` into each stored row, so `TRD` lists
+it. **The date of a file in the inbox** comes from the file name: `date-from: name` with `date-pattern`, a regular expression with one capture
+group around the date, `-(\d{4}-\d{2}-\d{2})\.` for `swapone-2026-11-03.jsonl.gz` (a date written `20261103` takes `date-format: YYYYMMDD`).
+A `.ready` file's `business-date:` still wins; a name the pattern does not match is refused.
+
+**One table a trading system, always** (`trading.trade_<system>`): the connector reads its own table, no `where` is needed, and a day's file
+of one system replaces that system's date and nothing else. The `trade` kind reads the connectors of every source pack that is on as a union.
+
+### The six systems
+
+| Pack | System | Native form |
+|---|---|---|
+| `endur` | commodity and energy trading and risk | the canonical UPPER_SNAKE schema (the mapping is the identity) |
+| `calypso` | capital markets trading and risk | the canonical schema |
+| `murex` | cross-asset trading and risk | the canonical schema |
+| `wss` | treasury, FX and money markets (mocked look-alike) | camelCase, one deal a document, buy and sell legs |
+| `swapone` | OTC swaps (mocked look-alike) | snake_case, a pay leg and a receive leg, epoch-millisecond update times |
+| `ici` | generic cross-asset booking (mocked) | PascalCase sections Header, Instrument, Parties, Dates; YYYYMMDD dates |
 
 ## Market data pack
 
-The pack's commands, connectors and public data feeds, kinds, roles and data contracts are generated into its README and its contract page; nothing is copied here: data contracts, data retrieval.
+The `market_data` pack (commands, connectors and public data feeds, kinds, roles and data contracts) is the framework's: its README and contract page are generated there.
 
 ## Market-data catalogue
 
-Every market-data kind (its mnemonic, identifiers, fields and example) is in the market-data pack's README and its contract page. Trades link to market data through their market-data fields (`discountCurve`, `fxVolSurface`, ...), which is how F8 impact on a curve finds every trade valued with it.
+Every market-data kind (its mnemonic, identifiers, fields and example) is in the `market_data` pack's README and contract page (the framework's). Trades link to market data through their market-data fields (`discountCurve`, `fxVolSurface`, ...), which is how F8 impact on a curve finds every trade valued with it.
 
 ## Core pack
 
-The pack's kinds, commands, sources, roles and data contracts are generated into the core pack's README and its contract page; nothing is copied here: data contracts, data retrieval.
+The `core` pack (books, desks, counterparties and the other parties) is the framework's: its README and contract page are generated there.
 
 ## The banking data model
 
@@ -715,78 +757,6 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `trading` | `core`, `market_data` | `trading` |
 | `market-risk` | `market_data`, `trading` | `risk` |
 | `counterparty-risk` | `trading` | `legal`, `credit`, `collateral` |
-
-## Source systems
-
-One module per trading system keeps its trades in one table of their own and maps them to the one trade kind. Endur below is the full procedure; the other five modules follow it step for step and differ only in the table at the end of this section.
-
-### Source Endur
-
-Endur is the commodity and energy trading and risk system. Its trades arrive in the common UPPER_SNAKE trade schema, so the mapping is the identity.
-
-#### What the module ships
-
-| Folder | What |
-|---|---|
-| `connectors/` | cassandra, delta, delta-s3, files, iceberg, kafka, s3tables: copy one to `config/connectors/` under the name its first line gives |
-| `mappings/endur-trade.yaml` | the native fields to the canonical trade fields |
-| `dataload.yaml` | the inbox routing rules |
-
-#### Bind it
-
-```yaml
-# config/connectors/trade-endur.yaml (from connectors/delta.yaml)
-plugin: delta
-settings:
-  lake: main
-  lake-tables: trading.trade_endur          # a table of its own: no where: needed
-  set: { SOURCE_SYSTEM: ENDUR }
-  map: mappings/endur-trade.yaml
-```
-
-and in `config/bindings.yaml` add `trade-endur` to the `trade` kind's `read:` list (with `union: true`); the Kafka template, bound as `live:`,
-ticks the blotter and writes edits back.
-
-#### Load a file
-
-The inbox takes `endur-<date>.jsonl.gz` by this module's rule (the site's own rules are read first):
-
-```bash
-cp endur-2026-11-03.jsonl.gz data/dataload/inbox/
-touch data/dataload/inbox/endur-2026-11-03.jsonl.gz.ready      # the marker goes in last: a file without it is never touched
-```
-
-The file is JSON Lines in Endur's own native style; the connector's `set:` stamps `SOURCE_SYSTEM = ENDUR` into each stored row.
-
-### Source Calypso
-
-Calypso is the capital markets trading and risk system. Its trades arrive in the common UPPER_SNAKE trade schema, so the mapping is the identity.
-
-The module `source_calypso` binds as Endur does (`config/connectors/trade-calypso.yaml`, `set: { SOURCE_SYSTEM: CALYPSO }`, mapping `mappings/calypso-trade.yaml`) and takes `calypso-<date>.jsonl.gz` in the inbox.
-
-### Source ICI
-
-ICI is a generic cross-asset booking system. What it trades was not stated, so it is MOCKED as a generic cross-asset booking system (rates, FX, equity, credit and commodity tickets; PascalCase sections Header, Instrument, Parties, Dates; YYYYMMDD dates).
-
-The module `source_ici` binds as Endur does (`config/connectors/trade-ici.yaml`, `set: { SOURCE_SYSTEM: ICI }`, mapping `mappings/ici-trade.yaml`) and takes `ici-<date>.jsonl.gz` in the inbox.
-
-### Source Murex
-
-Murex is the cross-asset trading and risk platform. Its trades arrive in the common UPPER_SNAKE trade schema, so the mapping is the identity.
-
-The module `source_murex` binds as Endur does (`config/connectors/trade-murex.yaml`, `set: { SOURCE_SYSTEM: MUREX }`, mapping `mappings/murex-trade.yaml`) and takes `murex-<date>.jsonl.gz` in the inbox.
-
-### Source SwapOne
-
-SwapOne is an OTC swaps system (mocked here: a synthetic look-alike, snake_case, a swap as a pay leg and a receive leg, epoch-millisecond update times).
-
-The module `source_swapone` binds as Endur does (`config/connectors/trade-swapone.yaml`, `set: { SOURCE_SYSTEM: SWAPONE }`, mapping `mappings/swapone-trade.yaml`) and takes `swapone-<date>.jsonl.gz` in the inbox.
-
-### Source WSS
-
-WSS is a treasury, FX and money-markets dealing system (mocked here: a synthetic look-alike, camelCase, one deal a document, buy and sell legs).
-
-The module `source_wss` binds as Endur does (`config/connectors/trade-wss.yaml`, `set: { SOURCE_SYSTEM: WSS }`, mapping `mappings/wss-trade.yaml`) and takes `wss-<date>.jsonl.gz` in the inbox.
 
 ## 9. The demo data
 
