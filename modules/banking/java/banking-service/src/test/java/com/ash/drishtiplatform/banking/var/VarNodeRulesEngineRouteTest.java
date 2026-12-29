@@ -114,6 +114,9 @@ class VarNodeRulesEngineRouteTest {
     static final LocalDate BEFORE = DAY.minusDays(1);
     /** The oldest date: its scenario set has a day after it, so the server's own route refuses it and has no date before it; the engine answers it. */
     static final LocalDate OWN_REFUSES = DAY.minusDays(9);
+    /** Two dates that are two lakes for one viewer: the same in every row of DESK-Y, different in the other desk's trades (changed, doubled). */
+    static final LocalDate TWIN_A = DAY.minusDays(6);
+    static final LocalDate TWIN_B = DAY.minusDays(5);
     private static final String VAR = "/api/v1/risk/var";
     static final String RITA = "risk";
     static final String YAN = "desk-y";
@@ -121,13 +124,15 @@ class VarNodeRulesEngineRouteTest {
     @DynamicPropertySource
     static void lake(DynamicPropertyRegistry r) throws Exception {
         Path lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-node-rules-" + System.nanoTime())).toAbsolutePath();
-        LocalDate[] days = {DAY, BEFORE, OWN_REFUSES};
+        LocalDate[] days = {DAY, BEFORE, OWN_REFUSES, TWIN_A, TWIN_B};
         VarIntradayLake.morning(lake, days);
         List<String> whole = VarLakeFixture.wholeTrades().stream().map(VarLakeFixture.Trade::id).toList();
         for (LocalDate d : days) {
             VarIntradayLake.writeVectors(lake, VarIntradayLake.morningVectors(d).stream().filter(v -> whole.contains(v.get("TRADE_ID"))).toList(), "overwrite-dates");
             VarIntradayLake.writePvs(lake, VarIntradayLake.morningPvs(d).subList(0, 1), "overwrite-dates");
         }
+        VarIntradayLake.writeVectors(lake, VarIntradayLake.morningVectors(TWIN_B).stream().filter(v -> whole.contains(v.get("TRADE_ID")))
+                .map(VarNodeRulesEngineRouteTest::otherDeskMoved).toList(), "overwrite-dates");
         Path work = Files.createDirectories(lake.resolve("_work"));
         List<String> past = VarStressApiTest.days(LocalDate.of(2026, 1, 5), VarLakeFixture.N);
         List<String> ahead = new java.util.ArrayList<>(past.subList(0, past.size() - 1));
@@ -149,6 +154,21 @@ class VarNodeRulesEngineRouteTest {
             r.add("drishti.security.roles.only-" + kind + ".raw", () -> "true");
             r.add("drishti.security.roles.only-" + kind + ".rows." + kind, () -> CLOSED.get(kind));
         }
+    }
+
+    /** A vector of {@link #TWIN_B}: the other desk's trades T1 and T3 three times their P&L, T2 twice; every row of DESK-Y as on {@link #TWIN_A}. */
+    private static Map<String, Object> otherDeskMoved(Map<String, Object> v) {
+        double times = switch (String.valueOf(v.get("TRADE_ID"))) {
+            case "T1", "T3" -> 3;
+            case "T2" -> 2;
+            default -> 1;
+        };
+        if (times == 1 || !(v.get("PNL") instanceof double[] pnl)) {
+            return v;
+        }
+        Map<String, Object> out = new LinkedHashMap<>(v);
+        out.put("PNL", java.util.Arrays.stream(pnl).map(x -> x * times).toArray());
+        return out;
     }
 
     /** The factor dictionary's kind for FRTB here: the VaR engine reads risk-factor, and its figures stay as they were without one. */
@@ -635,6 +655,56 @@ class VarNodeRulesEngineRouteTest {
             out = out.replace(id, "<asked>").replace(last, "<asked>");
         }
         return out.replace("DESK-Y + <asked>", "DESK-Y + <asked>");
+    }
+
+    /**
+     * Non-interference: two lakes that differ only in the other desk's trades ({@link #TWIN_A}, {@link #TWIN_B}) give a limited viewer byte-equal
+     * answers on every route and way (the date, the data versions and the clock left out), while the viewer who sees everything reads two different banks.
+     */
+    @Test
+    void theOtherDesksTradesChangeNothingALimitedViewerReads() throws Exception {
+        engineRuns();
+        Map<String, Supplier<MockHttpServletRequestBuilder>> asks = new LinkedHashMap<>();
+        for (String scope : List.of("BANK", "DESK:DESK-Y", "NODE:MGMT~DESK-X", "TRD:T1", "TRD:T5")) {
+            asks.put(scope, () -> get(VAR + "/scope").param("scope", scope));
+            asks.put(scope + " path", () -> get(VAR + "/scope/path").param("scope", scope));
+            asks.put(scope + " contributions", () -> get(VAR + "/scope/contributions").param("scope", scope));
+        }
+        asks.put("tree", () -> get(VAR + "/tree"));
+        asks.put("a copy of T1", () -> body(VAR + "/what-if", "{\"scope\": \"BANK\", \"items\": [{\"copyOf\": \"T1\", \"factor\": -1}]}"));
+        assertThat(value(as(RITA, get(VAR + "/scope").param("scope", "BANK"), TWIN_A, null), "var"))
+                .as("the two lakes differ for who sees everything").isNotEqualTo(value(as(RITA, get(VAR + "/scope").param("scope", "BANK"), TWIN_B, null), "var"));
+        SoftAssertions all = new SoftAssertions();
+        for (String role : List.of(YAN, "desk-y-sum", "desk-y-rows")) {
+            for (var e : asks.entrySet()) {
+                for (String route : new String[] {null, "engine", "in-tree"}) {
+                    MockHttpServletResponse a = as(role, e.getValue().get(), TWIN_A, route);
+                    MockHttpServletResponse b = as(role, e.getValue().get(), TWIN_B, route);
+                    String w = role + " " + e.getKey() + " path=" + route;
+                    all.assertThat(b.getStatus()).as(w).isEqualTo(a.getStatus());
+                    all.assertThat(twin(b.getContentAsString(), TWIN_B)).as(w).isEqualTo(twin(a.getContentAsString(), TWIN_A));
+                }
+            }
+        }
+        all.assertAll();
+    }
+
+    /** An answer of one twin date with its date, data versions and clock left out. */
+    private String twin(String text, LocalDate day) throws Exception {
+        String out = plain(text).replace(day.toString(), "<date>");
+        if (!out.startsWith("{")) {
+            return out;
+        }
+        JsonNode n = json.readTree(out);
+        unversioned(n);
+        return n.toString();
+    }
+
+    private static void unversioned(JsonNode n) {
+        if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
+            o.remove(List.of("version", "dataVersion", "versions", "inputs", "vectors", "batchIds", "loadedMs", "builtAt", "openedAt"));
+        }
+        n.forEach(VarNodeRulesEngineRouteTest::unversioned);
     }
 
     /** Two people at once, one limited and one who sees everything, 200 asks each interleaved: each gets their own answer every time. */
