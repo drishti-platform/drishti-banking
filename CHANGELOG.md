@@ -5,6 +5,17 @@
 
 # Changelog
 
+## 1.8.0 (unreleased)
+
+**What a site checks:** the module needs a framework that reads `actions:` in a module manifest.
+
+- **The limit breach flow on a VaR limit's page.** VaR limits get their own page (VLIM): the limit, and two changes a risk manager makes when the
+  node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
+  temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are
+  Banking's declared actions (`var-limit.explain-breach`, `var-limit.request-increase`), so a screen or a generated application asks for them
+  only through the server's checks, as the person, with write-back's four eyes and audit. The increase is recorded and approved; the limit
+  checks keep reading `LIMIT_VAR`.
+
 ## 1.7.0 (unreleased)
 
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
