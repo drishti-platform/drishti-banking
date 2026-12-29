@@ -231,11 +231,16 @@ public class ExposureConfiguration {
     @Bean(destroyMethod = "close")
     ExposureOfficial exposureOfficial(ExposureService svc, ExposureProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.source.SourceRegistry> sources, ObjectProvider<ExposureEnginePath> enginePath,
-            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Kernel> kernel) {
         var off = props.official();                                      // a folder or s3://, Delta (the default) or Iceberg (2.9.5)
         ExposureOfficial o = new ExposureOfficial(svc, new ExposurePublisher(com.ash.drishtiplatform.banking.official.OfficialSink.of(off.format(),
                 off.root(), off.storage(), off.retentionYears(),
                 com.ash.drishtiplatform.banking.official.OfficialSink.uris("ccr-official", java.util.List.of(ExposurePublisher.NODES, ExposurePublisher.CPTY), off.root())), off.jsonl()), executors);
+        o.quality(() -> {                                                // a data hold on an input stops the official publish (DATA_QUALITY.md)
+            com.ash.drishtiplatform.api.kernel.services.Kernel k = kernel.getIfAvailable();
+            return k == null ? com.ash.drishtiplatform.api.kernel.quality.Quality.NONE : k.quality();
+        });
         LoadService l = loads.getIfAvailable();
         if (l != null) {
             l.onReady(r -> o.onLoad(r.kind(), r.businessDate()));          // the data-load signal reloads the date, then captures it

@@ -507,13 +507,18 @@ public class VarConfiguration {
     VarOfficial varOfficial(VarService svc, VarViews views, VarProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.source.SourceRegistry> sources,
             ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines, ObjectProvider<VarEnginePath> enginePath,
-            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
+            com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
+            ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Kernel> kernel) {
         var off = props.official();                                      // a folder or s3://, Delta (the default) or Iceberg (2.9.5)
         VarOfficial o = new VarOfficial(svc, views, new VarPublisher(com.ash.drishtiplatform.banking.official.OfficialSink.of(off.format(), off.root(),
                 off.storage(), off.retentionYears(),
                 com.ash.drishtiplatform.banking.official.OfficialSink.uris("var-official", java.util.List.of(VarPublisher.TABLE,
                         VarPublisher.SYNTHETIC_TABLE), off.root())), off.jsonl()), executors);
-        o.engine(enginePath.getIfAvailable());                         // i9a step 10: the record's figures the engine's on var.route=engine
+        o.engine(enginePath.getIfAvailable());
+        o.quality(() -> {                                                // a data hold on an input stops the official publish (DATA_QUALITY.md)
+            com.ash.drishtiplatform.api.kernel.services.Kernel k = kernel.getIfAvailable();
+            return k == null ? com.ash.drishtiplatform.api.kernel.quality.Quality.NONE : k.quality();
+        });                         // i9a step 10: the record's figures the engine's on var.route=engine
         LoadService l = loads.getIfAvailable();
         if (l != null) {
             l.onReady(r -> o.onLoad(r.kind(), r.businessDate()));          // the data-load signal reloads the date, then captures it

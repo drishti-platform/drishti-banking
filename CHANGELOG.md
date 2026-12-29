@@ -7,6 +7,12 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **A data hold stops the official publish.** The official VaR and exposure captures ask Drishti's data quality before publishing: while an input of
+  the date (the P&L vectors, scenario sets, scenario PVs, FX scenarios, limits and trades; for exposure the simulation run, paths, netting sets, CSAs,
+  collateral, valuations and limits) is under a data hold or still being checked, the record is captured but not published; its `published` line says
+  why (`DRS-4091`) and the audit log has `var-official-publish-refused` or `ccr-official-publish-refused`. The next capture after the release publishes.
+- **The VaR intake is a data quality finding.** The morning run's rows left out as unusable are reported as the finding `var-intake` of the P&L vector
+  kind (a warn): an issue opens when rows are left out and resolves when none are.
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
   opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
   run it, and the record is taken once. A single server is unchanged.
