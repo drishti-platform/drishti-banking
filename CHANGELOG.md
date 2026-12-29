@@ -7,6 +7,10 @@
 
 ## Unreleased
 
+- **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
+  `DRISHTI_FRAMEWORK`'s lib/) with the application's modules (`--modules-home`, else `DRISHTI_MODULES_HOME`), takes the packs from the modules,
+  and records each first answer's words (its warnings) and the records it left out. `vargen.py` writes the `fx-scenario` rows of every
+  non-USD trade currency and `var_bench.py load` loads them, so the benchmark lake holds the complete currency set of a date.
 - **Every shipped data contract is checked to parse.** A guard test reads each `*.contract.yaml` of this repository and fails on one that is not
   valid YAML or not a mapping (an unescaped apostrophe in a single-quoted line is enough), before the server would read it as no contract.
 
