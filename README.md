@@ -90,7 +90,6 @@ What each suite proves, the golden figures and how to report a failure: [docs/QA
 | `tests/` | `it/` (the Maven integration tests), `console/` (console and browser tests), `tools/`, and the start, pin, acceptance and drill tests; `DECISIONS.tsv` records where each test belongs |
 | `run-configs/`, `drishti-banking.code-workspace` | the checked-in IDE launchers (IntelliJ, PyCharm, VS Code), named `Drishti Banking: <verb>` |
 | `docs/` | deployment, QA and IDE guides, install, upgrade and settings pages, the data loading pages, contracts, lens documents and tutorials (index: [docs/README.md](docs/README.md)) |
-| `checksums/` | SHA-256 files of the shipped content (see `MIGRATION.md`) |
 
 The three test-data folders are synthetic.
 
