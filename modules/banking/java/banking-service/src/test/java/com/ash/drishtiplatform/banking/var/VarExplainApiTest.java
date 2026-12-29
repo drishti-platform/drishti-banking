@@ -535,7 +535,7 @@ class VarExplainApiTest {
                 .contains("preview");
     }
 
-    /** Two people, one number: the one who sees DESK-Y only is never told a DESK-X trade, in any part; only how many are outside the view. */
+    /** Two people, one number: the one who sees DESK-Y only is never told a DESK-X trade, in any part, nor how many are outside the view. */
     @Test
     void twoPeopleSeeOnlyWhatTheyMay() throws Exception {
         JsonNode rita = json.readTree(mvc.perform(req("/api/v1/explain", "kind", "var", "scope", "BANK", "from", D1.toString(), "to", D2.toString(),
@@ -549,7 +549,7 @@ class VarExplainApiTest {
             assertThat(mine).as("yan is never told " + hidden).doesNotContain("\"" + hidden + "\"");
         }
         assertThat(mine).doesNotContain("BOOK-1");
-        assertThat(rows(yan).get("Outside your view")).endsWith("trades not included");
+        assertThat(rows(yan).get("Outside your view")).as("no count of the trades outside the view leaves (it moves with another desk)").isEqualTo("none");
         assertThat(rows(rita).get("Outside your view")).isEqualTo("none");
         // and yan's figure is yan's own VaR of the scope, as yan's screen shows it
         JsonNode head = json.readTree(mvc.perform(reqAs("yan", "desk-y", "/api/v1/risk/var/scope", "scope", "BANK", "asOf", D2.toString()))

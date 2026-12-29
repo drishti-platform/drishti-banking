@@ -705,7 +705,7 @@ final class ExposureViews {
         m.put("view", s.view().full() ? "every counterparty at trades level" : "restricted by counterparty (" + s.hiddenSets()
                 + " netting sets outside your entitlement)");
         m.put("tier", tier(s));
-        m.put("membershipHash", s.result().trades.digest());
+        m.put("membershipHash", com.ash.drishtiplatform.banking.var.MemberDigest.of(s.result().trades, t -> b.trade(t).id()));
         m.put("computedAt", Instant.now().toString());
         m.put("computeMs", s.computeMs());
         m.put("cache", s.cached() ? "hit" : "miss");

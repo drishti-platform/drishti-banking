@@ -695,7 +695,7 @@ final class VarOfficial implements AutoCloseable {
         c.put("scenarioSet", d.book().scenarioSet());
         c.put("membership", membership);
         c.put("memberCount", s.set().size());
-        c.put("membershipHash", s.set().digest());
+        c.put("membershipHash", MemberDigest.of(s.set(), s.date().book()::tradeId));
         c.put("dataVersion", d.version());
         c.put("inputs", inputs);
         c.put("provenance", head.get("provenance"));

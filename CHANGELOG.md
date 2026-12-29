@@ -12,6 +12,10 @@
   found) instead of failing on them.
 - **Arrow Flight never sends a negative zero.** The VaR and ES in a read's metadata and every P&L cell it sends are written as plain zero when
   they are zero, so another desk's node reads exactly as a node that does not exist, to the byte.
+- **The membership hash names the members, not their places.** The hash a VaR answer, a capture, an explanation and an exposure answer carry
+  (`membershipHash`, the explanation's "Members") is now drawn from the members' trade ids, order-free, with their count; before, it was drawn
+  from their rows' places in the day's book, which moved when another desk's trade was added ahead of them. A capture stored before reads
+  once as "members differ".
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
