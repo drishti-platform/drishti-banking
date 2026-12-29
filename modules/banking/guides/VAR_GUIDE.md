@@ -31,7 +31,7 @@ Drishti's implementation and the regulatory side; other documents link here. Any
 one table what Drishti receives, what it computes, what it keeps only as a cache and what it records officially. The rest of the guide
 keeps to those four words.
 
-**Related documents:** [REGULATORY_VAR_REPORTING.md](REGULATORY_VAR_REPORTING.md) (the regulatory reports that need VaR) and OVERSIGHT_LENS.md (what market risk oversight needs, why VaR moved, the proposed Oversight lens). For the proposed market risk cube on this engine (a pivot with correct non-additive totals, sensitivities, FRTB SA and IMA, pre-deal pricing, every data contract), see the design: MR_CUBE_LENS.md.
+**Related documents:** [REGULATORY_VAR_REPORTING.md](REGULATORY_VAR_REPORTING.md) (the regulatory reports that need VaR) and [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) (the proposed Oversight lens: what market risk oversight needs, why VaR moved; and the proposed market risk cube on this engine: a pivot with correct non-additive totals, sensitivities, FRTB SA and IMA, pre-deal pricing, every data contract).
 
 Where this guide and a design note disagree, the code wins; the difference is marked **Design differs**.
 
@@ -850,7 +850,7 @@ pivots. It opens the drawer at Why it moved; the drawer's **Open as a page ›**
 
 In the drawer the same answer has three views (**Waterfall**, **Matrix**: the scope and each child node, the steps across,
 and **Sentences**) with the two dates to compare; it answers any scope the page answers (a node, a portfolio, a basket, an ad-hoc scope), and by default it compares the business date before the newest with the
-newest. The design and its reasoning are in OVERSIGHT_LENS.md section 4.1.
+newest. The proposed Oversight lens that builds on it is listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
 
 **In plain words.** Drishti moves **one thing at a time** from yesterday's state to today's (the corrections to yesterday's data, the
 books that moved, the trades that left, the oldest day leaving the scenario window, the market, the newest day entering it, the new
@@ -3327,7 +3327,7 @@ it, and the pricing systems send it on every row. The pack's layouts promote `DI
 | not promoted by one source (a connector file written before the column was added) | a **warning** (`DRS-5211`), naming the hierarchy, the column, the kind and the fix (*promote LIMIT_LETTER in layout.pnl-vector.columns of the connector and send it on every row*): every row of that kind sits under the (Blank) node at that level. In the date's `provenance.warnings`, in Admin → Health (*Hierarchy warnings*) and in the log. The date, every hierarchy and the official capture go on |
 | promoted by no source, and named by no loaded pack's layout | a typo: the date is refused (`DRS-5213`), naming the hierarchy, the column and the layouts to fix |
 
-**(Blank) nodes: nothing is dropped.** As in Power BI, a row whose level column is empty (an empty text and a missing value alike) sits
+**(Blank) nodes: nothing is dropped.** A row whose level column is empty (an empty text and a missing value alike) sits
 under a **(Blank)** node at that level, under its real parent, and the deeper levels continue beneath it. A row with `DIVISION` RATES,
 no `DESK` and `TT_BOOK` B1 is `BANK › RATES › (Blank) › B1`; with several empty levels there is one (Blank) per level
 (`BANK › (Blank) › (Blank) › B4`), so every level of the tree keeps its meaning. Every row counts once and a parent is the sum of its
@@ -5424,16 +5424,15 @@ annual report's trading VaR table (built); the US needs 10-day VaR and stressed 
 | Where | Status | What it shows of VaR |
 |---|---|---|
 | **The full product** (no edition) | built | the VaR explorer (`VAR BANK <GO>`, [section 3](#3-the-explorer-screen-by-screen)) with the Horizon, Confidence, ES and Reporting currency pickers; the position and portfolio pages; the computed kind `VRES` and the what-if under the basket's sheet; the scenario matrix `SMAT`; the official records (`VOFF`); BI's VaR datasets; the API and the CLI |
-| **Drishti Risk** (edition `risk`, risk managers) | built | the same engine and commands (`VAR`, `VRES`, `VOFF`, `VLIM`, `PORT`, `POS`, `PNLV`, `SPV`, `FXS`, `SSET`, `SMAT`); the three landings: the Risk desk's VaR and ES tiles, the backtest and VaR by desk with limit use; the command landing's VaR chips and baskets; the risk map's hierarchy with VaR and limit use per node (LENSES.md, RISK_LENS.md) |
-| **Drishti Trading** (edition `trading`, traders and desk heads) | built | "my book's" VaR, path and contributions; VaR limits; `SMAT`; the **new-trade check** from one VaR what-if and one pre-deal check (TRADING_LENS.md); no `SPV`, `FXS`, `SSET` or `VOFF` |
+| **Drishti Risk** (edition `risk`, risk managers) | built | the same engine and commands (`VAR`, `VRES`, `VOFF`, `VLIM`, `PORT`, `POS`, `PNLV`, `SPV`, `FXS`, `SSET`, `SMAT`); the three landings: the Risk desk's VaR and ES tiles, the backtest and VaR by desk with limit use; the command landing's VaR chips and baskets; the risk map's hierarchy with VaR and limit use per node (the framework's lens guide, `docs/architecture/LENSES.md`) |
+| **Drishti Trading** (edition `trading`, traders and desk heads) | built | "my book's" VaR, path and contributions; VaR limits; `SMAT`; the **new-trade check** from one VaR what-if and one pre-deal check; no `SPV`, `FXS`, `SSET` or `VOFF` |
 | **Drishti Market** and **Drishti World** | built | no VaR (`VAR` and `SMAT` off) |
 | A phone | built | the explorer's phone layout ([section 3.8](#38-on-a-phone)); the phone tiers' configuration is in MOBILE_DISPLAY.md |
-| **Oversight**, **CRO** and **CIO** lenses; the **market risk cube** | not built ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)) | why VaR moved, breaches and escalation, the committee pack (OVERSIGHT_LENS.md); the CRO's VaR against risk appetite (CRO_LENS.md); the CIO's view of whether the risk data behind VaR is on time and trustworthy: the 7am risk-ready time, official captures, the hot files' disk (CIO_LENS.md); a pivot with correct non-additive VaR totals (MR_CUBE_LENS.md) |
+| **Oversight**, **CRO** and **CIO** lenses; the **market risk cube** | not built ([UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)) | why VaR moved, breaches and escalation, the committee pack; the CRO's VaR against risk appetite; the CIO's view of whether the risk data behind VaR is on time and trustworthy: the 7am risk-ready time, official captures, the hot files' disk; a pivot with correct non-additive VaR totals |
 
 Under every edition the engine is the same: any scope, any currency, intraday, official records, the what-if, the API and the CLI. The
 lens gaps that concern VaR (stressed VaR on the landings, horizon and confidence there, backtesting on the bank's P&L, why it moved) are
-listed in RISK_LENS.md section 5 and
-TRADING_LENS.md section 5.
+listed in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md).
 
 ## 34. Configuration keys
 
@@ -6542,7 +6541,7 @@ the official capture recording the new tree's nodes beside the other three. The 
 hierarchy `PG` name them (`NODE_ID: PG~Rates`).
 
 A row that leaves a level column empty, or a source that does not promote it, puts the row under the (Blank) node at that level (named
-by `empty-label`, default `(Blank)`, as in Power BI), never refused and never dropped; a configuration that is not valid refuses the
+by `empty-label`, default `(Blank)`), never refused and never dropped; a configuration that is not valid refuses the
 start (`DRS-5213`).
 
 **Further in the guide:** [section 15.14](VAR_GUIDE.md#1514-hierarchies-from-promoted-columns)
