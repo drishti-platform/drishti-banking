@@ -7,6 +7,21 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **VaR node limits are applied by the engine.** A person limited to some nodes (`drishti.var.access`) is now answered by the engine like
+  everyone else: the server gives the engine the person's node grants with each ask (the engine file's `access.grants`, read from
+  `drishti.var.access`, still the one place to write), and the engine computes over the rows of those nodes only. What changes for such a
+  person (the advice of the design review, which the owner follows):
+  - **no count of what is left out.** `hidden` reads 0 and *View* reads *restricted by node*, with no number: a count of the trades outside
+    the view moved with another desk's trades;
+  - **another desk's node or trade is answered as an unknown one**, on every route: the same status, code and words as an id the date does
+    not have. Before, a node of another desk could read VaR 0 and a trade of another desk was refused, which said that it exists;
+  - **every date the engine answers.** Such a person reads the same dates as everyone, and a person with node limits and a row rule on the
+    P&L vectors now gets the figures of the rows both leave on the engine route (before: refused on both routes);
+  - what stays: on a date the server answers itself for everyone, a person with a row rule on the P&L vectors gets no figure (Known
+    limitations in the deployment guide).
+
+  **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
+
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
   opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
   run it, and the record is taken once. A single server is unchanged.

@@ -459,7 +459,7 @@ final class VarEngineShape {
         m.put("trades", res.set().size());
         m.put("positions", positions[0]);
         m.put("failed", f.failed());                                    // the engine's count of the date (null: it does not say)
-        m.put("hidden", f.hidden());                                    // the engine's count of the rows the viewer may not see
+        m.put("hidden", f.hidden());                                    // the engine's count: 0 for a viewer who does not see every row
         m.put("unknown", names ? res.unknown() : res.unknown().stream().filter(res.canonical()::contains).toList());
         m.put("notices", null);
         String version = svc.loader().version(f.date());
@@ -480,7 +480,7 @@ final class VarEngineShape {
         ranks(m, l, f.k(), f.esCount(), f.scenarios());
         m.put("components", "Euler on the " + svc.props().componentWindow() + " scenarios around the VaR rank"
                 + (svc.props().componentScaleToVar() ? ", scaled to add up to the VaR" : ""));
-        m.put("view", f.hidden() == 0 ? "every node at positions level" : "restricted by node (" + f.hidden() + " trades outside your entitlement)");
+        m.put("view", VarViews.view(svc.access() == null || svc.access().seesAll(f.who()), false));
         m.put("input", NOT_READ);
         m.put("membershipHash", res.set().digest());
         m.put("loadedMs", null);

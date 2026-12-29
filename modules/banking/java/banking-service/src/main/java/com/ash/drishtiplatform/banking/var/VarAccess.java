@@ -155,6 +155,10 @@ final class VarAccess {
 
     /** The node levels the caller's roles give (a later role widens: positions beats aggregate); empty: no restriction. */
     Map<String, String> levels(Principal p) {
+        com.ash.drishtiplatform.api.kernel.services.Engines.Grants g = granted(p);
+        if (g != null) {
+            return g.all() ? Map.of() : new LinkedHashMap<>(g.levels());
+        }
         Map<String, String> out = new LinkedHashMap<>();
         for (String role : p.roles() == null ? java.util.List.<String>of() : p.roles()) {
             Map<String, String> m = props.access().get(role);
@@ -255,7 +259,27 @@ final class VarAccess {
      * ({@link #DEFAULT_SETTING} {@code none}). The server itself never is.
      */
     boolean noEntry(Principal p) {
-        return closedByDefault && p != null && p != EngineVectors.SYSTEM && levels(p).isEmpty();
+        if (p == null || p == EngineVectors.SYSTEM) {
+            return false;
+        }
+        com.ash.drishtiplatform.api.kernel.services.Engines.Grants g = granted(p);
+        return g != null ? !g.all() && g.levels().isEmpty() : closedByDefault && levels(p).isEmpty();
+    }
+
+    /**
+     * Where a person's node grants are read: the kernel's one home ({@code Engines.grants}, from the engine file's {@code access.grants}), the same
+     * grants the engine is given; null (no engine here, or its file names none) reads {@code drishti.var.access} as before.
+     */
+    private volatile java.util.function.Function<Principal, com.ash.drishtiplatform.api.kernel.services.Engines.Grants> grants;
+
+    /** Reads the grants from {@code source} (the server's set-up). */
+    void grantsFrom(java.util.function.Function<Principal, com.ash.drishtiplatform.api.kernel.services.Engines.Grants> source) {
+        this.grants = source;
+    }
+
+    private com.ash.drishtiplatform.api.kernel.services.Engines.Grants granted(Principal p) {
+        var source = grants;
+        return source == null || p == null || p == EngineVectors.SYSTEM ? null : source.apply(p);
     }
 
     /** What a person whose roles have no entry is told, on every way out ({@link #closed}). */

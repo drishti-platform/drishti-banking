@@ -420,12 +420,21 @@ abstract class VarEngineAsk {
         return building.keySet().stream().anyMatch(k -> k.startsWith(head));
     }
 
+    /**
+     * One ask of the engine: as the person ({@code p}: the engine is given their node grants and row rules by the server and answers over their rows
+     * only), or, for the server itself ({@link EngineVectors#SYSTEM}: the official captures and the date's preparation), as the server, every row and
+     * every node.
+     */
+    private static EngineAnswer asked(Engines e, Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
+        return p == null || p == EngineVectors.SYSTEM ? e.askAsServer("banking", ENGINE, outputs, params, snapshot) : e.ask(p, ENGINE, outputs, params, snapshot);
+    }
+
     /** The engine's answer, asked again while the engine says it opens the date ({@code ENG-5025}), at most {@link #BUILD_LIMIT_SECONDS}. */
     private static EngineAnswer untilBuilt(Engines e, Principal p, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot, LocalDate date) {
         long end = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(BUILD_LIMIT_SECONDS);
         while (true) {
             try {
-                return e.ask(p, ENGINE, outputs, params, snapshot);
+                return asked(e, p, outputs, params, snapshot);
             } catch (com.ash.drishtiplatform.api.error.EnginePreparing x) {
                 if (System.nanoTime() > end || date == null) {
                     throw x;
@@ -487,9 +496,10 @@ abstract class VarEngineAsk {
 
     /**
      * {@link #ownRoute(LocalDate)} for a viewer: where the server's own answer of a date begins, so where one is refused ({@link #mayAnswer}).
-     * A viewer limited to certain nodes ({@code drishti.var.access}) or to figures by node (a row rule on single trades or positions,
-     * {@link VarAccess#ruled}) is answered by the server's own route on every date, whatever route the request names: it applies the levels, the engine
-     * does not know them. With a row rule on a kind the engine reads as well, the engine stays: it alone applies that rule.
+     * A viewer limited to certain nodes ({@code drishti.var.access}) is answered by the engine like everyone: the server gives the engine their node
+     * grants, and the engine answers over their rows only. A viewer limited to figures by node (a row rule on single trades or positions, kinds the
+     * engine does not read, {@link VarAccess#ruled}) is answered by the server's own route on every date. With a row rule on a kind the engine reads
+     * as well, the engine stays: it alone applies that rule.
      */
     String ownRoute(LocalDate date, Principal p) {
         String limited = limitedByNode(p);                              // first: rules that cannot be read refuse, whoever answers the date
@@ -503,16 +513,13 @@ abstract class VarEngineAsk {
         return own;
     }
 
-    /** The reason of every date for a viewer limited to certain nodes. */
-    static final String NODES = "your role is limited to certain nodes (drishti.var.access)";
-
     /** The reason of every date for a viewer whose role has a row rule on {@code kind}, single trades or positions. */
     static String figuresOnly(String kind) {
         return "your role has a row rule on the kind " + kind + ", so VaR gives you figures by node";
     }
 
     /**
-     * Why {@code p}'s roles limit them to certain nodes or to figures by node; null when they do not. The server itself (null, or the official capture's principal) is limited by none. When
+     * Why {@code p}'s roles limit them to figures by node (the server's own route); null when they do not (node levels alone are the engine's). The server itself (null, or the official capture's principal) is limited by none. When
      * the rules cannot be read nobody is taken for a viewer without any: refused.
      */
     private String limitedByNode(Principal p) {
@@ -529,7 +536,7 @@ abstract class VarEngineAsk {
         try {
             closed = access.closed(p);
             String ruled = access.ruled(p);
-            limited = !access.levels(p).isEmpty() ? NODES : ruled == null || !access.everyRow(p) ? null : figuresOnly(ruled);
+            limited = ruled == null || !access.everyRow(p) ? null : figuresOnly(ruled);
         } catch (RuntimeException e) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
         }
@@ -736,7 +743,7 @@ abstract class VarEngineAsk {
             return Map.of();
         }
         try {
-            return VarRouteDates.versions(e.ask(p, ENGINE, List.of("scope-words"), params(dateWindow(), null), snapshot), tradeKinds());
+            return VarRouteDates.versions(asked(e, p, List.of("scope-words"), params(dateWindow(), null), snapshot), tradeKinds());
         } catch (RuntimeException unknown) {
             return Map.of();
         }

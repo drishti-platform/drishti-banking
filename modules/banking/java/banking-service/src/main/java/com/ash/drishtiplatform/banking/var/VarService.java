@@ -1764,7 +1764,7 @@ public final class VarService implements AutoCloseable {
                     (System.nanoTime() - t0) / 1_000_000, true, hit.shards());
         }
         OrdinalSet set = view.full() ? res.set() : res.set().and(view.visible());
-        int hidden = res.set().size() - set.size();
+        int hidden = view.full() ? res.set().size() - set.size() : 0;   // never a count for a limited viewer: it moves with another desk's trades
         VarDate dd = d;
         VarShardRows.Stats st = d.book().morning().sharded() ? new VarShardRows.Stats() : null;
         // the book converted to the reporting currency first, then summed (owner decision 2026-11-27, R2_CUT_PLAN 6.6 (2)): one rule in every

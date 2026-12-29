@@ -111,3 +111,7 @@ drishti:
       access:
         visibility: row-rules   # who sees which rows: row-rules (the row rules of the person)
         direct: admin   # the host's own engine routes (/api/v1/engines/market-risk/...): administrators only, the module's routes apply its limits
+        grants:   # each person's VaR nodes, given to the engine by the server: the engine answers over their nodes' rows only (VAR_GUIDE.md section 9)
+          from: drishti.var.access   # the one place to write them: drishti.var.access.<role>[<node>]: positions | aggregate
+          unlisted: ${drishti.module.banking.var.access-default:${DRISHTI_VAR_UNLISTED_ROLES:none}}   # a person none of whose roles has an entry: none (no node) | all (every node)
+          levels: [ aggregate, positions ]   # the two levels of drishti.var.access, the narrowest first (a word not listed reads as aggregate)

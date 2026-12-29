@@ -250,11 +250,15 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
             com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
-            ObjectProvider<VarEnginePath> enginePath) {
+            ObjectProvider<VarEnginePath> enginePath, ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
         VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env), closedByDefault(env));
+        access.grantsFrom(p -> {                                         // the grants the engine is given, from the kernel's one home
+            com.ash.drishtiplatform.api.kernel.services.Engines e = engines.getIfAvailable();
+            return e == null ? null : e.grants(VarEngineAsk.ENGINE, p);
+        });
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);

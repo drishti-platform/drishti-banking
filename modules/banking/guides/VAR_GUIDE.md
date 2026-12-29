@@ -2064,17 +2064,24 @@ The engine reads as the server and answers as you:
   setting is `all`. With security off (`drishti.security.enabled: false`) there are no roles to close and VaR stays open;
 - `drishti.var.access.<role>[<node>]: positions | aggregate` restricts a role to some nodes: **aggregate** gives a node's numbers and
   those of every node beneath it, never a position or a trade (the tree stops at books, *By position* and groups by a trade column are refused); a scope is computed
-  over the trades you may see and the rest counted (*Outside your view: 4 trades not included*, `hidden`); a node of no entry is not
-  seen at all;
-- a node outside your entries is answered as one that does not exist: its name, its size and that it is there are not told;
+  over the trades you may see and nothing else: what is left out is not counted (`hidden` is 0 and *View* reads *restricted by node*, because a count
+  would move with another desk's trades); a node of no entry is not seen at all;
+- a node or a trade outside your entries is answered as one that does not exist, on every route and every way out (the same status, code
+  and words as an id the date does not have): its name, its size and that it is there are not told. A copy of another desk's trade in a
+  what-if is refused as a copy of an unknown trade;
+- the server gives the engine your node grants with every ask (the engine file's `access.grants`, read from `drishti.var.access`), so the
+  engine computes your figures over your nodes' rows only, cuts the date's tree, names and ids to them, and refuses single trades and
+  positions under a node you see in aggregate (`403 ENG-4003`); the date's structure the server shares between people is asked once as the
+  server and cut for each person by the same grants;
 - a scope naming positions, trades, counterparties, a rule, a basket, a capture or a basket-type system basket may only name trades you see at
   positions level (403 otherwise: a rule could probe single trades through aggregates);
 - **node rules and row rules are two things, and the route decides which can be applied**; the table below says what each viewer gets;
 - **node rules limit VaR's answers, not the records behind them.** Who may open `pnl-vector`, `scenario-pv` or a sensitivity kind reads its
   rows, every desk's, as records (entity pages, lists, the SDK, Arrow Flight). To limit the records too, give the role a row rule on those
   kinds (`drishti.security.roles.<role>.rows`); with the route `engine` such a role then gets no VaR beside its node rules;
-- the engines' own routes (`/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…`) know no node rules, so they answer administrators only
-  (`access.direct: admin` in the engine's file; `403 ENG-4003` for everybody else): read the figures on the routes of this guide;
+- the engines' own routes (`/api/v1/engines/market-risk/…` and `/api/v1/engines/ccr/…`) apply the node grants but not the rest of this
+  section (row rules on trades or positions, masks, the audit), so they answer administrators only (`access.direct: admin` in the engine's
+  file; `403 ENG-4003` for everybody else): read the figures on the routes of this guide;
 - a text names a trade, a position or a node only to a viewer without node and row rules: the rows left out, the notes and the refusals of a
   date say to everybody else how many and why (`DRS-5201 2 rows of the date left out`), in answers, captures, Explain and files alike;
 - what a person sets up and the server runs later (an alert, a scheduled run, a standing query, an Arrow Flight subscription) is computed and worded for
@@ -2102,9 +2109,9 @@ Which route answers, by viewer (`drishti.module.banking.var.route`; a request's 
 | Viewer | Route `engine` (as shipped) | Route `in-tree` |
 |---|---|---|
 | no node rule, no row rule | the engine | the server's own route |
-| node rules (`drishti.var.access`) | the server's own route on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views): `path: in-tree` and a warning that says why; a date that route cannot open is refused | the server's own route |
+| node rules (`drishti.var.access`) | the engine, given the person's node grants, on every date and every way out (pages, exports, captures, Explain, the pivot and the MR cube, Homes, Flight, live views), exactly as for a viewer without rules: the same dates, the same `path` | the server's own route, by the same rules |
 | a row rule on `pnl-vector` or `scenario-pv` (the trades' P&L and PVs) | the engine, over the rows the rule leaves. `403` for what the server computes itself: a date of its own ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)), `path=in-tree`, the headline at `/scopes/{scope}`, other currencies, matured items, the playground, the basket sheet and hints, the scenario matrix, VaR Explain (page, number and workbook) of a scope with a trade the rule hides, which tells the person that there is one and nothing else of it | `403`: this route applies no such rule; limit such viewers with node rules |
-| node rules and such a row rule | `403`: neither route applies both | `403` |
+| node rules and such a row rule | the engine, over the rows both leave (the rows of the person's nodes that the row rule keeps) | `403`: this route applies no such rule |
 | a row rule on `trade` or `position`, with or without node rules | the server's own route on every date, **figures by node only** (see below): `path: in-tree` and a warning that says why | the same figures by node |
 | a row rule on `trade` or `position` and one on `pnl-vector` or `scenario-pv` | the engine, over the rows the second rule leaves, figures by node only (contributions by child node stay, those by desk, book or trade column are refused as well); `403` where the second rule alone gives it | `403` |
 | a row rule on another kind the engine reads (`scenario-set`, `fx-scenario`, `var-limit`, `var-official`, `desk-pnl`, `pnl-history`, `risk-factor`), whatever other rules | `403`: one input would be cut and the others whole | `403` |
@@ -2120,14 +2127,25 @@ drishti:
       rates-risk:    { "[MGMT~DESK-RATES]": positions }
 ```
 
-As a user of `rates-risk`, `VAR BANK` shows the bank computed over the rates desk only: *View: restricted by node (… trades outside your
-entitlement)*, the bank's 9,572 trades less the desk's 1,487 (8,085 outside), and the bank's VaR equal to the desk's.
+As a user of `rates-risk`, `VAR BANK` shows the bank computed over the rates desk only: *View: restricted by node*, the desk's 1,487 trades,
+and the bank's VaR equal to the desk's. The trades of the other desks are not counted.
+
+The grants come from one place. The engine's file in the module names the setting (`access.grants` in `engines/market-risk.yaml`), and the
+server builds each person's grants from it for the engine and for the module's own pages alike:
+
+```yaml
+access:
+  grants:
+    from: drishti.var.access                                     # drishti.var.access.<role>[<node>]: positions | aggregate
+    unlisted: ${drishti.module.banking.var.access-default:none}  # a person none of whose roles has an entry: none | all
+    levels: [ aggregate, positions ]
+```
 
 | Rule | Behaviour |
 |---|---|
-| No entry for any of the caller's roles | every node at `positions` level (no restriction) |
+| No entry for any of the caller's roles | no node (`drishti.module.banking.var.access-default: none`, the default with security on); every node at `positions` level with `all` or with security off |
 | Several roles | their entries are merged; `positions` beats `aggregate` for the same node. A role without entries does **not** widen the others |
-| Visible trades | the union of the members of the listed nodes (either level); the answer is computed over them, the rest counted as `hidden` |
+| Visible trades | the union of the members of the listed nodes (either level); the answer is computed over them, the rest not counted (`hidden` is 0) |
 | Positions level | the union of the members of the `positions` nodes; scopes naming positions, trades, counterparties, rules, baskets, basket-type system baskets or captures must stay inside it |
 | Tree | a node is listed when the caller sees at least one of its trades; `expandable` when it has children or the caller sees its positions |
 | History | the official node history only for a viewer at full `positions` level; others get the replay, with a note. The official captures and records likewise |
@@ -2141,7 +2159,7 @@ The per-node levels are kept in Drishti (`drishti.var.access`), not read from th
 
 | Action | Written by | Target | Detail |
 |---|---|---|---|
-| `var-view` | every headline (`GET /scope`, `/scopes/{scope}`; also inside a capture, a compare with now, a page's figures and an official capture, as `drishti`) | the canonical scope | `date=<d> version=<stamp> view=<all or restricted> var=<n> es=<n> trades=<n> hidden=<n> members=<digest> ms=<n>` |
+| `var-view` | every headline (`GET /scope`, `/scopes/{scope}`; also inside a capture, a compare with now, a page's figures and an official capture, as `drishti`) | the canonical scope | `date=<d> version=<stamp> view=<all or restricted> var=<n> es=<n> trades=<n> hidden=<n> members=<digest> ms=<n>` (`hidden` is 0 for a restricted view) |
 | `var-capture` | `POST /captures` | the canonical scope | the same, then `capture=<id>` |
 | `var-basket-save` | `POST /baskets` | `<owner>/<name>` | `version=<n> scope=<text> sharedWith=[…]` |
 | `var-basket-delete` | `DELETE /baskets/{owner}/{name}`, `DELETE /baskets/{name}` (the deleter is the actor) | `<owner>/<name>` | *deleted by its owner* or *deleted by administrator <user>*, then `version=<n> sharedWith=[…]` and `reason=<text>` when one was given |

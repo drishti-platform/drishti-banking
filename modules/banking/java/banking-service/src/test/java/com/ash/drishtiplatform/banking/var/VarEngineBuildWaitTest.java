@@ -82,6 +82,11 @@ class VarEngineBuildWaitTest {
                 Map<String, String> rowRules) {
             return ask(p, engine, outputs, params, snapshot);
         }
+
+        @Override
+        public EngineAnswer askAsServer(String module, String engine, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
+            return ask((Principal) null, engine, outputs, params, snapshot);   // the server's own build: held like a person's
+        }
     }
 
     final Held engine = new Held();

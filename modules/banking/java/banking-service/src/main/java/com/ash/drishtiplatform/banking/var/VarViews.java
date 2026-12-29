@@ -511,8 +511,7 @@ final class VarViews {
         m.put("components", "Euler on the " + pr.componentWindow() + " scenarios around the VaR rank" + (pr.componentScaleToVar()
                 ? ", scaled to add up to the VaR" : ""));
         m.put("engine", "VaR engine in the server · " + ENGINE + " · " + svc.sums().threads() + " threads");
-        m.put("view", s.view().full() ? "every node at positions level" : s.view().ruled() != null ? "figures by node, no single position or trade (" + s.hidden()
-                + " trades outside your entitlement)" : "restricted by node (" + s.hidden() + " trades outside your entitlement)");
+        m.put("view", view(s.view().full(), s.view().ruled() != null));
         m.put("tier", VarDate.USD.equals(s.date().currency()) ? tier(s)
                 : "per-trade-currency totals of the USD book (float64), converted with the scenario FX of " + s.date().currency());
         int all = s.date().book().tradeCount();
@@ -1631,5 +1630,10 @@ final class VarViews {
     /** The date's "answered from an earlier date" warning (VarService#carriedWarning), or null: the VaR page shows it prominently. */
     static String asOfNotice(VarDate d) {
         return d.warnings().stream().filter(w -> w.startsWith(VarService.CARRIED)).findFirst().orElse(null);
+    }
+
+    /** What a viewer is told of their view: no number (a count of the trades outside it would move with another desk's trades). */
+    static String view(boolean full, boolean ruled) {
+        return full ? "every node at positions level" : ruled ? "figures by node, no single position or trade" : "restricted by node";
     }
 }
