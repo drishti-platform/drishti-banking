@@ -124,7 +124,7 @@ fields:
 - name: SIMM_RISK_CLASS
   type: text
   presence: optional
-  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
+  description: 'Not used (ISDA SIMM is not part of the platform): accepted and ignored.'
   example: InterestRate
   enum:
   - InterestRate
@@ -136,17 +136,17 @@ fields:
 - name: SIMM_BUCKET
   type: text
   presence: optional
-  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
+  description: 'Not used (ISDA SIMM is not part of the platform): accepted and ignored.'
   example: '1'
 - name: SIMM_LABEL1
   type: text
   presence: optional
-  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
+  description: 'Not used (ISDA SIMM is not part of the platform): accepted and ignored.'
   example: 10y
 - name: SIMM_LABEL2
   type: text
   presence: optional
-  description: 'Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12.'
+  description: 'Not used (ISDA SIMM is not part of the platform): accepted and ignored.'
   example: OIS
 - name: SECTOR
   type: text

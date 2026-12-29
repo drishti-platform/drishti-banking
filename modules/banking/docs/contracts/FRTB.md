@@ -918,7 +918,7 @@ Each element of `SENSITIVITIES[]`:
 | `RISK_CLASS` | text | optional | `GIRR`, `CSR_NS`, `CSR_SEC_NCTP`, `CSR_SEC_CTP`, `EQ`, `COMM`, `FX`; the dictionary's wins | `GIRR` |
 | `FRTB_BUCKET` | text | optional | the source's FRTB bucket; the dictionary's wins | `USD` |
 | `TENOR` | text | optional | the vertex or the option expiry; null on a curvature or spot factor | `10Y` |
-| `SIMM_BUCKET` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `1` |
+| `SIMM_BUCKET` | text | optional | not used: accepted and ignored | `1` |
 | `SHOCK_SIZE` | rate | conditional: on `CURVATURE_UP` and `CURVATURE_DOWN` | bp for rates and spreads; a fraction for spot and price | `170` |
 | `IMPLIED_VOL` | rate | conditional: on `VEGA` | the implied volatility, a fraction | `0.28` |
 
@@ -940,10 +940,10 @@ delivery date; a date without a delivery keeps the last; a row applies from `VAL
 | `TENOR` | text | optional | the vertex or the option expiry; null for a spot or a whole curve | `10Y` |
 | `UNDERLYING_TENOR` | text | optional | the underlying swap's tenor of a rates volatility | `10Y` |
 | `FRTB_BUCKET` | text | required | the currency (GIRR, FX), 1 to 18 (CSR), 1 to 13 (equity), 1 to 11 (commodity) | `USD` |
-| `SIMM_RISK_CLASS` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `InterestRate` |
-| `SIMM_BUCKET` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `1` |
-| `SIMM_LABEL1` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `10y` |
-| `SIMM_LABEL2` | text | optional | retired 2026-12-17: accepted, ignored, removed in i12 | `OIS` |
+| `SIMM_RISK_CLASS` | text | optional | not used: accepted and ignored | `InterestRate` |
+| `SIMM_BUCKET` | text | optional | not used: accepted and ignored | `1` |
+| `SIMM_LABEL1` | text | optional | not used: accepted and ignored | `10y` |
+| `SIMM_LABEL2` | text | optional | not used: accepted and ignored | `OIS` |
 | `SECTOR` | text | optional | the issuer's or name's sector, as the grids use it | `Financials including government-backed financials` |
 | `CREDIT_QUALITY` | text | optional | `IG` or `HY` (credit) | `IG` |
 | `MARKET_CAP`, `ECONOMY` | text | optional | `LARGE` or `SMALL`; `ADVANCED` or `EMERGING` (equity) | `LARGE`, `ADVANCED` |
