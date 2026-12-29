@@ -14,7 +14,6 @@
  * See the LICENSE file in the root of this repository for the full terms.
  */
 package com.ash.drishtiplatform.banking.var;
-package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.framework.engine.source.Overrides;
