@@ -105,8 +105,9 @@
 /* one toolbar row on a desktop: baskets, the matured switch, Backtest, MR cube, What if, Playground, Scenario matrix, ↓ XLSX, Explain */
 .vx-bar .vx-link { white-space: nowrap; }
 @media (min-width: 1200px) { .vx-bar { flex-wrap: nowrap; } .vx-bar > * { flex-shrink: 0; } }
-/* a laptop (1200-1499 px wide): the two basket pickers start narrower, so the whole row fits beside the links */
-@media (min-width: 1200px) and (max-width: 1499px) { .vx-bar .vx-pick-btn { min-width: 200px; } }
+/* on a desktop narrower than the whole row (1200 px up to about 1450): the two basket pickers give way first (down to 132 px each, their chosen name
+   ends in an ellipsis), so every link and Explain › stay in the one row and the page never scrolls sideways */
+@media (min-width: 1200px) { .vx-bar > .vx-pick { flex: 0 1 260px; min-width: 132px; } .vx-bar .vx-pick-btn { min-width: 0; width: 100%; overflow: hidden; } }
 
 /* a row's name gives way (ellipsis) so its Explain › stays in view in the scope's cell */
 .vx-tree .vx-nm-t { display: inline-block; max-width: 9.5em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; vertical-align: bottom; }

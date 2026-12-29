@@ -73,8 +73,9 @@
   server; the reports' files, PDF, Flight model form, what Ask reads, kept runs and governance on one shared server as a masked and as a closed role; and
   the console's ways. Flight's kind form reads stored datasets only, so the computed exposure results are refused to every role there.
 
-- **Fixed: the VaR toolbar fits one row on a laptop.** At 1200 to 1499 px wide the two basket pickers start narrower, so Backtest, MR cube, What if,
-  Playground, Scenario matrix, ↓ XLSX and Explain stay in one row and the page no longer scrolls sideways.
+- **Fixed: the VaR toolbar fits one row on a laptop.** From 1200 px wide up, the two basket pickers give way first (down to 132 px each,
+  the chosen name ends in an ellipsis), so Backtest, MR cube, What if, Playground, Scenario matrix, ↓ XLSX and Explain stay in one row and the page no
+  longer scrolls sideways on a laptop.
 
 ## 1.5.1 (2026-12-20; for Drishti framework i12, `v2.9.11.i_12`; Drishti Risk 0.5.0, Rūpaka 0.12.0)
 

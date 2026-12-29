@@ -342,6 +342,13 @@ def test_the_drawn_screen_keeps_every_figure_and_the_explanation_is_the_one_expl
             tb, mb = pg.locator(".vx-tree-panel").bounding_box(), pg.locator(".vx-main").bounding_box()
             bottom, vh = tb["y"] + tb["height"], pg.evaluate("innerHeight")
             assert abs(bottom - (vh - 10)) <= 4 or abs(bottom - (mb["y"] + mb["height"])) <= 4, (width, tb, mb, vh)
+        # a desktop or a laptop: no sideways scroll, and the toolbar in one row (the basket pickers give way first)
+        for width in (1500, 1366, 1280, 1200):
+            pg.set_viewport_size({"width": width, "height": 1000})
+            pg.wait_for_timeout(200)
+            assert pg.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1"), (theme, width, "scrolls sideways")
+            tops = pg.evaluate("[...document.querySelectorAll('.vx-bar > *')].filter((e) => e.offsetParent !== null).map((e) => Math.round(e.getBoundingClientRect().top))")
+            assert max(tops) - min(tops) <= 12, (theme, width, tops)
         pg.set_viewport_size({"width": 1500, "height": 1000})
         pg.locator('.vx-tree .dg-row[data-scope="NODE:MGMT~DESK-FX"]').click()
         _wait(pg, "document.querySelector('[data-var]').dataset.painted === 'NODE:MGMT~DESK-FX'")
