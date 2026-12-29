@@ -5,6 +5,11 @@
 
 # Changelog
 
+## Unreleased
+
+- **Every shipped data contract is checked to parse.** A guard test reads each `*.contract.yaml` of this repository and fails on one that is not
+  valid YAML or not a mapping (an unescaped apostrophe in a single-quoted line is enough), before the server would read it as no contract.
+
 ## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
 
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
