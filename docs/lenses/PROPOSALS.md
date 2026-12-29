@@ -1112,7 +1112,7 @@ What the lens answers today is in the [lens README](../../modules/banking/lenses
 | Row | What | Status |
 |---|---|---|
 | ~~MC1~~ | ~~Position sensitivities in the lake: contract, loader, factor dictionary, bucket grids, sums~~ | **built**: `position-sensitivity` and `risk-factor` kinds, the `sensitivities` engine; bucket grids are the cube's configuration (`drishti.cube.mr.grids`) (lens README) |
-| MC2 | The cube core | **Partly built**: the pivot engine and the risk measure provider (`VarPivotProvider`, `MrCubeController`, the `mr` preset); streaming patches, corrections and the Power Query endpoint open ([6.5](#65-the-shared-cube-core-mr-and-counterparty-exposure)) |
+| MC2 | The cube core | **Partly built**: the pivot engine and the risk measure provider (`VarPivotProvider`, `MrCubeController`, the `mr` preset); streaming patches, corrections and the spreadsheet query endpoint open ([6.5](#65-the-shared-cube-core-mr-and-counterparty-exposure)) |
 | MC3 | Ladders and the factor heat map | **Partly built**: the DV01 ladder (two grids) and the DV01 heat map; CS01 and vega heat maps, concentration, limits from the limit table open ([6.3.3](#633-mc3-and-mc4-the-remaining-visuals)) |
 | MC4 | Cube visuals | **Partly built**: sparklines, waterfall, histograms, slider, provenance; in-cell limit bars, hover popover, histogram interactions open |
 | MC5 to MC7 | Regulatory capital SA: SBM, DRC, RRAO | **Partly built**: all three run in the `frtb-sa` engine; the cube offers SBM per cell (`sbm-max-cells` in `engines/mr-cube.yaml`); DRC and RRAO per cell are open |
@@ -1213,8 +1213,8 @@ modellability ([D9](#6611-d9-the-factor-dictionary-risk-factor-and-the-bucket-gr
 
 #### 6.3.9 Front ends, embedding and phone
 
-- **Power Query:** a REST endpoint per saved view with the token in the header (the pattern exists for search). Tableau and Power BI
-  through REST and Arrow. **Open decision** (recommended): no XMLA/MDX endpoint for Excel pivot tables and XLCubed (a product of its own).
+- **Spreadsheet query tools:** a REST endpoint per saved view with the token in the header (the pattern exists for search). Other business
+  intelligence tools through REST and Arrow. **Open decision** (recommended): no XMLA/MDX endpoint for spreadsheet pivot tables (a product of its own).
 - **Embedding:** a `cube-view` screen kind of the client renderer (INTEGRATION_GUIDE.md (`INTEGRATION_GUIDE.md` of the framework)), so
   `render(el, {kind: 'cube-view', id: 'asha/morning'})` draws a saved view; the host receives `drishti:navigate` on drill. Not built.
 - **Phone tiers:** **must** the headline (risk measure, ES, limit use) and the pivot's first five rows by the first measure, totals pinned;
@@ -1254,7 +1254,7 @@ is the benchmark. Its public claims are marketing and award material, not techni
 | Mixed mode | Drishti never prices the daily numbers: it takes the bank's vectors or scenario PVs in any currency | Trading system's EUR scenario PVs beside trading system's USD vectors in one total |
 | Users correct data in the cube | four-eyes overlays with expiry and markers (proposed) | a proxy for a failed vector, approved, marked |
 | Limit governance | Risk measure and DV01 limits per cell and node (built); one limit catalogue (RO3, [section 5.3](#53-gaps-and-proposals)) | a DV01 bucket at 104% |
-| Excel, Tableau, XLCubed | Excel with formulas, CSV, Arrow (built); Power Query (proposed) | refresh a saved view in Excel |
+| Spreadsheets and BI tools | Excel with formulas, CSV, Arrow (built); a spreadsheet query endpoint (proposed) | refresh a saved view in a spreadsheet |
 | Several servers | sharding with owners, replicas and drains, documented with sizes | kill an owner during a pivot |
 | (no claim) provenance, explanations, open storage, one platform | every cell's data, method and members; why it moved next to the figure; Delta or Iceberg with published contracts | hover any cell; open the same table in Spark |
 
@@ -1330,7 +1330,7 @@ seen only in aggregate shows the aggregate and says drill is not allowed); **sta
 #### 6.4.4 Pivot fields: the View picker, the compact line and the panes
 
 The MR cube's field list (about 45 chips in four rows: every hierarchy level and every column it is built from) left the grid a quarter of
-the screen. Three mock-ups (README (`LENSES.md` of the framework)): A · Power BI panes,
+the screen. Three mock-ups (README (`LENSES.md` of the framework)): A · panes of a BI report,
 B · trader view first, C · saved views + B.
 **Decided (owner, 2026-11-08): C + B is the default** (the View picker in front of B's compact line) **everywhere a pivot opens; A is behind
 Customize ›** (`\`); the BI designer, an authoring tool, keeps its panes. A preset names the view it opens with; any number of rows and
@@ -1411,7 +1411,7 @@ A visible cell whose members changed is recomputed and patched in place, at most
 #### 6.5.8 Export
 
 Excel (outline levels, `SUM` formulas only where a total is the plain sum, a Provenance sheet), CSV, Arrow, JSON Lines and YAML are built
-(PIVOT.md section 10 (`PIVOT.md` of the framework)); Power Query, Tableau and Power BI through REST and Arrow are proposed
+(PIVOT.md section 10 (`PIVOT.md` of the framework)); spreadsheet query tools and other business intelligence tools through REST and Arrow are proposed
 ([6.3.9](#639-front-ends-embedding-and-phone)).
 
 #### 6.5.9 Embed and phone views
