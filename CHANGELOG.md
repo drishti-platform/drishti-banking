@@ -7,6 +7,8 @@
 
 ## Unreleased (needs Drishti Risk 0.6.0, market-risk 0.3.0)
 
+- **Documentation checked against the code:** the trading source systems are described as packs of the trading systems module, the under-construction
+  list and the SA-CCR design pages are up to date, and the unused contract fields are described as they behave.
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
   opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
   run it, and the record is taken once. A single server is unchanged.
