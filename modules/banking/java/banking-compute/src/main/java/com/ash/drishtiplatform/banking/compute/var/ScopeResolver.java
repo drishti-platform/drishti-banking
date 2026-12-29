@@ -102,6 +102,15 @@ public final class ScopeResolver {
          * resolves as one that names nothing.
          */
         static Book of(VarBook b, java.util.function.Predicate<OrdinalSet> seen) {
+            return of(b, seen, null);
+        }
+
+        /**
+         * The same, where single trades and positions are named only inside {@code singles} (the rows the person sees one by one): a trade or a
+         * position outside it is no trade or position of the book, so a scope that names it resolves as one that names an id the date lacks.
+         * {@code singles} null: every row.
+         */
+        static Book of(VarBook b, java.util.function.Predicate<OrdinalSet> seen, OrdinalSet singles) {
             return new Book() {
                 @Override
                 public OrdinalSet members(String node) {
@@ -121,7 +130,13 @@ public final class ScopeResolver {
 
                 @Override
                 public int positionIndexAnyCase(String id) {
-                    return b.positionIndexAnyCase(id);
+                    int i = b.positionIndexAnyCase(id);
+                    if (i < 0 || singles == null) {
+                        return i;
+                    }
+                    boolean[] inside = {true};
+                    b.forEachPositionRun(i, (from, to) -> inside[0] &= singles.coversRange(from, to));
+                    return inside[0] ? i : -1;
                 }
 
                 @Override
@@ -131,7 +146,8 @@ public final class ScopeResolver {
 
                 @Override
                 public int tradeOrdinalAnyCase(String id) {
-                    return b.tradeOrdinalAnyCase(id);
+                    int o = b.tradeOrdinalAnyCase(id);
+                    return o < 0 || singles == null || singles.contains(o) ? o : -1;
                 }
 
                 @Override

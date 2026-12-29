@@ -1574,7 +1574,9 @@ public final class VarService implements AutoCloseable {
     /** A date's book as the person may name its nodes: one they see nothing of is no node. */
     ScopeResolver.Book book(Principal p, VarDate d) {
         VarAccess.View view = access.view(p, d);
-        return view.full() ? ScopeResolver.Book.of(d.book()) : ScopeResolver.Book.of(d.book(), rows -> rows.isEmpty() || view.visible().intersects(rows));
+        // a node without a visible row, and a trade or position outside the rows seen one by one, resolve as ids the date lacks (the engine's answer)
+        return view.full() ? ScopeResolver.Book.of(d.book()) : ScopeResolver.Book.of(d.book(), rows -> rows.isEmpty() || view.visible().intersects(rows),
+                view.positions());
     }
 
     /** A capture as a scope: its member trades. One taken in aggregate holds none, so it is no scope. */
