@@ -63,15 +63,16 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Cube cells** on secondary dimensions, rule portfolio vectors, an intraday overlay of deltas and the overnight precomputation of every node.
 - **The lake layout at bank scale**: the sort by hierarchy, the partition by scenario set, file and row-group sizes, `BYTE_STREAM_SPLIT` and ZSTD.
 - **The batch's due time and completeness rule**, and the load checks of a `TRADE_ID` live in the trade master and a `TT_BOOK` in exactly one leaf of each hierarchy.
-- **A float64 hot file** as a setting, for banks that want the rows in full precision.
 - **Sharding of the stress set** and stressed VaR in other reporting currencies; the BI model of the official records does not read `SVAR` and `SES` yet.
 - **A risk-position grouping for viewing**, the common risk lake for every risk pack, and the scope words `GROUP:` and `NSET:`.
 - **The full 1 M x 50 benchmark on a real server**: the 2.3M-position figures are extrapolated.
-- **Playgrounds for the remaining metrics**: exposure (EE, EPE, PFE), FVA, CVA, BA-CVA and SA-CVA, FRTB IMA, MVA and KVA.
+- **Playgrounds for the remaining metrics**: exposure (EE, EPE, PFE), FVA, CVA, FRTB IMA, MVA and KVA. SA-CCR's playground is in the SA-CCR module, and
+  the SA-CVA and BA-CVA playgrounds are in the SA-CVA module (both in `drishti-modules`).
 - **A hypothetical P&L per position and date** (a `pnl-hypothetical` kind); a node's backtest reads its official `HYPO_PNL`, any other scope replays its members.
 - **A per-risk-class P&L split** (`PNL_BY_RISK_CLASS`: IR, FX, CR, EQ, CO vectors adding up to `PNL`).
 - **Full revaluation at 10 days**: a third 10-day method (`full`) reading a 10-day P&L vector or 10-day scenario PVs priced by the source (`HORIZON: 10D`).
 - **Accelerated sums**: memory-mapped access through `MemorySegment`, SIMD sums and BLAS for many scopes at once, each bit-exact or within a stated tolerance of the plain-Java path.
 - **Carrying a position's standalone VaR across intraday snapshots** for positions a batch did not touch.
 - **Partial standalone sums per shard owner**: each owner returning its shard's Σ standalone VaR over the scope's positions from its own cache.
-- **The Oversight, CRO and CIO lenses and the market risk cube lens**: why VaR moved, breaches and escalation, the committee pack (OVERSIGHT_LENS.md).
+- **The Oversight, CRO and CIO lenses and the market risk cube lens**: why VaR moved, breaches and escalation, the committee pack
+  ([lens proposals, section 5](lenses/PROPOSALS.md#5-oversight-lens-proposals-designs-and-data)).

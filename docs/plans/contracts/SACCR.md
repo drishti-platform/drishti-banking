@@ -9,6 +9,10 @@
 *Version 1.0 · 2026-10-25 · Shared rules: README.md · Model contract: [VAR_GUIDE.md Part II](../../../modules/banking/guides/VAR_GUIDE.md#14-the-contract-at-a-glance) · Netting sets, CSAs and
 membership: [NSET.md](NSET.md) · Collateral: [COLL.md](COLL.md)*
 
+**SA-CCR is built by the SA-CCR module** (`sa_ccr_py`, in the `drishti-modules` repository), which also holds the bank's supplied figures
+(the kind `sa-ccr`). This document is the earlier proposal for building it inside Banking and is kept for its worked figures and field notes;
+the module's own contracts and guide are what runs.
+
 **Status:** proposed. PLANNED, not built. Every table, column, setting, kind, endpoint and code below is a proposal; names
 may change before the release, and each change will be recorded in [section 16](#16-open-questions-and-the-change-table).
 
