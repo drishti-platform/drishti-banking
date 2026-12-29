@@ -5,7 +5,9 @@
 
 # Changelog
 
-## Unreleased
+## 1.7.0 (unreleased)
+
+**What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
   `DRISHTI_FRAMEWORK`'s lib/) with the application's modules (`--modules-home`, else `DRISHTI_MODULES_HOME`), takes the packs from the modules,
@@ -36,18 +38,16 @@
     Admin → Health;
   - what stays: on a date the server answers itself for everyone, a person with a row rule on the P&L vectors gets no figure (Known
     limitations in the deployment guide).
-
-  **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 - **The VaR guide links only to documents that exist.** References to lens designs that are not published now point to the list of
   work under construction, and the (Blank) node rule is described on its own terms.
 - **Documentation checked against the code:** the trading source systems are described as packs of the trading systems module, the under-construction
   list and the SA-CCR design pages are up to date, and the unused contract fields are described as they behave.
-
-## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
-
 - **Sutras that use a Rachana library are written at language level 1.9, and the modules declare Elements `>=5.0 <6`.** The libraries'
   fragments are written for 1.9 and a Sutra uses fragments of its own level or below: the market-risk correlation matrix, the retail-banking,
   finance and logistics examples and the VaR reports page check now declare `rachana: 1.9`; nothing else in them changes.
+
+## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
+
 - **On a cluster, the official VaR capture at start runs on one member.** The official capture of the newest date at start (and, on the in-tree route, the
   opening of the date before) waits until the Drishti\*net members have settled and runs only on the member that builds that date ahead; the others no longer
   run it, and the record is taken once. A single server is unchanged.
