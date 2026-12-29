@@ -40,6 +40,8 @@
   **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 - **The VaR guide links only to documents that exist.** References to lens designs that are not published now point to the list of
   work under construction, and the (Blank) node rule is described on its own terms.
+- **Documentation checked against the code:** the trading source systems are described as packs of the trading systems module, the under-construction
+  list and the SA-CCR design pages are up to date, and the unused contract fields are described as they behave.
 
 ## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
 

@@ -1465,7 +1465,7 @@ The first-order and curvature sensitivities of each position (or trade) to the s
 | `RISK_CLASS` | text | optional |  | The FRTB risk class of the factor (GIRR, CSR_NS, CSR_SEC_NCTP, CSR_SEC_CTP, EQ, COMM, FX); derived from the dictionary when absent, and the dictionary wins when they differ (a warning). | `GIRR`, `CSR_NS`, `CSR_SEC_NCTP`, `CSR_SEC_CTP`, `EQ`, `COMM`, `FX` |  |
 | `FRTB_BUCKET` | text | optional |  | The FRTB bucket (MAR21.39 to MAR21.89; the currency for GIRR and FX); the dictionary wins when they differ (a warning). | `EUR` |  |
 | `TENOR` | text | optional |  | The factor's tenor or option expiry (MAR21.8's vertices); empty on a curvature, spot or price factor without one. | `5Y` |  |
-| `SIMM_BUCKET` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `1` |  |
+| `SIMM_BUCKET` | text | optional |  | Not used (ISDA SIMM is not part of the platform): accepted and ignored. | `1` |  |
 | `SHOCK_SIZE` | rate | optional | basis points (rates and spreads) or a fraction of the spot or price | The curvature shock applied (required on CURVATURE_UP and CURVATURE_DOWN), checked against the risk weight of the factor's bucket (MAR21.5, MAR21.98 to MAR21.101); a different shock is a warning. | `170` |  |
 | `IMPLIED_VOL` | rate | optional | fraction | The implied volatility of a VEGA element, for the vega risk sensitivity (vega × implied volatility, MAR21.25). | `0.28` |  |
 
@@ -1598,10 +1598,10 @@ Every risk factor the bank's sensitivities use, named by the factor naming stand
 | `TENOR` | text | optional |  | The tenor (curve point) or the option expiry (a volatility); empty for a spot or a whole curve. | `10Y` |  |
 | `UNDERLYING_TENOR` | text | optional |  | The tenor of the underlying swap of an interest-rate volatility (a swaption's 10Y). | `10Y` |  |
 | `FRTB_BUCKET` | text | required |  | The FRTB bucket: the currency for GIRR and FX (MAR21.39, MAR21.86), 1 to 18 for CSR non-securitisation (MAR21.51), 1 to 13 for equity (MAR21.72), 1 to 11 for commodity (MAR21.82). | `USD` |  |
-| `SIMM_RISK_CLASS` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX` |  |
-| `SIMM_BUCKET` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `1` |  |
-| `SIMM_LABEL1` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `10y` |  |
-| `SIMM_LABEL2` | text | optional |  | Retired 2026-12-17 (ISDA SIMM is no longer part of the platform): accepted, ignored, removed in i12. | `OIS` |  |
+| `SIMM_RISK_CLASS` | text | optional |  | Not used (ISDA SIMM is not part of the platform): accepted and ignored. | `InterestRate`, `CreditQ`, `CreditNonQ`, `Equity`, `Commodity`, `FX` |  |
+| `SIMM_BUCKET` | text | optional |  | Not used (ISDA SIMM is not part of the platform): accepted and ignored. | `1` |  |
+| `SIMM_LABEL1` | text | optional |  | Not used (ISDA SIMM is not part of the platform): accepted and ignored. | `10y` |  |
+| `SIMM_LABEL2` | text | optional |  | Not used (ISDA SIMM is not part of the platform): accepted and ignored. | `OIS` |  |
 | `SECTOR` | text | optional |  | The sector of a credit issuer or equity name, as the bucket grids use it. | `Financials including government-backed financials` |  |
 | `CREDIT_QUALITY` | text | optional |  | IG (investment grade) or HY (high yield and not rated) for a credit factor. | `IG`, `HY` |  |
 | `SENIORITY` | text | optional |  | The seniority of a credit factor's curve (the DRC nets by seniority, MAR22.19). SENIOR in the demo. | `COVERED`, `SENIOR`, `NON_SENIOR` |  |

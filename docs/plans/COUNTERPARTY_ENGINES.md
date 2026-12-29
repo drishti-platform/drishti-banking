@@ -15,7 +15,8 @@
 -->
 # Counterparty engines: SA-CCR, the Exposure playground, FVA and the CCR cube core
 
-Status: design, not built. The data contracts are written (`status: planned`); the engines, screens and playgrounds below are the
+Status: design, not built in Banking, except SA-CCR, which the SA-CCR module (`sa_ccr_py`) computes with its own contracts, screens and
+playground. The data contracts here are written (`status: planned`); the other engines, screens and playgrounds below are the
 design to build. The product owner decided every open point on 2026-11-02 ([section 14](#14-decisions)). The plan's rows are in the implementation plan.
 Companion to [SACCR.md](contracts/SACCR.md) (the SA-CCR contract this document narrows to a build), [NSET.md](contracts/NSET.md)
 (netting sets and CSAs), [COLL.md](contracts/COLL.md) (collateral values), [CVA.md](contracts/CVA.md) (the xVA formulas, FVA among
