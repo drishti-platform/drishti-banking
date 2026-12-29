@@ -41,17 +41,23 @@ final class VarMaturedView {
     private int positions;
     private int trades;
     private int hidden;
+    /** The reader sees every node: the date's counts are theirs; otherwise only their visible rows are counted (never the date's). */
+    private final boolean full;
 
     private VarMaturedView(VarService.Scoped s, VarMatured m, boolean maskedTrades) {
         this.m = m;
         this.date = s.date().date().toString();
         this.wholeDate = m.capped() || s.shards() != null;              // not every flagged position can be placed in the scope
         VarAccess.View view = s.view();
+        this.full = view.full();
         boolean mayName = !maskedTrades;
         if (wholeDate) {
+            if (!full) {
+                return;                                                 // counted for the whole date: no count is a limited reader's to hear
+            }
             positions = m.positions();
             trades = m.trades();
-            hidden = view.full() && mayName ? 0 : m.positions();
+            hidden = mayName ? 0 : m.positions();
             if (view.full() && mayName) {
                 m.listed().forEach((position, named) -> rows.add(row(position, named)));
             }
@@ -61,15 +67,15 @@ final class VarMaturedView {
         Set<String> seen = new HashSet<>();
         m.listed().forEach((position, named) -> {
             int o = s.date().book().tradeOrdinal(position);
-            if (o < 0 || !scope.contains(o)) {
-                return;
+            if (o < 0 || !scope.contains(o) || !full && !view.visible().contains(o)) {
+                return;                                                 // a limited reader: their visible rows only
             }
             positions++;
             seen.addAll(named.keySet());
             if (mayName && (view.full() || view.positions().contains(o))) {
                 rows.add(row(position, named));
-            } else {
-                hidden++;
+            } else if (full) {
+                hidden++;                                               // a limited reader is told no count of what is not named (0)
             }
         });
         trades = seen.size();
@@ -103,8 +109,8 @@ final class VarMaturedView {
         VarMaturedView v = new VarMaturedView(s, m, maskedTrades);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("date", v.date);
-        if (m.recordCount() > 0) {
-            out.put("records", v.records());
+        if (m.recordCount() > 0 && v.full) {
+            out.put("records", v.records());                            // the date's excluded records: every desk's, so only to a reader who sees every node
         }
         Map<String, Object> inside = v.inside();
         if (inside != null) {
@@ -145,11 +151,11 @@ final class VarMaturedView {
                         hidden == 1 ? "is" : "are"));
             }
         }
-        if (m.unnamed() > 0 && !notChecked) {
+        if (full && m.unnamed() > 0 && !notChecked) {
             sentences.add(count(m.unnamed(), "position") + " could not be checked: " + (m.unnamed() == 1 ? "it does not name its" : "they do not name their")
                     + " trades (TRADE_IDS).");
         }
-        if (m.unresolved() > 0) {
+        if (full && m.unresolved() > 0) {
             sentences.add(count(m.unresolved(), "named trade") + " could not be checked: the trade feed gives no maturity for "
                     + (m.unresolved() == 1 ? "it" : "them") + ".");
         }
@@ -164,8 +170,8 @@ final class VarMaturedView {
         out.put("positions", notChecked ? null : positions);
         out.put("trades", notChecked ? null : trades);
         out.put("notNamed", hidden);
-        out.put("positionsNotChecked", m.unnamed());
-        out.put("tradesNotChecked", m.unresolved());
+        out.put("positionsNotChecked", full ? m.unnamed() : 0);
+        out.put("tradesNotChecked", full ? m.unresolved() : 0);
         out.put("wholeDate", wholeDate);
         out.put("sentences", sentences);
         out.put("rows", new ArrayList<>(rows.subList(0, Math.min(FIRST_PAGE, rows.size()))));

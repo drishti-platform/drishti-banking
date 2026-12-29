@@ -125,6 +125,16 @@ public class SaCcrStandIn {
             return SaCcrProxy.ENGINE.equals(engine) ? answer(asked(p, params)) : host.ask(p, engine, outputs, params, snapshot, rowRules);
         }
 
+        @Override
+        public EngineAnswer askAsServer(String module, String engine, List<String> outputs, Map<String, Object> params, Map<String, String> snapshot) {
+            return host.askAsServer(module, engine, outputs, params, snapshot);
+        }
+
+        @Override
+        public Grants grants(String engine, Principal p) {
+            return host.grants(engine, p);
+        }
+
         /** The host refuses an ask without a caller: so does the stand-in, and it keeps who asked. */
         private static Map<String, Object> asked(Principal p, Map<String, Object> params) {
             if (p == null) {

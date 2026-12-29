@@ -316,6 +316,19 @@ With security on, VaR is closed by default: a role that opens VaR and has no ent
 and Admin → Health (`varAccessWarnings`) names each such role. Give the role its nodes (`drishti.var.access.<role>[MGMT~BANK]=positions` for the whole
 bank), or set `drishti.module.banking.var.access-default: all` (environment `DRISHTI_VAR_UNLISTED_ROLES=all`) for every role without an entry to see every node.
 
+### With security off, VaR node limits limit nobody
+
+`drishti.var.access` limits the roles of signed-in people. With `drishti.security.enabled: false` there are no roles, so everyone sees every
+node; while the setting has entries the server logs one warning at start and Admin → Health shows it (`varAccessWarnings`). Switch security on
+wherever the node limits must apply.
+
+### A row rule on the P&L vectors gives no VaR on a date the server answers itself
+
+A role with a row rule on `pnl-vector` or `scenario-pv` is answered by the engine, over the rows the rule leaves. On a date the server answers
+itself for everyone (pinned inputs, intraday marks, a load the engine refused: VAR_GUIDE.md section 9), that role gets no figure and is told why
+in words, because the server's own route cannot apply such a rule. Limit such a role with node rules (`drishti.var.access`) instead where it
+must read those dates.
+
 ### The exposure proxy and the pre-deal check without a template need the SA-CCR module
 
 The `addon` what-if and a pre-deal check of a described trade (asset class, notional, maturity) take each trade's SA-CCR supervisory factor

@@ -250,11 +250,15 @@ public class VarConfiguration {
             ObjectProvider<com.ash.drishtiplatform.api.kernel.hot.HotMemory> hot,
             ObjectProvider<com.ash.drishtiplatform.framework.server.nativelib.NativeLibraries> nativeLibraries, org.springframework.core.env.Environment env,
             com.ash.drishtiplatform.framework.common.Scope scope, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors,
-            ObjectProvider<VarEnginePath> enginePath) {
+            ObjectProvider<VarEnginePath> enginePath, ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
         nativeLibraries.getIfAvailable();                                 // BLAS bound from drishti.native.* before any sum (OPERATIONS_GUIDE.md 2.1)
         ParallelSums sums = new ParallelSums(props.threads(), props.parallelRows());
         com.ash.drishtiplatform.banking.compute.var.VarBook.positionCacheBytes(props.memoryBudgetMb() * 1024 * 1024 / 4);   // heap tier: a quarter of a date's budget
         VarAccess access = new VarAccess(props, entitlements, () -> VarService.engineRoute(env), closedByDefault(env));
+        access.grantsFrom(p -> {                                         // the grants the engine is given, from the kernel's one home
+            com.ash.drishtiplatform.api.kernel.services.Engines e = engines.getIfAvailable();
+            return e == null ? null : e.grants(VarEngineAsk.ENGINE, p);
+        });
         java.util.function.Supplier<Hierarchies> hierarchies = Hierarchies.of(props, packs::getIfAvailable);   // a bad setting refuses the start
         // VaR sharding across Drishti*net (DATA_ARCHITECTURE.md#13-var-sharding-how-it-is-built): off unless the pack's sharding block or drishti.var.sharding switches it on
         java.util.function.Supplier<VarSharding> shardSettings = VarSharding.of(sharding, props, packs::getIfAvailable);
@@ -375,22 +379,32 @@ public class VarConfiguration {
 
     /**
      * {@code /api/v1/admin/health}'s {@code varAccessWarnings}: the roles that open the VaR kind and have no entry in {@code drishti.var.access}, which see
-     * no node while {@code drishti.module.banking.var.access-default} is none; logged once at start too. Empty when there are none.
+     * no node while {@code drishti.module.banking.var.access-default} is none; and, with security off, that the entries of {@code drishti.var.access}
+     * limit nobody. Logged once at start too. Empty when there is nothing to say.
      */
     @Bean
     com.ash.drishtiplatform.api.kernel.health.HealthFigures varAccessHealth(VarService svc, VarProperties props,
-            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog) {
-        java.util.function.Supplier<String> words = () -> {
+            ObjectProvider<com.ash.drishtiplatform.framework.server.security.RoleCatalog> catalog, org.springframework.core.env.Environment env) {
+        String off = VarAccess.securityOffWarning(env.getProperty("drishti.security.enabled", Boolean.class, false), props.access().size());
+        java.util.function.Supplier<String> unlisted = () -> {
             com.ash.drishtiplatform.framework.server.security.RoleCatalog roles = catalog.getIfAvailable();
             if (roles == null || svc.access() == null) {
                 return null;
             }
             return svc.access().unlistedWarning(roles, props.kinds().vector());
         };
-        String now = words.get();
-        if (now != null) {
-            org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(now);
-        }
+        java.util.function.Supplier<List<String>> words = () -> {
+            List<String> w = new java.util.ArrayList<>();
+            if (off != null) {
+                w.add(off);
+            }
+            String u = unlisted.get();
+            if (u != null) {
+                w.add(u);
+            }
+            return w;
+        };
+        words.get().forEach(w -> org.slf4j.LoggerFactory.getLogger(VarConfiguration.class).warn(w));
         return new com.ash.drishtiplatform.api.kernel.health.HealthFigures() {
             @Override
             public String key() {
@@ -399,8 +413,7 @@ public class VarConfiguration {
 
             @Override
             public Object value() {
-                String w = words.get();
-                return w == null ? List.of() : List.of(w);
+                return words.get();
             }
         };
     }

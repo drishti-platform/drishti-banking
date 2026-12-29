@@ -19,6 +19,25 @@
   why (`DRS-4091`) and the audit log has `var-official-publish-refused` or `ccr-official-publish-refused`. The next capture after the release publishes.
 - **The VaR intake is a data quality finding.** The morning run's rows left out as unusable are reported as the finding `var-intake` of the P&L vector
   kind (a warn): an issue opens when rows are left out and resolves when none are.
+- **VaR node limits are applied by the engine.** A person limited to some nodes (`drishti.var.access`) is now answered by the engine like
+  everyone else: the server gives the engine the person's node grants with each ask (the engine file's `access.grants`, read from
+  `drishti.var.access`, still the one place to write), and the engine computes over the rows of those nodes only. What changes for such a
+  person:
+  - **no count of what is left out.** `hidden` reads 0 and *View* reads *restricted by node*, with no number: a count of the trades outside
+    the view moved with another desk's trades;
+  - **another desk's node or trade is answered as an unknown one**, on every route: the same status, code and words as an id the date does
+    not have. Before, a node of another desk could read VaR 0 and a trade of another desk was refused, which said that it exists;
+  - **every date the engine answers.** Such a person reads the same dates as everyone, and a person with node limits and a row rule on the
+    P&L vectors now gets the figures of the rows both leave on the engine route (before: refused on both routes);
+  - **the replay, the matured items and the basket limits follow the same rule**: a person's history is the replay of their rows (the official
+    history stays the full viewer's); matured items are counted over their rows only; a system basket's limit and limit use show only when
+    every trade of the basket is theirs;
+  - **security off is said loudly**: with security off the entries of `drishti.var.access` limit nobody; the server now says so at start and on
+    Admin → Health;
+  - what stays: on a date the server answers itself for everyone, a person with a row rule on the P&L vectors gets no figure (Known
+    limitations in the deployment guide).
+
+  **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 
 ## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
 
