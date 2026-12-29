@@ -7,6 +7,9 @@
 
 ## 1.7.0 (unreleased)
 
+- **A person limited to some nodes opens the VaR page.** The engine's index for such a person holds their rows only, at the whole book's
+  ordinals and position numbers; the scope book now reads those numbers with the gaps (rows and positions they do not see are never read or
+  found) instead of failing on them.
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from

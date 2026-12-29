@@ -39,6 +39,11 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
 
     /** The index's columns, read in place: the book keeps no copy of a cell, only integers that say where things are. */
     private final int rows;
+    /**
+     * One past the largest ordinal: {@code rows} for a caller who sees every row; for a caller limited by node grants the index holds their
+     * rows only, at the whole book's ordinals, so ordinals of rows they do not see are holes ({@link #row} answers -1 for them).
+     */
+    private final int span;
     private final EngineColumn tradeColumn;
     private final EngineColumn positionColumn;
     private final EngineColumn suppliedColumn;
@@ -102,10 +107,15 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
             cancelledColumn = idx.column("CANCELLED");
             tradeTexts.put("COUNTERPARTY", idx.column("COUNTERPARTY"));
             tradeTexts.put("LEGAL_ENTITY", idx.column("LEGAL_ENTITY"));
+            int top = n;
+            for (int r = 0; r < n; r++) {
+                top = Math.max(top, (int) ord.integer(r) + 1);
+            }
             for (int r = 0; r < n; r++) {
                 int o = (int) ord.integer(r);
                 if (o != r && byOrdinal == null) {
-                    byOrdinal = new int[n];
+                    byOrdinal = new int[top];
+                    java.util.Arrays.fill(byOrdinal, -1);                // a hole: an ordinal of a row the caller does not see
                     for (int i = 0; i < r; i++) {
                         byOrdinal[i] = i;
                     }
@@ -124,28 +134,37 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
             cancelledColumn = null;
         }
         rowOf = byOrdinal;
+        span = byOrdinal == null ? n : byOrdinal.length;
         suppliedCount = sup;
         tradeExact = new IdSlots(n);
-        for (int o = 0; o < n; o++) {
+        for (int o = 0; o < span; o++) {
+            if (row(o) < 0) {
+                continue;
+            }
             int at = o;
             tradeExact.put(hash(tradeId(o)), o, j -> tradeId(j).equals(tradeId(at)));
         }
-        b += tradeExact.bytes() + (rowOf == null ? 0 : 4L * n);
+        b += tradeExact.bytes() + (rowOf == null ? 0 : 4L * span);
         EngineTable pos = answer.table("scope-positions");
-        int np = pos == null ? 0 : pos.rows();
+        int rowsOfPositions = pos == null ? 0 : pos.rows();
+        int np = rowsOfPositions;                                       // one past the largest position index (holes: positions the caller does not see)
+        for (int r = 0; r < rowsOfPositions; r++) {
+            np = Math.max(np, (int) pos.column("POSITION").integer(r) + 1);
+        }
         positions = np;
         int[][] tmp = new int[np][];
         int[] posRows = null;
         EngineColumn posId = null;
         int total = 0;
-        if (np > 0) {
+        if (rowsOfPositions > 0) {
             EngineColumn position = pos.column("POSITION");
             posId = pos.column("POSITION_ID");
             EngineColumn rn = pos.column("RUNS");
-            for (int r = 0; r < np; r++) {
+            for (int r = 0; r < rowsOfPositions; r++) {
                 int p = (int) position.integer(r);
                 if (p != r && posRows == null) {
                     posRows = new int[np];
+                    java.util.Arrays.fill(posRows, -1);
                     for (int i = 0; i < r; i++) {
                         posRows[i] = i;
                     }
@@ -163,12 +182,16 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         runs = new int[total];
         for (int p = 0, at = 0; p < np; p++) {
             runStart[p] = at;
-            System.arraycopy(tmp[p], 0, runs, at, tmp[p].length);
-            at += tmp[p].length;
+            int[] mine = tmp[p] == null ? new int[0] : tmp[p];          // a hole has no runs
+            System.arraycopy(mine, 0, runs, at, mine.length);
+            at += mine.length;
             runStart[p + 1] = at;
         }
         positionExact = new IdSlots(np);
         for (int p = 0; p < np; p++) {
+            if (positionRow(p) < 0) {
+                continue;
+            }
             int at = p;
             positionExact.put(hash(positionId(p)), p, j -> positionId(j).equals(positionId(at)));
         }
@@ -277,7 +300,8 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
 
     /** The id of a position by its index. */
     String positionId(int position) {
-        return String.valueOf(positionIdColumn.value(positionRow(position)));
+        int r = positionRow(position);
+        return r < 0 ? "" : String.valueOf(positionIdColumn.value(r));   // a hole: a position the caller does not see
     }
 
     /** A node's limit (USD), NaN when it has none. */
@@ -306,7 +330,7 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         if (p < 0) {
             IdSlots u = positionUpper;
             if (u == null) {
-                u = upperTable(positions, this::positionId);
+                u = upperTable(positions, positions, this::positionRow, this::positionId);
                 positionUpper = u;
             }
             String up = id.toUpperCase(Locale.ROOT);
@@ -328,7 +352,7 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         if (o < 0) {
             IdSlots u = tradeUpper;
             if (u == null) {
-                u = upperTable(rows, this::tradeId);
+                u = upperTable(rows, span, this::row, this::tradeId);
                 tradeUpper = u;
             }
             String up = id.toUpperCase(Locale.ROOT);
@@ -338,9 +362,12 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
     }
 
     /** The table of upper-cased ids, the first index of each upper-cased id winning (built at the first look-up the exact table misses). */
-    private static IdSlots upperTable(int n, java.util.function.IntFunction<String> idOf) {
+    private static IdSlots upperTable(int n, int span, java.util.function.IntUnaryOperator rowOf, java.util.function.IntFunction<String> idOf) {
         IdSlots t = new IdSlots(n);
-        for (int i = 0; i < n; i++) {
+        for (int i = 0; i < span; i++) {
+            if (rowOf.applyAsInt(i) < 0) {
+                continue;
+            }
             String up = idOf.apply(i).toUpperCase(Locale.ROOT);
             t.put(hash(up), i, j -> idOf.apply(j).toUpperCase(Locale.ROOT).equals(up));
         }
@@ -357,8 +384,8 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         if (ordinal < 0) {
             return false;
         }
-        int r = row(ordinal);
-        return !suppliedColumn.isNull(r) && suppliedColumn.flag(r);
+        int r = ordinal >= span ? -1 : row(ordinal);
+        return r >= 0 && !suppliedColumn.isNull(r) && suppliedColumn.flag(r);
     }
 
     @Override
@@ -369,8 +396,11 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
             return b.build();
         }
         Map<String, Boolean> seen = new IdentityHashMap<>();         // a dictionary column answers one String object a value: each decided once
-        for (int o = 0; o < rows; o++) {
+        for (int o = 0; o < span; o++) {
             int r = row(o);
+            if (r < 0) {
+                continue;                                               // an ordinal of a row the caller does not see
+            }
             String text = t.text(r);
             if (text != null && (cancelledColumn.isNull(r) || !cancelledColumn.flag(r))) {
                 Boolean hit = seen.get(text);
