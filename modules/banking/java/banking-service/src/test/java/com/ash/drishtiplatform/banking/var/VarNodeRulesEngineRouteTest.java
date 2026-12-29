@@ -582,6 +582,43 @@ class VarNodeRulesEngineRouteTest {
     }
 
     /**
+     * Today's answers of the cases the node limits move into the engine (status, code, words, {@code hidden}) on every route, for each kind of
+     * viewer, beside a truly unknown node and trade: written to {@code target/var-hidden-cases.tsv}, the "before" of the release notes.
+     */
+    @Test
+    void theHiddenCasesAsAnsweredToday() throws Exception {
+        engineRuns();
+        Map<String, Supplier<MockHttpServletRequestBuilder>> cases = new LinkedHashMap<>();
+        for (String scope : List.of("BANK", "NODE:MGMT~DESK-Y", "NODE:MGMT~DESK-X", "NODE:MGMT~DESK-Q", "DESK:DESK-X", "DESK:DESK-Q", "TRD:T5", "TRD:T1", "TRD:TQ")) {
+            cases.put("scope " + scope, () -> get(VAR + "/scope").param("scope", scope));
+        }
+        cases.put("tree", () -> get(VAR + "/tree"));
+        for (String t : List.of("T5", "T1", "TQ")) {
+            cases.put("copy of " + t, () -> body(VAR + "/what-if", "{\"scope\": \"BANK\", \"items\": [{\"copyOf\": \"" + t + "\", \"factor\": -1}]}"));
+        }
+        List<String> lines = new java.util.ArrayList<>(List.of("role\tcase\tdate\tpath\tstatus\tcode\thidden\tview\tvar\tnames DESK-X\twords"));
+        for (String role : List.of(RITA, YAN, "desk-y-sum", "trades-y-node", "trades-y")) {
+            for (LocalDate day : List.of(DAY, OWN_REFUSES)) {
+                for (var e : cases.entrySet()) {
+                    if (day.equals(OWN_REFUSES) && !e.getKey().equals("scope BANK")) {
+                        continue;
+                    }
+                    for (String route : new String[] {null, "engine", "in-tree"}) {
+                        MockHttpServletResponse a = as(role, e.getValue().get(), day, route);
+                        String text = a.getContentAsString();
+                        JsonNode n = text.startsWith("{") ? json.readTree(text) : json.createObjectNode();
+                        lines.add(String.join("\t", role, e.getKey(), day.equals(DAY) ? "day" : "own-refuses", String.valueOf(route), String.valueOf(a.getStatus()),
+                                n.path("code").asText(n.path("error").asText("")), n.path("hidden").asText(""), n.path("view").asText(""),
+                                n.path("var").asText(""), String.valueOf(text.contains("DESK-X") || text.contains("Xenon")), n.path("detail").asText(n.path("message").asText("")).replace('\t', ' ').replace('\n', ' ')));
+                    }
+                }
+            }
+        }
+        Files.write(Path.of(TestRoots.module(), "target", "var-hidden-cases.tsv"), lines);
+        assertThat(lines).hasSizeGreaterThan(1);
+    }
+
+    /**
      * The VaR classes reach the engine through one door, {@link VarEngineAsk}, which asks whose figures may be the engine's. A class that asks the
      * engine itself goes round the node rules: the shards of a cluster and the limits' thresholds ask none.
      */
