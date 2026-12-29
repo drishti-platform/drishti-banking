@@ -595,6 +595,7 @@ final class VarOfficial implements AutoCloseable {
             r.put("HYPO_PNL", f.get("hypoPnl"));
             r.put("LIMIT", f.get("limit"));
             r.put("LIMIT_USE", f.get("limitUse"));
+            r.put("LIMIT_APPLIED", f.get("limitApplied"));
             r.put("TRADE_COUNT", f.get("trades"));
             r.put("POSITION_COUNT", f.get("positions"));
             r.put("EXCEPTIONS_250", null);
@@ -672,7 +673,7 @@ final class VarOfficial implements AutoCloseable {
         c.put("owner", VarOfficialStore.OWNER);
         c.put("sharedWith", List.of());
         c.put("note", "official end of day");
-        for (String f : List.of("var", "es", "k", "esCount", "confidence", "esConfidence", "horizon", "method", "limit", "sumStandalone",
+        for (String f : List.of("var", "es", "k", "esCount", "confidence", "esConfidence", "horizon", "method", "limit", "limitApplied", "sumStandalone",
                 "diversification")) {
             c.put(f, figures.get(f));
         }
@@ -710,6 +711,7 @@ final class VarOfficial implements AutoCloseable {
         f.put("es", figures.get("es"));
         f.put("hypoPnl", Math.round(hypo));
         f.put("limit", head.get("limit"));
+        f.put("limitApplied", head.get("limitApplied"));                // standing or temporary: which limit the figure was held to
         f.put("limitUse", figures.get("limitUse"));
         f.put("sumStandalone", figures.get("sumStandalone"));
         f.put("diversification", figures.get("diversification"));
@@ -772,6 +774,7 @@ final class VarOfficial implements AutoCloseable {
         r.put("HYPO_PNL", f.get("hypoPnl"));
         r.put("LIMIT", f.get("limit"));
         r.put("LIMIT_USE", f.get("limitUse"));
+        r.put("LIMIT_APPLIED", f.get("limitApplied"));
         r.put("TRADE_COUNT", f.get("trades"));
         r.put("POSITION_COUNT", f.get("positions"));
         r.put("EXCEPTIONS_250", f.get("exceptions250"));

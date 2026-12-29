@@ -104,6 +104,11 @@ final class VarPlayground {
         return settings;
     }
 
+    /** The grid's limit row: the limit that binds the scope and the use of the sheet's VaR (null: the scope has no limit). */
+    Map<String, Object> limitRow(Built b) {
+        return views.limitRow(b.scoped(), b.model().headlineVar());
+    }
+
     PlaygroundTemplate template() {
         return template;
     }

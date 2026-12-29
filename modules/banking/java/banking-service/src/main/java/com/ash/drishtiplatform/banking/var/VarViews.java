@@ -386,6 +386,39 @@ final class VarViews {
         return svc.loader().limitBasis(s.date().date(), id);
     }
 
+    /**
+     * The limit that binds the scope, as the VaR Playground's limit row says it: the standing limit, which limit applied, the use of
+     * {@code var} and its status, and the two lines that work it out. Null when the scope has no limit.
+     */
+    Map<String, Object> limitRow(VarService.Scoped s, double var) {
+        double standing = limitOf(s);
+        if (Double.isNaN(standing) || standing == 0) {
+            return null;
+        }
+        TemporaryLimits.Applied temporary = temporaryOf(s);
+        double limit = TemporaryLimits.effective(standing, temporary);
+        boolean comparable = limitBasis(s).matches(lens(s));
+        Map<String, Object> m = new java.util.LinkedHashMap<>();
+        m.put("standingLimit", round(standing));
+        m.put("limit", round(limit));
+        TemporaryLimits.say(m, limit, temporary);
+        m.put("limitComparable", comparable);
+        m.put("limitUse", comparable ? var / limit : null);
+        m.put("limitStatus", comparable ? limits.status(var / limit) : null);
+        String which = temporary == null ? "standing limit " + amount(limit)
+                : "temporary limit " + amount(limit) + " (approved, " + temporary.from() + " to " + temporary.to() + "), in place of the standing "
+                        + amount(standing);
+        m.put("lines", List.of("The limit that binds on " + s.date().date() + ": " + which,
+                comparable ? "limit use = VaR " + amount(var) + " / " + amount(limit) + " = " + String.format(java.util.Locale.ROOT, "%.1f%%", 100 * var / limit)
+                        + ", " + limits.status(var / limit)
+                        : "limit use is not shown: the limit is for " + limitBasis(s).label() + " VaR"));
+        return m;
+    }
+
+    private static String amount(double v) {
+        return String.format(java.util.Locale.ROOT, "%,.0f", v);
+    }
+
     /** The temporary limit in force for the scope's node or system basket; null when its standing limit binds. */
     private TemporaryLimits.Applied temporaryOf(VarService.Scoped s) {
         String id = s.res().node() != null ? s.res().node() : "portfolio".equals(s.kind()) ? s.res().canonical().substring("PORT:".length()) : null;

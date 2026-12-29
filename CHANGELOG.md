@@ -18,6 +18,8 @@
   `TEMP_LIMIT_TO`, `TEMP_LIMIT_STATUS`, `TEMP_LIMIT_APPROVED_BY` and `BREACH_EXPLANATION`. When a temporary limit is approved and the
   business date is inside its dates, the server compares VaR with it instead of the standing limit, and every answer says which limit
   applied (VAR_GUIDE.md section 15.15).
+- **The VaR Playground and official captures say which limit applied.** The playground's explanation has a step for the limit that binds;
+  captures and published official results record `LIMIT_APPLIED` (standing or temporary).
 - **The temporary limit request application.** A list of limits, a limit's detail, the request form and the approval queue
   (`modules/banking/examples/apps/var-temp-limit`).
 

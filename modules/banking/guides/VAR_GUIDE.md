@@ -3436,9 +3436,12 @@ A node with a standing limit of 8,000,000, a temporary limit of 10,000,000 from 
 | 2026-10-09 | approved | temporary 10,000,000 | 90%, near |
 | 2026-10-10 | approved | standing 8,000,000 | 112.5%, breach |
 
+The VaR Playground (`PLAY VAR`) shows the same as a step of its explanation, "The limit that binds": the limit, standing or temporary,
+and `limit use = VaR / limit`.
+
 A temporary limit is asked for on the limit's page (VLIM) with the action `var-limit.request-increase`: the request waits for one
 approver who is never the requester, and the reason is kept with it. Until then nothing changes. An official capture records the
-limit that bound when it was taken.
+limit that bound when it was taken and which kind it was (`LIMIT_APPLIED`).
 
 ### 15.16 `desk-pnl`: the bank's actual and hypothetical P&L
 
@@ -4282,6 +4285,7 @@ is recorded in the date's record (`publishError`, naming the format and the tabl
 | `STANDALONE_SUM`, `DIVERSIFICATION` | DOUBLE | the sum of the children's VaR (positions for a book), and that sum minus `VAR` |
 | `HYPO_PNL` | DOUBLE | the node's hypothetical P&L for the date, USD (the backtest's input, [section 7](#7-history-and-backtesting)) |
 | `LIMIT`, `LIMIT_USE` | DOUBLE | the node's VaR limit from the hierarchy, and `VAR / LIMIT` |
+| `LIMIT_APPLIED` | STRING | contract 1.7: `standing` or `temporary`, which limit `LIMIT` is ([section 15.15](#1515-var-limit-the-nodes-var-limits)); null without a limit |
 | `TRADE_COUNT`, `POSITION_COUNT` | BIGINT | the members counted |
 | `EXCEPTIONS_250`, `TRAFFIC_LIGHT` | BIGINT, STRING | backtest exceptions over the official history (up to 250 days), and the Basel zone |
 | `HORIZON`, `METHOD` | STRING | (contract 1.4): `1D` and null: official records are 1-day at `CONFIDENCE`; a 10-day record would say `10D` and `SQRT10`, `SUM` or `FULL` ([section 18.6](#186-horizons-the-two-10-day-methods-and-the-confidence-chosen)). An older table keeps its columns (the lake writer adds none): the rows' `doc` carries them |

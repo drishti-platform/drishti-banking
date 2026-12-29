@@ -18,7 +18,7 @@
 kind: var-official
 mnemonic: VOFF
 pack: market-risk
-version: '1.3'
+version: '1.4'
 class: computed
 status: active
 title: VaR official results (published)
@@ -206,6 +206,11 @@ fields:
   type: rate
   presence: optional
   description: VAR / LIMIT.
+- name: LIMIT_APPLIED
+  type: text
+  presence: optional
+  description: 'Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit.'
+  enum: [standing, temporary]
 - name: TRADE_COUNT
   type: integer
   presence: required

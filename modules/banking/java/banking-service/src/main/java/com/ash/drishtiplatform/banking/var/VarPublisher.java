@@ -38,7 +38,7 @@ import java.util.Map;
 final class VarPublisher {
 
     /** The contract version the rows carry (VAR_GUIDE.md section 23.4, the change table). */
-    static final String CONTRACT_VERSION = "1.6";                   // 1.4: HORIZON and METHOD; 1.5: SVAR, SES and STRESS_SET_ID; 1.6: BACKTEST_*
+    static final String CONTRACT_VERSION = "1.7";                   // 1.5: SVAR, SES, STRESS_SET_ID; 1.6: BACKTEST_*; 1.7: LIMIT_APPLIED
     static final String FOLDER = com.ash.drishtiplatform.banking.official.OfficialSink.FOLDER;
     static final String TABLE = "var-official";
     /**
@@ -48,7 +48,7 @@ final class VarPublisher {
      */
     static final String SYNTHETIC_TABLE = "var-official-synthetic";
     /** The synthetic kind's contract version (its contract file, modules/banking/packs/market-risk/contracts). */
-    static final String SYNTHETIC_CONTRACT_VERSION = "1.0";
+    static final String SYNTHETIC_CONTRACT_VERSION = "1.1";
 
     /** The published columns and their types, in order (VAR_GUIDE.md section 19; BUSINESS_DATE is the partition column business_date). */
     static final Map<String, String> COLUMNS = java.util.Collections.unmodifiableMap(columns());
@@ -89,6 +89,7 @@ final class VarPublisher {
         for (String s : List.of("STANDALONE_SUM", "DIVERSIFICATION", "HYPO_PNL", "LIMIT", "LIMIT_USE")) {
             c.put(s, "double");
         }
+        c.put("LIMIT_APPLIED", "string");                              // 1.7: standing or temporary, the limit LIMIT is
         for (String s : List.of("TRADE_COUNT", "POSITION_COUNT", "EXCEPTIONS_250")) {
             c.put(s, "long");
         }
