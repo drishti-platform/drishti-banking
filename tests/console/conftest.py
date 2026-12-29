@@ -129,6 +129,17 @@ def _prepare_lane_with_masked_reader(work, lake=None):
 
 
 lane_profile.prepare = _prepare_lane_with_masked_reader
+
+# VaR is closed by default from Banking 1.6.0: with sign-in on, a role that has no drishti.var.access entry sees no node. The lane's servers are a demo
+# start, so their roles see every node, as VAR_GUIDE.md gives it for a demo (drishti.module.banking.var.access-default = all, read from this variable)
+_lane_env = lane_profile.env
+
+
+def _lane_env_var_open(profile, work, lake, python=sys.executable):
+    return {**_lane_env(profile, work, lake, python), "DRISHTI_VAR_UNLISTED_ROLES": "all"}
+
+
+lane_profile.env = _lane_env_var_open
 lane_profile.WINDOW_ENV = "DRISHTI_MODULE_BANKING_VAR_WINDOW"
 lane_profile.BASKETS_ENV = "DRISHTI_MODULE_BANKING_VAR_SYSTEM_BASKETS_SEED"
 lane_profile.SAME_AS_PROFILE = {*lane_profile.SAME_AS_PROFILE, lane_profile.BASKETS_ENV}
