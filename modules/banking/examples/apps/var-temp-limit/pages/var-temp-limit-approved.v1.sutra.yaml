@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-temp-limit-approved
+version: 1
+app: var-temp-limit
+title: {id: '''Temporary limits approved'''}
+data:
+  items: {table: banking.var_limits, key: LIMIT_ID, where: '@.TEMP_LIMIT_STATUS == ''approved'''}
+on:
+  limit-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Temporary limits approved (a request still waiting is decided in Approvals)
+  rows: $.items
+  columns:
+  - label: Limit
+    bind: '@.LIMIT_ID'
+    link:
+      page: detail
+      args: {id: '@.LIMIT_ID'}
+  - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary limit (USD), bind: '@.TEMP_LIMIT_AMOUNT', fmt: amount0}
+  - {label: From, bind: '@.TEMP_LIMIT_FROM', fmt: date}
+  - {label: To, bind: '@.TEMP_LIMIT_TO', fmt: date}
+  - {label: Approved by, bind: '@.TEMP_LIMIT_APPROVED_BY'}

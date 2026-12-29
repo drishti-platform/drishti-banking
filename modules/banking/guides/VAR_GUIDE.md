@@ -3417,6 +3417,29 @@ the captures and the system baskets' limits (hierarchy `PORTFOLIO`, [section 5.7
 
 The kind is an input: its data version is part of a date's hot-file digest, and its data-load signal reloads the date.
 
+#### Temporary limits
+
+A node's standing limit is `LIMIT_VAR`. A **temporary limit** (`TEMP_LIMIT_AMOUNT`, `TEMP_LIMIT_FROM`, `TEMP_LIMIT_TO`,
+`TEMP_LIMIT_STATUS`, `TEMP_LIMIT_APPROVED_BY` on the same record) stands in for it only when the status is `approved` and the
+business date of the answer is from the first to the last date, both included. The server alone decides this, each time it answers a
+limit: headline, hierarchy rows, what-if, pivot and the limit-use explanation. An answer says which limit applied, `limitApplied:
+standing` or `temporary`, and with a temporary one `temporaryLimit` (from, to, approvedBy). A temporary limit is carried into the
+reporting currency like the standing one.
+
+A node with a standing limit of 8,000,000, a temporary limit of 10,000,000 from 2026-10-01 to 2026-10-09 and a VaR of 9,000,000:
+
+| Business date | Status | Limit that binds | Limit use |
+|---|---|---|---|
+| 2026-09-30 | approved | standing 8,000,000 | 112.5%, breach |
+| 2026-10-01 | approved | temporary 10,000,000 | 90%, near |
+| 2026-10-05 | awaiting approval | standing 8,000,000 | 112.5%, breach |
+| 2026-10-09 | approved | temporary 10,000,000 | 90%, near |
+| 2026-10-10 | approved | standing 8,000,000 | 112.5%, breach |
+
+A temporary limit is asked for on the limit's page (VLIM) with the action `var-limit.request-increase`: the request waits for one
+approver who is never the requester, and the reason is kept with it. Until then nothing changes. An official capture records the
+limit that bound when it was taken.
+
 ### 15.16 `desk-pnl`: the bank's actual and hypothetical P&L
 
 **What it is.** The P&L the regulatory backtest compares the official VaR with ([section 18.11](#1811-backtesting-for-regulation)): per desk

@@ -13,8 +13,13 @@
   node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
   temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are
   Banking's declared actions (`var-limit.explain-breach`, `var-limit.request-increase`), so a screen or a generated application asks for them
-  only through the server's checks, as the person, with write-back's four eyes and audit. The increase is recorded and approved; the limit
-  checks keep reading `LIMIT_VAR`.
+  only through the server's checks, as the person, with write-back's four eyes and audit.
+- **An approved temporary limit is used by the limit checks.** The var-limit record has `TEMP_LIMIT_AMOUNT`, `TEMP_LIMIT_FROM`,
+  `TEMP_LIMIT_TO`, `TEMP_LIMIT_STATUS`, `TEMP_LIMIT_APPROVED_BY` and `BREACH_EXPLANATION`. When a temporary limit is approved and the
+  business date is inside its dates, the server compares VaR with it instead of the standing limit, and every answer says which limit
+  applied (VAR_GUIDE.md section 15.15).
+- **The temporary limit request application.** A list of limits, a limit's detail, the request form and the approval queue
+  (`modules/banking/examples/apps/var-temp-limit`).
 
 ## 1.7.0 (unreleased)
 

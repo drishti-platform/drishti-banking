@@ -16,7 +16,7 @@
 kind: var-limit
 mnemonic: VLIM
 pack: market-risk
-version: '1.1'
+version: '1.2'
 class: input
 status: active
 title: VaR limit of a hierarchy node
@@ -106,6 +106,38 @@ fields:
   type: date
   presence: optional
   description: 'The last date the limit is valid (YYYY-MM-DD); null while it is open-ended. Informational.'
+- name: BREACH_EXPLANATION
+  type: text
+  presence: optional
+  description: The desk's explanation of the latest breach, recorded on the limit's record (action var-limit.explain-breach).
+  example: A large client trade on the rates desk, hedged by the next close
+- name: TEMP_LIMIT_AMOUNT
+  type: amount
+  presence: optional
+  unit: USD
+  description: A temporary 1-day 99% VaR limit in USD (VAR_GUIDE.md section 15.15). It binds only when TEMP_LIMIT_STATUS is approved and
+    the business date is between TEMP_LIMIT_FROM and TEMP_LIMIT_TO; otherwise LIMIT_VAR binds.
+  example: 10000000
+- name: TEMP_LIMIT_FROM
+  type: date
+  presence: optional
+  description: The first business date the temporary limit binds (YYYY-MM-DD).
+  example: '2026-10-01'
+- name: TEMP_LIMIT_TO
+  type: date
+  presence: optional
+  description: The last business date the temporary limit binds (YYYY-MM-DD).
+  example: '2026-10-09'
+- name: TEMP_LIMIT_STATUS
+  type: text
+  presence: optional
+  description: The temporary limit's state; only approved makes it bind. Written here by the approved request (var-limit.request-increase).
+  example: approved
+- name: TEMP_LIMIT_APPROVED_BY
+  type: text
+  presence: optional
+  description: Who approved the temporary limit, when the source that supplies it says so; an approval made here is in the change log.
+  example: head.of.risk
 validation:
 - rule: required
   fields:

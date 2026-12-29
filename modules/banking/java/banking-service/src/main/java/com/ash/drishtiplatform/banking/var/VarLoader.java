@@ -53,6 +53,7 @@ final class VarLoader {
     private final Supplier<PositionRules> rules;
     private final VarTier tier;
     private final Supplier<Hierarchies> hierarchies;
+    private final TemporaryLimits temporary;
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     VarLoader(SourceRouter router, VarProperties props, ParallelSums sums, Supplier<PositionRules> rules, VarTier tier,
@@ -63,6 +64,7 @@ final class VarLoader {
         this.rules = rules;
         this.tier = tier;
         this.hierarchies = hierarchies;
+        this.temporary = new TemporaryLimits(router, props.kinds().limit());
         tier.defaults(this::warmPlan);                                   // the hot memory builds a date's base book itself (warm-up, refresh) by the loader's plan
         tier.ready(this::readyDates);
     }
@@ -289,6 +291,11 @@ final class VarLoader {
             }
         }
         return versions;
+    }
+
+    /** The approved temporary limits in force, asked where a limit is answered (never baked into a loaded date). */
+    TemporaryLimits temporary() {
+        return temporary;
     }
 
     /** The system baskets' VaR limits of a date (USD), read again for a date put together from its shards. */

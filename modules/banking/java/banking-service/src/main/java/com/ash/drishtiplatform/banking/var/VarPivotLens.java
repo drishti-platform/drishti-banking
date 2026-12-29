@@ -197,7 +197,23 @@ final class VarPivotLens {
     /** The VaR limit of the view's scope when it is a node with one (null otherwise): the MR lens's headline. */
     Double scopeLimit() {
         VarBook.Node n = base.res().node() == null ? null : book.node(base.res().node());
-        return n == null || Double.isNaN(n.limit()) ? null : n.limit();
+        return n == null || Double.isNaN(n.limit()) ? null : limitOf(n);
+    }
+
+    /** The temporary limit in force for the node; null when its standing limit binds. */
+    TemporaryLimits.Applied temporaryOf(VarBook.Node n) {
+        return svc.loader().temporary().on(date(), n.id());
+    }
+
+    /** The limit that binds the node on the view's date (in the view's currency): the approved temporary one in its window, else standing. */
+    double limitOf(VarBook.Node n) {
+        return TemporaryLimits.effective(n.limit(), temporaryOf(n));
+    }
+
+    /** The view scope's node with a limit (null otherwise). */
+    VarBook.Node scopeNode() {
+        VarBook.Node n = base.res().node() == null ? null : book.node(base.res().node());
+        return n == null || Double.isNaN(n.limit()) ? null : n;
     }
 
     /** True when the view scope's node limit is set for this view's horizon and confidence. */

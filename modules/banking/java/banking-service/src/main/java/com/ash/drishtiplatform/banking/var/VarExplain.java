@@ -907,8 +907,10 @@ final class VarExplain {
             if (node == null || fb.node(node) == null || tb.node(node) == null) {
                 return null;
             }
-            double l0 = fb.node(node).limit();
-            double l1 = tb.node(node).limit();
+            TemporaryLimits.Applied a0 = svc.loader().temporary().on(sFrom.date().date(), node);
+            TemporaryLimits.Applied a1 = svc.loader().temporary().on(sTo.date().date(), node);
+            double l0 = TemporaryLimits.effective(fb.node(node).limit(), a0);
+            double l1 = TemporaryLimits.effective(tb.node(node).limit(), a1);
             if (!(l0 > 0) || !(l1 > 0)) {
                 return null;
             }
@@ -917,6 +919,8 @@ final class VarExplain {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("limitFrom", l0);
             m.put("limitTo", l1);
+            m.put("limitFromApplied", a0 == null ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
+            m.put("limitToApplied", a1 == null ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
             m.put("useFrom", v0 / l0);
             m.put("useTo", v1 / l1);
             m.put("fromVar", (v1 - v0) / l0);

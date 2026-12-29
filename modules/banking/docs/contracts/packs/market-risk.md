@@ -32,7 +32,7 @@ One section per command of the pack: the shape of its data, how it is stored and
 | [SPV](#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv) | `scenario-pv` | input | active | 40 | 5 |
 | [FXS](#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario) | `fx-scenario` | input | active | 9 | 3 |
 | [SSET](#sset-scenario-set-scenario-set) | `scenario-set` | input | active | 13 | 3 |
-| [VLIM](#vlim-var-limit-of-a-hierarchy-node-var-limit) | `var-limit` | input | active | 10 | 0 |
+| [VLIM](#vlim-var-limit-of-a-hierarchy-node-var-limit) | `var-limit` | input | active | 16 | 0 |
 | [DPNL](#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl) | `desk-pnl` | input | active | 10 | 0 |
 | [PNLH](#pnlh-long-history-pl-of-a-hierarchy-node-stress-window-selection-pnl-history) | `pnl-history` | input | active | 16 | 0 |
 | [SENS](#sens-position-sensitivities-position-sensitivity) | `position-sensitivity` | input | active | 28 | 1 |
@@ -1179,7 +1179,7 @@ The VaR limit of one node of a hierarchy, keyed by the hierarchy and the node's 
 
 |  |  |
 |---|---|
-| Contract | [var-limit.contract.yaml](../../../packs/market-risk/contracts/var-limit.contract.yaml) · version 1.1 |
+| Contract | [var-limit.contract.yaml](../../../packs/market-risk/contracts/var-limit.contract.yaml) · version 1.2 |
 | Class | input |
 | Status | active |
 | Source | Synthetic sample data (tools/packgen/var/make_var_data.py) |
@@ -1206,6 +1206,12 @@ The VaR limit of one node of a hierarchy, keyed by the hierarchy and the node's 
 | `BUSINESS_DATE` | date | required |  | The close of business the limit applies to (YYYY-MM-DD). | `2026-09-30` |  |
 | `VALID_FROM` | date | required |  | The first date the limit is valid (YYYY-MM-DD). Informational. | `2026-01-02` |  |
 | `VALID_TO` | date | optional |  | The last date the limit is valid (YYYY-MM-DD); null while it is open-ended. Informational. |  |  |
+| `BREACH_EXPLANATION` | text | optional |  | The desk's explanation of the latest breach, recorded on the limit's record (action var-limit.explain-breach). | `A large client trade on the rates desk, hedged by the next close` |  |
+| `TEMP_LIMIT_AMOUNT` | amount | optional | USD | A temporary 1-day 99% VaR limit in USD (VAR_GUIDE.md section 15.15). It binds only when TEMP_LIMIT_STATUS is approved and the business date is between TEMP_LIMIT_FROM and TEMP_LIMIT_TO; otherwise LIMIT_VAR binds. | `10000000` |  |
+| `TEMP_LIMIT_FROM` | date | optional |  | The first business date the temporary limit binds (YYYY-MM-DD). | `2026-10-01` |  |
+| `TEMP_LIMIT_TO` | date | optional |  | The last business date the temporary limit binds (YYYY-MM-DD). | `2026-10-09` |  |
+| `TEMP_LIMIT_STATUS` | text | optional |  | The temporary limit's state; only approved makes it bind. Written here by the approved request (var-limit.request-increase). | `approved` |  |
+| `TEMP_LIMIT_APPROVED_BY` | text | optional |  | Who approved the temporary limit, when the source that supplies it says so; an approval made here is in the change log. | `head.of.risk` |  |
 
 **Validation**
 

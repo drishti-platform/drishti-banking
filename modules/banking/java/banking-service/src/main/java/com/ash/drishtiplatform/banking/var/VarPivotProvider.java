@@ -775,9 +775,9 @@ public final class VarPivotProvider implements PivotProvider {
                     yield "no limit: the cell is not a node with a VaR limit, whole as you see it";
                 }
                 if (fn.equals("limit")) {
-                    yield n.limit();
+                    yield o.limitOf(n);
                 }
-                yield o.limitOnBasis(n) ? (Object) (m.var() / n.limit()) : "the limit is set for another horizon or confidence than the view's";
+                yield o.limitOnBasis(n) ? (Object) (m.var() / o.limitOf(n)) : "the limit is set for another horizon or confidence than the view's";
             }
             case "svar" -> o.stressed(c.scope());
             case "dv01", "cs01" -> o.sensitivity(fn, c.members());

@@ -1,0 +1,30 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-temp-limit-list
+version: 1
+app: var-temp-limit
+title: {id: '''VaR limits'''}
+data:
+  items: {table: banking.var_limits, key: LIMIT_ID}
+on:
+  limit-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: VaR limits
+  rows: $.items
+  search: true
+  columns:
+  - label: Limit
+    bind: '@.LIMIT_ID'
+    link:
+      page: detail
+      args: {id: '@.LIMIT_ID'}
+  - {label: Node, bind: '@.NODE_ID'}
+  - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary limit (USD), bind: '@.TEMP_LIMIT_AMOUNT', fmt: amount0}
+  - {label: Temporary from, bind: '@.TEMP_LIMIT_FROM', fmt: date}
+  - {label: Temporary to, bind: '@.TEMP_LIMIT_TO', fmt: date}

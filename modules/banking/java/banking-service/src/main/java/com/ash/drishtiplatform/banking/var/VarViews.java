@@ -66,12 +66,14 @@ final class VarViews {
      * after (within, near, breach); null when the scope has no comparable limit.
      */
     Map<String, Object> limitAfter(VarService.Scoped s, double before, double after) {
-        double limit = limitOf(s);
+        TemporaryLimits.Applied temporary = temporaryOf(s);
+        double limit = TemporaryLimits.effective(limitOf(s), temporary);
         if (Double.isNaN(limit) || limit == 0 || !limitBasis(s).matches(lens(s))) {
             return null;
         }
         Map<String, Object> m = new java.util.LinkedHashMap<>();
         m.put("limit", round(limit));
+        TemporaryLimits.say(m, limit, temporary);
         m.put("useBefore", before / limit);
         m.put("useAfter", after / limit);
         m.put("statusBefore", limits.status(before / limit));
@@ -355,8 +357,10 @@ final class VarViews {
         out.put("childKind", children == 0 ? null : each ? mode : parts.get(0).kind());
         out.put("sumStandalone", children == 0 ? null : round(standalone));
         out.put("diversification", children < 2 ? null : round(standalone - s.measures().var()));
-        double limit = limitOf(s);
+        TemporaryLimits.Applied temporary = temporaryOf(s);
+        double limit = TemporaryLimits.effective(limitOf(s), temporary);
         out.put("limit", Double.isNaN(limit) ? null : round(limit));
+        TemporaryLimits.say(out, limit, temporary);
         VarLoader.LimitBasis basis = limitBasis(s);
         boolean comparable = basis.matches(lens(s));
         out.put("limitBasis", Double.isNaN(limit) ? null : basis.describe());
@@ -382,6 +386,13 @@ final class VarViews {
         return svc.loader().limitBasis(s.date().date(), id);
     }
 
+    /** The temporary limit in force for the scope's node or system basket; null when its standing limit binds. */
+    private TemporaryLimits.Applied temporaryOf(VarService.Scoped s) {
+        String id = s.res().node() != null ? s.res().node() : "portfolio".equals(s.kind()) ? s.res().canonical().substring("PORT:".length()) : null;
+        return svc.loader().temporary().on(s.date().date(), id);
+    }
+
+    /** The scope's standing limit (NaN: none). */
     private double limitOf(VarService.Scoped s) {
         if (s.res().node() != null) {
             return s.date().book().node(s.res().node()).limit();
@@ -1540,9 +1551,12 @@ final class VarViews {
         m.put("var", round(s.measures().var()));
         m.put("es", round(s.measures().es()));
         boolean noLimit = within != null || Double.isNaN(n.limit());
-        m.put("limit", noLimit ? null : round(n.limit()));
+        TemporaryLimits.Applied temporary = noLimit ? null : svc.loader().temporary().on(s.date().date(), n.id());
+        double limit = TemporaryLimits.effective(n.limit(), temporary);
+        m.put("limit", noLimit ? null : round(limit));
+        TemporaryLimits.say(m, noLimit ? Double.NaN : limit, temporary);
         boolean comparable = svc.loader().limitBasis(s.date().date(), n.id()).matches(lens(s));
-        m.put("limitUse", noLimit || n.limit() == 0 || !comparable ? null : s.measures().var() / n.limit());
+        m.put("limitUse", noLimit || limit == 0 || !comparable ? null : s.measures().var() / limit);
         m.put("limitStatus", limits.status((Double) m.get("limitUse")));
         m.put("limitComparable", noLimit ? null : comparable);
         m.put("trades", s.set().size());

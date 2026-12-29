@@ -1,0 +1,36 @@
+# Project Drishti · Any data. Any domain. One grammar.
+#
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+# All rights reserved.
+#
+# PROPRIETARY AND CONFIDENTIAL.
+#
+# This file is the confidential and proprietary property of Ashutosh Sinha.
+# Unauthorised copying, use, modification, distribution or disclosure of this
+# file, via any medium, is strictly prohibited except with the express prior
+# written permission of the copyright holder.
+#
+# See the LICENSE file in the root of this repository for the full terms.
+
+rachana: 3
+table: banking.var_limits
+version: 1.0.0
+title: VaR limits
+description: One row per VaR limit record, with its temporary limit and breach explanation (the golden application var-temp-limit reads it).
+sample: true
+endorsement: promoted
+tags: [sample, market-risk, var]
+from: { kind: var-limit }
+keys: [LIMIT_ID]
+columns:
+  LIMIT_ID:               { path: "$.LIMIT_ID", type: string, role: key, key: true }
+  NODE_ID:                { path: "$.NODE_ID", type: string }
+  LIMIT_VAR:              { path: "$.LIMIT_VAR", type: decimal, format: amount0 }
+  TEMP_LIMIT_AMOUNT:      { path: "$.TEMP_LIMIT_AMOUNT", type: decimal, format: amount0 }
+  TEMP_LIMIT_FROM:        { path: "$.TEMP_LIMIT_FROM", type: date }
+  TEMP_LIMIT_TO:          { path: "$.TEMP_LIMIT_TO", type: date }
+  TEMP_LIMIT_STATUS:      { path: "$.TEMP_LIMIT_STATUS", type: string }
+  TEMP_LIMIT_APPROVED_BY: { path: "$.TEMP_LIMIT_APPROVED_BY", type: string }
+  BREACH_EXPLANATION:     { path: "$.BREACH_EXPLANATION", type: string }
+refresh: { on-load: true }
+materialize: { live: {} }
