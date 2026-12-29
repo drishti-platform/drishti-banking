@@ -78,6 +78,49 @@ final class VarOfficial implements AutoCloseable {
         this.published = r == null ? kind -> { } : r;
     }
 
+    /** The kernel's data quality (kernel API 1.2): a data hold on an input of the date stops the publish; none: always publishable. */
+    private volatile java.util.function.Supplier<com.ash.drishtiplatform.api.kernel.quality.Quality> quality =
+            () -> com.ash.drishtiplatform.api.kernel.quality.Quality.NONE;
+
+    void quality(java.util.function.Supplier<com.ash.drishtiplatform.api.kernel.quality.Quality> q) {
+        this.quality = q;
+    }
+
+    /**
+     * True when no input of the date is under a data hold (or still being checked): the record is captured either way; only the publish to
+     * the official table waits. A refusal is said in the index ({@code published}) and the audit log; the publish is made by the next
+     * capture of the date once the hold is released.
+     */
+    private boolean publishable(LocalDate date, Map<String, Object> index) {
+        java.util.List<String> inputs = new java.util.ArrayList<>(svc.props().kinds().inputs());
+        inputs.add("trade");
+        try {
+            quality.get().requirePublishable(inputs, date);
+            return true;
+        } catch (com.ash.drishtiplatform.api.kernel.services.Kernel.Refused r) {
+            index.put("published", "not published: " + r.say());
+            svc.audit(VarOfficialStore.OWNER, "var-official-publish-refused", date.toString(), r.say());
+            LOG.warn("the official VaR results of {} are not published: {}", date, r.say());
+            return false;
+        }
+    }
+
+    /**
+     * The morning run's intake as a data quality finding of the vector kind (DATA_QUALITY.md, "What an engine reports"): the rows left out
+     * as unusable against the rows read; a warn, never a hold (a site holds on it in its override). Counts only: no trade id.
+     */
+    private void intakeFinding(LocalDate date, VarIntake.Summary intake, long trades) {
+        int left = intake.rejectedOfRun();
+        try {
+            quality.get().report(new com.ash.drishtiplatform.api.kernel.quality.Finding(svc.props().kinds().vector(), date, "var-intake", "warn",
+                    trades + left, left, left == 0 ? "every row of the morning run is usable" : left + " of " + (trades + left)
+                    + " rows of the morning run cannot be used (wrong length, NaN, another currency or a failed price) and are left out of the figures",
+                    List.of()));
+        } catch (RuntimeException e) {
+            LOG.warn("the VaR intake of {} could not be reported to data quality: {}", date, e.getMessage());
+        }
+    }
+
     VarOfficial(VarService svc, VarViews views, VarPublisher publisher, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.runner = executors.pool("var-official", 1);
         this.svc = svc;
@@ -417,12 +460,15 @@ final class VarOfficial implements AutoCloseable {
         // the rows of the date left out because they cannot be used, said as every answer of the figures says it; null: none
         index.put("rowsLeftOut", onEngine(date) ? engineRead.leftOut() : d.intake().rejectedOfRun() == 0 ? null : d.intake().rejectedOfRun()
                 + " records of the morning run of " + date + " are left out of the figures: they cannot be used, the first: " + d.intake().firstOfRun());
+        if (!onEngine(date)) {
+            intakeFinding(date, d.intake(), b.tradeCount());
+        }
         index.put("positionRules", d.intake().rules());
         index.put("membership", membership);
         index.put("nodes", nodes);
         if (!VarDate.USD.equals(ccy)) {
             index.put("published", "not published: the published table holds the USD record (the content store keeps " + ccy + ")");
-        } else if (svc.props().official().publish() && publisher.where() != null) {
+        } else if (svc.props().official().publish() && publisher.where() != null && publishable(date, index)) {
             try {
                 long v = publisher.publish(date, rows);
                 index.put("published", com.ash.drishtiplatform.banking.official.OfficialSink.FOLDER + "/" + VarPublisher.TABLE + " (" + publisher.describe(v) + ")");   // never the server's own folder

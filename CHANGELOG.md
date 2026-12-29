@@ -13,6 +13,12 @@
   non-USD trade currency and `var_bench.py load` loads them, so the benchmark lake holds the complete currency set of a date.
 - **Every shipped data contract is checked to parse.** A guard test reads each `*.contract.yaml` of this repository and fails on one that is not
   valid YAML or not a mapping (an unescaped apostrophe in a single-quoted line is enough), before the server would read it as no contract.
+- **A data hold stops the official publish.** The official VaR and exposure captures ask Drishti's data quality before publishing: while an input of
+  the date (the P&L vectors, scenario sets, scenario PVs, FX scenarios, limits and trades; for exposure the simulation run, paths, netting sets, CSAs,
+  collateral, valuations and limits) is under a data hold or still being checked, the record is captured but not published; its `published` line says
+  why (`DRS-4091`) and the audit log has `var-official-publish-refused` or `ccr-official-publish-refused`. The next capture after the release publishes.
+- **The VaR intake is a data quality finding.** The morning run's rows left out as unusable are reported as the finding `var-intake` of the P&L vector
+  kind (a warn): an issue opens when rows are left out and resolves when none are.
 
 ## 1.6.0 (2026-12-29; for Drishti framework i13, `v2.9.11.i_13`; Drishti Risk 0.6.0, Rūpaka 0.13.0)
 

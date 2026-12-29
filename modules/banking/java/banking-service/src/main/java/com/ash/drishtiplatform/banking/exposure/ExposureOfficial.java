@@ -69,6 +69,27 @@ final class ExposureOfficial implements AutoCloseable {
         this.published = r == null ? () -> { } : r;
     }
 
+    /** The kernel's data quality (kernel API 1.2): a data hold on an input of the date stops the publish; none: always publishable. */
+    private volatile java.util.function.Supplier<com.ash.drishtiplatform.api.kernel.quality.Quality> quality =
+            () -> com.ash.drishtiplatform.api.kernel.quality.Quality.NONE;
+
+    void quality(java.util.function.Supplier<com.ash.drishtiplatform.api.kernel.quality.Quality> q) {
+        this.quality = q;
+    }
+
+    /** True when no input of the date is under a data hold (or still being checked); a refusal is said in the index and the audit log. */
+    private boolean publishable(LocalDate date, Map<String, Object> index) {
+        try {
+            quality.get().requirePublishable(svc.props().kinds().inputs(), date);
+            return true;
+        } catch (com.ash.drishtiplatform.api.kernel.services.Kernel.Refused r) {
+            index.put("published", "not published: " + r.say());
+            svc.audit(ExposureOfficialStore.OWNER, "ccr-official-publish-refused", date.toString(), r.say());
+            LOG.warn("the official exposure results of {} are not published: {}", date, r.say());
+            return false;
+        }
+    }
+
     ExposureOfficial(ExposureService svc, ExposurePublisher publisher, com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
         this.runner = executors.pool("exposure-official", 1);
         this.svc = svc;
@@ -361,7 +382,7 @@ final class ExposureOfficial implements AutoCloseable {
         if (figs != null) {
             index.put("figuresFrom", "engine");                         // R2: the record's figures are the ccr engine's
         }
-        if (svc.props().official().publish() && publisher.where() != null) {
+        if (svc.props().official().publish() && publisher.where() != null && publishable(date, index)) {
             try {
                 long vc = publisher.publish(ExposurePublisher.CPTY, date, cptyRows);
                 long vn = nodeRows.isEmpty() ? -1 : publisher.publish(ExposurePublisher.NODES, date, nodeRows);
