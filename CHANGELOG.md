@@ -9,6 +9,9 @@
 
 **What a site checks:** the module needs a framework that reads `actions:` in a module manifest.
 
+- **The VaR what-if takes a limit to try.** `POST /api/v1/risk/var/what-if` accepts an optional `limit`; the answer's `limit` then holds the
+  server's use, status and headroom at it, before and after, marked `whatIf`. Nothing is stored; without `limit` the answer is unchanged.
+
 - **The limit breach flow on a VaR limit's page.** VaR limits get their own page (VLIM): the limit, and two changes a risk manager makes when the
   node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
   temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are

@@ -84,5 +84,23 @@ class VarWhatIfLimitTest {
     void withoutALimitTheAnswerIsByteForByteWhatItWas() throws Exception {
         String golden = "{\"scope\":\"DESK:DESK-X\",\"canonical\":\"NODE:MGMT~DESK-X\",\"businessDate\":\"2026-09-30\",\"currency\":\"USD\",\"confidence\":0.99,\"esConfidence\":0.975,\"before\":{\"var\":390,\"es\":390,\"stressedVar\":390},\"after\":{\"var\":360,\"es\":360,\"stressedVar\":360},\"change\":{\"var\":-30,\"es\":-30},\"items\":[{\"label\":\"-1 × T1\",\"factor\":-1.0,\"standaloneVar\":600,\"incrementalVar\":-30,\"incrementalAlone\":-30,\"componentVar\":600}],\"limit\":{\"limit\":1000,\"limitApplied\":\"standing\",\"useBefore\":0.39,\"useAfter\":0.36,\"statusBefore\":\"within\",\"status\":\"within\",\"near\":0.8},\"engine\":\"Java VaR engine (the server)\",\"note\":\"each hypothetical trade is a copy of a booked trade's P&L vector over the 20 scenario days, scaled by its factor, added to the scope; incremental VaR in the order listed; the stressed VaR is the largest VaR over any 20 consecutive scenario days\"}";
         assertThat(whatIf("{" + ASK + "}", 200)).isEqualTo(golden);
+        assertThat(whatIf("{" + ASK + ", \"limit\": null}", 200)).isEqualTo(golden);
+    }
+
+    /** DESK-X is 390 before and 360 after (its own limit of 1000 is not used): 375 is breached before (1.04) and near after (0.96). */
+    @Test
+    void atATriedLimitTheServerSaysUseStatusAndHeadroom() throws Exception {
+        String answer = whatIf("{" + ASK + ", \"limit\": 375}", 200);
+        assertThat(answer).contains("\"limit\":{\"limit\":375,\"useBefore\":1.04,\"useAfter\":0.96,\"statusBefore\":\"breach\",\"status\":\"near\","
+                + "\"headroomBefore\":-15,\"headroomAfter\":15,\"near\":0.8,\"whatIf\":true}");
+        assertThat(whatIf("{" + ASK + ", \"limit\": \"360\"}", 200)).contains("\"status\":\"near\"").contains("\"headroomAfter\":0,");   // at the limit: not a breach
+        assertThat(whatIf("{" + ASK + "}", 200)).contains("\"limit\":{\"limit\":1000,");                                    // nothing was kept
+    }
+
+    @Test
+    void aLimitThatIsNotAPositiveNumberIsRefused() throws Exception {
+        for (String bad : new String[] {"0", "-5", "\"much\"", "true", "\"NaN\""}) {
+            assertThat(whatIf("{" + ASK + ", \"limit\": " + bad + "}", 400)).as(bad).contains("a what-if limit is a positive number");
+        }
     }
 }

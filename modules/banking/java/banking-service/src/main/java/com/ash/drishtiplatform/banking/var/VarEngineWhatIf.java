@@ -63,6 +63,7 @@ abstract class VarEngineWhatIf extends VarEngineHistory {
         if (asked.isEmpty() || asked.size() > 50) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "a what-if has 1 to 50 items: [{\"copyOf\": <a booked trade>, \"factor\": 1}]");
         }
+        Double tried = VarWhatIf.triedLimit(body);
         int window = dateWindow();
         EngineScopeBook book = index(p, date, currency);
         ScopeResolver.Resolution res = resolve(p, book, scope, date);
@@ -177,7 +178,10 @@ abstract class VarEngineWhatIf extends VarEngineHistory {
         double standing = res.node() != null ? book.nodeLimit(res.node()) : port != null ? book.basketLimits.getOrDefault(port, Double.NaN) : Double.NaN;
         TemporaryLimits.Applied temporary = temporary(date, res.node() != null ? res.node() : port);
         double limit = TemporaryLimits.effective(standing, temporary);
-        if (Double.isNaN(limit) || limit == 0 || !svc.loader().limitBasis(date, res.node() != null ? res.node() : port).matches(svc.props().defaultLens())) {
+        if (tried != null) {
+            out.put("limit", VarWhatIf.atLimit(java.util.Objects.requireNonNullElseGet(limits.get(), com.ash.drishtiplatform.banking.RiskLimits::defaults),
+                    tried, bv, av));
+        } else if (Double.isNaN(limit) || limit == 0 || !svc.loader().limitBasis(date, res.node() != null ? res.node() : port).matches(svc.props().defaultLens())) {
             out.put("limit", null);
         } else {
             com.ash.drishtiplatform.banking.RiskLimits lim = java.util.Objects.requireNonNullElseGet(limits.get(), com.ash.drishtiplatform.banking.RiskLimits::defaults);
