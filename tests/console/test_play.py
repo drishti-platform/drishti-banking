@@ -166,3 +166,20 @@ import pytest as _tag_pytest  # noqa: E402
 _TAGGED = ['module', 'module_banking']
 _mine = globals().get('pytestmark', [])
 pytestmark = [*(_mine if isinstance(_mine, (list, tuple)) else [_mine]), *(getattr(_tag_pytest.mark, _t) for _t in _TAGGED)]
+
+
+def test_play_with_a_measure_opens_the_playground_the_module_declares(backend, monkeypatch):
+    """PLAY <MEASURE> is the kernel's word: the routes that declare playground: [VAR] and [FRTB] answer it; PLAY VAR <scope> stays Banking's own."""
+    _server(backend, monkeypatch, [])
+    _, c = _app(backend, monkeypatch, RISK_ABOUT)
+    r = c.get("/go", params={"q": "PLAY VAR <GO>"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/m/banking/play"
+    assert c.get("/go", params={"q": "PLAY VAR <GO>"}).url.path == "/play"                  # the route's Sutra word: the VaR Playground
+    r = c.get("/go", params={"q": "PLAY FRTB <GO>"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/m/banking/play/frtb"
+    start = c.get("/m/banking/play/frtb")
+    assert start.status_code == 200 and "FRTB-SA Playground" in start.text and 'href="/play/frtb"' in start.text
+    r = c.get("/go", params={"q": "PLAY VAR DESK RATES <GO>"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"] == "/play?scope=DESK%3ARATES"     # the scope kept by Banking's own PLAY
+    r = c.get("/go", params={"q": "PLAY FRTB DESK RATES <GO>"}, follow_redirects=False)
+    assert r.status_code == 303 and r.headers["location"].startswith("/play/frtb?scope=")
