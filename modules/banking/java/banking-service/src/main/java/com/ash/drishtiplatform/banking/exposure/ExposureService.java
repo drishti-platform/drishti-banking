@@ -157,10 +157,17 @@ final class ExposureService implements AutoCloseable {
                     }
 
                     public void openNow(LocalDate d) {
-                        date(d);
+                        openPinned(d);
                     }
                 });
         loader.tier().pinned(pins::all);
+    }
+
+    /** A pinned date opened on the pin keeper's worker: one unit of work, one hot reader scope (i12 H8-4). */
+    void openPinned(LocalDate d) {
+        try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("exposure-pinned " + d)) {
+            date(d);
+        }
     }
 
     /** Dates refused for room, remembered (VAR_GUIDE.md section 26.8, as VaR's). */

@@ -92,6 +92,14 @@ public final class ScopeResolver {
         /** A position's column value (a text or a number), null when absent. */
         Object positionValue(String column, int position);
 
+        /**
+         * True when the caller may name the position one by one: every row of it is theirs. A book over every row says yes; the limited book
+         * says no for a position with a row outside the caller's rows, so a rule never counts or takes in a position of another desk.
+         */
+        default boolean positionSeen(int position) {
+            return true;
+        }
+
         /** Drishti's in-tree book as a book to resolve over. */
         static Book of(VarBook b) {
             return of(b, rows -> true);
@@ -106,9 +114,9 @@ public final class ScopeResolver {
         }
 
         /**
-         * The same, where single trades and positions are named only inside {@code singles} (the rows the person sees one by one): a trade or a
-         * position outside it is no trade or position of the book, so a scope that names it resolves as one that names an id the date lacks.
-         * {@code singles} null: every row.
+         * The same, where single trades, positions and counterparties are named only inside {@code singles} (the person's rows): a trade, a
+         * position or a counterparty outside it is no trade, position or counterparty of the book, so a scope that names it resolves as one that
+         * names an id the date lacks, and a rule takes in only positions whose rows all lie inside it. {@code singles} null: every row.
          */
         static Book of(VarBook b, java.util.function.Predicate<OrdinalSet> seen, OrdinalSet singles) {
             return new Book() {
@@ -131,12 +139,17 @@ public final class ScopeResolver {
                 @Override
                 public int positionIndexAnyCase(String id) {
                     int i = b.positionIndexAnyCase(id);
-                    if (i < 0 || singles == null) {
-                        return i;
+                    return i < 0 || positionSeen(i) ? i : -1;
+                }
+
+                @Override
+                public boolean positionSeen(int position) {
+                    if (singles == null) {
+                        return true;
                     }
                     boolean[] inside = {true};
-                    b.forEachPositionRun(i, (from, to) -> inside[0] &= singles.coversRange(from, to));
-                    return inside[0] ? i : -1;
+                    b.forEachPositionRun(position, (from, to) -> inside[0] &= singles.coversRange(from, to));
+                    return inside[0];
                 }
 
                 @Override
@@ -158,7 +171,10 @@ public final class ScopeResolver {
                 @Override
                 public OrdinalSet tradesWhere(String column, java.util.Collection<String> values) {
                     OrdinalSet rows = b.tradesWhere(column, values);
-                    return column.equals("LEGAL_ENTITY") && !seen.test(rows) ? OrdinalSet.empty() : rows;   // an entity is named as a node is
+                    if (column.equals("LEGAL_ENTITY")) {
+                        return seen.test(rows) ? rows : OrdinalSet.empty();     // an entity is named as a node is
+                    }
+                    return singles == null ? rows : rows.and(singles);          // a counterparty with none of the person's rows is unknown
                 }
 
                 @Override
@@ -300,7 +316,7 @@ public final class ScopeResolver {
                 int matched = 0;
                 for (int p = 0; p < book.positionCount(); p++) {
                     int pi = p;
-                    if (rule.matches(f -> book.positionValue(f, pi))) {
+                    if (book.positionSeen(p) && rule.matches(f -> book.positionValue(f, pi))) {   // the person's positions only
                         book.forEachPositionRun(p, b::addRange);
                         matched++;
                     }

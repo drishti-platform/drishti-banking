@@ -15,6 +15,7 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
+import com.ash.drishtiplatform.api.hot.HotScope;
 import com.ash.drishtiplatform.banking.compute.var.Columns;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import java.time.LocalDate;
@@ -66,24 +67,30 @@ final class VarPositions {
 
     /** One position's document on a date (the newest date with vectors on or before it). */
     Optional<Map<String, Object>> position(String id, LocalDate date) {
-        VarDate d = svc.date(date);
-        VarBook b = d.book();
-        int p = b.positionIndexAnyCase(id);
-        return p < 0 ? Optional.empty() : Optional.of(document(d, p));
+        try (HotScope s = HotScope.open("var-positions " + date)) {         // joins the caller's scope; a bare thread (the net digest) gets its own
+            VarDate d = svc.date(date);
+            VarBook b = d.book();
+            int p = b.positionIndexAnyCase(id);
+            return p < 0 ? Optional.empty() : Optional.of(document(d, p));
+        }
     }
 
     /** Every position of a date, in hierarchy order. */
     void positions(LocalDate date, Consumer<Map<String, Object>> sink) {
-        VarDate d = svc.date(date);
-        for (int p = 0; p < d.book().positionCount(); p++) {
-            sink.accept(document(d, p));
+        try (HotScope s = HotScope.open("var-positions " + date)) {
+            VarDate d = svc.date(date);
+            for (int p = 0; p < d.book().positionCount(); p++) {
+                sink.accept(document(d, p));
+            }
         }
     }
 
     /** The date's data version (the positions change when their trades or the rules do). */
     String version(LocalDate date) {
-        VarDate d = svc.date(date);
-        return d.version() + ":" + d.intake().rulesDigest();
+        try (HotScope s = HotScope.open("var-positions version " + date)) {   // the connector's data version: asked by the start and the net digest
+            VarDate d = svc.date(date);
+            return d.version() + ":" + d.intake().rulesDigest();
+        }
     }
 
     static Map<String, Object> document(VarDate d, int p) {

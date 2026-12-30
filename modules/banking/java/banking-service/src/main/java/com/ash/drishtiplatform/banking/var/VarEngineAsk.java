@@ -25,6 +25,7 @@ import com.ash.drishtiplatform.api.kernel.services.EngineAnswer;
 import com.ash.drishtiplatform.api.kernel.services.EngineTable;
 import com.ash.drishtiplatform.api.kernel.services.Engines;
 import com.ash.drishtiplatform.api.kernel.services.Kernel;
+import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -223,8 +224,10 @@ abstract class VarEngineAsk {
     }
 
     /**
-     * The scope as the in-tree route resolves it: the grammar, the system and saved baskets and captures are Drishti's. Here a scope that names single
-     * trades or positions is refused to a viewer with a row rule on them; {@link #closedToSingles} is the other half (the outputs): change them together.
+     * The scope as the in-tree route resolves it: the grammar, the system and saved baskets and captures are Drishti's. Here, before the engine is
+     * asked, a scope that names single trades or positions is refused ({@code 403 DRS-5002}, the server's own words, {@link VarService#NAMES_AGGREGATE})
+     * to a viewer with a row rule on them, or who sees some of the named rows only in aggregate; a row outside the viewer's entries is not in the
+     * index and resolves to nothing, as an id the date lacks. {@link #closedToSingles} is the other half (the outputs): change them together.
      */
     ScopeResolver.Resolution resolve(Principal p, EngineScopeBook book, String scope, LocalDate date) {
         VarService svc = service.get();
@@ -243,13 +246,52 @@ abstract class VarEngineAsk {
         if (svc != null && parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && svc.access().masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
-        String ruled = ruled(svc, p);
-        if (ruled != null && parsed.refs().stream().anyMatch(r -> VarService.NAMING.contains(r.word()) || r.word().equals("PORT")
-                && definitions(svc, p, date, book).portfolio(r.arg()).filter(VarEngineAsk::namesSingles).isPresent())) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only name what you "
-                    + "see position by position" + VarAccess.why(ruled));
+        if (p != null && p != EngineVectors.SYSTEM && svc != null && svc.access() != null) {     // the host decides access, never the engine
+            boolean names = parsed.refs().stream().anyMatch(r -> VarService.NAMING.contains(r.word())
+                    || r.word().equals("PORT") && basketPortfolio(svc, date, book, r.arg()));
+            if (names) {
+                String ruled;
+                Map<String, String> levels;
+                try {                                                   // rules that cannot be read refuse (fails closed), never a 500
+                    ruled = svc.access().ruled(p);
+                    levels = svc.access().levels(p);
+                } catch (RuntimeException e) {
+                    throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
+                }
+                OrdinalSet singles = levels.isEmpty() ? null : book.positionsLevel(levels);
+                boolean aggregate = singles != null && !singles.containsAll(res.set());   // the index holds the caller's rows only
+                boolean holes = singles != null && !aggregate && levels.containsValue("aggregate")
+                        && parsed.refs().stream().anyMatch(r -> r.word().equals("POS") || r.word().equals("WHERE"))
+                        && namesAggregateOnHost(svc, p, scope, date);
+                if (ruled != null || aggregate || holes) {
+                    throw new DrishtiException(ErrorCode.FORBIDDEN, VarService.NAMES_AGGREGATE + (ruled == null ? "" : VarAccess.why(ruled)));
+                }
+            }
         }
         return res;
+    }
+
+    /**
+     * A system basket whose scope names positions or trades: of type BASKET (the server's own test, {@link VarService#basket}) or a rule over
+     * named trades or positions.
+     */
+    private static boolean basketPortfolio(VarService svc, LocalDate date, EngineScopeBook book, String id) {
+        VarDate.Portfolio pf = svc.saved().system().portfolios(date, book.basketLimits).get(id);
+        return pf != null && ("BASKET".equals(pf.type()) || namesSingles(pf.scope()));
+    }
+
+    /**
+     * The server's own answer for a position or a rule the engine's index does not list for a viewer with an aggregate entry (its positions
+     * there are holes in the index): true when the server's book refuses the scope. A date the server cannot read: false, and the engine's
+     * answer (nothing found) stands, which tells less, never more.
+     */
+    private static boolean namesAggregateOnHost(VarService svc, Principal p, String scope, LocalDate date) {
+        try {
+            return svc.namesAggregate(p, scope, date);
+        } catch (DrishtiException e) {
+            LOG.debug("the server's own book of {} could not be read for an access test: {}", date, e.getMessage());
+            return false;
+        }
     }
 
     /** The kind of single trades or positions a row rule of {@code p} is on ({@link VarAccess#ruled}); null: none, or the server itself asks. */
@@ -270,13 +312,40 @@ abstract class VarEngineAsk {
      * that are not nodes, and the values of its rows. A scope that names some is refused where it is resolved, for an ask carries row
      * numbers and not the words ({@link #resolve}, the other half: change them together).
      */
-    private void closedToSingles(Principal p, List<String> outputs, Map<String, Object> params) {
+    private void closedToSingles(Principal p, List<String> outputs, Map<String, Object> params, LocalDate date) {
         boolean singles = outputs.contains("scope-row-values")
                 || outputs.stream().anyMatch(PARTS::contains) && String.valueOf(params.getOrDefault("part-nodes", "")).isEmpty();
-        String ruled = singles ? ruled(service.get(), p) : null;
-        if (ruled != null) {
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades" + VarAccess.why(ruled));
+        if (!singles) {
+            return;
         }
+        VarService svc = service.get();
+        String ruled = ruled(svc, p);
+        if (ruled != null || aggregateRows(svc, p, params, date)) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no positions or trades"
+                    + (ruled == null ? "" : VarAccess.why(ruled)));
+        }
+    }
+
+    /**
+     * True when the caller has node entries and the ask's {@code rows} are not all rows they see one by one ({@link EngineScopeBook#positionsLevel}
+     * of the request's own index): an ask at single-row grain over rows seen in aggregate. Fails closed (a row that is not a number is not seen).
+     */
+    private boolean aggregateRows(VarService svc, Principal p, Map<String, Object> params, LocalDate date) {
+        if (p == null || p == EngineVectors.SYSTEM || svc == null || svc.access() == null || date == null
+                || !(params.get("rows") instanceof java.util.Collection<?> rows)) {
+            return false;
+        }
+        Map<String, String> levels;
+        try {
+            levels = svc.access().levels(p);
+        } catch (RuntimeException e) {                                  // rules that cannot be read refuse (fails closed)
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
+        }
+        if (levels.isEmpty()) {
+            return false;
+        }
+        OrdinalSet seen = index(p, date, (String) params.get("currency")).positionsLevel(levels);
+        return rows.stream().anyMatch(r -> !(r instanceof Number n) || !seen.contains(n.intValue()));
     }
 
     static ScopeResolver.Definitions definitions(VarService svc, Principal p, LocalDate date, EngineScopeBook book) {
@@ -317,7 +386,7 @@ abstract class VarEngineAsk {
         if (own != null) {
             throw new InTreeDate(date, own);
         }
-        closedToSingles(p, outputs, params);
+        closedToSingles(p, outputs, params, date);
         try {
             EngineAnswer a = com.ash.drishtiplatform.banking.official.EngineVersions.saw(com.ash.drishtiplatform.banking.EngineNews.heard(
                     current(p, date, built(e, p, outputs, params, snapshot, date))));

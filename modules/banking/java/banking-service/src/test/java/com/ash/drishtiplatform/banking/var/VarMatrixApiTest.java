@@ -284,7 +284,13 @@ class VarMatrixApiTest {
     @Test
     @Order(5)
     void readAsThePersonCappedAndTheParametersChecked() throws Exception {
-        assertThat(ask("desk-y", status().isForbidden(), "id", "T1").get("code").asText()).isEqualTo("DRS-5002");   // DESK-X is not theirs
+        // contract (VaR guide, section 9): an id outside the caller's nodes reads as not found, with the status, code and words of an id the date
+        // does not have; neither its figures nor that it exists are told
+        JsonNode outside = ask("desk-y", status().isNotFound(), "id", "T1");                       // DESK-X is not theirs
+        JsonNode unknown = ask("desk-y", status().isNotFound(), "id", "T-NONE");
+        assertThat(outside.get("code").asText()).isEqualTo("DRS-1001").isEqualTo(unknown.get("code").asText());
+        assertThat(outside.get("detail").asText()).isEqualTo(unknown.get("detail").asText().replace("T-NONE", "T1"));
+        assertThat(outside.has("rows") || outside.has("var") || outside.has("columns")).as(outside.toString()).isFalse();
         assertThat(ask("desk-y", status().isOk(), "id", "T5", "days", "1").get("scope").asText()).isEqualTo("TRD:T5");
         JsonNode capped = ask("id", "T1", "days", "9");
         assertThat(capped.get("maxDays").asInt()).isEqualTo(5);

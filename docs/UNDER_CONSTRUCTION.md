@@ -74,5 +74,4 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Accelerated sums**: memory-mapped access through `MemorySegment`, SIMD sums and BLAS for many scopes at once, each bit-exact or within a stated tolerance of the plain-Java path.
 - **Carrying a position's standalone VaR across intraday snapshots** for positions a batch did not touch.
 - **Partial standalone sums per shard owner**: each owner returning its shard's Σ standalone VaR over the scope's positions from its own cache.
-- **The Oversight, CRO and CIO lenses and the market risk cube lens**: why VaR moved, breaches and escalation, the committee pack
-  ([lens proposals, section 5](lenses/PROPOSALS.md#5-oversight-lens-proposals-designs-and-data)).
+- **The Oversight, CRO and CIO lenses and the market risk cube lens**: why VaR moved, breaches and escalation, the committee pack.

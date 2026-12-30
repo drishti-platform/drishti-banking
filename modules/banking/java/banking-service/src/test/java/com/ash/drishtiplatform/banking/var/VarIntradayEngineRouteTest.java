@@ -592,7 +592,7 @@ class VarIntradayEngineRouteTest {
         JsonNode desk = json.readTree(a.getContentAsString());
         assertThat(desk.get("path").asText()).isEqualTo("in-tree");
         assertThat(desk.get("var")).isEqualTo(send(() -> get(VAR + "/scope").param("scope", "DESK:DESK-Y"), LOADED, "in-tree").get("var"));
-        assertThat(desk.get("warnings").toString()).containsAnyOf(OWN_ROUTE + "it has intraday updates", OWN_ROUTE + VarEngineAsk.NODES);
+        assertThat(desk.get("warnings").toString()).contains(OWN_ROUTE + "it has intraday updates");   // node limits no longer divert to the server's own route
     }
 
     /** The server's own route leaves a row of the morning run out, as the engine does: every route answers and names it. */

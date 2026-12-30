@@ -461,7 +461,7 @@ final class VarEngineShape {
         m.put("failed", f.failed());                                    // the engine's count of the date (null: it does not say)
         m.put("hidden", f.hidden());                                    // the engine's count: 0 for a viewer who does not see every row
         m.put("unknown", names ? res.unknown() : res.unknown().stream().filter(res.canonical()::contains).toList());
-        m.put("notices", null);
+        m.put("notices", null);                                         // not read on the engine path: what the scope cannot count is in unknown
         String version = svc.loader().version(f.date());
         m.put("vectors", svc.props().kinds().vector() + " · data version " + version);
         Map<String, Object> inputs = new LinkedHashMap<>(svc.loader().versions(f.date()));
@@ -482,7 +482,7 @@ final class VarEngineShape {
                 + (svc.props().componentScaleToVar() ? ", scaled to add up to the VaR" : ""));
         m.put("view", VarViews.view(svc.access() == null || svc.access().seesAll(f.who()), false));
         m.put("input", NOT_READ);
-        m.put("membershipHash", res.set().digest());
+        m.put("membershipHash", MemberDigest.of(res.set(), f.book()::tradeId));
         m.put("loadedMs", null);
         return m;
     }
