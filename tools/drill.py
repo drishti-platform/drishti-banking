@@ -15,10 +15,12 @@ in order, with the minutes each is budgeted (about 125 minutes in all; the golde
   install     1  app.py install: the .dmod files, the two Risk engine jars and the console part into the application's own folder (--app-home, else DRISHTI_APP_HOME), never into the framework
   start       4  tests/test_start.py (the start test and the catalogue leak test) and tests/test_pin.py: one JVM
   goldens    30  tests/it: PackagedVarGoldenTest and RiskSideBySideTest, run in the app against the pinned framework (measured 29 min, 2 forks)
-  it         40  the rest of tests/it
+  it         32  the rest of tests/it, but the timing group
   lake        8  tools/itlake.py --shared: the one lake the console and browser tests read, built before their workers start (found, not built, when it is there)
   console     8  every test file of tests/console that needs no browser, on four workers
   browser    20  every file of tests/console named *_browser, on two workers: the VaR explorer, regulatory, exposure, cube, play, FRTB ...
+  timing      8  tests/it's timing group (the classes tagged timing, found, not listed): they assert time, so they run alone, last; the release drill runs
+                 it after its other parts, which may run beside each other (its reports in tests/it/target/timing-reports, its log timing.log)
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
 jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test
@@ -35,6 +37,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shlex
 import signal
 import subprocess
@@ -49,11 +52,18 @@ import framework  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
 PARTS = {"preflight": (1, "check"), "build": (10, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
-         "goldens": (30, "maven"), "it": (40, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (20, "pytest")}
+         "goldens": (30, "maven"), "it": (32, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (20, "pytest"), "timing": (8, "maven")}
 #: the pytest workers of the two console parts (the lane servers are shared: one file, or one xdist group, stays on one worker)
 WORKERS = {"console": ("-n", "4", "--dist", "loadfile"), "browser": ("-n", "2", "--dist", "loadgroup")}
 GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
 START_TESTS = ("tests/test_start.py", "tests/test_pin.py")
+TIMING_TAG = re.compile(r"""@(?:org\.junit\.jupiter\.api\.)?Tag\(\s*"timing"\s*\)""")
+
+
+def timing_classes(root: Path = ROOT) -> list[str]:
+    """The test classes of tests/it tagged timing (class or method), found, not listed: the timing part runs them, the it part leaves them out."""
+    src = root / "tests" / "it" / "src" / "test" / "java"
+    return sorted(p.stem for p in src.rglob("*Test.java") if TIMING_TAG.search(p.read_text(encoding="utf-8", errors="replace"))) if src.is_dir() else []
 
 
 def say(msg: str) -> None:
@@ -200,9 +210,12 @@ def maven_cmd(a, home: Path, part: str) -> list[str]:
         base.insert(6, f"-Ddrishti.risk.recorded={recorded}")   # ExposureSideBySideTest's raw-bit reference (drishti-risk tck/recorded/ccr/recorder-<date>.yaml)
     if part == "goldens":
         return [*base, f"-Dtest={','.join(GOLDENS)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
-    # the timing group (PreparedDateTest, RiskSpeedCheckTest, ExposureSpeedCheckTest) fails rather than skips in a drill without its sizes
+    # the timing group fails rather than skips in a drill without its sizes
     speed = [f"-Dspeed.positions={os.environ.get('DRILL_SPEED_POSITIONS', '10000')}", "-Dspeed.exposure=true"]
-    return [*base, *speed, f"-Dtest=!{',!'.join(GOLDENS)}"]
+    if part == "timing":                # alone: only the timing execution has tests to run (the default one leaves the group out); its own reports folder
+        return [*base, *speed, "-Ddrishti.timing.skip=false", f"-Dtest={','.join(timing_classes()) or 'NoTimingClass'}", "-Dsurefire.failIfNoSpecifiedTests=false",
+                f"-Dsurefire.reportsDirectory={ROOT / 'tests' / 'it' / 'target' / 'timing-reports'}"]
+    return [*base, *speed, "-Ddrishti.timing.skip=true", f"-Dtest=!{',!'.join(GOLDENS)}"]
 
 
 def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
@@ -236,7 +249,7 @@ def heavy(a, cmd: list[str]) -> list[str]:
 def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str, list[str], float]:
     """One part: its command in a process group of its own, stopped by that group when it runs past twice its budget. (outcome, failed ids, seconds)"""
     t0 = time.monotonic()
-    if part in ("goldens", "it"):
+    if part in ("goldens", "it", "timing"):
         why = it_blocker(ROOT, home / "sdk" / "repo" if (home / "sdk" / "repo").is_dir() else None)
         if why:
             say(f"{part}: BLOCKED: {why}")
@@ -246,7 +259,7 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
     if a.dry:
         return "passed", [], 0.0
     env = {**os.environ, "DRISHTI_FRAMEWORK": str(home), "DRISHTI_HOME": str(home), "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
-    if part in ("goldens", "it"):
+    if part in ("goldens", "it", "timing"):
         env["DRILL_REQUIRE_ENGINES"] = "1"            # a test without the Risk engine JARs fails, never skips: a green part ran them
     log = (out / f"{part}.log").open("ab")
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
