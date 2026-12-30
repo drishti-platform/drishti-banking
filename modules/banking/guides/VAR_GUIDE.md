@@ -2173,6 +2173,49 @@ The per-node levels are kept in Drishti (`drishti.var.access`), not read from th
 Path, history and contributions are not audited (they read what a headline already audited). Audit entries follow the site's audit
 retention; official numbers are kept 7 years ([section 19](#19-official-end-of-day-results)).
 
+### Desktop analysis: the source `var.scenario-pnl` (preview)
+
+Where the site allows browser analysis (the framework's DATA_GUIDE, "Desktop analysis"), the module offers one desktop source,
+`var.scenario-pnl`: the positions of a VaR scope, each with its attributes and its scenario P&L vector, for a person to slice in their own
+browser. It is an additional read. Every VaR figure is still computed and answered by the server as above, and a figure worked out in the
+browser is always shown as a preview, never as VaR.
+
+- **It reads like any other VaR answer.** The rows come from VaR's own read for that person: the node levels of `drishti.var.access`, the
+  refusals for a scope that names what the person does not see position by position, and the refusal of `CPTY:` for a person who sees
+  `COUNTERPARTY` masked. Only positions the person sees at **positions** level are sent. The rest of the scope is left out, and the answer
+  does not say how many rows that was. So two people who ask for the same scope get their own rows.
+- **Refused, in words:** a person who sees the scope in aggregate only (*your role sees BANK in aggregate only: no position rows*); a person
+  whose role has a row rule on `trade`, `position` or another kind VaR reads (VaR gives them figures by node, never a position); a column
+  masked for the person (*MARKET_VALUE is masked for you*), which is never sent empty or masked; a scope key other than `scope`; an unknown column.
+- **The kinds it reads are `pnl-vector` and `scenario-pv`.** The steward's list `drishti.desktop.analytics.kinds` must name both, and a
+  contract's `desktop: never` on either kind, or on a column below, keeps that kind or column on the server.
+- **What it sends:** one row per position of the scope (a position that is only partly in the scope sends the trades of it that the scope
+  holds, and `PARTIAL` is true). The vectors are the book's own 1-day P&L in USD, with no horizon or scaling, as the scope's parts give them.
+  The kernel sends them as one Arrow stream, writes the audit line and applies the caps: at 500 scenarios a position takes 4,000 bytes,
+  so the default 256 MB grant holds about 64,000 positions.
+
+| Column | Wire type | What it is | Masked when the person sees masked |
+|---|---|---|---|
+| `POSITION_ID` | text (row key) | the position's id | `POSITION_ID` |
+| `INSTRUMENT`, `TT_BOOK`, `PRODUCT_TYPE`, `SECURITY_ID`, `POSITION_RULE` | text | the position's attributes | the same field |
+| `DESK` | text | the desk of its trades in the scope; `mixed` when they differ | `DESK` |
+| `CURRENCY` | text | the position's currency | `CURRENCY` |
+| `TRADE_CURRENCY` | text | the currency its trades' PVs came in; `mixed` when they differ | `TRADE_CURRENCY` or `CURRENCY` |
+| `DIRECTION` | text | `LONG`, `SHORT` or `FLAT`, from the quantity | `DIRECTION` or `QUANTITY` |
+| `QUANTITY`, `MARKET_VALUE` | float64 | its quantity; its market value (empty when not supplied) | the same field |
+| `TRADES` | int64 | its trades in the scope | `TRADES` |
+| `PARTIAL` | boolean | only part of the position is in the scope | `PARTIAL` |
+| `PNL` | float64 vector, one value per scenario | the 1-day scenario P&L (USD) | `PNL` |
+
+The ask (`POST /api/v1/desktop/grants`, through the console) names the source, the columns and an optional date:
+
+```json
+{"source": "var.scenario-pnl", "scope": {"scope": "DESK:RATES"}, "columns": ["POSITION_ID", "DESK", "PNL"], "asOf": "2026-09-30"}
+```
+
+No `scope` reads `BANK`, and no `asOf` reads the newest date. The grant's `asOf` is the date that was read, and its `dataVersion` changes when
+the date is loaded again or an intraday batch is applied. The panel uses it to mark earlier results as stale.
+
 ## 10. The command line
 
 `drishti.py var …` (`modules/banking/cli/varcli.py`) asks the server's `/api/v1/risk/var` as your token's user (CLI_REFERENCE.md section 5.12,
