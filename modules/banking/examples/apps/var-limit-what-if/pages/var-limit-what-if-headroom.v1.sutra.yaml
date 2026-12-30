@@ -45,4 +45,4 @@ panels:
   - {label: Official VaR (USD), bind: '@.VAR', fmt: amount0}
   - {label: Official limit (USD), bind: '@.LIMIT', fmt: amount0}
   - {label: Limit tried (USD), bind: state.limit, fmt: amount0}
-  - {label: Tried limit minus official VaR (USD, what-if arithmetic, not a limit status), bind: state.limit - @.VAR, fmt: amount0}
+  - {label: "Tried limit minus official VaR (USD, what-if arithmetic, not a limit status)", bind: state.limit - @.VAR, fmt: amount0}
