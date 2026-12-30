@@ -17,11 +17,11 @@
 home: trader
 reference: { cut-off: "17:00", zone: site, day: previous-business-day }
 kpis:
-  - { label: Day P&L,    engine: var, measure: PNL_DAY,  args: { scope: own-books }, fmt: compact, history: 30, open: "VHIST BANK" }
+  - { label: Day P&L,    engine: var, measure: PNL_DAY,  args: { scope: own-books }, fmt: compact, history: 30, open: "VAR BANK BACKTEST" }
   - { label: My VaR,     engine: var, measure: VAR,      args: { level: 0.99, horizon: 1, scope: own-desk }, fmt: compact, history: 30, limit: LIMIT, open: "VAR BANK" }
   - { label: My ES,      engine: var, measure: ES,       args: { level: 0.975, horizon: 1, scope: own-desk }, fmt: compact, history: 30, open: "VAR BANK" }
   - { label: Limit use,  engine: var, measure: LIM_USE,  args: { scope: own-desk }, fmt: pct0, history: 30, open: "LIM" }
-  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: own-books, window: 250 }, fmt: amount0, history: 30, open: "VHIST BANK" }
+  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: own-books, window: 250 }, fmt: amount0, history: 30, open: "VAR BANK BACKTEST" }
   - { label: Open risk DV01, engine: trading, measure: DV01, fmt: compact, open: "SENS" }
   - { label: Live trades, engine: trading, measure: TRADES, fmt: count, open: "TRD" }
   - { label: New today,  engine: trading, measure: NEW_TODAY, fmt: count, open: "TRD" }
@@ -43,6 +43,6 @@ mnemonics:
   - { mnemonic: "VAR BANK", about: "VaR" }
   - { mnemonic: "LIM", about: "Limits" }
   - { mnemonic: "PREDEAL", about: "Pre-deal check" }
-  - { mnemonic: "VHIST BANK", about: "P&L against VaR" }
+  - { mnemonic: "VAR BANK BACKTEST", about: "P&L against VaR" }
   - { mnemonic: "SENS", about: "Sensitivities" }
   - { mnemonic: "NEWS", about: "News" }

@@ -79,7 +79,7 @@ panels:
   backtest:                                # the firm's backtest: one tick a day, exceptions marked, the light (home_backtest_summary)
     tables: [ home_backtest_summary ]
     requires: VAR
-    place: { draw: { Light: chip, Days: strip }, open: "VHIST BANK" }
+    place: { draw: { Light: chip, Days: strip }, open: "VAR BANK BACKTEST" }
     sutra:
       kind: table
       title: Backtest

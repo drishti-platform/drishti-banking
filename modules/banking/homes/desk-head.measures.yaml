@@ -19,8 +19,8 @@ kpis:
   - { label: Desk VaR, engine: var, measure: VAR, args: { level: 0.99, horizon: 1, scope: own-desk }, fmt: compact, history: 30, limit: LIMIT, open: "VAR DESK" }
   - { label: Desk ES, engine: var, measure: ES, args: { level: 0.975, horizon: 1, scope: own-desk }, fmt: compact, history: 30, open: "VAR DESK" }
   - { label: Limit use, engine: var, measure: LIM_USE, args: { scope: own-desk }, fmt: pct0, history: 30, open: "VLIM" }
-  - { label: Day P&L, engine: trading, measure: DAY_PNL, args: { desk: true }, fmt: compact, open: "VHIST BANK" }
-  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: own-desk, window: 250 }, fmt: amount0, history: 30, open: "VHIST BANK" }
+  - { label: Day P&L, engine: trading, measure: DAY_PNL, args: { desk: true }, fmt: compact, open: "VAR BANK BACKTEST" }
+  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: own-desk, window: 250 }, fmt: amount0, history: 30, open: "VAR BANK BACKTEST" }
   - { label: Live trades, engine: trading, measure: TRADES, args: { desk: true }, fmt: count, open: "TRD" }
   - { label: New today, engine: trading, measure: NEW_TODAY, args: { desk: true }, fmt: count, open: "TRD" }
   - { label: Amended today, engine: trading, measure: AMENDED_TODAY, args: { desk: true }, fmt: count, open: "TRD" }
@@ -38,7 +38,7 @@ mnemonics:
   - { mnemonic: "VAR DESK", about: "VaR of the desk" }
   - { mnemonic: "VAR BOOK", about: "VaR of a book" }
   - { mnemonic: "VLIM", about: "VaR limits" }
-  - { mnemonic: "VHIST BANK", about: "P&L against VaR" }
+  - { mnemonic: "VAR BANK BACKTEST", about: "P&L against VaR" }
   - { mnemonic: "TRD", about: "Trades" }
   - { mnemonic: "TRDR", about: "A trader" }
   - { mnemonic: "POS", about: "Positions" }

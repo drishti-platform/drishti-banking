@@ -20,10 +20,10 @@ reference: { cut-off: "17:00", zone: site, day: previous-business-day }   # yest
 kpis:
   - { label: VaR 99% 1d,      engine: var,      measure: VAR,      args: { level: 0.99, horizon: 1, scope: firm }, fmt: compact, history: 30, limit: LIMIT, open: "VAR BANK" }
   - { label: ES 97.5%,        engine: var,      measure: ES,       args: { level: 0.975, horizon: 1, scope: firm }, fmt: compact, history: 30, open: "VAR BANK" }
-  - { label: Day P&L,         engine: var,      measure: PNL_DAY,  args: { scope: firm },                          fmt: compact, history: 30, open: "VHIST BANK" }
+  - { label: Day P&L,         engine: var,      measure: PNL_DAY,  args: { scope: firm },                          fmt: compact, history: 30, open: "VAR BANK BACKTEST" }
   - { label: Limit use,       engine: var,      measure: LIM_USE,  args: { scope: firm },                          fmt: pct0,    history: 30, open: "VLIM" }
   - { label: PFE 95%,         engine: exposure, measure: PFE,      args: { scope: firm, quantile: 0.95 },          fmt: compact, history: 30, open: "EXP BANK" }
-  - { label: Breaches 250d,   engine: var,      measure: BREACHES, args: { scope: firm, window: 250 },             fmt: amount0, history: 30, open: "VHIST BANK" }
+  - { label: Breaches 250d,   engine: var,      measure: BREACHES, args: { scope: firm, window: 250 },             fmt: amount0, history: 30, open: "VAR BANK BACKTEST" }
   - { label: Sources up,      engine: platform, measure: SOURCES_UP, of: SOURCES,                                 fmt: count,  open: "HEALTH" }
   - { label: Late loads,      engine: platform, measure: LOADS_LATE,                                             fmt: count,  open: "LOADS" }
 follow:                                   # what the change detection compares, by subject kind; open: the command a change opens
@@ -43,7 +43,7 @@ mnemonics:
   - { mnemonic: "VAR BANK", about: "Firm VaR" }
   - { mnemonic: "VAR DESK", about: "VaR by desk" }
   - { mnemonic: "VLIM", about: "VaR limits" }
-  - { mnemonic: "VHIST BANK", about: "History and backtest" }
+  - { mnemonic: "VAR BANK BACKTEST", about: "History and backtest" }
   - { mnemonic: "EXP BANK", about: "Exposure" }
   - { mnemonic: "LIM", about: "Limits" }
   - { mnemonic: "LOADS", about: "Loads" }

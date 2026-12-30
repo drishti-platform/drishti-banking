@@ -314,6 +314,7 @@ Type a command and press Enter (or `<GO>`):
 | `VAR BANK <GO>` | the whole bank |
 | `VAR DESK DESK-RATES <GO>` | a desk (`VAR DESK RATES` works too) |
 | `VAR LE LE-NY <GO>`, `VAR DIV MARKETS <GO>`, `VAR BOOK BOOK-RATES-1 <GO>` | a legal entity, a division, a book |
+| `VAR DESK <GO>`, `VAR BOOK <GO>` (no id; also `LE`, `DIV`) | the explorer, to pick one from its tree |
 | `VAR POS POS-BOOK-EQD-2~SEC-WARRANT-USD-01 <GO>` | a position (a security held in a book; an OTC trade's is `POS-<book>~<trade>`) |
 | `VAR TRD MX-30000121 <GO>` | one trade |
 | `VAR CPTY CP-SUMMIT <GO>` | every trade with a counterparty |

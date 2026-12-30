@@ -5,6 +5,12 @@
 
 # Changelog
 
+## Unreleased
+
+- **Every command of the Homes opens a page.** `VHIST` and `VHIST BANK` (P&L against VaR, history and backtest) were no command: the Homes now
+  run `VAR BANK BACKTEST`. `VAR DESK`, `VAR BOOK`, `VAR LE` and `VAR DIV` typed alone open the VaR explorer to pick one from (before: a word
+  search).
+
 ## 1.7.0 (2026-12-30; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
 
 - **A person limited to some nodes opens the VaR page.** The engine's index for such a person holds their rows only, at the whole book's

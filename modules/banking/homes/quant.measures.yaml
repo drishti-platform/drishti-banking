@@ -18,8 +18,8 @@ reference: { cut-off: "17:00", zone: site, day: previous-business-day }
 kpis:
   - { label: Firm VaR 99% 1d, engine: var, measure: VAR, args: { level: 0.99, horizon: 1, scope: firm }, fmt: compact, history: 30, open: "VAR BANK" }
   - { label: ES 97.5%, engine: var, measure: ES, args: { level: 0.975, horizon: 1, scope: firm }, fmt: compact, history: 30, open: "VAR BANK" }
-  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: firm, window: 250 }, fmt: amount0, history: 30, open: "VHIST BANK" }
-  - { label: Day P&L, engine: var, measure: PNL_DAY, args: { scope: firm }, fmt: compact, history: 30, open: "VHIST BANK" }
+  - { label: Breaches 250d, engine: var, measure: BREACHES, args: { scope: firm, window: 250 }, fmt: amount0, history: 30, open: "VAR BANK BACKTEST" }
+  - { label: Day P&L, engine: var, measure: PNL_DAY, args: { scope: firm }, fmt: compact, history: 30, open: "VAR BANK BACKTEST" }
   - { label: Limit use, engine: var, measure: LIM_USE, args: { scope: firm }, fmt: pct0, history: 30, open: "VLIM" }
   - { label: Desks near limit, engine: var, measure: DESKS_NEAR, fmt: count, open: "VLIM" }
   - { label: Sources up, engine: platform, measure: SOURCES_UP, of: SOURCES, fmt: count, open: "HEALTH" }
@@ -35,6 +35,6 @@ exceptions:
 mnemonics:
   - { mnemonic: "VAR", about: "VaR of a scope" }
   - { mnemonic: "PLAY", about: "Playground" }
-  - { mnemonic: "VHIST", about: "VaR and backtest history" }
+  - { mnemonic: "VAR BANK BACKTEST", about: "VaR and backtest history" }
   - { mnemonic: "FEEDS", about: "Data freshness" }
   - { mnemonic: "LOADS", about: "Loads" }

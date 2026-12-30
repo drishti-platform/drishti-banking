@@ -42,6 +42,8 @@ router = APIRouter(include_in_schema=False)
 VAR_WORDS = {"BANK": "BANK", "LE": "LE", "DIV": "DIV", "DESK": "DESK", "BOOK": "BOOK", "NODE": "NODE", "POS": "POS", "TRD": "TRD",
              "TRADE": "TRD", "CPTY": "CPTY", "COUNTERPARTY": "CPTY", "PORT": "PORT", "PORTFOLIO": "PORT", "BASKET": "BASKET",
              "WHERE": "WHERE", "SCOPE": "SCOPE", "CAPTURE": "CAPTURE"}
+#: the levels of the hierarchy: named alone they open the explorer, whose tree lists them
+_BROWSE = ("LE", "DIV", "DESK", "BOOK")
 #: the retired stored kinds whose ids and links open the explorer
 RETIRED_KINDS = ("var", "var-node")
 
@@ -181,6 +183,8 @@ def explain_command(words: list[str], user: str) -> str | None:
     if len(rest) == 1 and ":" in rest[0]:
         scope = rest[0]
     else:
+        if len(rest) == 1 and rest[0].upper() in _BROWSE:        # VAR EXPLAIN DESK: no desk named, so nothing to explain (never the bank's)
+            return None
         where = _var_where(["VAR"] + (rest or ["BANK"]), user)
         if not where:
             return None
@@ -237,7 +241,7 @@ def _var_where(words: list[str], user: str) -> str | None:
     if kind == "CAPTURE":
         return f"/var?capture={quote(rest)}" if rest else "/var"
     if not rest:
-        return None
+        return "/var" if kind in _BROWSE else None      # VAR DESK, VAR BOOK typed alone (a Home's chip): the explorer, to pick one from
     if kind == "SCOPE":                       # a saved basket (mine: its name; another's: owner/name), a portfolio, or scope text
         if ":" in rest or " " in rest:
             scope = rest
