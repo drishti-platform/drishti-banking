@@ -482,7 +482,7 @@ final class VarEngineShape {
                 + (svc.props().componentScaleToVar() ? ", scaled to add up to the VaR" : ""));
         m.put("view", VarViews.view(svc.access() == null || svc.access().seesAll(f.who()), false));
         m.put("input", NOT_READ);
-        m.put("membershipHash", res.set().digest());
+        m.put("membershipHash", MemberDigest.of(res.set(), f.book()::tradeId));
         m.put("loadedMs", null);
         return m;
     }

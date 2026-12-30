@@ -423,7 +423,7 @@ final class VarExplain {
             official.put("var", cap.get("var"));
             official.put("dataVersion", cap.get("dataVersion"));
             boolean same = String.valueOf(cap.get("dataVersion")).equals(sFrom.date().version())
-                    && String.valueOf(cap.get("membershipHash")).equals(sFrom.set().digest());
+                    && String.valueOf(cap.get("membershipHash")).equals(MemberDigest.of(sFrom.set(), sFrom.date().book()::tradeId));
             if (same) {
                 official.put("note", "the official capture " + id + " (result version " + idx.get("resultVersion") + "): " + d
                         + "'s data and membership are unchanged since, so there is no restatement");
