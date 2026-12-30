@@ -248,6 +248,18 @@ class EngineScopeBookTest {
     }
 
     @Test
+    void theRowsSeenOneByOneAreTheMembersOfTheNodesAtPositionsLevel() {
+        EngineScopeBook b = new EngineScopeBook(answer(identity()));
+        assertThat(b.positionsLevel(Map.of()).isEmpty()).as("no entry: nothing seen one by one").isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "aggregate")).isEmpty()).as("an aggregate entry adds nothing").isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions")).equals(b.members("h1:fx"))).isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions", "h2:b", "positions")).equals(b.members("h1:fx").or(b.members("h2:b")))).isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions", "h1:rates", "aggregate")).equals(b.members("h1:fx"))).isTrue();
+        assertThat(b.positionsLevel(Map.of("nope", "positions")).isEmpty()).as("a node the book lacks adds nothing (never more)").isTrue();
+        assertThat(b.nodeIds()).containsExactly("h1:root", "h1:fx", "h1:rates", "h2:root", "h2:a", "h2:b");
+    }
+
+    @Test
     void ordinalsNotInRowOrder() {
         assertValues(new EngineScopeBook(answer(reversed())));
     }

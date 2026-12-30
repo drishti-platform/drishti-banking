@@ -235,7 +235,7 @@ final class VarSelection {
         for (String u : unknown) {                                        // named inside a basket or a portfolio
             if (!said.contains("TRD:" + u) && !said.contains("POS:" + u) && !said.contains(u)) {
                 said.add(u);
-                String why = s.date().intake().notLiveWhy(u);
+                String why = s.view().full() ? s.date().intake().notLiveWhy(u) : null;   // the date's intake is the whole bank's
                 out.add(why != null ? u + " is not live on " + date + ": " + why + " (no P&L vector)" : u + " matches nothing on " + date);
             }
         }
@@ -254,6 +254,9 @@ final class VarSelection {
     }
 
     private static String trade(VarService.Scoped s, String id, String date) {
+        if (!s.view().full()) {                                        // the date's intake is the whole bank's: its words are for a full viewer
+            return "TRD:" + id + " is not a live trade on " + date + " (no P&L vector): unknown to the day's vectors, matured or cancelled";
+        }
         String position = s.date().intake().positionOf(id);
         if (position != null) {
             return "TRD:" + id + " is in the position " + position + ", which its source system sends whole (position grain): ask POS:" + position;

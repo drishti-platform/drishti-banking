@@ -314,6 +314,27 @@ final class EngineScopeBook implements ScopeResolver.Book, EngineAnswer.Sized {
         return nodes.get(node);
     }
 
+    /**
+     * The rows a caller sees one by one: the members of every node of {@code levels} (the caller's node entries, {@link VarAccess#levels})
+     * whose level is {@code positions}; a node this book does not hold adds nothing (as {@link VarAccess} builds a view). The keys are the
+     * book's node ids ({@code MGMT~DESK-X}), the ones the entries name.
+     */
+    OrdinalSet positionsLevel(Map<String, String> levels) {
+        OrdinalSet out = OrdinalSet.empty();
+        for (Map.Entry<String, String> e : levels.entrySet()) {
+            OrdinalSet m = "positions".equals(e.getValue()) ? nodes.get(e.getKey()) : null;
+            if (m != null) {
+                out = out.or(m);
+            }
+        }
+        return out;
+    }
+
+    /** The ids of the nodes this book holds. */
+    java.util.Set<String> nodeIds() {
+        return java.util.Collections.unmodifiableSet(nodes.keySet());
+    }
+
     @Override
     public List<String> hierarchies() {
         return List.copyOf(roots.keySet());

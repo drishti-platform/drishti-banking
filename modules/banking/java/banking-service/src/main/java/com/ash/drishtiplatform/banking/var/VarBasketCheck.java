@@ -15,6 +15,8 @@
  */
 package com.ash.drishtiplatform.banking.var;
 
+import com.ash.drishtiplatform.api.error.DrishtiException;
+import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.banking.compute.var.ScopeResolver;
 import com.ash.drishtiplatform.banking.compute.var.VarBook;
 import com.ash.drishtiplatform.quant.var.VarCalc;
@@ -61,7 +63,8 @@ final class VarBasketCheck {
         VarBook book = d.book();
         VarAccess.View view = svc.access().view(p, d);
         Map<String, String> words = svc.words();
-        ScopeResolver resolver = new ScopeResolver(svc.book(p, d), svc.definitions(p, d), words);
+        ScopeResolver.Book mine = svc.book(p, d);                       // the person's book: an id outside their rows is unknown in it
+        ScopeResolver resolver = new ScopeResolver(mine, svc.definitions(p, d), words);
         boolean cptyMasked = svc.access().masked(p, "COUNTERPARTY");
         VarLens lens = svc.props().defaultLens();
 
@@ -83,14 +86,14 @@ final class VarBasketCheck {
                 why = "cannot be used: the counterparty is masked for your role, so a basket may not select trades by it";
             }
             if (why == null) {
-                Found f = resolve(c, book, resolver, date, d, words);
+                Found f = resolve(c, mine, resolver, date, d, words, view.full());
                 why = f.why();
                 set = f.set();
             }
             if (why == null) {
                 OrdinalSet visible = view.full() ? set : set.and(view.visible());
                 if (visible.isEmpty()) {
-                    why = "is outside your view: your role does not see its trades";
+                    why = "holds no live trade with a P&L vector on " + date;   // the words of an empty node: nothing tells another desk's rows apart
                 } else {
                     set = visible;
                 }
@@ -99,6 +102,10 @@ final class VarBasketCheck {
                 notFound++;
                 flagged.add(flag(c, NOT_FOUND, c.ref() + (c.problem() != null ? ": " : " ") + why));
                 continue;
+            }
+            // a part naming rows the person sees only in aggregate (plus or minus): refused before any figure of it, as the scope is (scoped1d)
+            if ((VarService.NAMING.contains(c.word()) || c.word().equals("PORT") && svc.basket(d, c.id())) && !view.seesPositions(set)) {
+                throw new DrishtiException(ErrorCode.FORBIDDEN, VarService.NAMES_AGGREGATE + view.why());
             }
             found++;
             usable.add(c);
@@ -211,11 +218,15 @@ final class VarBasketCheck {
     /** A cell's trades on the date, or why it has none. */
     private record Found(OrdinalSet set, String why) {}
 
-    private Found resolve(VarBasketSheet.Cell c, VarBook book, ScopeResolver resolver, String date, VarDate d, Map<String, String> words) {
+    private Found resolve(VarBasketSheet.Cell c, ScopeResolver.Book book, ScopeResolver resolver, String date, VarDate d, Map<String, String> words,
+            boolean full) {
         switch (c.word()) {
             case "TRD" -> {
                 int o = book.tradeOrdinalAnyCase(c.id());
                 if (o < 0) {
+                    if (!full) {                                        // the date's intake is the whole bank's: its hints are for a full viewer
+                        return new Found(null, "is not a live trade on " + date + " (no P&L vector): unknown to the day's vectors, matured or cancelled");
+                    }
                     String pos = d.intake().positionOf(c.id());
                     if (pos != null) {
                         return new Found(null, "is in the position " + pos + ", which its source system sends whole: put the position in the Position column");
@@ -242,7 +253,9 @@ final class VarBasketCheck {
                 } catch (IllegalArgumentException e) {
                     return new Found(null, "cannot be read: " + e.getMessage());
                 }
-                if (!r.unknown().isEmpty()) {
+                // a system basket's members outside the person's rows are not theirs, as on the scope: only a basket that is not there is unknown
+                boolean unknown = c.word().equals("PORT") ? r.unknown().stream().anyMatch(u -> u.equalsIgnoreCase(c.ref())) : !r.unknown().isEmpty();
+                if (unknown) {
                     return new Found(null, unknown(c, date, words));
                 }
                 if (r.set().isEmpty()) {
