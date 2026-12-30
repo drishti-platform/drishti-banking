@@ -29,7 +29,6 @@ panels:
   - {label: Breach explanation, bind: '@.BREACH_EXPLANATION'}
   actions:
   - label: Request a temporary limit
-    requires: var.propose
     do:
     - go: request
       args: {id: args.id}

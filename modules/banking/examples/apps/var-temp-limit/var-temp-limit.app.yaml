@@ -12,7 +12,7 @@ start: list
 pages:
   list: {sutra: var-temp-limit-list@1, title: VaR limits}
   detail: {sutra: var-temp-limit-detail@1, title: Limit}
-  request: {sutra: var-temp-limit-request@1, title: Request a temporary limit, requires: var.propose}
+  request: {sutra: var-temp-limit-request@1, title: Request a temporary limit}
   approved: {sutra: var-temp-limit-approved@1, title: Temporary limits approved}
 nav:
 - label: Limits

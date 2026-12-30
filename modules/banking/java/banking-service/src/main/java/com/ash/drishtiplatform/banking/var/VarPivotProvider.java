@@ -494,7 +494,7 @@ public final class VarPivotProvider implements PivotProvider {
     private String versionFor(Viewer v, String source, String date) {
         VarService.Scoped base = svc.scoped(principal(v), "BANK", day(date));
         VarDate d = base.date();
-        return d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + base.view().signature() + (mr() ? "|mr" : "");
+        return d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + base.view().signature() + "|w" + svc.loader().temporary().revision() + (mr() ? "|mr" : "");
     }
 
     @Override
@@ -773,6 +773,10 @@ public final class VarPivotProvider implements PivotProvider {
                 VarBook.Node n = o.limitNode(c.coords(), c.members(), codes);
                 if (n == null) {
                     yield "no limit: the cell is not a node with a VaR limit, whole as you see it";
+                }
+                TemporaryLimits.Applied temporary = o.temporaryOf(n);
+                if (temporary != null && !temporary.temporary()) {
+                    yield TemporaryLimits.UNREAD_WORDS;
                 }
                 if (fn.equals("limit")) {
                     yield o.limitOf(n);

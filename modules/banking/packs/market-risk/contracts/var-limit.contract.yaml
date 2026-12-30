@@ -136,7 +136,7 @@ fields:
 - name: TEMP_LIMIT_APPROVED_BY
   type: text
   presence: optional
-  description: Who approved the temporary limit, when the source that supplies it says so; an approval made here is in the change log.
+  description: Who approved the temporary limit, stamped by the server from the approval record or supplied by the source.
   example: head.of.risk
 validation:
 - rule: required

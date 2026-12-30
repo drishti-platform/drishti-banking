@@ -14,7 +14,7 @@
 """Repository guard: no form of the banking modules binds TEMP_LIMIT_APPROVED_BY.
 
 Who approved a temporary VaR limit is for the server to say from the approval record (VAR_GUIDE.md section 15.15); a form that bound the
-field, or took it as an input, would let the requester write their own approver. Pages may show it. Static: reads the files of the
+field as a field, or took it as an input, would let the requester write their own approver. Pages may show it. Static: reads the files of the
 checkout, starts nothing.
 """
 from __future__ import annotations
@@ -42,12 +42,19 @@ def _strings(node):
         yield str(node)
 
 
+def _without_stamp(node):
+    """A form without its save.stamp: that names the field the server writes from the approval record."""
+    if isinstance(node, dict) and isinstance(node.get("save"), dict):
+        return {**node, "save": {k: v for k, v in node["save"].items() if k != "stamp"}}
+    return node
+
+
 def _writers(node):
     """Every subtree that writes: a form:, a flow: or edit: of a panel, and the input: of an action."""
     if isinstance(node, dict):
         for key, value in node.items():
             if key in ("form", "flow", "edit", "input"):
-                yield value
+                yield _without_stamp(value)
             else:
                 yield from _writers(value)
     elif isinstance(node, list):
@@ -62,3 +69,18 @@ def test_no_form_binds_the_approver_of_a_temporary_limit():
     bound = [str(f.relative_to(REPO)) for f in files for doc in yaml.safe_load_all(f.read_text(encoding="utf-8"))
              for subtree in _writers(doc) if any(FIELD in s for s in _strings(subtree))]
     assert bound == []
+
+
+def test_the_approver_is_stamped_by_the_server_and_the_app_ships_only_with_the_overlay():
+    """The golden app reads banking.var_limits whole: it is right only where approved corrections are laid over that table, which is the
+    write-back overlay item. The form's save.stamp is a key only that item knows, so a server without it refuses the Sutra."""
+    sutra = next(f for f in REPO.glob("modules/**/var-limit.v1.sutra.yaml") if "target" not in f.parts)
+    forms = {p["id"]: p["form"] for p in yaml.safe_load(sutra.read_text(encoding="utf-8"))["panels"] if "form" in p}
+    save = forms["increase"]["save"]
+    assert (save["target"], save["stamp"]) == ("overlay", {"by": FIELD})
+    assert any("temp_limit > standing" == r["rule"] for r in forms["increase"]["rules"])
+
+
+def test_every_permission_a_banking_app_asks_for_is_one_a_role_can_hold():
+    for f in REPO.glob("modules/*/examples/apps/**/*.yaml"):
+        assert "var.propose" not in f.read_text(encoding="utf-8"), f.name

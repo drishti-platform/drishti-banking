@@ -64,7 +64,8 @@ final class VarLoader {
         this.rules = rules;
         this.tier = tier;
         this.hierarchies = hierarchies;
-        this.temporary = new TemporaryLimits(router, props.kinds().limit());
+        this.temporary = new TemporaryLimits(router, props.kinds().limit(),
+                (date, id) -> loadedLimits.getOrDefault(date, Map.of()).get(id));
         tier.defaults(this::warmPlan);                                   // the hot memory builds a date's base book itself (warm-up, refresh) by the loader's plan
         tier.ready(this::readyDates);
     }
@@ -1121,12 +1122,19 @@ final class VarLoader {
     /** Per business date, the basis of each limit that is not 1-day 99% (node or portfolio id to basis). */
     private final Map<LocalDate, Map<String, LimitBasis>> limitBases = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Per business date, the standing limit (USD) of each node or portfolio as it was loaded. */
+    private final Map<LocalDate, Map<String, Double>> loadedLimits = new java.util.concurrent.ConcurrentHashMap<>();
+
     private void basis(AsOf asOf, String node, DataNode d) {
         LimitBasis b = LimitBasis.of(text(d, "HORIZON"), text(d, "CONFIDENCE"));
         LocalDate date = asOf == null ? null : asOf.businessDate();
         if (date == null) {
             return;
         }
+        if (loadedLimits.size() > 64) {
+            loadedLimits.clear();
+        }
+        loadedLimits.computeIfAbsent(date, x -> new java.util.concurrent.ConcurrentHashMap<>()).put(node, number(text(d, "LIMIT_VAR")));
         if (limitBases.size() > 64) {
             limitBases.clear();
         }

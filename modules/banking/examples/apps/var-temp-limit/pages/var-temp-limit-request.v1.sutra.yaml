@@ -18,6 +18,9 @@ panels:
   - {label: Limit, bind: '@.LIMIT_ID'}
   - {label: Node, bind: '@.NODE_ID'}
   - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary limit now on record (an approved request replaces it), bind: '@.TEMP_LIMIT_AMOUNT', fmt: amount0}
+  - {label: From, bind: '@.TEMP_LIMIT_FROM', fmt: date}
+  - {label: To, bind: '@.TEMP_LIMIT_TO', fmt: date}
 - id: increase
   kind: form
   title: Ask for a temporary limit

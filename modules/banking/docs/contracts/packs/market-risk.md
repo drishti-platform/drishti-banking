@@ -1211,7 +1211,7 @@ The VaR limit of one node of a hierarchy, keyed by the hierarchy and the node's 
 | `TEMP_LIMIT_FROM` | date | optional |  | The first business date the temporary limit binds (YYYY-MM-DD). | `2026-10-01` |  |
 | `TEMP_LIMIT_TO` | date | optional |  | The last business date the temporary limit binds (YYYY-MM-DD). | `2026-10-09` |  |
 | `TEMP_LIMIT_STATUS` | text | optional |  | The temporary limit's state; only approved makes it bind. Written here by the approved request (var-limit.request-increase). | `approved` |  |
-| `TEMP_LIMIT_APPROVED_BY` | text | optional |  | Who approved the temporary limit, when the source that supplies it says so; an approval made here is in the change log. | `head.of.risk` |  |
+| `TEMP_LIMIT_APPROVED_BY` | text | optional |  | Who approved the temporary limit, stamped by the server from the approval record or supplied by the source. | `head.of.risk` |  |
 
 **Validation**
 
