@@ -47,7 +47,9 @@ modules:
   - { id: rupaka, required: true }
 
 lenses:
-  offered: [risk, trading, market]
+  # the list wins over every module's own lens: it names the lenses of the modules above and of the catalogue modules installed beside them
+  # (sa_cva_py, sa_ccr_py, large_exposures_py: SA-CVA, SA-CCR, large exposures); a module's lens left out here is not offered
+  offered: [risk, trading, market, sa_cva_py, sa_ccr_py, large_exposures_py]
   default: risk
 
 menus:
