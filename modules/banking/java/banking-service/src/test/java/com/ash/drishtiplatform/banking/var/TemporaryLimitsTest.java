@@ -23,6 +23,9 @@ import java.time.LocalDate;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeMap;
 
 import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
@@ -92,7 +95,7 @@ class TemporaryLimitsTest {
         String revision = "1";
 
         @Override
-        public Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf) {
+        public Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf, Set<EntityRef> missing) {
             reads++;
             if (fails) {
                 throw new IllegalStateException("down");
@@ -117,7 +120,7 @@ class TemporaryLimitsTest {
         assertEquals(3, limits.on(IN, List.of("A", "B", "C")).size());
         assertEquals(1, records.reads);
         records.revision = "2";
-        assertEquals("2", limits.revision());
+        assertEquals("2.0", limits.revision());
     }
 
     @Test

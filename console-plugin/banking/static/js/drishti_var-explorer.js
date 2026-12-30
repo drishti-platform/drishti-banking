@@ -349,7 +349,8 @@
       sm ? ["Limit utilisation", "—", "limit use is for the official (Standard) VaR", "nc"]
         : d.limitComparable === false
         ? ["Limit utilisation", "—", d.limitNote || "limit not comparable", "nc"]
-        : ["Limit utilisation", u === null || u === undefined ? "—" : (u * 100).toFixed(0) + "%", d.limit ? "limit " + money(d.limit) + (cur !== "USD" ? " " + cur + " (set in USD, at today's rate)" : "") : "no limit set", limitTone(d.limitStatus)],
+        : ["Limit utilisation", u === null || u === undefined ? "—" : (u * 100).toFixed(0) + "%", (d.limit ? "limit " + money(d.limit) + (cur !== "USD" ? " " + cur + " (set in USD, at today's rate)" : "") : "no limit set")
+          + (d.limitWarning ? " · " + d.limitWarning : ""), limitTone(d.limitStatus)],
       stressed
         ? ["Stressed VaR · " + (avg.weeks || 12) + "-week average", avg.average === null || avg.average === undefined ? "—" : money(avg.average),
            avg.records ? "mean of " + avg.records + " official record" + (avg.records === 1 ? "" : "s") : (avg.note || "no official records"), null]
