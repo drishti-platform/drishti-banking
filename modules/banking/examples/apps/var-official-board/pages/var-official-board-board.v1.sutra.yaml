@@ -20,9 +20,9 @@ panels:
   fmt: amount0
 - id: over
   kind: table
-  title: Over the limit
+  title: Over the limit (official status breach)
   rows: $.nodes
-  where: '@.HIERARCHY == value(ctl.hierarchy) && @.LIMIT_USE > 1'
+  where: '@.HIERARCHY == value(ctl.hierarchy) && @.LIMIT_STATUS == ''breach'''
   columns:
   - label: Node
     bind: '@.NODE_NAME'
@@ -49,4 +49,5 @@ panels:
   - {label: ES (USD), bind: '@.ES', fmt: amount0}
   - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
   - {label: Use, bind: '@.LIMIT_USE', fmt: pct}
+  - {label: Status, bind: '@.LIMIT_STATUS'}
   - {label: Back-test light, bind: '@.TRAFFIC_LIGHT'}

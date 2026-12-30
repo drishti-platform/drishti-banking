@@ -12,6 +12,8 @@
 - **Golden applications for generated screens** (`modules/banking/examples/apps`): the official VaR board with drill, the counterparty
   exposure desk and the trade concentration view (Elements components, level 1.11), the temporary limit flow, a what-if limit (beside the official figures)
   and a bullet view drawn by a code panel (level 1.12). Each has a scenario file.
+- **Published official VaR results carry `LIMIT_STATUS`** (contract 1.8): within, near or breach by the server's rule. The golden
+  official board reads it; records published before have none.
 - **Three roles ship with Banking:** `risk-viewer`, `risk-manager` and `risk-officer` (market-risk pack), each limited to Banking's record
   kinds. The manager and the officer may record a breach explanation and request a temporary increase once editing is on (VAR_GUIDE.md
   section 15.17).

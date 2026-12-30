@@ -8,7 +8,7 @@ steps:
 - expect: {panel: nodes, rows: "one per node of the MGMT hierarchy"}
 - set: {control: hierarchy, value: LEGAL}
 - expect: {panel: nodes, rows: "one per node of the LEGAL hierarchy, no MGMT node"}
-- expect: {panel: over, rows: "only nodes with Use above 100 % (the server's breach rule, RiskLimits)"}
+- expect: {panel: over, rows: "only nodes with official status breach (none on records published before contract 1.8)"}
 - follow: {panel: nodes, row: 1}
 - expect: {page: node, args: {id: "the NODE_ID of row 1"}}
 - expect: {panel: children, rows: "only nodes whose PARENT_ID is that id"}

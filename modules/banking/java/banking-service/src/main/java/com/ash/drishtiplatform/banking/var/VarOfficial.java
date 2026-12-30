@@ -550,9 +550,14 @@ final class VarOfficial implements AutoCloseable {
         return out;
     }
 
+    /** The server's verdict on a published limit use, so that no reader of the record judges it again. */
+    private String limitStatus(Object use) {
+        return use instanceof Number n ? views.limits().status(n.doubleValue()) : null;
+    }
+
     /** One synthetic record's rows: a node each. */
     @SuppressWarnings("unchecked")
-    private static List<Map<String, Object>> syntheticRows(Map<String, Object> index) {
+    private List<Map<String, Object>> syntheticRows(Map<String, Object> index) {
         Map<String, Map<String, Object>> nodes = (Map<String, Map<String, Object>>) index.get("nodes");
         Map<String, Object> inputs = index.get("inputs") instanceof Map<?, ?> m ? (Map<String, Object>) m : Map.of();
         long version = ((Number) index.getOrDefault("resultVersion", 1)).longValue();
@@ -596,6 +601,7 @@ final class VarOfficial implements AutoCloseable {
             r.put("LIMIT", f.get("limit"));
             r.put("LIMIT_USE", f.get("limitUse"));
             r.put("LIMIT_APPLIED", f.get("limitApplied"));
+            r.put("LIMIT_STATUS", limitStatus(f.get("limitUse")));
             r.put("TRADE_COUNT", f.get("trades"));
             r.put("POSITION_COUNT", f.get("positions"));
             r.put("EXCEPTIONS_250", null);
@@ -775,6 +781,7 @@ final class VarOfficial implements AutoCloseable {
         r.put("LIMIT", f.get("limit"));
         r.put("LIMIT_USE", f.get("limitUse"));
         r.put("LIMIT_APPLIED", f.get("limitApplied"));
+        r.put("LIMIT_STATUS", limitStatus(f.get("limitUse")));
         r.put("TRADE_COUNT", f.get("trades"));
         r.put("POSITION_COUNT", f.get("positions"));
         r.put("EXCEPTIONS_250", f.get("exceptions250"));

@@ -1812,6 +1812,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
 | `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
+| `LIMIT_STATUS` | text | optional |  | The server's verdict on LIMIT_USE: within, near (drishti.risk.limit-near) or breach (above 1); null without a comparable limit and on records published before it. | `within`, `near`, `breach` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |
@@ -1881,6 +1882,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
 | `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
+| `LIMIT_STATUS` | text | optional |  | The server's verdict on LIMIT_USE: within, near (drishti.risk.limit-near) or breach (above 1); null without a comparable limit and on records published before it. | `within`, `near`, `breach` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |
