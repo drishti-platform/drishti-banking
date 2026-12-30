@@ -2182,29 +2182,43 @@ browser is always shown as a preview, never as VaR.
 
 - **It reads like any other VaR answer.** The rows come from VaR's own read for that person: the node levels of `drishti.var.access`, the
   refusals for a scope that names what the person does not see position by position, and the refusal of `CPTY:` for a person who sees
-  `COUNTERPARTY` masked. Only positions the person sees at **positions** level are sent. The rest of the scope is left out, and the answer
-  does not say how many rows that was. So two people who ask for the same scope get their own rows.
+  `COUNTERPARTY` masked. A position is sent only when the person sees every trade of it in the scope at **positions** level; a
+  position with a trade they do not see is left out whole, and the answer does not say how many rows that was. So two people who ask
+  for the same scope get their own rows.
 - **Refused, in words:** a person who sees the scope in aggregate only (*your role sees BANK in aggregate only: no position rows*); a person
   whose role has a row rule on `trade`, `position` or another kind VaR reads (VaR gives them figures by node, never a position); a column
-  masked for the person (*MARKET_VALUE is masked for you*), which is never sent empty or masked; a scope key other than `scope`; an unknown column.
-- **The kinds it reads are `pnl-vector` and `scenario-pv`.** The steward's list `drishti.desktop.analytics.kinds` must name both, and a
-  contract's `desktop: never` on either kind, or on a column below, keeps that kind or column on the server.
-- **What it sends:** one row per position of the scope (a position that is only partly in the scope sends the trades of it that the scope
-  holds, and `PARTIAL` is true). The vectors are the book's own 1-day P&L in USD, with no horizon or scaling, as the scope's parts give them.
+  masked for the person (*MARKET_VALUE is masked for you*), which is never sent empty or masked. A mask applies by the column's name and by
+  the key the explorer shows the same value under (`book` for `TT_BOOK`, `rule` for `POSITION_RULE`, `marketValue` for `MARKET_VALUE` ...).
+  Where the person's masks follow copies of a masked value (`drishti.security.mask-copies`), every text column but `POSITION_ID` is refused,
+  because the source cannot check a text value by value; the numbers and the vectors are still sent. Also refused: a scope key other than
+  `scope` (the source answers in USD only), an unknown column, a vector whose length is not the date's scenario count (nothing is padded
+  or made up), and `PNL` for a date whose scenario count is not the newest date's.
+- **The kinds it reads are `pnl-vector` and `scenario-pv`.** The steward's list `drishti.desktop.analytics.kinds` must name both. The
+  attribute columns come from the kinds `position` and `trade`, which the list does not need to name. A contract's `desktop: never` on
+  any of these four kinds refuses the source; on a column of one of them, it keeps that column on the server.
+- **What it sends:** one row per position of the scope. A position that is only partly in the scope sends the trades of it that the
+  scope holds: `PARTIAL` is true and `MARKET_VALUE` is empty, because the value is the whole position's. The vectors are the host book's
+  own 1-day P&L in USD (float32 as the hot file stores them), with no horizon or scaling, as the explorer's parts by position give them.
+  This holds on both routes: on `route=engine` the page's server figures are the engine's, while the vectors sent are still the host
+  book's until the engine offers position vectors in bulk.
   The kernel sends them as one Arrow stream, writes the audit line and applies the caps: at 500 scenarios a position takes 4,000 bytes,
   so the default 256 MB grant holds about 64,000 positions.
 
-| Column | Wire type | What it is | Masked when the person sees masked |
+| Column | Wire type | What it is | Masked when the person sees masked (the column's name or the explorer's key) |
 |---|---|---|---|
-| `POSITION_ID` | text (row key) | the position's id | `POSITION_ID` |
-| `INSTRUMENT`, `TT_BOOK`, `PRODUCT_TYPE`, `SECURITY_ID`, `POSITION_RULE` | text | the position's attributes | the same field |
-| `DESK` | text | the desk of its trades in the scope; `mixed` when they differ | `DESK` |
-| `CURRENCY` | text | the position's currency | `CURRENCY` |
-| `TRADE_CURRENCY` | text | the currency its trades' PVs came in; `mixed` when they differ | `TRADE_CURRENCY` or `CURRENCY` |
-| `DIRECTION` | text | `LONG`, `SHORT` or `FLAT`, from the quantity | `DIRECTION` or `QUANTITY` |
-| `QUANTITY`, `MARKET_VALUE` | float64 | its quantity; its market value (empty when not supplied) | the same field |
-| `TRADES` | int64 | its trades in the scope | `TRADES` |
-| `PARTIAL` | boolean | only part of the position is in the scope | `PARTIAL` |
+| `POSITION_ID` | text (row key) | the position's id | `POSITION_ID`, `position` |
+| `INSTRUMENT` | text | the position's instrument | `INSTRUMENT`, `instrument` |
+| `TT_BOOK` | text | its book | `TT_BOOK`, `book` |
+| `PRODUCT_TYPE`, `SECURITY_ID` | text | its product type; its security id | the same field, `productType`, `securityId` |
+| `POSITION_RULE` | text | the rule that formed it | `POSITION_RULE`, `rule` |
+| `DESK` | text | the desk of its trades in the scope; `mixed` when they differ | `DESK`, `desk` |
+| `CURRENCY` | text | the position's currency | `CURRENCY`, `currency` |
+| `TRADE_CURRENCY` | text | the currency its trades' PVs came in; `mixed` when they differ | `TRADE_CURRENCY`, `tradeCurrency`, or the currency |
+| `DIRECTION` | text | `LONG`, `SHORT` or `FLAT`, from the quantity | `DIRECTION`, `direction`, or the quantity |
+| `QUANTITY` | float64 | its quantity | `QUANTITY`, `quantity` |
+| `MARKET_VALUE` | float64 | its market value; empty when not supplied or when the scope cuts the position | `MARKET_VALUE`, `marketValue` |
+| `TRADES` | int64 | its trades in the scope | `TRADES`, `trades` |
+| `PARTIAL` | boolean | the scope holds only part of the position | `PARTIAL`, `partial` |
 | `PNL` | float64 vector, one value per scenario | the 1-day scenario P&L (USD) | `PNL` |
 
 The ask (`POST /api/v1/desktop/grants`, through the console) names the source, the columns and an optional date:

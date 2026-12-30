@@ -9,12 +9,14 @@
 
 - **VaR's positions for browser analysis (preview).** The module offers the desktop source `var.scenario-pnl` to the framework's desktop
   grants: the positions of a VaR scope, each with its attributes (text sent as dictionaries) and its 1-day scenario P&L vector in USD, read
-  through VaR's own access rules for that person. Only positions the person sees at `positions` level are sent, so two people who ask for
-  the same scope get their own rows. Refused in words: a person who sees the scope in aggregate only, a role with a row rule on a kind VaR
-  reads, and a column masked for the person, which is refused by name. Server VaR is unchanged: this is an additional read, and what the
-  browser works out from it is a preview. VAR_GUIDE.md section 9, "Desktop analysis".
+  through VaR's own access rules for that person. A position is sent only when the person sees every trade of it in the scope at
+  `positions` level, so two people who ask for the same scope get their own rows. Refused in words: a person who sees the scope in
+  aggregate only, a role with a row rule on a kind VaR reads, a column masked for the person (by its name or the explorer's key), text
+  columns under mask-copies, and a vector that is not of the date's length. The vectors are the host book's on both routes. Server VaR is
+  unchanged: this is an additional read, and what the browser works out from it is a preview. VAR_GUIDE.md section 9, "Desktop analysis".
   **What a site checks:** nothing unless it switches desktop analysis on; then `drishti.desktop.analytics.kinds` names `pnl-vector` and
-  `scenario-pv`. The source needs a framework with the preview port `DesktopSource`.
+  `scenario-pv`, and a `desktop: never` on the kinds `position` or `trade` keeps their columns on the server too. The source needs a
+  framework with the preview port `DesktopSource` and its `attributeKinds()`.
 - **A person limited to some nodes opens the VaR page.** The engine's index for such a person holds their rows only, at the whole book's
   ordinals and position numbers; the scope book now reads those numbers with the gaps (rows and positions they do not see are never read or
   found) instead of failing on them.
