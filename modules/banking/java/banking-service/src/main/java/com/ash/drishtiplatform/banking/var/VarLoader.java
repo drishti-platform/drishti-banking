@@ -1120,7 +1120,7 @@ final class VarLoader {
     }
 
     /** Per business date, the basis of each limit that is not 1-day 99% (node or portfolio id to basis). */
-    private final java.util.NavigableMap<LocalDate, Map<String, LimitBasis>> limitBases = new java.util.concurrent.ConcurrentSkipListMap<>();
+    private final Map<LocalDate, Map<String, LimitBasis>> limitBases = new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Per business date, the standing limit (USD) of each node or portfolio as it was loaded. */
     private final java.util.NavigableMap<LocalDate, Map<String, Double>> loadedLimits = new java.util.concurrent.ConcurrentSkipListMap<>();
@@ -1140,7 +1140,9 @@ final class VarLoader {
         }
         roomFor(loadedLimits, date, 64);
         loadedLimits.computeIfAbsent(date, x -> new java.util.concurrent.ConcurrentHashMap<>()).put(node, number(text(d, "LIMIT_VAR")));
-        roomFor(limitBases, date, 64);
+        if (limitBases.size() > 64) {
+            limitBases.clear();
+        }
         Map<String, LimitBasis> m = limitBases.computeIfAbsent(date, x -> new java.util.concurrent.ConcurrentHashMap<>());
         if (b.equals(LimitBasis.DEFAULT)) {
             m.remove(node);

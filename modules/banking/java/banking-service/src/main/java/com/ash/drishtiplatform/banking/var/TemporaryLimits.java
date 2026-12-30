@@ -22,7 +22,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.CompletionException;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 
@@ -30,8 +29,6 @@ import com.ash.drishtiplatform.api.AsOf;
 import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.EntityRef;
-import com.ash.drishtiplatform.api.error.DrishtiException;
-import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
 import com.ash.drishtiplatform.rachana.bind.SourceFailures;
 
@@ -88,10 +85,6 @@ final class TemporaryLimits {
         this(new Records() {
             @Override
             public Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf, Set<EntityRef> missing) {
-                if (unserved(router, refs.get(0), asOf)) {
-                    missing.addAll(refs);                 // a site without var-limit: nothing to read, and nothing failed
-                    return Map.of();
-                }
                 return router.fetchAll(refs, BUDGET, asOf, new SourceFailures(), missing);
             }
 
@@ -100,23 +93,6 @@ final class TemporaryLimits {
                 return router.editRevision(kind);
             }
         }, kind, loadedStanding);
-    }
-
-    /**
-     * No source is set up for the kind at all. A connector that is off, failed or restarting is not that: its read is a failed one.
-     */
-    private static boolean unserved(SourceRouter router, EntityRef ref, AsOf asOf) {
-        if (!router.readers(ref.kind()).isEmpty()) {
-            return false;
-        }
-        try {
-            router.fetch(ref, BUDGET, asOf).join();
-            return false;
-        } catch (CompletionException | DrishtiException e) {
-            Throwable t = e instanceof CompletionException && e.getCause() != null ? e.getCause() : e;
-            return t instanceof DrishtiException d && (d.errorCode() == ErrorCode.CONNECTOR_NOT_CONFIGURED
-                    || d.errorCode() == ErrorCode.NO_SOURCE_FOR_KIND && String.valueOf(d.getMessage()).contains("no source serves kind"));
-        }
     }
 
     TemporaryLimits(Records records, String kind, BiFunction<LocalDate, String, Double> loadedStanding) {
