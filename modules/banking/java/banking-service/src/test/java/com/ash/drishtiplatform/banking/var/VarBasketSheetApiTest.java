@@ -246,9 +246,10 @@ class VarBasketSheetApiTest {
 
     @Test
     void entitlementsDecideWhatACellFinds() throws Exception {
-        // positions level on DESK-Y only: a trade of DESK-X is outside the view, said so; the rest computes
+        // positions level on DESK-Y only: a trade of DESK-X reads as one the date does not have (VaR guide, section 9); the rest computes
         JsonNode yan = check(sheet("TRD", List.of("T5", "T1")), as("yan", "desk-y"));
-        assertThat(cell(yan, "TRD", 1).get("reason").asText()).isEqualTo("TRD:T1 is outside your view: your role does not see its trades");
+        assertThat(cell(yan, "TRD", 1).get("reason").asText())
+                .isEqualTo("TRD:T1 is not a live trade on " + VarLakeFixture.DAY + " (no P&L vector): unknown to the day's vectors, matured or cancelled");
         assertThat(yan.get("var").asDouble()).isEqualTo(450);
         // a masked counterparty may not select trades
         JsonNode mo = check(sheet("CPTY", List.of("CP-1")), as("mo", "masked"));

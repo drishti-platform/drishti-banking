@@ -567,7 +567,6 @@ public class VarConfiguration {
     Object varPvStreamSinks(VarService svc, VarOfficial official, VarProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<PackRegistry> packs, com.ash.drishtiplatform.framework.engine.source.SourceRegistry registry, com.ash.drishtiplatform.framework.common.Scope scope,
             com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors) {
-        VarPvStreamPlugin.executors(executors);
         java.util.function.Function<Map<String, String>, VarPvStream> sink = settings -> {
             String root = pvLake(settings.get("lake"));
             if (root == null || root.isBlank()) {
@@ -592,6 +591,7 @@ public class VarConfiguration {
             });
         };
         scope.hold(VarPvStreamPlugin.install(sink, props.intraday().kafka()));   // closing the context takes it back
+        VarPvStreamPlugin.executors(executors);                         // second: a stream waiting for them begins with its sink in place
         return new Object();                                            // a marker: the install is what this bean is for
     }
 
