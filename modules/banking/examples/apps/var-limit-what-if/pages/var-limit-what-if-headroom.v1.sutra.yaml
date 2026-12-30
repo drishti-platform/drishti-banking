@@ -32,17 +32,16 @@ panels:
   form:
     fields:
     - {id: new_limit, label: Limit to try (USD), type: money, currency: USD, required: true, min: 0}
-  submitLabel: Show the difference
+  submitLabel: Show beside the official figures
   on:
     submit:
     - set: {state: limit, to: event.new_limit}
 - id: scenario
   kind: table
-  title: What-if, not an official figure
+  title: Beside the official figures (what-if, no status)
   rows: $.picked
   columns:
   - {label: Node, bind: '@.NODE_NAME'}
   - {label: Official VaR (USD), bind: '@.VAR', fmt: amount0}
   - {label: Official limit (USD), bind: '@.LIMIT', fmt: amount0}
   - {label: Limit tried (USD), bind: state.limit, fmt: amount0}
-  - {label: "Tried limit minus official VaR (USD, what-if arithmetic, not a limit status)", bind: state.limit - @.VAR, fmt: amount0}

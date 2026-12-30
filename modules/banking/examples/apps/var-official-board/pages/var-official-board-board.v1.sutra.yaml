@@ -20,9 +20,9 @@ panels:
   fmt: amount0
 - id: over
   kind: table
-  title: At or over the limit
+  title: Over the limit
   rows: $.nodes
-  where: '@.HIERARCHY == value(ctl.hierarchy) && @.LIMIT_USE >= 1'
+  where: '@.HIERARCHY == value(ctl.hierarchy) && @.LIMIT_USE > 1'
   columns:
   - label: Node
     bind: '@.NODE_NAME'

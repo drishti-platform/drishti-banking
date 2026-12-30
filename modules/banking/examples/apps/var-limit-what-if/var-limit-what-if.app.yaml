@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
-# Golden application: "what if the limit were X". Pick a node, give a limit, and the page shows that limit minus the official VaR it
-# already reads. It is screen arithmetic on published figures: nothing is stored, sent to an action or compared with a limit for the record.
+# Golden application: "what if the limit were X". Pick a node, give a limit, and the page shows it beside the official VaR and limit.
+# It computes no difference, use or status: a figure about a limit comes from the server (a server-side what-if on a limit is not built).
 rachana: 1.10
 app: var-limit-what-if
 version: 1
 title: VaR limit what-if
-doc: {summary: "Try another limit for a node and see it minus the official VaR, apart from the official figures."}
+doc: {summary: "Try another limit for a node and see it beside the official VaR and limit."}
 start: headroom
 pages:
   headroom: {sutra: var-limit-what-if-headroom@1, title: Limit what-if}
