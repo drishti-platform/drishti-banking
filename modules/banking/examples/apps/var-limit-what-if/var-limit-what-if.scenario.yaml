@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
-# Scenario for var-limit-what-if. No write; the page computes the headroom from the figures it reads.
+# Scenario for var-limit-what-if. No write; the page shows the difference from the figures it reads; it is no limit status.
 app: var-limit-what-if
 needs: {permissions: [var.read], tables: [banking.market_risk_var_latest]}
 steps:
@@ -9,7 +9,7 @@ steps:
 - follow: {panel: today, row: 1, event: row-click}
 - expect: {panel: scenario, rows: "that node only"}
 - submit: {panel: ask, values: {new_limit: 5000000}}
-- expect: {panel: scenario, shows: "Headroom = 5000000 minus that node's official VaR"}
+- expect: {panel: scenario, shows: "Difference = 5000000 minus that node's official VaR"}
 - expect: {panel: today, unchanged: true}
 outcomes:
 - No write and no action is offered; the official figures never change.

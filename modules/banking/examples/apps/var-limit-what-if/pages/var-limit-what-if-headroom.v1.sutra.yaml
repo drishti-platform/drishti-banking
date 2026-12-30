@@ -32,7 +32,7 @@ panels:
   form:
     fields:
     - {id: new_limit, label: Limit to try (USD), type: money, currency: USD, required: true, min: 0}
-  submitLabel: Show headroom
+  submitLabel: Show the difference
   on:
     submit:
     - set: {state: limit, to: event.new_limit}
@@ -45,4 +45,4 @@ panels:
   - {label: Official VaR (USD), bind: '@.VAR', fmt: amount0}
   - {label: Official limit (USD), bind: '@.LIMIT', fmt: amount0}
   - {label: Limit tried (USD), bind: state.limit, fmt: amount0}
-  - {label: Headroom at the limit tried (USD), bind: state.limit - @.VAR, fmt: amount0}
+  - {label: Tried limit minus official VaR (USD, what-if arithmetic, not a limit status), bind: state.limit - @.VAR, fmt: amount0}

@@ -14,7 +14,7 @@ panels:
 - id: bullet
   kind: code
   title: VaR against limit
-  bundle: "sha256:a6cec18a7c20dcad8a2720b0d6148a0ff875fb18dd28ca48b9c534ad8153c4d8"
+  bundle: "sha256:7fa3aa6f6f6231695c36b2e3967b0fca28f6c4928e49c43360a6fe566726b786"
   why: "A bullet bar with a limit marker and a pick per node; no Core kind and no element chart kind draws it"
   alt: "Bullet chart of official VaR against limit by node; the figures are in the table of the picked node"
   reads: {nodes: nodes}

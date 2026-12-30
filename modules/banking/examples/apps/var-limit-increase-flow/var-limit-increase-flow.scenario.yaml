@@ -2,7 +2,7 @@
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
 # Scenario for var-limit-increase-flow. Every write is a dry run.
 app: var-limit-increase-flow
-needs: {permissions: [var.propose], roles: [risk-manager], tables: [banking.var_limits], actions: [var-limit.request-increase]}
+needs: {roles: [risk-manager], tables: [banking.var_limits], actions: [var-limit.request-increase]}
 steps:
 - {open: list}
 - follow: {panel: items, row: 1}

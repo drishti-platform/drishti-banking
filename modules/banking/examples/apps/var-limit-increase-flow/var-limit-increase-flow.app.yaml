@@ -7,7 +7,6 @@ app: var-limit-increase-flow
 version: 1
 title: Temporary limit, step by step
 doc: {summary: "Pick a VaR limit and ask for a temporary increase in three steps: amount, dates, review."}
-requires: [var.propose]
 start: list
 pages:
   list: {sutra: var-limit-increase-flow-list@1, title: VaR limits}

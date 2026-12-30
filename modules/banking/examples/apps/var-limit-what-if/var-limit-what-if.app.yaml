@@ -1,12 +1,12 @@
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
-# Golden application: "what if the limit were X". Pick a node, give a limit, and the page shows the headroom against the official VaR it
+# Golden application: "what if the limit were X". Pick a node, give a limit, and the page shows that limit minus the official VaR it
 # already reads. It is screen arithmetic on published figures: nothing is stored, sent to an action or compared with a limit for the record.
 rachana: 1.10
 app: var-limit-what-if
 version: 1
 title: VaR limit what-if
-doc: {summary: "Try another limit for a node and see the headroom against its official VaR, apart from the official figures."}
+doc: {summary: "Try another limit for a node and see it minus the official VaR, apart from the official figures."}
 requires: [var.read]
 start: headroom
 pages:
