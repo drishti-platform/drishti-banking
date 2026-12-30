@@ -64,6 +64,8 @@ class VarDesktopSourceTest {
     static VarBook book;
     static String desk;
     static VarDesktopSource source;
+    static VarAccess access;
+    static VarDesktopSource.Reader reader;
 
     static final Principal ALICE = new Principal("alice", List.of("risk-officer"));       // every node at positions level
     static final Principal BOB = new Principal("bob", List.of("risk-manager"));           // one desk at positions level; MARKET_VALUE masked
@@ -101,14 +103,14 @@ class VarDesktopSourceTest {
             return user.equals("bob") && field.equals("MARKET_VALUE") || user.equals("frank") && field.equals("book");
         });
         when(ent.masksValues(any())).thenAnswer(i -> ((Principal) i.getArgument(0)).user().equals("gina"));
-        VarAccess access = new VarAccess(VarAccessViewsTest.props(null), ent, () -> true);
+        access = new VarAccess(VarAccessViewsTest.props(null), ent, () -> true);
         access.grantsFrom(p -> switch (p.user()) {
             case "alice", "erin", "frank", "gina" -> new Engines.Grants(true, null);
             case "bob" -> new Engines.Grants(false, new TreeMap<>(Map.of(desk, "positions")));
             default -> new Engines.Grants(false, new TreeMap<>(Map.of("MGMT~BANK", "aggregate")));
         });
         VarDate date = new VarDate(LocalDate.parse(TestDataBook.DATE), book, Map.of(), "v1", Instant.now(), 0, 0, null, null, null, null, null);
-        source = new VarDesktopSource(() -> VarAccessViewsTest.props(null), () -> access, new VarDesktopSource.Reader() {
+        reader = new VarDesktopSource.Reader() {
             @Override
             public VarService.Scoped scoped(Principal p, String scope, LocalDate d) {    // VarService.scoped's view, over the whole bank
                 VarAccess.View v = access.view(p, date);
@@ -126,7 +128,8 @@ class VarDesktopSourceTest {
             public int width() {
                 return book.width();
             }
-        });
+        };
+        source = new VarDesktopSource(() -> VarAccessViewsTest.props(null), () -> access, reader);
     }
 
     @AfterAll
@@ -318,5 +321,50 @@ class VarDesktopSourceTest {
                 .columnRefusals(ALICE, source, List.of("POSITION_ID", "DESK", "PNL"), source.columns(ALICE));
         assertThat(cols).hasSize(1);
         assertThat(cols.get(0).getMessage()).contains("DESK may not leave the server");
+    }
+
+    /** The source and the kernel's policy reading the same {@code desktop: never} rules, per kind. */
+    static VarDesktopSource withNever(Map<String, DataViewService.DesktopRule> rules) {
+        return new VarDesktopSource(() -> VarAccessViewsTest.props(null), () -> access, reader,
+                (kind, column) -> rules.getOrDefault(kind, DataViewService.DesktopRule.NONE).never(column));
+    }
+
+    static void derivedColumnStaysOnTheServer(String kind, String stored, String derived) throws IOException {
+        Map<String, DataViewService.DesktopRule> rules = Map.of(kind, new DataViewService.DesktopRule(false, Set.of(stored)));
+        VarDesktopSource s = withNever(rules);
+        for (String c : List.of(stored, derived)) {
+            assertThat(s.columns(ALICE).stream().filter(x -> x.name().equals(c)).findFirst().orElseThrow().never()).as(c).isTrue();
+        }
+        List<DesktopRefusal> refused = policy(rules).columnRefusals(ALICE, s, List.of("POSITION_ID", derived, "PNL"), s.columns(ALICE));
+        assertThat(refused).hasSize(1);
+        assertThat(refused.get(0).getMessage()).contains(derived + " may not leave the server");
+        assertThatThrownBy(() -> s.write(ALICE, new DesktopSource.Ask(VarDesktopSource.ID, Map.of(), List.of("POSITION_ID", derived), null), b -> true))
+                .isInstanceOf(DrishtiException.class).hasMessageContaining(derived + " may not leave the server");
+        List<DesktopSource.Batch> got = new ArrayList<>();
+        s.write(ALICE, new DesktopSource.Ask(VarDesktopSource.ID, Map.of(), List.of("POSITION_ID", "PNL"), null), b -> got.add(b));
+        assertThat(got).isNotEmpty();                                     // the other columns still go
+    }
+
+    @Test
+    void desktopNeverOnPositionQuantityKeepsDirection() throws IOException {
+        derivedColumnStaysOnTheServer(VarAccessViewsTest.props(null).kinds().position(), "QUANTITY", "DIRECTION");
+    }
+
+    @Test
+    void desktopNeverOnTradeCurrencyKeepsTradeCurrency() throws IOException {
+        derivedColumnStaysOnTheServer(VarDesktopSource.TRADE_KIND, "CURRENCY", "TRADE_CURRENCY");
+    }
+
+    @Test
+    void aMaskOnTheStoredColumnMasksTheDerivedOne() {
+        Entitlements ent = mock(Entitlements.class);
+        when(ent.mayOpenKind(any(), anyString())).thenReturn(true);
+        when(ent.masked(any(), anyString())).thenAnswer(i -> "QUANTITY".equals(i.getArgument(1)) || "CURRENCY".equals(i.getArgument(1)));
+        VarAccess masking = new VarAccess(VarAccessViewsTest.props(null), ent, () -> true);
+        masking.grantsFrom(p -> new Engines.Grants(true, null));
+        VarDesktopSource s = new VarDesktopSource(() -> VarAccessViewsTest.props(null), () -> masking, reader);
+        Map<String, Boolean> masked = new TreeMap<>();
+        s.columns(ALICE).forEach(c -> masked.put(c.name(), c.masked()));
+        assertThat(masked).containsEntry("DIRECTION", true).containsEntry("TRADE_CURRENCY", true).containsEntry("INSTRUMENT", false);
     }
 }

@@ -67,41 +67,64 @@ final class VarDesktopSource implements DesktopSource {
     }
 
     /**
-     * A column of the source: its wire form, and the fields whose mask masks it: its own name, the screen's attribute key, and the fields it
-     * is derived from.
+     * A column of the source: its wire form, the stored columns it is read or derived from ({@code sources}: a contract's {@code desktop:
+     * never} or a mask on any of them withholds this column too), and the keys the explorer shows the same value under ({@code keys}: a mask
+     * written with one of them masks it too).
      */
-    private record Col(String name, Type type, String unit, boolean rowKey, List<String> fields) {}
+    private record Col(String name, Type type, String unit, boolean rowKey, List<String> sources, List<String> keys) {
 
-    /** The columns, in the order the policy lists them; PNL last (its width is the date's). */
+        /** Every name a mask on this column may be written with: its own, its sources', the explorer's keys. */
+        List<String> fields() {
+            List<String> out = new ArrayList<>();
+            out.add(name);
+            out.addAll(sources);
+            out.addAll(keys);
+            return out;
+        }
+    }
+
+    /**
+     * The one table of the columns, in the order the policy lists them (PNL last: its width is the date's): each with its stored sources
+     * (DIRECTION is the sign of QUANTITY; TRADE_CURRENCY is the scenario PVs' currency, else the trade's) and the explorer's keys.
+     */
     private static final List<Col> COLUMNS = List.of(
-            new Col("POSITION_ID", Type.TEXT, "", true, List.of("POSITION_ID", "position")),
-            new Col("INSTRUMENT", Type.TEXT, "", false, List.of("INSTRUMENT", "instrument")),
-            new Col("DESK", Type.TEXT, "", false, List.of("DESK", "desk")),
-            new Col("TT_BOOK", Type.TEXT, "", false, List.of("TT_BOOK", "book")),
-            new Col("PRODUCT_TYPE", Type.TEXT, "", false, List.of("PRODUCT_TYPE", "productType")),
-            new Col("SECURITY_ID", Type.TEXT, "", false, List.of("SECURITY_ID", "securityId")),
-            new Col("CURRENCY", Type.TEXT, "currency", false, List.of("CURRENCY", "currency")),
-            new Col("TRADE_CURRENCY", Type.TEXT, "currency", false, List.of("TRADE_CURRENCY", "tradeCurrency", "CURRENCY", "currency")),
-            new Col("POSITION_RULE", Type.TEXT, "", false, List.of("POSITION_RULE", "rule")),
-            new Col("DIRECTION", Type.TEXT, "", false, List.of("DIRECTION", "direction", "QUANTITY", "quantity")),
-            new Col("QUANTITY", Type.FLOAT64, "", false, List.of("QUANTITY", "quantity")),
-            new Col("MARKET_VALUE", Type.FLOAT64, "money", false, List.of("MARKET_VALUE", "marketValue")),
-            new Col("TRADES", Type.INT64, "", false, List.of("TRADES", "trades")),
-            new Col("PARTIAL", Type.BOOLEAN, "", false, List.of("PARTIAL", "partial")),
-            new Col("PNL", Type.FLOAT64_VECTOR, "money", false, List.of("PNL", "pnl")));
+            new Col("POSITION_ID", Type.TEXT, "", true, List.of("POSITION_ID"), List.of("position")),
+            new Col("INSTRUMENT", Type.TEXT, "", false, List.of("INSTRUMENT"), List.of("instrument")),
+            new Col("DESK", Type.TEXT, "", false, List.of("DESK"), List.of("desk")),
+            new Col("TT_BOOK", Type.TEXT, "", false, List.of("TT_BOOK"), List.of("book")),
+            new Col("PRODUCT_TYPE", Type.TEXT, "", false, List.of("PRODUCT_TYPE"), List.of("productType")),
+            new Col("SECURITY_ID", Type.TEXT, "", false, List.of("SECURITY_ID"), List.of("securityId")),
+            new Col("CURRENCY", Type.TEXT, "currency", false, List.of("CURRENCY"), List.of("currency")),
+            new Col("TRADE_CURRENCY", Type.TEXT, "currency", false, List.of("TRADE_CURRENCY", "PV_CURRENCY", "CURRENCY"),
+                    List.of("tradeCurrency", "currency")),
+            new Col("POSITION_RULE", Type.TEXT, "", false, List.of("POSITION_RULE"), List.of("rule")),
+            new Col("DIRECTION", Type.TEXT, "", false, List.of("QUANTITY"), List.of("direction", "quantity")),
+            new Col("QUANTITY", Type.FLOAT64, "", false, List.of("QUANTITY"), List.of("quantity")),
+            new Col("MARKET_VALUE", Type.FLOAT64, "money", false, List.of("MARKET_VALUE"), List.of("marketValue")),
+            new Col("TRADES", Type.INT64, "", false, List.of(), List.of("trades")),
+            new Col("PARTIAL", Type.BOOLEAN, "", false, List.of(), List.of("partial")),
+            new Col("PNL", Type.FLOAT64_VECTOR, "money", false, List.of("PNL"), List.of("pnl")));
 
     private final Supplier<VarProperties> props;
     private final Supplier<VarAccess> access;
     private final Reader reader;
+    /** Whether a kind's contract keeps a column on the server ({@code desktop: never} on the column or the whole kind). */
+    private final java.util.function.BiPredicate<String, String> neverIn;
 
     VarDesktopSource(Supplier<VarProperties> props, Supplier<VarAccess> access, Reader reader) {
+        this(props, access, reader, (kind, column) -> false);
+    }
+
+    /** @param neverIn whether a kind's contract says {@code desktop: never} for a column (the kernel's rule: DataViewService.desktopRule) */
+    VarDesktopSource(Supplier<VarProperties> props, Supplier<VarAccess> access, Reader reader, java.util.function.BiPredicate<String, String> neverIn) {
         this.props = props;
         this.access = access;
         this.reader = reader;
+        this.neverIn = neverIn;
     }
 
     /** The source over the running VaR service: its read as the person ({@link VarReaderWords}), the engine route's fallback kept. */
-    static VarDesktopSource over(VarService svc) {
+    static VarDesktopSource over(VarService svc, java.util.function.BiPredicate<String, String> neverIn) {
         return new VarDesktopSource(svc::props, svc::access, new Reader() {
             @Override
             public VarService.Scoped scoped(Principal p, String scope, LocalDate date) {
@@ -112,7 +135,7 @@ final class VarDesktopSource implements DesktopSource {
             public int width() {
                 return VarViews.width(svc.date(null));
             }
-        });
+        }, neverIn);
     }
 
     @Override
@@ -169,7 +192,7 @@ final class VarDesktopSource implements DesktopSource {
         List<Column> out = new ArrayList<>(COLUMNS.size());
         for (Col c : COLUMNS) {
             boolean masked = masked(a, viewer, c) || copies && copied(c);
-            out.add(new Column(c.name(), c.type(), c.unit(), masked, false, c.type() == Type.FLOAT64_VECTOR ? width : 0, c.rowKey()));
+            out.add(new Column(c.name(), c.type(), c.unit(), masked, never(c), c.type() == Type.FLOAT64_VECTOR ? width : 0, c.rowKey()));
         }
         return out;
     }
@@ -233,6 +256,9 @@ final class VarDesktopSource implements DesktopSource {
         boolean copies = a.masksValues(p);
         for (String c : ask.columns()) {                                   // the kernel refused these first; refused here again, by name
             Col col = column(c);
+            if (never(col)) {
+                throw new DrishtiException(ErrorCode.FORBIDDEN, c + " may not leave the server: the contract of a kind it is read from says desktop: never");
+            }
             if (masked(a, p, col)) {
                 throw new DrishtiException(ErrorCode.FORBIDDEN, c + " is masked for you");
             }
@@ -290,6 +316,25 @@ final class VarDesktopSource implements DesktopSource {
     /** Masked for the person by any of the column's names (its own, the screen's key, what it is derived from). */
     private static boolean masked(VarAccess a, Principal p, Col c) {
         return c.fields().stream().anyMatch(f -> a.masked(p, f));
+    }
+
+    /**
+     * Whether the column stays on the server: a contract of a kind the source reads or takes attributes from says {@code desktop: never} for
+     * the column or for any stored column it is read or derived from.
+     */
+    private boolean never(Col c) {
+        List<String> names = new ArrayList<>(c.sources());
+        names.add(c.name());
+        List<String> kinds = new ArrayList<>(kinds());
+        kinds.addAll(attributeKinds());
+        for (String k : kinds) {
+            for (String n : names) {
+                if (neverIn.test(k, n)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /** A text column a copy of a masked value could sit in: every text but the row key. */
