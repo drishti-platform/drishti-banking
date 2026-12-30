@@ -200,6 +200,11 @@ final class VarAccess {
         return p != null && entitlements.masked(p, field);
     }
 
+    /** True when the masks follow copies of a masked value for the caller ({@code drishti.security.mask-copies}): any text may hold one. */
+    boolean masksValues(Principal p) {
+        return p != null && entitlements != null && entitlements.masksValues(p);
+    }
+
     /**
      * Whether the caller may open a vector kind ({@code pnl-vector}, {@code scenario-pv}): VaR asks the framework here and nowhere else. A person with a row
      * rule on it keeps VaR where the site's route is the engine, which answers over the rows the rule leaves; the server's own route applies no such rule.

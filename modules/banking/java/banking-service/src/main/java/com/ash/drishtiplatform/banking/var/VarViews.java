@@ -714,17 +714,12 @@ final class VarViews {
                 });
             }
             case "position" -> {
-                List<int[]> runs = VarPartTotals.positionRuns(b, s.set());  // each position once (2.9.7: an intraday-added trade's too)
-                total[0] = runs.size();
+                int[] all = positionIndex(s, null);                    // each position once (2.9.7: an intraday-added trade's too)
+                total[0] = all.length;
                 Sizer z = new Sizer(b);
-                int[] keep = largest(runs, max, r -> z.position(s.set(), r[0])).stream().mapToInt(r -> r[0]).toArray();
-                out.addAll(b.readAhead(s.set(), keep, new int[0], () -> {  // one call per remote shard, not one per position (DATA_ARCHITECTURE.md section 13 15)
-                    List<Part> ps = new ArrayList<>(keep.length);
-                    for (int pi : keep) {
-                        ps.add(position(b, s.set(), pi));
-                    }
-                    return ps;
-                }));
+                List<Integer> each = java.util.Arrays.stream(all).boxed().toList();
+                int[] keep = largest(each, max, pi -> z.position(s.set(), pi)).stream().mapToInt(Integer::intValue).toArray();
+                out.addAll(positionPage(s, s.set(), keep, true));
             }
             case "trade" -> {
                 List<Integer> os = new ArrayList<>();
@@ -844,6 +839,67 @@ final class VarViews {
             double p = pv == null ? Double.NaN : pv[o];
             return Double.isNaN(p) ? Math.abs(nz(qty == null ? Double.NaN : qty[o])) : Math.abs(p);
         }
+    }
+
+    /**
+     * The positions of a scope, each once, by index into the date's book, in the order of the scope's runs; {@code seen} not null keeps only
+     * a position every trade of which in the scope as resolved (before the viewer's cut: {@code res().set()}) is in {@code seen}, so a
+     * position with a trade the viewer does not see is left out whole. The one position read of the parts by position and of the
+     * desktop source {@code var.scenario-pnl}.
+     */
+    static int[] positionIndex(VarService.Scoped s, OrdinalSet seen) {
+        VarBook b = s.date().book();
+        List<int[]> runs = VarPartTotals.positionRuns(b, s.set());
+        int[] out = new int[runs.size()];
+        int n = 0;
+        for (int[] r : runs) {
+            int pi = r[0];
+            if (seen != null) {
+                boolean[] all = {true};
+                b.forEachPositionMemberIn(pi, s.res().set(), o -> all[0] &= seen.contains(o));
+                if (!all[0]) {
+                    continue;
+                }
+            }
+            out[n++] = pi;
+        }
+        return n == out.length ? out : java.util.Arrays.copyOf(out, n);
+    }
+
+    /**
+     * The position parts of {@code slice} (indexes from {@link #positionIndex}), each over its trades in {@code set}, with every remote read
+     * fetched ahead: one call per remote shard, not one per position (DATA_ARCHITECTURE.md section 13 15); {@code vectors} false reads none.
+     */
+    static List<Part> positionPage(VarService.Scoped s, OrdinalSet set, int[] slice, boolean vectors) {
+        VarBook b = s.date().book();
+        return b.readAhead(set, vectors ? slice : new int[0], new int[0], () -> {
+            List<Part> ps = new ArrayList<>(slice.length);
+            for (int pi : slice) {
+                ps.add(position(b, set, pi, vectors));
+            }
+            return ps;
+        });
+    }
+
+    /** The scenario count of a date's vectors. */
+    static int width(VarDate d) {
+        return d.book().width();
+    }
+
+    /** A position's desk: its trades' in {@code set} when they agree, else {@code mixed}; null when the trades carry no desk. */
+    static String desk(VarService.Scoped s, OrdinalSet set, int pi) {
+        VarBook b = s.date().book();
+        if (!b.trades().has("DESK")) {
+            return null;
+        }
+        java.util.TreeSet<String> seen = new java.util.TreeSet<>();
+        b.forEachPositionMemberIn(pi, set, o -> {
+            String d = b.trades().text("DESK", o);
+            if (d != null) {
+                seen.add(d);
+            }
+        });
+        return seen.isEmpty() ? null : seen.size() > 1 ? "mixed" : seen.first();
     }
 
     Part position(VarBook b, OrdinalSet set, int pi) {
