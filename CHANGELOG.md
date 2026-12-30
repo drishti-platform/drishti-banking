@@ -16,6 +16,8 @@
   (`membershipHash`, the explanation's "Members") is now drawn from the members' trade ids, order-free, with their count; before, it was drawn
   from their rows' places in the day's book, which moved when another desk's trade was added ahead of them. A capture stored before reads
   once as "members differ".
+- **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
+  person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from

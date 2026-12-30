@@ -409,8 +409,8 @@ class VarExplainApiTest {
         rows.add(new String[] {"Positions", String.format(java.util.Locale.US, "%,d", p.get("positions").asLong())});
         rows.add(new String[] {"Failed in pricing", !p.hasNonNull("failed") ? "not read" : p.get("failed").asInt() == 0 ? "none"
                 : String.format(java.util.Locale.US, "%,d", p.get("failed").asLong()) + " trades of the date, left out"});
-        rows.add(new String[] {"Outside your view", p.get("hidden").asInt() > 0 ? String.format(java.util.Locale.US, "%,d", p.get("hidden").asLong())
-                + " trades not included" : "none"});
+        rows.add(new String[] {"Outside your view", !"every node at positions level".equals(p.path("view").asText()) ? "Only trades you may see are included."
+                : p.get("hidden").asInt() > 0 ? String.format(java.util.Locale.US, "%,d", p.get("hidden").asLong()) + " trades not included" : "none"});
         rows.add(new String[] {"Scenario set", p.get("scenarioSet").asText()});
         rows.add(new String[] {"Method", p.get("method").asText()});
         rows.add(new String[] {"ES", p.get("es").asText()});
@@ -549,7 +549,7 @@ class VarExplainApiTest {
             assertThat(mine).as("yan is never told " + hidden).doesNotContain("\"" + hidden + "\"");
         }
         assertThat(mine).doesNotContain("BOOK-1");
-        assertThat(rows(yan).get("Outside your view")).as("no count of the trades outside the view leaves (it moves with another desk)").isEqualTo("none");
+        assertThat(rows(yan).get("Outside your view")).as("no count of the trades outside the view, and no claim either way").isEqualTo("Only trades you may see are included.");
         assertThat(rows(rita).get("Outside your view")).isEqualTo("none");
         // and yan's figure is yan's own VaR of the scope, as yan's screen shows it
         JsonNode head = json.readTree(mvc.perform(reqAs("yan", "desk-y", "/api/v1/risk/var/scope", "scope", "BANK", "asOf", D2.toString()))

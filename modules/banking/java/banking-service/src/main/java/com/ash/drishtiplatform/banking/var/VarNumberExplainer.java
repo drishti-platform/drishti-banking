@@ -296,7 +296,7 @@ final class VarNumberExplainer implements Explainer {
         x.input("Trades", Explanation.number(int0(p.get("trades"))));
         x.input("Failed in pricing", p.get("failed") == null ? NOT_READ : int0(p.get("failed")) == 0 ? "none"
                 : Explanation.number(int0(p.get("failed"))) + " trades of the date, left out");
-        x.input("Outside your view", int0(p.get("hidden")) > 0 ? Explanation.number(int0(p.get("hidden"))) + " trades not included" : "none");
+        x.input("Outside your view", outside(p));
         List<String> unknown = strings(p.get("unknown"));
         x.input("Unknown ids", unknown.isEmpty() ? "none" : String.join(", ", unknown));
         List<String> warnings = strings(p.get("warnings"));
@@ -446,5 +446,16 @@ final class VarNumberExplainer implements Explainer {
 
     private static String enc(String s) {
         return URLEncoder.encode(s, StandardCharsets.UTF_8);
+    }
+
+    /** The words for a limited viewer say no count and claim nothing either way (a count, or "none", would tell what lies outside). */
+    static final String ONLY_YOURS = "Only trades you may see are included.";
+
+    /** "Outside your view": for a viewer who sees every node the count left out (none, as a rule); for a limited one, {@link #ONLY_YOURS}. */
+    static String outside(Map<String, Object> p) {
+        if (!VarViews.view(true, false).equals(str(p.get("view")))) {
+            return ONLY_YOURS;
+        }
+        return int0(p.get("hidden")) > 0 ? Explanation.number(int0(p.get("hidden"))) + " trades not included" : "none";
     }
 }
