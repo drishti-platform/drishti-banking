@@ -1765,7 +1765,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 
 |  |  |
 |---|---|
-| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.4 |
+| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.5 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the official end-of-day capture (VarOfficial), appended by VarPublisher to risk-results/var-official |
@@ -1775,7 +1775,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 | Dated by | `BUSINESS_DATE` |
 | Cadence | daily (due: when the date's inputs load (the data-load signal), at start for the newest date without a record, or by an administrator) |
 | Binding hint | lake table `risk-results.var-official`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR` |
+| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `LIMIT_STATUS`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR` |
 | Partitioned by | `business_date` |
 
 **Fields**
@@ -1835,7 +1835,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 
 |  |  |
 |---|---|
-| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.1 |
+| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.2 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the synthetic demo history (VarSyntheticHistory), appended by VarPublisher to risk-results/var-official-synthetic |
@@ -1845,7 +1845,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 | Dated by | `BUSINESS_DATE` |
 | Cadence | daily (due: when an administrator seeds the synthetic history of a demo server (POST /api/v1/risk/var/official/synthetic-history)) |
 | Binding hint | lake table `risk-results.var-official-synthetic`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR`, `SYNTHETIC` |
+| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `LIMIT_STATUS`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR`, `SYNTHETIC` |
 | Partitioned by | `business_date` |
 
 **Fields**
