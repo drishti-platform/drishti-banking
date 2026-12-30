@@ -88,18 +88,20 @@ panels:
         - { host: var-limit.explain-breach }
   - id: increase
     kind: form
-    title: Request a temporary increase
+    title: Request a temporary increase (an approved request replaces the temporary limit the record holds)
     area: right
     submitLabel: Request the increase
     form:
-      save: { kind: var-limit, target: overlay, approval: one, reason: required }
+      save: { kind: var-limit, target: overlay, approval: one, reason: required, stamp: { by: TEMP_LIMIT_APPROVED_BY } }
       fields:
+        - { id: standing, label: Standing limit (1-day VaR), bind: LIMIT_VAR, type: money, currency: USD, readonly: true }
         - { id: temp_limit, label: Temporary limit (1-day VaR), bind: TEMP_LIMIT_AMOUNT, type: money, currency: USD, required: true, min: 0 }
         - { id: temp_from, label: From, bind: TEMP_LIMIT_FROM, type: date, required: true, min: today }
         - { id: until, label: Until, bind: TEMP_LIMIT_TO, type: date, required: true, min: today }
         - { id: status, label: Status once approved, bind: TEMP_LIMIT_STATUS, type: enum, options: [approved], default: approved, required: true }
       rules:
         - { rule: "temp_limit > 0", fields: [temp_limit], message: "A temporary limit is above zero." }
+        - { rule: "temp_limit > standing", fields: [temp_limit], message: "An increase is above the standing limit." }
         - { rule: "until >= temp_from", fields: [temp_from, until], message: "The last date is not before the first." }
     on:
       submit:

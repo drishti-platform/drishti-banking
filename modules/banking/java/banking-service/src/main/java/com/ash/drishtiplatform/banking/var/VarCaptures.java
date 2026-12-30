@@ -158,6 +158,9 @@ final class VarCaptures {
         c.put("lens", views.lens(s).label());
         c.put("limit", head.get("limit"));
         c.put("limitApplied", head.get("limitApplied"));
+        if (head.get("limitWarning") != null) {
+            c.put("limitWarning", head.get("limitWarning"));
+        }
         c.put("sumStandalone", head.get("sumStandalone") != null ? head.get("sumStandalone") : contrib.get("sumStandalone"));
         c.put("diversification", head.get("diversification") != null ? head.get("diversification") : contrib.get("diversification"));
         c.put("components", contrib.get("rows"));

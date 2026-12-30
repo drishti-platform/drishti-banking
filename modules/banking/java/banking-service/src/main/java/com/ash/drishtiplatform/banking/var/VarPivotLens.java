@@ -60,6 +60,7 @@ final class VarPivotLens {
     private final MrCubeProperties props;
     private final Supplier<FrtbService> frtb;
     private final Map<String, Map<String, Double>> sens = new HashMap<>();
+    private Map<String, TemporaryLimits.Applied> temporaryLimits;
     /** i9a step 10: the engine's vectors when {@code var.route} is engine (null or off: the in-tree book's sums). */
     private EngineVectors engine;
     private double[] engineOneDay;
@@ -202,7 +203,14 @@ final class VarPivotLens {
 
     /** The temporary limit in force for the node; null when its standing limit binds. */
     TemporaryLimits.Applied temporaryOf(VarBook.Node n) {
-        return svc.loader().temporary().on(date(), n.id());
+        if (n == null) {
+            return null;
+        }
+        if (temporaryLimits == null) {                                  // one read per view, never one per cell
+            temporaryLimits = svc.loader().temporary().on(date(),
+                    book.nodes().values().stream().filter(x -> !Double.isNaN(x.limit())).map(VarBook.Node::id).toList());
+        }
+        return temporaryLimits.get(n.id());
     }
 
     /** The limit that binds the node on the view's date (in the view's currency): the approved temporary one in its window, else standing. */

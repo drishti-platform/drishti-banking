@@ -175,6 +175,7 @@ final class VarExplain {
                 sTo.date().version(), "i" + sTo.date().intradayStamp(), sTo.view().signature(), sFrom.view().signature(), sTo.res().canonical(),
                 sTo.set().digest(), sFrom.set().digest(), String.valueOf(calc.confidence()), String.valueOf(props.order()), props.windowLines(),
                 String.valueOf(props.splitAmendments()), String.valueOf(props.top()), String.valueOf(drivers), onEngine(p, sFrom, sTo) ? "engine" : "in-tree",
+                svc.loader().temporary().revision(),
                 svc.access().mayName(p) ? "named" : "counted");
         Result hit = cache.getIfPresent(key);
         if (hit != null) {
@@ -919,8 +920,11 @@ final class VarExplain {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("limitFrom", l0);
             m.put("limitTo", l1);
-            m.put("limitFromApplied", a0 == null ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
-            m.put("limitToApplied", a1 == null ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
+            m.put("limitFromApplied", a0 == null || !a0.temporary() ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
+            m.put("limitToApplied", a1 == null || !a1.temporary() ? TemporaryLimits.STANDING : TemporaryLimits.TEMPORARY);
+            if (a0 != null && !a0.temporary() || a1 != null && !a1.temporary()) {
+                m.put("limitWarning", TemporaryLimits.UNREAD_WORDS);
+            }
             m.put("useFrom", v0 / l0);
             m.put("useTo", v1 / l1);
             m.put("fromVar", (v1 - v0) / l0);

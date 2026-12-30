@@ -25,6 +25,9 @@
   captures and published official results record `LIMIT_APPLIED` (standing or temporary).
 - **The temporary limit request application.** A list of limits, a limit's detail, the request form and the approval queue
   (`modules/banking/examples/apps/var-temp-limit`).
+- **Temporary limits, tightened.** The server stamps the approver (`save.stamp`, so the module needs a framework with write-back overlays);
+  a request at or below the standing limit is refused; a new approved request is said to replace the one on the record; an unreadable
+  temporary limit is said (`limitWarning`); kept answers follow the write-back revision; one read serves every node of a view.
 
 ## 1.7.0 (unreleased)
 

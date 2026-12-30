@@ -1505,15 +1505,16 @@ final class VarViews {
         }
         List<Map<String, Object>> rows = new ArrayList<>();
         Map<String, Object> out = new LinkedHashMap<>();
+        Map<String, TemporaryLimits.Applied> temporaryLimits = svc.loader().temporary().on(d.date(), b.nodes().keySet());   // one read for the tree
         if (within == null) {
-            walk(p, b, root, 0, rows, date, d.currency(), lens, matured, null);
+            walk(p, b, root, 0, rows, date, d.currency(), lens, matured, null, temporaryLimits);
         } else {
             VarService.Scoped all = svc.scoped(p, within, date, d.currency(), lens);     // refused or unknown: said, as the headline says it
             out.put("within", all.res().canonical());
             out.put("withinLabel", all.label());
             out.put("withinKind", all.kind());
             if (!all.set().isEmpty()) {
-                walk(p, b, root, 0, rows, date, d.currency(), lens, matured, all);
+                walk(p, b, root, 0, rows, date, d.currency(), lens, matured, all, temporaryLimits);
             }
         }
         out.put("hierarchy", h);
@@ -1563,7 +1564,7 @@ final class VarViews {
 
     /** One node's row and its children's ({@code within}: the basket's part in each node, a node without any left out with its subtree). */
     private void walk(Principal p, VarBook b, VarBook.Node n, int depth, List<Map<String, Object>> rows, LocalDate date, String ccy, VarLens lens,
-            boolean matured, VarService.Scoped within) {
+            boolean matured, VarService.Scoped within, Map<String, TemporaryLimits.Applied> temporaryLimits) {
         VarService.Scoped s;
         String scope = within == null ? "NODE:" + n.id() : depth == 0 ? within.res().canonical() : "(" + within.res().canonical() + ") & NODE:" + n.id();
         try {
@@ -1584,7 +1585,7 @@ final class VarViews {
         m.put("var", round(s.measures().var()));
         m.put("es", round(s.measures().es()));
         boolean noLimit = within != null || Double.isNaN(n.limit());
-        TemporaryLimits.Applied temporary = noLimit ? null : svc.loader().temporary().on(s.date().date(), n.id());
+        TemporaryLimits.Applied temporary = noLimit ? null : temporaryLimits.get(n.id());
         double limit = TemporaryLimits.effective(n.limit(), temporary);
         m.put("limit", noLimit ? null : round(limit));
         TemporaryLimits.say(m, noLimit ? Double.NaN : limit, temporary);
@@ -1614,7 +1615,7 @@ final class VarViews {
         for (String c : n.children()) {
             VarBook.Node cn = b.node(c);
             if (cn != null) {
-                walk(p, b, cn, depth + 1, rows, date, ccy, lens, matured, within);
+                walk(p, b, cn, depth + 1, rows, date, ccy, lens, matured, within, temporaryLimits);
             }
         }
     }

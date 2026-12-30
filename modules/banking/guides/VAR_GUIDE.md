@@ -3440,8 +3440,15 @@ The VaR Playground (`PLAY VAR`) shows the same as a step of its explanation, "Th
 and `limit use = VaR / limit`.
 
 A temporary limit is asked for on the limit's page (VLIM) with the action `var-limit.request-increase`: the request waits for one
-approver who is never the requester, and the reason is kept with it. Until then nothing changes. An official capture records the
-limit that bound when it was taken and which kind it was (`LIMIT_APPLIED`).
+approver who is never the requester, and the reason is kept with it. Until then nothing changes. The server stamps the approver
+on the record (`TEMP_LIMIT_APPROVED_BY`); no form or action can write it. An official capture records the limit that bound when it was
+taken and which kind it was (`LIMIT_APPLIED`).
+
+- "Never the requester" is the write-back policy `policy.self-approval: false`, the default ([ADMIN_GUIDE.md, write-back settings](https://github.com/drishti-platform/drishti/blob/main/docs/guides/ADMIN_GUIDE.md)).
+  A site that sets it to `true` lets a requester approve their own increase. It holds only with sign-in on.
+- A request is above the standing limit, or the server refuses it.
+- A record holds one temporary limit: an approved request replaces the one it held, whatever its dates.
+- When the temporary limits cannot be read, the answer shows the standing limit and says so (`limitWarning`).
 
 ### 15.16 `desk-pnl`: the bank's actual and hypothetical P&L
 

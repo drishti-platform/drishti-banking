@@ -724,6 +724,10 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         List<Map<String, Object>> out = new ArrayList<>();
         java.util.ArrayDeque<Object[]> stack = new java.util.ArrayDeque<>();
         stack.push(new Object[] {root, 0});
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        ids.add((String) stack.peek()[0]);
+        book.children.values().forEach(ids::addAll);
+        Map<String, TemporaryLimits.Applied> temporaryLimits = basket != null ? Map.of() : temporary(date, List.copyOf(ids));   // one read, never per row
         while (!stack.isEmpty()) {
             Object[] top = stack.pop();
             String id = (String) top[0];
@@ -770,7 +774,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             m.put("varExact", var);
             m.put("esExact", es);
             double standing = basket != null || nv.isNull("LIMIT", r) ? Double.NaN : nv.number("LIMIT", r);   // a basket's parts have no limits
-            TemporaryLimits.Applied temporary = Double.isNaN(standing) ? null : temporary(date, id);
+            TemporaryLimits.Applied temporary = Double.isNaN(standing) ? null : temporaryLimits.get(id);
             double limit = TemporaryLimits.effective(standing, temporary);
             boolean noLimit = Double.isNaN(limit);
             boolean comparable = svc.loader().limitBasis(date, id).matches(l);

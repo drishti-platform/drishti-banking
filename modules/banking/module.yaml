@@ -56,7 +56,7 @@ actions:     # the limit breach flow (the VaR limit page, VLIM): the changes a s
     form: var-limit#increase
     input: [temp_limit, temp_from, until, status]
     requires: [risk-manager]
-    confirm: "Ask for this temporary increase of the limit: another person must approve it before it is kept"
+    confirm: "Ask for this temporary increase of the limit: another person must approve it before it is kept; once approved it replaces any temporary limit the record holds"
     approval: one
     audit: limit-temporary-increase
 provides:
