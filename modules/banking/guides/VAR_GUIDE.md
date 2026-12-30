@@ -1374,7 +1374,7 @@ SP       := whitespace (or, before an operator, a closing ')'; after it, an open
 | Unknown ids | an id, node, system basket, basket or capture the date or the caller does not have resolves to nothing and is listed in `provenance.unknown` (*Unknown ids*), never silently dropped, and said in words in `provenance.notices`: *TRD:10000000 is not a live trade on 2026-10-26 (no P&L vector)*; a trade the load left out names why (*… is not live on …: its status is CANCELLED*, *… it matured on …*); a rule that matches no position too. The answer is still `200`; an empty scope answers `empty: true` with VaR 0, and the explorer and the basket's sheet show **No trades** and the notices, never a VaR of 0 that looks computed |
 | Overlap | set algebra on trade ordinals: a trade in two terms of a union counts once |
 | Rules and positions | `WHERE:` and `POS:` take whole positions; `TRD:` takes single trades (a position held in part is a *partial* part) |
-| Entitlements | the resolved set is intersected with the trades the viewer may see; the rest are counted (`hidden`). A scope that names `POS`, `TRD`, `CPTY`, `WHERE`, `BASKET`, `CAPTURE` or a `PORT:` of a basket-type system basket is refused (`403 DRS-5002`) unless every resolved trade is at `positions` level for the viewer; `CPTY:` is refused to a viewer who sees `COUNTERPARTY` masked |
+| Entitlements | the resolved set is intersected with the trades the viewer may see; under a row rule the rest are counted (`hidden`), while a viewer limited by node is told no count (section 9). A scope that names `POS`, `TRD`, `CPTY`, `WHERE`, `BASKET`, `CAPTURE` or a `PORT:` of a basket-type system basket is refused (`403 DRS-5002`) unless every resolved trade is at `positions` level for the viewer; `CPTY:` is refused to a viewer who sees `COUNTERPARTY` masked |
 | Warnings | data-quality findings about what was resolved, in `provenance.warnings`: a legal entity's trades outside its `LEGAL` node, a `LEGAL` node holding another entity's trades ([section 5.5](#55-scope-words-by-a-trades-attribute)) |
 | Kind of a scope | `node` (exactly one node term, `LE:` included when its `LEGAL` node exists, a configured word's node too), `position`, `trade` (exactly one id), `portfolio`, `basket`, `capture`, `rule`, `counterparty`, `legal-entity` (contract) (one term of that word), else `adhoc` |
 | Date | resolved on the request's date: a `CAPTURE:` or a basket of trades holds ids; trades the date does not have are `unknown` |
@@ -2385,7 +2385,7 @@ The last answers:
 | `resolved` | list of strings | how each term resolved (`node MGMT~DESK-RATES`, `rule matched 16 positions`, `system basket PF-X = NODE:…`, `basket a/b`, `the members of capture …`) |
 | `trades`, `positions` | integer | members counted (visible; positions as derived) |
 | `failed` | integer | the date's rows with no vector (whole date, not the scope); null: not read. The official record's index has the same count |
-| `hidden` | integer | trades of the scope outside the viewer's entitlement |
+| `hidden` | integer | trades of the scope left out by a row rule; always 0 for a viewer limited by node (section 9) |
 | `unknown` | list of strings | ids and terms the date or caller does not have |
 | `notices` | list of strings | what the scope names but cannot count, in words: *TRD:x is not a live trade on … (no P&L vector)*, *… is not live on …: its status is CANCELLED*, a rule that matches no position, and *no trades* for an empty scope |
 | `vectors` | string | `pnl-vector · batch <BATCH_ID> of <date> · data version <stamp>` |
@@ -2394,7 +2394,7 @@ The last answers:
 | `es` | string | `97.5%, mean of worst 13` |
 | `components` | string | `Euler on the 5 scenarios around the VaR rank, scaled to add up to the VaR` |
 | `engine` | string | `VaR engine in the server · drishti-compute <version> · <threads> threads` |
-| `view` | string | `every node at positions level`, or `restricted by node (<hidden> trades outside your entitlement)` |
+| `view` | string | `every node at positions level`, `figures by node, no single position or trade` (a row rule), or `restricted by node`; never a count |
 | `tier` | string | where the vector came from ([section 26](#26-the-tiered-memory-and-the-hot-file)): `node aggregate (float64)`, `hot file (float32 rows, summed in float64)` or `memory (float64 rows)` |
 | `membershipHash` | string | the set's digest ([section 25](#25-one-business-date-in-memory)) |
 | `computedAt` | string | ISO-8601 instant of this answer |
