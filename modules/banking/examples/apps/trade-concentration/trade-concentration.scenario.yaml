@@ -2,7 +2,7 @@
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
 # Scenario for trade-concentration (level 1.11 pages; not checkable until the 1.11 compiler builds).
 app: trade-concentration
-needs: {permissions: [trades.read], layers: [elements], tables: [banking.trading_risk_trades]}
+needs: {layers: [elements], tables: [banking.trading_risk_trades]}
 steps:
 - {open: flow}
 - expect: {panel: sankey, drawn: "one link per desk and product group pair"}

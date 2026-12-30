@@ -7,7 +7,6 @@ app: var-limit-bullet
 version: 1
 title: VaR against limit, bullet view
 doc: {summary: "A bar per node against its limit marker; pick one to read its official figures."}
-requires: [var.read]
 start: board
 pages:
   board: {sutra: var-limit-bullet-board@1, title: Bullet view}

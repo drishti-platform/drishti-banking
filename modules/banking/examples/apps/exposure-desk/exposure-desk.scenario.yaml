@@ -2,7 +2,7 @@
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
 # Scenario for exposure-desk (level 1.11: needs the elements profile; not checkable until the 1.11 compiler builds).
 app: exposure-desk
-needs: {permissions: [exposure.read], layers: [elements], tables: [banking.counterparty_exposure_official_counterparties, banking.counterparty_exposure_official_netting_sets]}
+needs: {layers: [elements], tables: [banking.counterparty_exposure_official_counterparties, banking.counterparty_exposure_official_netting_sets]}
 steps:
 - {open: overview}
 - expect: {panel: map, drawn: "one bubble per counterparty"}

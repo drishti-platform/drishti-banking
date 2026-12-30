@@ -7,7 +7,6 @@ app: exposure-desk
 version: 1
 title: Counterparty exposure desk
 doc: {summary: "Compare counterparties by expected and potential exposure and see the netting sets of the one you pick."}
-requires: [exposure.read]
 start: overview
 pages:
   overview: {sutra: exposure-desk-overview@1, title: Overview}

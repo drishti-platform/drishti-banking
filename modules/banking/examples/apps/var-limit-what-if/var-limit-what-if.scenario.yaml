@@ -2,7 +2,7 @@
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
 # Scenario for var-limit-what-if. No write; the page shows the difference from the figures it reads; it is no limit status.
 app: var-limit-what-if
-needs: {permissions: [var.read], tables: [banking.market_risk_var_latest]}
+needs: {tables: [banking.market_risk_var_latest]}
 steps:
 - {open: headroom}
 - expect: {panel: scenario, rows: "none before a pick"}

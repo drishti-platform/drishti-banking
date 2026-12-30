@@ -7,7 +7,6 @@ app: var-limit-what-if
 version: 1
 title: VaR limit what-if
 doc: {summary: "Try another limit for a node and see it minus the official VaR, apart from the official figures."}
-requires: [var.read]
 start: headroom
 pages:
   headroom: {sutra: var-limit-what-if-headroom@1, title: Limit what-if}

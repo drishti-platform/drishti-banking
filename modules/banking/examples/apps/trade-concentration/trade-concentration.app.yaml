@@ -7,7 +7,6 @@ app: trade-concentration
 version: 1
 title: Trade concentration
 doc: {summary: "See notional flowing from desks to product groups and list the trades behind a desk."}
-requires: [trades.read]
 start: flow
 pages:
   flow: {sutra: trade-concentration-flow@1, title: Concentration}

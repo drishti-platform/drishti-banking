@@ -2,7 +2,7 @@
 # Proprietary and confidential: see the LICENSE file at the root of this repository.
 # Scenario for var-official-board. Runner steps over synthetic rows; no writes.
 app: var-official-board
-needs: {permissions: [var.read], tables: [banking.market_risk_var_latest]}
+needs: {tables: [banking.market_risk_var_latest]}
 steps:
 - {open: board}
 - expect: {panel: nodes, rows: "one per node of the MGMT hierarchy"}
@@ -18,4 +18,4 @@ steps:
 - expect: {page: board}
 outcomes:
 - No write and no action is offered anywhere in the application.
-- A reader without var.read is not offered the application (RCH-5001).
+- What a reader sees follows the record kinds their role opens; the application asks for no further permission.

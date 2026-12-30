@@ -7,7 +7,6 @@ app: var-official-board
 version: 1
 title: Official VaR board
 doc: {summary: "See the official 1-day VaR of every node against its limit and drill down the hierarchy."}
-requires: [var.read]
 start: board
 pages:
   board: {sutra: var-official-board-board@1, title: Board}
