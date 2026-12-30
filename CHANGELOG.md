@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.7.0 (2026-12-29; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
+## 1.7.0 (2026-12-30; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
 
 - **A person limited to some nodes opens the VaR page.** The engine's index for such a person holds their rows only, at the whole book's
   ordinals and position numbers; the scope book now reads those numbers with the gaps (rows and positions they do not see are never read or
