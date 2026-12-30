@@ -144,4 +144,49 @@ class VarCorrectionsTest {
         assertThat(VarCorrections.revision("earlier:a=1,edits=3-ff")).isEqualTo("3-ff");
         assertThat(VarCorrections.revision("a=1")).isEmpty();
     }
+
+    /**
+     * R2: the revision compared with the load is the one of the same read whose changes are listed: a correction applied between a revision
+     * read and an overrides read cannot slip through as "not moved"; one read per kind per capture.
+     */
+    @Test
+    @SuppressWarnings("unchecked")
+    void oneReadPerKindAndItsOwnRevisionIsTheOneCompared() {
+        int[] reads = {0};
+        var props = new SourcesProperties(Map.of(), null, Map.of(), Duration.ofSeconds(2), null, Map.of());
+        SourceRouter r = new SourceRouter(new SourceRegistry(List.of(), props, new JsonCodec()), props, Executors.newVirtualThreadPerTaskExecutor());
+        r.layer(new DocumentLayer() {
+            @Override
+            public EntityDocument apply(EntityDocument doc, AsOf asOf) {
+                return doc;
+            }
+
+            @Override
+            public Subscription watch(EntityRef ref, Runnable changed) {
+                return Subscription.NONE;
+            }
+
+            @Override
+            public boolean active() {
+                return true;
+            }
+
+            @Override
+            public Overrides overrides(String kind, java.util.Collection<String> paths, AsOf asOf) {
+                reads[0]++;                                          // the rows as they are now: a later correction is in them
+                return new Overrides(Map.of("T2", Map.of("BOOK", "CREDIT")), new TreeSet<>(Set.of("chg-new")), "2-new");
+            }
+
+            @Override
+            public String revision(String kind) {
+                return "1-load";                                     // an earlier read that still says what the load saw
+            }
+        });
+        Map<String, String> versions = Map.of("trade", "delta=40|edits=1-load");
+        Map<String, Object> trade = (Map<String, Object>) VarCorrections.of(r, versions, DAY, false).get("trade");
+        assertThat(trade).containsEntry("changedSinceLoad", true).containsEntry("revisionNow", "2-new");
+        assertThat(String.valueOf(trade.get("changes"))).doesNotContain("chg-new");
+        assertThat(reads[0]).isEqualTo(1);
+        assertThatThrownBy(() -> VarCorrections.of(r, versions, DAY, true)).hasMessageContaining("DRS-5007");
+    }
 }

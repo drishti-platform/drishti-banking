@@ -85,10 +85,10 @@ final class VarCorrections {
         for (Map.Entry<String, String> e : versions.entrySet()) {
             String kind = e.getKey();
             String loaded = revision(e.getValue());
-            String now = router.editRevision(kind);
-            if ("?".equals(now)) {
-                throw new com.ash.drishtiplatform.framework.engine.source.CorrectionsUnreadable(kind, new IllegalStateException("its revision"));
-            }
+            // one read of the kind's corrections: its revision is the one compared with the load, and its changes the ones listed when it
+            // has not moved (a second read could see a correction applied between the two); unreadable: refused (CorrectionsUnreadable)
+            Overrides o = router.overrides(kind, null, AsOf.of(date));
+            String now = o.revision();
             if (now.isEmpty() && loaded.isEmpty()) {
                 continue;
             }
@@ -103,7 +103,7 @@ final class VarCorrections {
             if (loaded.isEmpty()) {
                 atLoad = provenance(Overrides.NONE);           // nothing was laid over the kind when it was loaded
             } else if (!moved) {
-                atLoad = provenance(router.overrides(kind, null, AsOf.of(date)));   // same revision, same rows: what the load computed on
+                atLoad = provenance(o);                        // same revision, same rows: what the load computed on
             } else {
                 atLoad = LOADED.get(key(kind, loaded, date));
             }
