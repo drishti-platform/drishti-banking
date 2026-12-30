@@ -143,6 +143,15 @@ class VarPvStreamTest {
         r.add("test-connectors.pv-test.lake", lake::toString);
     }
 
+    /**
+     * A fresh server's order: the connector registry starts the stream before the banking module hands over its executors. Cleared here, so
+     * the stream of this class's server waits for them and begins when they come, as on a server started fresh (not on a left-over static).
+     */
+    @org.junit.jupiter.api.BeforeAll
+    static void freshStart() {
+        VarPvStreamPlugin.executors(null);
+    }
+
     @AfterAll
     static void tearDown() {
         producer.close(Duration.ofSeconds(2));
@@ -205,6 +214,13 @@ class VarPvStreamTest {
         String book = id.equals("N1") ? "BOOK-3" : "BOOK-1";
         return VarIntradayLake.vector(DAY, id, book, id.equals("N1") ? "DESK-Y" : "DESK-X", id.equals("N1") ? "LE-B" : "LE-A", "USD", qty, pnl,
                 id.equals("N1") ? "NEW" : "AMENDED", "INTRADAY", "ignored", DAY + at);
+    }
+
+    @Test
+    @Order(0)
+    void aFreshServerStartsTheStreamOnceTheModulesExecutorsAreInPlace() throws Exception {
+        waitFor(() -> stream() != null && String.valueOf(stream().describe().get("state")).startsWith("reading"), 60);
+        assertThat(com.ash.drishtiplatform.api.lifecycle.HealthView.line(stream().health())).doesNotContain("waiting for the banking module");
     }
 
     @Test

@@ -528,8 +528,8 @@ adds nothing (the bank already holds it) and says so. A saved basket keeps the t
 **Every cell checked by the server.** As you type or paste, the sheet goes to the server as lists, one per column; the server checks
 every cell as you, on the page's date, and answers each one: **found** (green), **not found** (red, the reason in words as the cell's
 tooltip and in the list under the sheet, for example *TRD:10000000 is not a live trade on 2026-10-26 (no P&L vector)*, *TRD:X is not live
-on …: its status is CANCELLED*, *is outside your view: your role does not see its trades*, *cannot be used: the counterparty is masked
-for your role*), or found but **adding or taking away nothing** (amber). A cell not found is left out of the figures and kept in the
+on …: its status is CANCELLED*, *cannot be used: the counterparty is masked for your role*; an id outside your view reads as one the
+date does not have, and a part you see only in aggregate refuses the sheet, section 9), or found but **adding or taking away nothing** (amber). A cell not found is left out of the figures and kept in the
 sheet until you remove it: **Remove the not found** drops them all. Click a reason to go to its cell.
 
 **Live figures, the server's.** Under the sheet: the basket's **VaR** and **ES**, the **sum of the parts** (each cell added, alone), the

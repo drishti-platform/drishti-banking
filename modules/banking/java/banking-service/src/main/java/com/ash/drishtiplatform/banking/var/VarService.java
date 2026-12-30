@@ -88,6 +88,9 @@ public final class VarService implements AutoCloseable {
 
     /** The words of a scope that name positions or trades one by one: only for a viewer who sees them one by one. */
     static final List<String> NAMING = List.of("POS", "TRD", "CPTY", "WHERE", "BASKET", "CAPTURE");
+    /** The refusal of a scope or a basket part that names rows the person sees only in aggregate (DRS-5002): it names no id. */
+    static final String NAMES_AGGREGATE = "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only "
+            + "name what you see position by position; your role sees some of these only in aggregate";
     private static final int CACHE = 512;
     private final VarProperties props;
     private final VarLoader loader;
@@ -1574,9 +1577,10 @@ public final class VarService implements AutoCloseable {
     /** A date's book as the person may name its nodes: one they see nothing of is no node. */
     ScopeResolver.Book book(Principal p, VarDate d) {
         VarAccess.View view = access.view(p, d);
-        // a node without a visible row, and a trade or position outside the rows seen one by one, resolve as ids the date lacks (the engine's answer)
+        // a node without a visible row, and a trade, position or counterparty outside the person's rows, resolve as ids the date lacks (the
+        // engine's answer); one inside a node seen in aggregate resolves, and the scope that names it is refused (scoped1d, VarBasketCheck)
         return view.full() ? ScopeResolver.Book.of(d.book()) : ScopeResolver.Book.of(d.book(), rows -> rows.isEmpty() || view.visible().intersects(rows),
-                view.positions());
+                view.visible());
     }
 
     /** A capture as a scope: its member trades. One taken in aggregate holds none, so it is no scope. */
@@ -1754,9 +1758,9 @@ public final class VarService implements AutoCloseable {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
         boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
-        if (namesTrades && (view.ruled() != null || !view.seesPositions(res.set()))) {    // under a row rule also one that names nothing
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only "
-                    + "name what you see position by position; your role sees some of these only in aggregate" + view.why());
+        OrdinalSet named = view.full() ? res.set() : res.set().and(view.visible());   // the person's part: the book resolves nothing else
+        if (namesTrades && (view.ruled() != null || !view.seesPositions(named))) {    // under a row rule also one that names nothing
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NAMES_AGGREGATE + view.why());
         }
         String key = d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + view.signature() + "|" + res.canonical() + "|" + res.set().digest()
                 + (parsed.refs().stream().anyMatch(r -> r.word().equals("PORT")) ? "|sb" + saved.system().stamp() : "");   // a system basket renamed
@@ -1795,7 +1799,7 @@ public final class VarService implements AutoCloseable {
     }
 
     /** A system basket of type BASKET (named positions and trades): probing it is naming them (VAR_GUIDE.md section 5.3). */
-    private boolean basket(VarDate d, String id) {
+    boolean basket(VarDate d, String id) {
         VarDate.Portfolio pf = portfolios(d).get(id);
         return pf != null && "BASKET".equals(pf.type());
     }

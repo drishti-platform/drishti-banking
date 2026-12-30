@@ -342,6 +342,10 @@ final class VarExplain {
         void churn() {
             OrdinalSet a = sFrom.set();
             OrdinalSet b = sTo.set();
+            // a limited view: a trade that was not the person's on the other date is out of (or new to) their scope, never moved, so no row
+            // outside their view of either date is asked for
+            OrdinalSet fromSeen = sFrom.view().full() ? null : sFrom.view().visible();
+            OrdinalSet toSeen = sTo.view().full() ? null : sTo.view().visible();
             String actionCol = tb.trades().has("TRADE_ACTION") ? "TRADE_ACTION" : tb.trades().has("TRADE_STATUS") ? "TRADE_STATUS" : null;
             marks = actionCol != null;
             a.forEach(o -> {
@@ -353,6 +357,9 @@ final class VarExplain {
                     if (t >= 0) {
                         cancelledB.add(o);
                     }
+                } else if (!b.contains(t) && toSeen != null && !toSeen.contains(t)) {
+                    outB.add(o);
+                    out++;
                 } else if (!b.contains(t)) {
                     movedOutFromB.add(o);
                     movedOutToB.add(t);
@@ -363,6 +370,11 @@ final class VarExplain {
                 String id = tb.tradeId(t);
                 int o = fb.tradeOrdinal(id);
                 if (o < 0 || fb.cancelled(o)) {
+                    inB.add(t);
+                    in++;
+                    return;
+                }
+                if (!a.contains(o) && fromSeen != null && !fromSeen.contains(o)) {
                     inB.add(t);
                     in++;
                     return;
