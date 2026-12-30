@@ -77,7 +77,8 @@ def test_the_approver_is_stamped_by_the_server_and_the_app_ships_only_with_the_o
     sutra = next(f for f in REPO.glob("modules/**/var-limit.v1.sutra.yaml") if "target" not in f.parts)
     forms = {p["id"]: p["form"] for p in yaml.safe_load(sutra.read_text(encoding="utf-8"))["panels"] if "form" in p}
     save = forms["increase"]["save"]
-    assert (save["target"], save["stamp"]) == ("overlay", {"by": FIELD})
+    assert (save["target"], save["stamp"]) == ("overlay", {"by": FIELD, "status": {"field": "TEMP_LIMIT_STATUS", "value": "approved"}})
+    assert all(f["bind"] != "TEMP_LIMIT_STATUS" for f in forms["increase"]["fields"]), "the status an approval gives is never the requester's"
     assert any("temp_limit > standing" == r["rule"] for r in forms["increase"]["rules"])
 
 
