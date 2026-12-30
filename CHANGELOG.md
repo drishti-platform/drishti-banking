@@ -16,11 +16,12 @@
   (`membershipHash`, the explanation's "Members") is now drawn from the members' trade ids, order-free, with their count; before, it was drawn
   from their rows' places in the day's book, which moved when another desk's trade was added ahead of them. A capture stored before reads
   once as "members differ".
-- **An id outside the caller's view answers as an unknown id; refusals name no ids; the PV stream starts on a fresh server.** For a person
-  limited by node rules, a trade, position or counterparty outside their nodes reads, on the scope and the basket sheet, exactly as one the
-  date does not have; one they see only in aggregate is refused (`403 DRS-5002`) before any figure of it, also as a basket part; a rule counts
-  their positions only, and "Why it moved" treats a trade that was not theirs on the other date as new to (or out of) their scope. The engine
-  route's refusal for a row it lacks names the date, not the trade. The intraday PV stream (`pv-updates`) waits for the module's executors
+- **VaR access: the same answer on every route; the PV stream starts on a fresh server.** A scope naming trades, positions, a
+  counterparty, a rule or a basket gets the same answer on every route: `403 DRS-5002` for rows your role sees in aggregate, the
+  unknown-id answer for rows outside your view (VAR_GUIDE section 9). For a person limited by node rules this holds on the scope, every
+  figure beside it and the basket sheet (also as a basket part, plus or minus; a system basket's members outside their view are not
+  theirs, as on the scope), and no refusal names an id; a rule counts their positions only, and "Why it moved" treats a trade that was
+  not theirs on the other date as new to (or out of) their scope. The intraday PV stream (`pv-updates`) waits for the module's executors
   and begins reading when they come, instead of staying idle until a restart of its connector.
 - **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
   person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").

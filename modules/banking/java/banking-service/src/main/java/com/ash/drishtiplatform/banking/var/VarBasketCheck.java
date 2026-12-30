@@ -253,7 +253,9 @@ final class VarBasketCheck {
                 } catch (IllegalArgumentException e) {
                     return new Found(null, "cannot be read: " + e.getMessage());
                 }
-                if (!r.unknown().isEmpty()) {
+                // a system basket's members outside the person's rows are not theirs, as on the scope: only a basket that is not there is unknown
+                boolean unknown = c.word().equals("PORT") ? r.unknown().stream().anyMatch(u -> u.equalsIgnoreCase(c.ref())) : !r.unknown().isEmpty();
+                if (unknown) {
                     return new Found(null, unknown(c, date, words));
                 }
                 if (r.set().isEmpty()) {

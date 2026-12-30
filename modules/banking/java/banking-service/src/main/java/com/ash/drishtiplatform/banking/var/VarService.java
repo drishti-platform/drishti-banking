@@ -1701,6 +1701,9 @@ public final class VarService implements AutoCloseable {
         if (parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && access.masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
+        if (namesAggregate(parsed, res, view, d)) {                     // a scope naming trades: the words of every VaR route first
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NAMES_AGGREGATE + view.why());
+        }
         OrdinalSet set = view.full() ? res.set() : res.set().and(view.visible());
         if (!view.seesPositions(set)) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: FRTB-SA reads it position by position" + view.why());
@@ -1757,9 +1760,7 @@ public final class VarService implements AutoCloseable {
         if (parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && access.masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
-        boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
-        OrdinalSet named = view.full() ? res.set() : res.set().and(view.visible());   // the person's part: the book resolves nothing else
-        if (namesTrades && (view.ruled() != null || !view.seesPositions(named))) {    // under a row rule also one that names nothing
+        if (namesAggregate(parsed, res, view, d)) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, NAMES_AGGREGATE + view.why());
         }
         String key = d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + view.signature() + "|" + res.canonical() + "|" + res.set().digest()
@@ -1782,6 +1783,36 @@ public final class VarService implements AutoCloseable {
                 st == null ? null : shardNote(d, st));
         keep(key, s);
         return s;
+    }
+
+    /**
+     * True when the scope names positions or trades (a naming word, or a system basket of type BASKET) and the person may not be given them
+     * one by one: a row rule on them, or some of the named rows of their view seen only in aggregate. The one test of a scope's naming words
+     * ({@link #scoped1d}, and the engine route before it asks the engine, {@code VarEngineAsk.resolve}); no vector is summed.
+     */
+    private boolean namesAggregate(ScopeExpr parsed, ScopeResolver.Resolution res, VarAccess.View view, VarDate d) {
+        boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
+        OrdinalSet named = view.full() ? res.set() : res.set().and(view.visible());   // the person's part: the book resolves nothing else
+        return namesTrades && (view.ruled() != null || !view.seesPositions(named));     // under a row rule also one that names nothing
+    }
+
+    /**
+     * {@link #namesAggregate(ScopeExpr, ScopeResolver.Resolution, VarAccess.View, VarDate)} of a scope on a date, over the person's book of the
+     * server's own date (the engine route asks it for positions and rules its index does not list for a viewer who sees them in aggregate).
+     */
+    boolean namesAggregate(Principal p, String scope, LocalDate date) {
+        VarDate d = date(date);
+        VarAccess.View view = access.view(p, d);
+        ScopeExpr parsed;
+        ScopeResolver.Resolution res;
+        try {
+            Map<String, String> words = words();
+            parsed = ScopeExpr.parse(scope, words.keySet());
+            res = new ScopeResolver(book(p, d), definitions(p, d), words).resolve(scope);
+        } catch (IllegalArgumentException e) {
+            return false;                                              // the engine route says what is wrong with the text
+        }
+        return namesAggregate(parsed, res, view, d);
     }
 
     /** What a sharded answer asked of the shards (its provenance): the date's map, the shards asked and who answered. */

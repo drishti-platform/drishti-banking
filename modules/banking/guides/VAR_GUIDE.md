@@ -2073,8 +2073,9 @@ The engine reads as the server and answers as you:
   what-if is refused as a copy of an unknown trade;
 - the server gives the engine your node grants with every ask (the engine file's `access.grants`, read from `drishti.var.access`), so the
   engine computes your figures over your nodes' rows only, cuts the date's tree, names and ids to them, and refuses single trades and
-  positions under a node you see in aggregate (`403 ENG-4003`); the date's structure the server shares between people is asked once as the
-  server and cut for each person by the same grants;
+  positions under a node you see in aggregate (`403 ENG-4003`, its answer to a direct ask); the server refuses such a scope itself
+  (`403 DRS-5002`, the words of the next point) before the engine is asked, on both routes; the date's structure the server shares between
+  people is asked once as the server and cut for each person by the same grants;
 - a scope naming positions, trades, counterparties, a rule, a basket, a capture or a basket-type system basket may only name trades you see at
   positions level (403 otherwise: a rule could probe single trades through aggregates);
 - **node rules and row rules are two things, and the route decides which can be applied**; the table below says what each viewer gets;
