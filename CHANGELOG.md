@@ -25,9 +25,9 @@
   and begins reading when they come, instead of staying idle until a restart of its connector.
 - **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
   person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").
-- **VaR reads of hot memory hold a reader scope, so a book is never released under a reader.** The `var-positions` connector (its data
-  version, documents and fetches, also as asked at the start and by the Drishti*net digest) and a pinned date opened in the background each
-  read inside a reader scope of their own.
+- **VaR and exposure reads of hot memory hold a reader scope, so a book is never released under a reader.** The `var-positions` connector
+  (its data version, documents and fetches, also as asked at the start and by the Drishti*net digest) and a pinned VaR or exposure date
+  opened in the background each read inside a reader scope of their own.
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
 **Known limitation:** on the engine route, one scenario's contributions (`scope/contributions?scenario=`) of a scope of single trades or
 positions answer `503 DRS-1022`; ask with `path=in-tree`. Node scopes are not affected.
