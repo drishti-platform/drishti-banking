@@ -537,6 +537,24 @@ class VarExplainApiTest {
 
     /** Two people, one number: the one who sees DESK-Y only is never told a DESK-X trade, in any part, nor how many are outside the view. */
     @Test
+    void aTradeThatWasNotTheirsIsNewToALimitedViewerNeverMoved() throws Exception {
+        // T3 is DESK-X's on D1 and DESK-Y's on D2: to yan (DESK-Y at positions level) it is a trade new to the scope, and the explanation asks no
+        // row of D1 outside yan's view; its states end at yan's own VaR on both dates
+        JsonNode a = json.readTree(mvc.perform(reqAs("yan", "desk-y", "/api/v1/explain", "kind", "var", "part", "why", "scope", "BANK", "from",
+                D1.toString(), "to", D2.toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).at("/why/answer");
+        assertThat(a.at("/counts/in").asInt()).as(a.toString()).isEqualTo(1);
+        assertThat(a.at("/counts/movedIn").asInt()).isZero();
+        assertThat(a.at("/counts/movedOut").asInt()).isZero();
+        assertThat(effect(a, "hierarchy")).as("no moved step").isZero();
+        assertThat(a.get("addsUp").asBoolean()).isTrue();
+        for (LocalDate d : List.of(D1, D2)) {
+            JsonNode head = json.readTree(mvc.perform(reqAs("yan", "desk-y", "/api/v1/risk/var/scope", "scope", "BANK", "asOf", d.toString()))
+                    .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            assertThat(a.get(d.equals(D1) ? "varFrom" : "varTo").asDouble()).as(d.toString()).isCloseTo(head.get("var").asDouble(), within(0.5));
+        }
+    }
+
+    @Test
     void twoPeopleSeeOnlyWhatTheyMay() throws Exception {
         JsonNode rita = json.readTree(mvc.perform(req("/api/v1/explain", "kind", "var", "scope", "BANK", "from", D1.toString(), "to", D2.toString(),
                 "date", D2.toString())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());

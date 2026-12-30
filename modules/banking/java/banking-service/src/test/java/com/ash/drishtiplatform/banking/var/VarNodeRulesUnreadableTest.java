@@ -81,7 +81,30 @@ class VarNodeRulesUnreadableTest {
         VarService svc = mock(VarService.class);
         VarAccess access = mock(VarAccess.class);
         when(svc.access()).thenReturn(access);
-        when(access.levels(any())).thenThrow(new IllegalStateException("not readable"));
+        // the node levels are the engine's to apply; the server reads the closed and row rules first, and a failure there refuses (fails closed)
+        when(access.closed(any())).thenThrow(new IllegalStateException("not readable"));
+        when(access.ruled(any())).thenThrow(new IllegalStateException("not readable"));
         refused(svc);
+    }
+
+    /** Node levels that cannot be read: a scope that names trades and an ask over single rows are refused in words (fails closed), never a 500. */
+    @Test
+    void nodeLevelsThatFailToRead() {
+        VarService svc = mock(VarService.class);
+        VarAccess access = mock(VarAccess.class);
+        when(svc.access()).thenReturn(access);
+        when(access.levels(any())).thenThrow(new IllegalStateException("not readable"));
+        when(engines.running(VarEngineAsk.ENGINE)).thenReturn(true);
+        VarEnginePath path = new VarEnginePath(provider(engines), new MockEnvironment().withProperty("drishti.module.banking.var.route", "engine"),
+                provider(svc), provider(null));
+        EngineScopeBook book = new EngineScopeBook(mock(com.ash.drishtiplatform.api.kernel.services.EngineAnswer.class));
+        for (ThrowingCallable ask : List.<ThrowingCallable>of(() -> path.resolve(person, book, "TRD:T1", DAY),
+                () -> path.ask(person, List.of("scope-row-values"), Map.of("rows", List.of(0)), Map.of("date", DAY.toString())))) {
+            assertThatThrownBy(ask).isInstanceOfSatisfying(DrishtiException.class, e -> {
+                assertThat(e.errorCode()).isEqualTo(ErrorCode.FORBIDDEN);
+                assertThat(e.getMessage()).contains("drishti.var.access", "cannot be read");
+            });
+        }
+        verify(engines, never()).ask(any(Principal.class), any(), any(), any(), any());
     }
 }

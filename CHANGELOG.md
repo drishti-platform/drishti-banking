@@ -16,9 +16,18 @@
   (`membershipHash`, the explanation's "Members") is now drawn from the members' trade ids, order-free, with their count; before, it was drawn
   from their rows' places in the day's book, which moved when another desk's trade was added ahead of them. A capture stored before reads
   once as "members differ".
+- **VaR access: the same answer on every route; the PV stream starts on a fresh server.** A scope naming trades, positions, a
+  counterparty, a rule or a basket gets the same answer on every route: `403 DRS-5002` for rows your role sees in aggregate, the
+  unknown-id answer for rows outside your view (VAR_GUIDE section 9). For a person limited by node rules this holds on the scope, every
+  figure beside it and the basket sheet (also as a basket part, plus or minus; a system basket's members outside their view are not
+  theirs, as on the scope), and no refusal names an id; a rule counts their positions only, and "Why it moved" treats a trade that was
+  not theirs on the other date as new to (or out of) their scope. The intraday PV stream (`pv-updates`) waits for the module's executors
+  and begins reading when they come, instead of staying idle until a restart of its connector.
 - **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
   person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
+**Known limitation:** on the engine route, one scenario's contributions (`scope/contributions?scenario=`) of a scope of single trades or
+positions answer `503 DRS-1022`; ask with `path=in-tree`. Node scopes are not affected.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
   `DRISHTI_FRAMEWORK`'s lib/) with the application's modules (`--modules-home`, else `DRISHTI_MODULES_HOME`), takes the packs from the modules,
