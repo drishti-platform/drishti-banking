@@ -514,6 +514,12 @@ public class VarConfiguration {
         return new VarFlightForm(svc, views, new EngineVectors(engine.getIfAvailable()));   // i9a step 10: the engine's on var.route=engine
     }
 
+    /** The desktop source {@code var.scenario-pnl} (VAR_GUIDE.md section 9, "Desktop analysis"): positions and their vectors, read as the person. */
+    @Bean
+    com.ash.drishtiplatform.api.kernel.preview.DesktopSource varDesktopSource(VarService svc) {
+        return VarDesktopSource.over(svc);
+    }
+
     @Bean(destroyMethod = "close")
     VarOfficial varOfficial(VarService svc, VarViews views, VarProperties props, ObjectProvider<LoadService> loads,
             ObjectProvider<com.ash.drishtiplatform.framework.engine.source.SourceRegistry> sources,
