@@ -16,8 +16,8 @@ pytestmark = [pytest.mark.module_banking]
 
 
 def test_the_parts_are_budgeted_inside_the_target():
-    # the goldens and it parts as measured in P5 (G-app: 29 min on two forks); the drill plan (P14) sets the final target from these numbers
-    assert 45 <= sum(m for m, _ in D.PARTS.values()) <= 120
+    # the parts as measured (build 10 and browser 20 minutes, the goldens 29 on two forks); the timing part runs alone and last
+    assert 45 <= sum(m for m, _ in D.PARTS.values()) <= 130
     assert list(D.PARTS)[:4] == ["preflight", "build", "pack", "install"]
 
 
@@ -82,7 +82,7 @@ def test_junit_failures_become_node_ids(tmp_path):
 def test_the_goldens_are_blocked_until_the_harness_is_repointed(tmp_path):
     root = tmp_path
     (root / "pom.xml").write_text("<modules><module>modules/banking</module></modules>")
-    assert "package P5" in D.it_blocker(root)
+    assert "not re-pointed" in D.it_blocker(root)
     (root / "pom.xml").write_text("<modules><module>tests/it</module></modules>")
     assert D.it_blocker(root) == ""
     assert "drishti-testkit" in D.it_blocker(root, tmp_path / "repo")
