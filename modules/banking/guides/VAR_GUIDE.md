@@ -3441,7 +3441,7 @@ and `limit use = VaR / limit`.
 
 A temporary limit is asked for on the limit's page (VLIM) with the action `var-limit.request-increase`: the request waits for one
 approver who is never the requester, and the reason is kept with it. Until then nothing changes. The server stamps the approver
-on the record (`TEMP_LIMIT_APPROVED_BY`); no form or action can write it. An official capture records the limit that bound when it was
+on the record (`TEMP_LIMIT_APPROVED_BY`) and sets the status to `approved`; no form or action can write either. An official capture records the limit that bound when it was
 taken and which kind it was (`LIMIT_APPLIED`).
 
 - "Never the requester" is the write-back policy `policy.self-approval: false`, the default ([ADMIN_GUIDE.md, write-back settings](https://github.com/drishti-platform/drishti/blob/main/docs/guides/ADMIN_GUIDE.md)).
