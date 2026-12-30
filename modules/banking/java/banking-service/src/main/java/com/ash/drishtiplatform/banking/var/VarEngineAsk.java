@@ -238,8 +238,14 @@ abstract class VarEngineAsk {
             boolean names = parsed.refs().stream().anyMatch(r -> VarService.NAMING.contains(r.word())
                     || r.word().equals("PORT") && basketPortfolio(svc, date, book, r.arg()));
             if (names) {
-                String ruled = svc.access().ruled(p);
-                Map<String, String> levels = svc.access().levels(p);
+                String ruled;
+                Map<String, String> levels;
+                try {                                                   // rules that cannot be read refuse (fails closed), never a 500
+                    ruled = svc.access().ruled(p);
+                    levels = svc.access().levels(p);
+                } catch (RuntimeException e) {
+                    throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
+                }
                 OrdinalSet singles = levels.isEmpty() ? null : book.positionsLevel(levels);
                 boolean aggregate = singles != null && !singles.containsAll(res.set());   // the index holds the caller's rows only
                 boolean holes = singles != null && !aggregate && levels.containsValue("aggregate")
@@ -317,7 +323,12 @@ abstract class VarEngineAsk {
                 || !(params.get("rows") instanceof java.util.Collection<?> rows)) {
             return false;
         }
-        Map<String, String> levels = svc.access().levels(p);
+        Map<String, String> levels;
+        try {
+            levels = svc.access().levels(p);
+        } catch (RuntimeException e) {                                  // rules that cannot be read refuse (fails closed)
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NO_RULES, e);
+        }
         if (levels.isEmpty()) {
             return false;
         }

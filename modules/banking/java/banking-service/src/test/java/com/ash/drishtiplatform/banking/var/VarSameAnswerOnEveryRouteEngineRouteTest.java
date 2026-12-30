@@ -58,7 +58,6 @@ class VarSameAnswerOnEveryRouteEngineRouteTest extends VarSameAnswerOnEveryRoute
             Map<String, String> levels = svc.access().levels(p);
             EngineScopeBook book = enginePath.index(p, DAY, "USD");
             VarDate d = svc.date(DAY);
-            System.out.println("node entries of " + v.role() + ": " + levels + "; the engine book's nodes: " + book.nodeIds());
             assertThat(book.nodeIds()).as(v.role() + ": every entry names a node of the engine's book").containsAll(levels.keySet());
             for (String node : levels.keySet()) {
                 assertThat(d.book().node(node)).as(v.role() + ": " + node + " is a node of the server's book").isNotNull();

@@ -233,8 +233,8 @@ class VarSameAnswerOnEveryRouteTest {
         String scenario = VarLakeFixture.scenarioDates().get(7);
         List<Surface> out = new ArrayList<>();
         out.add(new Surface("headline", List.of("GET " + VAR + "/scope"), true, k -> http(get(VAR + "/scope").param("scope", k.scope()))));
-        out.add(new Surface("headline in words", List.of("GET " + VAR + "/scopes/{scope}"), false,
-                k -> k.scope().contains("/") ? null : http(get(VAR + "/scopes/{scope}", k.scope()))));
+        out.add(new Surface("headline in words", List.of("GET " + VAR + "/scopes/{scope}"), false, k -> http(get(java.net.URI.create(VAR + "/scopes/"
+                + org.springframework.web.util.UriUtils.encode(k.scope(), java.nio.charset.StandardCharsets.UTF_8))))));
         out.add(new Surface("parametric", List.of(), true, k -> http(get(VAR + "/scope").param("scope", k.scope()).param("parametric", "true"))));
         out.add(new Surface("in currencies", List.of("GET " + VAR + "/scope/currencies"), false, k -> http(get(VAR + "/scope/currencies").param("scope", k.scope()))));
         out.add(new Surface("contributions by trade", List.of("GET " + VAR + "/scope/contributions"), true,
@@ -251,8 +251,8 @@ class VarSameAnswerOnEveryRouteTest {
                 k -> http(get(VAR + "/scope/contributions").param("scope", k.scope()).param("scenario", scenario))));
         out.add(new Surface("P&L path", List.of("GET " + VAR + "/scope/path"), true, k -> http(get(VAR + "/scope/path").param("scope", k.scope()))));
         out.add(new Surface("history", List.of("GET " + VAR + "/scope/history"), true, k -> http(get(VAR + "/scope/history").param("scope", k.scope()))));
-        out.add(new Surface("backtest", List.of("GET " + VAR + "/backtesting", "GET " + VAR + "/statistics"), false,
-                k -> http(get(VAR + "/backtesting").param("scope", k.scope()))));
+        out.add(new Surface("backtest", List.of("GET " + VAR + "/backtesting"), false, k -> http(get(VAR + "/backtesting").param("scope", k.scope()))));
+        out.add(new Surface("statistics", List.of("GET " + VAR + "/statistics"), true, k -> http(get(VAR + "/statistics").param("scope", k.scope()))));
         out.add(new Surface("what-if of the scope", List.of("POST " + VAR + "/what-if"), true,
                 k -> body(VAR + "/what-if", Map.of("scope", k.scope(), "items", List.of(Map.of("label", "flat", "pnl", zeros()))))));
         out.add(new Surface("what-if, a copy of it", List.of(), true,
@@ -265,25 +265,40 @@ class VarSameAnswerOnEveryRouteTest {
         out.add(new Surface("number explainer", List.of(), false,
                 k -> http(get("/api/v1/explain").param("kind", "var").param("scope", k.scope()).param("date", DAY.toString()))));
         out.add(new Surface("SMAT matrix", List.of("GET " + VAR + "/matrix"), false, k -> http(get(VAR + "/matrix").param("id", k.scope()))));
-        out.add(new Surface("SMAT file", List.of("GET " + VAR + "/matrix.csv", "GET " + VAR + "/matrix.jsonl"), false,
-                k -> http(get(VAR + "/matrix.csv").param("id", k.scope()))));
+        out.add(new Surface("SMAT file", List.of("GET " + VAR + "/matrix.csv"), false, k -> http(get(VAR + "/matrix.csv").param("id", k.scope()))));
+        out.add(new Surface("SMAT lines", List.of("GET " + VAR + "/matrix.jsonl"), false, k -> http(get(VAR + "/matrix.jsonl").param("id", k.scope()))));
         out.add(new Surface("pivot", List.of("POST /api/v1/pivot/query"), false, k -> body("/api/v1/pivot/query", view(k.scope()))));
-        out.add(new Surface("cube headline", List.of("POST /api/v1/risk/mr/headline", "POST /api/v1/risk/mr/history"), false,
-                k -> body("/api/v1/risk/mr/headline", view(k.scope()))));
+        out.add(new Surface("cube headline", List.of("POST /api/v1/risk/mr/headline"), false, k -> body("/api/v1/risk/mr/headline", view(k.scope()))));
+        out.add(new Surface("cube history", List.of("POST /api/v1/risk/mr/history"), false, k -> body("/api/v1/risk/mr/history", view(k.scope()))));
+        out.add(new Surface("cube sensitivities", List.of("GET /api/v1/risk/mr/sensitivities"), false,
+                k -> http(get("/api/v1/risk/mr/sensitivities").param("scope", k.scope()))));
         out.add(new Surface("cube cell's trades", List.of("POST /api/v1/risk/mr/detail"), false, k -> body("/api/v1/risk/mr/detail", view(k.scope()))));
         out.add(new Surface("cube what-if", List.of("POST /api/v1/risk/mr/what-if"), false, k -> body("/api/v1/risk/mr/what-if",
                 view(k.scope()).substring(0, view(k.scope()).length() - 1) + ", \"items\": [{\"label\": \"flat\", \"pnl\": " + java.util.Arrays.toString(zeros()) + "}]}")));
-        out.add(new Surface("playground", List.of("GET " + VAR + "/playground", "GET " + VAR + "/playground/estimate"), false,
-                k -> http(get(VAR + "/playground").param("scope", k.scope()))));
+        out.add(new Surface("playground", List.of("GET " + VAR + "/playground"), false, k -> http(get(VAR + "/playground").param("scope", k.scope()))));
+        out.add(new Surface("playground estimate", List.of("GET " + VAR + "/playground/estimate"), false,
+                k -> http(get(VAR + "/playground/estimate").param("scope", k.scope()))));
         out.add(new Surface("playground of ids", List.of(), false, k -> k.ids() == null ? null : http(get(VAR + "/playground").param("ids", k.ids()))));
         out.add(new Surface("playground workbook", List.of("GET " + VAR + "/playground.xlsx"), false,
                 k -> http(get(VAR + "/playground.xlsx").param("scope", k.scope()))));
         out.add(new Surface("capture", List.of("POST " + VAR + "/captures"), true, k -> body(VAR + "/captures", Map.of("scope", k.scope()))));
-        out.add(new Surface("FRTB-SA", List.of("GET /api/v1/risk/frtb/sa", "GET /api/v1/risk/frtb/sa/explain", "GET /api/v1/risk/frtb/sa/contributions"), false,
-                k -> http(get("/api/v1/risk/frtb/sa").param("scope", k.scope()))));
+        out.add(new Surface("FRTB-SA", List.of("GET /api/v1/risk/frtb/sa"), false, k -> http(get("/api/v1/risk/frtb/sa").param("scope", k.scope()))));
+        out.add(new Surface("FRTB-SA explained", List.of("GET /api/v1/risk/frtb/sa/explain"), false,
+                k -> http(get("/api/v1/risk/frtb/sa/explain").param("scope", k.scope()))));
+        out.add(new Surface("FRTB-SA contributions", List.of("GET /api/v1/risk/frtb/sa/contributions"), false,
+                k -> http(get("/api/v1/risk/frtb/sa/contributions").param("scope", k.scope()))));
+        out.add(new Surface("FRTB playground", List.of("GET /api/v1/risk/frtb/playground"), false,
+                k -> http(get("/api/v1/risk/frtb/playground").param("scope", k.scope()))));
+        out.add(new Surface("FRTB playground workbook", List.of("GET /api/v1/risk/frtb/playground.xlsx"), false,
+                k -> http(get("/api/v1/risk/frtb/playground.xlsx").param("scope", k.scope()).param("saveRecipe", "false"))));
+        out.add(new Surface("sensitivities", List.of("GET /api/v1/risk/sensitivities"), false,
+                k -> http(get("/api/v1/risk/sensitivities").param("scope", k.scope()))));
         out.add(new Surface("flight form", List.of(), false, k -> new Call(p -> flight(p, k.scope()))));
-        out.add(new Surface("basket sheet", List.of("POST " + VAR + "/basket/sheet", "GET " + VAR + "/basket/sheet", "POST " + VAR + "/basket/sheet.xlsx"),
-                false, k -> k.cells() == null ? null : body(VAR + "/basket/sheet", k.cells())));
+        out.add(new Surface("basket sheet", List.of("POST " + VAR + "/basket/sheet"), false, k -> k.cells() == null ? null : body(VAR + "/basket/sheet", k.cells())));
+        out.add(new Surface("basket sheet workbook", List.of("POST " + VAR + "/basket/sheet.xlsx"), false,
+                k -> k.cells() == null ? null : body(VAR + "/basket/sheet.xlsx", Map.of("sheet", k.cells(), "name", "grid"))));
+        out.add(new Surface("basket sheet laid out", List.of("GET " + VAR + "/basket/sheet"), false, k -> http(get(VAR + "/basket/sheet").param("scope", k.scope()))));
+        out.add(new Surface("hints", List.of("GET " + VAR + "/hints"), false, k -> http(get(VAR + "/hints").param("q", k.scope()))));
         return out;
     }
 
@@ -383,26 +398,37 @@ class VarSameAnswerOnEveryRouteTest {
     static final Set<String> NOT_COMPARED = Set.of("computeMs", "computedAt", "cache", "cached", "loadedMs", "requestId", "instance", "timestamp", "traceId",
             "path", "providerMs", "ms", "elapsedMs", "computed", "provenance", "provenanceShared", "id", "createdAt", "capturedAt", "version");
 
+    /** What two asks of the same route never share: the timings and the request's own stamps (the out-of-view test strips only these). */
+    static final Set<String> TIMINGS = Set.of("computeMs", "computedAt", "cache", "cached", "loadedMs", "requestId", "instance", "timestamp", "traceId",
+            "providerMs", "ms", "elapsedMs", "createdAt", "capturedAt", "loadedAt", "at", "Exported at", "fromCache", "queries", "rowsRead", "statements");
+
     /** The answer with {@code asked} replaced by one token and what is never shared taken out. */
     String normal(Answer a, String asked) {
+        return normal(a, asked, NOT_COMPARED);
+    }
+
+    /** The same, taking out the keys {@code out}. */
+    String normal(Answer a, String asked, Set<String> out) {
         String body = asked == null ? a.body()
                 : a.body().replace(asked, "<ID>").replace(java.net.URLEncoder.encode(asked, java.nio.charset.StandardCharsets.UTF_8), "<ID>")
                         .replace(java.net.URLEncoder.encode(asked, java.nio.charset.StandardCharsets.UTF_8).replace("~", "%7E"), "<ID>");
         try {
             JsonNode n = json.readTree(body);
-            strip(n);
-            return a.status() + " " + json.writeValueAsString(n).replaceAll("\\{\"label\":\"Computed\",\"value\":\"[^\"]*\"\\}", "");
+            strip(n, out);
+            return a.status() + " " + json.writeValueAsString(n).replaceAll("\\{\"label\":\"Computed\",\"value\":\"[^\"]*\"\\}", "")
+                    .replaceAll("pv:(\\d{4}-\\d{2}-\\d{2}):[0-9a-f]+", "pv:$1:<hash of the request>")       // the view's id: a hash of its own text
+                    .replaceAll("CAP-(\\d{8})-\\d+", "CAP-$1-<n>");                                          // a new capture's number
         } catch (Exception notJson) {
             return a.status() + " " + body;
         }
     }
 
-    private static void strip(JsonNode n) {
+    private static void strip(JsonNode n, Set<String> out) {
         if (n instanceof ObjectNode o) {
-            o.remove(NOT_COMPARED);
-            o.elements().forEachRemaining(VarSameAnswerOnEveryRouteTest::strip);
+            o.remove(out);
+            o.elements().forEachRemaining(x -> strip(x, out));
         } else if (n != null && n.isArray()) {
-            n.forEach(VarSameAnswerOnEveryRouteTest::strip);
+            n.forEach(x -> strip(x, out));
         }
     }
 
@@ -442,6 +468,8 @@ class VarSameAnswerOnEveryRouteTest {
      * the kind) or that refuses in other words than DRS-5002 (a capture that does not list its members to an aggregate viewer is no scope): the
      * answer must still hold no figure and no id, and be the same on both routes and on every surface that gives it.
      */
+    static final String NO_SLASH_IN_PATH = "the path form takes no scope holding '/' (a basket's owner/name): 400 for everybody, ask scope=";
+
     static final Map<String, String> OTHER_REFUSALS = Map.of(
             "CAPTURE", "a capture that does not list its members to a viewer who sees them in aggregate is no scope (400, its own words)");
 
@@ -450,11 +478,22 @@ class VarSameAnswerOnEveryRouteTest {
      * words, no figure, no id, the same on both routes (not compared with the other surfaces' words).
      */
     static final Map<String, String> OWN_RULE = Map.of(
-            "backtest", "regulatory VaR reads the official records, which cover every node: refused to a role that sees only some nodes");
+            "backtest", "regulatory VaR reads the official records, which cover every node: refused to a role that sees only some nodes",
+            "statistics", "regulatory VaR reads the official records, which cover every node: refused to a role that sees only some nodes");
+
+    /**
+     * Surfaces that give no figure of what is typed, said here: the basket sheet laid out from a scope's text (the caller's own words) and the
+     * type-ahead (a typed scope it may not compute comes back with no VaR and the refusal's words). Asked of a viewer of DESK-X in aggregate,
+     * each answer must hold no figure other than zero and be the same on both routes (not compared with the other surfaces' refusals).
+     */
+    static final Map<String, String> NO_FIGURE = Map.of(
+            "basket sheet laid out", "the scope's text laid into the sheet's columns: no figure",
+            "hints", "a typed scope the viewer may not compute: VaR 0, no trades, the refusal's words");
 
     /** Surfaces at the grain of single trades or positions: a viewer of a node in aggregate is refused them (403, aggregate only) on both routes. */
     static final Set<String> SINGLE_GRAIN = Set.of("contributions by trade", "contributions by position", "contributions by group", "components",
-            "playground", "playground workbook", "FRTB-SA");
+            "playground", "playground estimate", "playground workbook", "cube sensitivities", "FRTB-SA", "FRTB-SA explained", "FRTB-SA contributions", "FRTB playground", "FRTB playground workbook",
+            "sensitivities");
 
     /**
      * Cells where the engine takes no such request for anybody (not an access answer): the engine's refusal, said here and checked to be that
@@ -477,7 +516,18 @@ class VarSameAnswerOnEveryRouteTest {
                     if (a == null) {
                         continue;
                     }
-                    String other = OWN_RULE.containsKey(s.name()) ? OWN_RULE.get(s.name()) : OTHER_REFUSALS.get(k.name());
+                    boolean slash = s.name().equals("headline in words") && k.scope().contains("/");
+                    String other = OWN_RULE.containsKey(s.name()) ? OWN_RULE.get(s.name()) : slash ? NO_SLASH_IN_PATH : OTHER_REFUSALS.get(k.name());
+                    if (slash && (a.status() != 400 || !a.body().contains("percent-encoded"))) {
+                        finding(test, s, DORA, k, route, "expected 400 (" + NO_SLASH_IN_PATH + "), got " + a);
+                    }
+                    if (NO_FIGURE.containsKey(s.name())) {
+                        if (a.status() >= 500 || a.status() == 200 && !noFigureButZero(a)) {
+                            finding(test, s, DORA, k, route, "expected no figure (" + NO_FIGURE.get(s.name()) + "), got " + a);
+                        }
+                        byRoute.put(route, normal(a, null));
+                        continue;
+                    }
                     if (OWN_RULE.containsKey(s.name()) && a.status() != 403) {
                         finding(test, s, DORA, k, route, "expected 403 (" + other + "), got " + a);
                     } else if (other == null && a.status() != 403) {
@@ -496,7 +546,7 @@ class VarSameAnswerOnEveryRouteTest {
                 if (new LinkedHashSet<>(byRoute.values()).size() > 1) {
                     finding(test, s, DORA, k, "both", "the routes differ: " + byRoute);
                 }
-                if (!OWN_RULE.containsKey(s.name())) {
+                if (!OWN_RULE.containsKey(s.name()) && !NO_FIGURE.containsKey(s.name()) && !(s.name().equals("headline in words") && k.scope().contains("/"))) {
                     byRoute.values().stream().findFirst().ifPresent(b -> bySurface.put(s.name(), b));
                 }
             }
@@ -507,6 +557,23 @@ class VarSameAnswerOnEveryRouteTest {
             }
         }
         done(test);
+    }
+
+    /** True when every figure of the answer is zero (a hint of a scope not computed), or it has none. */
+    private boolean noFigureButZero(Answer a) {
+        try {
+            JsonNode n = json.readTree(a.body());
+            for (String f : FIGURES) {
+                for (JsonNode x : n.findValues(f)) {
+                    if (!x.isNumber() || x.asDouble() != 0) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        } catch (Exception notJson) {
+            return false;
+        }
     }
 
     private void noFigureNoId(String test, Surface s, Viewer v, Kind k, String route, Answer a) {
@@ -536,7 +603,7 @@ class VarSameAnswerOnEveryRouteTest {
     static List<Pair> outOfView() {
         return List.of(new Pair(YAN, trade("T1"), trade("T-NONE")), new Pair(YAN, counterparty("CP-1"), counterparty("CP-NOPE")),
                 new Pair(YAN, position(VarLakeFixture.POS_A), position("POS-NOPE")), new Pair(YAN, desk("DESK-X"), desk("NOPE")),
-                new Pair(DORA, trade("T5"), trade("T-NONE")));
+                new Pair(YAN, trade("T6"), trade("T-NONE")), new Pair(DORA, trade("T5"), trade("T-NONE")));
     }
 
     @Test
@@ -550,8 +617,8 @@ class VarSameAnswerOnEveryRouteTest {
                     if (a == null || b == null) {
                         continue;
                     }
-                    String na = normal(a, pair.outside().asked());
-                    String nb = normal(b, pair.unknown().asked());
+                    String na = normal(a, pair.outside().asked(), TIMINGS);    // everything but the timings: provenance, notices, ids, versions
+                    String nb = normal(b, pair.unknown().asked(), TIMINGS);
                     if (!na.equals(nb)) {
                         finding(test, s, pair.viewer(), pair.outside(), route, "answers otherwise than " + pair.unknown().name() + ":\n  " + na + "\n  " + nb);
                     }
@@ -658,7 +725,7 @@ class VarSameAnswerOnEveryRouteTest {
     // ---------------------------------------------------------------------------------------------------------------- 4. no route missing
 
     /** The request parameters that carry a scope, trade or position ids, or capture ids. */
-    static final Set<String> SCOPE_PARAMS = Set.of("scope", "id", "ids", "within", "a", "b");
+    static final Set<String> SCOPE_PARAMS = Set.of("scope", "id", "ids", "within", "a", "b", "q");
 
     /**
      * The mappings that take a scope or ids and are not a surface of the grid, each with the reason (none returns a figure of a scope a person
@@ -681,16 +748,13 @@ class VarSameAnswerOnEveryRouteTest {
             Map.entry("GET " + VAR + "/captures/{id}", "a capture, read by its owner rule"),
             Map.entry("GET " + VAR + "/captures/{id}/csv", "a capture, read by its owner rule"),
             Map.entry("GET " + VAR + "/captures/{id}/jsonl", "a capture, read by its owner rule"),
+            Map.entry("GET /api/v1/risk/risk-factors", "the date's risk factors by a typed text: names of factors, no scope and no figure"),
             Map.entry("GET " + VAR + "/tree", "nodes only: a tree never names trades (within narrows to a node the viewer sees)"),
             Map.entry("POST " + VAR + "/partial", "the cluster's own call between members"),
             Map.entry("POST " + VAR + "/partials", "the cluster's own call between members"),
             Map.entry("POST " + VAR + "/reports/{report}/runs/{period}/narrative", "regulatory reports: read only by a role that sees every node"),
             Map.entry("POST " + VAR + "/stress-window/proposals", "a proposal of the stressed window: no scope's figure"),
-            Map.entry("POST /api/v1/risk/frtb/playground/recipes", "an FRTB recipe's text: no figure"),
-            Map.entry("GET /api/v1/risk/frtb/playground", "the FRTB playground: sensitivities by the FRTB rules (records of position-sensitivity)"),
-            Map.entry("GET /api/v1/risk/frtb/playground.xlsx", "the FRTB playground: sensitivities by the FRTB rules (records of position-sensitivity)"),
-            Map.entry("GET /api/v1/risk/sensitivities", "sensitivity records, under their own row rules (not VaR)"),
-            Map.entry("GET /api/v1/risk/mr/sensitivities", "sensitivity records, under their own row rules (not VaR)")));
+            Map.entry("POST /api/v1/risk/frtb/playground/recipes", "an FRTB recipe's text: no figure")));
 
     @Test
     void everyRouteThatServesAFigureIsInTheGrid() {

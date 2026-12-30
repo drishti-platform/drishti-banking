@@ -26,6 +26,8 @@
 - **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
   person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
+**Known limitation:** on the engine route, one scenario's contributions (`scope/contributions?scenario=`) of a scope of single trades or
+positions answer `503 DRS-1022`; ask with `path=in-tree`. Node scopes are not affected.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
   `DRISHTI_FRAMEWORK`'s lib/) with the application's modules (`--modules-home`, else `DRISHTI_MODULES_HOME`), takes the packs from the modules,

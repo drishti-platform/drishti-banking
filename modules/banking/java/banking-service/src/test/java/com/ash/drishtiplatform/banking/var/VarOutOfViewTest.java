@@ -88,9 +88,38 @@ class VarOutOfViewTest {
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-out-of-view-lake-" + System.nanoTime())).toAbsolutePath();
         VarLakeFixture.write(lake);
         VarPvFixture.writeRates(lake, VarLakeFixture.DAY);                 // the scenario FX the engine route reads for the fixture's EUR trades
+        // a DESK-X position its source system sends whole (position grain), with its trades named; a zero P&L leaves every figure as it was
+        Map<String, Object> p = new LinkedHashMap<>();
+        p.put("VECTOR_ID", "PV-" + WHOLE_POSITION);
+        p.put("POSITION_ID", WHOLE_POSITION);
+        p.put("GRAIN", "POSITION");
+        p.put("SOURCE_SYSTEM", "WSS");
+        p.put("TRADE_IDS", List.of(IN_WHOLE_POSITION, "TW-2"));
+        p.put("BUSINESS_DATE", VarLakeFixture.DAY.toString());
+        p.put("SCENARIO_SET_ID", "HS-20");
+        p.put("BATCH_ID", "B-" + VarLakeFixture.DAY + "-01");
+        p.put("LEGAL_ENTITY", "LE-A");
+        p.put("DIVISION", "DIV-M");
+        p.put("DESK", "DESK-X");
+        p.put("TT_BOOK", "BOOK-2");
+        p.put("PRODUCT_GROUP", "Rates");
+        p.put("PRODUCT_TYPE", "IRS");
+        p.put("CURRENCY", "USD");
+        p.put("TRADE_STATUS", "VALIDATED");
+        p.put("MATURITY_DATE", "2030-01-15");
+        p.put("STATUS", "ok");
+        p.put("REPORTING_CCY", "USD");
+        p.put("PNL", new double[VarLakeFixture.N]);
+        VarLakeFixture.table(lake, lake.resolve("_work"), "pnl-vector", "VECTOR_ID", List.of(p), List.of("TRADE_ID", "LEGAL_ENTITY", "DIVISION",
+                "DESK", "TT_BOOK", "PRODUCT_GROUP", "PRODUCT_TYPE", "CURRENCY", "TRADE_STATUS", "MATURITY_DATE", "STATUS", "REPORTING_CCY",
+                "SCENARIO_SET_ID", "BATCH_ID"), "PNL", "append");
         r.add("test-connectors.risk-lake.root", lake::toString);
         r.add("drishti.var.official.root", lake::toString);
     }
+
+    /** A DESK-X position sent whole by its source system, and one of the trades it names. */
+    static final String WHOLE_POSITION = "PW-X";
+    static final String IN_WHOLE_POSITION = "TW-1";
 
     @Autowired MockMvc mvc;
     @Autowired TokenVerifier tokens;
@@ -100,7 +129,7 @@ class VarOutOfViewTest {
     /** The keys that are timings or ids of one request: they differ between any two asks and tell nothing of the rows. */
     static final Set<String> TIMINGS = Set.of("computeMs", "computedAt", "cache", "loadedMs", "requestId");
     /** What no refusal to a limited viewer may hold: the fixture's trade, counterparty and position ids. */
-    static final List<String> IDS = List.of("T1", "T3", "T5", "CP-1", "CP-2", "POS-");
+    static final List<String> IDS = List.of("T1", "T3", "T5", "CP-1", "CP-2", "POS-", "PW-X");
 
     /** Every answer of the class that is a refusal: each is checked for ids. */
     final List<String> refusals = new ArrayList<>();
@@ -166,6 +195,33 @@ class VarOutOfViewTest {
         assertThat(a).as(word + ":" + outside + " answers as " + word + ":" + unknown).isEqualTo(b);
     }
 
+    private void sameAsUnknownInHints(String auth, String outside, String unknown) throws Exception {
+        String a = normal(hints("TRD:" + outside, outside, auth), outside);
+        String b = normal(hints("TRD:" + unknown, unknown, auth), unknown);
+        assertThat(a).as("hints TRD:" + outside + " answer as TRD:" + unknown).isEqualTo(b);
+    }
+
+    private MockHttpServletResponse hints(String q, String asked, String auth) throws Exception {
+        MockHttpServletResponse r = mvc.perform(get("/api/v1/risk/var/hints").param("q", q).param("asOf", VarLakeFixture.DAY.toString())
+                .header("Authorization", auth)).andReturn().getResponse();
+        keep(r, asked);
+        return r;
+    }
+
+    private void sameAsUnknownInAWhatIf(String auth, String outside, String unknown) throws Exception {
+        String a = normal(whatIf(outside, auth), outside);
+        String b = normal(whatIf(unknown, auth), unknown);
+        assertThat(a).as("what-if of TRD:" + outside + " answers as TRD:" + unknown).isEqualTo(b);
+    }
+
+    private MockHttpServletResponse whatIf(String trade, String auth) throws Exception {
+        MockHttpServletResponse r = mvc.perform(post("/api/v1/risk/var/what-if").param("asOf", VarLakeFixture.DAY.toString())
+                .header("Authorization", auth).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(sheet("scope", "DESK:DESK-Y", "items", List.of(sheet("copyOf", "TRD:" + trade, "factor", 1)))))).andReturn().getResponse();
+        keep(r, trade);
+        return r;
+    }
+
     private void sameAsUnknownOnTheSheet(String auth, String column, String outside, String unknown) throws Exception {
         String a = normal(sheet(sheet(column, List.of(outside)), outside, auth), outside);
         String b = normal(sheet(sheet(column, List.of(unknown)), unknown, auth), unknown);
@@ -181,6 +237,14 @@ class VarOutOfViewTest {
         sameAsUnknownOnTheScope(yan, "CPTY", "CP-1", "CP-NOPE");
         sameAsUnknownOnTheScope(yan, "DESK", "DESK-X", "NOPE");
         sameAsUnknownOnTheScope(yan, "POS", VarLakeFixture.POS_A, "POS-NOPE");
+        // a DESK-X trade that is not live (cancelled), and one in a DESK-X position sent whole: the words of an id the date does not have
+        for (String outside : List.of("T6", IN_WHOLE_POSITION)) {
+            sameAsUnknownOnTheScope(yan, "TRD", outside, "T-NONE");
+            sameAsUnknownOnTheSheet(yan, "TRD", outside, "T-NONE");
+            sameAsUnknownInHints(yan, outside, "T-NONE");
+            sameAsUnknownInAWhatIf(yan, outside, "T-NONE");
+        }
+        sameAsUnknownOnTheScope(yan, "POS", WHOLE_POSITION, "POS-NOPE");
         // division-head sees DESK-X in aggregate and nothing of DESK-Y
         sameAsUnknownOnTheScope(dora, "TRD", "T5", "T-NONE");
         sameAsUnknownOnTheScope(dora, "CPTY", "CP-2", "CP-NOPE");
