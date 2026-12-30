@@ -171,12 +171,7 @@ final class VarExplain {
         if (!fromDay.isBefore(toDay)) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "the business date before " + toDay + " that has vectors is not before it: " + fromDay);
         }
-        String key = String.join("|", sFrom.date().date().toString(), sFrom.date().version(), "i" + sFrom.date().intradayStamp(), sTo.date().date().toString(),
-                sTo.date().version(), "i" + sTo.date().intradayStamp(), sTo.view().signature(), sFrom.view().signature(), sTo.res().canonical(),
-                sTo.set().digest(), sFrom.set().digest(), String.valueOf(calc.confidence()), String.valueOf(props.order()), props.windowLines(),
-                String.valueOf(props.splitAmendments()), String.valueOf(props.top()), String.valueOf(drivers), onEngine(p, sFrom, sTo) ? "engine" : "in-tree",
-                svc.loader().temporary().revision(),
-                svc.access().mayName(p) ? "named" : "counted");
+        String key = keyOf(p, sFrom, sTo, calc, drivers);
         Result hit = cache.getIfPresent(key);
         if (hit != null) {
             return hit;
@@ -193,6 +188,16 @@ final class VarExplain {
             r.answer().put("warnings", warnings);                       // of the load before: said, and not kept
             return r;
         });
+    }
+
+    /** What a kept explanation depends on: both dates, the view, the set, the settings and the temporary limits' revision. */
+    String keyOf(Principal p, VarService.Scoped sFrom, VarService.Scoped sTo, VarCalc calc, boolean drivers) {
+        return String.join("|", sFrom.date().date().toString(), sFrom.date().version(), "i" + sFrom.date().intradayStamp(), sTo.date().date().toString(),
+                sTo.date().version(), "i" + sTo.date().intradayStamp(), sTo.view().signature(), sFrom.view().signature(), sTo.res().canonical(),
+                sTo.set().digest(), sFrom.set().digest(), String.valueOf(calc.confidence()), String.valueOf(props.order()), props.windowLines(),
+                String.valueOf(props.splitAmendments()), String.valueOf(props.top()), String.valueOf(drivers), onEngine(p, sFrom, sTo) ? "engine" : "in-tree",
+                svc.loader().temporary().revision(),
+                svc.access().mayName(p) ? "named" : "counted");
     }
 
     /** True when the explanation's vectors are the engine's (i9a step 10, {@code var.route} engine). */

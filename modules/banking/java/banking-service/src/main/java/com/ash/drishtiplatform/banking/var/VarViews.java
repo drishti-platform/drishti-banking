@@ -386,6 +386,18 @@ final class VarViews {
         return svc.loader().limitBasis(s.date().date(), id);
     }
 
+    /** The words for the limit that binds: the approved temporary one, else the standing one, saying when the temporary one is unknown. */
+    static String whichLimit(TemporaryLimits.Applied temporary, double limit, double standing) {
+        if (temporary == null) {
+            return "standing limit " + amount(limit);
+        }
+        if (!temporary.temporary()) {
+            return "standing limit " + amount(limit) + " (" + TemporaryLimits.UNREAD_WORDS + ")";
+        }
+        return "temporary limit " + amount(limit) + " (approved, " + temporary.from() + " to " + temporary.to() + "), in place of the standing "
+                + amount(standing);
+    }
+
     /**
      * The limit that binds the scope, as the VaR Playground's limit row says it: the standing limit, which limit applied, the use of
      * {@code var} and its status, and the two lines that work it out. Null when the scope has no limit.
@@ -405,9 +417,7 @@ final class VarViews {
         m.put("limitComparable", comparable);
         m.put("limitUse", comparable ? var / limit : null);
         m.put("limitStatus", comparable ? limits.status(var / limit) : null);
-        String which = temporary == null ? "standing limit " + amount(limit)
-                : "temporary limit " + amount(limit) + " (approved, " + temporary.from() + " to " + temporary.to() + "), in place of the standing "
-                        + amount(standing);
+        String which = whichLimit(temporary, limit, standing);
         m.put("lines", List.of("The limit that binds on " + s.date().date() + ": " + which,
                 comparable ? "limit use = VaR " + amount(var) + " / " + amount(limit) + " = " + String.format(java.util.Locale.ROOT, "%.1f%%", 100 * var / limit)
                         + ", " + limits.status(var / limit)

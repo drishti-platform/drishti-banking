@@ -21,6 +21,8 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.BiFunction;
 
 import com.ash.drishtiplatform.api.AsOf;
@@ -28,13 +30,15 @@ import com.ash.drishtiplatform.api.DataNode;
 import com.ash.drishtiplatform.api.EntityDocument;
 import com.ash.drishtiplatform.api.EntityRef;
 import com.ash.drishtiplatform.framework.engine.source.SourceRouter;
+import com.ash.drishtiplatform.rachana.bind.SourceFailures;
 
 /**
  * The approved temporary VaR limits (var-limit's {@code TEMP_LIMIT_*}, VAR_GUIDE.md section 15.15), the one place that decides which
  * limit binds a node on a date: the temporary one only when its status is {@code approved} and {@code TEMP_LIMIT_FROM} to
  * {@code TEMP_LIMIT_TO} holds the business date, else the standing {@code LIMIT_VAR}. Applied where a limit is answered, never kept in a
  * loaded date: the record is read through the router each time, with write-back's overlays, so an approval shows at once and an expiry
- * needs no reload. A record that cannot be read leaves the standing limit, and the answer says so ({@code limitWarning}). One call of
+ * needs no reload. A record that cannot be read (its source fails or times out) leaves the standing limit, the answer says so
+ * ({@code limitWarning}), and the revision moves so no kept answer built on it is served again. One call of
  * {@link #on(LocalDate, Collection)} reads all the nodes an answer shows.
  */
 final class TemporaryLimits {
@@ -65,7 +69,8 @@ final class TemporaryLimits {
     /** Where the var-limit records and their write-back revision are read ({@link SourceRouter}; a test gives its own). */
     interface Records {
 
-        Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf);
+        /** The records held; a ref no source holds is added to {@code missing}, and one that is in neither could not be read. */
+        Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf, Set<EntityRef> missing);
 
         String revision();
     }
@@ -73,12 +78,14 @@ final class TemporaryLimits {
     private final Records records;
     private final String kind;
     private final BiFunction<LocalDate, String, Double> loadedStanding;
+    /** Reads that left a limit unknown: part of the revision, so an answer built on one is never served again. */
+    private final AtomicLong unread = new AtomicLong();
 
     TemporaryLimits(SourceRouter router, String kind, BiFunction<LocalDate, String, Double> loadedStanding) {
         this(new Records() {
             @Override
-            public Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf) {
-                return router.fetchAll(refs, BUDGET, asOf);
+            public Map<EntityRef, EntityDocument> fetch(List<EntityRef> refs, AsOf asOf, Set<EntityRef> missing) {
+                return router.fetchAll(refs, BUDGET, asOf, new SourceFailures(), missing);
             }
 
             @Override
@@ -94,9 +101,9 @@ final class TemporaryLimits {
         this.loadedStanding = loadedStanding;
     }
 
-    /** The write-back revision of the limits: part of the key of every kept answer that shows a limit. */
+    /** The write-back revision of the limits and the count of failed reads: part of the key of every kept answer that shows a limit. */
     String revision() {
-        return records.revision();
+        return records.revision() + "." + unread.get();
     }
 
     /** The temporary limit a var-limit record puts in force on a date; null when it puts none. */
@@ -126,19 +133,33 @@ final class TemporaryLimits {
             return out;
         }
         List<EntityRef> refs = nodes.stream().filter(n -> n != null).map(n -> new EntityRef(kind, "VL-" + n)).toList();
+        Set<EntityRef> missing = new java.util.HashSet<>();
+        Map<EntityRef, EntityDocument> found = Map.of();
+        String why = "a source failed or timed out";
         try {
-            records.fetch(refs, AsOf.of(date)).forEach((ref, doc) -> {
-                Applied a = doc == null || doc.deleted() ? null : read(doc.data(), date);
-                if (a != null) {
-                    String node = ref.id().substring("VL-".length());
-                    Double loaded = loadedStanding.apply(date, node);       // the standing limit the figures were loaded with
-                    out.put(node, loaded == null || !(loaded > 0) ? a : new Applied(a.amount(), loaded, a.from(), a.to(), a.approvedBy()));
-                }
-            });
+            found = records.fetch(refs, AsOf.of(date), missing);
         } catch (RuntimeException e) {
-            org.slf4j.LoggerFactory.getLogger(TemporaryLimits.class).warn("VaR: the temporary limits of {} could not be read; the standing limits apply: {}",
-                    date, e.getMessage());
-            refs.forEach(r -> out.put(r.id().substring("VL-".length()), Applied.UNREAD));
+            why = e.getMessage();
+        }
+        found.forEach((ref, doc) -> {
+            Applied a = doc == null || doc.deleted() ? null : read(doc.data(), date);
+            if (a != null) {
+                String node = ref.id().substring("VL-".length());
+                Double loaded = loadedStanding.apply(date, node);       // the standing limit the figures were loaded with
+                out.put(node, loaded == null || !(loaded > 0) ? a : new Applied(a.amount(), loaded, a.from(), a.to(), a.approvedBy()));
+            }
+        });
+        int failed = 0;
+        for (EntityRef r : refs) {
+            if (!found.containsKey(r) && !missing.contains(r)) {
+                out.put(r.id().substring("VL-".length()), Applied.UNREAD);
+                failed++;
+            }
+        }
+        if (failed > 0) {
+            unread.incrementAndGet();
+            org.slf4j.LoggerFactory.getLogger(TemporaryLimits.class).warn("VaR: {} temporary limit(s) of {} could not be read; the standing limits apply: {}",
+                    failed, date, why);
         }
         return out;
     }
