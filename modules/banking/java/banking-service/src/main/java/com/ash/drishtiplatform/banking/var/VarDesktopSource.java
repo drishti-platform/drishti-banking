@@ -19,8 +19,6 @@ import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
 import com.ash.drishtiplatform.api.kernel.preview.DesktopSource;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
-import com.ash.drishtiplatform.banking.compute.var.VarBook;
-import com.ash.drishtiplatform.framework.compute.vector.OrdinalSet;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
@@ -28,7 +26,6 @@ import java.util.Arrays;
 import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import java.util.function.Supplier;
 
 /**
@@ -39,14 +36,16 @@ import java.util.function.Supplier;
  * the masks, the caps and the audit line and sends them as one Arrow stream.
  *
  * <p>The read is VaR's own person-aware one ({@link VarService#scoped}): the node levels of {@code drishti.var.access}, the refusals of a
- * scope that names what the person does not see position by position, the counterparty mask on {@code CPTY}. Only positions the person
- * sees at {@code positions} level are written (the rest of the scope is left out, and its count is not said); a person who sees the scope
- * in aggregate only, or whose role has a row rule on a kind VaR reads, is refused in words (VaR gives them figures by node, never a
- * position). Two people asking the same scope get each their own rows.
+ * scope that names what the person does not see position by position, the counterparty mask on {@code CPTY}. A position is written only
+ * when the person sees every trade of it in the scope at {@code positions} level; the others are left out whole, and their count is not
+ * said. A person who sees the scope in aggregate only, or whose role has a row rule on a kind VaR reads, is refused in words (VaR gives
+ * them figures by node, never a position). Two people asking the same scope get each their own rows.
  *
- * <p>The vectors are the book's own (USD, 1 day, no horizon or scaling), as the in-tree parts give them; a position partly in the scope sends
- * the trades of it the scope holds ({@code PARTIAL}). Asked columns masked for the person are refused by name (the kernel refuses them
- * first; this source refuses them again).
+ * <p>The positions and their vectors are read by {@link VarViews} (the one position read of the parts by position): the host book's 1-day
+ * vectors in USD, no horizon or scaling, also on {@code route=engine} (the engine has no output of position vectors yet). A position the
+ * scope cuts sends the trades of it the scope holds ({@code PARTIAL}, MARKET_VALUE empty: it is the whole position's). Asked columns
+ * masked for the person, by the column's name or the screen's attribute key, are refused by name (the kernel refuses them first; this
+ * source refuses them again); under mask-copies every text column but the key is refused.
  */
 final class VarDesktopSource implements DesktopSource {
 
@@ -54,8 +53,8 @@ final class VarDesktopSource implements DesktopSource {
     static final String ID = "var.scenario-pnl";
     /** The scope a page that names none reads. */
     static final String DEFAULT_SCOPE = "BANK";
-    /** About the heap one batch takes (DesktopSource: about 32 MB a batch). */
-    static final long BATCH_BYTES = 32L << 20;
+    /** About the heap one batch's values take: the parts' vectors and their flat copy are held at once, so about twice this. */
+    static final long BATCH_BYTES = 16L << 20;
 
     /** VaR's person-aware read: a scope resolved and computed as the person sees it, and the width of the newest date's vectors. */
     interface Reader {
@@ -68,27 +67,28 @@ final class VarDesktopSource implements DesktopSource {
     }
 
     /**
-     * A column of the source: its wire form, and the fields whose mask masks it (a column derived from a masked field is masked too).
+     * A column of the source: its wire form, and the fields whose mask masks it: its own name, the screen's attribute key, and the fields it
+     * is derived from.
      */
     private record Col(String name, Type type, String unit, boolean rowKey, List<String> fields) {}
 
     /** The columns, in the order the policy lists them; PNL last (its width is the date's). */
     private static final List<Col> COLUMNS = List.of(
-            new Col("POSITION_ID", Type.TEXT, "", true, List.of("POSITION_ID")),
-            new Col("INSTRUMENT", Type.TEXT, "", false, List.of("INSTRUMENT")),
-            new Col("DESK", Type.TEXT, "", false, List.of("DESK")),
-            new Col("TT_BOOK", Type.TEXT, "", false, List.of("TT_BOOK")),
-            new Col("PRODUCT_TYPE", Type.TEXT, "", false, List.of("PRODUCT_TYPE")),
-            new Col("SECURITY_ID", Type.TEXT, "", false, List.of("SECURITY_ID")),
-            new Col("CURRENCY", Type.TEXT, "currency", false, List.of("CURRENCY")),
-            new Col("TRADE_CURRENCY", Type.TEXT, "currency", false, List.of("TRADE_CURRENCY", "CURRENCY")),
-            new Col("POSITION_RULE", Type.TEXT, "", false, List.of("POSITION_RULE")),
-            new Col("DIRECTION", Type.TEXT, "", false, List.of("DIRECTION", "QUANTITY")),
-            new Col("QUANTITY", Type.FLOAT64, "", false, List.of("QUANTITY")),
-            new Col("MARKET_VALUE", Type.FLOAT64, "money", false, List.of("MARKET_VALUE")),
-            new Col("TRADES", Type.INT64, "", false, List.of("TRADES")),
-            new Col("PARTIAL", Type.BOOLEAN, "", false, List.of("PARTIAL")),
-            new Col("PNL", Type.FLOAT64_VECTOR, "money", false, List.of("PNL")));
+            new Col("POSITION_ID", Type.TEXT, "", true, List.of("POSITION_ID", "position")),
+            new Col("INSTRUMENT", Type.TEXT, "", false, List.of("INSTRUMENT", "instrument")),
+            new Col("DESK", Type.TEXT, "", false, List.of("DESK", "desk")),
+            new Col("TT_BOOK", Type.TEXT, "", false, List.of("TT_BOOK", "book")),
+            new Col("PRODUCT_TYPE", Type.TEXT, "", false, List.of("PRODUCT_TYPE", "productType")),
+            new Col("SECURITY_ID", Type.TEXT, "", false, List.of("SECURITY_ID", "securityId")),
+            new Col("CURRENCY", Type.TEXT, "currency", false, List.of("CURRENCY", "currency")),
+            new Col("TRADE_CURRENCY", Type.TEXT, "currency", false, List.of("TRADE_CURRENCY", "tradeCurrency", "CURRENCY", "currency")),
+            new Col("POSITION_RULE", Type.TEXT, "", false, List.of("POSITION_RULE", "rule")),
+            new Col("DIRECTION", Type.TEXT, "", false, List.of("DIRECTION", "direction", "QUANTITY", "quantity")),
+            new Col("QUANTITY", Type.FLOAT64, "", false, List.of("QUANTITY", "quantity")),
+            new Col("MARKET_VALUE", Type.FLOAT64, "money", false, List.of("MARKET_VALUE", "marketValue")),
+            new Col("TRADES", Type.INT64, "", false, List.of("TRADES", "trades")),
+            new Col("PARTIAL", Type.BOOLEAN, "", false, List.of("PARTIAL", "partial")),
+            new Col("PNL", Type.FLOAT64_VECTOR, "money", false, List.of("PNL", "pnl")));
 
     private final Supplier<VarProperties> props;
     private final Supplier<VarAccess> access;
@@ -110,7 +110,7 @@ final class VarDesktopSource implements DesktopSource {
 
             @Override
             public int width() {
-                return svc.date(null).book().width();
+                return VarViews.width(svc.date(null));
             }
         });
     }
@@ -133,6 +133,19 @@ final class VarDesktopSource implements DesktopSource {
     }
 
     /**
+     * The kinds the attribute columns come from: the positions' and the trades' (instrument, book, desk, quantity ...). Their contracts'
+     * {@code desktop: never} and the person's row rules reach this source too; the steward's list stays {@link #kinds()}.
+     */
+    @Override
+    public List<String> attributeKinds() {
+        String position = props.get().kinds().position();
+        return position.equals(TRADE_KIND) ? List.of(TRADE_KIND) : List.of(position, TRADE_KIND);
+    }
+
+    /** The trades' kind ({@link VarAccess#ruled} reads its row rule by this name). */
+    static final String TRADE_KIND = "trade";
+
+    /**
      * The columns as this person may see them, masked ones marked; none for a person VaR is closed to, or while no date can be read (the
      * policy then lists the source without columns).
      */
@@ -152,9 +165,10 @@ final class VarDesktopSource implements DesktopSource {
         } catch (RuntimeException e) {
             return List.of();                                              // closed to them, or no date yet: nothing to list
         }
+        boolean copies = a.masksValues(viewer);
         List<Column> out = new ArrayList<>(COLUMNS.size());
         for (Col c : COLUMNS) {
-            boolean masked = c.fields().stream().anyMatch(f -> a.masked(viewer, f));
+            boolean masked = masked(a, viewer, c) || copies && copied(c);
             out.add(new Column(c.name(), c.type(), c.unit(), masked, false, c.type() == Type.FLOAT64_VECTOR ? width : 0, c.rowKey()));
         }
         return out;
@@ -174,19 +188,17 @@ final class VarDesktopSource implements DesktopSource {
         try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("desktop " + ID + " write")) {
             Read r = read(viewer, ask);
             List<Col> cols = asked(ask.columns());
-            int width = r.book().width();
+            int width = VarViews.width(r.scoped().date());
             boolean vectors = cols.stream().anyMatch(c -> c.type() == Type.FLOAT64_VECTOR);
+            if (vectors && width != reader.width()) {                     // the kernel holds the newest date's width for the column
+                throw new DrishtiException(ErrorCode.BAD_REQUEST, "the date asked (" + r.asOf() + ") has " + width + " scenarios and the newest "
+                        + reader.width() + ": PNL is sent for dates of the newest date's scenario count");
+            }
             int perBatch = batchRows(cols, width);
             int[] all = r.positions();
             for (int from = 0; from < all.length; from += perBatch) {
                 int[] slice = Arrays.copyOfRange(all, from, Math.min(all.length, from + perBatch));
-                List<VarViews.Part> parts = r.book().readAhead(r.set(), vectors ? slice : new int[0], new int[0], () -> {
-                    List<VarViews.Part> ps = new ArrayList<>(slice.length);
-                    for (int pi : slice) {
-                        ps.add(VarViews.position(r.book(), r.set(), pi, vectors));
-                    }
-                    return ps;
-                });
+                List<VarViews.Part> parts = VarViews.positionPage(r.scoped(), r.scoped().set(), slice, vectors);
                 List<Values> values = new ArrayList<>(cols.size());
                 for (Col c : cols) {
                     values.add(values(c, parts, slice, r, width));
@@ -201,8 +213,8 @@ final class VarDesktopSource implements DesktopSource {
 
     // ------------------------------------------------------------------------------------------------------------------- the read
 
-    /** The positions a person may have of the ask, by index into the date's book, and what they were read at. */
-    record Read(VarBook book, OrdinalSet set, int[] positions, String asOf, String version) {}
+    /** The scope as the person sees it, the positions of it they may have (indexes into the date's book), and what they were read at. */
+    record Read(VarService.Scoped scoped, int[] positions, String asOf, String version) {}
 
     /**
      * Reads the ask as the person: the scope through VaR's own person-aware read, cut to the trades they see position by position; refused
@@ -218,10 +230,15 @@ final class VarDesktopSource implements DesktopSource {
         }
         String scope = scope(ask.scope());
         LocalDate date = date(ask.asOf());
+        boolean copies = a.masksValues(p);
         for (String c : ask.columns()) {                                   // the kernel refused these first; refused here again, by name
             Col col = column(c);
-            if (col.fields().stream().anyMatch(f -> a.masked(p, f))) {
+            if (masked(a, p, col)) {
                 throw new DrishtiException(ErrorCode.FORBIDDEN, c + " is masked for you");
+            }
+            if (copies && copied(col)) {
+                throw new DrishtiException(ErrorCode.FORBIDDEN, c + " is masked for you: your masks follow copies of a masked value "
+                        + "(drishti.security.mask-copies) and " + ID + " cannot check a text value by value; POSITION_ID and the numbers are sent");
             }
         }
         a.requireVar(p);
@@ -232,26 +249,20 @@ final class VarDesktopSource implements DesktopSource {
         }
         VarService.Scoped s = reader.scoped(p, scope, date);
         VarAccess.View v = s.view();
-        OrdinalSet set = v.full() ? s.set() : s.set().and(v.positions());
-        if (set.isEmpty() && !s.set().isEmpty()) {
+        if (!v.full() && !s.set().isEmpty() && !s.set().intersects(v.positions())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees " + s.res().canonical() + " in aggregate only: no position rows" + v.why());
         }
-        VarBook b = s.date().book();
-        List<int[]> runs = VarPartTotals.positionRuns(b, set);
-        int[] positions = new int[runs.size()];
-        for (int i = 0; i < positions.length; i++) {
-            positions[i] = runs.get(i)[0];
-        }
+        int[] positions = VarViews.positionIndex(s, v.full() ? null : v.positions());   // a position with a trade they do not see: left out whole
         VarDate d = s.date();
-        return new Read(b, set, positions, d.date().toString(), (d.version() == null ? "" : d.version()) + "|i" + d.intradayStamp());
+        return new Read(s, positions, d.date().toString(), (d.version() == null ? "" : d.version()) + "|i" + d.intradayStamp());
     }
 
     /** The scope key {@code scope}: a VaR scope ({@code BANK}, {@code DESK:RATES}, {@code PORT:<id>} ...); none: {@link #DEFAULT_SCOPE}. */
     static String scope(Map<String, Object> scope) {
         for (String k : scope.keySet()) {
             if (!k.equals("scope")) {
-                throw new DrishtiException(ErrorCode.BAD_REQUEST, ID + " takes one scope key, scope (a VaR scope: BANK, DESK:RATES, PORT:<id> ...); not '"
-                        + k + "'");
+                throw new DrishtiException(ErrorCode.BAD_REQUEST, ID + " takes one scope key, scope (a VaR scope: BANK, DESK:RATES, PORT:<id> ...), "
+                        + "and answers in USD only; not '" + k + "'");
             }
         }
         Object v = scope.get("scope");
@@ -274,6 +285,16 @@ final class VarDesktopSource implements DesktopSource {
         } catch (DateTimeParseException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "not a date: '" + asOf + "' (write 2026-12-29)");
         }
+    }
+
+    /** Masked for the person by any of the column's names (its own, the screen's key, what it is derived from). */
+    private static boolean masked(VarAccess a, Principal p, Col c) {
+        return c.fields().stream().anyMatch(f -> a.masked(p, f));
+    }
+
+    /** A text column a copy of a masked value could sit in: every text but the row key. */
+    private static boolean copied(Col c) {
+        return c.type() == Type.TEXT && !c.rowKey();
     }
 
     private static Col column(String name) {
@@ -317,9 +338,13 @@ final class VarDesktopSource implements DesktopSource {
             case FLOAT64 -> {
                 double[] out = new double[n];
                 BitSet nulls = new BitSet();
+                boolean value = c.name().equals("MARKET_VALUE");
                 for (int i = 0; i < n; i++) {
-                    Object o = parts.get(i).attrs().get(c.name().equals("QUANTITY") ? "quantity" : "marketValue");
-                    if (o instanceof Number x && !Double.isNaN(x.doubleValue())) {
+                    Map<String, Object> a = parts.get(i).attrs();
+                    Object o = a.get(value ? "marketValue" : "quantity");
+                    if (value && Boolean.TRUE.equals(a.get("partial"))) {
+                        nulls.set(i);                                      // the whole position's value: never sent for the part the scope holds
+                    } else if (o instanceof Number x && !Double.isNaN(x.doubleValue())) {
                         out[i] = x.doubleValue() + 0.0;                    // never a negative zero
                     } else {
                         nulls.set(i);
@@ -342,22 +367,32 @@ final class VarDesktopSource implements DesktopSource {
                 return new Values.Bool(out, null);
             }
             case FLOAT64_VECTOR -> {
-                double[] out = new double[n * width];
-                BitSet nulls = new BitSet();
-                for (int i = 0; i < n; i++) {
-                    double[] v = parts.get(i).vector();
-                    if (v == null) {
-                        nulls.set(i);
-                        continue;
-                    }
-                    for (int j = 0; j < width; j++) {
-                        out[i * width + j] = (j < v.length ? v[j] : 0.0) + 0.0;   // the book's array is copied, never handed on; no negative zero
-                    }
-                }
-                return new Values.Float64Vector(width, out, nulls.isEmpty() ? null : nulls);
+                return vectors(parts, width);
             }
             default -> throw new IllegalStateException(c.type().toString());
         }
+    }
+
+    /** The parts' vectors, row after row, copied (the book's arrays are never handed on); a vector not of the date's width refuses the grant. */
+    static Values.Float64Vector vectors(List<VarViews.Part> parts, int width) {
+        int n = parts.size();
+        double[] out = new double[n * width];
+        BitSet nulls = new BitSet();
+        for (int i = 0; i < n; i++) {
+            double[] v = parts.get(i).vector();
+            if (v == null) {
+                nulls.set(i);
+                continue;
+            }
+            if (v.length != width) {                                       // never a made-up figure
+                throw new DrishtiException(ErrorCode.VAR_INCONSISTENT_DATE, "the vector of position " + parts.get(i).key() + " holds "
+                        + v.length + " values and the date " + width + " scenarios: " + ID + " sends nothing; reload the date");
+            }
+            for (int j = 0; j < width; j++) {
+                out[i * width + j] = v[j] + 0.0;                           // no negative zero
+            }
+        }
+        return new Values.Float64Vector(width, out, nulls.isEmpty() ? null : nulls);
     }
 
     /** A text column of one position. */
@@ -366,7 +401,7 @@ final class VarDesktopSource implements DesktopSource {
         Object v = switch (column) {
             case "POSITION_ID" -> pt.key();
             case "INSTRUMENT" -> a.get("instrument");
-            case "DESK" -> desk(r.book(), r.set(), pi);
+            case "DESK" -> VarViews.desk(r.scoped(), r.scoped().set(), pi);
             case "TT_BOOK" -> a.get("book");
             case "PRODUCT_TYPE" -> a.get("productType");
             case "SECURITY_ID" -> a.get("securityId");
@@ -377,21 +412,6 @@ final class VarDesktopSource implements DesktopSource {
             default -> null;
         };
         return v == null ? null : v.toString();
-    }
-
-    /** A position's desk: its trades' (in the scope) when they agree, else {@code mixed}. */
-    private static String desk(VarBook b, OrdinalSet set, int pi) {
-        if (!b.trades().has("DESK")) {
-            return null;
-        }
-        TreeSet<String> seen = new TreeSet<>();
-        b.forEachPositionMemberIn(pi, set, o -> {
-            String d = b.trades().text("DESK", o);
-            if (d != null) {
-                seen.add(d);
-            }
-        });
-        return seen.isEmpty() ? null : seen.size() > 1 ? "mixed" : seen.first();
     }
 
     /** The source's column names, in order (the guide's table and the tests). */
