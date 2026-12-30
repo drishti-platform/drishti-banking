@@ -348,7 +348,10 @@ class VarNodeRulesEngineRouteTest {
                 || n.path("engine").asText().startsWith("the market-risk engine");
     }
 
-    /** The only figures an engine answer may lack: on a lens other than the shipped one it leaves a node's breakdown (children, their sum) null. */
+    /**
+     * The only figures an engine answer may lack: on a lens other than the shipped one it leaves a node's breakdown null. Both are numbers of the
+     * own route's answer itself ({@code children}: how many child nodes; {@code sumStandalone}: their standalone VaRs summed), so leaf paths.
+     */
     private static final java.util.Set<String> ENGINE_LEAVES_OUT = java.util.Set.of("/children", "/sumStandalone");
 
     /** The numeric leaves of an answer by their JSON path, without what {@link #strip} leaves out. */
@@ -798,6 +801,38 @@ class VarNodeRulesEngineRouteTest {
     }
 
     /**
+     * One member set, one membership hash on both routes (a capture made on one is compared on the other); and a capture of a viewer who sees
+     * everything is, to a limited viewer, exactly as one that does not exist, in every form.
+     */
+    @Test
+    void oneMemberHashOnBothRoutesAndNoCaptureOfAWiderViewer() throws Exception {
+        engineRuns();
+        SoftAssertions all = new SoftAssertions();
+        for (String role : List.of(RITA, YAN, "desk-y-sum")) {
+            for (String scope : List.of("BANK", "DESK:DESK-Y")) {
+                JsonNode engine = json.readTree(as(role, get(VAR + "/scope").param("scope", scope), DAY, "engine").getContentAsString());
+                JsonNode inTree = json.readTree(as(role, get(VAR + "/scope").param("scope", scope), DAY, "in-tree").getContentAsString());
+                all.assertThat(engine.path("provenance").path("membershipHash").asText()).as(role + " " + scope + ": a hash").isNotEmpty()
+                        .isEqualTo(inTree.path("provenance").path("membershipHash").asText());
+            }
+        }
+        String id = json.readTree(as(RITA, body(VAR + "/captures", "{\"scope\": \"BANK\"}"), DAY, null).getContentAsString()).get("id").asText();
+        for (String f : List.of("", "/csv?part=components", "/jsonl?part=components")) {
+            for (String role : List.of(YAN, "desk-y-sum", "desk-y-rows")) {
+                MockHttpServletResponse theirs = as(role, get(VAR + "/captures/" + id + f), DAY, null);
+                MockHttpServletResponse none = as(role, get(VAR + "/captures/CAP-NONE" + f), DAY, null);
+                all.assertThat(theirs.getStatus()).as(role + " " + f + ": " + theirs.getContentAsString()).isEqualTo(none.getStatus()).isEqualTo(404);
+                all.assertThat(theirs.getContentAsString().replace(id, "<id>")).as(role + " " + f).isEqualTo(none.getContentAsString().replace("CAP-NONE", "<id>"));
+            }
+        }
+        MockHttpServletResponse compare = as(YAN, get(VAR + "/compare").param("a", id).param("b", "now"), DAY, null);
+        all.assertThat(compare.getStatus()).as("a compare with it: " + compare.getContentAsString()).isEqualTo(404);
+        all.assertThat(compare.getContentAsString()).doesNotContain(HIDDEN);
+        all.assertThat(json.readTree(as(YAN, get(VAR + "/captures"), DAY, null).getContentAsString()).toString()).as("not listed").doesNotContain(id);
+        all.assertAll();
+    }
+
+    /**
      * Non-interference: lakes that differ only in the other desk's trades ({@link #TWIN_A}; {@link #TWIN_B} its values moved; {@link #TWIN_C} one trade
      * fewer, ahead of theirs) give a limited viewer byte-equal answers on every route and way, the membership hash included (the date, the data
      * versions and the clock left out), while the viewer who sees everything reads different banks.
@@ -848,9 +883,13 @@ class VarNodeRulesEngineRouteTest {
         }
         JsonNode n = json.readTree(out);
         unversioned(n);
-        JsonNode members = json.readTree(text).path("provenance").path("membershipHash");   // kept: it must not move with the other desk's rows
-        if (!members.isMissingNode() && n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
-            o.set("membershipHash", members);
+        JsonNode provenance = json.readTree(text).path("provenance");        // kept: none of these may move with the other desk's rows
+        if (n instanceof com.fasterxml.jackson.databind.node.ObjectNode o) {
+            for (String f : List.of("membershipHash", "hidden", "view")) {
+                if (!provenance.path(f).isMissingNode()) {
+                    o.set("provenance." + f, provenance.get(f));
+                }
+            }
         }
         return n.toString();
     }
