@@ -356,13 +356,20 @@ class VarInputsApiTest {
         assertThat(in.get("trades")).isEqualTo(3);
         assertThat((List<?>) in.get("rows")).hasSize(2);
         assertThat(in.get("sentences").toString()).contains("2 positions contain 3 trades past their maturity; their PVs are included, because the source sends each position whole.");
-        // a reader who sees only the first position one by one: both counted, the other not named
+        // a reader who sees both positions, the first one by one: both counted (their visible rows), the other not named. Contract (VaR guide,
+        // section 9): a limited reader is told no count of what is not named (notNamed 0)
         var first = com.ash.drishtiplatform.framework.compute.vector.OrdinalSet.of(0);
         Map<?, ?> partial = (Map<?, ?>) VarMaturedView.of(withMatured(s, m, new VarAccess.View(s.view().visible(), first, false, "t")), false).get("inside");
         assertThat(partial.get("positions")).isEqualTo(2);
-        assertThat(partial.get("notNamed")).isEqualTo(1);
+        assertThat(partial.get("notNamed")).isEqualTo(0);
         assertThat((List<?>) partial.get("rows")).hasSize(1);
         assertThat(partial.toString()).contains(seen).doesNotContain(other).doesNotContain("T2");
+        // a reader whose node holds the first position only: the other is neither counted nor named
+        Map<?, ?> own = (Map<?, ?>) VarMaturedView.of(withMatured(s, m, new VarAccess.View(first, first, false, "t1")), false).get("inside");
+        assertThat(own.get("positions")).isEqualTo(1);
+        assertThat(own.get("trades")).isEqualTo(1);
+        assertThat(own.get("notNamed")).isEqualTo(0);
+        assertThat(own.toString()).contains(seen).doesNotContain(other).doesNotContain("T2").doesNotContain("T3");
         // masked trade ids: nothing named
         assertThat((List<?>) ((Map<?, ?>) VarMaturedView.of(withMatured(s, m, s.view()), true).get("inside")).get("rows")).isEmpty();
         // the list comes page by page

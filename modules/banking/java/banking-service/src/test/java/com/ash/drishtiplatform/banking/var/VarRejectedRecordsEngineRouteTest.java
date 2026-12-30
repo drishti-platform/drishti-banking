@@ -45,9 +45,10 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
- * Records of the morning run the server cannot use, on a site whose route is the engine: what the server computes itself (a viewer limited to a node, a
- * request that names {@code path=in-tree}) gives no figure of such a date on any way out, and says how many records and which field; the newest date,
- * asked by its name or by none, lacks the field on half of its records, the date before it on all.
+ * Records of the morning run the server cannot use, on a site whose route is the engine: what the server computes itself (a request that names {@code
+ * path=in-tree}) gives no figure of such a date on any way out, and says how many records and which field, to a viewer who sees every trade only; the
+ * newest date, asked by its name or by none, lacks the field on half of its records, the date before it on all. A viewer limited by node rules stays on
+ * the engine route (VaR guide, section 9: node limits are applied by the engine), answered as a viewer without rules on the same route.
  */
 @Tag("module")
 @Tag("module-banking")
@@ -184,7 +185,24 @@ class VarRejectedRecordsEngineRouteTest {
         }
     }
 
-    /** A viewer limited to DESK-Y is answered by the server's own route whatever the request names; a viewer without limits when it names that route. */
+    /**
+     * A viewer limited to DESK-Y by node rules is answered by the engine when the request names no route or the engine, as a viewer without limits
+     * (contract: node limits are applied by the engine, on the same dates and the same {@code path}), and is never told which record was left out
+     * (the date's own counts are everybody's); by the server's own route when it names {@code path=in-tree}, as a viewer without limits is.
+     */
+    private void asTheWholeViewer(SoftAssertions all, String as, MockHttpServletResponse desk, MockHttpServletResponse whole, int lacking) throws Exception {
+        String text = desk.getContentAsString() + desk.getHeaders("X-Drishti-Warning");
+        all.assertThat(desk.getStatus()).as(as + ": " + text).isEqualTo(whole.getStatus());
+        if (desk.getContentAsString().startsWith("{") && whole.getContentAsString().startsWith("{")) {
+            all.assertThat(json.readTree(desk.getContentAsString()).path("path").asText()).as(as).isEqualTo(json.readTree(whole.getContentAsString()).path("path").asText());
+        }
+        String said = desk.getHeaders("X-Drishti-Warning") + (desk.getContentAsString().startsWith("{")
+                ? String.valueOf(json.readTree(desk.getContentAsString()).path("warnings")) : "");
+        all.assertThat(said).as(as + ": no trade is named").doesNotContainPattern("\\b[TP]\\d\\b");
+        // the date's statements (how many rows, why) are everybody's; which record, never: the first left-out record is named to the whole viewer only
+        all.assertThat(text).as(as + ": no record named").doesNotContainPattern("the first: DRS-\\d+ [TP]\\d").doesNotContain(lacking + " of " + (lacking * 2) + " records");
+    }
+
     @Test
     void theServersOwnRouteLeavesOutTheRecordsItCannotUseAndSaysSo() throws Exception {
         engineRuns();
@@ -192,10 +210,11 @@ class VarRejectedRecordsEngineRouteTest {
         for (LocalDate day : new LocalDate[] {HALF, ALL, null}) {
             int lacking = LACKING.get(day == null ? HALF : day);
             for (var way : ways(day).entrySet()) {
-                for (String route : new String[] {null, "engine", "in-tree"}) {
+                for (String route : new String[] {null, "engine"}) {
                     MockHttpServletResponse a = as("desk-y", way.getValue().get(), day, route);
-                    refused(all, "desk-y, " + way.getKey() + ", " + day + ", path=" + route, a, lacking, false);
+                    asTheWholeViewer(all, "desk-y, " + way.getKey() + ", " + day + ", path=" + route, a, as("risk", way.getValue().get(), day, route), lacking);
                 }
+                refused(all, "desk-y, " + way.getKey() + ", " + day + ", path=in-tree", as("desk-y", way.getValue().get(), day, "in-tree"), lacking, false);
                 refused(all, "risk, " + way.getKey() + ", " + day, as("risk", way.getValue().get(), day, "in-tree"), lacking, true);
             }
             if (day != null) {

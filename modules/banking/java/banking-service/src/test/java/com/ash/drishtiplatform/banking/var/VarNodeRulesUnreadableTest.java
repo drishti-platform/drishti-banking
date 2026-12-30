@@ -81,7 +81,9 @@ class VarNodeRulesUnreadableTest {
         VarService svc = mock(VarService.class);
         VarAccess access = mock(VarAccess.class);
         when(svc.access()).thenReturn(access);
-        when(access.levels(any())).thenThrow(new IllegalStateException("not readable"));
+        // the node levels are the engine's to apply; the server reads the closed and row rules first, and a failure there refuses (fails closed)
+        when(access.closed(any())).thenThrow(new IllegalStateException("not readable"));
+        when(access.ruled(any())).thenThrow(new IllegalStateException("not readable"));
         refused(svc);
     }
 }

@@ -267,7 +267,7 @@ class VarOneLoadTest {
     private VarEnginePath engineAt(java.util.function.Supplier<String> pnlVersion) {
         com.ash.drishtiplatform.api.kernel.services.Engines engines = mock(com.ash.drishtiplatform.api.kernel.services.Engines.class, inv -> switch (inv.getMethod().getName()) {
             case "running" -> true;
-            case "ask" -> {
+            case "ask", "askAsServer" -> {                    // the official capture asks as the server itself (askAsServer), a viewer through ask
                 var a = mock(com.ash.drishtiplatform.api.kernel.services.EngineAnswer.class);
                 org.mockito.Mockito.when(a.inputStamps()).thenReturn(Map.of("pnl-vector", "pnl-vector=" + pnlVersion.get(),
                         "scenario-pv", "scenario-pv=" + router.dataVersion("scenario-pv", AsOf.of(day)).orElseThrow()));
