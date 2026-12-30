@@ -2195,7 +2195,18 @@ browser is always shown as a preview, never as VaR.
   or made up), and `PNL` for a date whose scenario count is not the newest date's.
 - **The kinds it reads are `pnl-vector` and `scenario-pv`.** The steward's list `drishti.desktop.analytics.kinds` must name both. The
   attribute columns come from the kinds `position` and `trade`, which the list does not need to name. A contract's `desktop: never` on
-  any of these four kinds refuses the source; on a column of one of them, it keeps that column on the server.
+  any of these four kinds refuses the source; on a column of one of them, it keeps that column on the server, and every column worked out
+  from it too (`never` on `QUANTITY` also keeps `DIRECTION`; on `CURRENCY`, also `TRADE_CURRENCY`). A mask on a stored column masks the
+  columns worked out from it in the same way.
+
+**Set-up notes.**
+
+- The source is listed only for a person whose roles open all four kinds: `pnl-vector`, `scenario-pv`, `position` and `trade`. A role that
+  opens only the vector kinds does not see the source, so test users and the demo roles need `position` and `trade` too.
+- The module compiles against a framework that has the desktop capability and the preview port `DesktopSource` with `attributeKinds()`.
+  Install the framework first, then the kernel API that carries the port, then build the module.
+- Each grant of this source writes four audit lines, one for each kind it reads (`pnl-vector`, `scenario-pv`, `position`, `trade`). Admin →
+  Data out → Desktop lists the grant once.
 - **What it sends:** one row per position of the scope. A position that is only partly in the scope sends the trades of it that the
   scope holds: `PARTIAL` is true and `MARKET_VALUE` is empty, because the value is the whole position's. The vectors are the host book's
   own 1-day P&L in USD (float32 as the hot file stores them), with no horizon or scaling, as the explorer's parts by position give them.
