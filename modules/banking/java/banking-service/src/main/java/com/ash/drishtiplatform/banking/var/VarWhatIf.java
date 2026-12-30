@@ -33,7 +33,7 @@ import java.util.Map;
  * every other VaR answer): the scope and the trades' vectors are read as the person (a trade they may not see one by one is refused); no
  * sandbox, no compute workers, so it answers on every server.
  *
- * <p>A request may name a {@code limit} to try (positive, in the answer's currency): the answer's {@code limit} is then the server's use,
+ * <p>A request may name a {@code limit} to try (1 to 1e15, in the answer's currency): the answer's {@code limit} is then the server's use,
  * status (the one {@link RiskLimits} rule) and headroom at it, before and after, marked {@code whatIf}; no limit is read for it or kept.
  *
  * <pre>
@@ -45,6 +45,8 @@ final class VarWhatIf {
 
     static final String ENGINE = "Java VaR engine (the server)";
     private static final int MAX_ITEMS = 50;
+    private static final double MIN_LIMIT = 1;              // the answer's figures are whole; far below this a use is no longer finite
+    private static final double MAX_LIMIT = 1e15;
     private final VarService svc;
     private final VarViews views;
 
@@ -203,8 +205,8 @@ final class VarWhatIf {
         } catch (NumberFormatException e) {
             limit = Double.NaN;
         }
-        if (!Double.isFinite(limit) || limit <= 0) {
-            throw new DrishtiException(ErrorCode.BAD_REQUEST, "a what-if limit is a positive number in the answer's currency, not " + o);
+        if (!(limit >= MIN_LIMIT && limit <= MAX_LIMIT)) {
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, "a what-if limit is a positive number from 1 to 1e15 in the answer's currency, not " + o);
         }
         return limit;
     }

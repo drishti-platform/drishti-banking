@@ -174,26 +174,28 @@ abstract class VarEngineWhatIf extends VarEngineHistory {
         out.put("after", after);
         out.put("change", change);
         out.put("items", items);
-        String port = res.node() == null && res.canonical().startsWith("PORT:") ? res.canonical().substring(5) : null;   // a system basket's own limit
-        double standing = res.node() != null ? book.nodeLimit(res.node()) : port != null ? book.basketLimits.getOrDefault(port, Double.NaN) : Double.NaN;
-        TemporaryLimits.Applied temporary = temporary(date, res.node() != null ? res.node() : port);
-        double limit = TemporaryLimits.effective(standing, temporary);
-        if (tried != null) {
+        if (tried != null) {                                                   // a limit to try: no limit of the scope is read
             out.put("limit", VarWhatIf.atLimit(java.util.Objects.requireNonNullElseGet(limits.get(), com.ash.drishtiplatform.banking.RiskLimits::defaults),
                     tried, bv, av));
-        } else if (Double.isNaN(limit) || limit == 0 || !svc.loader().limitBasis(date, res.node() != null ? res.node() : port).matches(svc.props().defaultLens())) {
-            out.put("limit", null);
         } else {
-            com.ash.drishtiplatform.banking.RiskLimits lim = java.util.Objects.requireNonNullElseGet(limits.get(), com.ash.drishtiplatform.banking.RiskLimits::defaults);
-            Map<String, Object> m = new LinkedHashMap<>();
-            m.put("limit", VarViews.round(limit));
-            TemporaryLimits.say(m, limit, temporary);
-            m.put("useBefore", bv / limit);
-            m.put("useAfter", av / limit);
-            m.put("statusBefore", lim.status(bv / limit));
-            m.put("status", lim.status(av / limit));
-            m.put("near", lim.limitNear());
-            out.put("limit", m);
+            String port = res.node() == null && res.canonical().startsWith("PORT:") ? res.canonical().substring(5) : null;   // a system basket's own limit
+            double standing = res.node() != null ? book.nodeLimit(res.node()) : port != null ? book.basketLimits.getOrDefault(port, Double.NaN) : Double.NaN;
+            TemporaryLimits.Applied temporary = temporary(date, res.node() != null ? res.node() : port);
+            double limit = TemporaryLimits.effective(standing, temporary);
+            if (Double.isNaN(limit) || limit == 0 || !svc.loader().limitBasis(date, res.node() != null ? res.node() : port).matches(svc.props().defaultLens())) {
+                out.put("limit", null);
+            } else {
+                com.ash.drishtiplatform.banking.RiskLimits lim = java.util.Objects.requireNonNullElseGet(limits.get(), com.ash.drishtiplatform.banking.RiskLimits::defaults);
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("limit", VarViews.round(limit));
+                TemporaryLimits.say(m, limit, temporary);
+                m.put("useBefore", bv / limit);
+                m.put("useAfter", av / limit);
+                m.put("statusBefore", lim.status(bv / limit));
+                m.put("status", lim.status(av / limit));
+                m.put("near", lim.limitNear());
+                out.put("limit", m);
+            }
         }
         out.put("engine", ENGINE);
         int width = scenarioDates(p, date, window).size();

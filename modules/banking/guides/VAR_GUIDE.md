@@ -2050,10 +2050,10 @@ copied trade without a vector on the date (*not live*), or a factor that is not 
 no compute workers. Pricing a new trade from its terms is not built ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)): the
 copy of a booked trade's vector stands in for it.
 
-**A limit to try.** The request may add `"limit": 375` (positive, in the answer's currency). The answer's `limit` object is then worked out at
+**A limit to try.** The request may add `"limit": 375` (from 1 to 1e15, in the answer's currency). The answer's `limit` object is then worked out at
 that limit by the server, in place of the scope's own: `limit`, `useBefore`, `useAfter`, `statusBefore`, `status` (`within`, `near`, `breach`:
 a breach is a use above 1), `headroomBefore` and `headroomAfter` (limit minus VaR), `near` and `whatIf: true`. No limit is read for it, stored
-or changed. A limit that is not a positive number is `400`. Without `limit` the answer is as before.
+or changed. A limit that is not a number from 1 to 1e15 is `400`. Without `limit` the answer is as before.
 
 ## 9. Who sees what: entitlements and audit
 

@@ -80,11 +80,15 @@ class VarWhatIfLimitTest {
                 .andExpect(status().is(expected)).andReturn().getResponse().getContentAsString(StandardCharsets.UTF_8);
     }
 
+    /** The answer without a limit on the server's own route, byte for byte; the engine route's twin has its own. */
+    String golden() {
+        return "{\"scope\":\"DESK:DESK-X\",\"canonical\":\"NODE:MGMT~DESK-X\",\"businessDate\":\"2026-09-30\",\"currency\":\"USD\",\"confidence\":0.99,\"esConfidence\":0.975,\"before\":{\"var\":390,\"es\":390,\"stressedVar\":390},\"after\":{\"var\":360,\"es\":360,\"stressedVar\":360},\"change\":{\"var\":-30,\"es\":-30},\"items\":[{\"label\":\"-1 × T1\",\"factor\":-1.0,\"standaloneVar\":600,\"incrementalVar\":-30,\"incrementalAlone\":-30,\"componentVar\":600}],\"limit\":{\"limit\":1000,\"limitApplied\":\"standing\",\"useBefore\":0.39,\"useAfter\":0.36,\"statusBefore\":\"within\",\"status\":\"within\",\"near\":0.8},\"engine\":\"Java VaR engine (the server)\",\"note\":\"each hypothetical trade is a copy of a booked trade's P&L vector over the 20 scenario days, scaled by its factor, added to the scope; incremental VaR in the order listed; the stressed VaR is the largest VaR over any 20 consecutive scenario days\"}";
+    }
+
     @Test
     void withoutALimitTheAnswerIsByteForByteWhatItWas() throws Exception {
-        String golden = "{\"scope\":\"DESK:DESK-X\",\"canonical\":\"NODE:MGMT~DESK-X\",\"businessDate\":\"2026-09-30\",\"currency\":\"USD\",\"confidence\":0.99,\"esConfidence\":0.975,\"before\":{\"var\":390,\"es\":390,\"stressedVar\":390},\"after\":{\"var\":360,\"es\":360,\"stressedVar\":360},\"change\":{\"var\":-30,\"es\":-30},\"items\":[{\"label\":\"-1 × T1\",\"factor\":-1.0,\"standaloneVar\":600,\"incrementalVar\":-30,\"incrementalAlone\":-30,\"componentVar\":600}],\"limit\":{\"limit\":1000,\"limitApplied\":\"standing\",\"useBefore\":0.39,\"useAfter\":0.36,\"statusBefore\":\"within\",\"status\":\"within\",\"near\":0.8},\"engine\":\"Java VaR engine (the server)\",\"note\":\"each hypothetical trade is a copy of a booked trade's P&L vector over the 20 scenario days, scaled by its factor, added to the scope; incremental VaR in the order listed; the stressed VaR is the largest VaR over any 20 consecutive scenario days\"}";
-        assertThat(whatIf("{" + ASK + "}", 200)).isEqualTo(golden);
-        assertThat(whatIf("{" + ASK + ", \"limit\": null}", 200)).isEqualTo(golden);
+        assertThat(whatIf("{" + ASK + "}", 200)).isEqualTo(golden());
+        assertThat(whatIf("{" + ASK + ", \"limit\": null}", 200)).isEqualTo(golden());
     }
 
     /** DESK-X is 390 before and 360 after (its own limit of 1000 is not used): 375 is breached before (1.04) and near after (0.96). */
@@ -99,7 +103,7 @@ class VarWhatIfLimitTest {
 
     @Test
     void aLimitThatIsNotAPositiveNumberIsRefused() throws Exception {
-        for (String bad : new String[] {"0", "-5", "\"much\"", "true", "\"NaN\""}) {
+        for (String bad : new String[] {"0", "-5", "0.5", "1e-320", "1e16", "\"much\"", "true", "\"NaN\""}) {
             assertThat(whatIf("{" + ASK + ", \"limit\": " + bad + "}", 400)).as(bad).contains("a what-if limit is a positive number");
         }
     }
