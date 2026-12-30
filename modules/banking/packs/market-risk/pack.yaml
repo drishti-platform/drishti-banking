@@ -837,6 +837,17 @@ roles:
     - '*'
     raw: true
     calc: true
+  # Banking's three roles for the golden applications and the limit breach flow (VAR_GUIDE.md section 15.17). They are here because the
+  # flow's page (var-limit) is this pack's; counterparty-risk ships in the same module, so its kinds are named too. Each opens Banking's
+  # record kinds only, sees masked fields masked, and none is an administrator. Editing also needs edit.enabled, off as shipped.
+  risk-viewer:
+    kinds: [stress-scenario, stress-result, frtb-sensitivity, pnl-explain, trade-valuation, position, system-basket, pnl-vector, scenario-pv, fx-scenario, scenario-set, var-limit, desk-pnl, pnl-history, position-sensitivity, risk-factor, var-result, var-official, var-official-synthetic, stress-scenario-pnl, correlation-result, equity-beta, agreement, csa, netting-set, credit-limit, cva, collateral-balance, margin-call, simulation-run, exposure-path, exposure-result, exposure-official-cpty, nset-mtm, cpty-mtm]
+  risk-manager:
+    kinds: [stress-scenario, stress-result, frtb-sensitivity, pnl-explain, trade-valuation, position, system-basket, pnl-vector, scenario-pv, fx-scenario, scenario-set, var-limit, desk-pnl, pnl-history, position-sensitivity, risk-factor, var-result, var-official, var-official-synthetic, stress-scenario-pnl, correlation-result, equity-beta, agreement, csa, netting-set, credit-limit, cva, collateral-balance, margin-call, simulation-run, exposure-path, exposure-result, exposure-official-cpty, nset-mtm, cpty-mtm]
+    edit: true
+  risk-officer:
+    kinds: [stress-scenario, stress-result, frtb-sensitivity, pnl-explain, trade-valuation, position, system-basket, pnl-vector, scenario-pv, fx-scenario, scenario-set, var-limit, desk-pnl, pnl-history, position-sensitivity, risk-factor, var-result, var-official, var-official-synthetic, stress-scenario-pnl, correlation-result, equity-beta, agreement, csa, netting-set, credit-limit, cva, collateral-balance, margin-call, simulation-run, exposure-path, exposure-result, exposure-official-cpty, nset-mtm, cpty-mtm]
+    edit: true
 lake:
   tables:
     risk.stress-scenario: null

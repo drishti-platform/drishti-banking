@@ -60,3 +60,6 @@ home:
 docs: { title: Drishti Banking Help }
 demo: { ships: true, enabled: true }
 locale: { language: en }
+homes:
+  roles:
+    risk-viewer: [risk-officer]     # the reader of the firm's figures; risk-manager and risk-officer open their own Homes (the framework's preset)

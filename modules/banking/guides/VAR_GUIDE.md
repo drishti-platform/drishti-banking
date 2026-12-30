@@ -3469,6 +3469,23 @@ P&L adds a front-office pricing difference (4% of the desk's daily deviation), t
 changes (12%); the fees are recorded beside. A desk missing on a date is named by the backtest, never read as zero; the kind's data-load
 signal makes the backtest read the date again.
 
+### 15.17 Roles of the limit flow and the golden applications
+
+The market-risk pack ships three roles beside its `market-risk` role. Each opens Banking's record kinds (not `*`), sees masked fields
+masked, and is no administrator.
+
+| Role | May | Home it opens |
+|---|---|---|
+| `risk-viewer` | read | Risk officer (set by the Banking and Risk distributions) |
+| `risk-manager` | read; record a breach explanation and request a temporary limit increase | Risk manager |
+| `risk-officer` | the same two changes | Risk officer |
+
+Editing is off as shipped: the two changes are offered once `edit.enabled` is set, and an increase waits for an approver who is never
+the requester (who approves is the write-back policy; none of the three roles carries the approve power). These roles open the records.
+What the VaR screens and the VaR API show is decided apart, by `drishti.var.access.<role>[<node>]` (section 9): name your own nodes there
+for each role you give to people. The Homes' other figures need the kinds of the modules they come from (trades, counterparties):
+give a person those roles as well.
+
 ## 16. Reference and master data read
 
 **The server engine reads no master directly**: everything it needs is denormalised onto the `pnl-vector` rows (the
