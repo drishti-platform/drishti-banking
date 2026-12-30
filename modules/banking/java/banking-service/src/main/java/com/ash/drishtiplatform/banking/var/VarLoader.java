@@ -394,6 +394,7 @@ final class VarLoader {
         AsOf asOf = AsOf.of(date);
         Map<String, String> stamps = OneVersion.stamps(router, bookKinds(hierarchies.get()), date);   // before anything is read
         Map<String, String> versions = versions(date);                // the 2.9.4 kinds only when a connector holds them (records stay comparable)
+        VarCorrections.remember(router, versions, date);              // the write-back corrections this load computes on (a capture lists them)
         PositionRules pr = rules.get();
         // the hierarchies, checked against the sources' promoted columns: a level column a source does not promote is a warning (its rows
         // sit under (Blank) at that level), one promoted by no source refuses the date (DRS-5213)

@@ -192,7 +192,7 @@ final class VarCaptures {
             c.put("warnings", news);
         }
         c.put("dataVersion", s.date().version());
-        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), s.date().versions(), s.date().date());
+        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), s.date().versions(), s.date().date(), false);
         if (!corrections.isEmpty()) {                                  // the write-back corrections the figures were computed on
             c.put("corrections", corrections);
         }

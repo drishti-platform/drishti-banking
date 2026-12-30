@@ -698,7 +698,7 @@ final class VarOfficial implements AutoCloseable {
         c.put("membershipHash", s.set().digest());
         c.put("dataVersion", d.version());
         c.put("inputs", inputs);
-        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), d.versions(), date);
+        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), d.versions(), date, true);
         if (!corrections.isEmpty()) {                                  // the write-back corrections the official figures were computed on
             c.put("corrections", corrections);
         }
