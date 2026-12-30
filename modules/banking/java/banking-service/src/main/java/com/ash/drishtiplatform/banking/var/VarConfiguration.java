@@ -516,8 +516,12 @@ public class VarConfiguration {
 
     /** The desktop source {@code var.scenario-pnl} (VAR_GUIDE.md section 9, "Desktop analysis"): positions and their vectors, read as the person. */
     @Bean
-    com.ash.drishtiplatform.api.kernel.preview.DesktopSource varDesktopSource(VarService svc) {
-        return VarDesktopSource.over(svc);
+    com.ash.drishtiplatform.api.kernel.preview.DesktopSource varDesktopSource(VarService svc,
+            ObjectProvider<com.ash.drishtiplatform.framework.server.data.DataViewService> data) {
+        return VarDesktopSource.over(svc, (kind, column) -> {                 // desktop: never through each column's stored sources
+            var d = data.getIfAvailable();
+            return d != null && d.desktopRule(kind).never(column);
+        });
     }
 
     @Bean(destroyMethod = "close")
