@@ -36,6 +36,8 @@ import java.util.Map;
  */
 final class VarEngineMatured {
 
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(VarEngineMatured.class);
+
     /** Said when the switch is asked on the stress set (the in-tree word). */
     static final String STRESSED = "stressed VaR revalues today's positions: matured items are not added to it";
 
@@ -89,9 +91,10 @@ final class VarEngineMatured {
             List<Integer> rows = new ArrayList<>(f.tradeIds().size());
             for (String id : f.tradeIds()) {
                 Integer o = at.get(id);
-                if (o == null) {
-                    throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEngineAsk.ENGINE + " lists no matured record " + id
-                            + " on " + date + " that the host's matured records hold");
+                if (o == null) {                                        // the refusal names no id; the operator's log does
+                    LOG.warn("VaR of {}: the engine {} lists no matured record {} that the host's matured records hold", date, VarEngineAsk.ENGINE, id);
+                    throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEngineAsk.ENGINE + " does not list every matured record "
+                            + "the host's matured records hold on " + date);
                 }
                 rows.add(o);
             }

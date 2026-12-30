@@ -433,12 +433,30 @@ class VarApiTest {
     @Test
     @Order(5)
     void entitlementsByNodeAndFieldMasks() throws Exception {
-        // positions level on DESK-Y only: the bank is what they see of it, the rest counted as hidden
+        // positions level on DESK-Y only: the bank is what they see of it. Contract (VaR guide, section 9): a limited viewer is told no count
+        // of what is left out (hidden 0, View "restricted by node"), because a count would move with another desk's trades
         JsonNode bank = getJson("/api/v1/risk/var/scope", "BANK", as("yan", "desk-y"));
-        assertThat(bank.get("var").asDouble()).isEqualTo(450);
-        assertThat(bank.at("/provenance/hidden").asInt()).isEqualTo(5);
-        mvc.perform(get("/api/v1/risk/var/scope").param("scope", "TRD:T1").header("Authorization", as("yan", "desk-y")))
-                .andExpect(status().isForbidden()).andExpect(jsonPath("$.detail").value(containsString("position by position")));
+        JsonNode whole = getJson("/api/v1/risk/var/scope", "BANK", as("rita", "risk"));
+        assertThat(bank.get("var").asDouble()).isEqualTo(450).isLessThan(whole.get("var").asDouble());
+        assertThat(bank.at("/provenance/hidden").asInt()).isZero();
+        assertThat(bank.at("/provenance/view").asText()).isEqualTo("restricted by node");
+        assertThat(bank.at("/provenance/trades").asInt()).as("their one trade, never the bank's").isEqualTo(1).isLessThan(whole.at("/provenance/trades").asInt());
+        assertThat(bank.at("/provenance/membershipHash").asText()).isNotEqualTo(whole.at("/provenance/membershipHash").asText());
+        // a trade outside their nodes reads as one the date does not have (VaR guide, section 9): the same answer as an unknown id, no figure
+        var outside = mvc.perform(get("/api/v1/risk/var/scope").param("scope", "TRD:T1").header("Authorization", as("yan", "desk-y"))).andReturn().getResponse();
+        var unknown = mvc.perform(get("/api/v1/risk/var/scope").param("scope", "TRD:T-NONE").header("Authorization", as("yan", "desk-y"))).andReturn().getResponse();
+        assertThat(outside.getStatus()).isEqualTo(unknown.getStatus());
+        if (outside.getStatus() == 200) {
+            JsonNode o = json.readTree(outside.getContentAsString());
+            JsonNode u = json.readTree(unknown.getContentAsString());
+            assertThat(o.get("var").asDouble()).as(o.toString()).isZero();
+            assertThat(o.get("trades").asInt()).isZero();
+            for (String f : List.of("trades", "hidden", "view", "membershipHash")) {
+                assertThat(o.at("/provenance/" + f)).as(f).isEqualTo(u.at("/provenance/" + f));
+            }
+        } else {
+            assertThat(outside.getContentAsString()).doesNotContain("\"var\"");
+        }
         // aggregate level on DESK-X: its numbers, never a position, a trade or a basket portfolio of them
         assertThat(getJson("/api/v1/risk/var/scope", "DESK:DESK-X", as("dora", "division-head")).get("var").asDouble()).isEqualTo(390);
         mvc.perform(get("/api/v1/risk/var/scope/contributions").param("scope", "DESK:DESK-X").param("by", "position")
@@ -688,7 +706,15 @@ class VarApiTest {
             JsonNode y = json.readTree(mvc.perform(post("/api/v1/compute/var-engine/var-result").header("Authorization", as("yan", "desk-y"))
                     .contentType(MediaType.APPLICATION_JSON).content("{\"id\": \"BANK\", \"asOf\": \"" + VarLakeFixture.DAY + "\", \"wait\": 10000}"))
                     .andReturn().getResponse().getContentAsString());
-            assertThat(y.at("/result/PROVENANCE/HIDDEN").asInt()).isPositive();
+            // contract (VaR guide, section 9): node limits are applied by the engine and a limited viewer is told no count of what is left out
+            JsonNode all = json.readTree(mvc.perform(post("/api/v1/compute/var-engine/var-result").header("Authorization", as("rita", "risk"))
+                    .contentType(MediaType.APPLICATION_JSON).content("{\"id\": \"BANK\", \"asOf\": \"" + VarLakeFixture.DAY + "\", \"wait\": 10000}"))
+                    .andReturn().getResponse().getContentAsString());
+            assertThat(y.at("/result/PROVENANCE/HIDDEN").asInt()).as(y.toString()).isZero();
+            assertThat(y.at("/result/PROVENANCE/VIEW").asText()).isEqualTo("restricted by node");
+            assertThat(y.at("/result/PROVENANCE/TRADES").asInt()).as("computed over what they see, never more").isPositive()
+                    .isLessThan(all.at("/result/PROVENANCE/TRADES").asInt());
+            assertThat(y.at("/result/VAR").asDouble()).isLessThan(all.at("/result/VAR").asDouble());
             // a role that may not open the kind is refused in words; a scope that does not parse is the engine's refusal
             var c = mvc.perform(post("/api/v1/compute/var-engine/var-result").header("Authorization", as("cy", "curves"))
                     .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();

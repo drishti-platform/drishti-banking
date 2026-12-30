@@ -276,8 +276,8 @@ final class VarFlightForm implements FlightForm {
         if (ef == null && engine != null) {
             engine.leftOut(p, s.date().date());
         }
-        meta.put("drishti.var", Double.toString(ef == null ? s.measures().var() : ef.var()));
-        meta.put("drishti.es", Double.toString(ef == null ? s.measures().es() : ef.es()));
+        meta.put("drishti.var", Double.toString((ef == null ? s.measures().var() : ef.var()) + 0.0));   // + 0.0: no negative zero (a node with no row of theirs reads as an unknown one)
+        meta.put("drishti.es", Double.toString((ef == null ? s.measures().es() : ef.es()) + 0.0));
         meta.put("drishti.intraday", Long.toString(s.date().intradayStamp()));
         List<String> news = com.ash.drishtiplatform.banking.EngineNews.now();
         if (!news.isEmpty()) {
@@ -314,7 +314,7 @@ final class VarFlightForm implements FlightForm {
                         } else {
                             d.setNull(i);
                         }
-                        pnl.set(i, v[i]);
+                        pnl.set(i, v[i] + 0.0);                           // never a negative zero
                     }
                     for (FieldVector f : root.getFieldVectors()) {
                         f.setValueCount(v.length);
@@ -368,7 +368,7 @@ final class VarFlightForm implements FlightForm {
                     list.setNotNull(i);
                     double[] v = fromEngine == null ? pt.vector() : fromEngine.get(i);
                     for (int j = 0; j < width; j++) {
-                        double x = j < v.length ? v[j] : 0.0;
+                        double x = (j < v.length ? v[j] : 0.0) + 0.0;        // never a negative zero
                         if (single) {
                             ((Float4Vector) items).setSafe(i * width + j, (float) x);
                         } else {

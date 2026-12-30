@@ -88,6 +88,9 @@ public final class VarService implements AutoCloseable {
 
     /** The words of a scope that name positions or trades one by one: only for a viewer who sees them one by one. */
     static final List<String> NAMING = List.of("POS", "TRD", "CPTY", "WHERE", "BASKET", "CAPTURE");
+    /** The refusal of a scope or a basket part that names rows the person sees only in aggregate (DRS-5002): it names no id. */
+    static final String NAMES_AGGREGATE = "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only "
+            + "name what you see position by position; your role sees some of these only in aggregate";
     private static final int CACHE = 512;
     private final VarProperties props;
     private final VarLoader loader;
@@ -183,10 +186,17 @@ public final class VarService implements AutoCloseable {
                     }
 
                     public void openNow(LocalDate d) {
-                        date(d);
+                        openPinned(d);
                     }
                 });
         loader.tier().pinned(pins::all);
+    }
+
+    /** A pinned date opened on the pin keeper's worker: one unit of work, one hot reader scope (i12 H8-4). */
+    void openPinned(LocalDate d) {
+        try (com.ash.drishtiplatform.api.hot.HotScope s = com.ash.drishtiplatform.api.hot.HotScope.open("var-pinned " + d)) {
+            date(d);
+        }
     }
 
     /** Dates refused for room (capacity, disk), remembered for {@code refusal-ttl-seconds} (VAR_GUIDE.md section 26.8). */
@@ -1574,9 +1584,10 @@ public final class VarService implements AutoCloseable {
     /** A date's book as the person may name its nodes: one they see nothing of is no node. */
     ScopeResolver.Book book(Principal p, VarDate d) {
         VarAccess.View view = access.view(p, d);
-        // a node without a visible row, and a trade or position outside the rows seen one by one, resolve as ids the date lacks (the engine's answer)
+        // a node without a visible row, and a trade, position or counterparty outside the person's rows, resolve as ids the date lacks (the
+        // engine's answer); one inside a node seen in aggregate resolves, and the scope that names it is refused (scoped1d, VarBasketCheck)
         return view.full() ? ScopeResolver.Book.of(d.book()) : ScopeResolver.Book.of(d.book(), rows -> rows.isEmpty() || view.visible().intersects(rows),
-                view.positions());
+                view.visible());
     }
 
     /** A capture as a scope: its member trades. One taken in aggregate holds none, so it is no scope. */
@@ -1697,6 +1708,9 @@ public final class VarService implements AutoCloseable {
         if (parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && access.masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
+        if (namesAggregate(parsed, res, view, d)) {                     // a scope naming trades: the words of every VaR route first
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NAMES_AGGREGATE + view.why());
+        }
         OrdinalSet set = view.full() ? res.set() : res.set().and(view.visible());
         if (!view.seesPositions(set)) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: FRTB-SA reads it position by position" + view.why());
@@ -1753,10 +1767,8 @@ public final class VarService implements AutoCloseable {
         if (parsed.refs().stream().anyMatch(r -> r.word().equals("CPTY")) && access.masked(p, "COUNTERPARTY")) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "the counterparty is masked for your role: a scope may not select trades by it");
         }
-        boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
-        if (namesTrades && (view.ruled() != null || !view.seesPositions(res.set()))) {    // under a row rule also one that names nothing
-            throw new DrishtiException(ErrorCode.FORBIDDEN, "a scope of positions, trades, a counterparty, a rule or a basket portfolio may only "
-                    + "name what you see position by position; your role sees some of these only in aggregate" + view.why());
+        if (namesAggregate(parsed, res, view, d)) {
+            throw new DrishtiException(ErrorCode.FORBIDDEN, NAMES_AGGREGATE + view.why());
         }
         String key = d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + view.signature() + "|" + res.canonical() + "|" + res.set().digest()
                 + (parsed.refs().stream().anyMatch(r -> r.word().equals("PORT")) ? "|sb" + saved.system().stamp() : "");   // a system basket renamed
@@ -1780,6 +1792,36 @@ public final class VarService implements AutoCloseable {
         return s;
     }
 
+    /**
+     * True when the scope names positions or trades (a naming word, or a system basket of type BASKET) and the person may not be given them
+     * one by one: a row rule on them, or some of the named rows of their view seen only in aggregate. The one test of a scope's naming words
+     * ({@link #scoped1d}, and the engine route before it asks the engine, {@code VarEngineAsk.resolve}); no vector is summed.
+     */
+    private boolean namesAggregate(ScopeExpr parsed, ScopeResolver.Resolution res, VarAccess.View view, VarDate d) {
+        boolean namesTrades = parsed.refs().stream().anyMatch(r -> NAMING.contains(r.word()) || r.word().equals("PORT") && basket(d, r.arg()));
+        OrdinalSet named = view.full() ? res.set() : res.set().and(view.visible());   // the person's part: the book resolves nothing else
+        return namesTrades && (view.ruled() != null || !view.seesPositions(named));     // under a row rule also one that names nothing
+    }
+
+    /**
+     * {@link #namesAggregate(ScopeExpr, ScopeResolver.Resolution, VarAccess.View, VarDate)} of a scope on a date, over the person's book of the
+     * server's own date (the engine route asks it for positions and rules its index does not list for a viewer who sees them in aggregate).
+     */
+    boolean namesAggregate(Principal p, String scope, LocalDate date) {
+        VarDate d = date(date);
+        VarAccess.View view = access.view(p, d);
+        ScopeExpr parsed;
+        ScopeResolver.Resolution res;
+        try {
+            Map<String, String> words = words();
+            parsed = ScopeExpr.parse(scope, words.keySet());
+            res = new ScopeResolver(book(p, d), definitions(p, d), words).resolve(scope);
+        } catch (IllegalArgumentException e) {
+            return false;                                              // the engine route says what is wrong with the text
+        }
+        return namesAggregate(parsed, res, view, d);
+    }
+
     /** What a sharded answer asked of the shards (its provenance): the date's map, the shards asked and who answered. */
     private Map<String, Object> shardNote(VarDate d, VarShardRows.Stats st) {
         Map<String, Object> m = new LinkedHashMap<>(st.describe());
@@ -1795,7 +1837,7 @@ public final class VarService implements AutoCloseable {
     }
 
     /** A system basket of type BASKET (named positions and trades): probing it is naming them (VAR_GUIDE.md section 5.3). */
-    private boolean basket(VarDate d, String id) {
+    boolean basket(VarDate d, String id) {
         VarDate.Portfolio pf = portfolios(d).get(id);
         return pf != null && "BASKET".equals(pf.type());
     }

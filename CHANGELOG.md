@@ -29,9 +29,32 @@
   a request at or below the standing limit is refused; a new approved request is said to replace the one on the record; an unreadable
   temporary limit is said (`limitWarning`); kept answers follow the write-back revision; one read serves every node of a view.
 
-## 1.7.0 (unreleased)
+## 1.7.0 (2026-12-30; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
 
+- **A person limited to some nodes opens the VaR page.** The engine's index for such a person holds their rows only, at the whole book's
+  ordinals and position numbers; the scope book now reads those numbers with the gaps (rows and positions they do not see are never read or
+  found) instead of failing on them.
+- **Arrow Flight never sends a negative zero.** The VaR and ES in a read's metadata and every P&L cell it sends are written as plain zero when
+  they are zero, so another desk's node reads exactly as a node that does not exist, to the byte.
+- **The membership hash names the members, not their places.** The hash a VaR answer, a capture, an explanation and an exposure answer carry
+  (`membershipHash`, the explanation's "Members") is now drawn from the members' trade ids, order-free, with their count; before, it was drawn
+  from their rows' places in the day's book, which moved when another desk's trade was added ahead of them. A capture stored before reads
+  once as "members differ".
+- **VaR access: the same answer on every route; the PV stream starts on a fresh server.** A scope naming trades, positions, a
+  counterparty, a rule or a basket gets the same answer on every route: `403 DRS-5002` for rows your role sees in aggregate, the
+  unknown-id answer for rows outside your view (VAR_GUIDE section 9). For a person limited by node rules this holds on the scope, every
+  figure beside it and the basket sheet (also as a basket part, plus or minus; a system basket's members outside their view are not
+  theirs, as on the scope), and no refusal names an id; a rule counts their positions only, and "Why it moved" treats a trade that was
+  not theirs on the other date as new to (or out of) their scope. The intraday PV stream (`pv-updates`) waits for the module's executors
+  and begins reading when they come, instead of staying idle until a restart of its connector.
+- **An explanation tells a limited viewer no count and no claim.** "Outside your view" reads "Only trades you may see are included." for a
+  person limited by node rules or a row rule (before: a count, then "none", which could read as "nothing is outside").
+- **VaR and exposure reads of hot memory hold a reader scope, so a book is never released under a reader.** The `var-positions` connector
+  (its data version, documents and fetches, also as asked at the start and by the Drishti*net digest) and a pinned VaR or exposure date
+  opened in the background each read inside a reader scope of their own.
 **What a site checks:** nothing to change in the settings; the module needs a framework with kernel API 1.2.
+**Known limitation:** on the engine route, one scenario's contributions (`scope/contributions?scenario=`) of a scope of single trades or
+positions answer `503 DRS-1022`; ask with `path=in-tree`. Node scopes are not affected.
 
 - **The VaR benchmark runs against an installed application again.** `tools/bench/var_bench.py run` starts the framework's server jar (from
   `DRISHTI_FRAMEWORK`'s lib/) with the application's modules (`--modules-home`, else `DRISHTI_MODULES_HOME`), takes the packs from the modules,

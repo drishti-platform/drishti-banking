@@ -248,6 +248,18 @@ class EngineScopeBookTest {
     }
 
     @Test
+    void theRowsSeenOneByOneAreTheMembersOfTheNodesAtPositionsLevel() {
+        EngineScopeBook b = new EngineScopeBook(answer(identity()));
+        assertThat(b.positionsLevel(Map.of()).isEmpty()).as("no entry: nothing seen one by one").isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "aggregate")).isEmpty()).as("an aggregate entry adds nothing").isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions")).equals(b.members("h1:fx"))).isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions", "h2:b", "positions")).equals(b.members("h1:fx").or(b.members("h2:b")))).isTrue();
+        assertThat(b.positionsLevel(Map.of("h1:fx", "positions", "h1:rates", "aggregate")).equals(b.members("h1:fx"))).isTrue();
+        assertThat(b.positionsLevel(Map.of("nope", "positions")).isEmpty()).as("a node the book lacks adds nothing (never more)").isTrue();
+        assertThat(b.nodeIds()).containsExactly("h1:root", "h1:fx", "h1:rates", "h2:root", "h2:a", "h2:b");
+    }
+
+    @Test
     void ordinalsNotInRowOrder() {
         assertValues(new EngineScopeBook(answer(reversed())));
     }
@@ -375,5 +387,44 @@ class EngineScopeBookTest {
         long held = runs.keySet().stream().mapToLong(id -> b.members(id).heapBytes()).sum();
         assertThat(held).as("runs, not 3,000 bitmaps of 125 KB").isLessThan(3_000L * 2_000);
         assertThat(b.bytes()).as("the stated weight covers the node sets").isGreaterThanOrEqualTo(held).isLessThan(2 * held);
+    }
+
+    /**
+     * A caller limited by node grants gets an index of their rows only, at the whole book's ordinals, and the positions they see at the whole
+     * book's position indices: ordinals and positions of rows they do not see are holes, never read, never found.
+     */
+    @Test
+    void anIndexOfTheCallersRowsOnlyKeepsTheWholeBooksOrdinals() {
+        Ans a = new Ans();
+        a.tabs.put("scope-index", new Tab("scope-index", 3).col("ORDINAL", 2L, 5L, 9L).col("TRADE_ID", "T2", "Abc", "T9")
+                .col("POSITION", 1L, 2L, 4L).col("SUPPLIED", false, false, true).col("CANCELLED", false, false, false)
+                .col("COUNTERPARTY", "C1", "C1", "C2").col("LEGAL_ENTITY", "LE", "LE", "LE"));
+        a.tabs.put("scope-positions", new Tab("scope-positions", 2).col("POSITION", 1L, 4L).col("POSITION_ID", "pos1", "pos4")
+                .col("RUNS", new double[] {2, 3}, new double[] {9, 10}));
+        a.tabs.put("scope-position-values", new Tab("scope-position-values", 1).col("POSITION", 4L).col("COLUMN", "DESK").col("TEXT", "FX")
+                .col("NUMBER", (Object) null));
+        EngineScopeBook b = new EngineScopeBook(a);
+        assertThat(b.rows()).as("the rows they see").isEqualTo(3);
+        assertThat(b.tradeOrdinalAnyCase("T9")).isEqualTo(9);
+        assertThat(b.tradeOrdinalAnyCase("abc")).isEqualTo(5);
+        assertThat(b.tradeOrdinalAnyCase("T3")).as("a row they do not see").isEqualTo(-1);
+        assertThat(b.tradeId(2)).isEqualTo("T2");
+        assertThat(b.supplied(9)).isTrue();
+        assertThat(b.supplied(3)).as("a hole").isFalse();
+        assertThat(b.supplied(40)).as("past the last ordinal").isFalse();
+        OrdinalSet c1 = b.tradesWhere("COUNTERPARTY", List.of("c1"));
+        assertThat(c1.contains(2) && c1.contains(5) && !c1.contains(9)).isTrue();
+        assertThat(b.positionIndexAnyCase("POS4")).isEqualTo(4);
+        assertThat(b.positionIndexAnyCase("pos0")).isEqualTo(-1);
+        assertThat(b.positionId(4)).isEqualTo("pos4");
+        assertThat(b.positionId(0)).as("a position they do not see").isEmpty();
+        assertThat(runsOf(b, 0)).isEmpty();
+        assertThat(runsOf(b, 4)).hasSize(1);
+        assertThat(b.positionValue("DESK", 4)).isEqualTo("FX");
+        assertThat(b.positionValue("DESK", 3)).isNull();
+        Ans none = new Ans();                                           // a node seen at aggregate level only: no single position is listed
+        none.tabs.put("scope-index", a.tabs.get("scope-index"));
+        EngineScopeBook agg = new EngineScopeBook(none);
+        assertThat(agg.positionId(agg.positionOfTrade(9))).isEmpty();
     }
 }

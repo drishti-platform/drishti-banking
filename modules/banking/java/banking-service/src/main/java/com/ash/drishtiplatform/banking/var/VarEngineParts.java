@@ -751,6 +751,13 @@ final class VarEngineParts {
     private Plan groups(Principal p, EngineScopeBook book, ScopeResolver.Resolution res, LocalDate date, String currency, String column,
             String mode) {
         String col = column != null ? column : mode.equals("desk") ? "DESK" : "TT_BOOK";
+        if (column != null) {                                           // a group may be one trade, and a column may be its id: as in-tree (VarViews.partMode)
+            VarService.Scoped s = VarEngineHeadline.hostScoped(svc, p, VarEngineHeadline.partScope(res), date, currency);
+            if (!s.view().seesPositions(s.set())) {
+                throw new DrishtiException(ErrorCode.FORBIDDEN, "your role sees this scope in aggregate only: no groups of its trades by " + column
+                        + s.view().why());
+            }
+        }
         List<Integer> all = VarEnginePath.ordinals(res.set());
         Map<Integer, String> values = rowValues(p, date, currency, col, all, column != null);
         Map<String, String> joined = values == null ? attributes.valued(column, date, BOOK_COLUMNS) : null;

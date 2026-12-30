@@ -101,8 +101,20 @@ public final class VarPvStreamPlugin implements SourcePlugin {
     @com.ash.drishtiplatform.api.kernel.module.EngineWide("the banking module's executors, which the PV streams run on")
     private static volatile com.ash.drishtiplatform.api.kernel.services.ModuleExecutors executors;
 
-    static void executors(com.ash.drishtiplatform.api.kernel.services.ModuleExecutors e) {
+    /** The streams that started before the executors came: each begins reading when they are handed over (a fresh server's order). */
+    @com.ash.drishtiplatform.api.kernel.module.EngineWide("the PV streams of this server waiting for the banking module's executors")
+    private static final List<Waiting> WAITING = new ArrayList<>();
+
+    private record Waiting(VarPvStreamPlugin stream, Properties consumer, long pollMs) {}
+
+    /** Hands over the module's executors and begins every stream that waits for them (null: none, as a test's fresh start). */
+    static synchronized void executors(com.ash.drishtiplatform.api.kernel.services.ModuleExecutors e) {
         executors = e;
+        if (e != null) {
+            List<Waiting> ready = new ArrayList<>(WAITING);
+            WAITING.clear();
+            ready.forEach(w -> w.stream().begin(e, w.consumer(), w.pollMs()));
+        }
     }
 
     /** Installs the sink; gives back the undo (the sink reaches the whole context: it goes with it; a later context's stays). */
@@ -139,10 +151,6 @@ public final class VarPvStreamPlugin implements SourcePlugin {
             // only as a connector (the market-risk pack's pv-updates, off by default), never as a bare plugin reaching a default broker
             throw new com.ash.drishtiplatform.api.PluginNotConfigured("var-pv-stream needs settings.topic and settings.bootstrap-servers");
         }
-        com.ash.drishtiplatform.api.kernel.services.ModuleExecutors run = executors;
-        if (run == null) {
-            throw new com.ash.drishtiplatform.api.PluginNotConfigured("var-pv-stream starts once the banking module's executors are in place");
-        }
         source = ctx.setting("source-name", NAME);
         topic = ctx.setting("topic", "drishti.risk.pv-updates");
         settings = Map.copyOf(ctx.settings());
@@ -153,7 +161,26 @@ public final class VarPvStreamPlugin implements SourcePlugin {
         watch = new com.ash.drishtiplatform.framework.common.support.BrokerWaiting.Watch(source, LOG::info);
         health = com.ash.drishtiplatform.framework.common.support.BrokerWaiting.waiting(Instant.now(), bootstrap);   // until the first look
         state = HealthView.line(health);
-        loop = run.perTask("var-pv").submit(() -> run(p, pollMs));
+        com.ash.drishtiplatform.api.kernel.services.ModuleExecutors run;
+        synchronized (VarPvStreamPlugin.class) {
+            run = executors;
+            if (run == null) {                                          // the registry starts connectors before the module's beans: wait for them
+                // live updates paused, not down: the lake is served meanwhile, and the registry does not take it for a failed connector
+                health = com.ash.drishtiplatform.api.engine.Health.livePaused(Instant.now(), "waiting for the banking module's executors");
+                state = HealthView.line(health);
+                LOG.info("VaR PV stream {}: waiting for the banking module's executors; it starts reading when they are in place", source);
+                WAITING.add(new Waiting(this, p, pollMs));
+                return;
+            }
+        }
+        begin(run, p, pollMs);
+    }
+
+    /** The reading loop on the module's executors (once; never after close). */
+    private void begin(com.ash.drishtiplatform.api.kernel.services.ModuleExecutors run, Properties p, long pollMs) {
+        if (!stop.get()) {
+            loop = run.perTask("var-pv").submit(() -> run(p, pollMs));
+        }
     }
 
     static double seconds(String text) {
@@ -364,6 +391,9 @@ public final class VarPvStreamPlugin implements SourcePlugin {
     @Override
     public void close() {
         stop.set(true);
+        synchronized (VarPvStreamPlugin.class) {
+            WAITING.removeIf(w -> w.stream() == this);
+        }
         RUNNING.remove(source, this);
         if (loop != null) {
             loop.cancel(true);

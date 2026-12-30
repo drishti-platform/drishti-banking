@@ -571,7 +571,7 @@ final class VarViews {
         int all = s.date().book().tradeCount();
         m.put("input", fromPv == 0 ? "P&L vectors (USD)" : fromPv >= all ? "scenario PVs in each trade's currency"
                 : "P&L vectors (USD) and scenario PVs in each trade's currency (" + fromPv + " of " + all + " trades)");
-        m.put("membershipHash", s.set().digest());
+        m.put("membershipHash", MemberDigest.of(s.set(), s.date().book()::tradeId));
         m.put("computedAt", Instant.now().toString());
         m.put("computeMs", s.computeMs());
         m.put("cache", s.cached() ? "hit" : "miss");

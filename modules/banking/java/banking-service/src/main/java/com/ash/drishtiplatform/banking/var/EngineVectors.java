@@ -45,6 +45,7 @@ final class EngineVectors {
 
     /** The official capture's caller on the engine path: the server itself, every row (the in-tree capture reads as no one, unfiltered). */
     static final Principal SYSTEM = new Principal("system:var-official", List.of("admin"));
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(EngineVectors.class);
 
     private final VarEnginePath engine;
 
@@ -150,8 +151,8 @@ final class EngineVectors {
         });
         if (missing[0] != null) {
             engine.hidden(p, date);                                     // a row rule leaves it out of the engine's rows: refused, and not named
-            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, "the engine " + VarEnginePath.ENGINE + " has no trade " + missing[0] + " on "
-                    + date + " that the host's book holds");
+            LOG.warn("VaR of {}: the engine {} has no trade {} that the host's book holds for the person asking", date, VarEnginePath.ENGINE, missing[0]);
+            throw new DrishtiException(ErrorCode.ENGINE_BLOCKED, refusal(date));
         }
         rows.sort(null);                                                // ascending: the engine sums in the order the host sums
         Map<String, Object> params = VarEnginePath.params(engine.dateWindow(), ccy);
@@ -177,5 +178,10 @@ final class EngineVectors {
                     + "the host's book of " + date + " holds " + width + " (drishti.module.banking.var.window)");
         }
         return new Figures(((Number) x.get("VAR")).doubleValue(), ((Number) x.get("ES")).doubleValue(), pnl);
+    }
+
+    /** The refusal when the engine lacks a row the host's book holds for the person: it names no id (the operator's log does). */
+    static String refusal(LocalDate date) {
+        return "the engine " + VarEnginePath.ENGINE + " does not hold every row the host's book holds for you on " + date;
     }
 }
