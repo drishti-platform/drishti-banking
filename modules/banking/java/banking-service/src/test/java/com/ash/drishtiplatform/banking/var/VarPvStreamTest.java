@@ -107,6 +107,7 @@ class VarPvStreamTest {
 
     @DynamicPropertySource
     static void setUp(DynamicPropertyRegistry r) throws Exception {
+        SENT.clear();                                                      // each class (and its route twin) replays only what it sent
         lake = Files.createDirectories(Path.of(TestRoots.module(), "target", "var-pv-stream-lake-"+ System.nanoTime())).toAbsolutePath();
         VarIntradayLake.morning(lake, ONE_RUN, DAY);
         List<Map<String, Object>> v = new ArrayList<>();                   // ONE_RUN: the day's final state as one run
