@@ -12,6 +12,13 @@
 - **Banking tables are closed only to people with a row rule.** The trade, counterparty, netting-set, VaR and exposure tables keep no rules of
   their own: a person whose row rule limits them on the table's kind sees no rows of it, and everyone else (every shipped or site-defined role)
   sees every row as before. `tables check` warns of these tables so that a site writes the rules its people need.
+  Twelve tables over a kind keep neither rules nor `rows: open`: `banking.counterparty_exposure_counterparties`,
+  `banking.counterparty_exposure_netting_sets`, `banking.counterparty_exposure_official`, `banking.live_exposure_netting`,
+  `banking.live_trading_trade`, `banking.market_risk_var_official`, `banking.trades_basic_trade`, `banking.trading_cashflows_cashflows`,
+  `banking.trading_cashflows_legs`, `banking.trading_cashflows_payments`, `banking.trading_cashflows_trades` and `banking.var_limits`.
+  Four further tables, over a table or computed in Python, have none either: `banking.counterparty_exposure_official_counterparties`,
+  `banking.counterparty_exposure_official_netting_sets`, `banking.market_risk_var_latest` and
+  `banking.desk_pnl_vs_exposure_py_result`. The five `banking.trading_risk_*` tables have rules.
 - **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
   data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
   link that leaves the module.
