@@ -398,6 +398,9 @@ final class VarOfficial implements AutoCloseable {
                 stressNote = e.getMessage();
             }
         }
+        // the write-back corrections the figures are computed on: read once for the capture (every node records the same), and refused
+        // (DRS-5007) before any figure is computed when they moved after the date was loaded
+        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), d.versions(), date, true);
         String membership = VarOfficialStore.membershipKey(date, version, ccy);
         Map<String, Object> nodes = new LinkedHashMap<>();
         List<Map<String, Object>> rows = new ArrayList<>();
@@ -406,7 +409,7 @@ final class VarOfficial implements AutoCloseable {
         Map<VarBook.Node, Captured> made = engineRead.collect(() -> {
             Map<VarBook.Node, Captured> m = new LinkedHashMap<>();
             for (VarBook.Node n : ordered(b)) {
-                m.put(n, node(d, n, version, membership, computedAt, inputs, lens));
+                m.put(n, node(d, n, version, membership, computedAt, inputs, lens, corrections));
             }
             return m;
         });
@@ -626,7 +629,7 @@ final class VarOfficial implements AutoCloseable {
     private record Captured(Map<String, Object> capture, Map<String, Object> figures) {}
 
     private Captured node(VarDate d, VarBook.Node n, long version, String membership, String computedAt, Map<String, Object> inputs,
-            com.ash.drishtiplatform.quant.var.VarLens stressLens) {
+            com.ash.drishtiplatform.quant.var.VarLens stressLens, Map<String, Object> corrections) {
         LocalDate date = d.date();
         String ccy = d.currency();
         String scope = "NODE:" + n.id();
@@ -698,6 +701,9 @@ final class VarOfficial implements AutoCloseable {
         c.put("membershipHash", MemberDigest.of(s.set(), s.date().book()::tradeId));
         c.put("dataVersion", d.version());
         c.put("inputs", inputs);
+        if (!corrections.isEmpty()) {                                  // the write-back corrections the official figures were computed on
+            c.put("corrections", corrections);
+        }
         c.put("provenance", head.get("provenance"));
         Map<String, Object> f = new LinkedHashMap<>();
         f.put("captureId", id);

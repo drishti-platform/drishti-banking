@@ -192,6 +192,10 @@ final class VarCaptures {
             c.put("warnings", news);
         }
         c.put("dataVersion", s.date().version());
+        Map<String, Object> corrections = VarCorrections.of(svc.loader().router(), s.date().versions(), s.date().date(), false);
+        if (!corrections.isEmpty()) {                                  // the write-back corrections the figures were computed on
+            c.put("corrections", corrections);
+        }
         c.put("provenance", head.get("provenance"));
         if (engine != null) {
             c.put("figuresFrom", "engine");                              // where the figures came from (var.route); in-tree captures omit it
@@ -399,7 +403,10 @@ final class VarCaptures {
         Map<String, Object> c = get(p, id);
         StringBuilder sb = new StringBuilder();
         for (String f : List.of("id", "scope", "label", "businessDate", "capturedAt", "owner", "note", "var", "es", "dataVersion", "scenarioSet",
-                "horizon", "method", "set", "confidence", "esConfidence")) {
+                "horizon", "method", "set", "confidence", "esConfidence", "corrections")) {
+            if (f.equals("corrections") && c.get(f) == null) {
+                continue;                                              // a capture computed on no correction says nothing of them
+            }
             sb.append("# ").append(f).append(": ").append(String.valueOf(c.get(f)).replace('\n', ' ')).append('\n');
         }
         sb.append("# currency: ").append(currency(c)).append('\n');
