@@ -275,6 +275,7 @@ readers:
     - limitNote
     - limitStatus
     - limitUse
+    - limitWarning
     - listed
     - matured
     - membersAdded
@@ -743,6 +744,7 @@ readers:
     - kEs
     - label
     - lens
+    - limit
     - lo
     - m
     - mark
