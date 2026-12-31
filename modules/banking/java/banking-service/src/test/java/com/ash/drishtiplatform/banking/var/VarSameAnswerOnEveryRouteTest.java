@@ -394,28 +394,42 @@ class VarSameAnswerOnEveryRouteTest {
         return new Answer(r.getStatus(), text);
     }
 
-    /** What two asks never share and what says which route answered: left out before two answers are compared. */
-    static final Set<String> NOT_COMPARED = Set.of("computeMs", "computedAt", "cache", "cached", "loadedMs", "requestId", "instance", "timestamp", "traceId",
-            "path", "providerMs", "ms", "elapsedMs", "computed", "provenance", "provenanceShared", "id", "createdAt", "capturedAt", "version");
+    /**
+     * The values two asks of one route never share. A body is compared whole: every key stays, and only these values are written as the key's
+     * name, each for the reason given.
+     */
+    static final Map<String, String> RUN_VALUES = Map.ofEntries(
+            Map.entry("computeMs", "a timing"),
+            Map.entry("providerMs", "a timing"),
+            Map.entry("loadedMs", "a timing"),
+            Map.entry("ms", "a timing"),
+            Map.entry("elapsedMs", "a timing"),
+            Map.entry("computedAt", "the clock of this ask"),
+            Map.entry("createdAt", "the clock of this ask"),
+            Map.entry("capturedAt", "the clock of this ask"),
+            Map.entry("loadedAt", "the clock of this ask"),
+            Map.entry("at", "the clock of this ask"),
+            Map.entry("Exported at", "the clock of this ask"));
 
-    /** What two asks of the same route never share: the timings and the request's own stamps (the out-of-view test strips only these). */
-    static final Set<String> TIMINGS = Set.of("computeMs", "computedAt", "cache", "cached", "loadedMs", "requestId", "instance", "timestamp", "traceId",
-            "providerMs", "ms", "elapsedMs", "createdAt", "capturedAt", "loadedAt", "at", "Exported at", "fromCache", "queries", "rowsRead", "statements");
+    /** {@link #RUN_VALUES}, and what two routes or two surfaces give otherwise for one request. */
+    static final Map<String, String> ROUTE_VALUES = and(RUN_VALUES, Map.of(
+            "instance", "the address asked, which every surface writes its own way"));
 
-    /** The answer with {@code asked} replaced by one token and what is never shared taken out. */
-    String normal(Answer a, String asked) {
-        return normal(a, asked, NOT_COMPARED);
+    private static Map<String, String> and(Map<String, String> a, Map<String, String> b) {
+        Map<String, String> m = new LinkedHashMap<>(a);
+        m.putAll(b);
+        return Map.copyOf(m);
     }
 
-    /** The same, taking out the keys {@code out}. */
-    String normal(Answer a, String asked, Set<String> out) {
+    /** The whole answer, with {@code asked} replaced by one token and the values of {@code masked} written as their key's name. */
+    String normal(Answer a, String asked, Map<String, String> masked) {
         String body = asked == null ? a.body()
                 : a.body().replace(asked, "<ID>").replace(java.net.URLEncoder.encode(asked, java.nio.charset.StandardCharsets.UTF_8), "<ID>")
                         .replace(java.net.URLEncoder.encode(asked, java.nio.charset.StandardCharsets.UTF_8).replace("~", "%7E"), "<ID>");
         try {
             JsonNode n = json.readTree(body);
-            strip(n, out);
-            return a.status() + " " + json.writeValueAsString(n).replaceAll("\\{\"label\":\"Computed\",\"value\":\"[^\"]*\"\\}", "")
+            mask(n, masked.keySet());
+            return a.status() + " " + json.writeValueAsString(n).replaceAll("(\\{\"label\":\"Computed\",\"value\":\")[^\"]*", "$1<when>")       // the clock of this ask
                     .replaceAll("pv:(\\d{4}-\\d{2}-\\d{2}):[0-9a-f]+", "pv:$1:<hash of the request>")       // the view's id: a hash of its own text
                     .replaceAll("CAP-(\\d{8})-\\d+", "CAP-$1-<n>");                                          // a new capture's number
         } catch (Exception notJson) {
@@ -423,12 +437,19 @@ class VarSameAnswerOnEveryRouteTest {
         }
     }
 
-    private static void strip(JsonNode n, Set<String> out) {
+    /** Writes the value of each key of {@code keys} as the key's name; a key that holds an object or a list is walked, not replaced. */
+    static void mask(JsonNode n, Set<String> keys) {
         if (n instanceof ObjectNode o) {
-            o.remove(out);
-            o.elements().forEachRemaining(x -> strip(x, out));
+            o.properties().stream().map(Map.Entry::getKey).toList().forEach(k -> {
+                JsonNode v = o.get(k);
+                if (keys.contains(k) && v.isValueNode() && !v.isNull()) {
+                    o.put(k, "<" + k + ">");
+                } else {
+                    mask(v, keys);
+                }
+            });
         } else if (n != null && n.isArray()) {
-            n.forEach(x -> strip(x, out));
+            n.forEach(x -> mask(x, keys));
         }
     }
 
@@ -525,7 +546,7 @@ class VarSameAnswerOnEveryRouteTest {
                         if (a.status() >= 500 || a.status() == 200 && !noFigureButZero(a)) {
                             finding(test, s, DORA, k, route, "expected no figure (" + NO_FIGURE.get(s.name()) + "), got " + a);
                         }
-                        byRoute.put(route, normal(a, null));
+                        byRoute.put(route, normal(a, null, ROUTE_VALUES));
                         continue;
                     }
                     if (OWN_RULE.containsKey(s.name()) && a.status() != 403) {
@@ -541,7 +562,7 @@ class VarSameAnswerOnEveryRouteTest {
                     if (a.status() >= 400) {
                         noFigureNoId(test, s, DORA, k, route, a);
                     }
-                    byRoute.put(route, normal(a, null));
+                    byRoute.put(route, normal(a, null, ROUTE_VALUES));
                 }
                 if (new LinkedHashSet<>(byRoute.values()).size() > 1) {
                     finding(test, s, DORA, k, "both", "the routes differ: " + byRoute);
@@ -550,13 +571,40 @@ class VarSameAnswerOnEveryRouteTest {
                     byRoute.values().stream().findFirst().ifPresent(b -> bySurface.put(s.name(), b));
                 }
             }
+            Set<String> overHttp = surfaces().stream().filter(s -> s.ask().apply(k) instanceof Http).map(Surface::name).collect(java.util.stream.Collectors.toSet());
+            String http = bySurface.entrySet().stream().filter(x -> overHttp.contains(x.getKey())).map(Map.Entry::getValue).findFirst().orElse(null);
             Map<String, List<String>> distinct = new LinkedHashMap<>();
-            bySurface.forEach((s, b) -> distinct.computeIfAbsent(b.replaceAll("\"title\":\"[^\"]*\",?", ""), x -> new ArrayList<>()).add(s));
+            bySurface.forEach((s, b) -> distinct.computeIfAbsent(overHttp.contains(s) || http == null ? b : asOverHttp(b, http), x -> new ArrayList<>()).add(s));
             if (distinct.size() > 1) {
                 findings.add(test + "\t*\t" + DORA.role() + "\t" + k.name() + "\tboth\tthe surfaces differ: " + distinct);
             }
         }
         done(test);
+    }
+
+    /**
+     * A form asked in the process (Arrow Flight) answers with the problem alone: HTTP adds its {@code title} and the address asked
+     * ({@code instance}). Its body is given those two from {@code http} so that everything else is compared whole; a body that already
+     * holds one of them keeps its own.
+     */
+    private String asOverHttp(String inProcess, String http) {
+        try {
+            int sp = inProcess.indexOf(' ');
+            ObjectNode mine = (ObjectNode) json.readTree(inProcess.substring(sp + 1));
+            JsonNode theirs = json.readTree(http.substring(http.indexOf(' ') + 1));
+            ObjectNode whole = json.createObjectNode();
+            theirs.properties().forEach(e -> {
+                if (mine.has(e.getKey())) {
+                    whole.set(e.getKey(), mine.get(e.getKey()));
+                } else if (e.getKey().equals("title") || e.getKey().equals("instance")) {
+                    whole.set(e.getKey(), e.getValue());
+                }
+            });
+            mine.properties().forEach(e -> whole.putIfAbsent(e.getKey(), e.getValue()));
+            return inProcess.substring(0, sp + 1) + json.writeValueAsString(whole);
+        } catch (Exception notAProblem) {
+            return inProcess;
+        }
     }
 
     /** True when every figure of the answer is zero (a hint of a scope not computed), or it has none. */
@@ -587,7 +635,7 @@ class VarSameAnswerOnEveryRouteTest {
         } catch (Exception notJson) {
             // a refusal that is not JSON holds no key; its text is checked below
         }
-        String said = normal(a, null);                                   // less the address, which is the caller's own request
+        String said = normal(a, null, ROUTE_VALUES);                                   // less the address, which is the caller's own request
         for (String id : IDS) {
             if (said.contains(id)) {
                 finding(test, s, v, k, route, "a refusal names " + id + ": " + a);
@@ -612,19 +660,21 @@ class VarSameAnswerOnEveryRouteTest {
         for (Pair pair : outOfView()) {
             for (Surface s : surfaces()) {
                 for (String route : ROUTES) {
+                    ask(s, pair.viewer(), pair.outside(), route);      // once each, unread: the two asks below then find their
+                    ask(s, pair.viewer(), pair.unknown(), route);      // answers held alike, so the cache words and work counts are compared too
                     Answer a = asked(test, s, pair.viewer(), pair.outside(), route);
                     Answer b = asked(test, s, pair.viewer(), pair.unknown(), route);
                     if (a == null || b == null) {
                         continue;
                     }
-                    String na = normal(a, pair.outside().asked(), TIMINGS);    // everything but the timings: provenance, notices, ids, versions
-                    String nb = normal(b, pair.unknown().asked(), TIMINGS);
+                    String na = normal(a, pair.outside().asked(), RUN_VALUES);    // the whole body: provenance, notices, ids, versions, work counts
+                    String nb = normal(b, pair.unknown().asked(), RUN_VALUES);
                     if (!na.equals(nb)) {
                         finding(test, s, pair.viewer(), pair.outside(), route, "answers otherwise than " + pair.unknown().name() + ":\n  " + na + "\n  " + nb);
                     }
                     if (a.status() >= 400) {
                         for (String id : IDS) {
-                            if (normal(a, pair.outside().asked()).contains(id)) {
+                            if (normal(a, pair.outside().asked(), RUN_VALUES).contains(id)) {
                                 finding(test, s, pair.viewer(), pair.outside(), route, "a refusal names " + id + ": " + a);
                             }
                         }
@@ -676,7 +726,7 @@ class VarSameAnswerOnEveryRouteTest {
                     if (byRoute.size() == 2) {
                         Answer site = byRoute.get("site");
                         Answer own = byRoute.get("in-tree");
-                        if (site.status() == 403 && !normal(site, null).equals(normal(own, null))) {
+                        if (site.status() == 403 && !normal(site, null, ROUTE_VALUES).equals(normal(own, null, ROUTE_VALUES))) {
                             finding(test, s, e.getKey(), k, "both", "the routes refuse in other words: " + byRoute);
                         } else if (site.status() >= 400 && !code(site).equals(code(own))) {     // a request the scope does not take: status and code
                             finding(test, s, e.getKey(), k, "both", "the routes refuse with other codes: " + byRoute);

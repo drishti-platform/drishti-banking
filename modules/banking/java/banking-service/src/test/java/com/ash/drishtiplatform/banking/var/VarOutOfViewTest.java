@@ -24,14 +24,12 @@ import com.ash.drishtiplatform.framework.server.security.TokenVerifier;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -126,8 +124,6 @@ class VarOutOfViewTest {
     @Autowired VarService systemBasketsOf;
     final ObjectMapper json = new ObjectMapper();
 
-    /** The keys that are timings or ids of one request: they differ between any two asks and tell nothing of the rows. */
-    static final Set<String> TIMINGS = Set.of("computeMs", "computedAt", "cache", "loadedMs", "requestId");
     /** What no refusal to a limited viewer may hold: the fixture's trade, counterparty and position ids. */
     static final List<String> IDS = List.of("T1", "T3", "T5", "CP-1", "CP-2", "POS-", "PW-X");
 
@@ -172,30 +168,25 @@ class VarOutOfViewTest {
         return m;
     }
 
-    /** The answer with the asked id replaced by one token and the timings taken out: what is left must be the same bytes. */
+    /** The whole answer with the asked id replaced by one token: only the values two asks never share are masked, and every key stays. */
     private String normal(MockHttpServletResponse r, String id) throws Exception {
         String body = r.getContentAsString().replace(id, "<ID>");
         JsonNode n = json.readTree(body);
-        strip(n);
+        VarSameAnswerOnEveryRouteTest.mask(n, VarSameAnswerOnEveryRouteTest.RUN_VALUES.keySet());
         return r.getStatus() + " " + json.writeValueAsString(n);
     }
 
-    private static void strip(JsonNode n) {
-        if (n instanceof ObjectNode o) {
-            o.remove(TIMINGS);
-            o.elements().forEachRemaining(VarOutOfViewTest::strip);
-        } else if (n != null && n.isArray()) {
-            n.forEach(VarOutOfViewTest::strip);
-        }
-    }
-
     private void sameAsUnknownOnTheScope(String auth, String word, String outside, String unknown) throws Exception {
+        scope(word + ":" + outside, outside, auth);            // once each, unread: the two asks below then find their answers held alike
+        scope(word + ":" + unknown, unknown, auth);
         String a = normal(scope(word + ":" + outside, outside, auth), outside);
         String b = normal(scope(word + ":" + unknown, unknown, auth), unknown);
         assertThat(a).as(word + ":" + outside + " answers as " + word + ":" + unknown).isEqualTo(b);
     }
 
     private void sameAsUnknownInHints(String auth, String outside, String unknown) throws Exception {
+        hints("TRD:" + outside, outside, auth);
+        hints("TRD:" + unknown, unknown, auth);
         String a = normal(hints("TRD:" + outside, outside, auth), outside);
         String b = normal(hints("TRD:" + unknown, unknown, auth), unknown);
         assertThat(a).as("hints TRD:" + outside + " answer as TRD:" + unknown).isEqualTo(b);
@@ -209,6 +200,8 @@ class VarOutOfViewTest {
     }
 
     private void sameAsUnknownInAWhatIf(String auth, String outside, String unknown) throws Exception {
+        whatIf(outside, auth);
+        whatIf(unknown, auth);
         String a = normal(whatIf(outside, auth), outside);
         String b = normal(whatIf(unknown, auth), unknown);
         assertThat(a).as("what-if of TRD:" + outside + " answers as TRD:" + unknown).isEqualTo(b);
@@ -223,6 +216,8 @@ class VarOutOfViewTest {
     }
 
     private void sameAsUnknownOnTheSheet(String auth, String column, String outside, String unknown) throws Exception {
+        sheet(sheet(column, List.of(outside)), outside, auth);
+        sheet(sheet(column, List.of(unknown)), unknown, auth);
         String a = normal(sheet(sheet(column, List.of(outside)), outside, auth), outside);
         String b = normal(sheet(sheet(column, List.of(unknown)), unknown, auth), unknown);
         assertThat(a).as("sheet " + column + " " + outside + " answers as " + unknown).isEqualTo(b);
