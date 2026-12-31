@@ -5,8 +5,34 @@
 
 # Changelog
 
-## Unreleased
+## 1.8.0 (unreleased)
 
+- **The limit breach flow on a VaR limit's page.** VaR limits get their own page (VLIM): the limit, and two changes a risk manager makes when the
+  node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
+  temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are
+  Banking's declared actions (`var-limit.explain-breach`, `var-limit.request-increase`), so a screen or a generated application asks for them
+  only through the server's checks, as the person, with write-back's four eyes and audit.
+- **An approved temporary limit is used by the limit checks.** The var-limit record has `TEMP_LIMIT_AMOUNT`, `TEMP_LIMIT_FROM`,
+  `TEMP_LIMIT_TO`, `TEMP_LIMIT_STATUS`, `TEMP_LIMIT_APPROVED_BY` and `BREACH_EXPLANATION`. When a temporary limit is approved and the
+  business date is inside its dates, the server compares VaR with it instead of the standing limit, and every answer says which limit
+  applied (VAR_GUIDE.md section 15.15).
+- **Temporary limits, tightened.** The server stamps the approver (`save.stamp`, so the module needs a framework with write-back overlays);
+  a request at or below the standing limit is refused; a new approved request is said to replace the one on the record; an unreadable
+  temporary limit is said (`limitWarning`); kept answers follow the write-back revision; one read serves every node of a view.
+- **The VaR Playground and official captures say which limit applied.** The playground's explanation has a step for the limit that binds;
+  captures and published official results record `LIMIT_APPLIED` (standing or temporary).
+- **The temporary limit request application.** A list of limits, a limit's detail, the request form and the approval queue
+  (`modules/banking/examples/apps/var-temp-limit`).
+- **The VaR what-if takes a limit to try.** `POST /api/v1/risk/var/what-if` accepts an optional `limit`; the answer's `limit` then holds the
+  server's use, status and headroom at it, before and after, marked `whatIf`. Nothing is stored; without `limit` the answer is unchanged.
+- **Golden applications for generated screens** (`modules/banking/examples/apps`): the official VaR board with drill, the counterparty
+  exposure desk and the trade concentration view (Elements components, level 1.11), the temporary limit flow, a what-if limit (beside the official figures)
+  and a bullet view drawn by a code panel (level 1.12). Each has a scenario file.
+- **Published official VaR results carry `LIMIT_STATUS`** (contract 1.8): within, near or breach by the server's rule. The golden
+  official board reads it; records published before have none.
+- **Three roles ship with Banking:** `risk-viewer`, `risk-manager` and `risk-officer` (market-risk pack), each limited to Banking's record
+  kinds. The manager and the officer may record a breach explanation and request a temporary increase once editing is on (VAR_GUIDE.md
+  section 15.17).
 - **Every command of the Homes opens a page.** `VHIST` and `VHIST BANK` (P&L against VaR, history and backtest) were no command: the Homes now
   run `VAR BANK BACKTEST`. `VAR DESK`, `VAR BOOK`, `VAR LE` and `VAR DIV` typed alone open the VaR explorer to pick one from (before: a word
   search).
@@ -17,6 +43,8 @@
   VaR Playground) and a new route, `/m/banking/play/frtb`, declares `playground: [FRTB]`: the FRTB-SA Playground's start, with no record id
   (the whole bank, the rates desk, and the words for any other scope or a saved recipe). `PLAY VAR <scope>` and `PLAY FRTB <scope>` keep their
   scope through Banking's own handling.
+
+**What a site checks:** the module needs a framework that reads `actions:` in a module manifest.
 
 ## 1.7.0 (2026-12-30; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
 
