@@ -30,8 +30,8 @@ columns:
   EVENT_DATE:   { path: "@.EVENT_DATE", type: date }
   AMOUNT:       { path: "@.AMOUNT", type: decimal, format: signed0 }
   CURRENCY:     { path: "@.CURRENCY", type: string }
-# a desk-head has no rule: these rows name no desk, so they are not shown to that role
+# these rows name no desk, so a desk-head is not scoped by one here
 rules:
-  - { role: [risk, analyst, admin], where: "true" }
+  - { role: [risk, analyst, admin, viewer, author, approver, pivot-approver, trader, credit-risk, market-risk, trader-calypso, trader-endur, trader-ici, trader-murex, trader-swapone, trade-editor, trader-wss, desk-head], where: "true" }
 refresh: { on-load: true }
 materialize: on-load

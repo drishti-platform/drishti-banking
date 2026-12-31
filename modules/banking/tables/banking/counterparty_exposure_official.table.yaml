@@ -40,8 +40,8 @@ columns:
   EAD_IMM:        { path: "$.EAD_IMM", type: decimal, additive: false, format: amount0 }
   NETTING_SETS:   { path: "$.NETTING_SETS", type: integer }
   TRADES:         { path: "$.TRADES", type: integer }
-# a desk-head has no rule: these rows name no desk, so they are not shown to that role
+# these rows name no desk, so a desk-head is not scoped by one here
 rules:
-  - { role: [risk, analyst, admin], where: "true" }
+  - { role: [risk, analyst, admin, viewer, author, approver, pivot-approver, credit-risk, market-risk, risk-viewer, risk-manager, risk-officer, desk-head], where: "true" }
 refresh: { on-load: true }
 materialize: on-load
