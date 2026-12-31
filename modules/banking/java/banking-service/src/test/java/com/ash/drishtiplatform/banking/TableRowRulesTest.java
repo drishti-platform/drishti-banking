@@ -35,35 +35,21 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * The row rules of the shipped tables over trades, counterparties, netting sets, VaR limits and the official exposure and VaR records: every
- * shipped role that reads a table's kind sees every row, a desk-head sees their own desks' trades where a row names its desk and every row
- * where it names none, and a role that does not read the kind sees none. None of the tables is open.
+ * The row rules of the shipped tables over trades, counterparties, netting sets and the official exposure and VaR records: a desk-head sees
+ * the trades of their own desks and, where a row names no desk, nothing; risk, analyst and admin see every row. None of them is open.
  */
 @Tag("module")
 @Tag("module-banking")
 class TableRowRulesTest {
 
-    /** Tables whose rows name their desk; {@code trading_risk_trades} already had its rules. */
-    static final List<String> BY_DESK = List.of("banking.trades_basic_trade", "banking.live_trading_trade");
+    /** Tables whose rows name their desk. */
+    static final List<String> BY_DESK = List.of("banking.trades_basic_trade", "banking.live_trading_trade", "banking.trading_risk_trades");
 
-    /** The framework's roles, which read every kind, and the reading roles the request for these rules names. */
-    static final List<String> EVERY_KIND = List.of("risk", "analyst", "admin", "viewer", "author", "approver", "pivot-approver", "market-risk",
-            "credit-risk");
-
-    static final List<String> RISK = List.of("risk-viewer", "risk-manager", "risk-officer");
-
-    static final List<String> TRADE = List.of("trader", "trade-editor", "trader-ici", "trader-swapone", "trader-murex", "trader-endur", "trader-wss",
-            "trader-calypso");
-
-    /** Every table with rules here that names no desk, with the other roles that read its kind; the last three are read over another table. */
-    static final Map<String, List<String>> NO_DESK = Map.ofEntries(Map.entry("banking.trading_cashflows_trades", TRADE),
-            Map.entry("banking.trading_cashflows_legs", TRADE), Map.entry("banking.trading_cashflows_payments", TRADE),
-            Map.entry("banking.trading_cashflows_cashflows", TRADE),
-            Map.entry("banking.counterparty_exposure_counterparties", List.of("trader", "climate-analyst", "treasury")),
-            Map.entry("banking.counterparty_exposure_netting_sets", RISK), Map.entry("banking.live_exposure_netting", RISK),
-            Map.entry("banking.counterparty_exposure_official", RISK), Map.entry("banking.market_risk_var_official", RISK),
-            Map.entry("banking.var_limits", RISK), Map.entry("banking.counterparty_exposure_official_counterparties", RISK),
-            Map.entry("banking.counterparty_exposure_official_netting_sets", RISK), Map.entry("banking.market_risk_var_latest", RISK));
+    /** Tables whose rows name no desk; the last three are read over another table and take its rules. */
+    static final List<String> NO_DESK = List.of("banking.trading_cashflows_trades", "banking.trading_cashflows_legs", "banking.trading_cashflows_payments",
+            "banking.trading_cashflows_cashflows", "banking.counterparty_exposure_counterparties", "banking.counterparty_exposure_netting_sets",
+            "banking.live_exposure_netting", "banking.counterparty_exposure_official", "banking.market_risk_var_official",
+            "banking.counterparty_exposure_official_counterparties", "banking.counterparty_exposure_official_netting_sets", "banking.market_risk_var_latest");
 
     static final DataNode RATES = DataNode.of(Map.of("DESK", "DESK-RATES"));
     static final DataNode FX = DataNode.of(Map.of("DESK", "DESK-FX"));
@@ -85,36 +71,30 @@ class TableRowRulesTest {
         return TableAccess.of(t, who);
     }
 
-    private static void seesEveryRow(Catalogue c, String table, String role) {
-        TableAccess a = access(c, table, new ModelAnswers.Reader(Set.of(role), Map.of(), true));
-        assertThat(a.allows(RATES) && a.allows(FX)).as(table + " for " + role).isTrue();
-    }
-
     @Test
-    void aDeskHeadSeesTheirOwnDeskWhereARowNamesOneAndEveryRowWhereItNamesNone() throws IOException {
+    void aDeskHeadSeesTheirOwnDeskAndNoRowThatNamesNoDesk() throws IOException {
         Catalogue c = catalogue();
         for (String table : BY_DESK) {
             assertThat(access(c, table, DESK_HEAD).allows(RATES)).as(table).isTrue();
             assertThat(access(c, table, DESK_HEAD).allows(FX)).as(table).isFalse();
         }
-        for (String table : NO_DESK.keySet()) {
-            assertThat(access(c, table, DESK_HEAD).allows(RATES) && access(c, table, DESK_HEAD).allows(FX)).as(table).isTrue();
+        for (String table : NO_DESK) {
+            assertThat(access(c, table, DESK_HEAD).none()).as(table).isTrue();
+            assertThat(access(c, table, DESK_HEAD).allows(RATES)).as(table).isFalse();
         }
     }
 
     @Test
-    void everyShippedRoleThatReadsTheKindSeesEveryRowAndAnotherRoleNone() throws IOException {
+    void riskAnalystAndAdminSeeEveryRowAndAnotherRoleNone() throws IOException {
         Catalogue c = catalogue();
-        for (String table : BY_DESK) {
-            EVERY_KIND.forEach(role -> seesEveryRow(c, table, role));
-            RISK.forEach(role -> seesEveryRow(c, table, role));
-        }
-        NO_DESK.forEach((table, others) -> {
-            EVERY_KIND.forEach(role -> seesEveryRow(c, table, role));
-            others.forEach(role -> seesEveryRow(c, table, role));
-        });
-        for (String table : NO_DESK.keySet()) {
-            assertThat(access(c, table, new ModelAnswers.Reader(Set.of("retail"), Map.of(), true)).none()).as(table).isTrue();
+        List<String> all = new ArrayList<>(BY_DESK);
+        all.addAll(NO_DESK);
+        for (String table : all) {
+            for (String role : List.of("risk", "analyst", "admin")) {
+                TableAccess a = access(c, table, new ModelAnswers.Reader(Set.of(role), Map.of(), true));
+                assertThat(a.allows(RATES) && a.allows(FX)).as(table + " for " + role).isTrue();
+            }
+            assertThat(access(c, table, new ModelAnswers.Reader(Set.of("viewer"), Map.of(), true)).none()).as(table).isTrue();
         }
     }
 }

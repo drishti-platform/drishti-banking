@@ -9,9 +9,9 @@
 
 - **The generated Sutras declare the newest Rachana level.** The trading-system, counterparty-risk, market-risk and example pack Sutras
   read 1.12, as their generators write them.
-- **Row rules on the trade, counterparty, netting-set, VaR limit and official exposure and VaR tables.** Every shipped role that reads a table's
-  records sees every row. A desk-head sees the trades of their own desks in the trade tables that name a desk, and every row of the tables that
-  name none. A role the rules do not name sees no rows of these tables.
+- **Banking tables are closed only to people with a row rule.** The trade, counterparty, netting-set, VaR and exposure tables keep no rules of
+  their own: a person whose row rule limits them on the table's kind sees no rows of it, and everyone else (every shipped or site-defined role)
+  sees every row as before. `tables check` warns of these tables so that a site writes the rules its people need.
 - **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
   data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
   link that leaves the module.

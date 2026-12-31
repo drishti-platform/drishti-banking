@@ -26,8 +26,8 @@ columns:
   RATING:  { path: "$.RATING", type: string, masked: true }
   SECTOR:  { path: "$.SECTOR", type: string }
   COUNTRY: { path: "$.COUNTRY", type: string }
-# these rows name no desk, so a desk-head is not scoped by one here
+# a desk-head has no rule: these rows name no desk, so they are not shown to that role
 rules:
-  - { role: [risk, analyst, admin, viewer, author, approver, pivot-approver, climate-analyst, trader, treasury, credit-risk, market-risk, desk-head], where: "true" }
+  - { role: [risk, analyst, admin], where: "true" }
 refresh: { on-load: true }
 materialize: on-load
