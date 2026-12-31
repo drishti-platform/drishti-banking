@@ -230,7 +230,8 @@ from its default or a parameter is overridden.
 
 **`PLAY FRTB <scope> <GO>`** opens the playground on the VaR Playground's frame: the grid of weighted sensitivities and curvature risks,
 bucket by bucket, with K_b per scenario; the formula bar shows the selected row's formula; the explanation beside it opens the step that
-produced it.
+produced it. `PLAY FRTB <GO>` with no scope opens the playground with none chosen yet, and `PLAY FRTB EXAMPLE <GO>` (the menu
+item) opens the worked example.
 
 ### 8.1 Critique: the Choices panel
 

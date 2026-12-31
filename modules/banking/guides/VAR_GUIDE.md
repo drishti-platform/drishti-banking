@@ -780,7 +780,7 @@ figure moves; the check cells say whether the sheet still equals the engine. The
 
 **Open it.** `PLAY VAR <scope> <GO>` in the VaR explorer's words (`PLAY VAR DESK RATES`, `PLAY VAR BANK 10D SUM`,
 `PLAY VAR DESK:DESK-RATES-NY IN EUR`), or `PLAY VAR <id> <id> ...` with up to 50 positions or trades (`PLAY VAR POS-10442 MX-20000274`);
-or **Playground ›** in the explorer's toolbar, which opens the scope on screen on the page's date, with its currency, measure, horizon, confidences and scenario set.
+`PLAY VAR <GO>` alone opens the playground with no scope chosen yet; or **Playground ›** in the explorer's toolbar, which opens the scope on screen on the page's date, with its currency, measure, horizon, confidences and scenario set.
 
 **The screen** (option A):
 
@@ -6366,12 +6366,12 @@ drishti:
       rates-risk:    { "[MGMT~DESK-RATES]": positions }      # the desk's numbers, positions and trades
 ```
 
-**In the UI and on the command line**, as a user of `rates-risk`, `VAR BANK` shows the bank computed over the rates desk only, with
-*Outside your view* counting the rest; `drishti.py var show 'POS:…'` for a position outside the desk answers `403 DRS-5002`. The
-computed kinds of steps 10 and 11 answer the same way: they are computed as you.
+**In the UI and on the command line**, as a user of `rates-risk`, `VAR BANK` shows the bank computed over the rates desk only;
+`drishti.py var show 'POS:…'` for a position outside the desk is answered as a position the date does not have. The computed kinds of steps
+10 and 11 answer the same way: they are computed as you.
 
-**You should see** in the Explain drawer's *Inputs & lineage*, as a restricted user, *View: restricted by node (… trades outside your
-entitlement)* for the bank: the bank's 7,993 records less the rates desk's 1,358, so 6,635 outside, and the bank's VaR equal to the desk's.
+**You should see** in the Explain drawer's *Inputs & lineage*, as a restricted user, *View: restricted by node* for the bank, with no count
+of what is left out, and the bank's VaR equal to the desk's.
 
 **Further in the guide:** [section 9](VAR_GUIDE.md#9-who-sees-what-entitlements-and-audit) (entitlements and audit).
 
