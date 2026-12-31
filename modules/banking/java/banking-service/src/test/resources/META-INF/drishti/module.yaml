@@ -26,6 +26,27 @@ module:
   enabled: true
   libraries: [finance@1, market-risk@1, credit-risk@1, liquidity@1, treasury@1, regulatory@1]
   requires: [market_data]                 # the market_data module (modules/market_data): the engines read its curves and surfaces
+  actions:     # the limit breach flow, as modules/banking/module.yaml declares it (the access registry reads this copy in the tests)
+    - id: var-limit.explain-breach
+      title: Record a breach explanation
+      about: "Keeps the desk's explanation of a VaR limit breach on the limit's record (a correction: the source keeps its value)"
+      kind: var-limit
+      form: var-limit#explain
+      input: [explanation]
+      requires: [risk-manager, risk-officer]
+      confirm: "Record this explanation on the limit's record"
+      approval: none
+      audit: limit-breach-explanation
+    - id: var-limit.request-increase
+      title: Request a temporary limit increase
+      about: "Asks for a higher VaR limit until a date; the request waits for one approver who is never the requester"
+      kind: var-limit
+      form: var-limit#increase
+      input: [temp_limit, temp_from, until]
+      requires: [risk-manager, risk-officer]
+      confirm: "Ask for this temporary increase of the limit: another person must approve it before it is kept; once approved it replaces any temporary limit the record holds"
+      approval: one
+      audit: limit-temporary-increase
   contributes:
     packages: [com.ash.drishtiplatform.banking]
     engines: [var, exposure, sensitivities, frtb-sa, mr-cube]

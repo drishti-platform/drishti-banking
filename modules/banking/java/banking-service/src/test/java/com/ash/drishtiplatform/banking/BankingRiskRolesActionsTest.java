@@ -37,7 +37,8 @@ import org.springframework.test.web.servlet.MockMvc;
 @Tag("module")
 @Tag("module-banking")
 @SpringBootTest(properties = {"drishti.rachana.hot-reload=false", "drishti.packs.enabled=core,market_data,trading,market-risk,counterparty-risk",
-        "drishti.sources.plugins.demo.enabled=false", "drishti.genui.enabled=true", "DRISHTI_EDIT_ENABLED=true",
+        "drishti.sources.plugins.demo.enabled=false", "drishti.genui.enabled=true",
+        "drishti.edit.file=${user.dir}/src/test/resources/edit/edit.yaml", "DRISHTI_EDIT_ENABLED=true",
         "drishti.security.enabled=true", "drishti.security.secret=test-secret-that-is-at-least-32-bytes-long",
         "drishti.identity.database-url=jdbc:sqlite:target/identity-${random.uuid}/identity.db"})
 @AutoConfigureMockMvc
