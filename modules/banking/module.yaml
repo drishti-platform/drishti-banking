@@ -38,6 +38,27 @@ requires:
   trading_systems: '>=1.0 <2'
   rupaka: '>=0.9 <2'     # Banking's reports, boards and Python visuals (modules/banking/rupaka) need the Rūpaka module
 libraries: [finance@1, market-risk@1, credit-risk@1, liquidity@1, treasury@1, regulatory@1]   # the fragment libraries Banking's people are offered (trading_systems names none)
+actions:     # the limit breach flow (the VaR limit page, VLIM): the changes a screen or a generated application may ask for, each through one form with save:
+  - id: var-limit.explain-breach
+    title: Record a breach explanation
+    about: "Keeps the desk's explanation of a VaR limit breach on the limit's record (a correction: the source keeps its value)"
+    kind: var-limit
+    form: var-limit#explain
+    input: [explanation]
+    requires: [risk-manager, risk-officer]
+    confirm: "Record this explanation on the limit's record"
+    approval: none
+    audit: limit-breach-explanation
+  - id: var-limit.request-increase
+    title: Request a temporary limit increase
+    about: "Asks for a higher VaR limit until a date; the request waits for one approver who is never the requester"
+    kind: var-limit
+    form: var-limit#increase
+    input: [temp_limit, until]
+    requires: [risk-manager]
+    confirm: "Ask for this temporary increase of the limit: another person must approve it before it is kept"
+    approval: one
+    audit: limit-temporary-increase
 provides:
   kinds:
     market-risk:

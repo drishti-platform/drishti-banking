@@ -685,6 +685,7 @@ Screens (Sutras):
 | `stress-scenario` | `stress-scenario` | A named historical or hypothetical shock set. |
 | `system-basket` | `system-basket` | A system basket in terms of the positions inside it: longs and shorts, market value, VaR, ES and each position's contribution. |
 | `trade-valuation` | `trade-valuation` | A trade's valuation from the risk engine, for every source system: MTM, one-day P&L and DV01, with what it values (source system, portfolio, desk, product). |
+| `var-limit` | `var-limit` | A VaR limit of a hierarchy node, with the limit breach flow: record an explanation, request a temporary increase. |
 
 ## Data sources and licences
 
