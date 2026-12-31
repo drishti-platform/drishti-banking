@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.8.0 (unreleased)
+## 1.8.0 (unreleased; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **Row rules on the trade, counterparty, netting-set and official exposure and VaR tables.** A desk-head sees the trades of their own desks in
   the trade tables that name a desk, and none of the rows of the tables that name no desk; risk, analyst and admin see every row. A role the
