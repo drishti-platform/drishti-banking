@@ -32,8 +32,5 @@ columns:
   END_DATE:     { path: "@.END_DATE", type: date }
   NOTIONAL:     { path: "@.NOTIONAL", type: decimal, format: amount0 }
   RATE:         { path: "@.RATE", type: decimal }
-# a desk-head has no rule: these rows name no desk, so they are not shown to that role
-rules:
-  - { role: [risk, analyst, admin], where: "true" }
 refresh: { on-load: true }
 materialize: on-load
