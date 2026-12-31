@@ -17,7 +17,7 @@
 
 # Data contracts of the market-risk pack
 
-One section per command of the pack: the shape of its data, how it is stored and checked, and what a person still has to confirm. The rules every contract shares are in the contracts README; the index of every command is packs/README.md. The pack's README, [modules/banking/packs/market-risk/README.md](../../../packs/market-risk/README.md), links each kind here and to its example (tools/packgen/common/guide_data.py) next to where each kind's data comes from (*Data retrieval*).
+One section per command of the pack: the shape of its data, how it is stored and checked, and what a person still has to confirm. The rules every contract shares are in the Drishti contracts README; the index of every command is packs/README.md. The pack's README, [modules/banking/packs/market-risk/README.md](../../../packs/market-risk/README.md), links each kind here and to its example (tools/packgen/common/guide_data.py) next to where each kind's data comes from (*Data retrieval*).
 
 | Command | Kind | Class | Status | Fields | To review |
 |---|---|---|---|---|---|
@@ -38,9 +38,11 @@ One section per command of the pack: the shape of its data, how it is stored and
 | [SENS](#sens-position-sensitivities-position-sensitivity) | `position-sensitivity` | input | active | 28 | 1 |
 | [RFAC](#rfac-risk-factor-dictionary-risk-factor) | `risk-factor` | fundamental | active | 27 | 1 |
 | [VRES](#vres-var-of-a-scope-computed-var-result) | `var-result` | computed | active | 44 | 0 |
-| [VOFF](#voff-var-official-results-published-var-official) | `var-official` | computed | active | 34 | 0 |
-| [VOFS](#vofs-var-official-results-synthetic-demo-history-published-var-official-synthetic) | `var-official-synthetic` | computed | active | 35 | 0 |
+| [VOFF](#voff-var-official-results-published-var-official) | `var-official` | computed | active | 35 | 0 |
+| [VOFS](#vofs-var-official-results-synthetic-demo-history-published-var-official-synthetic) | `var-official-synthetic` | computed | active | 36 | 0 |
 | [SSPNL](#sspnl-stress-pl-of-a-scenario-across-desks-derived-from-the-stress-results-stress-scenario-pnl) | `stress-scenario-pnl` | computed | active | 11 | 0 |
+| [CORRC](#corrc-correlations-of-a-factor-set-computed-from-price-history-correlation-result) | `correlation-result` | computed | active | 14 | 0 |
+| [EQB](#eqb-an-equitys-beta-against-its-index-computed-from-price-history-equity-beta) | `equity-beta` | computed | active | 12 | 0 |
 
 ## SCN: Stress scenario (`stress-scenario`)
 
@@ -1581,7 +1583,7 @@ Every risk factor the bank's sensitivities use, named by the factor naming stand
 | Contract | [risk-factor.contract.yaml](../../../packs/market-risk/contracts/risk-factor.contract.yaml) · version 1.0 |
 | Class | fundamental |
 | Status | active |
-| Source | The bank's risk-factor master (often kept in the market-data system or the FRTB engine) |
+| Source | The bank's risk-factor master (often kept in the market_data system or the FRTB engine) |
 | Grain | One row per risk factor and business date (a slowly changing table; a date without a delivery keeps the last), keyed by RISK_FACTOR. |
 | Key | `RISK_FACTOR` |
 | Id pattern | `^(IR\|INF\|CR\|FX\|EQ\|CM\|VOL)/` |
@@ -1957,6 +1959,111 @@ The bank's stress P&L under one scenario: the desks' stored stress results added
 
 - Derived, never stored: the derived connector mr-derived over the stress results of the business date, shared by every reader.
 - Additive by construction (a sum of desk P&L); the stress engine (STR.md) will compute it from per-trade scenario P&L in place.
+
+## CORRC: Correlations of a factor set (computed from price history) (`correlation-result`)
+
+The pairwise correlations of a correlation set's factors, computed when asked from their daily closes in the lake (log returns over a window, Pearson or Ledoit-Wolf) by the server's Java engine, as the person asking; never stored.
+
+|  |  |
+|---|---|
+| Contract | [correlation-result.contract.yaml](../../../packs/market-risk/contracts/correlation-result.contract.yaml) · version 1.0 |
+| Class | computed |
+| Status | active |
+| Source | computed by Drishti: the reactive connector correlation-engine (a Java engine an application brings: CorrelationEngine) |
+| Grain | One answer per question (the correlation set asked for, its window and estimator, and the business date), computed when asked. |
+| Key | — |
+| Id pattern | — |
+| Dated by | `on request` |
+| Cadence | on change (due: computed on request and again when the correlation sets, equities or FX spots load (data-version trigger)) |
+| Binding hint | computed by Drishti, never bound; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
+
+**Fields**
+
+| Field | Type | Presence | Unit | Description | Example or values | Link |
+|---|---|---|---|---|---|---|
+| `MATRIX_ID` | id | required |  | The correlation set asked for (the id; parameters ride on it as CORR-EU-EQ~window=20~estimator=ledoit-wolf) | `CORR-EU-EQ` |  |
+| `NAME` | text | required |  | The set's name |  |  |
+| `FACTORS` | id list | required |  | The factors' market-data ids, equities first (EQUITY_IDS, then FX_IDS) |  |  |
+| `ESTIMATOR` | text | required |  | The estimator used (parameter estimator, default pearson) | `pearson`, `ledoit-wolf` |  |
+| `WINDOW` | integer | required |  | The daily log returns used (parameter window; 0, the default, or a window longer than the history uses every return) |  |  |
+| `AVAILABLE` | integer | required |  | The returns the factors' common dates allow (the dates every factor has, less one) |  |  |
+| `FROM` | date | required |  | The first close of the window |  |  |
+| `TO` | date | required |  | The last close of the window |  |  |
+| `AVERAGE` | rate | required |  | The mean of the pairwise correlations |  |  |
+| `MIN_RHO` | rate | required |  | The lowest pairwise correlation |  |  |
+| `MAX_RHO` | rate | required |  | The highest pairwise correlation |  |  |
+| `SHRINKAGE` | rate | optional |  | Ledoit-Wolf only, the shrinkage intensity toward no correlation (0 none, 1 all the way) |  |  |
+| `PAIRS` | record list | required |  | Nested: see nested PAIRS[] |  |  |
+| `FACTOR_STATS` | record list | required |  | Nested: see nested FACTOR_STATS[] |  |  |
+
+**Nested `PAIRS[]`**
+
+| Field | Type | Presence | Unit | Description | Example or values | Link |
+|---|---|---|---|---|---|---|
+| `A` | id | required |  | The first factor |  |  |
+| `B` | id | required |  | The second factor |  |  |
+| `RHO` | rate | required |  | Their correlation, to four decimals |  |  |
+
+**Nested `FACTOR_STATS[]`**
+
+| Field | Type | Presence | Unit | Description | Example or values | Link |
+|---|---|---|---|---|---|---|
+| `FACTOR` | id | required |  | — |  |  |
+| `LAST` | amount | required |  | The last close of the window |  |  |
+| `RETURN` | rate | required |  | The simple return over the window (a fraction) |  |  |
+| `VOLATILITY` | rate | required |  | The standard deviation of the daily log returns times the square root of 252 (a fraction) |  |  |
+
+**Validation**
+
+- required: fields `AVERAGE`, `PAIRS`, `WINDOW`
+
+**Notes**
+
+- No stored key: an answer's id is the question asked, the id of the correlation set (correlation-matrix) it reads.
+- Errors are said in words (an engine refusal): no such set, fewer than two factors, a factor without price history, fewer than three common dates, a price of zero or less, a factor that did not move over the window, an estimator other than pearson or ledoit-wolf.
+
+## EQB: An equity's beta against its index (computed from price history) (`equity-beta`)
+
+An equity's beta, alpha, correlation and R squared against its index (EQUITY_INDEX), the regression of their daily log returns over a window, computed when asked from both price histories by the server's Java engine, as the person asking; never stored. It replaces the security master's stored BETA (retired).
+
+|  |  |
+|---|---|
+| Contract | [equity-beta.contract.yaml](../../../packs/market-risk/contracts/equity-beta.contract.yaml) · version 1.0 |
+| Class | computed |
+| Status | active |
+| Source | computed by Drishti: the reactive connector equity-analytics (a Java engine an application brings: BetaEngine) |
+| Grain | One answer per question (the equity asked for, its window and the business date), computed when asked. |
+| Key | — |
+| Id pattern | — |
+| Dated by | `on request` |
+| Cadence | on change (due: computed on request and again when the equities or indices load (data-version trigger)) |
+| Binding hint | computed by Drishti, never bound; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
+
+**Fields**
+
+| Field | Type | Presence | Unit | Description | Example or values | Link |
+|---|---|---|---|---|---|---|
+| `EQUITY` | id | required |  | The equity asked for (the id; the window rides on it as EQ-NVTK~window=20) | `EQ-NVTK` |  |
+| `INDEX` | id | required |  | The index it is measured against (the equity's EQUITY_INDEX) |  |  |
+| `WINDOW` | integer | required |  | The daily returns used (parameter window; 0, the default, or a window longer than the history uses every return) |  |  |
+| `AVAILABLE` | integer | required |  | The returns the two histories' common dates allow |  |  |
+| `FROM` | date | required |  | — |  |  |
+| `TO` | date | required |  | — |  |  |
+| `BETA` | rate | required |  | cov(r, r_index) / var(r_index) of the daily log returns |  |  |
+| `ALPHA` | rate | required |  | The regression's intercept, a daily log return |  |  |
+| `CORRELATION` | rate | required |  | — |  |  |
+| `R_SQUARED` | rate | required |  | — |  |  |
+| `VOLATILITY` | rate | required |  | The equity's sample standard deviation of the daily log returns x sqrt(252), a fraction |  |  |
+| `INDEX_VOLATILITY` | rate | required |  | The index's, the same way |  |  |
+
+**Validation**
+
+- required: fields `BETA`, `INDEX`, `WINDOW`
+
+**Notes**
+
+- No stored key: an answer's id is the question asked, the id of the equity it reads.
+- Errors are said in words (an engine refusal): no such equity, an equity that names no index, an index without price history, fewer than three common dates, an index that did not move over the window.
 
 ## Planned inputs
 
