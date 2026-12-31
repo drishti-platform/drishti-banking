@@ -18,6 +18,16 @@ It is two modules on the one Drishti framework (one server, one console): `banki
 [Rūpaka](https://github.com/drishti-platform/drishti-rupaka) module, which Banking requires and installs with itself. Dependencies run one way: this repository needs a pinned release of
 the framework, the Drishti Risk engines and Rūpaka; the framework names nothing here.
 
+## Version 1.8.0
+
+Drishti Banking 1.8.0 is for Drishti framework 2.9.11.i15 (`v2.9.11.i_15`), with Drishti Risk 0.7.1 and Rūpaka 0.15.0. New for a risk desk:
+
+- **Limit breaches are worked on the screen.** A VaR limit has its own page (`VLIM`) with a breach explanation and a request for a temporary limit
+  increase, approved by someone who is not the requester; limit checks, the playground and official captures say which limit applied.
+- **`PLAY VAR` and `PLAY FRTB`** open the playgrounds, and the VaR what-if takes a limit to try.
+- **Three roles** ship (`risk-viewer`, `risk-manager`, `risk-officer`), with golden applications under `modules/banking/examples/apps`.
+- **Row rules:** a person limited by a row rule sees no rows of a Banking table that has no rules of its own; everyone else sees every row as before.
+
 ## What is in it
 
 | Part | What |
