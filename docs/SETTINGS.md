@@ -346,12 +346,14 @@ Add one to the engine file of its prefix to set it.
 
 | Setting | Value |
 |---|---|
+| `homes.roles.risk-viewer` | `risk-officer` |
 | `modules` | `banking, market_data, reference_data, trading_systems, rupaka` |
-| `lenses.offered` | `risk, trading, market` |
+| `lenses.offered` | `risk, trading, market, sa_cva_py, sa_ccr_py, large_exposures_py` |
 
 ## Distribution `drishti.risk`
 
 | Setting | Value |
 |---|---|
+| `homes.roles.risk-viewer` | `risk-officer` |
 | `modules` | `banking, market_data, reference_data, trading_systems, rupaka` |
-| `lenses.offered` | `risk, trading, market` |
+| `lenses.offered` | `risk, trading, market, sa_cva_py, sa_ccr_py, large_exposures_py` |
