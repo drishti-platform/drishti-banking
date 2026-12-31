@@ -102,7 +102,7 @@ class VarCorrectionsTest {
     }
 
     /**
-     * Review 4.4: a capture lists the corrections the load computed on, never those of the moment of the capture. A correction applied after
+     * A capture lists the corrections the load computed on, never those of the moment of the capture. A correction applied after
      * the load: the ad hoc capture says so and lists the load's changes; the official capture is refused (load the date again).
      */
     @Test
