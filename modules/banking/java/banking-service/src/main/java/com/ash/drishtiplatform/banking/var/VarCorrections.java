@@ -41,6 +41,8 @@ final class VarCorrections {
     /** Loads remembered (kind, revision, date): a few dates of a few kinds at a time. */
     private static final int REMEMBERED = 512;
     // (kind | revision | date) -> the provenance the load computed on; a revision names the kind's rows exactly, so it is never stale
+    @com.ash.drishtiplatform.api.kernel.module.EngineWide("the corrections each load of this server computed on: a load is shared by every reader, "
+            + "and the key (kind, revision, date) names no person")
     private static final Map<String, Map<String, Object>> LOADED = java.util.Collections.synchronizedMap(new LinkedHashMap<>(16, 0.75f, true) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, Map<String, Object>> e) {
