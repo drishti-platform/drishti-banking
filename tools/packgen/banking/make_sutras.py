@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import json
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "trades"))
@@ -309,8 +310,17 @@ def product_doc(p: Product) -> str:
 
 
 # ---- kinds ---------------------------------------------------------------------------------------------------
+#: kind -> (the linked kind it stands before, (field, (kind and its note, label)))
+DOC_LINKS = {"netting-set": ("collateral-balance", ("SACCR", ("sa-ccr, with the SA-CCR module", "SA-CCR figures supplied")))}
+
+
 def kind_doc(k: Kind, kit: bool = False, sample: str | None = None) -> str:
     """A kind's Sutra, by the common writer with this domain's controls and docstrings."""
+    if k.kind in DOC_LINKS:      # linked entities another module supplies: named in the docstring, in the order the record lists them
+        links = list(k.links.items())
+        before, extra = DOC_LINKS[k.kind]
+        links.insert([target for _, (target, _) in links].index(before), extra)
+        k = replace(k, links=dict(links))
     return W.kind_doc(k, kit, sample, CONTROLLED, DOCS, GENERATED)
 
 
