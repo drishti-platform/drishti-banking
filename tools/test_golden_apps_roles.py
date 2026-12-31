@@ -46,6 +46,26 @@ def test_every_golden_application_opens_for_its_intended_role():
         assert needed and needed <= set(ROLES[role]["kinds"]), (app.name, role, needed)
 
 
+def rules_of(table):
+    """A table's row rules; a table built from a table takes that table's."""
+    spec = load(BANKING / "tables/banking" / (table.removeprefix("banking.") + ".table.yaml"))
+    return spec["rules"] if "rules" in spec or "table" not in spec["from"] else rules_of(spec["from"]["table"])
+
+
+# The trading-risk model's trades table has had its own rules (desk-head, risk, analyst, admin) since before this check: the three Banking roles
+# see no rows of it, so the trade-concentration application shows them none of its trades.
+OWN_RULES = {"banking.trading_risk_trades"}
+
+
+def test_every_golden_application_shows_rows_to_its_intended_roles():
+    for app in sorted(p for p in APPS.iterdir() if p.is_dir()):
+        roles = ["risk-manager", "risk-officer"] if load(app / (app.name + ".app.yaml")).get("actions") else ["risk-viewer", "risk-manager", "risk-officer"]
+        for table in {t for page in (app / "pages").glob("*.sutra.yaml") for t in tables(load(page))} - OWN_RULES:
+            for role in roles:
+                named = [r for r in rules_of(table) if role in ([r["role"]] if isinstance(r["role"], str) else r["role"])]
+                assert [r["where"] for r in named] == ["true"], (app.name, table, role)
+
+
 def test_each_write_action_is_the_managers_and_officers_and_never_the_viewers():
     assert set(ACTIONS) == {"var-limit.explain-breach", "var-limit.request-increase"}
     for action in ACTIONS.values():
