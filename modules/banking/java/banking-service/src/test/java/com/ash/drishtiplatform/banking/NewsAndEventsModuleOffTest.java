@@ -74,7 +74,7 @@ class NewsAndEventsModuleOffTest {
             assertThat(pack.path("domain").asText()).as(p).isEqualTo("news_and_events");
             pack.path("connectors").fieldNames().forEachRemaining(theirs::add);
         }
-        assertThat(theirs).hasSize(5);
+        assertThat(theirs).hasSize(4);
         assertThat(sources.connectorStatuses().keySet()).doesNotContainAnyElementsOf(theirs);
     }
 

@@ -179,8 +179,8 @@ class DistributionsTest {
     @Test
     void riskOffersItsLensesAndTheRequestFallsBackToTheDistribution() {
         StandardEnvironment env = boot("drishti.distribution", "risk");
-        assertThat(env.getProperty("drishti.lenses")).isEqualTo("risk,trading,market");
-        assertThat(Editions.lensNames(env)).containsExactly("risk", "trading", "market");
+        assertThat(env.getProperty("drishti.lenses")).isEqualTo("risk,trading,market,sa_cva_py,sa_ccr_py,large_exposures_py");
+        assertThat(Editions.lensNames(env)).containsExactly("risk", "trading", "market", "sa_cva_py", "sa_ccr_py", "large_exposures_py");
     }
 
     @Test
