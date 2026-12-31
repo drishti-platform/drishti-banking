@@ -16,6 +16,7 @@
 package com.ash.drishtiplatform.banking.it;
 
 
+import com.ash.drishtiplatform.framework.compute.worker.ReadOnly;
 import com.ash.drishtiplatform.lake.tck.TestRoots;
 import com.ash.drishtiplatform.tools.codec.Hashes;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -142,7 +143,7 @@ final class PackagedServer implements AutoCloseable {
     /** The own-server slot this server holds ({@link #ownSlot}), let go when it stops; null for a lane server. */
     private volatile AutoCloseable slot;
 
-    private PackagedServer(Path work, Process process, int port, SharedDates dates) {
+    PackagedServer(Path work, Process process, int port, SharedDates dates) {
         this.work = work;
         this.process = process;
         this.handle = process.toHandle();
@@ -1205,8 +1206,21 @@ final class PackagedServer implements AutoCloseable {
             process.destroyForcibly();
             Thread.currentThread().interrupt();
         } finally {
+            unseal(work);
             closeQuietly(slot);
             slot = null;
+        }
+    }
+
+    /**
+     * Gives write permission back under a stopped server's folder: the engine workers keep their installed code read-only, and a folder left that
+     * way cannot be removed (by {@code mvn clean} or a later test).
+     */
+    private static void unseal(Path work) {
+        try {
+            ReadOnly.undo(work);
+        } catch (IOException | RuntimeException e) {
+            System.out.println("work folder " + work + " left read-only in part: " + e);
         }
     }
 
