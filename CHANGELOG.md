@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.8.0 (unreleased)
+## 1.8.0 (unreleased; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
   data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
