@@ -691,6 +691,7 @@ final class PackagedServer implements AutoCloseable {
                 + (state.path("started_by").asLong() == p.pid() ? ", this JVM's ask" : "") + "), work " + work);
         ExpectedModules.check(work);                                    // a refused module of the install fails the run, with its reason
         LANE.put(key, server);
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> unseal(work)));      // close() leaves a lane server running: its folder is unsealed when this JVM ends
         return server;
     }
 

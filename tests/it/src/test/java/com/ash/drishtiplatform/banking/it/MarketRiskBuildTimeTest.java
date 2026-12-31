@@ -327,7 +327,7 @@ class MarketRiskBuildTimeTest {
                 case "CURRENCY" -> "USD";
                 case "DIVISION" -> "Markets";
                 case "LEGAL_ENTITY" -> "LE1";
-                case "DESK" -> "D" + i % 5;
+                case "DESK" -> "D" + i % 37 % 5;            // a book sits under one desk (the MGMT hierarchy names its nodes by their own value)
                 case "TT_BOOK" -> "B" + i % 37;
                 case "LIMIT_LETTER" -> "L" + i % 3;
                 default -> null;
