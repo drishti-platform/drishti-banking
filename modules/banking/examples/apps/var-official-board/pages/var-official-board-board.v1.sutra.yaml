@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-official-board-board
+version: 1
+app: var-official-board
+title: {id: '''Official VaR board'''}
+controls:
+- {id: hierarchy, kind: segmented, label: Hierarchy, options: [MGMT, LEGAL], default: MGMT}
+data:
+  nodes: {table: banking.market_risk_var_latest, key: NODE_ID}
+panels:
+- id: chart
+  kind: hbar
+  title: Official VaR by node
+  rows: $.nodes
+  where: '@.HIERARCHY == value(ctl.hierarchy)'
+  label: NODE_NAME
+  value: VAR
+  fmt: amount0
+- id: over
+  kind: table
+  title: Over the limit (official status breach)
+  rows: $.nodes
+  where: '@.HIERARCHY == value(ctl.hierarchy) && @.LIMIT_STATUS == ''breach'''
+  columns:
+  - label: Node
+    bind: '@.NODE_NAME'
+    link:
+      page: node
+      args: {id: '@.NODE_ID'}
+  - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Use, bind: '@.LIMIT_USE', fmt: pct}
+- id: nodes
+  kind: table
+  title: Every node
+  rows: $.nodes
+  where: '@.HIERARCHY == value(ctl.hierarchy)'
+  search: true
+  columns:
+  - label: Node
+    bind: '@.NODE_NAME'
+    link:
+      page: node
+      args: {id: '@.NODE_ID'}
+  - {label: Level, bind: '@.LEVEL'}
+  - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: ES (USD), bind: '@.ES', fmt: amount0}
+  - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Use, bind: '@.LIMIT_USE', fmt: pct}
+  - {label: Status, bind: '@.LIMIT_STATUS'}
+  - {label: Back-test light, bind: '@.TRAFFIC_LIGHT'}

@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for var-limit-increase-flow. Every write is a dry run.
+app: var-limit-increase-flow
+needs: {roles: [risk-manager], tables: [banking.var_limits], actions: [var-limit.request-increase]}
+steps:
+- {open: list}
+- follow: {panel: items, row: 1}
+- expect: {page: request, args: {id: "the LIMIT_ID of row 1"}}
+- next: {panel: increase, values: {temp_limit: 0, reason: "Volatility spike"}}
+- expect: {outcome: refused, message: A temporary limit is above zero.}
+- next: {panel: increase, values: {temp_limit: 2500000, reason: "Volatility spike"}}
+- next: {panel: increase, values: {temp_from: "today+5", until: "today+1", status: approved}}
+- expect: {outcome: refused, message: The last date is not before the first.}
+- next: {panel: increase, values: {temp_from: "today", until: "today+10", status: approved}}
+- expect: {step: review, shows: [2500000, "Volatility spike"]}
+- submit: {panel: increase}
+  expect: {outcome: sent, status: submitted, dryRun: true, approval: one}
+- expect: {page: list}
+outcomes:
+- The sender cannot approve their own request; the limit binds only after another person approves it and inside its dates.
+- A second send while the status is submitted is refused by the server.

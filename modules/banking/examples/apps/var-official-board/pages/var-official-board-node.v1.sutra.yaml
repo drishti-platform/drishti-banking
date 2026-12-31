@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-official-board-node
+version: 1
+app: var-official-board
+title: {id: args.id}
+args:
+  id: {type: text, required: true}
+data:
+  node: {table: banking.market_risk_var_latest, key: NODE_ID, as: record, where: '@.NODE_ID == args.id'}
+  children: {table: banking.market_risk_var_latest, key: NODE_ID, where: '@.PARENT_ID == args.id'}
+panels:
+- id: figures
+  kind: kv
+  title: The node
+  rows: $.node
+  fields:
+  - {label: Node, bind: '@.NODE_NAME'}
+  - {label: Level, bind: '@.LEVEL'}
+  - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: ES (USD), bind: '@.ES', fmt: amount0}
+  - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Use, bind: '@.LIMIT_USE', fmt: pct}
+  - {label: Diversification (USD), bind: '@.DIVERSIFICATION', fmt: amount0}
+  - {label: Exceptions (250 days), bind: '@.EXCEPTIONS_250'}
+  - {label: Result version, bind: '@.RESULT_VERSION'}
+  actions:
+  - label: Back to the board
+    do:
+    - {go: board}
+- id: children
+  kind: table
+  title: Below this node
+  rows: $.children
+  columns:
+  - label: Node
+    bind: '@.NODE_NAME'
+    link:
+      page: node
+      args: {id: '@.NODE_ID'}
+  - {label: VaR (USD), bind: '@.VAR', fmt: amount0}
+  - {label: Limit (USD), bind: '@.LIMIT', fmt: amount0}
+  - {label: Use, bind: '@.LIMIT_USE', fmt: pct}

@@ -1765,7 +1765,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 
 |  |  |
 |---|---|
-| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.4 |
+| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.5 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the official end-of-day capture (VarOfficial), appended by VarPublisher to risk-results/var-official |
@@ -1775,7 +1775,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 | Dated by | `BUSINESS_DATE` |
 | Cadence | daily (due: when the date's inputs load (the data-load signal), at start for the newest date without a record, or by an administrator) |
 | Binding hint | lake table `risk-results.var-official`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR` |
+| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `LIMIT_STATUS`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR` |
 | Partitioned by | `business_date` |
 
 **Fields**
@@ -1812,6 +1812,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
 | `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
+| `LIMIT_STATUS` | text | optional |  | The server's verdict on LIMIT_USE: within, near (drishti.risk.limit-near) or breach (above 1); null without a comparable limit and on records published before it. | `within`, `near`, `breach` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |
@@ -1834,7 +1835,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 
 |  |  |
 |---|---|
-| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.1 |
+| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.2 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the synthetic demo history (VarSyntheticHistory), appended by VarPublisher to risk-results/var-official-synthetic |
@@ -1844,7 +1845,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 | Dated by | `BUSINESS_DATE` |
 | Cadence | daily (due: when an administrator seeds the synthetic history of a demo server (POST /api/v1/risk/var/official/synthetic-history)) |
 | Binding hint | lake table `risk-results.var-official-synthetic`; the site binds it (`config/bindings.yaml`, Admin → Data bindings) |
-| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR`, `SYNTHETIC` |
+| Columns | `HIERARCHY`, `NODE_ID`, `NODE_NAME`, `PARENT_ID`, `LEVEL`, `CAPTURE_ID`, `RESULT_VERSION`, `VAR`, `ES`, `LIMIT`, `LIMIT_USE`, `LIMIT_STATUS`, `DIVERSIFICATION`, `HYPO_PNL`, `EXCEPTIONS_250`, `TRAFFIC_LIGHT`, `CONFIDENCE`, `ES_CONFIDENCE`, `BACKTEST_CONFIDENCE`, `BACKTEST_VAR`, `SYNTHETIC` |
 | Partitioned by | `business_date` |
 
 **Fields**
@@ -1881,6 +1882,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
 | `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
+| `LIMIT_STATUS` | text | optional |  | The server's verdict on LIMIT_USE: within, near (drishti.risk.limit-near) or breach (above 1); null without a comparable limit and on records published before it. | `within`, `near`, `breach` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |

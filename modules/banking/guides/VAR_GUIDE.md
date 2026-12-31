@@ -3475,6 +3475,37 @@ P&L adds a front-office pricing difference (4% of the desk's daily deviation), t
 changes (12%); the fees are recorded beside. A desk missing on a date is named by the backtest, never read as zero; the kind's data-load
 signal makes the backtest read the date again.
 
+### 15.17 Roles of the limit flow and the golden applications
+
+The market-risk pack ships three roles beside its `market-risk` role. Each opens Banking's record kinds (not `*`), sees masked fields
+masked, and is no administrator.
+
+| Role | May | Home it opens |
+|---|---|---|
+| `risk-viewer` | read | Risk officer (set by the Banking and Risk distributions) |
+| `risk-manager` | read; record a breach explanation and request a temporary limit increase | Risk manager |
+| `risk-officer` | the same two changes | Risk officer |
+
+Editing is off as shipped: the two changes are offered once `edit.enabled` is set, and an increase waits for an approver who is never
+the requester (who approves is the write-back policy; none of the three roles carries the approve power). These roles open the records.
+What the VaR screens and the VaR API show is decided apart, by `drishti.var.access.<role>[<node>]` (section 9): name your own nodes there
+for each role you give to people. The Homes' other figures need the kinds of the modules they come from (trades, counterparties):
+give a person those roles as well.
+
+To show the three roles apart on a demonstration site, name what each sees and who approves (`<root>` is your hierarchy's root node):
+
+```ini
+drishti.var.access.risk-viewer[<root>]=aggregate
+drishti.var.access.risk-manager[<root>]=positions
+drishti.var.access.risk-officer[<root>]=positions
+DRISHTI_EDIT_ENABLED=true
+```
+
+and in `config/edit/policy.yaml` set `approver-roles: [risk-officer]` with self-approval off. A filled `approver-roles` applies to every
+kind, not only to limits. Use one viewer, one manager (who also holds `le-analyst` where Large exposures is on) and two officers. A
+distribution of your own that wants the viewer to have a Home copies the `homes:` lines of `distribution/drishti.banking.yaml`.
+A site with `var.access-default: all` shows every role every node: take it out to see the grants work.
+
 ## 16. Reference and master data read
 
 **The server engine reads no master directly**: everything it needs is denormalised onto the `pnl-vector` rows (the
@@ -4299,6 +4330,7 @@ is recorded in the date's record (`publishError`, naming the format and the tabl
 | `HYPO_PNL` | DOUBLE | the node's hypothetical P&L for the date, USD (the backtest's input, [section 7](#7-history-and-backtesting)) |
 | `LIMIT`, `LIMIT_USE` | DOUBLE | the node's VaR limit from the hierarchy, and `VAR / LIMIT` |
 | `LIMIT_APPLIED` | STRING | contract 1.7: `standing` or `temporary`, which limit `LIMIT` is ([section 15.15](#1515-var-limit-the-nodes-var-limits)); null without a limit |
+| `LIMIT_STATUS` | STRING | contract 1.8: `within`, `near` or `breach`, the server's verdict on `LIMIT_USE`; null without a comparable limit |
 | `TRADE_COUNT`, `POSITION_COUNT` | BIGINT | the members counted |
 | `EXCEPTIONS_250`, `TRAFFIC_LIGHT` | BIGINT, STRING | backtest exceptions over the official history (up to 250 days), and the Basel zone |
 | `HORIZON`, `METHOD` | STRING | (contract 1.4): `1D` and null: official records are 1-day at `CONFIDENCE`; a 10-day record would say `10D` and `SQRT10`, `SUM` or `FULL` ([section 18.6](#186-horizons-the-two-10-day-methods-and-the-confidence-chosen)). An older table keeps its columns (the lake writer adds none): the rows' `doc` carries them |

@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for var-limit-bullet (level 1.12: needs the code layer; not checkable until the 1.12 compiler builds; the bundle is not yet
+# run through check_code).
+app: var-limit-bullet
+needs: {permissions: ["genui:code to author"], layers: [code], tables: [banking.market_risk_var_latest]}
+steps:
+- {open: board}
+- expect: {panel: bullet, state: running, drawn: "one bar per node the reader may see, a marker at its limit"}
+- expect: {panel: detail, rows: none}
+- emit: {panel: bullet, event: node-picked, detail: {node: "the NODE_ID of bar 1"}}
+- expect: {state: {picked: "that NODE_ID"}}
+- expect: {panel: detail, rows: "that node only"}
+outcomes:
+- Approval needs code-approver (four eyes) and pins the bundle's sha256; a changed bundle does not mount until approved again.
+- With the code layer off or the sandbox unhealthy the alt text is drawn and nothing runs.
+- The bundle reads only 'nodes', writes only 'picked', requests no action.

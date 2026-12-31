@@ -1,0 +1,60 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.11
+sutra: exposure-desk-overview
+version: 1
+app: exposure-desk
+title: {id: '''Counterparty exposure desk'''}
+state:
+  picked: {type: text}
+data:
+  counterparties: {table: banking.counterparty_exposure_official_counterparties, key: NODE_ID}
+  sets: {table: banking.counterparty_exposure_official_netting_sets, key: NODE_ID, where: '@.COUNTERPARTY == state.picked'}
+panels:
+- id: map
+  kind: el.chart
+  title: Expected against potential exposure
+  props:
+    spec:
+      kind: bubble
+      x: EPE
+      y: PEAK_PFE_95
+      size: EAD_IMM
+      category: COUNTERPARTY
+      id: NODE_ID
+      title: EPE, peak PFE 95 and EAD by counterparty
+    height: 360
+  data: {spec.data: counterparties}
+  alt: "Bubble chart of each counterparty: EPE across, peak PFE 95 up, EAD as the bubble size"
+- id: list
+  kind: el.grid
+  title: Counterparties
+  props:
+    columns:
+    - {field: COUNTERPARTY, header: Counterparty}
+    - {field: LEGAL_ENTITY, header: Legal entity}
+    - {field: EPE, header: EPE (USD), type: number, format: amount0}
+    - {field: PEAK_PFE_95, header: Peak PFE 95 (USD), type: number, format: amount0}
+    - {field: EAD_IMM, header: EAD (USD), type: number, format: amount0}
+    - {field: NETTING_SETS, header: Netting sets, type: number}
+    pivot:
+      rows: [COUNTERPARTY]
+      values: [{colId: EPE, agg: sum}, {colId: PEAK_PFE_95, agg: max}, {colId: EAD_IMM, agg: sum}]
+    density: compact
+    statusItems: [rows]
+  data: {rows: counterparties}
+  on:
+    drill-through:
+    - set: {state: picked, to: event.context.coords.COUNTERPARTY}
+    - refresh: {data: [sets]}
+  alt: "Grid of counterparties with EPE, peak PFE 95, EAD and netting sets"
+- id: netting
+  kind: table
+  title: Netting sets of the picked counterparty
+  rows: $.sets
+  columns:
+  - {label: Netting set, bind: '@.NODE_ID'}
+  - {label: EPE (USD), bind: '@.EPE', fmt: amount0}
+  - {label: Peak PFE 95 (USD), bind: '@.PEAK_PFE_95', fmt: amount0}
+  - {label: EAD (USD), bind: '@.EAD_IMM', fmt: amount0}
+  - {label: Trades, bind: '@.TRADES'}

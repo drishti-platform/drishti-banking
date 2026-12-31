@@ -1,0 +1,49 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-limit-increase-flow-request
+version: 1
+app: var-limit-increase-flow
+title: {id: args.id}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: banking.var_limits, key: LIMIT_ID, as: record, where: '@.LIMIT_ID == args.id'}
+panels:
+- id: increase
+  kind: flow
+  title: Ask for a temporary limit
+  flow:
+    action: var-limit.request-increase
+    key: args.id
+    steps:
+    - {id: amount, label: Amount}
+    - id: dates
+      label: Dates
+      rules:
+      - {rule: until >= temp_from, fields: [temp_from, until], message: The last date is not before the first.}
+    - id: review
+      label: Review
+      panels:
+      - id: summary
+        kind: kv
+        title: What will be sent
+        fields:
+        - {label: Temporary limit (USD), bind: flow.values.temp_limit, fmt: amount0}
+        - {label: From, bind: flow.values.temp_from, fmt: date}
+        - {label: Until, bind: flow.values.until, fmt: date}
+        - {label: Reason, bind: flow.values.reason}
+    fields:
+    - {id: temp_limit, label: Temporary limit (1-day VaR), type: money, currency: USD, required: true, min: 0, step: amount}
+    - {id: reason, label: Reason, type: textarea, required: true, step: amount}
+    - {id: temp_from, label: From, type: date, required: true, min: today, step: dates}
+    - {id: until, label: Until, type: date, required: true, min: today, step: dates}
+    - {id: status, label: Status once approved, type: enum, options: [approved], default: approved, required: true, step: dates}
+    rules:
+    - {rule: temp_limit > 0, fields: [temp_limit], message: A temporary limit is above zero.}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - fire: limit-changed
+      with: {id: args.id}
+    - go: list

@@ -37,6 +37,7 @@ columns:
   HYPO_PNL:        { path: "$.HYPO_PNL", type: decimal, additive: false, format: signed0 }
   EXCEPTIONS_250:  { path: "$.EXCEPTIONS_250", type: integer, additive: false }
   TRAFFIC_LIGHT:   { path: "$.TRAFFIC_LIGHT", type: string }
+  LIMIT_STATUS:    { path: "$.LIMIT_STATUS", type: string }
   CONFIDENCE:      { path: "$.CONFIDENCE", type: decimal, additive: false, format: pct }
   ES_CONFIDENCE:   { path: "$.ES_CONFIDENCE", type: decimal, additive: false, format: pct }
   BACKTEST_CONFIDENCE: { path: "$.BACKTEST_CONFIDENCE", type: decimal, additive: false, format: pct }

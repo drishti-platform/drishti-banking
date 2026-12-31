@@ -1,0 +1,28 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-limit-increase-flow-list
+version: 1
+app: var-limit-increase-flow
+title: {id: '''VaR limits'''}
+data:
+  items: {table: banking.var_limits, key: LIMIT_ID}
+on:
+  limit-changed:
+  - refresh:
+      data: [items]
+panels:
+- id: items
+  kind: table
+  title: Pick a limit
+  rows: $.items
+  search: true
+  columns:
+  - label: Limit
+    bind: '@.LIMIT_ID'
+    link:
+      page: request
+      args: {id: '@.LIMIT_ID'}
+  - {label: Node, bind: '@.NODE_ID'}
+  - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary status, bind: '@.TEMP_LIMIT_STATUS'}

@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for var-limit-what-if. No write; the page shows the tried limit beside the official figures; it works nothing out from them.
+app: var-limit-what-if
+needs: {tables: [banking.market_risk_var_latest]}
+steps:
+- {open: headroom}
+- expect: {panel: scenario, rows: "none before a pick"}
+- follow: {panel: today, row: 1, event: row-click}
+- expect: {panel: scenario, rows: "that node only"}
+- submit: {panel: ask, values: {new_limit: 5000000}}
+- expect: {panel: scenario, shows: "Limit tried 5000000 beside that node's official VaR and limit; no difference and no status"}
+- expect: {panel: today, unchanged: true}
+outcomes:
+- No write and no action is offered; the official figures never change.

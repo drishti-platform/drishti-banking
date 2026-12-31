@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application: the official VaR of the day against its limits, with drill down the hierarchy.
+# Reads only the published official results (banking.market_risk_var_latest); it computes and writes nothing.
+rachana: 1.10
+app: var-official-board
+version: 1
+title: Official VaR board
+doc: {summary: "See the official 1-day VaR of every node against its limit and drill down the hierarchy."}
+start: board
+pages:
+  board: {sutra: var-official-board-board@1, title: Board}
+  node: {sutra: var-official-board-node@1, title: Node}
+nav:
+- label: VaR
+  entries:
+  - {page: board}

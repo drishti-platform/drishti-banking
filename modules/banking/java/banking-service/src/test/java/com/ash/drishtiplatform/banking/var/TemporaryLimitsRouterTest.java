@@ -66,6 +66,19 @@ class TemporaryLimitsRouterTest {
     }
 
     @Test
+    void aSiteWithNoLimitSourceReadsNothingAndSaysNothing() throws Exception {
+        var props = new SourcesProperties(Map.of(), null, Map.of(), Duration.ofSeconds(1), null, new LinkedHashMap<>(), null, "off", null,
+                Duration.ZERO);
+        try (var registry = new SourceRegistry(List.of(), props, new JsonCodec(), com.ash.drishtiplatform.tools.concurrent.RetryPolicy.defaults(),
+                new OfflineMode(false, Set.of())); var exec = Executors.newVirtualThreadPerTaskExecutor()) {
+            TemporaryLimits limits = new TemporaryLimits(new SourceRouter(registry, props, exec), "var-limit", (d, n) -> null);
+            String before = limits.revision();
+            assertNull(limits.on(LocalDate.parse("2026-10-05"), "A"));
+            assertEquals(before, limits.revision(), "kept answers stay usable");
+        }
+    }
+
+    @Test
     void aFailingSourceIsSaidAndTheRevisionMovesButAMissingRecordIsNeither() throws Exception {
         var connectors = new LinkedHashMap<String, SourcesProperties.ConnectorSettings>();
         connectors.put("limit-store", new SourcesProperties.ConnectorSettings("limits", true, List.of("var-limit"), Map.of()));

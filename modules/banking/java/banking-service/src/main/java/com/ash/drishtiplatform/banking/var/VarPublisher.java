@@ -38,7 +38,7 @@ import java.util.Map;
 final class VarPublisher {
 
     /** The contract version the rows carry (VAR_GUIDE.md section 23.4, the change table). */
-    static final String CONTRACT_VERSION = "1.7";                   // 1.5: SVAR, SES, STRESS_SET_ID; 1.6: BACKTEST_*; 1.7: LIMIT_APPLIED
+    static final String CONTRACT_VERSION = "1.8";                   // 1.5: SVAR, SES, STRESS_SET_ID; 1.6: BACKTEST_*; 1.7: LIMIT_APPLIED; 1.8: LIMIT_STATUS
     static final String FOLDER = com.ash.drishtiplatform.banking.official.OfficialSink.FOLDER;
     static final String TABLE = "var-official";
     /**
@@ -90,6 +90,7 @@ final class VarPublisher {
             c.put(s, "double");
         }
         c.put("LIMIT_APPLIED", "string");                              // 1.7: standing or temporary, the limit LIMIT is
+        c.put("LIMIT_STATUS", "string");                               // 1.8: within, near or breach, by the server's rule (RiskLimits)
         for (String s : List.of("TRADE_COUNT", "POSITION_COUNT", "EXCEPTIONS_250")) {
             c.put(s, "long");
         }

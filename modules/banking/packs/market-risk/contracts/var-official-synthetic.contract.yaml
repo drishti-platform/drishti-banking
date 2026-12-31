@@ -17,7 +17,7 @@
 kind: var-official-synthetic
 mnemonic: VOFS
 pack: market-risk
-version: '1.1'
+version: '1.2'
 class: computed
 status: active
 title: VaR official results, synthetic demo history (published)
@@ -50,6 +50,7 @@ binding-hint:
   - ES
   - LIMIT
   - LIMIT_USE
+  - LIMIT_STATUS
   - DIVERSIFICATION
   - HYPO_PNL
   - EXCEPTIONS_250
@@ -212,6 +213,11 @@ fields:
   presence: optional
   description: 'Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit.'
   enum: [standing, temporary]
+- name: LIMIT_STATUS
+  type: text
+  presence: optional
+  description: 'The server''s verdict on LIMIT_USE: within, near (drishti.risk.limit-near) or breach (above 1); null without a comparable limit and on records published before it.'
+  enum: [within, near, breach]
 - name: TRADE_COUNT
   type: integer
   presence: required

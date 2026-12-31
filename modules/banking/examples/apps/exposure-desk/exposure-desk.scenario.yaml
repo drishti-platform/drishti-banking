@@ -1,0 +1,16 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Scenario for exposure-desk (level 1.11: needs the elements profile; not checkable until the 1.11 compiler builds).
+app: exposure-desk
+needs: {layers: [elements], tables: [banking.counterparty_exposure_official_counterparties, banking.counterparty_exposure_official_netting_sets]}
+steps:
+- {open: overview}
+- expect: {panel: map, drawn: "one bubble per counterparty"}
+- expect: {panel: list, rows: "one per counterparty"}
+- expect: {panel: netting, rows: "none before a pick"}
+- event: {panel: list, name: drill-through, detail: {context: {coords: {COUNTERPARTY: "the counterparty of row 1"}}}}
+- expect: {state: {picked: "that counterparty"}}
+- expect: {panel: netting, rows: "only that counterparty's netting sets"}
+outcomes:
+- On a host without the elements layer the Sutra is refused (RCH-2060), not drawn partly.
+- A reader whose role masks NODE_NAME sees no name anywhere; no write is offered.
