@@ -297,6 +297,7 @@
     h += step(8, "Every confidence (the same ranked vector)", f.confidences.map(function (x) {
       return confPct(x.confidence) + " (" + ordinal(x.k) + "): " + money(x["var"]) + " · √10 " + money(x.var10sqrt) + " · sum " + money(x.var10sum);
     }), false);
+    if (d.limit) { h += step(9, "The limit that binds", d.limit.lines, false); }   // the server's words: standing or temporary
     var ok = d.checks.every(function (x) { return x.ok; });
     h += '<div class="pg-check ' + (ok ? "ok" : "bad") + '">' + (ok ? "✓ Σ component VaR = VaR to the cent · sheet = engine (" + money(d.engine["var"]) + ")"
       : "✗ " + d.checks.filter(function (x) { return !x.ok; }).map(function (x) { return x.name; }).join(" · ")) + "</div>";

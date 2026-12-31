@@ -112,6 +112,7 @@ public final class MrCubeExtras {
         Double limit = o.scopeLimit();
         if (limit != null) {
             h.put("limit", limit);
+            TemporaryLimits.say(h, limit, o.temporaryOf(o.scopeNode()));
             if (o.scopeLimitOnBasis()) {
                 h.put("limitUse", m.var() / limit);
                 h.put("limitStatus", limits.status(m.var() / limit));     // within, near (drishti.risk.limit-near), breach

@@ -53,6 +53,7 @@ final class VarLoader {
     private final Supplier<PositionRules> rules;
     private final VarTier tier;
     private final Supplier<Hierarchies> hierarchies;
+    private final TemporaryLimits temporary;
     private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
 
     VarLoader(SourceRouter router, VarProperties props, ParallelSums sums, Supplier<PositionRules> rules, VarTier tier,
@@ -63,6 +64,8 @@ final class VarLoader {
         this.rules = rules;
         this.tier = tier;
         this.hierarchies = hierarchies;
+        this.temporary = new TemporaryLimits(router, props.kinds().limit(),
+                (date, id) -> loadedLimits.getOrDefault(date, Map.of()).get(id));
         tier.defaults(this::warmPlan);                                   // the hot memory builds a date's base book itself (warm-up, refresh) by the loader's plan
         tier.ready(this::readyDates);
     }
@@ -289,6 +292,11 @@ final class VarLoader {
             }
         }
         return versions;
+    }
+
+    /** The approved temporary limits in force, asked where a limit is answered (never baked into a loaded date). */
+    TemporaryLimits temporary() {
+        return temporary;
     }
 
     /** The system baskets' VaR limits of a date (USD), read again for a date put together from its shards. */
@@ -1115,12 +1123,24 @@ final class VarLoader {
     /** Per business date, the basis of each limit that is not 1-day 99% (node or portfolio id to basis). */
     private final Map<LocalDate, Map<String, LimitBasis>> limitBases = new java.util.concurrent.ConcurrentHashMap<>();
 
+    /** Per business date, the standing limit (USD) of each node or portfolio as it was loaded. */
+    private final java.util.NavigableMap<LocalDate, Map<String, Double>> loadedLimits = new java.util.concurrent.ConcurrentSkipListMap<>();
+
+    /** Before a new date is kept: the oldest dates leave, so at most {@code most} are held and the open, newer ones stay. */
+    static void roomFor(java.util.NavigableMap<LocalDate, ?> kept, LocalDate adding, int most) {
+        while (kept.size() >= most && !kept.containsKey(adding)) {
+            kept.pollFirstEntry();
+        }
+    }
+
     private void basis(AsOf asOf, String node, DataNode d) {
         LimitBasis b = LimitBasis.of(text(d, "HORIZON"), text(d, "CONFIDENCE"));
         LocalDate date = asOf == null ? null : asOf.businessDate();
         if (date == null) {
             return;
         }
+        roomFor(loadedLimits, date, 64);
+        loadedLimits.computeIfAbsent(date, x -> new java.util.concurrent.ConcurrentHashMap<>()).put(node, number(text(d, "LIMIT_VAR")));
         if (limitBases.size() > 64) {
             limitBases.clear();
         }

@@ -17,7 +17,7 @@
 kind: var-official-synthetic
 mnemonic: VOFS
 pack: market-risk
-version: '1.0'
+version: '1.1'
 class: computed
 status: active
 title: VaR official results, synthetic demo history (published)
@@ -207,6 +207,11 @@ fields:
   type: rate
   presence: optional
   description: VAR / LIMIT.
+- name: LIMIT_APPLIED
+  type: text
+  presence: optional
+  description: 'Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit.'
+  enum: [standing, temporary]
 - name: TRADE_COUNT
   type: integer
   presence: required

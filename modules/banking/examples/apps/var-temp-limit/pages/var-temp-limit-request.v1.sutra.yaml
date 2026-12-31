@@ -1,0 +1,44 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-temp-limit-request
+version: 1
+app: var-temp-limit
+title: {id: '''Request a temporary limit'''}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: banking.var_limits, key: LIMIT_ID, as: record, where: '@.LIMIT_ID == args.id'}
+panels:
+- id: standing
+  kind: kv
+  title: The standing limit
+  rows: $.item
+  fields:
+  - {label: Limit, bind: '@.LIMIT_ID'}
+  - {label: Node, bind: '@.NODE_ID'}
+  - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary limit now on record (an approved request replaces it), bind: '@.TEMP_LIMIT_AMOUNT', fmt: amount0}
+  - {label: From, bind: '@.TEMP_LIMIT_FROM', fmt: date}
+  - {label: To, bind: '@.TEMP_LIMIT_TO', fmt: date}
+- id: increase
+  kind: form
+  title: Ask for a temporary limit
+  form:
+    fields:
+    - {id: temp_limit, label: Temporary limit (1-day VaR), type: money, currency: USD, required: true, min: 0}
+    - {id: temp_from, label: From, type: date, required: true, min: today}
+    - {id: until, label: Until, type: date, required: true, min: today}
+    - {id: reason, label: Reason, type: textarea, required: true}
+    rules:
+    - {rule: temp_limit > 0, fields: [temp_limit], message: A temporary limit is above zero.}
+    - {rule: until >= temp_from, fields: [temp_from, until], message: The last date is not before the first.}
+  submitLabel: Send for approval
+  on:
+    submit:
+    - host: var-limit.request-increase
+      with: {id: args.id, temp_limit: event.temp_limit, temp_from: event.temp_from, until: event.until, reason: event.reason}
+    - fire: limit-changed
+      with: {id: args.id}
+    - go: detail
+      args: {id: args.id}

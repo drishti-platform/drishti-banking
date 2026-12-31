@@ -121,6 +121,7 @@ final class VarPlaygroundAnswer {
         out.put("figures", headline(m));
         out.put("engine", engine(m, e));
         out.put("checks", checks(m, e, b));
+        out.put("limit", pg.limitRow(b));                               // the limit that binds, standing or temporary (VAR_GUIDE.md section 15.15)
         out.put("formulas", book.formulaTemplates());
         out.put("export", Map.of("choices", pg.choices(b.total(), m.n, m.fx.size()), "default", pg.settings().exportDefault()));
         out.put("provenance", b.about().provenance());

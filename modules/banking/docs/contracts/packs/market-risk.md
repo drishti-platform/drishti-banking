@@ -32,14 +32,14 @@ One section per command of the pack: the shape of its data, how it is stored and
 | [SPV](#spv-scenario-pvs-of-a-position-or-trade-one-pv-per-scenario-its-currency-scenario-pv) | `scenario-pv` | input | active | 40 | 5 |
 | [FXS](#fxs-scenario-fx-of-a-currency-one-rate-per-scenario-fx-scenario) | `fx-scenario` | input | active | 9 | 3 |
 | [SSET](#sset-scenario-set-scenario-set) | `scenario-set` | input | active | 13 | 3 |
-| [VLIM](#vlim-var-limit-of-a-hierarchy-node-var-limit) | `var-limit` | input | active | 10 | 0 |
+| [VLIM](#vlim-var-limit-of-a-hierarchy-node-var-limit) | `var-limit` | input | active | 16 | 0 |
 | [DPNL](#dpnl-desk-pl-actual-and-hypothetical-daily-desk-pnl) | `desk-pnl` | input | active | 10 | 0 |
 | [PNLH](#pnlh-long-history-pl-of-a-hierarchy-node-stress-window-selection-pnl-history) | `pnl-history` | input | active | 16 | 0 |
 | [SENS](#sens-position-sensitivities-position-sensitivity) | `position-sensitivity` | input | active | 28 | 1 |
 | [RFAC](#rfac-risk-factor-dictionary-risk-factor) | `risk-factor` | fundamental | active | 27 | 1 |
 | [VRES](#vres-var-of-a-scope-computed-var-result) | `var-result` | computed | active | 44 | 0 |
-| [VOFF](#voff-var-official-results-published-var-official) | `var-official` | computed | active | 33 | 0 |
-| [VOFS](#vofs-var-official-results-synthetic-demo-history-published-var-official-synthetic) | `var-official-synthetic` | computed | active | 34 | 0 |
+| [VOFF](#voff-var-official-results-published-var-official) | `var-official` | computed | active | 34 | 0 |
+| [VOFS](#vofs-var-official-results-synthetic-demo-history-published-var-official-synthetic) | `var-official-synthetic` | computed | active | 35 | 0 |
 | [SSPNL](#sspnl-stress-pl-of-a-scenario-across-desks-derived-from-the-stress-results-stress-scenario-pnl) | `stress-scenario-pnl` | computed | active | 11 | 0 |
 
 ## SCN: Stress scenario (`stress-scenario`)
@@ -1179,7 +1179,7 @@ The VaR limit of one node of a hierarchy, keyed by the hierarchy and the node's 
 
 |  |  |
 |---|---|
-| Contract | [var-limit.contract.yaml](../../../packs/market-risk/contracts/var-limit.contract.yaml) · version 1.1 |
+| Contract | [var-limit.contract.yaml](../../../packs/market-risk/contracts/var-limit.contract.yaml) · version 1.2 |
 | Class | input |
 | Status | active |
 | Source | Synthetic sample data (tools/packgen/var/make_var_data.py) |
@@ -1206,6 +1206,12 @@ The VaR limit of one node of a hierarchy, keyed by the hierarchy and the node's 
 | `BUSINESS_DATE` | date | required |  | The close of business the limit applies to (YYYY-MM-DD). | `2026-09-30` |  |
 | `VALID_FROM` | date | required |  | The first date the limit is valid (YYYY-MM-DD). Informational. | `2026-01-02` |  |
 | `VALID_TO` | date | optional |  | The last date the limit is valid (YYYY-MM-DD); null while it is open-ended. Informational. |  |  |
+| `BREACH_EXPLANATION` | text | optional |  | The desk's explanation of the latest breach, recorded on the limit's record (action var-limit.explain-breach). | `A large client trade on the rates desk, hedged by the next close` |  |
+| `TEMP_LIMIT_AMOUNT` | amount | optional | USD | A temporary 1-day 99% VaR limit in USD (VAR_GUIDE.md section 15.15). It binds only when TEMP_LIMIT_STATUS is approved and the business date is between TEMP_LIMIT_FROM and TEMP_LIMIT_TO; otherwise LIMIT_VAR binds. | `10000000` |  |
+| `TEMP_LIMIT_FROM` | date | optional |  | The first business date the temporary limit binds (YYYY-MM-DD). | `2026-10-01` |  |
+| `TEMP_LIMIT_TO` | date | optional |  | The last business date the temporary limit binds (YYYY-MM-DD). | `2026-10-09` |  |
+| `TEMP_LIMIT_STATUS` | text | optional |  | The temporary limit's state; only approved makes it bind. Written here by the approved request (var-limit.request-increase). | `approved` |  |
+| `TEMP_LIMIT_APPROVED_BY` | text | optional |  | Who approved the temporary limit, stamped by the server from the approval record or supplied by the source. | `head.of.risk` |  |
 
 **Validation**
 
@@ -1759,7 +1765,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 
 |  |  |
 |---|---|
-| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.3 |
+| Contract | [var-official.contract.yaml](../../../packs/market-risk/contracts/var-official.contract.yaml) · version 1.4 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the official end-of-day capture (VarOfficial), appended by VarPublisher to risk-results/var-official |
@@ -1805,6 +1811,7 @@ The official end-of-day VaR and ES of every node of the MGMT and LEGAL hierarchi
 | `HYPO_PNL` | amount | optional | USD | The node's hypothetical P&L for the date (the backtest's input). |  |  |
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
+| `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |
@@ -1827,7 +1834,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 
 |  |  |
 |---|---|
-| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.0 |
+| Contract | [var-official-synthetic.contract.yaml](../../../packs/market-risk/contracts/var-official-synthetic.contract.yaml) · version 1.1 |
 | Class | computed |
 | Status | active |
 | Source | computed by Drishti: the synthetic demo history (VarSyntheticHistory), appended by VarPublisher to risk-results/var-official-synthetic |
@@ -1873,6 +1880,7 @@ The synthetic demo history a demo server seeds before its oldest official record
 | `HYPO_PNL` | amount | optional | USD | The node's hypothetical P&L for the date (the backtest's input). |  |  |
 | `LIMIT` | amount | optional | USD | The node's VaR limit from the hierarchy. |  |  |
 | `LIMIT_USE` | rate | optional |  | VAR / LIMIT. |  |  |
+| `LIMIT_APPLIED` | text | optional |  | Which limit LIMIT is: standing, or temporary (an approved temporary limit in force on the date, VAR_GUIDE.md section 15.15); null without a limit. | `standing`, `temporary` |  |
 | `TRADE_COUNT` | integer | required |  | The number of trades counted in the node. |  |  |
 | `POSITION_COUNT` | integer | required |  | The number of positions counted in the node. |  |  |
 | `EXCEPTIONS_250` | integer | optional |  | Backtest exceptions over the official history (up to 250 days). |  |  |

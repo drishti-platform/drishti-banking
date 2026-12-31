@@ -494,7 +494,7 @@ public final class VarPivotProvider implements PivotProvider {
     private String versionFor(Viewer v, String source, String date) {
         VarService.Scoped base = svc.scoped(principal(v), "BANK", day(date));
         VarDate d = base.date();
-        return d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + base.view().signature() + (mr() ? "|mr" : "");
+        return d.date() + "|" + d.currency() + "|" + d.version() + "|i" + d.intradayStamp() + "|" + base.view().signature() + "|w" + svc.loader().temporary().revision() + (mr() ? "|mr" : "");
     }
 
     @Override
@@ -774,10 +774,14 @@ public final class VarPivotProvider implements PivotProvider {
                 if (n == null) {
                     yield "no limit: the cell is not a node with a VaR limit, whole as you see it";
                 }
-                if (fn.equals("limit")) {
-                    yield n.limit();
+                TemporaryLimits.Applied temporary = o.temporaryOf(n);
+                if (temporary != null && !temporary.temporary()) {
+                    yield TemporaryLimits.UNREAD_WORDS;
                 }
-                yield o.limitOnBasis(n) ? (Object) (m.var() / n.limit()) : "the limit is set for another horizon or confidence than the view's";
+                if (fn.equals("limit")) {
+                    yield o.limitOf(n);
+                }
+                yield o.limitOnBasis(n) ? (Object) (m.var() / o.limitOf(n)) : "the limit is set for another horizon or confidence than the view's";
             }
             case "svar" -> o.stressed(c.scope());
             case "dv01", "cs01" -> o.sensitivity(fn, c.members());

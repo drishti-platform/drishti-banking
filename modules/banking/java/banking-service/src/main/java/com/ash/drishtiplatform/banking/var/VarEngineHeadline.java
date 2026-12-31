@@ -54,6 +54,8 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         String h = all.stream().anyMatch(r -> "MGMT".equals(r.get("HIERARCHY"))) ? "MGMT"
                 : all.isEmpty() ? "" : String.valueOf(all.get(0).get("HIERARCHY"));
         List<Map<String, Object>> out = new java.util.ArrayList<>();
+        Map<String, TemporaryLimits.Applied> temporary = temporary(date,
+                all.stream().filter(r -> h.equals(String.valueOf(r.get("HIERARCHY")))).map(r -> String.valueOf(r.get("NODE_ID"))).toList());
         for (Map<String, Object> r : all) {
             if (!h.equals(String.valueOf(r.get("HIERARCHY")))) {
                 continue;
@@ -64,8 +66,12 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             m.put("parent", r.get("PARENT") != null ? r.get("PARENT") : r.get("PARENT_ID"));                    // the node above it (what a Home names as the largest moves beneath a subject)
             m.put("var", VarViews.round(((Number) r.get("VAR")).doubleValue()));
             m.put("es", VarViews.round(((Number) r.get("ES")).doubleValue()));
-            m.put("limit", r.get("LIMIT") == null ? null : VarViews.round(((Number) r.get("LIMIT")).doubleValue()));
-            m.put("limitUse", comparable(date, String.valueOf(r.get("NODE_ID"))) ? r.get("LIMIT_USE") : null);
+            TemporaryLimits.Applied temp = r.get("LIMIT") == null ? null : temporary.get(String.valueOf(r.get("NODE_ID")));
+            double limit = r.get("LIMIT") == null ? Double.NaN : TemporaryLimits.effective(((Number) r.get("LIMIT")).doubleValue(), temp);
+            m.put("limit", Double.isNaN(limit) ? null : VarViews.round(limit));
+            TemporaryLimits.say(m, limit, temp);
+            Object use = temp == null ? r.get("LIMIT_USE") : ((Number) r.get("VAR")).doubleValue() / limit;
+            m.put("limitUse", comparable(date, String.valueOf(r.get("NODE_ID"))) ? use : null);
             out.add(m);
         }
         return out;
@@ -180,6 +186,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         Figures f;
         Figures official;
         String resolvedNode = null;
+        String basket = null;                                           // a system basket scope: its own limit may be a temporary one
         if (s.regionMatches(true, 0, "NODE:", 0, 5) && s.indexOf(' ') < 0) {
             String node = s.substring(5);
             resolvedNode = node;
@@ -193,8 +200,9 @@ abstract class VarEngineHeadline extends VarEngineAsk {
                 f = nodeFigures(p, res.node(), date, currency, w);
                 official = w == dateWindow ? f : nodeFigures(p, res.node(), date, currency, dateWindow);
             } else {
-                double limit = res.canonical().startsWith("PORT:")              // the index's limits are in the answer's currency
-                        ? book.basketLimits.getOrDefault(res.canonical().substring(5), Double.NaN) : Double.NaN;
+                basket = res.canonical().startsWith("PORT:") ? res.canonical().substring(5) : null;
+                double limit = basket != null                                   // the index's limits are in the answer's currency
+                        ? book.basketLimits.getOrDefault(basket, Double.NaN) : Double.NaN;
                 f = rowFigures(p, res, date, currency, w, limit);
                 official = w == dateWindow ? f : rowFigures(p, res, date, currency, dateWindow, limit);
             }
@@ -210,8 +218,11 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         out.put("varExact", f.var());
         out.put("esExact", f.es());
         out.put("trades", f.members());
-        out.put("limit", Double.isNaN(official.limit()) ? null : VarViews.round(official.limit()));
-        out.put("limitUse", Double.isNaN(official.limit()) || official.limit() == 0 ? null : official.var() / official.limit());
+        TemporaryLimits.Applied temporary = temporary(date, resolvedNode != null ? resolvedNode : basket);
+        double limit = TemporaryLimits.effective(official.limit(), temporary);
+        out.put("limit", Double.isNaN(limit) ? null : VarViews.round(limit));
+        TemporaryLimits.say(out, limit, temporary);
+        out.put("limitUse", Double.isNaN(limit) || limit == 0 ? null : official.var() / limit);
         if (resolvedNode != null) {                                     // the parts (child nodes): standalone sum and diversification
             EngineScopeBook book = index(p, date, currency);
             VarService svc = service.get();
@@ -239,7 +250,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             List<String> dates = scenarioDates(p, date, w);
             shape.headline(out, new VarEngineShape.Facts(p, s, res, book, date, currency, lens, x == null ? null : ((Number) x.get("K")).intValue(),
                     x == null ? null : ((Number) x.get("ES_COUNT")).intValue(), x == null ? dates.size() : doubles(x.get("PNL")).length, f.var(),
-                    official.limit(), dates, backtestOf(p, s, date, currency, null), (System.nanoTime() - t0) / 1_000_000,
+                    limit, dates, backtestOf(p, s, date, currency, null), (System.nanoTime() - t0) / 1_000_000,
                     x == null || !(x.get("HIDDEN") instanceof Number hn) ? 0 : hn.intValue(), f.failed()));
         }
         if (warning != null) {
@@ -359,7 +370,9 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         }
         double var = num(r.get("VAR"));
         double es = num(r.get("ES"));
-        double limit = nodeFigures(p, res.node(), date, currency, dateWindow()).limit();   // the node's limit in the answer's currency
+        double standing = nodeFigures(p, res.node(), date, currency, dateWindow()).limit();   // the node's limit in the answer's currency
+        TemporaryLimits.Applied temporary = temporary(date, res.node());
+        double limit = TemporaryLimits.effective(standing, temporary);
         boolean comparable = svc != null && svc.loader().limitBasis(date, res.node()).matches(lens);
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("scope", scope);
@@ -378,6 +391,7 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         out.put("set", lens.set());
         out.put("trades", res.set().size());
         out.put("limit", Double.isNaN(limit) ? null : VarViews.round(limit));
+        TemporaryLimits.say(out, limit, temporary);
         out.put("limitComparable", Double.isNaN(limit) ? null : comparable);
         out.put("limitUse", Double.isNaN(limit) || limit == 0 || !comparable ? null : var / limit);
         VarEngineShape shape = shaper();
@@ -710,6 +724,10 @@ abstract class VarEngineHeadline extends VarEngineAsk {
         List<Map<String, Object>> out = new ArrayList<>();
         java.util.ArrayDeque<Object[]> stack = new java.util.ArrayDeque<>();
         stack.push(new Object[] {root, 0});
+        java.util.Set<String> ids = new java.util.LinkedHashSet<>();
+        ids.add((String) stack.peek()[0]);
+        book.children.values().forEach(ids::addAll);
+        Map<String, TemporaryLimits.Applied> temporaryLimits = basket != null ? Map.of() : temporary(date, List.copyOf(ids));   // one read, never per row
         while (!stack.isEmpty()) {
             Object[] top = stack.pop();
             String id = (String) top[0];
@@ -755,10 +773,13 @@ abstract class VarEngineHeadline extends VarEngineAsk {
             m.put("es", VarViews.round(es));
             m.put("varExact", var);
             m.put("esExact", es);
-            double limit = basket != null || nv.isNull("LIMIT", r) ? Double.NaN : nv.number("LIMIT", r);   // a basket's parts have no limits
+            double standing = basket != null || nv.isNull("LIMIT", r) ? Double.NaN : nv.number("LIMIT", r);   // a basket's parts have no limits
+            TemporaryLimits.Applied temporary = Double.isNaN(standing) ? null : temporaryLimits.get(id);
+            double limit = TemporaryLimits.effective(standing, temporary);
             boolean noLimit = Double.isNaN(limit);
             boolean comparable = svc.loader().limitBasis(date, id).matches(l);
             m.put("limit", noLimit ? null : VarViews.round(limit));
+            TemporaryLimits.say(m, limit, temporary);
             m.put("limitUse", noLimit || limit == 0 || !comparable ? null : var / limit);
             m.put("limitStatus", rl == null ? null : rl.status((Double) m.get("limitUse")));
             m.put("limitComparable", noLimit ? null : comparable);

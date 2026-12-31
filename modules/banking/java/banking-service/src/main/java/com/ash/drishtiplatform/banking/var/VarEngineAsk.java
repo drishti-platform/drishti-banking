@@ -53,6 +53,18 @@ abstract class VarEngineAsk {
     /** The limit status words (within, near, breach) of a use: the banking module's configured rule. */
     final org.springframework.util.function.SingletonSupplier<com.ash.drishtiplatform.banking.RiskLimits> limits;
 
+    /** The temporary limit in force for a node or system basket on a date; null when the standing limit binds. */
+    final TemporaryLimits.Applied temporary(java.time.LocalDate date, String id) {
+        VarService svc = service.get();
+        return svc == null ? null : svc.loader().temporary().on(date, id);
+    }
+
+    /** The temporary limits in force on a date, by node id. */
+    final java.util.Map<String, TemporaryLimits.Applied> temporary(java.time.LocalDate date, java.util.List<String> ids) {
+        VarService svc = service.get();
+        return svc == null ? java.util.Map.of() : svc.loader().temporary().on(date, ids);
+    }
+
     VarEngineAsk(ObjectProvider<Engines> engines, Environment env, ObjectProvider<VarService> service,
             ObjectProvider<com.ash.drishtiplatform.banking.RiskLimits> limits) {
         this.engines = org.springframework.util.function.SingletonSupplier.of(engines::getIfAvailable);

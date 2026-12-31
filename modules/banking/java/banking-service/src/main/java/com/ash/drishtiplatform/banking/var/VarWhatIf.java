@@ -17,6 +17,7 @@ package com.ash.drishtiplatform.banking.var;
 
 import com.ash.drishtiplatform.api.error.DrishtiException;
 import com.ash.drishtiplatform.api.error.ErrorCode;
+import com.ash.drishtiplatform.banking.RiskLimits;
 import com.ash.drishtiplatform.quant.var.VarWhatIfMath;
 import com.ash.drishtiplatform.api.kernel.security.Principal;
 import java.time.LocalDate;
@@ -32,6 +33,9 @@ import java.util.Map;
  * every other VaR answer): the scope and the trades' vectors are read as the person (a trade they may not see one by one is refused); no
  * sandbox, no compute workers, so it answers on every server.
  *
+ * <p>A request may name a {@code limit} to try (1 to 1e15, in the answer's currency): the answer's {@code limit} is then the server's use,
+ * status (the one {@link RiskLimits} rule) and headroom at it, before and after, marked {@code whatIf}; no limit is read for it or kept.
+ *
  * <pre>
  *   POST /api/v1/risk/var/what-if {"scope": "BASKET:asha/unwind", "items": [{"copyOf": "MX-30000121", "factor": -1}], "ccy": "EUR"}
  *   POST /api/v1/risk/var/what-if {"scope": "DESK:RATES", "items": [{"copyOf": "BOOK:BOOK-RATES-3", "factor": -0.5, "label": "hedge"}]}
@@ -41,6 +45,8 @@ final class VarWhatIf {
 
     static final String ENGINE = "Java VaR engine (the server)";
     private static final int MAX_ITEMS = 50;
+    private static final double MIN_LIMIT = 1;              // the answer's figures are whole; far below this a use is no longer finite
+    private static final double MAX_LIMIT = 1e15;
     private final VarService svc;
     private final VarViews views;
 
@@ -65,6 +71,7 @@ final class VarWhatIf {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "a what-if has 1 to " + MAX_ITEMS + " items: [{\"copyOf\": <a booked trade>, \"factor\": 1}]");
         }
         String ccy = VarCurrencies.normalise(body.get("ccy") == null ? null : String.valueOf(body.get("ccy")));
+        Double tried = triedLimit(body);
         VarService.Scoped base = svc.scoped(p, scope, date, ccy);
         if (base.set().isEmpty()) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, "the scope " + scope + " has no trades on " + base.date().date() + ": a what-if starts from a scope that has");
@@ -79,7 +86,7 @@ final class VarWhatIf {
         } catch (IllegalArgumentException e) {
             throw new DrishtiException(ErrorCode.BAD_REQUEST, e.getMessage());
         }
-        Map<String, Object> out = answer(r, base, scope);
+        Map<String, Object> out = answer(r, base, scope, tried);
         svc.audit(p, "var-whatif", base, "items=" + items.size());
         return out;
     }
@@ -140,7 +147,7 @@ final class VarWhatIf {
         return f == Math.rint(f) ? String.valueOf((long) f) : String.valueOf(f);
     }
 
-    private Map<String, Object> answer(VarWhatIfMath.Result r, VarService.Scoped base, String scope) {
+    private Map<String, Object> answer(VarWhatIfMath.Result r, VarService.Scoped base, String scope, Double tried) {
         Map<String, Object> before = new LinkedHashMap<>();
         Map<String, Object> after = new LinkedHashMap<>();
         Map<String, Object> change = new LinkedHashMap<>();
@@ -174,12 +181,49 @@ final class VarWhatIf {
         out.put("after", after);
         out.put("change", change);
         out.put("items", items);
-        out.put("limit", views == null ? null : views.limitAfter(base, r.beforeVar(), r.afterVar()));   // null: no comparable limit
+        if (tried != null) {
+            out.put("limit", atLimit(views == null ? RiskLimits.defaults() : views.limits(), tried, r.beforeVar(), r.afterVar()));
+        } else {
+            out.put("limit", views == null ? null : views.limitAfter(base, r.beforeVar(), r.afterVar()));   // null: no comparable limit
+        }
         out.put("engine", ENGINE);
         out.put("note", "each hypothetical trade is a copy of a booked trade's P&L vector over the " + base.date().book().width()
                 + " scenario days, scaled by its factor, added to the scope; incremental VaR in the order listed; the stressed VaR is the "
                 + "largest VaR over any " + Math.min(r.stressWindow(), base.vector().length) + " consecutive scenario days");
         return out;
+    }
+
+    /** The limit a request asks to try, or null when it names none. */
+    static Double triedLimit(Map<String, Object> body) {
+        Object o = body.get("limit");
+        if (o == null) {
+            return null;
+        }
+        double limit;
+        try {
+            limit = o instanceof Number n ? n.doubleValue() : Double.parseDouble(String.valueOf(o));
+        } catch (NumberFormatException e) {
+            limit = Double.NaN;
+        }
+        if (!(limit >= MIN_LIMIT && limit <= MAX_LIMIT)) {
+            throw new DrishtiException(ErrorCode.BAD_REQUEST, "a what-if limit is a positive number from 1 to 1e15 in the answer's currency, not " + o);
+        }
+        return limit;
+    }
+
+    /** The answer's {@code limit} at a tried limit: use, status and headroom before and after; marked what-if, never kept. */
+    static Map<String, Object> atLimit(RiskLimits rule, double limit, double before, double after) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("limit", round(limit));
+        m.put("useBefore", before / limit);
+        m.put("useAfter", after / limit);
+        m.put("statusBefore", rule.status(before / limit));
+        m.put("status", rule.status(after / limit));
+        m.put("headroomBefore", round(limit - before));
+        m.put("headroomAfter", round(limit - after));
+        m.put("near", rule.limitNear());
+        m.put("whatIf", true);
+        return m;
     }
 
     private static Long round(double x) {

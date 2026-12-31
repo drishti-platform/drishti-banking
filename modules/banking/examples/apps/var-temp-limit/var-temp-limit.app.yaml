@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+# Golden application: a temporary VaR limit request. A list of limits, one limit with its breach explanation, the request form and the
+# temporary limits in force. The request waits for one approver who is never the requester (the host's Approvals); the server alone
+# decides which limit binds a date (VAR_GUIDE.md section 15.15).
+rachana: 1.10
+app: var-temp-limit
+version: 1
+title: Temporary limit request
+doc: {summary: "Read a VaR limit, explain a breach, ask for a temporary increase and see the temporary limits approved."}
+start: list
+pages:
+  list: {sutra: var-temp-limit-list@1, title: VaR limits}
+  detail: {sutra: var-temp-limit-detail@1, title: Limit}
+  request: {sutra: var-temp-limit-request@1, title: Request a temporary limit}
+  approved: {sutra: var-temp-limit-approved@1, title: Temporary limits approved}
+nav:
+- label: Limits
+  entries:
+  - {page: list}
+  - {page: approved}
+events:
+  limit-changed: {id: text}
+actions: [var-limit.explain-breach, var-limit.request-increase]

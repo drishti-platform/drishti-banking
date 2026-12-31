@@ -60,6 +60,7 @@ final class VarPivotLens {
     private final MrCubeProperties props;
     private final Supplier<FrtbService> frtb;
     private final Map<String, Map<String, Double>> sens = new HashMap<>();
+    private Map<String, TemporaryLimits.Applied> temporaryLimits;
     /** i9a step 10: the engine's vectors when {@code var.route} is engine (null or off: the in-tree book's sums). */
     private EngineVectors engine;
     private double[] engineOneDay;
@@ -197,7 +198,30 @@ final class VarPivotLens {
     /** The VaR limit of the view's scope when it is a node with one (null otherwise): the MR lens's headline. */
     Double scopeLimit() {
         VarBook.Node n = base.res().node() == null ? null : book.node(base.res().node());
-        return n == null || Double.isNaN(n.limit()) ? null : n.limit();
+        return n == null || Double.isNaN(n.limit()) ? null : limitOf(n);
+    }
+
+    /** The temporary limit in force for the node; null when its standing limit binds. */
+    TemporaryLimits.Applied temporaryOf(VarBook.Node n) {
+        if (n == null) {
+            return null;
+        }
+        if (temporaryLimits == null) {                                  // one read per view, never one per cell
+            temporaryLimits = svc.loader().temporary().on(date(),
+                    book.nodes().values().stream().filter(x -> !Double.isNaN(x.limit())).map(VarBook.Node::id).toList());
+        }
+        return temporaryLimits.get(n.id());
+    }
+
+    /** The limit that binds the node on the view's date (in the view's currency): the approved temporary one in its window, else standing. */
+    double limitOf(VarBook.Node n) {
+        return TemporaryLimits.effective(n.limit(), temporaryOf(n));
+    }
+
+    /** The view scope's node with a limit (null otherwise). */
+    VarBook.Node scopeNode() {
+        VarBook.Node n = base.res().node() == null ? null : book.node(base.res().node());
+        return n == null || Double.isNaN(n.limit()) ? null : n;
     }
 
     /** True when the view scope's node limit is set for this view's horizon and confidence. */

@@ -2050,6 +2050,11 @@ copied trade without a vector on the date (*not live*), or a factor that is not 
 no compute workers. Pricing a new trade from its terms is not built ([section 8.4](#84-what-if-pricing-and-intraday-recomputes)): the
 copy of a booked trade's vector stands in for it.
 
+**A limit to try.** The request may add `"limit": 375` (from 1 to 1e15, in the answer's currency). The answer's `limit` object is then worked out at
+that limit by the server, in place of the scope's own: `limit`, `useBefore`, `useAfter`, `statusBefore`, `status` (`within`, `near`, `breach`:
+a breach is a use above 1), `headroomBefore` and `headroomAfter` (limit minus VaR), `near` and `whatIf: true`. No limit is read for it, stored
+or changed. A limit that is not a number from 1 to 1e15 is `400`. Without `limit` the answer is as before.
+
 ## 9. Who sees what: entitlements and audit
 
 The engine reads as the server and answers as you:
@@ -3418,6 +3423,39 @@ the captures and the system baskets' limits (hierarchy `PORTFOLIO`, [section 5.7
 
 The kind is an input: its data version is part of a date's hot-file digest, and its data-load signal reloads the date.
 
+#### Temporary limits
+
+A node's standing limit is `LIMIT_VAR`. A **temporary limit** (`TEMP_LIMIT_AMOUNT`, `TEMP_LIMIT_FROM`, `TEMP_LIMIT_TO`,
+`TEMP_LIMIT_STATUS`, `TEMP_LIMIT_APPROVED_BY` on the same record) stands in for it only when the status is `approved` and the
+business date of the answer is from the first to the last date, both included. The server alone decides this, each time it answers a
+limit: headline, hierarchy rows, what-if, pivot and the limit-use explanation. An answer says which limit applied, `limitApplied:
+standing` or `temporary`, and with a temporary one `temporaryLimit` (from, to, approvedBy). A temporary limit is carried into the
+reporting currency like the standing one.
+
+A node with a standing limit of 8,000,000, a temporary limit of 10,000,000 from 2026-10-01 to 2026-10-09 and a VaR of 9,000,000:
+
+| Business date | Status | Limit that binds | Limit use |
+|---|---|---|---|
+| 2026-09-30 | approved | standing 8,000,000 | 112.5%, breach |
+| 2026-10-01 | approved | temporary 10,000,000 | 90%, near |
+| 2026-10-05 | awaiting approval | standing 8,000,000 | 112.5%, breach |
+| 2026-10-09 | approved | temporary 10,000,000 | 90%, near |
+| 2026-10-10 | approved | standing 8,000,000 | 112.5%, breach |
+
+The VaR Playground (`PLAY VAR`) shows the same as a step of its explanation, "The limit that binds": the limit, standing or temporary,
+and `limit use = VaR / limit`.
+
+A temporary limit is asked for on the limit's page (VLIM) with the action `var-limit.request-increase`: the request waits for one
+approver who is never the requester, and the reason is kept with it. Until then nothing changes. The server stamps the approver
+on the record (`TEMP_LIMIT_APPROVED_BY`) and sets the status to `approved`; no form or action can write either. An official capture records the limit that bound when it was
+taken and which kind it was (`LIMIT_APPLIED`).
+
+- "Never the requester" is the write-back policy `policy.self-approval: false`, the default ([ADMIN_GUIDE.md, write-back settings](https://github.com/drishti-platform/drishti/blob/main/docs/guides/ADMIN_GUIDE.md)).
+  A site that sets it to `true` lets a requester approve their own increase. It holds only with sign-in on.
+- A request is above the standing limit, or the server refuses it.
+- A record holds one temporary limit: an approved request replaces the one it held, whatever its dates.
+- When the temporary limits cannot be read, the answer shows the standing limit and says so (`limitWarning`).
+
 ### 15.16 `desk-pnl`: the bank's actual and hypothetical P&L
 
 **What it is.** The P&L the regulatory backtest compares the official VaR with ([section 18.11](#1811-backtesting-for-regulation)): per desk
@@ -4260,6 +4298,7 @@ is recorded in the date's record (`publishError`, naming the format and the tabl
 | `STANDALONE_SUM`, `DIVERSIFICATION` | DOUBLE | the sum of the children's VaR (positions for a book), and that sum minus `VAR` |
 | `HYPO_PNL` | DOUBLE | the node's hypothetical P&L for the date, USD (the backtest's input, [section 7](#7-history-and-backtesting)) |
 | `LIMIT`, `LIMIT_USE` | DOUBLE | the node's VaR limit from the hierarchy, and `VAR / LIMIT` |
+| `LIMIT_APPLIED` | STRING | contract 1.7: `standing` or `temporary`, which limit `LIMIT` is ([section 15.15](#1515-var-limit-the-nodes-var-limits)); null without a limit |
 | `TRADE_COUNT`, `POSITION_COUNT` | BIGINT | the members counted |
 | `EXCEPTIONS_250`, `TRAFFIC_LIGHT` | BIGINT, STRING | backtest exceptions over the official history (up to 250 days), and the Basel zone |
 | `HORIZON`, `METHOD` | STRING | (contract 1.4): `1D` and null: official records are 1-day at `CONFIDENCE`; a 10-day record would say `10D` and `SQRT10`, `SUM` or `FULL` ([section 18.6](#186-horizons-the-two-10-day-methods-and-the-confidence-chosen)). An older table keeps its columns (the lake writer adds none): the rows' `doc` carries them |

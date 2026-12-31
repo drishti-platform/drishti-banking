@@ -15,7 +15,8 @@
 # The limit breach flow on a VaR limit's page (VLIM): the limit, and the two changes a risk manager makes when the node breaches it, each a
 # form with save: (write-back) and each the form of one of Banking's action contracts (module.yaml actions:): record an explanation
 # (var-limit.explain-breach, kept as a correction on the limit's record, no approval) and request a temporary increase
-# (var-limit.request-increase, one approver who is never the requester, a reason required). A screen or a generated application asks for
+# (var-limit.request-increase, one approver who is never the requester, a reason required; once approved, the limit checks use it from
+# its first to its last date). A screen or a generated application asks for
 # either only through the action; the server checks every request again as the person.
 rachana: 1.6
 sutra: var-limit
@@ -26,8 +27,9 @@ doc:
   description: >-
     One page per VaR limit (VLIM VL-LL~LL-0003): the strip and the limit panel give the node, its hierarchy, the 1-day 99% VaR it may take
     (USD), the horizon, the confidence and the dates the limit holds. When the node's VaR breaches it, a risk manager records the desk's
-    explanation (kept on the limit's record as a correction, the source keeps its value) or requests a temporary increase until a date:
-    the request waits for one approver who is never the requester, with the reason given. Both changes go through write-back, with its
+    explanation (kept on the limit's record as a correction, the source keeps its value) or requests a temporary increase between two dates:
+    the request waits for one approver who is never the requester, with the reason given; once approved, the limit checks use the
+    temporary limit on those dates and the standing one outside them. Both changes go through write-back, with its
     checks, field roles, masks and audit.
   params: {}
   emits: []
@@ -65,6 +67,12 @@ panels:
       - { label: Confidence, bind: $.CONFIDENCE, fmt: pct2 }
       - { label: Valid from, bind: $.VALID_FROM, fmt: date }
       - { label: Valid to, bind: $.VALID_TO, fmt: date }
+      - { label: Temporary limit (1-day VaR), bind: $.TEMP_LIMIT_AMOUNT, fmt: amount0 }
+      - { label: Temporary from, bind: $.TEMP_LIMIT_FROM, fmt: date }
+      - { label: Temporary to, bind: $.TEMP_LIMIT_TO, fmt: date }
+      - { label: Temporary status, bind: $.TEMP_LIMIT_STATUS }
+      - { label: Approved by, bind: $.TEMP_LIMIT_APPROVED_BY }
+      - { label: Breach explanation, bind: $.BREACH_EXPLANATION }
   - id: explain
     kind: form
     title: Explain a breach
@@ -80,16 +88,20 @@ panels:
         - { host: var-limit.explain-breach }
   - id: increase
     kind: form
-    title: Request a temporary increase
+    title: Request a temporary increase (an approved request replaces the temporary limit the record holds)
     area: right
     submitLabel: Request the increase
     form:
-      save: { kind: var-limit, target: overlay, approval: one, reason: required }
+      save: { kind: var-limit, target: overlay, approval: one, reason: required, stamp: { by: TEMP_LIMIT_APPROVED_BY, status: { field: TEMP_LIMIT_STATUS, value: approved } } }
       fields:
-        - { id: temp_limit, label: Temporary limit (1-day VaR), bind: TEMP_LIMIT_VAR, type: money, currency: USD, required: true, min: 0 }
-        - { id: until, label: Until, bind: TEMP_LIMIT_UNTIL, type: date, required: true, min: today }
+        - { id: standing, label: Standing limit (1-day VaR), bind: LIMIT_VAR, type: money, currency: USD, readonly: true }
+        - { id: temp_limit, label: Temporary limit (1-day VaR), bind: TEMP_LIMIT_AMOUNT, type: money, currency: USD, required: true, min: 0 }
+        - { id: temp_from, label: From, bind: TEMP_LIMIT_FROM, type: date, required: true, min: today }
+        - { id: until, label: Until, bind: TEMP_LIMIT_TO, type: date, required: true, min: today }
       rules:
         - { rule: "temp_limit > 0", fields: [temp_limit], message: "A temporary limit is above zero." }
+        - { rule: "temp_limit > standing", fields: [temp_limit], message: "An increase is above the standing limit." }
+        - { rule: "until >= temp_from", fields: [temp_from, until], message: "The last date is not before the first." }
     on:
       submit:
         - { host: var-limit.request-increase }

@@ -146,7 +146,7 @@
       box.innerHTML = [
         tile("VaR " + pct(h.confidence, 1) + " " + (h.lens || "") + " · " + h.scope, money(h.var), (h.k ? h.k + "th worst of " + h.scenarios : "") + " · " + esc(h.currency || "")),
         tile("ES " + pct(h.esConfidence, 1), money(h.es), "mean of the " + (h.esCount || "?") + " worst"),
-        tile("Limit use", isNum(h.limitUse) ? pct(h.limitUse) : "—", isNum(h.limit) ? "of " + money(h.limit) : esc(h.limitNote || "no VaR limit on this scope"), limitBar(h.limitUse, h.limitStatus, h.limitNear)),
+        tile("Limit use", isNum(h.limitUse) ? pct(h.limitUse) : "—", isNum(h.limit) ? "of " + money(h.limit) : esc(h.limitNote || "no VaR limit on this scope") + (h.limitWarning ? " · " + esc(h.limitWarning) : ""), limitBar(h.limitUse, h.limitStatus, h.limitNear)),
         tile("Σ " + ((a.rowDimensions || [])[0] || "rows").toLowerCase() + " − total", isNum(div) ? money(div) : "—", "diversification" + (first ? " (" + esc(first.label) + ")" : "")),
         tile("Stressed VaR", isNum(h.stressedVar) ? money(h.stressedVar) : "—", esc(isNum(h.stressedVar) ? "the scope on the stress set" : h.stressedNote || "")),
         tile("Data", esc((h.batches || []).join(", ") || "—") + esc(intraday), "data version " + esc(h.dataVersion || "?") + " · " + (h.trades || 0).toLocaleString("en-US")

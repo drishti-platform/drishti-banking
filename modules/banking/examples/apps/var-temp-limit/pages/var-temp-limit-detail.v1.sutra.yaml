@@ -1,0 +1,47 @@
+# Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved.
+# Proprietary and confidential: see the LICENSE file at the root of this repository.
+rachana: 1.10
+sutra: var-temp-limit-detail
+version: 1
+app: var-temp-limit
+title: {id: args.id}
+args:
+  id: {type: text, required: true}
+data:
+  item: {table: banking.var_limits, key: LIMIT_ID, as: record, where: '@.LIMIT_ID == args.id'}
+on:
+  limit-changed:
+  - refresh:
+      data: [item]
+panels:
+- id: summary
+  kind: kv
+  title: The limit
+  rows: $.item
+  fields:
+  - {label: Limit, bind: '@.LIMIT_ID'}
+  - {label: Node, bind: '@.NODE_ID'}
+  - {label: Standing limit (USD), bind: '@.LIMIT_VAR', fmt: amount0}
+  - {label: Temporary limit (USD), bind: '@.TEMP_LIMIT_AMOUNT', fmt: amount0}
+  - {label: Temporary from, bind: '@.TEMP_LIMIT_FROM', fmt: date}
+  - {label: Temporary to, bind: '@.TEMP_LIMIT_TO', fmt: date}
+  - {label: Temporary status, bind: '@.TEMP_LIMIT_STATUS'}
+  - {label: Breach explanation, bind: '@.BREACH_EXPLANATION'}
+  actions:
+  - label: Request a temporary limit
+    do:
+    - go: request
+      args: {id: args.id}
+- id: explain
+  kind: form
+  title: Explain a breach
+  form:
+    fields:
+    - {id: explanation, label: Explanation, type: textarea, required: true, max-length: 1000}
+  submitLabel: Record the explanation
+  on:
+    submit:
+    - host: var-limit.explain-breach
+      with: {id: args.id, explanation: event.explanation}
+    - fire: limit-changed
+      with: {id: args.id}
