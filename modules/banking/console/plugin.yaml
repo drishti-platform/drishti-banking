@@ -73,6 +73,12 @@ routes:
   sutra: banking/play
   function: PLAY
   title: Playgrounds
+  playground: [VAR]           # PLAY VAR (the kernel's word) opens the VaR Playground; PLAY VAR <scope> stays Banking's own
+- id: play-frtb
+  path: /play/frtb
+  page: banking_play_frtb.html
+  title: FRTB-SA Playground
+  playground: [FRTB]          # PLAY FRTB opens the playground's start (no record id); PLAY FRTB <scope> stays Banking's own
 - id: ccube
   path: /ccube
   sutra: banking/ccube

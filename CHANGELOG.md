@@ -10,6 +10,13 @@
 - **Every command of the Homes opens a page.** `VHIST` and `VHIST BANK` (P&L against VaR, history and backtest) were no command: the Homes now
   run `VAR BANK BACKTEST`. `VAR DESK`, `VAR BOOK`, `VAR LE` and `VAR DIV` typed alone open the VaR explorer to pick one from (before: a word
   search).
+- **The SA-CVA, SA-CCR and large exposures lenses are offered.** A site's or a distribution's lens list wins over a module's own lens, so
+  both distributions (`drishti.banking`, `drishti.risk`) now name `sa_cva_py`, `sa_ccr_py` and `large_exposures_py` beside risk, trading and
+  market. A test checks that each distribution lists every lens of every module it installs.
+- **`PLAY VAR` and `PLAY FRTB` open their playgrounds.** The Playgrounds route declares `playground: [VAR]` (the kernel's `PLAY VAR` opens the
+  VaR Playground) and a new route, `/m/banking/play/frtb`, declares `playground: [FRTB]`: the FRTB-SA Playground's start, with no record id
+  (the whole bank, the rates desk, and the words for any other scope or a saved recipe). `PLAY VAR <scope>` and `PLAY FRTB <scope>` keep their
+  scope through Banking's own handling.
 
 ## 1.7.0 (2026-12-30; for Drishti framework i14, `v2.9.11.i_14`; Drishti Risk 0.7.0, Rūpaka 0.14.0)
 

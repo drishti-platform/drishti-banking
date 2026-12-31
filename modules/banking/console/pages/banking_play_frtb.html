@@ -1,0 +1,28 @@
+{#
+  Project Drishti · Any data. Any domain. One grammar.
+
+  Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>.
+  All rights reserved.
+
+  PROPRIETARY AND CONFIDENTIAL.
+
+  See the LICENSE file in the root of this repository for the full terms.
+#}
+{# The FRTB-SA Playground's start (route play-frtb, PLAY FRTB): no record id; each link opens the playground (/play/frtb) on a scope, and the
+   words say how to open it on any other scope or replay a saved recipe. #}
+{% extends "kernel/page.html" %}
+{% block page %}
+<div class="frtb-play-start">
+  {{ elements.header('FRTB-SA Playground', 'The standardised approach worked step by step: sensitivities, buckets, correlations and the capital, for a scope you choose') }}
+  {% call elements.card('Open the playground') %}
+  <ul>
+    <li><a href="/play/frtb">The whole bank</a></li>
+    <li><a href="/play/frtb?scope=DESK%3ARATES">The rates desk</a></li>
+  </ul>
+  {% endcall %}
+  {% call elements.card('From the command line') %}
+  <p><code>PLAY FRTB &lt;scope&gt;</code> opens the playground on a scope (<code>PLAY FRTB DESK:RATES</code>); <code>PLAY FRTB RUN &lt;id&gt;</code>
+     replays a saved recipe. <code>FRSA &lt;scope&gt;</code> opens the capital screen.</p>
+  {% endcall %}
+</div>
+{% endblock %}
