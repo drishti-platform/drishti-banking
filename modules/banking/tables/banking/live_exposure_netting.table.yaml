@@ -29,5 +29,8 @@ columns:
   NET_MTM:        { path: "$.NET_MTM", type: decimal, format: signed0 }
   COLLATERAL:     { path: "$.COLLATERAL", type: decimal, format: signed0 }
   LIMIT:          { path: "$.LIMIT", type: decimal, format: amount0 }
+# a desk-head has no rule: these rows name no desk, so they are not shown to that role
+rules:
+  - { role: [risk, analyst, admin], where: "true" }
 refresh: { on-load: true }
 materialize: { live: {} }

@@ -7,6 +7,9 @@
 
 ## 1.8.0 (unreleased)
 
+- **Row rules on the trade, counterparty, netting-set and official exposure and VaR tables.** A desk-head sees the trades of their own desks in
+  the trade tables that name a desk, and none of the rows of the tables that name no desk; risk, analyst and admin see every row. A role the
+  rules do not name sees no rows of these tables.
 - **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
   data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
   link that leaves the module.
