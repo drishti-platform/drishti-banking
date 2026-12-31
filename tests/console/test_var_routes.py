@@ -14,6 +14,9 @@
 
 """The VaR explorer's command words (plugins/banking/routes/var_routes.py): VAR <word> <rest> opens /var on the scope it means; an id of the retired
 stored VaR (VAR VAR-COMM, /v/var/VAR-COMM, /v/var-node/VN-<node>) opens the explorer at the matching scope with a notice; the page."""
+import re
+from pathlib import Path
+
 from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 from plugins.banking.routes.var_routes import retired_link, var_command
 import engine_fakes  # noqa: E402
@@ -36,6 +39,20 @@ def test_command_words_open_the_explorer_on_their_scope():
     assert var_command(["VAR"], "asha") == "/var"
 
 
+def test_a_level_named_alone_opens_the_explorer_to_pick_from():
+    for words in ("VAR DESK", "VAR BOOK", "VAR LE", "var div"):
+        assert var_command(words.split(), "asha") == "/var", words
+    assert var_command("VAR EXPLAIN DESK".split(), "asha") is None       # no desk named: nothing to explain
+
+
+def test_every_var_command_of_the_homes_opens_a_page():
+    homes = Path(__file__).resolve().parents[2] / "modules" / "banking" / "homes"
+    commands = [c for f in sorted(homes.glob("*.yaml")) for c in re.findall(r'(?:open|mnemonic): "([^"]+)"', f.read_text(encoding="utf-8"))]
+    assert commands and not [c for c in commands if c.startswith("VHIST")]          # no such command word
+    for c in (c for c in commands if c.split()[0] == "VAR"):
+        assert var_command(re.sub(r"{\w+}", "X", c).split(), "asha"), c
+
+
 def test_an_id_of_the_retired_stored_var_opens_the_explorer_at_its_scope():
     assert var_command("VAR VAR-COMM".split(), "asha") == "/var?scope=DESK%3ACOMM&from=VAR-COMM"
     assert var_command("var var-rates".split(), "asha") == "/var?scope=DESK%3ARATES&from=var-rates"
@@ -54,7 +71,7 @@ def test_the_old_links_redirect(client):
 
 
 def test_other_commands_are_left_to_the_server():
-    assert var_command("VAR DESK".split(), "asha") is None               # nothing named
+    assert var_command("VAR NODE".split(), "asha") is None               # nothing named, and no list to pick it from
     assert var_command("VAR SOMETHING ELSE".split(), "asha") is None
     assert var_command("TRD MX-20000001".split(), "asha") is None
 
@@ -77,7 +94,7 @@ def test_in_a_currency_the_command_opens_the_page_in_it():
     assert var_command("VAR CAPTURE CAP-1 IN JPY".split(), "asha") == "/var?capture=CAP-1&ccy=JPY"
     assert var_command("VAR IN EUR".split(), "asha") == "/var?ccy=EUR"
     assert var_command("VAR SCOPE DESK:DESK-FX - TRD:MX-1 IN EUR".split(), "asha") == "/var?scope=DESK%3ADESK-FX%20-%20TRD%3AMX-1&ccy=EUR"
-    assert var_command("VAR DESK IN EUR".split(), "asha") is None          # nothing named before IN
+    assert var_command("VAR NODE IN EUR".split(), "asha") is None          # nothing named before IN
     assert var_command("VAR DESK DESK-RATES IN EURO".split(), "asha") == "/var?scope=DESK%3ADESK-RATES-IN-EURO"   # not a currency: words of the id
 
 
