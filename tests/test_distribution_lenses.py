@@ -55,3 +55,58 @@ def test_the_catalogue_lenses_are_the_modules_own_when_a_checkout_is_here():
     for module, lenses in CATALOGUE.items():
         files = sorted(p.stem for p in (Path(home) / "modules" / module / "lenses").glob("*.yaml"))
         assert files == sorted(lenses), f"{module}'s lens files are {files}; CATALOGUE says {lenses}"
+
+
+# ---- every lens a shipped distribution names is a lens something publishes (a typo, sa_cav_py, is red here; a site's own list only warns at run time)
+
+def _folder(env: str, sibling: str, marker: str) -> Path | None:
+    for cand in (os.environ.get(env, ""), str(ROOT.parent / sibling)):
+        if cand and (Path(cand) / marker).exists():
+            return Path(cand)
+    return None
+
+
+def _lens_names(root: Path, files: str, registries: str) -> set[str]:
+    """The lens files' names under ``root`` (glob ``files``) and the lens ids its registries (glob ``registries``) declare; build output left out."""
+    out = {p.stem for p in root.glob(files) if "target" not in p.parts}
+    for p in root.glob(registries):
+        if "target" not in p.parts:
+            out |= {str(x["id"]) for x in (yaml.safe_load(p.read_text(encoding="utf-8")) or {}).get("lenses") or []}
+    return out
+
+
+def stock_lenses(home: Path) -> set[str]:
+    """The lenses the kernel ships: config/lenses/**, its stock modules' lens files and every registry in its sources."""
+    return ({p.stem for p in (home / "config" / "lenses").rglob("*.yaml")}
+            | _lens_names(home, "modules/*/lenses/*.yaml", "**/src/main/resources/META-INF/drishti/lenses.yaml"))
+
+
+def published_lenses(modules_repo: Path) -> set[str]:
+    """The lenses of the modules drishti-modules publishes: each module folder's lenses/<lens>.yaml (module.yaml names the file)."""
+    return _lens_names(modules_repo, "modules/*/lenses/*.yaml", "modules/*/**/META-INF/drishti/lenses.yaml")
+
+
+def unknown_lenses(named: list[str], known: set[str]) -> list[str]:
+    return sorted(set(named) - known)
+
+
+def _known() -> set[str]:
+    home = _folder("DRISHTI_HOME", "drishti", "config/distributions") or _folder("DRISHTI_FRAMEWORK", "drishti", "config/distributions")
+    modules_repo = _folder("DRISHTI_MODULES_HOME", "drishti-modules", "modules")
+    if home is None:
+        pytest.skip("no drishti checkout (DRISHTI_HOME, DRISHTI_FRAMEWORK, or ../drishti): the stock lenses cannot be read")
+    if modules_repo is None:
+        pytest.skip("no drishti-modules checkout (DRISHTI_MODULES_HOME, or ../drishti-modules): the published lenses cannot be read")
+    return stock_lenses(home) | published_lenses(modules_repo) | own_lenses() | declared()
+
+
+@pytest.mark.parametrize("path", DISTRIBUTIONS, ids=lambda p: p.name)
+def test_every_lens_a_distribution_names_is_published(path):
+    bad = unknown_lenses(offered(path), _known())
+    assert not bad, f"{path.name} names lenses no kernel, module or domain repository publishes: {bad} (a typo?)"
+
+
+def test_a_typo_in_a_lens_list_is_red():
+    known = _known()
+    assert "sa_cva_py" in known and not unknown_lenses(["risk", "sa_cva_py"], known)
+    assert unknown_lenses(["risk", "sa_cav_py"], known) == ["sa_cav_py"]
