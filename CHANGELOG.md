@@ -7,6 +7,9 @@
 
 ## 1.8.0 (unreleased)
 
+- **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
+  data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
+  link that leaves the module.
 - **The limit breach flow on a VaR limit's page.** VaR limits get their own page (VLIM): the limit, and two changes a risk manager makes when the
   node breaches it. **Record a breach explanation** keeps the desk's words on the limit's record as a correction (no approval); **Request a
   temporary limit increase** asks for a higher limit until a date, with a reason, and waits for one approver who is never the requester. Both are

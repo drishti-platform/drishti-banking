@@ -164,7 +164,7 @@ server even with `DRISHTI_COMPUTE_ENABLED=false`. The declaration marks the engi
 
 ## 6. Tutorial: correlations and beta
 
-About 10 minutes, on the demo lake with the Banking application installed (the setup of [the deployment guide](../../../docs/DEPLOYMENT_GUIDE.md)). For the command-line steps set `DRISHTI_SERVER` and `DRISHTI_TOKEN` (My account → API tokens), or use `--user` with sign-in off. The market data behind the correlations is the demo's synthetic data; the figures were captured as the user `rita` on a lake built on 2026-10-26.
+About 10 minutes, on the demo lake with the Banking application installed (the setup of the deployment guide). For the command-line steps set `DRISHTI_SERVER` and `DRISHTI_TOKEN` (My account → API tokens), or use `--user` with sign-in off. The market data behind the correlations is the demo's synthetic data; the figures were captured as the user `rita` on a lake built on 2026-10-26.
 
 ### Step 1 · Correlations from price history: window and estimator
 
@@ -231,9 +231,9 @@ lowest RHNB and GRNT at −0.16; with window 20, **0.14**; with Ledoit-Wolf,
 **0.00** with a shrinkage of 1: on 29 days of four factors the sample correlations are within noise, and the estimator shrinks them all
 the way to none. The factors table gives each factor's volatility over the window (EQ-ORBT 22.7%).
 
-![CORR CORR-EU-EQ with the defaults: Pearson over every return, the pairs and how the answer was computed](../../../docs/tutorials/img/t27/08-corr-pearson.jpg)
+![CORR CORR-EU-EQ with the defaults: Pearson over every return, the pairs and how the answer was computed](../docs/img/t27/08-corr-pearson.jpg)
 
-![The same set with Ledoit-Wolf: every pair shrunk to zero (the address carries ?ctl.estimator=ledoit-wolf)](../../../docs/tutorials/img/t27/09-corr-ledoit-wolf.jpg)
+![The same set with Ledoit-Wolf: every pair shrunk to zero (the address carries ?ctl.estimator=ledoit-wolf)](../docs/img/t27/09-corr-ledoit-wolf.jpg)
 
 Further: [sections 1, 3 and 5](#3-the-data-contract-correlation-result).
 
@@ -282,4 +282,4 @@ You should see a beta of **−0.07** against EQX-NDX over 29 daily returns, with
 demo's price walks are independent, so the measured beta is near zero. `EQ
 EQ-CSCA` names no index: its Beta panel stays empty, and `EQB EQ-CSCA` says why in words.
 
-![EQ EQ-NVTK: the Beta panel computed from the equity's and the Nasdaq-100's price histories](../../../docs/tutorials/img/t27/10-equity-beta.jpg)
+![EQ EQ-NVTK: the Beta panel computed from the equity's and the Nasdaq-100's price histories](../docs/img/t27/10-equity-beta.jpg)

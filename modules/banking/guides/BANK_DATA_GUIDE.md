@@ -17,7 +17,7 @@
 
 This guide is everything about the data a bank brings to Drishti and what the banking, trading and market-data modules do with it.
 Every figure in it is made up; your files stay on your machine and are never committed. How a bank's own extracts are turned into
-the contract kinds is the bank's own loader, not shipped here ([Bring your extract](BRING_YOUR_EXTRACT.md) says what it has to do); the kinds themselves are in [the banking data model](#the-banking-data-model)
+the contract kinds is the bank's own loader, not shipped here (the Banking guide *Bring your extract* says what it has to do); the kinds themselves are in [the banking data model](#the-banking-data-model)
 and each kind's page under `modules/banking/docs/bring-your-data/`.
 
 **Contents**
@@ -29,7 +29,7 @@ and each kind's page under `modules/banking/docs/bring-your-data/`.
 
 ## Trading pack
 
-The pack's commands, connectors, kinds, roles and data contracts are generated into [its README](../../trading_systems/packs/trading/README.md) and its [contract page](../../trading_systems/docs/contracts/packs/trading.md); nothing is copied here: [data contracts](../../trading_systems/packs/trading/README.md#data-contracts), [data retrieval](../../trading_systems/packs/trading/README.md#data-retrieval). The next section lists its products.
+The pack's commands, connectors, kinds, roles and data contracts are the `trading_systems` module's own Help pages (its data contracts section); nothing is copied here. The next section lists its products.
 
 ## Trading products
 
@@ -701,7 +701,7 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `CAP_VOL_SURFACE` | Cap vol surface | `cap-vol-surface` (contract) | `market_data` | `market` |
 | `CCP` | CCP | `ccp` | `core` | `reference` |
 | `CLEARING_ACCOUNT` | Clearing account | `clearing-account` (contract) | `core` | `reference` |
-| `COLLATERAL_BALANCE` | Collateral | [`collateral-balance`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#coll-collateral-balance-collateral-balance)) | `counterparty-risk` | `collateral` |
+| `COLLATERAL_BALANCE` | Collateral | `collateral-balance` | `counterparty-risk` | `collateral` |
 | `COLLATERAL_BALANCES` | Collateral | `collateral-balance` | `counterparty-risk` | `collateral` |
 | `COMMODITY_CURVE` | Commodity curve | `commodity-curve` (contract) | `market_data` | `market` |
 | `COMMODITY_REF` | Commodity | `commodity` | `market_data` | `market` |
@@ -709,7 +709,7 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `CORRELATION` | Correlation | `correlation-matrix` (contract) | `market_data` | `market` |
 | `COUNTERPARTY` | Counterparty | `counterparty` | `core` | `reference` |
 | `CREDIT_CURVE` | Credit curve | `credit-curve` (contract) | `market_data` | `market` |
-| `CREDIT_LIMIT` | Credit limit | [`credit-limit`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#lim-credit-limit-credit-limit)) | `counterparty-risk` | `credit` |
+| `CREDIT_LIMIT` | Credit limit | `credit-limit` | `counterparty-risk` | `credit` |
 | `CSA` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CSAS` | CSA | `csa` | `counterparty-risk` | `legal` |
 | `CVA_RESULT` | CVA | `cva` | `counterparty-risk` | `credit` |
@@ -731,13 +731,13 @@ desk ─► VaR ─► stress results ◄─ stress scenario        book ─► 
 | `INFLATION_INDEX` | Inflation index | `inflation-index` (contract) | `market_data` | `market` |
 | `ISSUER` | Reference entity | `issuer` | `core` | `reference` |
 | `LEGAL_ENTITY` | Legal entity | `legal-entity` (contract) | `core` | `reference` |
-| `NETTING_SET` | Netting set | [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) | `counterparty-risk` | `credit` |
+| `NETTING_SET` | Netting set | `netting-set` | `counterparty-risk` | `credit` |
 | `NETTING_SETS` | Netting set | `netting-set` | `counterparty-risk` | `credit` |
 | `ORIGINAL_COUNTERPARTY` | Original counterparty | `counterparty` | `core` | `reference` |
 | `PORTFOLIO` | Portfolio | `book` | `core` | `reference` |
 | `REPO_CURVE` | Repo curve | `repo-curve` (contract) | `market_data` | `market` |
 | `SACCR` | SA-CCR | `sa-ccr` (the SA-CCR module's supplied figures; its data guide holds the contract) | `sa_ccr_py` | `credit` |
-| `SCENARIO` | Scenario | [`stress-scenario`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#scn-stress-scenario-stress-scenario)) | `market-risk` | `risk` |
+| `SCENARIO` | Scenario | `stress-scenario` | `market-risk` | `risk` |
 | `SWAPTION_VOL_CUBE` | Swaption vol cube | `ir-vol-cube` (contract) | `market_data` | `market` |
 | `TRADER` | Trader | `trader` | `core` | `reference` |
 | `TRADER_ID` | Trader | `trader` | `core` | `reference` |
@@ -798,7 +798,7 @@ every data type, every field explained for the query that must produce it, is in
 | Business days | 60 (USNY calendar; the test data's 2026-07-08 to 2026-09-30) |
 | Trades | 5,000 per source system on the last day, 15,000 in all (4,407 ENDUR, 3,471 CALYPSO, 4,198 MUREX on the first); about 3–7% amended each day (`TRADE_VERSION` moves) |
 | Source systems | `ENDUR` (ids `1000001` …), `CALYPSO` (`CLY-3000001` …), `MUREX` (`MX-20000001` …): ids unique across them |
-| Tables | 3 trade tables, the test-data datasets of the banking packs (with [`var-limit`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#vlim-var-limit-of-a-hierarchy-node-var-limit))), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
+| Tables | 3 trade tables, the test-data datasets of the banking packs (with `var-limit`), the reference tables of world-economy and news-and-markets, the public-data snapshots of us-equities, gleif and funds |
 | Disk | the committed test data holds the VaR data on three business dates; the demo lakes are several GB (`du` of `data/delta/demo`) |
 | Counterparties | fictitious look-alikes (`CP-NORTHPLAINS`, `CP-VAULTGUARD`, …), with UEN, country of risk, legal entity, agreements and netting sets holding their trades |
 
@@ -1110,8 +1110,8 @@ every kind below 40 times and checks the identities in the second column. The ki
 | `commodity-curve` (contract) | `FRONT` with every month (parallel, a little blur); `FRONT` is the first month; `ROLL`; `SHAPE` flips between backwardation and contango when the first two months swap | open interest (end of day) |
 | `credit-curve` (contract) | `SPREAD_5Y` with every tenor's spread; `HAZARD = SPREAD / 1e4 / (1 - recovery)`; `SURVIVAL = exp(-HAZARD × tenor)`; `PD_1Y = 1 - SURVIVAL(1Y)` | recovery, clause (terms) |
 | `bond` | `PRICE`; `YIELD` from the price and modified duration; `Z_SPREAD` moves against the price; today's history point | the coupon schedule, the terms |
-| [`trade-valuation`](../docs/contracts/packs/market-risk.md) ([contract](../docs/contracts/packs/market-risk.md#tval-trade-valuation-trade-valuation)) (market-risk) | `MTM`; `PNL_1D = MTM - opening MTM` | the trade's terms (in the `trade` kind, which does not tick) |
-| [`netting-set`](../docs/contracts/packs/counterparty-risk.md) ([contract](../docs/contracts/packs/counterparty-risk.md#nset-netting-set-netting-set)) (counterparty-risk) | each listed trade's `MTM` walks; each asset class's total (`BY_ASSET`) is its trades (plus the unlisted ones, fixed) and `NET_MTM` is the sum; `UTILISATION` moves with it (exposure itself, EE and PFE, is not stored on the netting set: the exposure engine computes it) | collateral (moves on margin calls), the agreement |
+| `trade-valuation` (market-risk) | `MTM`; `PNL_1D = MTM - opening MTM` | the trade's terms (in the `trade` kind, which does not tick) |
+| `netting-set` (counterparty-risk) | each listed trade's `MTM` walks; each asset class's total (`BY_ASSET`) is its trades (plus the unlisted ones, fixed) and `NET_MTM` is the sum; `UTILISATION` moves with it (exposure itself, EE and PFE, is not stored on the netting set: the exposure engine computes it) | collateral (moves on margin calls), the agreement |
 | `book` (core) | each of the ten largest trades' `MTM` (`TOP_TRADES`) walks; `MTM` is those plus the rest (fixed) | trade count and DV01 (end of day) |
 
 The example packs in `examples/packs/` keep their own walks (key risk indicators, card and deposit accounts, LCR, intraday
@@ -1130,7 +1130,7 @@ Every loader except Delta Lake's reads the same JSON lines, one per entity per b
  "columns": {"TRADE_ID": "MX-20000001", …}}
 ```
 
-`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields are its [contract](../../trading_systems/docs/contracts/packs/trading.md#trd-trade-trade) and a whole record, every field explained, is its [example](../../trading_systems/docs/contracts/packs/trading.md). Two
+`columns` carries the fields the pack promotes (the trading pack's `layout.trade.columns`), taken from the same document. The trade's own fields, and a whole record with every field explained, are on the `trading_systems` module's contract page in Help. Two
 generators write it, by the load rules (DATA_LAKE_GUIDE.md): rows of several kinds or days go
 in a tar of `<kind>/<YYYY-MM-DD>/rows.jsonl` folders, each row in its own date's folder, and the loaders file each row under its
 folder's date (never the row's `date`, which stays in the row as data):

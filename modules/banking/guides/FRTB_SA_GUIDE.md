@@ -387,7 +387,7 @@ One record per position (or trade), date and batch with a sparse `SENSITIVITIES[
 `IMPLIED_VOL`; curvature up and down with `SHOCK_SIZE`. Each element names its factor by the standard name the factor dictionary
 defines.
 
-- **Data contract:** [`position-sensitivity`](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity) (SENS), key `SENSITIVITY_ID`; 28 fields, 19 required; the file [`position-sensitivity.contract.yaml`](../packs/market-risk/contracts/position-sensitivity.contract.yaml).
+- **Data contract:** [`position-sensitivity`](../docs/contracts/packs/market-risk.md#sens-position-sensitivities-position-sensitivity) (SENS), key `SENSITIVITY_ID`; 28 fields, 19 required; the file `position-sensitivity.contract.yaml`.
 - **Example:** [a real record of the test data](../docs/contracts/packs/market-risk.md#example-market-risk-position-sensitivity) (files `data/testdata/market-risk/position-sensitivity/position-sensitivity.*.jsonl.gz`).
 
 ### 13.3 `risk-factor`: the factor dictionary
@@ -395,7 +395,7 @@ defines.
 One row per factor and date: the standard name, risk class, factor type, qualifier, curve and tenor, the FRTB bucket,
 seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own name to it.
 
-- **Data contract:** [`risk-factor`](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file [`risk-factor.contract.yaml`](../packs/market-risk/contracts/risk-factor.contract.yaml).
+- **Data contract:** [`risk-factor`](../docs/contracts/packs/market-risk.md#rfac-risk-factor-dictionary-risk-factor) (RFAC), key `RISK_FACTOR`; 27 fields, 12 required; the file `risk-factor.contract.yaml`.
 - **Example:** [a real record of the test data](../docs/contracts/packs/market-risk.md#example-market-risk-risk-factor) (files `data/testdata/market-risk/risk-factor/risk-factor.*.jsonl.gz`).
 
 ### 13.4 `default-risk`: the DRC inputs
@@ -403,7 +403,7 @@ seniority and liquidity horizon, and `SOURCE_NAMES` mapping each system's own na
 The default risk charge's inputs per position and obligor. Without them the answer says *DRC not computed: no default-risk inputs*,
 never 0.
 
-- **Data contract:** [`default-risk`](../docs/contracts/packs/market-risk.md#drci-default-risk-inputs-the-drc-per-position-and-obligor-default-risk) (DRCI), key `DEFAULT_RISK_ID`; 15 fields, 10 required; the file [`default-risk.contract.yaml`](../packs/market-risk/contracts/default-risk.contract.yaml).
+- **Data contract:** [`default-risk`](../docs/contracts/packs/market-risk.md#drci-default-risk-inputs-the-drc-per-position-and-obligor-default-risk) (DRCI), key `DEFAULT_RISK_ID`; 15 fields, 10 required; the file `default-risk.contract.yaml`.
 - **Example:** no sample in the demo data.
 
 ### 13.5 `residual-risk`: the RRAO inputs
@@ -411,7 +411,7 @@ never 0.
 The residual risk add-on's class (exotic, other, none) and gross notional per trade. Without them the engine derives the class from
 each position's `PRODUCT_TYPE` and its notional from the VaR book.
 
-- **Data contract:** [`residual-risk`](../docs/contracts/packs/market-risk.md#rrai-residual-risk-inputs-the-rrao-per-trade-residual-risk) (RRAI), key `RESIDUAL_RISK_ID`; 12 fields, 7 required; the file [`residual-risk.contract.yaml`](../packs/market-risk/contracts/residual-risk.contract.yaml).
+- **Data contract:** [`residual-risk`](../docs/contracts/packs/market-risk.md#rrai-residual-risk-inputs-the-rrao-per-trade-residual-risk) (RRAI), key `RESIDUAL_RISK_ID`; 12 fields, 7 required; the file `residual-risk.contract.yaml`.
 - **Example:** no sample in the demo data.
 <!-- guide-data:end -->
 
@@ -441,7 +441,7 @@ consumer.
 | 2 | **Curvature from gamma** is accepted from a source that cannot revalue, computed by the second-order expansion ([section 4.7](#47-curvature-from-gamma-the-expansion-and-its-limits)) and labelled an estimate on every screen and export |
 | 3 | **Rates vega convention:** lognormal volatility points by default; a source sending normal volatility in basis points declares it and is converted on load |
 | 4 | **The regime:** Basel MAR21 to MAR23 as the reference; another jurisdiction is a second copy of the parameter files |
-| 5 | **Credit indices:** a credit index is one qualifier; look-through to the constituents is in [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md) |
+| 5 | **Credit indices:** a credit index is one qualifier |
 | 6 | **FX curvature ÷ 1.5** (MAR21.98): on by default for FX options that do not reference the reporting currency; extending it to every FX instrument is a second setting, off, for a bank with the supervisor's approval |
 | 7 | A curvature **estimated from gamma is an analysis figure** until the supervisor accepts it for the filing (MAR21.17 and its FAQ); the playground shows it beside the revalued figure whenever both exist |
 | 8 | **The GIRR curvature shock** where the bank uses the √2 reduction: the undivided 1.7% until a regulator says otherwise; 1.7%/√2 is a switch |
@@ -452,8 +452,8 @@ The screen options, three each, are self-contained mock-ups (dark by default, `#
 
 | Screen | A | B | C |
 |---|---|---|---|
-| FRTB-SA capital | [scenarios first](../../../docs/lenses/mockups/frtb-sa/A.html): the three scenarios side by side by risk class (the Scenarios tab) | [the capital stack](../../../docs/lenses/mockups/frtb-sa/B.html): the waterfall from delta to the total, the class × measure grid, the bucket drill (chosen) | [desk by class pivot](../../../docs/lenses/mockups/frtb-sa/C.html): the MR cube's pivot with the SBM measure |
-| Factor dictionary | [the dictionary](../../../docs/lenses/mockups/risk-factors/A.html) (chosen) | [the load's quality](../../../docs/lenses/mockups/risk-factors/B.html): coverage by desk, refusals by reason, unmapped names (the second tab) | [the factor's page](../../../docs/lenses/mockups/risk-factors/C.html): its mapping, its exposure by desk, its move against VaR |
+| FRTB-SA capital | scenarios first: the three scenarios side by side by risk class (the Scenarios tab) | the capital stack: the waterfall from delta to the total, the class × measure grid, the bucket drill (chosen) | desk by class pivot: the MR cube's pivot with the SBM measure |
+| Factor dictionary | the dictionary (chosen) | the load's quality: coverage by desk, refusals by reason, unmapped names (the second tab) | the factor's page: its mapping, its exposure by desk, its move against VaR |
 
 The consistency check of sensitivities against VaR, the bank's own limit grids and the official FRTB-SA captures are listed in the under-construction list.
 
@@ -558,7 +558,7 @@ K = √(77,781.75² + 38,890.87² + 2 × 0.970 × 77,781.75 × 38,890.87) = 115,
 
 **You should see** the header *EXAMPLE · the hand-built cases · USD · binding low*, the six bars of the stack with a total of 566,732.73, and, with GIRR delta selected, the buckets EUR and USD in the drill on the right.
 
-![FRSA EXAMPLE: the capital stack of the hand-built cases, total 566,732.73, GIRR delta's buckets in the drill](../../../docs/tutorials/img/t30/01-cases.jpg)
+![FRSA EXAMPLE: the capital stack of the hand-built cases, total 566,732.73, GIRR delta's buckets in the drill](../docs/img/t30/01-cases.jpg)
 
 ### Step 2 · The three scenarios and the binding one
 
@@ -585,7 +585,7 @@ scenarios:
 
 **You should see** three columns (low, medium, high) for every class and measure, the low column outlined as the binding one, and GIRR delta at 110,555.42 low against 91,079.64 high.
 
-![The Scenarios tab: the low scenario binds on the hedged cases](../../../docs/tutorials/img/t30/02-scenarios.jpg)
+![The Scenarios tab: the low scenario binds on the hedged cases](../docs/img/t30/02-scenarios.jpg)
 
 ### Step 3 · The playground: flip a switch and read why the figure moved
 
@@ -615,7 +615,7 @@ names a parameter path of the files and marks every figure *not the regulatory f
 
 **You should see** both runs side by side, the comparison in words above the grid (*raises the total by 24.37*), and the formula bar filled when you select a row.
 
-![PLAY FRTB EXAMPLE compared with girr-correlation: exact, a row selected: the formula bar and the explanation](../../../docs/tutorials/img/t30/03-compare.jpg)
+![PLAY FRTB EXAMPLE compared with girr-correlation: exact, a row selected: the formula bar and the explanation](../docs/img/t30/03-compare.jpg)
 
 ### Step 4 · The workbook of live formulas
 
@@ -674,7 +674,7 @@ drishti:
 
 **You should see** the notice *Saved as recipe FR-…* after **Save recipe**, and on the replay the notice *reproduced to the cent: the inputs and every figure equal the recipe's*.
 
-![PLAY FRTB RUN: a saved recipe replayed to the cent](../../../docs/tutorials/img/t30/04-recipe.jpg)
+![PLAY FRTB RUN: a saved recipe replayed to the cent](../docs/img/t30/04-recipe.jpg)
 
 ### Step 6 · A desk of the demo data
 
@@ -725,9 +725,9 @@ drishti:
 
 **You should see** the rates desk's SBM of 437,325,508.39 in the low scenario, *DRC not computed: no default-risk inputs*, and on **Contributions** by `TT_BOOK` the three books adding up to the SBM.
 
-![FRSA DESK:DESK-RATES: the rates desk's capital on the demo data](../../../docs/tutorials/img/t30/05-desk.jpg)
+![FRSA DESK:DESK-RATES: the rates desk's capital on the demo data](../docs/img/t30/05-desk.jpg)
 
-![The Contributions tab by TT_BOOK: the books add up to the SBM](../../../docs/tutorials/img/t30/06-contributions.jpg)
+![The Contributions tab by TT_BOOK: the books add up to the SBM](../docs/img/t30/06-contributions.jpg)
 
 ### What you did
 

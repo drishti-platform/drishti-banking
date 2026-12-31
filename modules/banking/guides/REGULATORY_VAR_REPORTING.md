@@ -26,7 +26,7 @@ controls (report definitions, checks, frozen runs, sign-off), the data the bank 
 |---|---|
 | **Built** | Drishti computes it today, on the demo data and on a bank's |
 | **Built — needs the bank's data** | the computation is built; the figure a bank files needs an input the bank supplies (the demo runs on generated data of the same contract) |
-| **Under construction** | the design and, where it needs one, the data contract are here; nothing computes it yet (the list: [UNDER_CONSTRUCTION.md](../../../docs/UNDER_CONSTRUCTION.md)) |
+| **Under construction** | the design and, where it needs one, the data contract are here; nothing computes it yet |
 
 **Read with:** [VAR_GUIDE.md](VAR_GUIDE.md) (the VaR engine: positions, scopes, official records, settings, API, CLI),
 [the market-risk contracts](../docs/contracts/packs/market-risk.md) (every input's contract, the planned ones at the end),
@@ -669,10 +669,10 @@ the sign-off. Submission stays with the bank's reporting team; a regulator's ele
 
 | Screen | Command | Mock-up (chosen) | Status |
 |---|---|---|---|
-| Backtesting: chart of 250 days (APL bars, HPL line, −VaR 99% and 97.5%, exceptions), zone card with both confidences and all three P&Ls, the bank and desks table, exceptions with the desks that drove them, export | `VAR <scope> BACKTEST` | A (B, C) | **Built**; on a phone the zone card only |
+| Backtesting: chart of 250 days (APL bars, HPL line, −VaR 99% and 97.5%, exceptions), zone card with both confidences and all three P&Ls, the bank and desks table, exceptions with the desks that drove them, export | `VAR <scope> BACKTEST` | A, of three mock-ups | **Built**; on a phone the zone card only |
 | Review and sign-off: the pilot pack, period statistics, the report as filed (a click shows a cell's lineage), narrative, sign-off chain, files, checks with evidence | `VAR REPORT <report> <period>`, `VAR REPORTS` | A (B, C) | **Built** |
 | Period statistics | `VAR <scope> STATS <period>` | within the review screen | **Built** |
-| Stress window selection | `SWIN <scope>`, `drishti.py var stress-window` | [A](../../../docs/architecture/mockups/stress-window/A.html) ([B](../../../docs/architecture/mockups/stress-window/B.html), [C](../../../docs/architecture/mockups/stress-window/C.html)) | **Built** |
+| Stress window selection | `SWIN <scope>`, `drishti.py var stress-window` | A (B, C) | **Built** |
 
 **The stress window screen's build checklist** (option A; the mock-up's figures are illustrative):
 
