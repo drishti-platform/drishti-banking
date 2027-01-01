@@ -1,7 +1,8 @@
 # Project Drishti · Any data. Any domain. One grammar.
 # Copyright (c) 2026 Ashutosh Sinha <ajsinha@gmail.com>. All rights reserved. PROPRIETARY AND CONFIDENTIAL.
 """The distributions list every lens of every module they install. A site's or a distribution's lens list wins over a module's own lens:
-a lens the list leaves out is not offered, so each lens of Banking's modules and of the catalogue modules installed beside them must be named."""
+a lens the list leaves out is not offered, so each lens of Banking's modules and of the catalogue modules installed beside them must be named,
+or the list holds the word ``default``, which offers every lens of the modules that are on."""
 from __future__ import annotations
 
 import os
@@ -17,6 +18,8 @@ DISTRIBUTIONS = sorted((ROOT / "distribution").glob("*.yaml"))
 CATALOGUE = {"sa_cva_py": ["sa_cva_py"], "sa_ccr_py": ["sa_ccr_py"], "large_exposures_py": ["large_exposures_py"]}
 #: the role and cube lenses the banking registry declares that both distributions leave out on purpose (a site names them in drishti.lenses)
 LEFT_OUT = {"cro", "mr-cube", "ccr-cube"}
+#: the word of a lens list that offers every other lens of the modules that are on (the kernel's LensOffer)
+DEFAULT = "default"
 
 
 def declared() -> set[str]:
@@ -43,6 +46,8 @@ def test_there_are_distributions_and_banking_modules_have_lenses():
 
 @pytest.mark.parametrize("path", DISTRIBUTIONS, ids=lambda p: p.name)
 def test_a_distribution_lists_every_lens_of_every_module_it_installs(path):
+    if DEFAULT in offered(path):
+        return
     want = own_lenses() | {lens for lenses in CATALOGUE.values() for lens in lenses}
     missing = sorted(want - set(offered(path)))
     assert not missing, f"{path.name} leaves out the lenses {missing}: a lens the list does not name is not offered"
@@ -87,7 +92,7 @@ def published_lenses(modules_repo: Path) -> set[str]:
 
 
 def unknown_lenses(named: list[str], known: set[str]) -> list[str]:
-    return sorted(set(named) - known)
+    return sorted(set(named) - known - {DEFAULT})
 
 
 def _known() -> set[str]:
@@ -110,3 +115,4 @@ def test_a_typo_in_a_lens_list_is_red():
     known = _known()
     assert "sa_cva_py" in known and not unknown_lenses(["risk", "sa_cva_py"], known)
     assert unknown_lenses(["risk", "sa_cav_py"], known) == ["sa_cav_py"]
+    assert not unknown_lenses(["risk", DEFAULT], known)
