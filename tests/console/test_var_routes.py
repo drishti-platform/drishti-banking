@@ -20,6 +20,7 @@ from pathlib import Path
 from conftest import APP  # the framework's and this repository's folders (tests/console/conftest.py)
 from plugins.banking.routes.var_routes import retired_link, var_command
 import engine_fakes  # noqa: E402
+from banking_host import host_banking
 
 
 def test_command_words_open_the_explorer_on_their_scope():
@@ -203,7 +204,7 @@ def test_the_var_page_offers_delete_through_the_confirm_dialog(client):
     assert "showModal" in sd and "version" in sd and "reason" in sd
 
 
-def test_admin_ad_hoc_scopes_lists_every_persons_baskets_with_delete(client, backend, monkeypatch):
+def test_admin_ad_hoc_scopes_lists_every_persons_baskets_with_delete(client, backend, monkeypatch, tmp_path):
     """Admin -> Ad-hoc scopes: every person's baskets from GET /admin/baskets (filtered by owner), each row with Delete; in the tabs."""
     seen = []
 
@@ -213,6 +214,7 @@ def test_admin_ad_hoc_scopes_lists_every_persons_baskets_with_delete(client, bac
                  "sharedWith": ["ola", "role:risk"], "createdAt": "2026-10-01T09:00:00Z", "updatedAt": "2026-10-02T09:00:00Z",
                  "version": 3, "bytes": 312}]
     engine_fakes.patch(monkeypatch, backend, var=var)
+    host_banking(client.app, monkeypatch, tmp_path)                                   # the Admin tab is the module's own declaration
     page = client.get("/admin/scopes?owner=rit")
     assert page.status_code == 200
     assert seen[-1] == ("GET", "/admin/baskets", {"owner": "rit"})

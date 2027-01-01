@@ -4,6 +4,7 @@
 The framework's test helpers (``module_api_fake``) name no application; this one is the application's own."""
 from __future__ import annotations
 
+import dataclasses
 import tempfile
 import time
 from pathlib import Path
@@ -19,7 +20,7 @@ TRADING = APP / "modules" / "trading_systems"
 def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleParts:
     """The console hosting banking's real console part. A test that owns its app for the module (no ``monkeypatch``) just sets it."""
     if monkeypatch is not None:
-        return host(app, monkeypatch, tmp_path, BANKING)
+        return _with_doors(host(app, monkeypatch, tmp_path, BANKING))
     parts = ModuleParts(Path(tempfile.mkdtemp(prefix="drishti-parts-")), WEB, 1e9)
     found, refused = {}, {}
     parts._read("banking", BANKING, "server", found, refused)
@@ -28,6 +29,16 @@ def host_banking(app, monkeypatch=None, tmp_path: Path | None = None) -> ModuleP
     parts._checked = time.monotonic()
     app.state._state["module_parts"] = parts
     app.state.editions.modules.parts = parts
+    return parts
+
+
+def _with_doors(parts: ModuleParts) -> ModuleParts:
+    """The part with its playground and Admin doors as the server's own rule makes them: without them the console draws neither."""
+    import server_answers
+
+    part = parts.snapshot.parts["banking"]
+    doors = {(d["kind"], d["id"]): d for d in server_answers.doors_of(BANKING, kinds=("playground", "admin"))}
+    parts.snapshot.parts["banking"] = dataclasses.replace(part, doors={**part.doors, **doors})
     return parts
 
 

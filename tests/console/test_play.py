@@ -30,6 +30,7 @@ from core.config import load_settings
 from plugins.banking.routes.play_routes import play_command
 import engine_fakes  # noqa: E402
 import server_answers  # noqa: E402
+from banking_host import host_banking
 
 RISK_ABOUT = {"product": "Drishti Risk", "tagline": "VaR and exposure from your own pricing data",
               "edition": {"name": "drishti.risk", "title": "Drishti Risk"}}
@@ -168,10 +169,11 @@ _mine = globals().get('pytestmark', [])
 pytestmark = [*(_mine if isinstance(_mine, (list, tuple)) else [_mine]), *(getattr(_tag_pytest.mark, _t) for _t in _TAGGED)]
 
 
-def test_play_with_a_measure_opens_the_playground_the_module_declares(backend, monkeypatch):
+def test_play_with_a_measure_opens_the_playground_the_module_declares(backend, monkeypatch, tmp_path):
     """PLAY <MEASURE> is the kernel's word: the routes that declare playground: [VAR] and [FRTB] answer it; PLAY VAR <scope> stays Banking's own."""
     _server(backend, monkeypatch, [])
-    _, c = _app(backend, monkeypatch, RISK_ABOUT)
+    app, c = _app(backend, monkeypatch, RISK_ABOUT)
+    host_banking(app, monkeypatch, tmp_path)                                          # the playgrounds are the module's own declarations
     r = c.get("/go", params={"q": "PLAY VAR <GO>"}, follow_redirects=False)
     assert r.status_code == 303 and r.headers["location"] == "/m/banking/play"
     assert c.get("/go", params={"q": "PLAY VAR <GO>"}).url.path == "/play"                  # the route's Sutra word: the VaR Playground
