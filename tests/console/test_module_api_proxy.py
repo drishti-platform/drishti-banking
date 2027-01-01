@@ -130,12 +130,18 @@ def test_a_body_is_json_and_small(things):
 # ---- the answer: streamed with its status and media type ------------------------------------------------------------------------------
 @pytest.mark.parametrize("media, body, extra", [
     ("application/json", b'{"a": [1, 2, 3]}', {}),
-    ("application/vnd.apache.arrow.stream", b"ARROW1\x00\x01\x02" * 9, {}),
+    ("application/vnd.apache.arrow.stream", None, {}),      # None: a whole Arrow stream, made below
     ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", b"PK\x03\x04" + b"x" * 90, {"content_disposition": 'attachment; filename="a.xlsx"'}),
     ("text/csv", b"a,b\n1,2\n" * 5, {"content_disposition": 'attachment; filename="a.csv"'}),
     ("application/jsonl", b'{"a":1}\n{"a":2}\n', {}),
 ])
 def test_the_answer_is_streamed_back_with_its_media_type_and_file_name(things, media, body, extra):
+    if body is None:      # the console passes an Arrow stream on only whole: a schema, a batch and the end-of-stream marker
+        pa = pytest.importorskip("pyarrow")
+        table, sink = pa.table({"id": ["A-1", "A-2"], "v": [1, 2]}), pa.BufferOutputStream()
+        with pa.ipc.new_stream(sink, table.schema) as out:
+            out.write_table(table)
+        body = sink.getvalue().to_pybytes()
     made = Upstream(body, media=media, **extra)
     things.answer = lambda m, p: made
     r = things.client.get("/m/things/api/items/A-1/sheet.xlsx")
