@@ -22,6 +22,7 @@ import com.ash.drishtiplatform.api.ColumnSet;
 import com.ash.drishtiplatform.api.VectorSink;
 import com.ash.drishtiplatform.api.engine.Answer;
 import com.ash.drishtiplatform.api.engine.EngineException;
+import com.ash.drishtiplatform.api.engine.Visibility;
 import com.ash.drishtiplatform.api.engine.host.EngineFile;
 import com.ash.drishtiplatform.framework.enginehost.EngineHost;
 import com.ash.drishtiplatform.framework.enginehost.EngineHostSettings;
@@ -229,6 +230,8 @@ class MarketRiskBuildTimeTest {
         @Override public boolean mayOpen(String kind) { return true; }
         @Override public RowRule rows(String kind) { return RowRule.ALL; }
         @Override public boolean masked(String field) { return false; }
+        /** Every node: a caller the host cannot place sees none, and a limited caller has a book of their own rows beside the date's. */
+        @Override public Visibility.Grants grants(EngineFile.GrantsFrom from) { return Visibility.Grants.ALL; }
     };
 
     /** One date of {@link #ROWS} positions by {@link #SCENARIOS} scenarios whose vectors come in pieces, each after a fixed delay. */
