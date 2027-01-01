@@ -103,6 +103,12 @@ class VarBareThreadScopeTest {
 
         assertThat(HotScope.unscopedReads()).as("no hot read went uncounted").isEqualTo(before);
         assertThat(HotScope.active()).as("each read's scope ended with it").isFalse();
+        // the pin keeper's own worker (a low-priority thread of its own) may be inside its read of the date right now: its scope ends with that read,
+        // so the count falls to zero within moments; a reader scope that never ends keeps it above zero and fails here
+        long until = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        while (service.loader().tier().openBooks().readers(book) != 0 && System.nanoTime() < until) {
+            java.util.concurrent.locks.LockSupport.parkNanos(java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(20));
+        }
         assertThat(service.loader().tier().openBooks().readers(book)).as("no reader left counted on the book").isZero();
         HotHealth h = hot.health();
         assertThat(h.reasons()).noneMatch(r -> r.contains("no reader scope"));
