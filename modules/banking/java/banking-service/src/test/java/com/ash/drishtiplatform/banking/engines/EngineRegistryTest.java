@@ -41,6 +41,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.core.env.MapPropertySource;
 import org.springframework.core.env.StandardEnvironment;
@@ -304,13 +305,15 @@ class EngineRegistryTest {
     /** Admin -> Engines' answer within its budget (owner 2026-11-09: the page took "forever"): one engine's figures slow on purpose. */
     @Test
     @SuppressWarnings("unchecked")
+    @Timeout(60)
     void aSlowEnginesFiguresNeverHoldTheEnginesAnswer() {
+        CountDownLatch hung = new CountDownLatch(1);     // opened only after the answer: an answer that waited for the probe would never come
         Fake[] f = all();
         f[0] = new Fake("var") {
             @Override
             public long memoryBytes() {
                 try {
-                    Thread.sleep(5_000);                      // a probe that hangs
+                    hung.await();                             // a probe that hangs
                 } catch (InterruptedException e) {
                     Thread.currentThread().interrupt();
                 }
@@ -319,10 +322,8 @@ class EngineRegistryTest {
         };
         EngineRegistry r = registry(Map.of(), f);
         EngineAdminController c = new EngineAdminController(r, new EngineCluster(r, () -> null, () -> null), null, null);
-        long t0 = System.nanoTime();
         Map<String, Object> view = c.view();
-        long ms = (System.nanoTime() - t0) / 1_000_000;
-        assertThat(ms).as("the answer's time").isLessThan(1_000);
+        hung.countDown();
         List<Map<String, Object>> rows = (List<Map<String, Object>>) view.get("engines");
         Map<String, Object> var = rows.stream().filter(x -> "var".equals(x.get("id"))).findFirst().orElseThrow();
         assertThat(var.get("answering")).isEqualTo(false);
