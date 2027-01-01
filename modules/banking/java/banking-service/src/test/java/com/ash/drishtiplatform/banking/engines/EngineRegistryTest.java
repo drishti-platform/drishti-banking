@@ -159,6 +159,11 @@ class EngineRegistryTest {
                     public List<Event> recent(int limit, String subject) {
                         return List.of();
                     }
+
+                    @Override
+                    public void recordAllOrThrow(List<Event> events) {
+                        recordAll(events);
+                    }
                 }, () -> "node-a", Duration.ofSeconds(2),
                 List.of(fakes));
     }
