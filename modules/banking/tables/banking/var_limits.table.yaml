@@ -32,5 +32,6 @@ columns:
   TEMP_LIMIT_STATUS:      { path: "$.TEMP_LIMIT_STATUS", type: string }
   TEMP_LIMIT_APPROVED_BY: { path: "$.TEMP_LIMIT_APPROVED_BY", type: string }
   BREACH_EXPLANATION:     { path: "$.BREACH_EXPLANATION", type: string }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: { live: {} }

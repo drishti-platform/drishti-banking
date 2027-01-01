@@ -558,7 +558,9 @@ nothing else changes). Six ship, on by default like every shipped pack: `endur`,
 schema), `wss` (treasury, FX and money markets), `swapone` (OTC swaps) and `ici` (a generic cross-asset booking system). The data of the last
 three is **mocked** (`tools/samplegen/src_*.py`; each in its own native field style; no positions and no scenario P&L, so the VaR does not
 move). Who sees which system's trades is a row rule on `SOURCE_SYSTEM`: each pack ships an example role, `trader-<system>`
-(`rows: trade: "SOURCE_SYSTEM = 'MUREX'"`, `edit-systems: [MUREX]`).
+(`rows: trade: "SOURCE_SYSTEM = 'MUREX'"`, `edit-systems: [MUREX]`). That rule limits the trade records, not the Banking tables: the
+trade, cash-flow, counterparty, netting-set, VaR, exposure and limit tables declare `rows: open`, so their rows (in the pivot, Sutras and Flight)
+are the same for every reader of the source, with the column masks applied. Only the `banking.trading_risk_*` tables have rules (by desk).
 
 ## Source systems
 

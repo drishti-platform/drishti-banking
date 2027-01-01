@@ -42,5 +42,6 @@ columns:
   ES_CONFIDENCE:   { path: "$.ES_CONFIDENCE", type: decimal, additive: false, format: pct }
   BACKTEST_CONFIDENCE: { path: "$.BACKTEST_CONFIDENCE", type: decimal, additive: false, format: pct }
   BACKTEST_VAR:    { path: "$.BACKTEST_VAR", type: decimal, additive: false, format: amount0 }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: on-load

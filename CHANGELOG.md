@@ -5,6 +5,13 @@
 
 # Changelog
 
+## Unreleased
+
+- **The trade, counterparty, netting-set, VaR, exposure and limit tables are open to every desk.** Each declares `rows: open`, so a person whose row
+  rule limits them on the table's kind (also the shipped `trader-<system>` roles) sees every row of them, as every other reader does; column masks
+  still apply. The five `banking.trading_risk_*` tables keep their rules by desk. A site that wants one of the others limited gives it rules in its
+  own copy of the table, in place of `rows: open`.
+
 ## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **The generated Sutras declare the newest Rachana level.** The trading-system, counterparty-risk, market-risk and example pack Sutras

@@ -32,5 +32,6 @@ columns:
   END_DATE:     { path: "@.END_DATE", type: date }
   NOTIONAL:     { path: "@.NOTIONAL", type: decimal, format: amount0 }
   RATE:         { path: "@.RATE", type: decimal }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: on-load
