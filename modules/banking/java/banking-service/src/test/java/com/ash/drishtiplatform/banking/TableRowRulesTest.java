@@ -35,46 +35,59 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 /**
- * Banking's trade, counterparty, netting-set, VaR and exposure tables carry no rules of their own: a person whose row rule limits them on the
- * table's kind sees none of their rows, and every other reader, whatever their role (shipped or defined by the site), sees every row.
+ * Banking's trade, counterparty, netting-set, VaR and exposure tables are open to every desk: each declares {@code rows: open}, so a person
+ * whose row rule limits them on the table's kind sees every row, as every other reader does. Only the trading-risk tables keep rules by desk.
  */
 @Tag("module")
 @Tag("module-banking")
 class TableRowRulesTest {
 
-    /** The tables that stay without rules, so that no role loses a row it saw. */
-    static final List<String> RULE_LESS = List.of("banking.trades_basic_trade", "banking.live_trading_trade", "banking.trading_cashflows_trades",
+    /** The tables open to every reader of their kind; the last three are read over another table and say so themselves. */
+    static final List<String> OPEN = List.of("banking.trades_basic_trade", "banking.live_trading_trade", "banking.trading_cashflows_trades",
             "banking.trading_cashflows_legs", "banking.trading_cashflows_payments", "banking.trading_cashflows_cashflows",
             "banking.counterparty_exposure_counterparties", "banking.counterparty_exposure_netting_sets", "banking.live_exposure_netting",
-            "banking.counterparty_exposure_official", "banking.market_risk_var_official", "banking.var_limits");
+            "banking.counterparty_exposure_official", "banking.market_risk_var_official", "banking.var_limits",
+            "banking.counterparty_exposure_official_counterparties", "banking.counterparty_exposure_official_netting_sets",
+            "banking.market_risk_var_latest");
 
     static final DataNode RATES = DataNode.of(Map.of("DESK", "DESK-RATES"));
 
-    private static Catalogue catalogue() throws IOException {
+    private static List<TableDef> tables() throws IOException {
         List<TableDef> tables = new ArrayList<>();
         try (var files = Files.list(Path.of(com.ash.drishtiplatform.lake.tck.TestRoots.module()).resolve("../../tables/banking").normalize())) {
             for (Path f : files.filter(x -> x.getFileName().toString().endsWith(".table.yaml")).sorted().toList()) {
                 tables.add(TableYaml.read(Files.readString(f)).table());
             }
         }
-        return Catalogue.of(tables, List.of());
+        return tables;
     }
 
     @Test
-    void aSiteRoleWithNoRowRuleSeesEveryRowAndARowLimitedPersonNone() throws IOException {
-        Catalogue c = catalogue();
-        for (String name : RULE_LESS) {
+    void everyTableOverAKindSaysWhoSeesItsRows() throws IOException {
+        List<TableDef> tables = tables();
+        Catalogue c = Catalogue.of(tables, List.of());
+        List<String> open = new ArrayList<>();
+        for (TableDef own : tables) {
+            TableDef t = c.effective(TableName.Ref.parse(own.name())).orElseThrow();
+            if (c.rootKind(t) == null) {
+                continue;
+            }
+            assertThat(!t.rules().isEmpty() || t.rowsOpen()).as(own.name() + " has row rules or rows: open").isTrue();
+            if (t.rowsOpen()) {
+                open.add(own.name());
+            }
+        }
+        assertThat(open).containsExactlyInAnyOrderElementsOf(OPEN);
+    }
+
+    @Test
+    void aRowLimitedPersonSeesEveryRowOfAnOpenTable() throws IOException {
+        Catalogue c = Catalogue.of(tables(), List.of());
+        for (String name : OPEN) {
             TableDef t = c.effective(TableName.Ref.parse(name)).orElseThrow();
-            assertThat(t.rules()).as(name + " has no rules of its own").isEmpty();
-            assertThat(t.rowsOpen()).as(name + " is not open").isFalse();
             String kind = c.rootKind(t);
-            assertThat(kind).as(name + " reads a kind").isNotNull();
-            ModelAnswers.Reader site = new ModelAnswers.Reader(Set.of("fx-desk-site-role"), Map.of(), true);
-            ModelAnswers.Reader deskHead = new ModelAnswers.Reader(Set.of("desk-head"), Map.of("desks", List.of("DESK-FX")), true);
-            ModelAnswers.Reader limited = new ModelAnswers.Reader(Set.of("risk"), Map.of(), true, kind::equals);
-            assertThat(TableAccess.of(t, site, false, kind).allows(RATES)).as(name + ": a site role with no row rule").isTrue();
-            assertThat(TableAccess.of(t, deskHead, false, kind).allows(RATES)).as(name + ": a desk-head with no row rule").isTrue();
-            assertThat(TableAccess.of(t, limited, false, kind).allows(RATES)).as(name + ": a person limited on " + kind).isFalse();
+            ModelAnswers.Reader limited = new ModelAnswers.Reader(Set.of("trader-endur"), Map.of(), true, kind::equals);
+            assertThat(TableAccess.of(t, limited, false, kind).allows(RATES)).as(name + ": a person limited on " + kind).isTrue();
         }
     }
 }

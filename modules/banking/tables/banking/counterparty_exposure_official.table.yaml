@@ -40,5 +40,6 @@ columns:
   EAD_IMM:        { path: "$.EAD_IMM", type: decimal, additive: false, format: amount0 }
   NETTING_SETS:   { path: "$.NETTING_SETS", type: integer }
   TRADES:         { path: "$.TRADES", type: integer }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: on-load

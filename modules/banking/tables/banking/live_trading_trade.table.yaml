@@ -37,5 +37,6 @@ columns:
   NOTIONAL:      { path: "$.NOTIONAL", type: decimal, format: amount0 }
   MTM:           { path: "$.MTM", type: decimal, format: signed0 }
   PNL_1D:        { path: "$.PNL_1D", type: decimal, format: signed0 }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: { live: { rows: 5000 } }

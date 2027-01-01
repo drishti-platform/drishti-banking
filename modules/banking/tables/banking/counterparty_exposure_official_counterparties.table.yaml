@@ -24,4 +24,5 @@ from: { table: banking.counterparty_exposure_official }
 filter: "$.HIERARCHY == 'CPTY'"
 keys: [NODE_ID]
 keep: { latest: RESULT_VERSION }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 materialize: on-load

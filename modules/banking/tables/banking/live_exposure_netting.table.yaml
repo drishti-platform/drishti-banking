@@ -29,5 +29,6 @@ columns:
   NET_MTM:        { path: "$.NET_MTM", type: decimal, format: signed0 }
   COLLATERAL:     { path: "$.COLLATERAL", type: decimal, format: signed0 }
   LIMIT:          { path: "$.LIMIT", type: decimal, format: amount0 }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: { live: {} }

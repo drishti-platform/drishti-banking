@@ -26,4 +26,5 @@ keep: { latest: RESULT_VERSION }
 columns:
   HORIZON: { expr: "'1D'", type: string }
   METHOD:  { expr: "null", type: string }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 materialize: on-load

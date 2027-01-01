@@ -33,5 +33,6 @@ columns:
   QUANTITY:         { path: "$.QUANTITY", type: decimal, format: amount0 }
   NOTIONAL:         { path: "$.LEGS[0].NOTIONAL", type: decimal, format: amount0, description: "The trade's notional: its first leg's NOTIONAL, in that leg's currency (the trade's CURRENCY for single-currency trades; a cross-currency swap's first leg). A state of the trade, not a flow: over a window of dates the model takes the last date." }
   MATURITY_DATE:    { path: "$.MATURITY_DATE", type: date }
+rows: open                 # open to every desk: every reader of the source sees every row, also one a row rule limits
 refresh: { on-load: true }
 materialize: on-load

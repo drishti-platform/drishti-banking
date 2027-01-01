@@ -26,7 +26,7 @@ Drishti Banking 1.8.0 is for Drishti framework 2.9.11.i15 (`v2.9.11.i_15`), with
   increase, approved by someone who is not the requester; limit checks, the playground and official captures say which limit applied.
 - **`PLAY VAR` and `PLAY FRTB`** open the playgrounds, and the VaR what-if takes a limit to try.
 - **Three roles** ship (`risk-viewer`, `risk-manager`, `risk-officer`), with golden applications under `modules/banking/examples/apps`.
-- **Row rules:** a person limited by a row rule sees no rows of a Banking table that has no rules of its own; everyone else sees every row as before.
+- **Row rules:** only the five `banking.trading_risk_*` tables limit rows, by desk. The other Banking tables declare `rows: open`: every reader of the source sees every row, also one a row rule limits (column masks still apply).
 
 ## What is in it
 
