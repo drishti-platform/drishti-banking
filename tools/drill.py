@@ -178,6 +178,21 @@ def git(*args: str) -> str:
     return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout
 
 
+def load_wait(limit: float, seconds: float, read=None, sleep=time.sleep, clock=time.monotonic) -> float | None:
+    """Waits while the 1-minute load is above ``limit``: None once it is not, else the load still there after ``seconds``."""
+    read = read or (lambda: os.getloadavg()[0])
+    until = clock() + seconds
+    load = read()
+    if load > limit and seconds > 0:
+        say(f"the machine's load {load:.1f} is above {limit:g}: waiting up to {seconds / 60:g} minutes")
+    while load > limit:
+        if clock() >= until:
+            return load
+        sleep(10)
+        load = read()
+    return None
+
+
 def python() -> str:
     return os.environ.get("DRISHTI_PYTHON") or sys.executable
 
@@ -294,6 +309,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--heavy", action="store_true", help="run each part through heavy.sh")
     p.add_argument("--allow-blocked", action="store_true")
     p.add_argument("--ignore-load", action="store_true")
+    p.add_argument("--load-wait", type=float, default=30, metavar="MINUTES", help="how long to wait for a load above the core count to fall before failing (default 30)")
     p.add_argument("--list", action="store_true")
     p.add_argument("--dry", action="store_true", help="print each part's command, run nothing")
     a = p.parse_args(argv)
@@ -320,8 +336,9 @@ def main(argv: list[str] | None = None) -> int:
     except FileExistsError:
         sys.exit(f"[drill] another drill holds {lock} (pid {lock.read_text().strip()}): one at a time; remove the file only when that process is gone")
     try:
-        if not a.ignore_load and not a.dry and os.getloadavg()[0] > (os.cpu_count() or 4) * 1.0:
-            sys.exit(f"[drill] the machine's load {os.getloadavg()[0]:.1f} is above its {os.cpu_count()} cores: wait, or --ignore-load")
+        cores = os.cpu_count() or 4
+        if not a.ignore_load and not a.dry and (load := load_wait(cores, a.load_wait * 60)) is not None:
+            sys.exit(f"[drill] the machine's load stayed at {load:.1f}, above its {cores} cores, for {a.load_wait:g} minutes: nothing started (--ignore-load starts anyway)")
         jar = home / "lib" / f"drishti-server-{revision()}-exec.jar"
         k = key(git("rev-parse", "HEAD").strip(), git("diff", "HEAD"), jar)
         journal = out / "journal.jsonl"
