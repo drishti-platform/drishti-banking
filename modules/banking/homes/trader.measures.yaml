@@ -45,4 +45,3 @@ mnemonics:
   - { mnemonic: "PREDEAL", about: "Pre-deal check" }
   - { mnemonic: "VAR BANK BACKTEST", about: "P&L against VaR" }
   - { mnemonic: "SENS", about: "Sensitivities" }
-  - { mnemonic: "NEWS", about: "News" }

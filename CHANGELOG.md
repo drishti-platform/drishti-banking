@@ -19,6 +19,8 @@
   Four further tables, over a table or computed in Python, have none either: `banking.counterparty_exposure_official_counterparties`,
   `banking.counterparty_exposure_official_netting_sets`, `banking.market_risk_var_latest` and
   `banking.desk_pnl_vs_exposure_py_result`. The five `banking.trading_risk_*` tables have rules.
+- **The trader's Home offers only Banking's and the platform's words.** Its launch list no longer names NEWS, a word of the news and events
+  module, which a Banking installation does not include: every chip on the Home opens.
 - **Every link of a Banking guide opens in Help.** The guides link only to what the Banking module ships: their pictures are in the module, a
   data contract opens its kind on the contract page, and links to repository files outside the module are gone. A test fails on any guide
   link that leaves the module.
