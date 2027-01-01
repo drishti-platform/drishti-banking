@@ -27,6 +27,7 @@ import com.ash.drishtiplatform.framework.packs.PackPaths;
 import com.ash.drishtiplatform.framework.packs.edition.Edition;
 import com.ash.drishtiplatform.framework.packs.edition.EditionEnvironmentPostProcessor;
 import com.ash.drishtiplatform.framework.packs.edition.Editions;
+import com.ash.drishtiplatform.framework.server.edition.LensOffer;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -179,8 +180,25 @@ class DistributionsTest {
     @Test
     void riskOffersItsLensesAndTheRequestFallsBackToTheDistribution() {
         StandardEnvironment env = boot("drishti.distribution", "risk");
-        assertThat(env.getProperty("drishti.lenses")).isEqualTo("risk,trading,market,sa_cva_py,sa_ccr_py,large_exposures_py");
-        assertThat(Editions.lensNames(env)).containsExactly("risk", "trading", "market", "sa_cva_py", "sa_ccr_py", "large_exposures_py");
+        assertThat(Editions.lensNames(env)).containsExactly("risk", "trading", "default");
+    }
+
+    /** A module installed beside Banking's offers its lens without an edit of the distribution: its list holds the word default. */
+    @Test
+    void theLensOfAModuleTheListDoesNotNameIsOffered() {
+        List<String> files = List.of("a_module_installed_later", "market", "risk", "trading");
+        LensOffer.Catalogue installed = new LensOffer.Catalogue() {
+            @Override public List<String> offered() { return files; }
+            @Override public boolean declared(String name) { return files.contains(name); }
+            @Override public List<String> files() { return files; }
+            @Override public boolean fileModuleOn(String name) { return true; }
+            @Override public boolean offDefault(String name) { return false; }
+        };
+        for (String distribution : List.of("risk", "banking")) {
+            LensOffer offer = LensOffer.of(Editions.lensNames(boot("drishti.distribution", distribution)), installed);
+            assertThat(offer.names()).as(distribution).containsExactly("risk", "trading", "a_module_installed_later", "market");
+            assertThat(offer.problems()).as(distribution).isEmpty();
+        }
     }
 
     @Test

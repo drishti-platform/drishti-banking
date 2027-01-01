@@ -5,6 +5,11 @@
 
 # Changelog
 
+## Unreleased
+
+- **A new module's lens needs no edit of the distribution.** The risk and banking distributions list their lenses as `risk, trading, default`:
+  the word `default` offers every other lens of the modules that are on, so a lens of a module installed later appears by itself.
+
 ## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **The generated Sutras declare the newest Rachana level.** The trading-system, counterparty-risk, market-risk and example pack Sutras

@@ -348,7 +348,7 @@ Add one to the engine file of its prefix to set it.
 |---|---|
 | `homes.roles.risk-viewer` | `risk-officer` |
 | `modules` | `banking, market_data, reference_data, trading_systems, rupaka` |
-| `lenses.offered` | `risk, trading, market, sa_cva_py, sa_ccr_py, large_exposures_py` |
+| `lenses.offered` | `risk, trading, default` |
 
 ## Distribution `drishti.risk`
 
@@ -356,4 +356,4 @@ Add one to the engine file of its prefix to set it.
 |---|---|
 | `homes.roles.risk-viewer` | `risk-officer` |
 | `modules` | `banking, market_data, reference_data, trading_systems, rupaka` |
-| `lenses.offered` | `risk, trading, market, sa_cva_py, sa_ccr_py, large_exposures_py` |
+| `lenses.offered` | `risk, trading, default` |
