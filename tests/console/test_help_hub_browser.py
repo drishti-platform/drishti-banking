@@ -30,13 +30,15 @@ import pytest
 
 pytest.importorskip("playwright.sync_api", reason="needs Playwright (pip install playwright)")
 
+from banking_host import host_banking  # noqa: E402
 from test_live_tabs_browser import browser, console_url  # noqa: E402,F401 - the shared fixtures
 
 pytestmark = pytest.mark.browser
 THEMES = ("terminal", "light")
 SHOTS = os.environ.get("DRISHTI_HELP_SHOTS")
-TILES = ["Get started", "Risk measures", "Data contracts", "Bring your data", "Analytics and BI", "Data", "Build", "Operate", "Reference", "Knowledge", "Internal"]
-MODULE_TILES = {"Capital markets", "Economy and public sector", "Market data", "Trading"}   # modules/*/console/plugin.yaml
+#: the Help home's head tiles (the console's own); a module is not a tile: it has a card under "Your modules"
+TILES = ["get-started", "use", "analyse", "administer", "build-modules", "build-apps", "reference", "tutorials", "whats-new"]
+BANKING_CARD = "[data-help-modules] a[href$='/help/section/module-banking']"
 
 
 @pytest.fixture(scope="module")
@@ -56,6 +58,7 @@ def public_console():
     engines.reset()
     app = create_app(load_settings(CONSOLE / "config"))
     app.state.backend = TickingBackend()
+    host_banking(app)                                     # banking's Help is its console part's, as a server hands it over
 
     async def nobody(cookie, _backend):
         return None
@@ -79,8 +82,9 @@ def test_a_signed_out_visitor_reads_every_running_engines_help(browser, public_c
     page = ctx.new_page()
     try:
         page.goto(public_console + "/help", wait_until="load")
-        tiles = [t.strip() for t in page.locator("[data-help-tiles] .hub-tile-t").all_text_contents()]
-        assert "Risk measures" in tiles and "Internal" not in tiles, tiles
+        tiles = page.locator("[data-help-tiles] .hub-tile").evaluate_all("els => els.map(e => e.dataset.section).filter(x => x)")
+        assert "use" in tiles and "administer" not in tiles, tiles
+        assert page.locator(BANKING_CARD).count() >= 1
         page.goto(public_console + "/help/section/module-banking", wait_until="load")
         for slug in ("module-banking-2", "module-banking-3", "module-banking-5", "module-banking-6"):
             assert page.locator(f"a[href='/help/{slug}']").count() == 1, slug
@@ -116,13 +120,12 @@ def test_the_front_door_and_a_section(browser, console_url, theme):
         assert page.locator("[data-help-q]").is_visible()
         most = [t.strip() for t in page.locator("[data-help-most] a").all_text_contents()]
         assert most == ["User guide", "VaR guide", "Tutorials", "What's new"], most
-        tiles = [t.strip() for t in page.locator("[data-help-tiles] .hub-tile-t").all_text_contents()]
-        # the core's sections, then a section for each module whose console parts this console hosts (its plugin.yaml title)
-        assert tiles[:len(TILES)] == TILES and set(tiles[len(TILES):]) <= MODULE_TILES, tiles
+        tiles = page.locator("[data-help-tiles] .hub-tile").evaluate_all("els => els.map(e => e.dataset.section).filter(x => x)")
+        assert tiles[:len(TILES)] == TILES and "knowledge" in tiles, tiles
         tops = page.evaluate("[...document.querySelectorAll('[data-help-tiles] .hub-tile')].map(t => Math.round(t.getBoundingClientRect().top))")
         assert len(set(tops)) < len(tops)                                       # several tiles to a row on a desktop
         _shot(page, f"01-help-front-door-{theme}")
-        page.locator("[data-help-tiles] a[data-section='module-banking']").click()
+        page.locator(BANKING_CARD).first.click()
         page.wait_for_url("**/help/section/module-banking")
         assert page.locator("[data-help-group]").count() == 1                   # the module's one group (its Help file's section)
         assert page.locator("[data-help-row]").count() >= 5                     # its guides, tutorials and the correlations guide
@@ -201,8 +204,8 @@ def test_the_help_centre_on_a_phone(browser, console_url, theme):
         assert s["mostWrap"] == "nowrap", s                                       # the most used row scrolls sideways inside itself
         assert s["small"] == 0, s
         _shot(page, f"03-help-phone-{theme}")
-        page.locator("[data-help-tiles] a[data-section='data']").tap()
-        page.wait_for_url("**/help/section/data")
+        page.locator(BANKING_CARD).first.tap()
+        page.wait_for_url("**/help/section/module-banking")
         small = page.evaluate("[...document.querySelectorAll('.sec-link')].filter(e => e.getBoundingClientRect().height < 43.5).length")
         assert small == 0
         assert page.evaluate("document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1")
