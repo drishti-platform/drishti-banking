@@ -86,3 +86,23 @@ def test_the_goldens_are_blocked_until_the_harness_is_repointed(tmp_path):
     (root / "pom.xml").write_text("<modules><module>tests/it</module></modules>")
     assert D.it_blocker(root) == ""
     assert "drishti-testkit" in D.it_blocker(root, tmp_path / "repo")
+
+
+def test_a_high_load_is_waited_for_and_one_that_stays_is_reported_with_its_figure():
+    now = [0.0]
+    sleep = lambda s: now.__setitem__(0, now[0] + s)   # noqa: E731
+    loads = iter([40.0, 30.0, 3.0])
+    assert D.load_wait(24, 600, read=lambda: next(loads), sleep=sleep, clock=lambda: now[0]) is None and now[0] == 20
+    now[0] = 0.0
+    assert D.load_wait(24, 60, read=lambda: 40.5, sleep=sleep, clock=lambda: now[0]) == 40.5 and now[0] == 60
+    assert D.load_wait(24, 0, read=lambda: 1.0) is None
+
+
+def test_the_drill_waits_for_the_load_before_it_refuses(tmp_path, monkeypatch):
+    seen = []
+    monkeypatch.setattr(D, "load_wait", lambda limit, seconds, **k: seen.append((limit, seconds)) or 99.0)
+    monkeypatch.setattr(D.framework, "root", lambda: tmp_path)
+    with pytest.raises(SystemExit) as stop:
+        D.main(["--out", str(tmp_path / "out"), "--parts", "console", "--load-wait", "2"])
+    assert seen == [(D.os.cpu_count() or 4, 120)] and "99.0" in str(stop.value) and "2 minutes" in str(stop.value)
+    assert not (tmp_path / "out" / "drill.lock").exists()
