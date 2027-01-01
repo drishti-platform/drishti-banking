@@ -175,7 +175,8 @@ class RiskSpeedCheckTest {
                     "speed-admin", Map.of("kinds", List.of("*"), "raw", true, "admin", true),
                     "speed-desk", Map.of("kinds", List.of("*"), "raw", true, "rows", Map.of("pnl-vector", DESK_RULE, "scenario-pv", DESK_RULE)))));
         }
-        env.put("SPRING_APPLICATION_JSON", PackagedServer.JSON.writeValueAsString(Map.of("drishti", settings)));
+        env.put("SPRING_APPLICATION_JSON", PackagedServer.JSON.writeValueAsString(SECOND_VIEWER     // VaR is closed by default: the desk viewer's nodes
+                ? Map.of("drishti", settings, "drishti.var.access.speed-desk[MGMT~BANK]", "positions") : Map.of("drishti", settings)));
         work0 = work;
         long s0 = System.nanoTime();
         server = PackagedServer.start(work, lake, DATE, env, SECOND_VIEWER ? bearer("speed-admin", "speed-admin") : null);

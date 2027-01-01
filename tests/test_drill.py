@@ -86,3 +86,27 @@ def test_the_goldens_are_blocked_until_the_harness_is_repointed(tmp_path):
     (root / "pom.xml").write_text("<modules><module>tests/it</module></modules>")
     assert D.it_blocker(root) == ""
     assert "drishti-testkit" in D.it_blocker(root, tmp_path / "repo")
+
+
+def test_the_lake_part_builds_the_lake_the_console_tests_ask_for(tmp_path, monkeypatch):
+    envs = {}
+
+    class Done:
+        def __init__(self, cmd, env, **k):
+            envs[current] = env
+
+        def wait(self, timeout=None):
+            return 0
+
+    for name in D.lane_values.LANE:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(D.subprocess, "Popen", Done)
+    monkeypatch.setattr(D, "command", lambda *a: ["true"])
+    monkeypatch.setattr(D, "it_blocker", lambda *a: "")
+    a = type("A", (), {"heavy": False, "dry": False})()
+    for current in ("lake", "it"):
+        D.run_part(a, tmp_path, current, tmp_path, [])
+    assert {k: envs["lake"][k] for k in D.lane_values.LANE} == D.lane_values.LANE
+    assert "APP_TEST_LANE_AS_OF" not in envs["it"]                 # the packaged-server tests keep the framework's day
+    conftest = (Path(D.__file__).resolve().parents[1] / "tests" / "console" / "conftest.py").read_text(encoding="utf-8")
+    assert "lane_values.LANE" in conftest and 'setdefault("APP_TEST_LANE' not in conftest
