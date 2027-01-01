@@ -17,7 +17,7 @@ static/js/drishti_help.js), dark and light:
 - the front door: the search box, the most used row and nine tiles (an administrator: Internal too), with no script error;
 - a tile opens its section; the section's rows filter as you type (a group with none left folds away), Enter searches that section only;
 - an address /help#cat-<id> opens that section;
-- F1 on the help pages and on the terminal opens the screen's guide;
+- F1 on a screen opens the screen's section beside the work, F1 again the guide; on a Help page F1 opens the guide;
 - a visitor who is not signed in reads every running engine's guides (Help is documentation), but not Internal;
 - on a phone (390 px): search first, the most used row scrolls sideways inside itself, the tiles stand in one column, every tile and
   row a finger tall, nothing scrolls sideways.
@@ -171,6 +171,9 @@ def test_f1_opens_the_screens_guide(browser, console_url):
             page.goto(console_url + start, wait_until="load")
             page.locator("body").click(position={"x": 5, "y": 400})
             page.keyboard.press("F1")
+            if screen != "help":
+                page.locator(".hc-peek [data-help-peek-open]").wait_for()
+                page.keyboard.press("F1")
             page.wait_for_url("**" + target + "**", timeout=10000)
     finally:
         ctx.close()

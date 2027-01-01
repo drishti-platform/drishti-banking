@@ -545,6 +545,12 @@ def console_keys() -> frozenset[str]:
     return yaml_keys("drishti-console/config/application.yaml")
 
 
+def elements_macros() -> frozenset[str]:
+    """``elements.<macro>``: the Elements macros a module template calls (the framework's web/templates/kernel/elements.html), not keys."""
+    text = (Path(FW) / "drishti-console" / "web" / "templates" / "kernel" / "elements.html").read_text(encoding="utf-8")
+    return frozenset("elements." + m for m in re.findall(r"\{%-?\s*macro\s+(\w+)\(", text))
+
+
 def setting_problems() -> list[str]:
     bad = []
     code = code_text()
@@ -568,7 +574,9 @@ def setting_problems() -> list[str]:
             if m and m.group(1) in console_top and not re.search(r"\.(py|ya?ml|md|js|html|json|example)$", token):
                 key = f"{m.group(1)}.{m.group(2)}"
                 parts = key.split(".")
-                if key not in console_keys() and key not in code and key not in NOT_SETTINGS and not (".".join(parts[:2]) in console_keys() and parts[-1].replace("-", "").replace("_", "") in code_words()):
+                if key.startswith("console.") and key[len("console."):] in console_keys():
+                    continue                     # a settings file's form of a console key (core/config.py: console.<key>)
+                if key not in console_keys() and key not in code and key not in NOT_SETTINGS and key not in elements_macros() and not (".".join(parts[:2]) in console_keys() and parts[-1].replace("-", "").replace("_", "") in code_words()):
                     bad.append(f"{rel}:{line}: `{key}` (no such console setting)")
     return bad
 
@@ -626,7 +634,7 @@ def code_problems() -> list[str]:
 
 # ---- 6. command words and kinds -------------------------------------------------------------------------------------
 
-RESERVED_WORDS = {"BI", "RUPAKA", "FORM", "FUNC", "VAR", "WHAT", "DATAMAP", "DATA", "EXPORT", "ADMIN", "SMAT", "PLAY", "FRSA", "PIVOT", "MCUBE", "CCUBE", "PVAR", "PREDEAL"}    # routes/terminal_routes.py (PVAR: var_routes.py, an alias of the explorer with the Parametric toggle on; FRSA: frtb_routes.py, the FRTB-SA capital screen; VAR: var_routes.py, the explorer; PIVOT: pivot_routes.py, the pivot screen; MCUBE: mcube_routes.py, the pivot screen with the MR lens; SMAT: smat_routes.py, the scenario matrix; DATA: data_routes.py, Export data; ADMIN: terminal_routes.py, the Admin pages by command): no pack may define these; PLAY: play_routes.py, the VaR Playground
+RESERVED_WORDS = {"BI", "RUPAKA", "FORM", "FUNC", "VAR", "WHAT", "DATAMAP", "DATA", "EXPORT", "ADMIN", "LOOKUP", "SMAT", "PLAY", "FRSA", "PIVOT", "MCUBE", "CCUBE", "PVAR", "PREDEAL", "HEALTH", "LOADS", "FEEDS", "ALERTS", "APPROVALS", "MODULES"}    # routes/terminal_routes.py (PVAR: var_routes.py, an alias of the explorer with the Parametric toggle on; FRSA: frtb_routes.py, the FRTB-SA capital screen; VAR: var_routes.py, the explorer; PIVOT: pivot_routes.py, the pivot screen; MCUBE: mcube_routes.py, the pivot screen with the MR lens; SMAT: smat_routes.py, the scenario matrix; DATA: data_routes.py, Export data; ADMIN: terminal_routes.py, the Admin pages by command): no pack may define these; PLAY: play_routes.py, the VaR Playground
 
 
 @functools.lru_cache(maxsize=None)

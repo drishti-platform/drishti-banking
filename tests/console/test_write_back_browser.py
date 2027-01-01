@@ -80,6 +80,8 @@ def test_a_correction_is_submitted_approved_applied_and_seen_by_another_browser(
     wait(pg, "document.querySelector('[data-wb-sheet] [data-wb-id]')")
     change = pg.get_attribute("[data-wb-sheet] [data-wb-id]", "data-wb-id")
     assert "Waiting for an approver" in sheet.inner_text()
+    pg.evaluate("id => document.dispatchEvent(new CustomEvent('drishti:edit', {detail: {id, type: 'submitted', state: 'awaiting', needed: 1, mine: true}}))", change)
+    assert "Waiting for an approver" in sheet.inner_text()        # the live notice of the submit keeps the words (it once read "submitted · chg-...")
 
     queue = browser.new_page(viewport={"width": 1500, "height": 950})
     queue.goto(stack + "/approvals?box=all&kind=change")                               # the one Approvals queue (all: the submitter sees it in Mine sent)

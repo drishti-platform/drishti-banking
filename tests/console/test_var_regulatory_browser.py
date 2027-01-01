@@ -151,7 +151,9 @@ def no_sideways_scroll(pg):
 
 def f1_opens(pg, anchor):
     pg.locator("h1").first.click()
-    pg.keyboard.press("F1")
+    pg.keyboard.press("F1")                                                     # the first press: the Help panel beside the work
+    pg.locator(".hc-peek [data-help-peek-open]").wait_for()
+    pg.keyboard.press("F1")                                                     # the second: the guide itself
     pg.wait_for_url("**/help/**")
     assert "module-banking-4" in pg.url and pg.url.endswith("#" + anchor), pg.url                 # the module's Help page 4, the regulatory VaR reporting guide (docs/help.yaml contextual:)
 
