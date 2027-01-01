@@ -13,6 +13,9 @@
   own copy of the table, in place of `rows: open`.
 - **A new module's lens needs no edit of the distribution.** The risk and banking distributions list their lenses as `risk, trading, default`:
   the word `default` offers every other lens of the modules that are on, so a lens of a module installed later appears by itself.
+- **The official results stores are healthy on a fresh install.** `var-results` and `exposure-results` are `may-be-empty`: until the
+  first official capture they read "empty: nothing loaded yet" (UP) instead of DOWN in the retry loop, and the capture is read at once,
+  with no connector restart.
 
 ## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 

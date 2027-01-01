@@ -290,6 +290,7 @@ connectors:
     - exposure-official-cpty
     settings:
       lake: ccr-official
+      may-be-empty: true            # nothing until the first official capture writes it: healthy and empty, never DOWN
       lake-tables: risk-results.exposure-official-cpty
       layout:
         exposure-official-cpty:

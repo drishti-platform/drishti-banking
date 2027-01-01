@@ -271,6 +271,7 @@ connectors:
     - var-official-synthetic
     settings:
       lake: var-official
+      may-be-empty: true            # nothing until the first official capture writes it: healthy and empty, never DOWN
       lake-tables: risk-results.var-official,risk-results.var-official-synthetic
       layout:
         var-official:
