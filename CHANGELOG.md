@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.8.0 (unreleased; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
+## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **The generated Sutras declare the newest Rachana level.** The trading-system, counterparty-risk, market-risk and example pack Sutras
   read 1.12, as their generators write them.
