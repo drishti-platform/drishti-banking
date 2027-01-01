@@ -5,6 +5,12 @@
 
 # Changelog
 
+## Unreleased
+
+- **The official results stores are healthy on a fresh install.** `var-results` and `exposure-results` are `may-be-empty`: until the
+  first official capture they read "empty: nothing loaded yet" (UP) instead of DOWN in the retry loop, and the capture is read at once,
+  with no connector restart.
+
 ## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
 - **The generated Sutras declare the newest Rachana level.** The trading-system, counterparty-risk, market-risk and example pack Sutras
