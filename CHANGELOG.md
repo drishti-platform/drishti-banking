@@ -11,6 +11,8 @@
   rule limits them on the table's kind (also the shipped `trader-<system>` roles) sees every row of them, as every other reader does; column masks
   still apply. The five `banking.trading_risk_*` tables keep their rules by desk. A site that wants one of the others limited gives it rules in its
   own copy of the table, in place of `rows: open`.
+- **A new module's lens needs no edit of the distribution.** The risk and banking distributions list their lenses as `risk, trading, default`:
+  the word `default` offers every other lens of the modules that are on, so a lens of a module installed later appears by itself.
 
 ## 1.8.0 (2027-01-01; for Drishti framework i15, `v2.9.11.i_15`; Drishti Risk 0.7.1, Rūpaka 0.15.0)
 
