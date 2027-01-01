@@ -24,11 +24,10 @@ if not (_FWT / "conftest.py").is_file():
 sys.path.append(str(_FWT))
 sys.path.append(str(FW / "drishti-console"))
 framework.reach()
-os.environ.setdefault("APP_TEST_LANE_AS_OF", "2026-09-30")    # the lane's business date: the last test trade date (the VaR golden test's day), before the framework's lane profile is read
-os.environ.setdefault("APP_TEST_SERVED_MODULES", "banking,trading_systems,market_data,reference_data")   # the modules of this application's distribution: the framework's pack views bind only their packs
-# the lane's cast (rita, hana, ...) is seeded with the packs of the modules the models read: the trade, trade-valuation, market-risk and counterparty-risk kinds, the source systems' packs and GLEIF
-os.environ.setdefault("APP_TEST_LANE_PACKS", "trading,market-risk,counterparty-risk,gleif,calypso,endur,ici,murex,swapone,wss")
-os.environ.setdefault("APP_TEST_LANE_OWN_TRADES", "1")        # the lane serves the lake's banking trades (kind trade), not the framework fixture's neutral ones
+import lane_values  # noqa: E402
+
+for _k, _v in lane_values.LANE.items():                            # the lane's values, before the framework's lane profile is read
+    os.environ.setdefault(_k, _v)
 
 _ns = globals()
 _ns["__file__"] = str(_FWT / "conftest.py")                  # the framework's own paths (CONSOLE, FIXTURES, the tools folder) follow from it

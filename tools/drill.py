@@ -49,6 +49,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 import framework  # noqa: E402
+import lane_values  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
 PARTS = {"preflight": (1, "check"), "build": (10, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
@@ -274,6 +275,8 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
     if a.dry:
         return "passed", [], 0.0
     env = {**os.environ, "DRISHTI_FRAMEWORK": str(home), "DRISHTI_HOME": str(home), "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
+    if part == "lake":
+        env = {**lane_values.LANE, **env}             # the lake the console and browser tests ask for (their conftest takes the same values)
     if part in ("goldens", "it", "timing"):
         env["DRILL_REQUIRE_ENGINES"] = "1"            # a test without the Risk engine JARs fails, never skips: a green part ran them
     log = (out / f"{part}.log").open("ab")

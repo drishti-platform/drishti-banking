@@ -37,6 +37,30 @@ def test_a_new_test_file_runs_without_being_listed(tmp_path):
     assert D.banking_tests(tmp_path) == {"console": ["tests/console/sub/test_new.py"], "browser": ["tests/console/sub/test_new_browser.py"]}
 
 
+def test_the_lake_part_builds_the_lake_the_console_tests_ask_for(tmp_path, monkeypatch):
+    envs = {}
+
+    class Done:
+        def __init__(self, cmd, env, **k):
+            envs[current] = env
+
+        def wait(self, timeout=None):
+            return 0
+
+    for name in D.lane_values.LANE:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(D.subprocess, "Popen", Done)
+    monkeypatch.setattr(D, "command", lambda *a: ["true"])
+    monkeypatch.setattr(D, "it_blocker", lambda *a: "")
+    a = type("A", (), {"heavy": False, "dry": False})()
+    for current in ("lake", "it"):
+        D.run_part(a, tmp_path, current, tmp_path, [])
+    assert {k: envs["lake"][k] for k in D.lane_values.LANE} == D.lane_values.LANE
+    assert "APP_TEST_LANE_AS_OF" not in envs["it"]                 # the packaged-server tests keep the framework's day
+    conftest = (Path(D.__file__).resolve().parents[1] / "tests" / "console" / "conftest.py").read_text(encoding="utf-8")
+    assert "lane_values.LANE" in conftest and 'setdefault("APP_TEST_LANE' not in conftest
+
+
 def test_the_lake_is_built_before_the_workers_that_read_it():
     assert D.with_lake(["console", "browser"]) == ["lake", "console", "browser"]                      # the parts as the release drill names them
     assert D.with_lake(list(D.PARTS)) == list(D.PARTS) and list(D.PARTS).index("lake") < min(list(D.PARTS).index(p) for p in D.WORKERS)
