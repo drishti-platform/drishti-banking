@@ -150,9 +150,11 @@ class PreparedDateTest {
         }
     }
 
-    /** A time over its budget is said, not failed: on a loaded machine these measure the machine (the figures are kept in prepared-<tier>.json). */
+    /** A time over its budget is said, not failed: on a loaded machine these measure the machine (the figures are kept in prepared-<tier>.json).
+     *  Ten times over is no load: that fails. */
     static void report(Map<String, Object> out, String key, long budgetMs, String what) {
         long ms = (long) out.get(key);
+        assertThat(ms).as(what + ": ten times its budget of " + budgetMs + " ms").isLessThanOrEqualTo(10 * budgetMs);
         if (ms > budgetMs) {
             System.out.println("over budget, reported only: " + what + ": " + ms + " ms, budget " + budgetMs + " ms");
         }
