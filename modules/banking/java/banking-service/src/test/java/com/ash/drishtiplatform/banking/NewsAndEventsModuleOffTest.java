@@ -74,7 +74,7 @@ class NewsAndEventsModuleOffTest {
             assertThat(pack.path("domain").asText()).as(p).isEqualTo("news_and_events");
             pack.path("connectors").fieldNames().forEachRemaining(theirs::add);
         }
-        assertThat(theirs).hasSize(4);
+        assertThat(theirs).containsExactlyInAnyOrder("news-feed-store", "news-lookup", "news-lookup-cache", "news-store", "officialnews-store", "gdelt-store");
         assertThat(sources.connectorStatuses().keySet()).doesNotContainAnyElementsOf(theirs);
     }
 
