@@ -18,15 +18,14 @@ It is two modules on the one Drishti framework (one server, one console): `banki
 [Rūpaka](https://github.com/drishti-platform/drishti-rupaka) module, which Banking requires and installs with itself. Dependencies run one way: this repository needs a pinned release of
 the framework, the Drishti Risk engines and Rūpaka; the framework names nothing here.
 
-## Version 1.8.0
+## Version 1.9.0
 
-Drishti Banking 1.8.0 is for Drishti framework 2.9.11.i15 (`v2.9.11.i_15`), with Drishti Risk 0.7.1 and Rūpaka 0.15.0. New for a risk desk:
+Drishti Banking 1.9.0 is for Drishti framework 2.9.11.i16 (`v2.9.11.i_16`), with Drishti Risk 0.7.2 and Rūpaka 0.16.0. New for a risk desk:
 
-- **Limit breaches are worked on the screen.** A VaR limit has its own page (`VLIM`) with a breach explanation and a request for a temporary limit
-  increase, approved by someone who is not the requester; limit checks, the playground and official captures say which limit applied.
-- **`PLAY VAR` and `PLAY FRTB`** open the playgrounds, and the VaR what-if takes a limit to try.
-- **Three roles** ship (`risk-viewer`, `risk-manager`, `risk-officer`), with golden applications under `modules/banking/examples/apps`.
-- **Row rules:** only the five `banking.trading_risk_*` tables limit rows, by desk. The other Banking tables declare `rows: open`: every reader of the source sees every row, also one a row rule limits (column masks still apply).
+- **The trade, cash-flow, counterparty, netting-set, VaR, exposure and limit tables are open to every desk** (`rows: open`): a person whose row rule limits
+  them, also the shipped `trader-<system>` roles, sees every row as every other reader does. Column masks still apply.
+- **A new module's lens appears by itself**: the risk and banking distributions list their lenses as `risk, trading, default`.
+- **The official results stores are healthy on a fresh install**: they read "empty: nothing loaded yet" until the first official capture.
 
 ## What is in it
 
