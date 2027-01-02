@@ -137,6 +137,11 @@ final class VarAccess {
      * does not test the rule trade by trade: such a viewer sees the figures of the nodes and nothing that names or shows one position or trade.
      */
     /** {@code 403} in words unless the person may see VaR at all (its kind) and no row rule on another input closes it ({@link #open}). */
+    /** Whether {@code p} may see VaR at all (the vector kind, with its module): what offers them the VaR source. Nobody signed in: no. */
+    boolean mayVar(Principal p) {
+        return p != null && mayKind(p, props.kinds().vector());
+    }
+
     void requireVar(Principal p) {
         if (!mayKind(p, props.kinds().vector())) {
             throw new DrishtiException(ErrorCode.FORBIDDEN, "your role may not see VaR (the kind " + props.kinds().vector() + ")");

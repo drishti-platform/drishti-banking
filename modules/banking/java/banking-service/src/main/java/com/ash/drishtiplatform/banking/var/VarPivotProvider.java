@@ -215,8 +215,8 @@ public final class VarPivotProvider implements PivotProvider {
 
     @Override
     public Map<String, String> sources(Viewer v) {
-        if (!on.getAsBoolean()) {
-            return Map.of();
+        if (!on.getAsBoolean() || !(v != null && v.principal() instanceof Principal p && svc.access().mayVar(p))) {
+            return Map.of();                                   // a person who may not see VaR is not offered its source (its figures refuse them anyway)
         }
         return Map.of(SOURCE, mr() ? "VaR · MR cube (the VaR engine's trades and scenario vectors)" : "VaR (the VaR engine's trades and scenario vectors)");
     }
