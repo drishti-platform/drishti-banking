@@ -7,7 +7,7 @@ command this repository already has (tools/app.py, pytest, Maven). Modelled on t
     python3 tools/drill.py [--framework DIR] [--maven-repo DIR] [--out DIR] [--heavy] [--parts a,b] [--resume] [--allow-blocked] [--list] [--dry]
 
 The framework is one folder (a checkout or an install: --framework, else DRISHTI_FRAMEWORK, else DRISHTI_HOME), pinned by .mvn/maven.config. The parts,
-in order, with the minutes each is budgeted (about 125 minutes in all; the goldens and it parts are most of it):
+in order, with the minutes each is budgeted (about 125 minutes in all; the goldens and it parts are most of it; the two sample parts run only when named):
 
   preflight   1  the pin (app.py check), java, the machine's load
   build      10  app.py build --tests: the modules and their unit tests
@@ -21,6 +21,12 @@ in order, with the minutes each is budgeted (about 125 minutes in all; the golde
   browser    20  every file of tests/console named *_browser, on two workers: the VaR explorer, regulatory, exposure, cube, play, FRTB ...
   timing      8  tests/it's timing group (the classes tagged timing, found, not listed): they assert time, so they run alone, last; the release drill runs
                  it after its other parts, which may run beside each other (its reports in tests/it/target/timing-reports, its log timing.log)
+
+The release runs without the three Python risk samples: its caller leaves out the tests marked ``sample`` (PYTEST_ADDOPTS ``-m "not sample"``) and packs no sample
+for tests/it (MAVEN_ARGS ``-Ddrishti.samples=false``). The nightly run names these two parts, which no default run holds:
+
+  sample      2  the tests marked sample (the samples' access-grid cells and lenses), with the drishti-modules checkout beside this repository
+  sample-it  20  the exposure classes of tests/it with the SA-CCR sample packed (DRISHTI_MODULES_HOME): the proxy answers as figures
 
 ``goldens`` and ``it`` run tests/it (a module of the root pom, its test dependencies from the framework's SDK repository) on the framework install's exec
 jar and stock packages (read only), this application's packages (pack) and the Risk engine JARs (installed into --app-home, or --risk-jars), over a lake of the framework's stock test
@@ -53,7 +59,11 @@ import lane_values  # noqa: E402
 
 #: part -> (minutes budgeted, kind); a part runs for at most twice its budget
 PARTS = {"preflight": (1, "check"), "build": (10, "app"), "pack": (3, "app"), "install": (1, "app"), "start": (4, "pytest"),
-         "goldens": (30, "maven"), "it": (32, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (20, "pytest"), "timing": (8, "maven")}
+         "goldens": (30, "maven"), "it": (32, "maven"), "lake": (8, "lake"), "console": (8, "pytest"), "browser": (20, "pytest"), "sample": (2, "pytest"), "sample-it": (20, "maven"), "timing": (8, "maven")}
+#: the parts of the nightly sample run: never in a default run
+NIGHTLY = ("sample", "sample-it")
+SAMPLE_TESTS = ("tests/access", "tests/test_distribution_lenses.py")
+SAMPLE_IT = ("ExposureRouteShapeTest", "ExposureSideBySideTest")
 #: the pytest workers of the two console parts (the lane servers are shared: one file, or one xdist group, stays on one worker)
 WORKERS = {"console": ("-n", "4", "--dist", "loadfile"), "browser": ("-n", "2", "--dist", "loadgroup")}
 GOLDENS = ("PackagedVarGoldenTest", "RiskSideBySideTest")
@@ -65,6 +75,10 @@ def timing_classes(root: Path = ROOT) -> list[str]:
     """The test classes of tests/it tagged timing (class or method), found, not listed: the timing part runs them, the it part leaves them out."""
     src = root / "tests" / "it" / "src" / "test" / "java"
     return sorted(p.stem for p in src.rglob("*Test.java") if TIMING_TAG.search(p.read_text(encoding="utf-8", errors="replace"))) if src.is_dir() else []
+
+
+def default_parts() -> list[str]:
+    return [p for p in PARTS if p not in NIGHTLY]
 
 
 def say(msg: str) -> None:
@@ -226,6 +240,8 @@ def maven_cmd(a, home: Path, part: str) -> list[str]:
         base.insert(6, f"-Ddrishti.risk.recorded={recorded}")   # ExposureSideBySideTest's raw-bit reference (drishti-risk tck/recorded/ccr/recorder-<date>.yaml)
     if part == "goldens":
         return [*base, f"-Dtest={','.join(GOLDENS)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
+    if part == "sample-it":
+        return [*base, "-Ddrishti.timing.skip=true", f"-Dtest={','.join(SAMPLE_IT)}", "-Dsurefire.failIfNoSpecifiedTests=false"]
     # the timing group fails rather than skips in a drill without its sizes
     speed = [f"-Dspeed.positions={os.environ.get('DRILL_SPEED_POSITIONS', '10000')}", "-Dspeed.exposure=true"]
     if part == "timing":                # alone: only the timing execution has tests to run (the default one leaves the group out); its own reports folder
@@ -244,6 +260,8 @@ def command(a, home: Path, part: str, out: Path, only: list[str]) -> list[str]:
         return app(a, home, "pack")
     if part == "install":
         return app(a, home, "install")
+    if part == "sample":
+        return pytest_cmd(out, part, only or ["-m", "sample", *SAMPLE_TESTS])
     if part == "start":
         return pytest_cmd(out, part, only or list(START_TESTS))
     if part == "lake":
@@ -265,7 +283,7 @@ def heavy(a, cmd: list[str]) -> list[str]:
 def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str, list[str], float]:
     """One part: its command in a process group of its own, stopped by that group when it runs past twice its budget. (outcome, failed ids, seconds)"""
     t0 = time.monotonic()
-    if part in ("goldens", "it", "timing"):
+    if part in ("goldens", "it", "sample-it", "timing"):
         why = it_blocker(ROOT, home / "sdk" / "repo" if (home / "sdk" / "repo").is_dir() else None)
         if why:
             say(f"{part}: BLOCKED: {why}")
@@ -277,7 +295,7 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
     env = {**os.environ, "DRISHTI_FRAMEWORK": str(home), "DRISHTI_HOME": str(home), "TMPDIR": os.environ.get("TMPDIR", "/tmp")}
     if part == "lake":
         env = {**lane_values.LANE, **env}             # the lake the console and browser tests ask for (their conftest takes the same values)
-    if part in ("goldens", "it", "timing"):
+    if part in ("goldens", "it", "sample-it", "timing"):
         env["DRILL_REQUIRE_ENGINES"] = "1"            # a test without the Risk engine JARs fails, never skips: a green part ran them
     log = (out / f"{part}.log").open("ab")
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
@@ -319,12 +337,12 @@ def main(argv: list[str] | None = None) -> int:
     if a.list:
         for part, (m, kind) in PARTS.items():
             print(f"{part:10} {m:3} min  {kind}")
-        print(f"total {sum(m for m, _ in PARTS.values())} min budgeted")
+        print(f"total {sum(PARTS[p][0] for p in default_parts())} min budgeted (without the nightly {', '.join(NIGHTLY)})")
         return 0
     if a.framework:
         os.environ["DRISHTI_FRAMEWORK"] = str(Path(a.framework).expanduser())
     home = framework.root()
-    wanted = [x for x in (a.parts.split(",") if a.parts else PARTS)]
+    wanted = [x for x in (a.parts.split(",") if a.parts else default_parts())]
     bad = [x for x in wanted if x not in PARTS]
     if bad:
         sys.exit(f"[drill] unknown part {', '.join(bad)} (parts: {', '.join(PARTS)})")
@@ -360,7 +378,7 @@ def main(argv: list[str] | None = None) -> int:
                 say(f"{part}: FAILED" + (f" ({len(failed)} tests; log {out / (part + '.log')})" if failed else f" (log {out / (part + '.log')})"))
                 if part in ("preflight", "build", "pack", "install", "lake"):
                     break                                       # nothing after these can mean anything
-        say("summary: " + ", ".join(f"{n} {o} {s / 60:.1f} min" for n, (o, s) in results.items()) + f"; total {(time.monotonic() - t_all) / 60:.1f} min of {sum(m for m, _ in PARTS.values())} budgeted")
+        say("summary: " + ", ".join(f"{n} {o} {s / 60:.1f} min" for n, (o, s) in results.items()) + f"; total {(time.monotonic() - t_all) / 60:.1f} min of {sum(PARTS[p][0] for p in wanted)} budgeted")
         bad = [n for n, (o, _) in results.items() if o == "failed" or (o == "blocked" and not a.allow_blocked)]
         return 1 if bad else 0
     finally:

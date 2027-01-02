@@ -3,6 +3,7 @@
 """The banking drill runner (tools/drill.py), its pure parts: the test lists, the journal key and plan, the junit reader, the blocked check. No JVM."""
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -17,8 +18,17 @@ pytestmark = [pytest.mark.module_banking]
 
 def test_the_parts_are_budgeted_inside_the_target():
     # the parts as measured (build 10 and browser 20 minutes, the goldens 29 on two forks); the timing part runs alone and last
-    assert 45 <= sum(m for m, _ in D.PARTS.values()) <= 130
+    assert 45 <= sum(D.PARTS[p][0] for p in D.default_parts()) <= 130
     assert list(D.PARTS)[:4] == ["preflight", "build", "pack", "install"]
+
+
+def test_the_sample_parts_run_only_when_named():
+    assert D.NIGHTLY == ("sample", "sample-it") and set(D.NIGHTLY) <= set(D.PARTS)
+    assert not set(D.NIGHTLY) & set(D.default_parts()) and D.default_parts()[-1] == "timing"
+    assert D.command(argparse.Namespace(), Path("/fw"), "sample", Path("/o"), [])[-len(D.SAMPLE_TESTS) - 2:] == ["-m", "sample", *D.SAMPLE_TESTS]
+    a = argparse.Namespace(maven_repo="/m2", tail=None, risk_jars=None, risk_recorded=None)
+    cmd = D.maven_cmd(a, Path("/fw"), "sample-it")
+    assert "-Dtest=ExposureRouteShapeTest,ExposureSideBySideTest" in cmd and "clean" not in cmd and not any("drishti.samples" in x for x in cmd)
 
 
 def test_every_test_file_of_the_console_folder_runs_in_one_of_the_two_parts():

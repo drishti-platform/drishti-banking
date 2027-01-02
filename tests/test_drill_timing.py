@@ -28,4 +28,4 @@ def test_it_leaves_the_timing_group_out_and_the_timing_part_runs_it_alone_and_la
     assert "-Ddrishti.timing.skip=true" in it and "-Ddrishti.timing.skip=false" not in it
     assert "-Ddrishti.timing.skip=false" in timing and any(x.startswith("-Dtest=") and "PreparedDateTest" in x for x in timing)
     assert any(x.startswith("-Dsurefire.reportsDirectory=") and x.endswith("timing-reports") for x in timing)    # never the it part's reports
-    assert list(D.PARTS)[-1] == "timing" and D.PARTS["timing"][1] == "maven"
+    assert D.default_parts()[-1] == "timing" and D.PARTS["timing"][1] == "maven"
