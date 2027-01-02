@@ -5,7 +5,7 @@
 
 # Changelog
 
-## 1.9.0 (unreleased; for Drishti framework i16, `v2.9.11.i_16`; Drishti Risk 0.7.2, Rūpaka 0.16.0)
+## 1.9.0 (2027-01-02; for Drishti framework i16, `v2.9.11.i_16`; Drishti Risk 0.7.2, Rūpaka 0.16.0)
 
 - **The trade, counterparty, netting-set, VaR, exposure and limit tables are open to every desk.** Each declares `rows: open`, so a person whose row
   rule limits them on the table's kind (also the shipped `trader-<system>` roles) sees every row of them, as every other reader does; column masks
