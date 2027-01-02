@@ -7,6 +7,9 @@
 
 ## Unreleased
 
+- **Banking works without the three Python risk samples** (`sa_ccr_py`, `sa_cva_py`, `large_exposures_py`). The proxy what-if and the
+  pre-deal check without a template are the only answers that need one (`sa_ccr_py`); their refusal now names the command that adds it. The
+  samples' access-grid cells and lens checks carry the test mark `sample`.
 - **The trade, counterparty, netting-set, VaR, exposure and limit tables are open to every desk.** Each declares `rows: open`, so a person whose row
   rule limits them on the table's kind (also the shipped `trader-<system>` roles) sees every row of them, as every other reader does; column masks
   still apply. The five `banking.trading_risk_*` tables keep their rules by desk. A site that wants one of the others limited gives it rules in its

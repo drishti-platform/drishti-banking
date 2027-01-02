@@ -34,7 +34,7 @@ import java.util.function.Supplier;
  * The SA-CCR part of the exposure what-if's proxy (method {@code addon}) and of the pre-deal check without a template: each candidate's scale
  * {@code SF x d x |delta|} (the supervisory factor of its asset class, its adjusted notional, its delta), asked of the SA-CCR module's engine
  * ({@code sa-ccr}, output {@code saccr-proxy}) through the kernel's engine host by its id. Banking holds no SA-CCR parameter and does not depend
- * on the module at build time: when the module is not installed or is off, the two proxy answers are refused in words, and everything else in
+ * on the module at build time: it is a sample, and when it is not installed or is off, the two proxy answers are refused in words, and everything else in
  * exposure works as before. The module is asked as the caller, so its answer keeps to what they may read.
  */
 final class SaCcrProxy {
@@ -42,6 +42,8 @@ final class SaCcrProxy {
     /** The SA-CCR module's engine and the output that answers the proxy's scales. */
     static final String ENGINE = "sa-ccr";
     static final String OUTPUT = "saccr-proxy";
+    /** The one command that adds the sample module which holds the factors. */
+    static final String INSTALL = "python tools/drishti.py module add sa_ccr_py";
 
     /** One candidate as the proxy asks it: its id, its asset class in words, notional, delta and remaining life in years. */
     record Candidate(String id, String assetClass, double notional, double delta, double lifeYears) {}
@@ -55,8 +57,8 @@ final class SaCcrProxy {
     /** The words of a refusal when the module is not here. */
     static String absent() {
         return "the proxy what-if (method addon) and the pre-deal check without a template take each trade's SA-CCR supervisory factor from the SA-CCR "
-                + "module (sa_ccr_py, engine " + ENGINE + "), which is not installed or is off on this server: install or switch on the module, or use the "
-                + "exact method (paths, or a pre-deal check LIKE a booked trade), which does not need it";
+                + "module (sa_ccr_py, engine " + ENGINE + "), which is not installed or is off on this server. Add it with " + INSTALL + " (Admin > Modules "
+                + "switches on one already installed), or use the exact method (paths, or a pre-deal check LIKE a booked trade), which does not need it";
     }
 
     /** True when the module's engine runs here. */

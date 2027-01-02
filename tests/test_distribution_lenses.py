@@ -14,8 +14,9 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 DISTRIBUTIONS = sorted((ROOT / "distribution").glob("*.yaml"))
 
-#: the catalogue modules (drishti-modules) installed beside Banking, each with its lens files (lenses/<lens>.yaml)
-CATALOGUE = {"sa_cva_py": ["sa_cva_py"], "sa_ccr_py": ["sa_ccr_py"], "large_exposures_py": ["large_exposures_py"]}
+#: the sample modules (drishti-modules) a site may install beside Banking, each with its lens files (lenses/<lens>.yaml); the tests that name them carry the
+#: mark ``sample``: Banking works without them
+SAMPLES = {"sa_cva_py": ["sa_cva_py"], "sa_ccr_py": ["sa_ccr_py"], "large_exposures_py": ["large_exposures_py"]}
 #: the role and cube lenses the banking registry declares that both distributions leave out on purpose (a site names them in drishti.lenses)
 LEFT_OUT = {"cro", "mr-cube", "ccr-cube"}
 #: the word of a lens list that offers every other lens of the modules that are on (the kernel's LensOffer)
@@ -48,18 +49,27 @@ def test_there_are_distributions_and_banking_modules_have_lenses():
 def test_a_distribution_lists_every_lens_of_every_module_it_installs(path):
     if DEFAULT in offered(path):
         return
-    want = own_lenses() | {lens for lenses in CATALOGUE.values() for lens in lenses}
-    missing = sorted(want - set(offered(path)))
+    missing = sorted(own_lenses() - set(offered(path)))
     assert not missing, f"{path.name} leaves out the lenses {missing}: a lens the list does not name is not offered"
 
 
-def test_the_catalogue_lenses_are_the_modules_own_when_a_checkout_is_here():
+@pytest.mark.sample
+@pytest.mark.parametrize("path", DISTRIBUTIONS, ids=lambda p: p.name)
+def test_a_distribution_offers_the_lenses_of_the_samples(path):
+    if DEFAULT in offered(path):
+        return
+    missing = sorted({lens for lenses in SAMPLES.values() for lens in lenses} - set(offered(path)))
+    assert not missing, f"{path.name} leaves out the samples' lenses {missing}: a lens the list does not name is not offered"
+
+
+@pytest.mark.sample
+def test_the_sample_lenses_are_the_modules_own_when_a_checkout_is_here():
     home = os.environ.get("DRISHTI_MODULES_HOME", "")
     if not home or not (Path(home) / "modules").is_dir():
         pytest.skip("DRISHTI_MODULES_HOME names no drishti-modules checkout")
-    for module, lenses in CATALOGUE.items():
+    for module, lenses in SAMPLES.items():
         files = sorted(p.stem for p in (Path(home) / "modules" / module / "lenses").glob("*.yaml"))
-        assert files == sorted(lenses), f"{module}'s lens files are {files}; CATALOGUE says {lenses}"
+        assert files == sorted(lenses), f"{module}'s lens files are {files}; SAMPLES says {lenses}"
 
 
 # ---- every lens a shipped distribution names is a lens something publishes (a typo, sa_cav_py, is red here; a site's own list only warns at run time)
@@ -113,6 +123,6 @@ def test_every_lens_a_distribution_names_is_published(path):
 
 def test_a_typo_in_a_lens_list_is_red():
     known = _known()
-    assert "sa_cva_py" in known and not unknown_lenses(["risk", "sa_cva_py"], known)
-    assert unknown_lenses(["risk", "sa_cav_py"], known) == ["sa_cav_py"]
+    assert "market" in known and not unknown_lenses(["risk", "market"], known)
+    assert unknown_lenses(["risk", "markte"], known) == ["markte"]
     assert not unknown_lenses(["risk", DEFAULT], known)

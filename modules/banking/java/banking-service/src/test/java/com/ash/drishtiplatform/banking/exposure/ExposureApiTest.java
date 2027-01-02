@@ -307,7 +307,7 @@ class ExposureApiTest {
         try {
             mvc.perform(post("/api/v1/risk/exposure/what-if").header("Authorization", as("rita", "risk")).param("asOf", ExposureLakeFixture.DAY.toString())
                     .contentType(MediaType.APPLICATION_JSON).content(body)).andExpect(status().isServiceUnavailable())
-                    .andExpect(jsonPath("$.code").value("DRS-1022")).andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("SA-CCR module")));
+                    .andExpect(jsonPath("$.code").value("DRS-1022")).andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.containsString("python tools/drishti.py module add sa_ccr_py")));
         } finally {
             SaCcrStandIn.installed(true);
         }

@@ -329,13 +329,11 @@ itself for everyone (pinned inputs, intraday marks, a load the engine refused: V
 in words, because the server's own route cannot apply such a rule. Limit such a role with node rules (`drishti.var.access`) instead where it
 must read those dates.
 
-### The exposure proxy and the pre-deal check without a template need the SA-CCR module
+### The exposure proxy and the pre-deal check without a template need the SA-CCR sample module
 
-The `addon` what-if and a pre-deal check of a described trade (asset class, notional, maturity) take each trade's SA-CCR supervisory factor
-from the SA-CCR module (`sa_ccr_py`). Without it they answer *the proxy what-if ... take each trade's SA-CCR supervisory factor from the
-SA-CCR module ..., which is not installed or is off on this server* (`503 DRS-1022`); the exact method, a check `LIKE` a booked trade and
-every other exposure figure work as before. Install the module's `.dmod` into the modules folder and switch it on for the roles that use
-exposure (Admin → Modules), as for any module; the node needs Python 3.11 with PyYAML and PyArrow (`DRISHTI_PYTHON`).
+Banking runs without the three Python risk samples. Two answers, the `addon` what-if and a pre-deal check of a described trade, need
+`sa_ccr_py` and are refused without it (`503 DRS-1022`), naming the command that adds it. Which figures need it and how to add it:
+[EXPOSURE_GUIDE.md](../modules/banking/guides/EXPOSURE_GUIDE.md), "The proxy needs the SA-CCR module".
 
 ### Building a module from the quickstart
 

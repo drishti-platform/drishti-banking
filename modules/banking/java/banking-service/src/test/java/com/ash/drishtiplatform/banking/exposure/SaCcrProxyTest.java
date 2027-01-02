@@ -81,9 +81,15 @@ class SaCcrProxyTest {
             assertThat(p.here()).isFalse();
             assertThatThrownBy(() -> p.scales(alfa, List.of(fx))).isInstanceOfSatisfying(DrishtiException.class, x -> {
                 assertThat(x.errorCode()).isEqualTo(ErrorCode.ENGINE_BLOCKED);
-                assertThat(x.getMessage()).contains("SA-CCR module").contains("not installed or is off").contains("LIKE a booked trade");
+                assertThat(x.getMessage()).contains("SA-CCR module").contains("not installed or is off").contains("LIKE a booked trade")
+                        .contains(SaCcrProxy.INSTALL);
             });
         }
+    }
+
+    @Test
+    void theInstallCommandIsTheOneTheRefusalNames() {
+        assertThat(SaCcrProxy.INSTALL).isEqualTo("python tools/drishti.py module add sa_ccr_py");
     }
 
     @Test

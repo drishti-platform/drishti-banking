@@ -48,7 +48,7 @@ modules:
 
 lenses:
   # the list wins over every module's own lens: risk and trading first, then the word default, which is every other lens of the modules that
-  # are on (market, and those of catalogue modules installed beside these: SA-CVA, SA-CCR, large exposures, ...)
+  # are on (market, and those of any further module a site installs, the samples among them)
   offered: [risk, trading, default]
   default: risk
 

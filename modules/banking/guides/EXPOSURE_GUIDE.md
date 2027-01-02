@@ -94,10 +94,11 @@ a legal entity, a desk, a book, a list of trades, a rule over trades, the whole 
 
 Exposure here is the simulated future exposure of a scope. The regulatory concentration measure, each counterparty and group of connected
 counterparties after credit risk mitigation as a share of Tier 1 under OSFI Guideline B-2, is the Large exposures module (`large_exposures_py`,
-engine `large-exposures`); its guide is `docs/GUIDE.md` in that module. It takes derivatives at the SA-CCR module's EAD when that module is
+engine `large-exposures`), a sample a site may install; its guide is `docs/GUIDE.md` in that module. It takes derivatives at the SA-CCR module's EAD when that module is
 installed, else at the EAD supplied, and says which.
 
-SA-CCR itself is the SA-CCR module's (`sa_ccr_py`): the word `SACCR` opens its page of a netting set, which computes the EAD under OSFI CAR
+SA-CCR itself is the SA-CCR module's (`sa_ccr_py`), a sample too: Banking works without it and without the other two Python risk samples
+(`sa_cva_py`, `large_exposures_py`); their words and pages appear only when they are installed. Where it is installed, the word `SACCR` opens its page of a netting set, which computes the EAD under OSFI CAR
 Chapter 7 and, where the bank supplies its own SA-CCR figure for that netting set, shows the supplied figure and the difference. The bank's
 supplied figures (the kind `sa-ccr`, with its contract) moved to that module from this one; their table did not move (`credit.sa-ccr` of the
 lake `demo`), so they load the same way as before and read the same. The netting set's field `SACCR` still names its supplied figure and
@@ -474,11 +475,18 @@ anything else interest rate (0.5%, with d the notional times the supervisory dur
 installed or is off, the `addon` what-if and the pre-deal check without a template answer `503 DRS-1022` in words:
 
 > the proxy what-if (method addon) and the pre-deal check without a template take each trade's SA-CCR supervisory factor from the SA-CCR
-> module (sa_ccr_py, engine sa-ccr), which is not installed or is off on this server: install or switch on the module, or use the exact
-> method (paths, or a pre-deal check LIKE a booked trade), which does not need it
+> module (sa_ccr_py, engine sa-ccr), which is not installed or is off on this server. Add it with python tools/drishti.py module add
+> sa_ccr_py (Admin > Modules switches on one already installed), or use the exact method (paths, or a pre-deal check LIKE a booked
+> trade), which does not need it
 
-The exact method, the pre-deal check `LIKE` a booked trade and every other exposure figure do not need the module. Install it as any module
-(`.dmod`; see the module's README); the figures are the same as before, to the bit.
+The exact method, the pre-deal check `LIKE` a booked trade and every other exposure figure do not need the module. To add it:
+
+```bash
+python tools/drishti.py module add sa_ccr_py --reason "the proxy what-if is wanted"
+```
+
+The server must find the package in its module folders (`module list --available`; otherwise name the `.dmod` file instead of the id), and the
+node needs Python 3.11 with PyYAML and PyArrow (`DRISHTI_PYTHON`). The figures are the same as before, to the bit.
 
 **On the screen: Counterparties → Pre-deal check** (`PREDEAL <GO>`, the menu Counterparties, or **Pre-deal check ›** in the explorer
 at a counterparty or a netting set; `/predeal`). One screen for the question, built on the Drishti Elements libraries; every number on it

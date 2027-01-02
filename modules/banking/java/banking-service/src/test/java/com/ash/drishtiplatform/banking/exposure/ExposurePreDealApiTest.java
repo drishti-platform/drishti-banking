@@ -213,7 +213,7 @@ class ExposurePreDealApiTest {
         try {
             JsonNode off = check(rita, DAY, json.writeValueAsString(Map.of("command", "PREDEAL CP-1 RATES 10M 1Y")), status().isServiceUnavailable());
             assertThat(off.get("code").asText()).isEqualTo("DRS-1022");
-            assertThat(off.get("detail").asText()).contains("SA-CCR module").contains("LIKE a booked trade");
+            assertThat(off.get("detail").asText()).contains("python tools/drishti.py module add sa_ccr_py").contains("LIKE a booked trade");
             assertThat(check(rita, NO_LIMIT, "PREDEAL CP-1 LIKE A 5M").get("decision").asText()).isEqualTo("refer");
         } finally {
             SaCcrStandIn.installed(true);
