@@ -50,6 +50,7 @@ CP = "CP-ALDERSHOT"
 SETS = {"NS-ALDERSHOT-NY": 300_000_000, "NS-ALDERSHOT-LDN": 90_000_000}
 TENORS = [("1M", 0.083), ("6M", 0.5), ("1Y", 1.0), ("5Y", 5.0)]
 LIMIT = 420_000_000
+NOTE = "the proxy needs the SA-CCR module: add it with python tools/drishti.py module add sa_ccr_py"
 
 
 def _profile(before: float, add: float) -> list[dict]:
@@ -111,7 +112,6 @@ def answer(command: str) -> dict:
             "template": {"tradeId": "T-1", "product": "IR_SWAP", "assetClass": "Interest Rate", "factor": 0.5, "side": "same", "candidateNotional": 5e6}
             if exact else {"tradeId": None, "assetClass": "RATES", "maturity": "2031-09-30", "candidateNotional": 1e7, "side": "same"},
             "nettingSet": {"id": "NS-ALDERSHOT-NY", "how": "the template's", "sets": list(SETS)}, "limit": lim, "exposure": exp,
-            "saCcr": {"status": "under-construction", "release": "2.9.11.k", "note": "SA-CCR's incremental EAD: Under construction"},
             "flags": ["exact" if exact else "proxy"], "engine": "exposure (Java)"}
 
 
@@ -123,6 +123,7 @@ class PreDealBackend(FakeBackend):
         super().__init__()
         self.checks = []
         self.explained = []
+        self.proxy = True                               # the SA-CCR sample is on the server
 
     async def exposure(self, method, path, ident, body=None, raw=False, **params):
         if method == "GET" and path == "/tree":
@@ -132,6 +133,8 @@ class PreDealBackend(FakeBackend):
                  "limit": {"limit": LIMIT, "use": 380 / 420}},
                 {"scope": "CPTY:CP-NORTHPLAINS", "id": "CP-NORTHPLAINS", "label": "Northplains", "peakPfe": 50_000_000,
                  "children": [{"scope": "NSET:NS-NORTHPLAINS", "id": "NS-NORTHPLAINS", "peakPfe": 50_000_000}]}]}]}
+        if method == "GET" and path == "/predeal/grammar":
+            return {"word": "PREDEAL", "proxy": {"available": True} if self.proxy else {"available": False, "note": NOTE}}
         if method == "GET" and path == "/scope":
             return {"scope": params.get("scope"), "peakPfeTenor": "6M"}
         if method == "GET" and path == "/scope/contributions":
@@ -219,7 +222,7 @@ def test_the_verdict_within_near_and_over_as_the_server_says(browser, predeal_co
         states = pg.eval_on_selector_all("[data-pd-limits] [data-state]", "els => els.map(e => e.dataset.state)")
         assert states[:3] == [status, a["limit"]["buckets"][0]["status"], "within"], states
         tiles = pg.locator("[data-pd-tiles]").text_content()
-        assert "Headroom after" in tiles and "EAD (IMM)" in tiles and "under construction (2.9.11.k)" in tiles
+        assert "Headroom after" in tiles and "EAD (IMM)" in tiles and "SA-CCR" not in tiles
         assert pg.locator("[data-pd-tile=use] [data-state]").get_attribute("data-state") == status
         # the what-if: the overlay against the limit, the incremental bars, the figures and the table by tenor
         assert pg.locator("[data-pd-overlay] drishti-chart").count() == 1 and pg.locator("[data-pd-bars] drishti-chart").count() == 1
@@ -263,6 +266,23 @@ def test_a_proxy_refers_and_the_form_checks_a_booked_trade(browser, predeal_cons
         assert unquote(pg.url).endswith("/predeal?command=PREDEAL CP-ALDERSHOT LIKE T-9 40M")
     finally:
         pg.context.close()
+
+
+def test_a_described_trade_is_offered_only_where_the_sample_is(browser, predeal_console):
+    base, backend = predeal_console
+    for present in (True, False):
+        backend.proxy = present
+        pg = _open(browser, f"{base}/predeal")
+        try:
+            pg.wait_for_function("() => document.querySelector('[data-predeal]').dataset.ready === '1'", timeout=20_000)
+            assert pg.locator("[data-pd-method-option=paths]").count() == 1
+            assert pg.locator("[data-pd-method-option=addon]").count() == (1 if present else 0)
+            said = pg.locator("[data-pd-described]").inner_text()
+            assert ("Described:" in said) is present and (NOTE in said) is not present, said
+            assert "under construction" not in pg.locator("[data-predeal]").inner_text().lower()
+        finally:
+            backend.proxy = True
+            pg.context.close()
 
 
 def test_explain_opens_the_one_explain_with_the_servers_formula(browser, predeal_console):

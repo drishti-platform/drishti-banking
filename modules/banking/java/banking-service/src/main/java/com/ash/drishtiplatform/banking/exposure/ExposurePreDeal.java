@@ -51,7 +51,7 @@ import java.util.regex.Pattern;
  * Every answer shows the method and the template, and is audited ({@code ccr-predeal}, with its check id and the decision). The limit and
  * each bucket say {@code within}, {@code near} (from {@code drishti.risk.limit-near} of the limit, 0.8, {@link com.ash.drishtiplatform.banking.RiskLimits}) or
  * {@code breach}. With EEPE in the answer (the exact method) the exposure also carries the IMM EAD, alpha x EEPE, before, with and
- * incremental. SA-CCR's incremental EAD is release 2.9.11.k: the answer says it is under construction.
+ * incremental. SA-CCR's incremental EAD is not computed, so the answer says nothing about it.
  */
 final class ExposurePreDeal {
 
@@ -148,7 +148,6 @@ final class ExposurePreDeal {
             out.put("reasons", why);
             out.put("method", method(cmd.exact() ? "paths" : "addon", null));
             out.put("template", cmd.exact() ? Map.of("tradeId", cmd.like()) : proxyTemplate(cmd, null));
-            out.put("saCcr", saCcr());
             if (audit) {
                 svc.audit(p == null ? ExposureOfficialStore.OWNER : p.user(), "ccr-predeal", scope, "check=" + checkId + " decision=refer command=\""
                         + cmd.text() + "\" reason=no-exposure");
@@ -315,7 +314,6 @@ final class ExposurePreDeal {
         exp.put("incremental", w.get("incremental"));
         ead(exp, svc.props().alpha());
         out.put("exposure", exp);
-        out.put("saCcr", saCcr());
         List<Object> fl = new ArrayList<>(flags);
         if (w.get("flags") instanceof List<?> wf) {
             fl.addAll(wf);
@@ -473,14 +471,6 @@ final class ExposurePreDeal {
         l.put("breachText", breachText);
         l.put("nearText", nearText);
         return l;
-    }
-
-    static Map<String, Object> saCcr() {
-        Map<String, Object> s = new LinkedHashMap<>();
-        s.put("status", "under-construction");
-        s.put("release", "2.9.11.k");
-        s.put("note", "SA-CCR's incremental EAD in the pre-deal answer is built with the SA-CCR engine (2.9.11.k): Under construction");
-        return s;
     }
 
     private static double num(Object o) {

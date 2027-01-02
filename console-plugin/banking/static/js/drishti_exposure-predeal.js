@@ -34,7 +34,7 @@
   var LAMP = { approve: "green", refer: "amber", decline: "red", within: "green", near: "amber", breach: "red" };
   var WORD = { within: "within", near: "near the limit", breach: "over the limit", "no-dates": "no dates in it" };
   var CLASSES = ["RATES", "FX", "CREDIT", "EQUITY", "COMMODITY"];
-  var S = { tree: null, sets: {}, trades: {}, answer: null, seq: 0 };
+  var S = { tree: null, proxy: null, sets: {}, trades: {}, answer: null, seq: 0 };
 
   function el(tag, attrs, text) {
     var e = document.createElement(tag);
@@ -83,7 +83,8 @@
         S.sets[n.id] = cp.id;
       });
     });
-    return { type: "object", order: ["counterparty", "nettingSet", "method", "like", "assetClass", "maturity", "notional", "side", "mtm"],
+    var proxy = !!(S.proxy && S.proxy.available);      // a described trade is offered only where the server can answer it
+    var s = { type: "object", order: ["counterparty", "nettingSet", "method", "like", "assetClass", "maturity", "notional", "side", "mtm"],
       required: ["counterparty", "method"], properties: {
         counterparty: { type: "string", title: "Counterparty", widget: "select", hook: "pd-counterparty", enum: cps.map(function (c) { return c.id; }),
           enumLabels: cps.map(function (c) { return c.id + (c.label && c.label !== c.id ? " · " + c.label : "") + " · peak PFE " + money(c.peakPfe)
@@ -101,8 +102,16 @@
           description: "Like a trade: blank copies it as it is" },
         side: { type: "string", title: "Side", widget: "radio", hook: "pd-side", optionHook: "pd-side-option", enum: ["same", "reverse"],
           enumLabels: ["the template's side", "the other side (reverse)"], default: "same", when: { field: "method", equals: "paths" } },
-        mtm: { type: "money", title: "MtM today", currency: "USD", hook: "pd-mtm", description: "Blank: the copy's MtM, or 0 for a described trade" }
+        mtm: { type: "money", title: "MtM today", currency: "USD", hook: "pd-mtm", description: proxy ? "Blank: the copy's MtM, or 0 for a described trade" : "Blank: the copy's MtM" }
       } };
+    if (!proxy) {
+      s.order = s.order.filter(function (k) { return k !== "assetClass" && k !== "maturity"; });
+      delete s.properties.assetClass;
+      delete s.properties.maturity;
+      s.properties.method.enum = ["paths"];
+      s.properties.method.enumLabels = s.properties.method.enumLabels.slice(0, 1);
+    }
+    return s;
   }
 
   var form = null, fields = null;
@@ -161,7 +170,10 @@
 
   function check(v) {
     v = v || (form ? form.getValue() : {});
-    if (!v.command && v.method !== "addon" && !v.like) { notice("Pick the trade to copy (Like the trade), or describe it."); return Promise.resolve(null); }
+    if (!v.command && v.method !== "addon" && !v.like) {
+      notice("Pick the trade to copy (Like the trade)" + (S.proxy && S.proxy.available ? ", or describe it." : "."));
+      return Promise.resolve(null);
+    }
     notice("");
     delete root.dataset.decision;
     $("[data-pd-source]").textContent = "checking…";
@@ -252,7 +264,6 @@
     }
     add("epe", "EPE", money(base.epe) + " → " + money(w.epe), "incremental " + signed(inc.epe));
     if (w.ead !== undefined) add("ead", "EAD (IMM)", money(base.ead) + " → " + money(w.ead), "α " + exp_alpha(a) + " × EEPE · incremental " + signed(inc.ead), "ead");
-    add("saccr", "Incremental EAD (SA-CCR)", "—", a.saCcr && a.saCcr.status === "under-construction" ? "under construction (" + a.saCcr.release + ")" : "");
   }
   function exp_alpha(a) { return a.exposure && a.exposure.alpha !== undefined ? a.exposure.alpha : "—"; }
 
@@ -298,7 +309,6 @@
         R.figureColumn("with", "With the trade", { format: money, width: 110 }),
         R.figureColumn("incremental", "Incremental", { format: signed, width: 100, tone: function (v) { return v > 0 ? "warn" : v < 0 ? "good" : null; } })] });
     $("[data-pd-method-note]").textContent = a.method ? (a.method.name || a.method.id) + ": " + (a.method.text || "") : "";
-    $("[data-pd-saccr]").textContent = a.saCcr ? a.saCcr.note || "" : "";
     R.riskGrid($("[data-pd-tenor]"), { title: "By tenor", rows: rows, fitRows: Math.min(rows.length, 40), explain: explainHook(function () { return "increment"; }), getRowId: function (r) { return r.id; },
       columns: [R.textColumn("tenor", "Tenor", { width: 70, pinned: "left" }), R.figureColumn("eeBase", "EE before", { format: money, width: 100 }),
         R.figureColumn("ee", "EE with", { format: money, width: 100 }), R.figureColumn("pfeBase", "PFE before", { format: money, width: 100 }),
@@ -323,7 +333,17 @@
   }
 
   // ---------------------------------------------------------------------------------------------------------------- start
-  get("tree", {}).then(function (t) {
+  /** What the form may offer: a described trade only where the server says it can answer one; else the server's words for adding it. */
+  function offer(g) {
+    S.proxy = (g && g.proxy) || null;
+    var d = $("[data-pd-described]");
+    d.hidden = !S.proxy;
+    if (S.proxy && !S.proxy.available) d.textContent = S.proxy.note || "";
+  }
+
+  var grammar = get("predeal/grammar", {}).then(offer).catch(function () { offer(null); });
+  Promise.all([get("tree", {}), grammar]).then(function (got) {
+    var t = got[0];
     S.tree = t;
     $("[data-pd-source]").textContent = "business date " + t.businessDate + " · run " + t.runId + " · " + counterparties().length + " counterparties";
     makeForm();

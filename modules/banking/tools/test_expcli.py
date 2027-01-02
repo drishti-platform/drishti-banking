@@ -160,11 +160,10 @@ class ExposureCli(unittest.TestCase):
         X.render_predeal({"decision": "refer", "command": "PREDEAL CP-1 RATES 10M 1Y", "reasons": ["a proxy answer only refers"],
                           "method": {"id": "addon", "exact": False, "text": "proxy"}, "template": {"assetClass": "RATES"},
                           "limit": {"id": "LIM-1", "limit": 1e9, "before": 1e6, "after": 2e6, "useAfter": 0.002,
-                                    "buckets": [{"bucket": "0-1Y", "status": "within", "limit": 1e9, "useAfter": 0.001}]},
-                          "saCcr": {"status": "under-construction", "release": "2.9.11.k"}}, out.append)
+                                    "buckets": [{"bucket": "0-1Y", "status": "within", "limit": 1e9, "useAfter": 0.001}]}}, out.append)
         self.assertTrue(out[0].startswith("REFER"))
         self.assertTrue(any("0-1Y" in line for line in out))
-        self.assertTrue(any("under-construction" in line for line in out))
+        self.assertFalse(any("SA-CCR" in line for line in out))
 
 
 if __name__ == "__main__":

@@ -1378,7 +1378,6 @@ readers:
     - reason
     - reasons
     - runId
-    - saCcr
     - template
     - useAfter
     - useBefore
@@ -1911,7 +1910,6 @@ readers:
     - release
     - rows
     - runId
-    - saCcr
     - say_json
     - side
     - status

@@ -29,7 +29,7 @@ only to say where the boundary is. Each line says what is missing and which guid
 - **Path cash flows** (`CASHFLOW`): not read.
 - **`upstreamRef` candidates**: a what-if candidate cannot name paths held by an upstream service; its paths come with the request.
 - **The restricted (wall-crossed) list**: access is by counterparty, group or legal entity at `trades`, `aggregate` or `none`.
-- **Pre-deal limits other than the credit limit**: SA-CCR's incremental EAD, soft and hard limits, warnings and the maximum size.
+- **Pre-deal limits other than the credit limit**: soft and hard limits, warnings and the maximum size.
 - **Limit and CVA engines**: credit limits and CVA are read as stored; the exposure paths are the input they will read, with wrong-way risk.
 - **Collateral detail**: the eligibility schedule (a haircut per asset), initial margin models, segregation and disputes are not read; today's holdings after haircut and the initial margin held come from the balance.
 - **The counterparty credit risk cube**: allocated exposure, the GLEIF group roll-up, limits by tenor with headroom and pre-deal pricing on paths.

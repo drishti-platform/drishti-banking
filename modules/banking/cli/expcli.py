@@ -123,9 +123,6 @@ def render_predeal(c: dict, say) -> None:
             rows.append(["  " + str(b.get("bucket")), str(b.get("status")), money(b.get("limit")), money(b.get("before")), money(b.get("after")),
                          "" if b.get("useAfter") is None else f"{100 * b['useAfter']:.1f}%"])
         table(rows, say)
-    sa = c.get("saCcr") or {}
-    if sa:
-        say(f"SA-CCR incremental EAD: {sa.get('status')} ({sa.get('release')})")
 
 
 def like_candidate(api, trade: str, factor: float, nset: str | None) -> dict:

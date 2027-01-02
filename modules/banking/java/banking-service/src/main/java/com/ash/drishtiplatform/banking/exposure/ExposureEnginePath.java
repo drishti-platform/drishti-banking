@@ -486,7 +486,7 @@ public class ExposureEnginePath {
      * {@code method}, {@code template} (the trade's columns as the run's rows carry them, the scale factor, the candidate's notional and MtM),
      * {@code nettingSet} ({@code id}, {@code how}, the counterparty's whole sets), {@code limit} (id, measure, confidence, limit, before, after,
      * increment, use and headroom before and after, the near share, status and the tenor buckets; null without a limit), {@code exposure} (the
-     * what-if's base, with the trade and increment, with the IMM EAD), {@code saCcr}, {@code flags}, {@code engine}, {@code path: engine}.
+     * what-if's base, with the trade and increment, with the IMM EAD), {@code flags}, {@code engine}, {@code path: engine}.
      * The decision, its reasons and the limit's figures are the engine's; the what-if beside them is the engine's too ({@link #whatIf}).
      * A proxy (no template) and a supplied MtM are answered by the in-tree check over the engine's what-if (ExposurePreDealController).
      * Audited ({@code ccr-predeal}) as the in-tree check is; {@code near} is the module's near share of a limit.
@@ -653,7 +653,6 @@ public class ExposureEnginePath {
         exp.put("incremental", w.get("incremental"));
         ExposurePreDeal.ead(exp, es.props().alpha());                // EAD = alpha x EEPE, the EEPE in whole units as the in-tree what-if gives it
         out.put("exposure", exp);
-        out.put("saCcr", ExposurePreDeal.saCcr());
         List<Object> flags = new ArrayList<>();
         if (words.get("flags") instanceof List<?> f) {
             flags.addAll(f);

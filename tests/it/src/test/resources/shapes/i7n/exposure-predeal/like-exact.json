@@ -119,11 +119,6 @@
       },
       "alpha" : "number"
     },
-    "saCcr" : {
-      "status" : "string",
-      "release" : "string",
-      "note" : "string"
-    },
     "flags" : {
       "[]" : "string"
     },

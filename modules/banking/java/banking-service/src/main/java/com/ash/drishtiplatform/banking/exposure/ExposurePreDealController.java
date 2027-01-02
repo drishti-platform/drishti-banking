@@ -34,7 +34,8 @@ import org.springframework.web.bind.annotation.RestController;
  *   POST /api/v1/risk/exposure/predeal           {command: "PREDEAL CP-ALDERSHOT LIKE 1000001 250M"} or the same as fields: the decision
  *                                           (approve, refer, decline), its reasons, the method and the template, the limit and its
  *                                           buckets before and after, the exposure before, with and incremental; audited (ccr-predeal)
- *   GET  /api/v1/risk/exposure/predeal/grammar   the command's grammar and its words
+ *   GET  /api/v1/risk/exposure/predeal/grammar   the command's grammar and its words; {@code proxy}: whether a described trade can be checked
+ *                                           here (the SA-CCR sample module), with the words to add it when it cannot
  * </pre>
  *
  * Computed as the caller (their entitlements apply; a template is a trade they see), on the request's business date ({@code asOf}).
@@ -44,11 +45,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class ExposurePreDealController {
 
     private final ExposurePreDeal preDeal;
+    private final SaCcrProxy saCcr;
     private final ExposureEnginePath enginePath;
     private final double near;
 
     ExposurePreDealController(ExposureService svc, com.ash.drishtiplatform.banking.RiskLimits limits, ExposureEnginePath enginePath,
             org.springframework.beans.factory.ObjectProvider<com.ash.drishtiplatform.api.kernel.services.Engines> engines) {
+        this.saCcr = new SaCcrProxy(engines::getIfAvailable);
         this.preDeal = new ExposurePreDeal(svc, new ExposureWhatIf(svc, engines::getIfAvailable), limits);
         this.enginePath = enginePath;
         this.near = (limits == null ? com.ash.drishtiplatform.banking.RiskLimits.defaults() : limits).limitNear();
@@ -69,13 +72,21 @@ public class ExposurePreDealController {
 
     @GetMapping("/grammar")
     public Map<String, Object> grammar() {
+        boolean proxy = saCcr.here();          // a described trade is offered only where it can be answered
         Map<String, Object> m = new LinkedHashMap<>();
         m.put("word", ExposurePreDealCommand.WORD);
         m.put("usage", ExposurePreDealCommand.usage());
-        m.put("words", List.of("LIKE <trade>", "<notional>", "REVERSE", "IN <netting set>", "<asset class>", "<maturity>", "MTM <amount>"));
-        m.put("assetClasses", ExposurePreDealCommand.CLASSES);
-        m.put("examples", List.of("PREDEAL CP-ALDERSHOT LIKE 1000001 250M", "PREDEAL CP-ALDERSHOT LIKE 1000001 100M REVERSE IN NS-ALDERSHOT-LDN",
-                "PREDEAL CP-ALDERSHOT RATES 250M 5Y"));
+        List<String> words = new java.util.ArrayList<>(List.of("LIKE <trade>", "<notional>", "REVERSE", "IN <netting set>", "MTM <amount>"));
+        List<String> examples = new java.util.ArrayList<>(List.of("PREDEAL CP-ALDERSHOT LIKE 1000001 250M",
+                "PREDEAL CP-ALDERSHOT LIKE 1000001 100M REVERSE IN NS-ALDERSHOT-LDN"));
+        if (proxy) {
+            words.addAll(4, List.of("<asset class>", "<maturity>"));
+            examples.add("PREDEAL CP-ALDERSHOT RATES 250M 5Y");
+            m.put("assetClasses", ExposurePreDealCommand.CLASSES);
+        }
+        m.put("words", words);
+        m.put("examples", examples);
+        m.put("proxy", proxy ? Map.of("available", true) : Map.of("available", false, "note", SaCcrProxy.absent()));
         m.put("decisions", Map.of("approve", "exact, within the limit and every bucket", "decline", "exact, over the limit or a bucket",
                 "refer", "anything less than exact data: a proxy, no limit, unseen netting sets, a stale run, the netting set not certain"));
         return m;

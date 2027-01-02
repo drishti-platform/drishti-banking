@@ -162,8 +162,7 @@ class ExposurePreDealApiTest {
         assertThat(x.at("/limit/after").asLong()).isEqualTo(booked.get("peakPfe").asLong());
         assertThat(x.at("/limit/increment").asLong()).isEqualTo(booked.get("peakPfe").asLong() - before.get("peakPfe").asLong());
         assertThat(x.at("/limit/useAfter").asDouble()).isEqualTo(booked.get("peakPfe").asDouble() / 1e12);
-        assertThat(x.at("/saCcr/status").asText()).isEqualTo("under-construction");
-        assertThat(x.at("/saCcr/release").asText()).isEqualTo("2.9.11.k");
+        assertThat(x.has("saCcr")).as("no SA-CCR line in the answer: it is not computed").isFalse();
         // the same request as fields, and the same trade the other way round (REVERSE) netting against A
         JsonNode f = check(rita, DAY, json.writeValueAsString(Map.of("counterparty", "CP-1", "template", Map.of("copyOf", "A"), "notional", "5m")),
                 status().isOk());
@@ -295,6 +294,31 @@ class ExposurePreDealApiTest {
         assertThat(e.toString()).contains("headroom = limit − with").contains("use = with ÷ limit").contains("approve");
         assertThat(e.at("/value").asLong()).as(e.toString()).isEqualTo(x.at("/limit/headroomAfter").asLong());
         assertThat(audit.recent(500, "CPTY:CP-1").stream().filter(v -> v.action().equals("ccr-predeal")).count()).isEqualTo(audited);
+    }
+
+    /** The grammar says whether a described trade (the proxy) can be checked here, and offers its words and example only then. */
+    @Test
+    void theGrammarOffersTheDescribedTradeOnlyWithTheSaCcrSample() throws Exception {
+        String rita = as("rita", "risk");
+        JsonNode on = grammar(rita);
+        assertThat(on.at("/proxy/available").asBoolean()).isTrue();
+        assertThat(on.get("words").toString()).contains("<asset class>", "<maturity>");
+        assertThat(on.get("examples").toString()).contains("RATES 250M 5Y");
+        SaCcrStandIn.installed(false);
+        try {
+            JsonNode off = grammar(rita);
+            assertThat(off.at("/proxy/available").asBoolean()).isFalse();
+            assertThat(off.at("/proxy/note").asText()).contains("python tools/drishti.py module add sa_ccr_py");
+            assertThat(off.get("words").toString()).doesNotContain("asset class", "maturity");
+            assertThat(off.get("examples").toString()).contains("LIKE 1000001").doesNotContain("RATES");
+        } finally {
+            SaCcrStandIn.installed(true);
+        }
+    }
+
+    private JsonNode grammar(String who) throws Exception {
+        return json.readTree(mvc.perform(get("/api/v1/risk/exposure/predeal/grammar").header("Authorization", who)).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
     }
 
     @Test

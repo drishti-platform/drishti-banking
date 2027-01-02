@@ -495,12 +495,12 @@ is the server's pre-deal check ([section 18.9](#189-the-pre-deal-check)), the pa
 - **The trade** (a form, on the right): *Counterparty* (those you see, the largest peak PFE first, each with its limit use), *Into the
   netting set* (the counterparty's; left empty, the server takes the template's or the only one), *The trade is* **like a booked trade
   (exact)** or **described (proxy, only refers)**; like a trade: *Like the trade* (the netting set's trades, the largest EE contribution
-  first), the *Side* (the template's, or the other side: reverse); described: *Asset class* and *Maturity*; then the *Notional* (money:
+  first), the *Side* (the template's, or the other side: reverse); described (offered where the SA-CCR sample is on the server; otherwise the form says how to add it): *Asset class* and *Maturity*; then the *Notional* (money:
   `250m`, `1.5bn`, `400k`; blank copies the template as it is) and the *MtM today*. **Check** asks the server.
 - **The verdict**: the decision (**approve**, **refer**, **decline**) with its lamp, the limit's status (**within**, **near the limit**
   from `drishti.risk.limit-near` of it, 80% by default, or **over the limit**), the reason and every other reason; the tiles: the new trade, the limit
   use before → after with its status, the headroom after (and before), the incremental figure the limit is set on, EPE before → after,
-  the EAD (IMM, α × EEPE) before → after (the exact method only), SA-CCR's incremental EAD (under construction); the table of
+  the EAD (IMM, α × EEPE) before → after (the exact method only); the table of
   the limit and each tenor bucket: limit, before, with the trade, increment, use before and after, headroom and status.
 - **Explain ›** (or a tile, or **E**): the one Explain of the check (kind `predeal`): the formula with its values (use = with ÷ limit,
   headroom = limit − with, each bucket, the near rule, EAD = α × EEPE, the decision rule), the inputs (the command, the netting set and how
@@ -632,8 +632,8 @@ All under `/api/v1/risk/exposure`. Every `GET` takes `asOf` (the business date; 
 | `GET /scope/contributions` | `scope`, `by` (`child`, `netting-set`, `counterparty`, `legal-entity` (contract), `trade`, `asset`), `figure` (`EE`, `EPE`, `PFE`), `date` (EE), **`alone`** (`true`, by trade: each trade's peak PFE alone, uncollateralised, too), **`profile`** (`true`, by trade: each trade's EE contribution at every primary date) | rows `{key, scope, label, kind, value, pct, incremental}` (with `alone`: `peakPfeAlone`; with `profile`: `profile[]`), `total`, `date`, `parts`, `truncated` |
 | `GET /tree` | `q` | the bank, legal entities, groups, counterparties (with their stored limit and use) and netting sets with EPE and peak PFE; sets without paths `noPaths` |
 | `POST /what-if` | body `{scope, method: paths|addon, q, collateral, candidates: [{tradeId, label, nettingSet, paths: {copyOf, factor} | {runId, mtm} | {runId, arrow}, assetClass, notional, maturityDate, mtm, delta}]}` | `{base, with, incremental: {epe, peakPfe, profile[]}, method, flags, items, note}` ([section 7](#7-pre-deal-what-if)); a `copyOf` of a trade you do not see trade by trade `403` |
-| `POST /predeal` | body `{command: "PREDEAL <counterparty> LIKE <trade> <notional> …"}` or the same as fields; `asOf` | `{checkId, command, decision: approve|refer|decline, reason, reasons, method, template, nettingSet, limit {…, buckets}, exposure {base, with, incremental}, saCcr, flags}` ([section 18.9](#189-the-pre-deal-check)) |
-| `GET /predeal/grammar` | | the command's usage, words, asset classes, examples and decisions |
+| `POST /predeal` | body `{command: "PREDEAL <counterparty> LIKE <trade> <notional> …"}` or the same as fields; `asOf` | `{checkId, command, decision: approve|refer|decline, reason, reasons, method, template, nettingSet, limit {…, buckets}, exposure {base, with, incremental}, flags}` ([section 18.9](#189-the-pre-deal-check)) |
+| `GET /predeal/grammar` | | the command's usage, words, asset classes, examples and decisions; `proxy {available, note}`: whether a described trade can be checked here (the SA-CCR sample), and when not, how to add it (the words, classes and example of a described trade are left out) |
 | `POST /captures` | `{scope, note, q, collateral}` | the capture |
 | `GET /captures`, `GET /captures/{id}`, `GET /captures/{id}/csv`, `/jsonl` | `scope` | your captures, one, its CSV or JSON Lines (a grid date a line) |
 | `GET /compare` | `a`, `b` (an id or `now`) | both, the change, PFE per tenor, trades added and removed |
@@ -1084,8 +1084,7 @@ counterparty, netting set, MtM, the `factor`, `side`, the candidate's notional a
 `after`, `increment`, `useBefore`, `useAfter`, `headroomBefore`, `headroomAfter`, `near`, `status` (`within`, `near`, `breach`),
 `buckets[]` with `bucket`, `limit`, `before`, `after`, `increment`, `useBefore`, `useAfter`, `headroomAfter`, `status`), `exposure`
 (`base`, `with`, `incremental` with the profile, as section 18.7; with the exact method also `ead`, the IMM EAD α × EEPE, in each, and
-`alpha`), `saCcr` (SA-CCR's incremental EAD:
-**under construction**), `flags`, `businessDate`, `runId`, `confidence`, `engine`.
+`alpha`), `flags`, `businessDate`, `runId`, `confidence`, `engine`.
 
 **Entitlements and audit.** The check is computed as the person asking: the counterparty's netting sets they see (others left out and
 the answer refers), a template only of a trade they see trade by trade; nothing per person is kept between requests (two people asking
@@ -1098,7 +1097,7 @@ and does not audit it a second time (`ExposurePreDealExplainer`).
 
 **Where**: the screen **Counterparties → Pre-deal check** (`PREDEAL <GO>`, `/predeal`, [section 7](#7-pre-deal-what-if));
 `POST /api/v1/risk/exposure/predeal` and `GET /api/v1/risk/exposure/predeal/grammar` (section 11); `drishti.py exposure predeal
-"PREDEAL CP-ALDERSHOT LIKE 1000001 250M"`; the Trading landing's new-trade check (its exposure half is this check). SA-CCR's incremental EAD and the other limits a trade touches (soft and hard
+"PREDEAL CP-ALDERSHOT LIKE 1000001 250M"`; the Trading landing's new-trade check (its exposure half is this check). The other limits a trade touches (soft and hard
 limits, warnings, the maximum size) are under construction (the under-construction list).
 
 **Tests**: `ExposurePreDealApiTest` (the what-if equal to the full recompute with the trade booked, figure by figure and date by date;
