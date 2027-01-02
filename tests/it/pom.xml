@@ -49,8 +49,10 @@
     <drishti.framework>${env.DRISHTI_FRAMEWORK}</drishti.framework>
     <drishti.rupaka.home>${env.DRISHTI_RUPAKA_HOME}</drishti.rupaka.home>
     <!-- a drishti-modules checkout: its SA-CCR module (modules/sa_ccr_py) is packed into the test servers' modules, for the exposure what-if's
-         proxy and the pre-deal check without a template; without it those two answer that the module is not installed -->
+         proxy and the pre-deal check without a template; without it those two answer that the module is not installed. The module is a sample: the release
+         gate runs with -Ddrishti.samples=false and asserts the refusal and the exact answers; the nightly sample run keeps the default -->
     <drishti.modules.repo>${env.DRISHTI_MODULES_HOME}</drishti.modules.repo>
+    <drishti.samples>true</drishti.samples>
     <drishti.app.root>${project.basedir}/../..</drishti.app.root>
     <drishti.exec.jar>${drishti.framework}/lib/drishti-server-${project.version}-exec.jar</drishti.exec.jar>
     <!-- Drishti Risk's engine JARs copied into each test server's lib/engines; empty: the framework install's lib/engines (tools/app.py install-risk-engines put the pinned ones there) -->
@@ -93,8 +95,8 @@
                   <fileset dir="${drishti.rupaka.home}/target/dmod" includes="rupaka-*.dmod"/>
                 </copy>
                 <!-- the SA-CCR module, packed by the install's own packer from the drishti-modules checkout when one is named -->
-                <condition property="saccr.module.here"><available file="${drishti.modules.repo}/modules/sa_ccr_py/module.yaml"/></condition>
-                <echo level="warning" message="no SA-CCR module (DRISHTI_MODULES_HOME names no drishti-modules checkout): the proxy what-if and the pre-deal check without a template are refused" unless:set="saccr.module.here"/>
+                <condition property="saccr.module.here"><and><istrue value="${drishti.samples}"/><available file="${drishti.modules.repo}/modules/sa_ccr_py/module.yaml"/></and></condition>
+                <echo level="warning" message="no SA-CCR module (drishti.samples is false, or DRISHTI_MODULES_HOME names no drishti-modules checkout): the proxy what-if and the pre-deal check without a template are refused" unless:set="saccr.module.here"/>
                 <java jar="${drishti.exec.jar}" fork="true" failonerror="true" dir="${project.build.directory}" if:set="saccr.module.here">
                   <env key="DRISHTI_HOME" value="${drishti.framework}"/>
                   <arg value="module"/><arg value="pack"/><arg value="${drishti.modules.repo}/modules/sa_ccr_py"/><arg value="--out"/><arg value="${drishti.modules.home}"/>

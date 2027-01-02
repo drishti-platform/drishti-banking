@@ -345,6 +345,15 @@ final class PackagedServer implements AutoCloseable {
         return Path.of(name).toAbsolutePath().normalize();
     }
 
+    /** Whether the SA-CCR sample is among the test servers' packages: without it the proxy answers are refused, with it they are figures. */
+    static boolean saCcrInstalled() {
+        try (Stream<Path> s = Files.list(packages())) {
+            return s.anyMatch(p -> p.getFileName().toString().startsWith("sa_ccr_py-"));
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** The packages of this reactor's build (packaging/dist), the folder the pom copied to target/modules-home. */
     static Path packages() {
         Path home = Path.of(System.getProperty("drishti.modules.home"));

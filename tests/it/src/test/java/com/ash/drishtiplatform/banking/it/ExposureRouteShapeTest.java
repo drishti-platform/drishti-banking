@@ -24,6 +24,8 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DynamicTest;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.TestFactory;
 
 /**
@@ -113,6 +115,22 @@ class ExposureRouteShapeTest {
         return out;
     }
 
+    /** Without the SA-CCR sample the quick what-if and the pre-deal check of a described trade are refused in words that name the command adding it. */
+    @Test
+    @DisabledIf("com.ash.drishtiplatform.banking.it.PackagedServer#saCcrInstalled")
+    void theProxyAnswersWithoutTheSampleAreRefused() throws Exception {
+        String addon = "{\"scope\":\"BANK\",\"method\":\"addon\",\"candidates\":[{\"tradeId\":\"C-RATES\",\"assetClass\":\"Rates\",\"notional\":1.0E8,"
+                + "\"maturityDate\":\"2031-09-30\",\"mtm\":0}]}";
+        String counterparty = server.get(BASE + "/tree?asOf=" + DATE).path("groups").path(0).path("children").path(0).path("id").asText();
+        String described = "{\"counterparty\":\"" + counterparty + "\",\"assetClass\":\"Rates\",\"notional\":\"50m\",\"maturity\":\"2031-09-30\"}";
+        for (String[] ask : new String[][] {{BASE + "/what-if?asOf=" + DATE, addon}, {BASE + "/predeal?asOf=" + DATE, described}}) {
+            PackagedServer.Answer a = server.exchange("POST", ask[0], ask[1]);
+            org.assertj.core.api.Assertions.assertThat(a.status()).as(ask[0] + ": " + a.text()).isEqualTo(503);
+            org.assertj.core.api.Assertions.assertThat(a.json().path("code").asText()).isEqualTo("DRS-1022");
+            org.assertj.core.api.Assertions.assertThat(a.text()).contains("python tools/drishti.py module add sa_ccr_py");
+        }
+    }
+
     static List<Case> cases(PackagedServer s) throws Exception {
         List<Case> c = new ArrayList<>();
         JsonNode t = s.get(BASE + "/tree?asOf=" + DATE + "&path=in-tree");
@@ -181,7 +199,10 @@ class ExposureRouteShapeTest {
         c.add(Case.get("exposure-tree", "q99", BASE + "/tree?asOf=" + DATE + "&q=0.99", null));
         // the what-if: paths, addon (a proxy), two candidates
         String addon = "{\"tradeId\":\"C-RATES\",\"assetClass\":\"Rates\",\"notional\":1.0E8,\"maturityDate\":\"2031-09-30\",\"mtm\":1500000.0}";
-        c.add(Case.post("exposure-what-if", "BANK-addon", BASE + "/what-if?asOf=" + DATE, "{\"scope\":\"BANK\",\"method\":\"addon\",\"candidates\":[" + addon + "]}", null));
+        boolean proxies = PackagedServer.saCcrInstalled();    // the proxy answers are the SA-CCR sample's; without it: theProxyAnswersWithoutTheSampleAreRefused
+        if (proxies) {
+            c.add(Case.post("exposure-what-if", "BANK-addon", BASE + "/what-if?asOf=" + DATE, "{\"scope\":\"BANK\",\"method\":\"addon\",\"candidates\":[" + addon + "]}", null));
+        }
         if (nset != null) {
             JsonNode tr = s.get(cont + enc(nset) + "&by=trade&path=in-tree");
             String trade = tr.path("rows").path(0).path("key").asText("");
@@ -196,10 +217,12 @@ class ExposureRouteShapeTest {
                 c.add(Case.post("exposure-predeal", "like-reverse-100m", BASE + "/predeal?asOf=" + DATE, "{\"counterparty\":\"" + cptyId + "\",\"like\":\"" + trade
                         + "\",\"notional\":\"100m\",\"side\":\"REVERSE\",\"nettingSet\":\"" + nsetId + "\"}", null));
             }
+            if (proxies) {
             c.add(Case.post("exposure-predeal", "proxy", BASE + "/predeal?asOf=" + DATE, "{\"counterparty\":\"" + cptyId
                     + "\",\"assetClass\":\"Rates\",\"notional\":\"50m\",\"maturity\":\"2031-09-30\"}", null));
             c.add(Case.post("exposure-predeal", "supplied-mtm", BASE + "/predeal?asOf=" + DATE, "{\"counterparty\":\"" + cptyId
                     + "\",\"assetClass\":\"Rates\",\"notional\":\"50m\",\"maturity\":\"2031-09-30\",\"mtm\":1500000}", null));
+            }
         }
         // captures: the figures of the scope as saved
         c.add(Case.post("exposure-captures", "BANK", BASE + "/captures?asOf=" + DATE, "{\"scope\":\"BANK\",\"note\":\"shape\"}", null).created());

@@ -452,13 +452,13 @@ class ExposureSideBySideTest {
                 }
             }
         }
-        for (String scope : scopes) {
+        for (String scope : PackagedServer.saCcrInstalled() ? scopes : List.<String>of()) {   // the proxy is the SA-CCR sample's
             whatIf(sbs, Map.of("scope", scope, "method", "addon", "candidates", addon), values);
             whatIf(sbs, Map.of("scope", scope, "method", "addon", "candidates", addon, "q", 0.99), values);
         }
         System.out.println("side by side, what-if (tier " + (MAPPED ? "mapped" : "heap") + "): " + sbs.compared + " what-ifs, " + values[0]
                 + " values on both paths; first differences: " + sbs.differences.stream().limit(Integer.getInteger("sbs.show", 10)).toList());
-        assertThat(sbs.compared).as("what-ifs compared").isGreaterThan(50);
+        assertThat(sbs.compared).as("what-ifs compared").isGreaterThan(PackagedServer.saCcrInstalled() ? 50 : 15);
         assertThat(sbs.differences).as("what-if values that differ between in-tree and engine").isEmpty();
     }
 
@@ -563,7 +563,7 @@ class ExposureSideBySideTest {
                     List<Map<String, Object>> bodies = new ArrayList<>(List.of(
                             Map.<String, Object>of("counterparty", id, "like", trade, "mtm", "1m", "nettingSet", ns.path("id").asText()),
                             Map.<String, Object>of("counterparty", id, "like", trade, "mtm", "2m", "notional", "100m", "side", "REVERSE", "nettingSet", ns.path("id").asText())));
-                    if (first) {                                   // the proxies are the counterparty's: asked once, four ways
+                    if (first && PackagedServer.saCcrInstalled()) {   // the proxies are the counterparty's: asked once, four ways (the SA-CCR sample's)
                         first = false;
                         bodies.add(Map.of("counterparty", id, "assetClass", "RATES", "notional", "250m", "maturity", "5Y"));
                         bodies.add(Map.of("counterparty", id, "assetClass", "FX", "notional", "40m", "maturity", "18M", "side", "REVERSE", "mtm", "2m"));
@@ -586,7 +586,7 @@ class ExposureSideBySideTest {
         System.out.println("side by side, pre-deal proxy and supplied MtM (tier " + (MAPPED ? "mapped" : "heap") + "): " + sbs.compared + " checks, "
                 + values[0] + " values on both paths; first differences: " + sbs.differences.stream().limit(Integer.getInteger("sbs.show", 10)).toList());
         assertThat(sbs.compared).as("every netting set and counterparty of the lake x every check was compared").isEqualTo(expected);
-        assertThat(sbs.compared).as("checks compared").isGreaterThan(30);
+        assertThat(sbs.compared).as("checks compared").isGreaterThan(PackagedServer.saCcrInstalled() ? 30 : 10);
         assertThat(sbs.differences).as("pre-deal values that differ between in-tree and engine").isEmpty();
     }
 
