@@ -61,6 +61,20 @@ def test_the_lake_part_builds_the_lake_the_console_tests_ask_for(tmp_path, monke
     assert "lane_values.LANE" in conftest and 'setdefault("APP_TEST_LANE' not in conftest
 
 
+def test_the_goldens_stop_the_lane_servers_of_the_target_before_they_clean_it(tmp_path, monkeypatch):
+    lane = tmp_path / "tests" / "it" / "target" / "g14" / "lane"
+    lane.mkdir(parents=True)
+    stopped = tmp_path / "stopped"
+    (tmp_path / "tools").mkdir()
+    (tmp_path / "tools" / "lane_servers.py").write_text(f"import sys\nopen({str(stopped)!r}, 'w').write(' '.join(sys.argv[1:]))\n", encoding="utf-8")
+    monkeypatch.setattr(D, "ROOT", tmp_path)
+    monkeypatch.setattr(D, "command", lambda *a: [sys.executable, "-c", f"import os, sys; sys.exit(not os.path.exists({str(stopped)!r}))"])   # the part's Maven run
+    monkeypatch.setattr(D, "it_blocker", lambda *a: "")
+    a = D.argparse.Namespace(heavy=False, dry=False)
+    assert D.run_part(a, tmp_path, "goldens", tmp_path, [])[0] == "passed"
+    assert stopped.read_text(encoding="utf-8") == f"stop {lane}"
+
+
 def test_the_lake_is_built_before_the_workers_that_read_it():
     assert D.with_lake(["console", "browser"]) == ["lake", "console", "browser"]                      # the parts as the release drill names them
     assert D.with_lake(list(D.PARTS)) == list(D.PARTS) and list(D.PARTS).index("lake") < min(list(D.PARTS).index(p) for p in D.WORKERS)

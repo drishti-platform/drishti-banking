@@ -262,6 +262,15 @@ def heavy(a, cmd: list[str]) -> list[str]:
     return ["bash", h, *cmd]
 
 
+def stop_lane_servers(home: Path, log: Path) -> None:
+    """Stops the servers registered under tests/it/target before the goldens' ``mvn clean`` removes that folder: a running server keeps its
+    engines' copies there read-only, so the clean of an earlier run's target (a resume) could not delete it."""
+    lane = ROOT / "tests" / "it" / "target" / "g14" / "lane"
+    if lane.is_dir():
+        with log.open("ab") as out:
+            subprocess.run([python(), str(home / "tools" / "lane_servers.py"), "stop", str(lane)], stdout=out, stderr=subprocess.STDOUT, timeout=300, check=False)
+
+
 def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str, list[str], float]:
     """One part: its command in a process group of its own, stopped by that group when it runs past twice its budget. (outcome, failed ids, seconds)"""
     t0 = time.monotonic()
@@ -279,6 +288,8 @@ def run_part(a, home: Path, part: str, out: Path, only: list[str]) -> tuple[str,
         env = {**lane_values.LANE, **env}             # the lake the console and browser tests ask for (their conftest takes the same values)
     if part in ("goldens", "it", "timing"):
         env["DRILL_REQUIRE_ENGINES"] = "1"            # a test without the Risk engine JARs fails, never skips: a green part ran them
+    if part == "goldens":
+        stop_lane_servers(home, out / f"{part}.log")
     log = (out / f"{part}.log").open("ab")
     proc = subprocess.Popen(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
     try:
