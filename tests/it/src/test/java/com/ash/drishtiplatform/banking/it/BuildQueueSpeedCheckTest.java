@@ -120,7 +120,7 @@ class BuildQueueSpeedCheckTest {
                     "speed-desk", Map.of("kinds", List.of("*"), "raw", true, "rows", Map.of("pnl-vector", RiskSpeedCheckTest.DESK_RULE,
                             "scenario-pv", RiskSpeedCheckTest.DESK_RULE)))));
             env.put("SPRING_APPLICATION_JSON", PackagedServer.JSON.writeValueAsString(Map.of("drishti", settings,
-                    "drishti.var.access.speed-desk[MGMT~BANK]", "positions")));      // VaR is closed by default: the desk viewer's nodes
+                    "drishti.var.access.speed-admin[MGMT~BANK]", "positions", "drishti.var.access.speed-desk[MGMT~BANK]", "positions")));   // VaR is closed by default: each role's nodes
             server = PackagedServer.start(work, lake, DATE, env, admin);
             server.get(headline(DATES.get(0)), admin);                // the start's own preparation of the newest date ends first
         }
